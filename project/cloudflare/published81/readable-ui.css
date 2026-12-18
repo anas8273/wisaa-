@@ -1,0 +1,223 @@
+/* Larger product typography; export sheets use the separate shared PDF system. */
+#sidebar :is(a,button),#nav :is(a,button){font-size:16px!important;line-height:1.8;min-height:44px}
+:where(#easy-home,#main,#learningArea,.easy-page) :is(p,label,summary){font-size:17px;line-height:1.9}
+:where(#easy-home,#main,#learningArea,.easy-page) :is(button,.button,input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:17px;line-height:1.75;min-height:46px}
+:where(#easy-home,#main,#learningArea,.easy-page) :is(.muted,small,.eyebrow,.nafs-form-note,.nafs-free-note,.nafs-intro){font-size:15px;line-height:1.9}
+#easy-home .nafs-form-note{font-size:15px;line-height:1.9}
+#learningArea :is(.activity-card p,.activity-meta,.activity-kicker){font-size:15px;line-height:1.9}
+#learningArea :is(.choice,.option,.quiz-option,.practice-choice){font-size:18px;line-height:1.9;min-height:50px}
+:where(#easy-home,#main,#learningArea,.easy-page) :is(button,a,input,select,textarea):focus-visible{outline:3px solid var(--nafs-focus,#135f6d);outline-offset:3px}
+@media(max-width:600px){
+ #easy-home .nafs-intro{font-size:18px;line-height:1.9}
+ #easy-home .nafs-quick-form{padding:20px 16px}
+ :where(#easy-home,#main,#learningArea,.easy-page) :is(input:not([type=checkbox]):not([type=radio]),select,textarea,button,.button){font-size:17px;min-width:0;max-width:100%}
+ #learningArea :is(h1,h2,h3,p,button,a){overflow-wrap:anywhere}
+}
+
+/* Match the question controls rendered by each student entry point. */
+@media screen {
+ :root {
+  --review-question-size: 24px;
+  --review-answer-size: 20px;
+ }
+ .ui-large {
+  --review-question-size: 26px;
+  --review-answer-size: 24px;
+ }
+ #learningArea :is(.question-card legend, .generated-question legend, .play-question),
+ #workspace #studentQuestions legend,
+ #workspace .rem-game-question,
+ #easy-paper .exam-question h2 {
+  font-size: var(--review-question-size);
+  line-height: 1.95;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+ }
+ #learningArea .answer-option .option-copy,
+ #learningArea .play-options > button,
+ #learningArea :is(.match-card, .order-step p, .statement-options button),
+ #workspace #studentQuestions .choice,
+ #workspace .rem-game-options > button,
+ #easy-paper .nafs-live-option,
+ #easy-paper .nafs-live-option .exam-option-text {
+  font-size: var(--review-answer-size);
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+ }
+ #learningArea .answer-option,
+ #workspace #studentQuestions .choice,
+ #easy-paper .nafs-live-option {
+  min-height: 60px;
+  gap: 12px;
+  padding: 12px 14px;
+ }
+ #learningArea .answer-option .option-letter,
+ #learningArea .play-option-letter,
+ #easy-paper .nafs-live-option .exam-option-label {
+  font-size: 16px;
+  flex-shrink: 0;
+ }
+ #workspace #studentQuestions .choice > span,
+ #easy-paper .nafs-live-option-content,
+ #easy-paper .nafs-live-option .exam-option-text {
+  min-width: 0;
+ }
+ #learningArea :is(.feedback p, .play-feedback p, .passage-panel p),
+ #workspace #studentQuestions :is(.passage, .question-result p),
+ #easy-paper .nafs-trial-feedback {
+  font-size: 18px;
+  line-height: 1.95;
+ }
+ .nafs-classroom-readable #workspace .catalog .choice {
+  font-size: 18px;
+  line-height: 1.85;
+ }
+ #easy-paper .nafs-live-options {
+  gap: 12px;
+ }
+ @media (max-width: 600px) {
+  #easy-paper .nafs-live-options,
+  #workspace .rem-game-options {
+   grid-template-columns: minmax(0, 1fr);
+  }
+  #learningArea .answer-option,
+  #workspace #studentQuestions .choice,
+  #easy-paper .nafs-live-option {
+   align-items: flex-start;
+  }
+  #easy-paper .nafs-live-option input,
+  #workspace #studentQuestions .choice input {
+   margin-top: 8px;
+  }
+  #workspace #studentQuestions,
+  #easy-paper .exam-question {
+   min-width: 0;
+  }
+ }
+}
+
+/* Group the tools around the same selected model without re-rendering answers. */
+#easy-workspace-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 0}
+#easy-workspace-modes button{margin:0;padding:9px 8px;border-radius:10px;text-align:center}
+#easy-workspace-modes button[aria-selected=true]{background:#125f61;color:#fff;border-color:#125f61}
+#easy-preview [hidden],#easy-form-panel [hidden],#easy-retry[hidden]{display:none!important}
+#easy-preview .easy-preview-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px}
+.easy-preview-actions{display:flex;flex-wrap:wrap;gap:8px}
+#easy-preview .easy-preview-top :is(h2,p){overflow-wrap:anywhere}
+#easy-paper-tools{margin-top:16px}
+#easy-paper-tools #easy-paper-settings{margin-top:0}
+#easy-form-panel .easy-local-drafts{margin-top:22px;padding-top:15px;border-top:1px solid #cbded9}
+.easy-local-drafts h2{font-size:18px;margin:0}
+.easy-local-drafts p{margin:4px 0 8px}
+.easy-local-drafts .easy-actions:has(>button:not([hidden])){margin-top:8px}
+.easy-local-drafts .easy-actions:not(:has(>button:not([hidden]))){display:none}
+#easy-status{overflow-wrap:anywhere}
+@media(max-width:540px){
+ #easy-preview .easy-preview-top{grid-template-columns:minmax(0,1fr)}
+ .easy-preview-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #easy-preview .easy-preview-top button,#easy-workspace-modes button{font-size:15px;padding-inline:5px;min-width:0;overflow-wrap:anywhere}
+ #easy-paper-tools .paper-layout-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #easy-paper-tools .paper-layout-option{min-width:0;padding-inline:4px;overflow-wrap:anywhere}
+ #easy-paper-tools .paper-layout-option span{font-size:14px}
+}
+
+
+#easy-home .review-home-paths{display:flex;flex-wrap:wrap;gap:8px;margin-block:16px 0}
+#easy-home .review-home-paths a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #b5d5cc;border-radius:10px;background:#fff;color:#155f67;text-decoration:none;font-weight:700}
+#easy-home .review-home-paths a:hover{background:#e6f4ed;border-color:#5f9786}
+@media(max-width:600px){
+ #easy-home .nafs-start-hero{gap:18px}
+ #easy-home h1{font-size:clamp(24px,7vw,32px);margin-block:10px 6px;line-height:1.45}
+ #easy-home .review-home-paths{margin-block-start:10px}
+}
+
+/* Keep the dashboard action; the empty list only needs its explanatory text. */
+#workspace:has(.dashboard-heading .actions>a[href="/create-test"]) .assignment-section .empty>a[href="/create-test"]{display:none}
+
+/* Screen-only guards: paper geometry remains owned by the shared PDF renderer. */
+@media screen{
+ #easy-preview :is(.easy-preview-actions,#easy-paper-tools,#easy-teacher-tools),
+ #easy-form-panel :is(fieldset,.easy-local-drafts){min-width:0}
+ #easy-preview .easy-preview-actions>button{white-space:normal;line-height:1.8}
+ #easy-workspace-modes button{min-height:48px;white-space:normal;line-height:1.7}
+ #easy-paper-tools .paper-layout-option:focus-within{outline:3px solid #a56a24;outline-offset:3px}
+ #easy-paper-tools .paper-layout-option{min-height:44px}
+ .nafs-help-readable :is(.site-header nav,.site-footer nav){flex-wrap:wrap}
+ .nafs-help-readable :is(.site-header nav a,.site-footer nav a){display:inline-flex;align-items:center;min-height:44px;font-size:16px;line-height:1.8}
+ .nafs-help-readable :is(.instruction-list,.faq-answer,.guide-note,.section-intro,.section-footnote,.report-note p){font-size:17px;line-height:1.9}
+ .nafs-help-readable :is(.path-card small,.path-card>span,.journey-card small,.report-label,.faq-count,.search-field button,.role-filter button){font-size:15px;line-height:1.8}
+ .nafs-help-readable :is(p,li,h2,h3,a,summary){overflow-wrap:anywhere}
+ .nafs-help-readable .faq-item summary{font-size:17px;line-height:1.9}
+ .nafs-help-readable .search-field button{white-space:normal;flex-shrink:0}
+ @media(max-width:600px){
+  .nafs-help-readable .brand small{font-size:13px}
+  .nafs-help-readable .hero-actions .button{font-size:16px;min-height:48px}
+  .nafs-help-readable .mode-grid h3{font-size:20px}
+  .nafs-help-readable .path-card h3{font-size:22px}
+ }
+ @media(max-width:430px){
+  .nafs-help-readable :is(.paths-grid,.mode-grid){grid-template-columns:minmax(0,1fr)}
+  .nafs-help-readable .mode-grid article+article{border-inline-start:0;border-top:1px solid #d6e3dc}
+ }
+}
+@media screen and (prefers-reduced-motion:reduce){
+ :is(.easy-page,.nafs-classroom-readable,.nafs-help-readable) *,#learningArea *{
+  scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important
+ }
+}
+
+#easy-paper .nafs-trial-position{font-weight:700;color:#165b58;margin-block:0 4px}
+#easy-paper .exam-question[hidden],#easy-paper .exam-passage[hidden],#easy-paper .nafs-trial-actions button[hidden]{display:none!important}
+
+
+@media screen {
+ #easy-save-state {
+  grid-column:1/-1;
+  margin:0;
+  padding-block-start:8px;
+  border-block-start:1px solid #d5e6df;
+  color:#3f625b;
+  overflow-wrap:anywhere;
+ }
+ .easy-model-purpose select {width:100%;min-width:0}
+ .skill-checkpoint-guidance {
+  padding:12px 14px;
+  border-inline-start:3px solid #277f72;
+  background:#edf6f3;
+ }
+ /* The plan link sat flush against the round instruction with a 21px target. */
+ .focused-round-note {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:2px 14px;
+ }
+ .focused-round-note a {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:44px;
+  font-weight:700;
+ }
+ .focused-round-note span {flex:1 1 220px;min-width:0}
+ .report-official-toggle {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:44px;
+  margin-block:10px 0;
+  cursor:pointer;
+ }
+ .report-official-toggle input {flex:none;width:20px;height:20px;accent-color:#155f67}
+}
+
+/* Keep formatted statement fragments in one flex item; the first span is the number badge. */
+#learningArea .statement-options button > .statement-copy {
+ display:block;flex:1 1 0%;min-width:0;height:auto;font:inherit;line-height:inherit;
+ color:inherit;background:none;border-radius:0;
+}
+
+/* Formatted match labels stay one flex item on either side of the board. */
+#learningArea .match-board .match-card > .match-copy {
+ display:block;flex:1 1 0%;min-width:0;font:inherit;line-height:inherit;color:inherit;
+}

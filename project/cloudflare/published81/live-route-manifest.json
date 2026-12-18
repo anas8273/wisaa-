@@ -1,0 +1,1401 @@
+{
+  "formatVersion": 1,
+  "origin": "https://upgrade-nafes.top",
+  "publicVersion": 81,
+  "publicVersionId": "6a7faef4-e4f4-4a40-8ecb-bb709a1c9d7f",
+  "observedAt": "2026-11-06T22:48:03.916Z",
+  "capturePolicy": {
+    "method": "GET",
+    "redirect": "manual",
+    "credentials": "none",
+    "maxConcurrency": 4,
+    "timeoutMs": 15000,
+    "maxResponseBytes": 3145728,
+    "productionWrites": false
+  },
+  "seedHtmlRoutes": [
+    "/",
+    "/create-test",
+    "/classroom",
+    "/classroom.html",
+    "/easy-help",
+    "/easy-school"
+  ],
+  "sourceEvidence": "Direct public GET capture on 2026-11-06; exact response bytes/status/Location. Earlier follow-redirect20capture superseded for .html aliases.",
+  "routes": [
+    {
+      "route": "/",
+      "status": 200,
+      "location": null,
+      "bytes": 42871,
+      "sha256": "fa0b26927d15ced85ba78021abbdab854681ec8e661e2c5390537f315d8f1467",
+      "contentType": "text/html",
+      "source": "original-route"
+    },
+    {
+      "route": "/activity-core.js?v=11",
+      "status": 200,
+      "location": null,
+      "bytes": 1615,
+      "sha256": "0333c285c72fb460f288c2c189d3075bd75fc1720449089704fed865d303ec91",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/app.js",
+      "status": 200,
+      "location": null,
+      "bytes": 53884,
+      "sha256": "59a42a1fe0248cf9d208ec3a4b9666e0d42d2ce978a1cf5dd141138199b31752",
+      "contentType": "text/javascript",
+      "source": "original-route"
+    },
+    {
+      "route": "/app.js?v=21",
+      "status": 200,
+      "location": null,
+      "bytes": 53884,
+      "sha256": "59a42a1fe0248cf9d208ec3a4b9666e0d42d2ce978a1cf5dd141138199b31752",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom",
+      "status": 200,
+      "location": null,
+      "bytes": 3462,
+      "sha256": "ed88027b499cfc33e87baf198db00096af2f2bfcfc604cea56b6e29cfd186e0d",
+      "contentType": "text/html",
+      "source": "original-route"
+    },
+    {
+      "route": "/classroom-admin.js?v=2",
+      "status": 200,
+      "location": null,
+      "bytes": 10744,
+      "sha256": "3adba55f33253278de23c6ba00d22af6b1d480765089ce092e192b8ed26751d7",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom-analytics.js?v=4",
+      "status": 200,
+      "location": null,
+      "bytes": 3532,
+      "sha256": "c0fa31fb7a8f1c5ad340f53688847075ca6c650c78fde097bffb2bbcefdca96a",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom-bridge.js?v=2",
+      "status": 200,
+      "location": null,
+      "bytes": 5570,
+      "sha256": "c4d79b7ff887c12f617d8df39d0b2bbb0a3b81384223b928fbab7dd123d0d36a",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom-game.js?v=7",
+      "status": 200,
+      "location": null,
+      "bytes": 2270,
+      "sha256": "5cd1aca5d7858baacdd277c0475f79c5af833222e52fc647b68010cad665d7a4",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom-overview.css?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 4061,
+      "sha256": "03ee9591833c3ea7f1bf8f798e5b90cc84c81fba251f42fc990af7d91fc6e04e",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom-privacy",
+      "status": 200,
+      "location": null,
+      "bytes": 10768,
+      "sha256": "c811ed97eaf8fd301f08b045e93b8a4304d3cfb549268e3f22c489e99969a52c",
+      "contentType": "text/html",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom-privacy.html",
+      "status": 307,
+      "location": "/classroom-privacy",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contentType": null,
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom-remediation.css?v=7",
+      "status": 200,
+      "location": null,
+      "bytes": 12499,
+      "sha256": "8cc94f91562c4ab5445e2324390d41f9d7d8135dafa99d1cd2131239fc66e58a",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom-report-sharing.js?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 8338,
+      "sha256": "f6bf8fee38c3a049836e8ed7162a5459e06be1d93b692ee4d57c7c49a55729d1",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom-report.css?v=8",
+      "status": 200,
+      "location": null,
+      "bytes": 17160,
+      "sha256": "769a592a51c617752b9816594f4df507776a64495d67402dbc6f9c5356014874",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom-sharing.css?v=7",
+      "status": 200,
+      "location": null,
+      "bytes": 4410,
+      "sha256": "bacdb7c3fc568615f07f0c3ded8a098edabf4d5a9959a6d45ef48f0aaca3b22d",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom-visuals.css?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 1369,
+      "sha256": "89706bab22a21a0773fc1722d1b938e8e9f7ba836025b941f3296c17e3a6e6cd",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom-visuals.js?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 340,
+      "sha256": "bfc152ffb973b6a719a3a274f87526a06349dddb9f23f387ac929db9e7b3aa96",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom.css?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 15489,
+      "sha256": "23bfa82b89f3ef4da1820eb1932393627794cc47ceb02d2f829b9f7e1e469f3f",
+      "contentType": "text/css",
+      "source": "legal-page-linked-browser-asset"
+    },
+    {
+      "route": "/classroom.css?v=7",
+      "status": 200,
+      "location": null,
+      "bytes": 15489,
+      "sha256": "23bfa82b89f3ef4da1820eb1932393627794cc47ceb02d2f829b9f7e1e469f3f",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/classroom.html",
+      "status": 307,
+      "location": "/classroom",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contentType": null,
+      "source": "original-route"
+    },
+    {
+      "route": "/classroom.js",
+      "status": 200,
+      "location": null,
+      "bytes": 64825,
+      "sha256": "4dd8e97018182e4092d4d0300eaaf128e5edab923c354a4ec9ed107b9d84ccfa",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "original-route"
+    },
+    {
+      "route": "/classroom.js?v=9",
+      "status": 200,
+      "location": null,
+      "bytes": 64825,
+      "sha256": "4dd8e97018182e4092d4d0300eaaf128e5edab923c354a4ec9ed107b9d84ccfa",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/coach.js?v=9",
+      "status": 200,
+      "location": null,
+      "bytes": 13982,
+      "sha256": "e46e231ecf444ab9f444ff535ade8c04fdc10d276be3e216a170de74efe219b0",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/create-test",
+      "status": 200,
+      "location": null,
+      "bytes": 6435,
+      "sha256": "477707f8f9c75e1cbfc5ca684147fde9da5ef3e1933fd1682e7fa932c8cac08c",
+      "contentType": "text/html; charset=utf-8",
+      "source": "original-route"
+    },
+    {
+      "route": "/easy-activities-v3.js",
+      "status": 200,
+      "location": null,
+      "bytes": 85837,
+      "sha256": "73336fbf22b5a07d1be91fc46f87e79b2a19ba0450b6a63d101c6eadbdb32ccb",
+      "contentType": "application/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-arabic-numerals.js",
+      "status": 200,
+      "location": null,
+      "bytes": 2227,
+      "sha256": "a7a89df05d5b9711d5dd20e76dfd5285829ee0903a0a88e11e9c38d26f82eb19",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-client.js",
+      "status": 200,
+      "location": null,
+      "bytes": 25013,
+      "sha256": "d4f0a09aa1a3ff65fb8d5b81df1f5ab142c8b6562909f052c896e8b766ed2335",
+      "contentType": "application/javascript; charset=utf-8",
+      "source": "original-route"
+    },
+    {
+      "route": "/easy-document-ui.js",
+      "status": 200,
+      "location": null,
+      "bytes": 8374,
+      "sha256": "d8a910bc1fd4954c4c2c24c9992f166d519e792e3b4f34706dfd6c078a59b57c",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "original-route"
+    },
+    {
+      "route": "/easy-export.js",
+      "status": 200,
+      "location": null,
+      "bytes": 43923,
+      "sha256": "a94e8abb961b74ed21c974f4c3d35ac1f8784f1f30600006a861dc398f9565d5",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "original-route"
+    },
+    {
+      "route": "/easy-export.js?v=2",
+      "status": 200,
+      "location": null,
+      "bytes": 43923,
+      "sha256": "a94e8abb961b74ed21c974f4c3d35ac1f8784f1f30600006a861dc398f9565d5",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-export.js?v=3",
+      "status": 200,
+      "location": null,
+      "bytes": 43923,
+      "sha256": "a94e8abb961b74ed21c974f4c3d35ac1f8784f1f30600006a861dc398f9565d5",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-growth-nav.js",
+      "status": 200,
+      "location": null,
+      "bytes": 1183,
+      "sha256": "7a57fe586e35cda8897d17030691550a62efcba04a11ccfed5e7927c94cc8d12",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-help",
+      "status": 200,
+      "location": null,
+      "bytes": 36871,
+      "sha256": "5d70f41eead53503b48abe6a9d2ea120f25aa601e17a9fc4766d7c46deadeb93",
+      "contentType": "text/html",
+      "source": "original-route"
+    },
+    {
+      "route": "/easy-home.js",
+      "status": 200,
+      "location": null,
+      "bytes": 1873,
+      "sha256": "60b56610466c8b6958c52e28a480da11726b91a3abc434589199b8be75ade58e",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "original-route"
+    },
+    {
+      "route": "/easy-improvement.js",
+      "status": 200,
+      "location": null,
+      "bytes": 39332,
+      "sha256": "ded81e6d3b7fe400e4694ea5798aa40470bcb602a2bef2f27fe639cab4c3944f",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "original-route"
+    },
+    {
+      "route": "/easy-improvement.js?v=3",
+      "status": 200,
+      "location": null,
+      "bytes": 39332,
+      "sha256": "ded81e6d3b7fe400e4694ea5798aa40470bcb602a2bef2f27fe639cab4c3944f",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-interactive.css",
+      "status": 200,
+      "location": null,
+      "bytes": 2577,
+      "sha256": "e2742a02c4ae703676885689fa0da5f1feffffe43081bf379a9d5279cadc5c3f",
+      "contentType": "text/css; charset=utf-8",
+      "source": "original-route"
+    },
+    {
+      "route": "/easy-learning.js",
+      "status": 200,
+      "location": null,
+      "bytes": 62615,
+      "sha256": "d80deeaef3f5f2f65e678216814fffee090ad4000a91cb23a5bff159304f8fb8",
+      "contentType": "application/javascript; charset=utf-8",
+      "source": "original-route"
+    },
+    {
+      "route": "/easy-learning.js?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 62615,
+      "sha256": "d80deeaef3f5f2f65e678216814fffee090ad4000a91cb23a5bff159304f8fb8",
+      "contentType": "application/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-outcome.css",
+      "status": 200,
+      "location": null,
+      "bytes": 3355,
+      "sha256": "d2376135c94f1a611d1534f7bb78aded03543f86684600a38b1b32de5c415dbb",
+      "contentType": "text/css; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-outcome.js",
+      "status": 200,
+      "location": null,
+      "bytes": 10539,
+      "sha256": "8002298e8c131183f1980380963d8df6f644f9e81a0656e830113fb776ad4f8f",
+      "contentType": "application/javascript; charset=utf-8",
+      "source": "original-route"
+    },
+    {
+      "route": "/easy-overview-v3.js",
+      "status": 200,
+      "location": null,
+      "bytes": 14405,
+      "sha256": "5d667902912b9584757a1e8861bb52c8e6dc9128aa30c6093ba5a54c3737d378",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-plan-resources.js",
+      "status": 200,
+      "location": null,
+      "bytes": 6621,
+      "sha256": "aaf3aa28d742235447987136072242739fd2dc263d248fbd37315d094f5a35bb",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-public-metrics.js",
+      "status": 200,
+      "location": null,
+      "bytes": 3614,
+      "sha256": "8cc8776d3272bdcca34707b2195dd342fd79eb1572de3cf7b9ed163757dbe6df",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-remediation.js?v=3",
+      "status": 200,
+      "location": null,
+      "bytes": 38461,
+      "sha256": "be4dbc36776d66182473c7d310b48f6b2c6a4463f92e93dd25d785a49ecb4104",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-report.js?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 26330,
+      "sha256": "fa592c66d86798ca7d80596dfb2833f1bdf519b8bef7b0cce1dec19489f6f272",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-school",
+      "status": 200,
+      "location": null,
+      "bytes": 1728,
+      "sha256": "428fec3c1c92d467dcc3c6a57eb4f42fdc1e528fb931d2fccb5a0e01a0400291",
+      "contentType": "text/html; charset=utf-8",
+      "source": "original-route"
+    },
+    {
+      "route": "/easy-school-nav.js",
+      "status": 200,
+      "location": null,
+      "bytes": 929,
+      "sha256": "b709378908d97a2fd12acfb3539c95b824e0a161df6b472e249e1b8d983e2ed8",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-school.css",
+      "status": 200,
+      "location": null,
+      "bytes": 5027,
+      "sha256": "4cdc6190eec639b6054db8d2ac0263595e2f5986390bcd24565ad2ef88855454",
+      "contentType": "text/css; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-school.js",
+      "status": 200,
+      "location": null,
+      "bytes": 24319,
+      "sha256": "95fd627d528fa8fd7562f6e80045bb6c519a2caf043004b224565313cca93aa5",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-selection.js",
+      "status": 200,
+      "location": null,
+      "bytes": 3219,
+      "sha256": "b67d759081aacff06b85f34ead25be252dea901f914e7b06b920bc75b15f1131",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "original-route"
+    },
+    {
+      "route": "/easy-sharing-v3.js",
+      "status": 200,
+      "location": null,
+      "bytes": 7602,
+      "sha256": "c4e4a03002303c6fa50eb0bf34cd2d0d5df387ea1e80aa85edf8610cb615f204",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-skill-exports-v3.js",
+      "status": 200,
+      "location": null,
+      "bytes": 17151,
+      "sha256": "54bf2c1198ac48bcf08bc22e148c0dc6ea59d54bb845bd1c3b2b1bc425e6c3ba",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-smart.js?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 11382,
+      "sha256": "5a4aa1ce9bf0d8cceb5c3356f9e13446890c984503094a6efd2a1e3a6a88f61f",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-text.js?v=3",
+      "status": 200,
+      "location": null,
+      "bytes": 1648,
+      "sha256": "f31c7bf19fc41a14de977e599802203d86ad66515d64690b292f2c74c761d236",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy-visuals.js?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 2948,
+      "sha256": "e4405abdafb80f9c72780f14a01609df005463fdb5f910d5851bafc34704be6e",
+      "contentType": "text/javascript; charset=utf-8",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/easy.css",
+      "status": 200,
+      "location": null,
+      "bytes": 14518,
+      "sha256": "d390793fae23abcd43b70c4cb5c8e5567143b99d03e90a0cbd90b6a01683fe56",
+      "contentType": "text/css; charset=utf-8",
+      "source": "original-route"
+    },
+    {
+      "route": "/experience-motion.js?v=2",
+      "status": 200,
+      "location": null,
+      "bytes": 10528,
+      "sha256": "b8affd2cd88f300360b460c8feea9a6ee69851cd9afffec92072c58df707bf38",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/experience.css?v=12",
+      "status": 200,
+      "location": null,
+      "bytes": 84795,
+      "sha256": "32641c96edd7d231224c79238fcb433275ba99b8b36f9fe75c86120217b2c70f",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/help",
+      "status": 200,
+      "location": null,
+      "bytes": 34594,
+      "sha256": "8578b115132f6c3d7ed49e180c16a606b7a093e366b43e5849f379c942b158ca",
+      "contentType": "text/html",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/help.css?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 17296,
+      "sha256": "a15f03d148baf9e8d713dca98ee538cfe7926a99fe6a463a4963406731725703",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/help.html",
+      "status": 307,
+      "location": "/help",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contentType": null,
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/help.js?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 5001,
+      "sha256": "62191f9cf172301a2b3df3a22ca7ad48cd131193b3f63cf1719d08130da3b6f1",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/improvement.js",
+      "status": 200,
+      "location": null,
+      "bytes": 37312,
+      "sha256": "caab8a537563334a8eca3cb64b6a95b16d483a31d2f5562ab42ef7ed6af46bd8",
+      "contentType": "text/javascript",
+      "source": "original-route"
+    },
+    {
+      "route": "/legal.css?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 934,
+      "sha256": "8fb5eee777422e4e5b6cdc92b3fec3ecec8ad60262d7701806dbc58d3136bd32",
+      "contentType": "text/css",
+      "source": "legal-page-linked-browser-asset"
+    },
+    {
+      "route": "/print-brand.css?v=17",
+      "status": 200,
+      "location": null,
+      "bytes": 2363,
+      "sha256": "3529b4bd1fd3717856582aeda137fca1d26bd70569c2a4e950809eadcc35fce3",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/print-brand.js?v=18",
+      "status": 200,
+      "location": null,
+      "bytes": 5608,
+      "sha256": "83698ac8ccfbcb1b27e6719d1042ae335862d2439d9b24d645af4a4088d00c99",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/question-visuals.css",
+      "status": 200,
+      "location": null,
+      "bytes": 2070,
+      "sha256": "3a37eebbfe515f69d46f4ab2ff872af0705a4c1cd85e770c3d973e84703f7f8c",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/question-visuals.css?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 2070,
+      "sha256": "3a37eebbfe515f69d46f4ab2ff872af0705a4c1cd85e770c3d973e84703f7f8c",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/redesign.css?v=20",
+      "status": 200,
+      "location": null,
+      "bytes": 60866,
+      "sha256": "84eac25c52ca4d08384fbb413ce10f85858f6a0deb4d05e506d395a50a46179b",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/report-identity.css?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 1991,
+      "sha256": "627b6c01d4386e66007b8653f381abcdd53520b56842079c35b6770af14f691c",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/session.js?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 3450,
+      "sha256": "cb5d60d2289a92cc6a9802c8b158b4a9eab72c7206e66b9bc5cd1f8f3e84f423",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/site-tools.js?v=15",
+      "status": 200,
+      "location": null,
+      "bytes": 12307,
+      "sha256": "17da3c7bafd0216f0c0bcd00716ba25c028a2b289b156c86ae81e0ac23710291",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/skill-exports.css?v=1",
+      "status": 200,
+      "location": null,
+      "bytes": 7017,
+      "sha256": "eef1e8d5c5c881bdbc0e4cbc1f8074fea1e0089942ee4f2dcf7a9de0b6489f0b",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/state-store.js?v=18",
+      "status": 200,
+      "location": null,
+      "bytes": 4788,
+      "sha256": "0ce843ac4ca58fcf6cc095c21b541f44bbbf37088589e9e190bb393e41623069",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/studio.css?v=16",
+      "status": 200,
+      "location": null,
+      "bytes": 132212,
+      "sha256": "d5c56c4b8dff5558c513d2264d288c8717dee852c1d5da72cc96e74d666de600",
+      "contentType": "text/css",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/studio.js?v=16",
+      "status": 200,
+      "location": null,
+      "bytes": 16043,
+      "sha256": "4ff2983457efffd2cf4446d50429196945eefbcb89b0ebf434fbc9a37e20b480",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/styles.css",
+      "status": 200,
+      "location": null,
+      "bytes": 67283,
+      "sha256": "3471df89461e06130533e65fbcd218646a6b3fd771531d2a8792af59a3a0f646",
+      "contentType": "text/css",
+      "source": "original-route"
+    },
+    {
+      "route": "/sync.js?v=18",
+      "status": 200,
+      "location": null,
+      "bytes": 28285,
+      "sha256": "21466fb7665a2ddda6e9b91bce4dd0480039103c5796efb8aff31e6b5dd08905",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/terms",
+      "status": 200,
+      "location": null,
+      "bytes": 9002,
+      "sha256": "68836411f130bf0b97cd20c2a9c97713d485387e82c8f040235a166b7cb22ff1",
+      "contentType": "text/html",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/terms.html",
+      "status": 307,
+      "location": "/terms",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contentType": null,
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/vendor/qrcode.js",
+      "status": 200,
+      "location": null,
+      "bytes": 56694,
+      "sha256": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/vendor/qrcode.js?v=2.0.4",
+      "status": 200,
+      "location": null,
+      "bytes": 56694,
+      "sha256": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/video-core.js?v=2",
+      "status": 200,
+      "location": null,
+      "bytes": 5306,
+      "sha256": "4d8fbf8c7a1ed647e3b76845eafa86435e80778512fcc1f467f9ac230a2285f5",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    },
+    {
+      "route": "/videos.js?v=2",
+      "status": 200,
+      "location": null,
+      "bytes": 16361,
+      "sha256": "e1fb59a5dfe42d5d9728d16dce4772697ccbe6ee014adad5d670c771a956337a",
+      "contentType": "text/javascript",
+      "source": "linked-browser-asset"
+    }
+  ],
+  "linkedReferences": [
+    {
+      "from": "/",
+      "route": "/easy-selection.js"
+    },
+    {
+      "from": "/",
+      "route": "/easy-outcome.js"
+    },
+    {
+      "from": "/",
+      "route": "/easy-outcome.css"
+    },
+    {
+      "from": "/",
+      "route": "/easy-text.js?v=3"
+    },
+    {
+      "from": "/",
+      "route": "/experience.css?v=12"
+    },
+    {
+      "from": "/",
+      "route": "/redesign.css?v=20"
+    },
+    {
+      "from": "/",
+      "route": "/studio.css?v=16"
+    },
+    {
+      "from": "/",
+      "route": "/session.js?v=1"
+    },
+    {
+      "from": "/",
+      "route": "/print-brand.css?v=17"
+    },
+    {
+      "from": "/",
+      "route": "/print-brand.js?v=18"
+    },
+    {
+      "from": "/",
+      "route": "/state-store.js?v=18"
+    },
+    {
+      "from": "/",
+      "route": "/app.js?v=21"
+    },
+    {
+      "from": "/",
+      "route": "/video-core.js?v=2"
+    },
+    {
+      "from": "/",
+      "route": "/videos.js?v=2"
+    },
+    {
+      "from": "/",
+      "route": "/question-visuals.css?v=1"
+    },
+    {
+      "from": "/",
+      "route": "/easy-visuals.js?v=1"
+    },
+    {
+      "from": "/",
+      "route": "/easy-learning.js?v=1"
+    },
+    {
+      "from": "/",
+      "route": "/skill-exports.css?v=1"
+    },
+    {
+      "from": "/",
+      "route": "/easy-export.js?v=3"
+    },
+    {
+      "from": "/",
+      "route": "/easy-skill-exports-v3.js"
+    },
+    {
+      "from": "/",
+      "route": "/easy-improvement.js?v=3"
+    },
+    {
+      "from": "/",
+      "route": "/vendor/qrcode.js?v=2.0.4"
+    },
+    {
+      "from": "/",
+      "route": "/activity-core.js?v=11"
+    },
+    {
+      "from": "/",
+      "route": "/easy-activities-v3.js"
+    },
+    {
+      "from": "/",
+      "route": "/coach.js?v=9"
+    },
+    {
+      "from": "/",
+      "route": "/sync.js?v=18"
+    },
+    {
+      "from": "/",
+      "route": "/studio.js?v=16"
+    },
+    {
+      "from": "/",
+      "route": "/experience-motion.js?v=2"
+    },
+    {
+      "from": "/",
+      "route": "/site-tools.js?v=15"
+    },
+    {
+      "from": "/",
+      "route": "/classroom-bridge.js?v=2"
+    },
+    {
+      "from": "/",
+      "route": "/easy.css"
+    },
+    {
+      "from": "/",
+      "route": "/easy-plan-resources.js"
+    },
+    {
+      "from": "/",
+      "route": "/easy-home.js"
+    },
+    {
+      "from": "/",
+      "route": "/easy-school-nav.js"
+    },
+    {
+      "from": "/",
+      "route": "/easy-arabic-numerals.js"
+    },
+    {
+      "from": "/",
+      "route": "/easy-document-ui.js"
+    },
+    {
+      "from": "/",
+      "route": "/easy-interactive.css"
+    },
+    {
+      "from": "/",
+      "route": "/easy-public-metrics.js"
+    },
+    {
+      "from": "/",
+      "route": "/easy-growth-nav.js"
+    },
+    {
+      "from": "/create-test",
+      "route": "/easy-selection.js"
+    },
+    {
+      "from": "/create-test",
+      "route": "/easy-outcome.js"
+    },
+    {
+      "from": "/create-test",
+      "route": "/easy-outcome.css"
+    },
+    {
+      "from": "/create-test",
+      "route": "/easy-text.js?v=3"
+    },
+    {
+      "from": "/create-test",
+      "route": "/easy.css"
+    },
+    {
+      "from": "/create-test",
+      "route": "/question-visuals.css"
+    },
+    {
+      "from": "/create-test",
+      "route": "/easy-visuals.js?v=1"
+    },
+    {
+      "from": "/create-test",
+      "route": "/easy-export.js?v=2"
+    },
+    {
+      "from": "/create-test",
+      "route": "/easy-client.js"
+    },
+    {
+      "from": "/create-test",
+      "route": "/easy-arabic-numerals.js"
+    },
+    {
+      "from": "/create-test",
+      "route": "/easy-document-ui.js"
+    },
+    {
+      "from": "/create-test",
+      "route": "/easy-interactive.css"
+    },
+    {
+      "from": "/create-test",
+      "route": "/easy-public-metrics.js"
+    },
+    {
+      "from": "/create-test",
+      "route": "/easy-growth-nav.js"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-selection.js"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-outcome.js"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-outcome.css"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-text.js?v=3"
+    },
+    {
+      "from": "/classroom",
+      "route": "/classroom.css?v=7"
+    },
+    {
+      "from": "/classroom",
+      "route": "/classroom-report.css?v=8"
+    },
+    {
+      "from": "/classroom",
+      "route": "/classroom-sharing.css?v=7"
+    },
+    {
+      "from": "/classroom",
+      "route": "/classroom-remediation.css?v=7"
+    },
+    {
+      "from": "/classroom",
+      "route": "/vendor/qrcode.js"
+    },
+    {
+      "from": "/classroom",
+      "route": "/classroom-visuals.css?v=1"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-visuals.js?v=1"
+    },
+    {
+      "from": "/classroom",
+      "route": "/classroom-visuals.js?v=1"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-sharing-v3.js"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-remediation.js?v=3"
+    },
+    {
+      "from": "/classroom",
+      "route": "/classroom-game.js?v=7"
+    },
+    {
+      "from": "/classroom",
+      "route": "/classroom-analytics.js?v=4"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-export.js?v=3"
+    },
+    {
+      "from": "/classroom",
+      "route": "/classroom-report-sharing.js?v=1"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-report.js?v=1"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-smart.js?v=1"
+    },
+    {
+      "from": "/classroom",
+      "route": "/classroom-admin.js?v=2"
+    },
+    {
+      "from": "/classroom",
+      "route": "/classroom-overview.css?v=1"
+    },
+    {
+      "from": "/classroom",
+      "route": "/report-identity.css?v=1"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-overview-v3.js"
+    },
+    {
+      "from": "/classroom",
+      "route": "/classroom.js?v=9"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy.css"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-plan-resources.js"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-home.js"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-school-nav.js"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-arabic-numerals.js"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-document-ui.js"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-interactive.css"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-public-metrics.js"
+    },
+    {
+      "from": "/classroom",
+      "route": "/easy-growth-nav.js"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-selection.js"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-outcome.js"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-outcome.css"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-text.js?v=3"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/classroom.css?v=7"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/classroom-report.css?v=8"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/classroom-sharing.css?v=7"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/classroom-remediation.css?v=7"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/vendor/qrcode.js"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/classroom-visuals.css?v=1"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-visuals.js?v=1"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/classroom-visuals.js?v=1"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-sharing-v3.js"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-remediation.js?v=3"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/classroom-game.js?v=7"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/classroom-analytics.js?v=4"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-export.js?v=3"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/classroom-report-sharing.js?v=1"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-report.js?v=1"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-smart.js?v=1"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/classroom-admin.js?v=2"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/classroom-overview.css?v=1"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/report-identity.css?v=1"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-overview-v3.js"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/classroom.js?v=9"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy.css"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-plan-resources.js"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-home.js"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-school-nav.js"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-arabic-numerals.js"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-document-ui.js"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-interactive.css"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-public-metrics.js"
+    },
+    {
+      "from": "/classroom.html",
+      "route": "/easy-growth-nav.js"
+    },
+    {
+      "from": "/easy-help",
+      "route": "/easy-selection.js"
+    },
+    {
+      "from": "/easy-help",
+      "route": "/easy-outcome.js"
+    },
+    {
+      "from": "/easy-help",
+      "route": "/easy-outcome.css"
+    },
+    {
+      "from": "/easy-help",
+      "route": "/help.css?v=1"
+    },
+    {
+      "from": "/easy-help",
+      "route": "/help.js?v=1"
+    },
+    {
+      "from": "/easy-help",
+      "route": "/easy-arabic-numerals.js"
+    },
+    {
+      "from": "/easy-help",
+      "route": "/easy-document-ui.js"
+    },
+    {
+      "from": "/easy-help",
+      "route": "/easy-interactive.css"
+    },
+    {
+      "from": "/easy-help",
+      "route": "/easy-public-metrics.js"
+    },
+    {
+      "from": "/easy-help",
+      "route": "/easy-growth-nav.js"
+    },
+    {
+      "from": "/easy-school",
+      "route": "/easy-selection.js"
+    },
+    {
+      "from": "/easy-school",
+      "route": "/easy-outcome.js"
+    },
+    {
+      "from": "/easy-school",
+      "route": "/easy-outcome.css"
+    },
+    {
+      "from": "/easy-school",
+      "route": "/easy.css"
+    },
+    {
+      "from": "/easy-school",
+      "route": "/easy-school.css"
+    },
+    {
+      "from": "/easy-school",
+      "route": "/easy-export.js"
+    },
+    {
+      "from": "/easy-school",
+      "route": "/easy-school.js"
+    },
+    {
+      "from": "/easy-school",
+      "route": "/easy-arabic-numerals.js"
+    },
+    {
+      "from": "/easy-school",
+      "route": "/easy-document-ui.js"
+    },
+    {
+      "from": "/easy-school",
+      "route": "/easy-interactive.css"
+    },
+    {
+      "from": "/easy-school",
+      "route": "/easy-public-metrics.js"
+    },
+    {
+      "from": "/easy-school",
+      "route": "/easy-growth-nav.js"
+    },
+    {
+      "from": "/classroom-privacy",
+      "route": "/classroom.css?v=1"
+    },
+    {
+      "from": "/terms",
+      "route": "/classroom.css?v=1"
+    },
+    {
+      "from": "/classroom-privacy",
+      "route": "/legal.css?v=1"
+    },
+    {
+      "from": "/terms",
+      "route": "/legal.css?v=1"
+    }
+  ],
+  "legalExactPages": [
+    "/terms",
+    "/classroom-privacy"
+  ],
+  "canonicalAssetAliases": [
+    "/classroom.html",
+    "/help.html",
+    "/terms.html",
+    "/classroom-privacy.html"
+  ]
+}

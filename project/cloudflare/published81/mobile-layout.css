@@ -1,0 +1,100 @@
+/* Product screen layout only. Printed sheets keep their measured A4 geometry. */
+@media screen {
+  html { scroll-padding-block-end: calc(var(--nafs-bottom-dock, 0px) + 20px); }
+  .game-progress-panel .learn-section-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: start;
+    gap: 16px 24px;
+  }
+  .game-progress-panel .learn-section-heading > div { min-inline-size: 0; }
+  #learningArea .game-progress-panel [data-do="games"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    min-inline-size: 146px;
+    max-inline-size: 100%;
+    min-block-size: 46px;
+    padding: 8px 14px;
+    gap: 10px;
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+    line-height: 1.6;
+  }
+  .game-progress-panel [data-do="games"] svg,
+  #easy-preview :is(button, a.button, a.easy-btn) svg {
+    inline-size: 20px; block-size: 20px; flex: 0 0 20px;
+  }
+  #easy-preview[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+  #easy-preview :is(button, a):focus-visible,
+  .game-progress-panel :is(button, a):focus-visible {
+    outline: 3px solid #a56a24; outline-offset: 3px;
+  }
+  #easy-preview :is(button, a.button, a.easy-btn) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    min-block-size: 48px;
+    line-height: 1.65;
+  }
+  #easy-preview .easy-preview-top :is(h2, p) {
+    word-break: normal; overflow-wrap: break-word;
+  }
+  #easy-variety-sources { display: inline-block; margin-block: 8px; }
+  @media (max-width: 680px) {
+    .game-progress-panel { padding: 20px 16px; }
+    .game-progress-panel .learn-section-heading {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    #learningArea .game-progress-panel h2 {
+      font-size: 21px; line-height: 1.65; margin: 0 0 8px;
+    }
+    #learningArea .game-progress-panel .panel-description {
+      font-size: 16px; line-height: 1.85; margin-block: 8px;
+    }
+    #learningArea .game-progress-panel [data-do="games"] {
+      border: 1px solid #bfd5d0; border-radius: 10px;
+      background: #f3f8f6; font-size: 16px; text-decoration: none;
+    }
+    .easy-main { padding-inline: 16px; }
+    #easy-preview .easy-panel { padding: 20px 16px; border-radius: 16px; }
+    #easy-preview .easy-preview-top { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    #easy-preview #preview-title { font-size: 23px; line-height: 1.6; margin: 0 0 8px; text-align: start; }
+    #easy-preview #preview-summary { font-size: 16px; line-height: 1.8; margin: 6px 0; }
+    #easy-preview .easy-preview-actions,
+    #easy-preview .easy-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 10px;
+    }
+    #easy-preview :is(.easy-preview-actions, .easy-actions) > :is(button, a.button, a.easy-btn) {
+      inline-size: 100%; min-block-size: 50px; block-size: auto;
+      padding: 10px 12px; font-size: 16px; text-align: center;
+    }
+    #easy-preview .easy-preview-actions > button:last-child:nth-child(odd),
+    #easy-preview .easy-actions > .primary { grid-column: 1 / -1; }
+    #easy-preview .easy-actions > :not(button):not(a.button):not(a.easy-btn) { grid-column: 1 / -1; }
+    #easy-preview .easy-divider > button { inline-size: 100%; }
+    #easy-preview .easy-small { font-size: 15px; line-height: 1.8; }
+    #easy-workspace-modes button { font-size: 16px; padding: 10px 6px; overflow-wrap: normal; }
+    #studyToolbar { position: static; margin-block: 0 10px; }
+    body:has(#learningArea .session-header) #studyToolbar > div { display: none; }
+    #main, #easy-home { padding-block-end: calc(var(--nafs-bottom-dock, 0px) + 20px); }
+    footer .footer-bottom { padding-block-end: calc(var(--nafs-bottom-dock, 0px) + 20px); }
+    footer .footer-utilities { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+    footer .footer-utilities button { min-block-size: 44px; min-inline-size: 0; white-space: normal; word-break: normal; }
+  }
+  @media (max-width: 359px) {
+    #easy-preview :is(.easy-preview-actions, .easy-actions),
+    #easy-workspace-modes { grid-template-columns: minmax(0, 1fr); }
+    #easy-home .review-home-paths { display: grid; grid-template-columns: minmax(0, 1fr); }
+    #easy-home .review-home-paths a { inline-size: 100%; text-align: center; }
+    .easy-main { padding-inline: 10px; }
+  }
+}

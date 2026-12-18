@@ -1,0 +1,510 @@
+/* Wisaa (وِساع) v5.0.0 App Shell & Shared Catalog Components
+   Swiss-Saudi Couture × Royal Sapphire × Radiant Emerald × Obsidian Navy */
+:root,
+html[data-theme="light"],
+:root[data-theme="light"] {
+  --w-bg: var(--wisaa-bg);
+  --w-card: var(--wisaa-surface);
+  --w-elevated: var(--wisaa-surface-elevated);
+  --w-soft: var(--wisaa-surface-subtle);
+  --w-desk: var(--wisaa-desk);
+  --w-ink: var(--wisaa-text);
+  --w-ink2: var(--wisaa-text-secondary);
+  --w-mute: var(--wisaa-text-muted);
+  --w-line: var(--wisaa-border);
+  --w-line-strong: var(--wisaa-border-strong);
+  --w-teal: var(--wisaa-teal);
+  --w-teal2: var(--wisaa-emerald-light);
+  --w-mint: var(--wisaa-mint);
+  --w-sky: var(--wisaa-teal);
+  --w-deep: var(--wisaa-deep);
+  --w-forest: var(--wisaa-forest);
+  --w-forest-soft: var(--wisaa-forest-soft);
+  --w-gold: var(--wisaa-ochre);
+  --w-r: 14px;
+  --w-shadow: var(--wisaa-shadow-md);
+  --w-shadow-sm: var(--wisaa-shadow-sm);
+}
+
+html[data-theme="dark"],
+:root[data-theme="dark"] {
+  --w-bg: #060b18;
+  --w-card: #0e172a;
+  --w-elevated: #16223a;
+  --w-soft: #16223a;
+  --w-desk: #0a1122;
+  --w-ink: #f8fafc;
+  --w-ink2: #cbd5e1;
+  --w-mute: #94a3b8;
+  --w-line: rgba(255, 255, 255, 0.09);
+  --w-line-strong: rgba(255, 255, 255, 0.16);
+  --w-teal: var(--wisaa-teal);
+  --w-teal2: #6ee7b7;
+  --w-gold: #f59e0b;
+  --w-sky: var(--wisaa-teal);
+  --w-deep: #060b18;
+  --w-forest: #34d399;
+  --w-forest-soft: rgba(52, 211, 153, 0.14);
+}
+
+.wisaa-app,
+html[data-theme="dark"] body.wisaa-app,
+html[data-theme="dark"] .wisaa-app {
+  background-color: var(--w-bg);
+  color: var(--w-ink);
+  line-height: 1.72;
+  letter-spacing: 0;
+}
+.wisaa-app .wisaa-main { padding-block: 1.15rem 5.5rem; max-inline-size: 1260px; }
+
+/* ---------- Quiet Architectural Topbar ---------- */
+.wisaa-app-top {
+  background: rgba(248, 250, 252, 0.90);
+  backdrop-filter: saturate(1.25) blur(14px);
+  -webkit-backdrop-filter: saturate(1.25) blur(14px);
+  border-block-end: 1px solid var(--w-line);
+  box-shadow: none;
+}
+html[data-theme="dark"] .wisaa-app-top {
+  background: rgba(6, 11, 24, 0.90);
+  border-block-end-color: rgba(255, 255, 255, 0.09);
+}
+.wisaa-app-top .wisaa-container { max-inline-size: 1380px; padding-inline: 20px; }
+.wisaa-app-top .wisaa-header-inner { min-block-size: 56px; block-size: 56px; gap: 10px; flex-wrap: nowrap; padding-block: 0; }
+.wisaa-top-spacer { flex: 1 1 auto; }
+
+.wisaa-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 38px;
+  block-size: 38px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  border: 1px solid var(--w-line-strong);
+  background: var(--w-card);
+  color: var(--w-ink);
+  cursor: pointer;
+  text-decoration: none;
+  font: inherit;
+  font-size: 17px;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, transform 140ms ease;
+}
+.wisaa-icon-btn:hover { border-color: var(--w-teal); color: var(--w-teal); background: var(--w-soft); }
+html[data-theme="dark"] .wisaa-icon-btn,
+html[data-theme="dark"] .wisaa-cmd-search { background: var(--w-elevated); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+
+.wisaa-account-btn {
+  background: #1d4ed8;
+  color: #ffffff;
+  border-color: #1d4ed8;
+}
+.wisaa-account-btn:hover { background: #1e40af; border-color: #1e40af; color: #ffffff; transform: translateY(-1px); }
+html[data-theme="dark"] .wisaa-account-btn { background: #f8fafc; color: #060b18; border-color: #f8fafc; }
+html[data-theme="dark"] .wisaa-account-btn:hover { background: #ffffff; color: #060b18; }
+
+.wisaa-app .wisaa-brand-link .wisaa-brand-name { font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+.wisaa-app .wisaa-brand-link .wisaa-brand-sub { font-size: 0.72rem; line-height: 1.15; margin-block-start: 2px; }
+.wisaa-app .wisaa-brand-badge { inline-size: 34px; block-size: 34px; border-radius: 0; box-shadow: none; background: transparent; border: 0; }
+.wisaa-app .wisaa-header-tools { gap: 6px; }
+.wisaa-app .wisaa-nav-cta { min-block-size: 36px; padding: 0 14px; font-size: 0.83rem; }
+
+.wisaa-cmd-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  block-size: 36px;
+  padding: 0 11px 0 8px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  border: 1px solid var(--w-line-strong);
+  background: var(--w-card);
+  color: var(--w-mute);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.wisaa-cmd-search:hover { border-color: var(--w-teal); color: var(--w-ink); background: var(--w-card); }
+.wisaa-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--w-line-strong);
+  background: var(--w-soft);
+  color: var(--w-mute);
+  font-family: var(--wisaa-font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+html[data-theme="dark"] .wisaa-kbd { background: #0e172a; color: #94a3b8; }
+
+/* ---------- Inline Primary Nav (>= 1024px) & 34px Account Strip ---------- */
+@media (min-width: 1024px) {
+  .wisaa-drawer-toggle { display: none !important; }
+  .wisaa-top-spacer { display: none; }
+}
+.wisaa-account-strip { background: color-mix(in srgb, var(--w-soft) 85%, transparent); border-block-start: 1px solid var(--w-line); }
+html[data-theme="dark"] .wisaa-account-strip { background: rgba(14, 23, 42, 0.85); }
+.wisaa-account-strip:has(.wisaa-account-bar:empty) { display: none; }
+.wisaa-app .wisaa-account-bar {
+  border-block-start: 0;
+  font-size: 0.8rem;
+  min-block-size: 34px;
+  max-inline-size: 1380px;
+  padding: 4px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--w-ink2);
+}
+.wisaa-app .wisaa-account-bar .wisaa-scope-select {
+  inline-size: auto;
+  min-inline-size: 148px;
+  max-inline-size: 230px;
+  min-block-size: 28px;
+  block-size: 28px;
+  padding-block: 0;
+  padding-inline: 12px 2.15rem;
+  background-position: left 10px center;
+  font-size: 0.78rem;
+  border-radius: 7px;
+  background-color: var(--w-card);
+  color: var(--w-ink);
+}
+[dir="ltr"] .wisaa-app .wisaa-account-bar .wisaa-scope-select,
+.wisaa-app .wisaa-account-bar .wisaa-scope-select[dir="ltr"] {
+  background-position: right 10px center;
+}
+.wisaa-app .wisaa-account-bar .wisaa-badge { padding: 2px 8px; font-size: 0.73rem; }
+.wisaa-app .wisaa-account-bar .wisaa-btn-ghost { min-block-size: 28px; padding: 2px 10px; font-size: 0.76rem; }
+
+/* ---------- Subtle Inner-App Utility Footer (Replaces 340px Marketing Footer on Inner Workspaces) ---------- */
+.wisaa-app-foot {
+  border-block-start: 1px solid var(--w-line);
+  padding: 16px 24px;
+  color: var(--w-mute);
+  font-size: 0.8rem;
+}
+.wisaa-app-foot-in {
+  max-inline-size: 1080px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.wisaa-app-foot nav { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.wisaa-app-foot a { color: var(--w-mute); text-decoration: none; font-weight: 600; }
+.wisaa-app-foot a:hover { color: var(--w-ink); text-decoration: underline; }
+
+/* ---------- Mobile Drawer (Zero Duplicate Account Boxes!) ---------- */
+.wisaa-drawer-backdrop { position: fixed; inset: 0; background: rgba(6, 11, 24, 0.56); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 70; }
+html[data-theme="dark"] .wisaa-drawer-backdrop { background: rgba(0, 0, 0, 0.72); }
+.wisaa-drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: min(330px, 88vw);
+  z-index: 71;
+  overflow-y: auto;
+  background: var(--w-card);
+  border-inline-end: 1px solid var(--w-line-strong);
+  box-shadow: var(--w-shadow);
+  padding: 16px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wisaa-drawer > * { flex-shrink: 0; }
+.wisaa-drawer[hidden], .wisaa-drawer-backdrop[hidden] { display: none !important; }
+.wisaa-drawer.is-signed-in .wisaa-drawer-account-nav { display: none; }
+.wisaa-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block-end: 8px; }
+.wisaa-drawer-cta { inline-size: 100%; margin-block: 6px 4px; }
+.wisaa-drawer-label { margin: 12px 4px 2px; font-size: 0.76rem; font-weight: 700; color: var(--w-mute); }
+.wisaa-drawer-nav { display: grid; gap: 2px; }
+.wisaa-drawer-link { display: flex; align-items: center; gap: 10px; min-block-size: 44px; padding: 8px 12px; border-radius: 10px; text-decoration: none; color: var(--w-ink); font-weight: 600; font-size: 0.94rem; transition: background-color 140ms ease, color 140ms ease; }
+.wisaa-drawer-link svg { color: var(--w-teal); flex-shrink: 0; }
+.wisaa-drawer-link:hover, .wisaa-drawer-link.is-active { background: var(--wisaa-teal-soft); color: var(--w-teal); }
+.wisaa-drawer-more summary { cursor: pointer; min-block-size: 44px; display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; font-weight: 700; color: var(--w-ink2); border-radius: 10px; list-style: none; }
+.wisaa-drawer-more summary::-webkit-details-marker { display: none; }
+.wisaa-drawer-more summary::after { content: "▾"; font-size: 0.85rem; }
+.wisaa-drawer-more[open] summary::after { content: "▴"; }
+.wisaa-drawer-account-nav { margin-block-start: 4px; }
+.wisaa-drawer-account { background: var(--w-soft); border: 1px solid var(--w-line); }
+
+.wisaa-theme-opts { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-inline-start: 8px; border-inline-start: 1px solid var(--w-line); }
+.wisaa-theme-opts .wisaa-chip[aria-pressed="true"] { background: var(--w-teal); color: var(--wisaa-text-inverse); border-color: var(--w-teal); }
+
+/* ---------- Global Search & Models Grid ---------- */
+.wisaa-search-group { margin: 10px 0 4px; font-size: 0.88rem; font-weight: 700; color: var(--w-mute); }
+.wisaa-search-models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.wisaa-search-model { display: flex; flex-direction: column; gap: 8px; }
+.wisaa-search-model .wisaa-actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: auto; padding-block-start: 6px; }
+.wisaa-search-model .wisaa-actions-row .wisaa-btn { flex: 1 1 118px; justify-content: center; min-block-size: 40px; padding: 6px 12px; font-size: 0.86rem; }
+@media (max-width: 960px) { .wisaa-search-models { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .wisaa-search-models { grid-template-columns: minmax(0, 1fr); } }
+
+.wisaa-search-dialog { position: fixed; inset: 0; z-index: 80; background: rgba(6, 11, 24, 0.58); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: flex-start; justify-content: center; padding: 72px 16px 16px; }
+html[data-theme="dark"] .wisaa-search-dialog { background: rgba(0, 0, 0, 0.74); }
+.wisaa-search-dialog[hidden] { display: none !important; }
+.wisaa-search-panel { inline-size: min(680px, 100%); background: var(--w-card); border-radius: var(--w-r); box-shadow: var(--w-shadow); border: 1px solid var(--w-line-strong); padding: 14px; max-block-size: calc(100vh - 100px); overflow-y: auto; }
+.wisaa-gsearch-form { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border: 1.5px solid var(--w-line-strong); border-radius: 10px; background: var(--w-bg); color: var(--w-mute); }
+.wisaa-gsearch-form input { flex: 1; min-inline-size: 0; border: 0; background: transparent; font: inherit; font-size: 1rem; color: var(--w-ink); padding: 10px 4px; outline: none; }
+.wisaa-gsearch-form:focus-within { border-color: var(--w-teal); box-shadow: var(--wisaa-focus-ring); }
+.wisaa-gsearch-try { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-block: 12px 4px; font-size: 0.85rem; color: var(--w-mute); font-weight: 600; }
+.wisaa-gsearch-results { display: grid; gap: 8px; margin-block-start: 10px; }
+.wisaa-gsearch-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--w-line); text-decoration: none; color: var(--w-ink); background: var(--w-card); transition: border-color 140ms ease, background-color 140ms ease; }
+.wisaa-gsearch-item:hover { border-color: var(--w-teal); background: var(--w-soft); }
+.wisaa-gsearch-item small { display: block; color: var(--w-mute); font-size: 0.8rem; font-weight: 500; }
+.wisaa-gsearch-group { margin: 8px 4px 0; font-size: 0.78rem; font-weight: 700; color: var(--w-mute); }
+
+/* ---------- Bottom Nav & Mobile Ergonomics (<= 1023px) ---------- */
+.wisaa-bnav { display: none; }
+@media (max-width: 1023px) {
+  .wisaa-app .wisaa-cmd-nav { display: none; }
+  .wisaa-drawer-toggle { display: inline-flex; }
+  .wisaa-top-spacer { display: block; }
+  .wisaa-app-top .wisaa-container { padding-inline: 10px; }
+  .wisaa-app-top .wisaa-header-inner { min-block-size: 56px; block-size: auto; padding-block: 6px; gap: 6px; }
+  .wisaa-app .wisaa-account-bar { padding: 6px 12px; font-size: 0.78rem; min-block-size: 44px; gap: 6px 8px; }
+  .wisaa-app .wisaa-account-bar .wisaa-btn-ghost { min-block-size: 44px; min-inline-size: 44px; padding: 6px 12px; font-size: 0.8rem; }
+  .wisaa-app .wisaa-account-bar .wisaa-scope-select { min-block-size: 44px; block-size: auto; }
+  .wisaa-search-model .wisaa-actions-row .wisaa-btn, .wisaa-chips button, .wisaa-chips a, .wisaa-seg button { min-block-size: 44px; min-inline-size: 44px; }
+  .wisaa-app .wisaa-nav-cta, #wisaa-reading-toggle, .wisaa-cmd-search-lbl, .wisaa-kbd, .wisaa-ai-docked span { display: none; }
+  .wisaa-icon-btn, .wisaa-cmd-search, .wisaa-app .wisaa-ai-fab.wisaa-ai-docked { inline-size: 44px; block-size: 44px; min-inline-size: 44px; min-block-size: 44px; padding: 0; justify-content: center; border-radius: 10px; }
+  .wisaa-cmd-search { background: var(--w-card); color: var(--w-ink); }
+  .wisaa-bnav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 50;
+    background: rgba(248, 250, 252, 0.96);
+    backdrop-filter: saturate(1.2) blur(14px);
+    -webkit-backdrop-filter: saturate(1.2) blur(14px);
+    border-block-start: 1px solid var(--w-line-strong);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  html[data-theme="dark"] .wisaa-bnav { background: rgba(6, 11, 24, 0.96); }
+  .wisaa-bnav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; min-block-size: 48px; gap: 2px; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 700; color: var(--w-mute); text-decoration: none; cursor: pointer; }
+  .wisaa-bnav-item i { display: inline-flex; align-items: center; justify-content: center; inline-size: min(48px, 100%); block-size: 30px; border-radius: 999px; font-style: normal; }
+  .wisaa-bnav-item.is-active { color: var(--w-teal); }
+  .wisaa-bnav-item.is-active i { background: var(--wisaa-teal-soft); color: var(--w-teal); }
+  .wisaa-bnav-fab i { background: #1d4ed8; color: #ffffff; }
+  html[data-theme="dark"] .wisaa-bnav-fab i { background: #f8fafc; color: #060b18; }
+  .wisaa-app .wisaa-main { padding-block-end: 7.25rem; }
+  .wisaa-app .wisaa-ai-drawer { inset-block-start: 66px; inset-inline: 12px; inline-size: auto; }
+}
+@media (max-width: 420px) {
+  .wisaa-app .wisaa-brand-link .wisaa-brand-name { font-size: 1.1rem; line-height: 1.25; }
+  .wisaa-app .wisaa-brand-link .wisaa-brand-sub { display: block; font-size: 0.64rem; line-height: 1.1; margin-block-start: 1px; }
+  .wisaa-icon-btn, .wisaa-cmd-search, .wisaa-app .wisaa-ai-fab.wisaa-ai-docked { inline-size: 44px; block-size: 44px; }
+  .wisaa-app .wisaa-header-tools { gap: 4px; }
+}
+.wisaa-focus .wisaa-main { padding-block: 0 2rem; }
+.wisaa-footer-about { color: #cbd5e1; margin: 0; max-inline-size: 34ch; }
+
+/* ---------- Section Headings & Breadcrumbs ---------- */
+.wisaa-sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-block: 26px 14px; }
+.wisaa-sec-h h2 { font-size: clamp(1.25rem, 1.8vw, 1.4rem); font-weight: 700; margin: 0; }
+.wisaa-sec-h .wisaa-count { color: var(--w-mute); font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+
+.wisaa-crumbs { display: flex; align-items: center; flex-wrap: wrap; row-gap: 8px; column-gap: 6px; margin-block: 6px 16px; }
+.wisaa-crumb-unit { display: inline-flex; align-items: center; gap: 6px; max-inline-size: 100%; }
+.wisaa-crumb { display: inline-flex; align-items: center; min-block-size: 40px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--w-line); background: var(--w-card); color: var(--w-ink); font-weight: 600; font-size: 0.86rem; text-decoration: none; max-inline-size: 100%; overflow-wrap: anywhere; }
+.wisaa-crumb:hover { border-color: var(--w-teal); color: var(--w-teal); }
+.wisaa-crumb.is-current { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+html[data-theme="dark"] .wisaa-crumb.is-current { background: #16223a; border-color: rgba(52, 211, 153, 0.35); color: #f8fafc; }
+.wisaa-crumb-sep { color: var(--w-mute); font-weight: 600; flex-shrink: 0; }
+.wisaa-crumb-back { font-size: 18px; font-weight: 700; }
+
+/* ---------- Editorial Banners (Architectural Obsidian × Royal Sapphire) ---------- */
+.wisaa-banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 24px 26px;
+  border-radius: var(--w-r);
+  color: #f8fafc;
+  margin-block-end: 18px;
+  box-shadow: var(--w-shadow);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.wisaa-banner::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -40px;
+  inset-block-start: -60px;
+  inline-size: 220px;
+  block-size: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.16), transparent 70%);
+  pointer-events: none;
+}
+.wisaa-banner h1 { color: #f8fafc; margin: 0 0 4px; font-size: clamp(1.65rem, 2.4vw, 2rem); font-weight: 700; }
+.wisaa-banner p { color: #cbd5e1; margin: 0; font-weight: 500; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wisaa-banner-ico { display: inline-flex; align-items: center; justify-content: center; inline-size: 54px; block-size: 54px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #34d399; flex-shrink: 0; }
+.wisaa-banner-count { padding: 2px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #f8fafc; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.wisaa-banner--teal,
+.wisaa-banner--sky,
+.wisaa-banner--indigo,
+.wisaa-banner--deep { background: linear-gradient(145deg, #060b18 0%, #0c2620 68%, #1d4ed8 100%); }
+.wisaa-banner--emerald { background: linear-gradient(145deg, #073329 0%, #1d4ed8 100%); }
+.wisaa-banner--amber { background: linear-gradient(145deg, #060b18 0%, #261c10 70%, #5c3c12 100%); }
+.wisaa-banner--rose { background: linear-gradient(145deg, #1a0d10 0%, #5c1922 100%); }
+
+/* ---------- Chips & Segmented Controls ---------- */
+.wisaa-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
+.wisaa-chips button, .wisaa-chips a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 38px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--w-card);
+  border: 1px solid var(--w-line-strong);
+  color: var(--w-ink2);
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+.wisaa-chips button:hover, .wisaa-chips a:hover { border-color: var(--w-teal); color: var(--w-teal); }
+.wisaa-chips .is-on, .wisaa-chips [aria-pressed="true"] { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+html[data-theme="dark"] .wisaa-chips .is-on, html[data-theme="dark"] .wisaa-chips [aria-pressed="true"] { background: #f8fafc; color: #060b18; border-color: #f8fafc; }
+.wisaa-chips .wisaa-chip-count { font-size: 0.78rem; opacity: 0.82; font-variant-numeric: tabular-nums; }
+
+.wisaa-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--w-soft); border: 1px solid var(--w-line); }
+.wisaa-seg button { border: 0; background: transparent; font: inherit; font-size: 0.86rem; font-weight: 600; padding: 7px 14px; border-radius: 7px; color: var(--w-ink2); cursor: pointer; }
+.wisaa-seg button[aria-pressed="true"], .wisaa-seg .is-on { background: var(--w-card); color: var(--w-teal); font-weight: 700; box-shadow: var(--wisaa-shadow-xs); }
+html[data-theme="dark"] .wisaa-seg button[aria-pressed="true"], html[data-theme="dark"] .wisaa-seg .is-on { background: #0e172a; color: #34d399; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+
+/* ---------- Stage / Category / List Cards ---------- */
+.wisaa-stage-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-block: 8px 6px; }
+.wisaa-stage-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--w-line-strong); background: var(--w-card); color: var(--w-ink); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; transition: border-color 140ms ease, background-color 140ms ease; }
+.wisaa-stage-btn:hover { border-color: var(--w-teal); }
+.wisaa-stage-btn .wisaa-pill-count { padding: 1px 8px; border-radius: 999px; background: var(--w-soft); color: var(--w-teal); font-size: 0.78rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wisaa-stage-btn.is-on { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; box-shadow: var(--wisaa-shadow-teal); }
+.wisaa-stage-btn.is-on .wisaa-pill-count { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+html[data-theme="dark"] .wisaa-stage-btn.is-on { background: #f8fafc; color: #060b18; border-color: #f8fafc; }
+html[data-theme="dark"] .wisaa-stage-btn.is-on .wisaa-pill-count { background: rgba(6, 11, 24, 0.12); color: #060b18; }
+
+.wisaa-list-cards { display: grid; gap: 12px; }
+.wisaa-list-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: var(--w-r);
+  border: 1px solid var(--w-line);
+  background: var(--w-card);
+  color: var(--w-ink);
+  text-decoration: none;
+  box-shadow: var(--w-shadow-sm);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, border-color 180ms ease;
+}
+.wisaa-list-card:hover { transform: translateY(-2px); box-shadow: var(--w-shadow); border-color: color-mix(in srgb, var(--w-teal) 45%, var(--w-line)); }
+.wisaa-list-card strong { display: block; font-size: 1.06rem; font-weight: 700; }
+.wisaa-list-card small { display: block; color: var(--w-mute); font-weight: 500; font-size: 0.88rem; }
+.wisaa-list-card .wisaa-chev { margin-inline-start: auto; color: var(--w-mute); }
+.wisaa-num-tile { display: inline-flex; align-items: center; justify-content: center; inline-size: 46px; block-size: 46px; border-radius: 12px; background: var(--wisaa-teal-soft); color: var(--w-teal); font-weight: 700; font-size: 1.2rem; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.wisaa-card-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.wisaa-card-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.wisaa-card-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.wisaa-soon { opacity: 0.72; }
+.wisaa-soon .wisaa-soon-tag { padding: 2px 10px; border-radius: 999px; background: var(--wisaa-ochre-soft); color: var(--wisaa-ochre-ink); font-size: 0.78rem; font-weight: 700; }
+
+/* ---------- Architectural Stage Cards ---------- */
+.wisaa-grad-card { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-block-size: 164px; padding: 20px; border-radius: var(--w-r); color: #f8fafc; text-decoration: none; box-shadow: var(--w-shadow); border: 1px solid rgba(255, 255, 255, 0.10); transition: transform 180ms ease; }
+.wisaa-grad-card:hover { transform: translateY(-3px); color: #ffffff; }
+.wisaa-grad-card strong { font-size: 1.38rem; font-weight: 700; }
+.wisaa-grad-card small { color: rgba(248, 250, 252, 0.88); font-weight: 600; font-size: 0.9rem; }
+.wisaa-grad-card .wisaa-grad-ico { position: absolute; inset-block-start: 16px; inset-inline-start: 16px; display: inline-flex; align-items: center; justify-content: center; inline-size: 48px; block-size: 48px; border-radius: 12px; background: rgba(255, 255, 255, 0.14); }
+.wisaa-grad--emerald { background: linear-gradient(145deg, #073329 0%, #1d4ed8 100%); }
+.wisaa-grad--sky { background: linear-gradient(145deg, #060b18 0%, #0d4a3d 100%); }
+.wisaa-grad--amber { background: linear-gradient(145deg, #1b150c 0%, #7c4e15 100%); }
+.wisaa-grad--teal { background: linear-gradient(145deg, #060b18 0%, #1d4ed8 100%); }
+.wisaa-grad--rose { background: linear-gradient(145deg, #1e0d10 0%, #7f1d1d 100%); }
+.wisaa-grad--indigo { background: linear-gradient(145deg, #060b18 0%, #1c242b 100%); }
+
+/* ---------- Model Cards (Tactile A4 Paper Thumbnail on Architectural Desk) ---------- */
+.wisaa-mcard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(256px, 1fr)); gap: 16px; }
+.wisaa-mcard {
+  --sb: #1d4ed8;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--w-r);
+  border: 1px solid var(--w-line);
+  background: var(--w-card);
+  color: var(--w-ink);
+  text-decoration: none;
+  box-shadow: var(--w-shadow-sm);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, border-color 180ms ease;
+}
+.wisaa-mcard:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--sb) 52%, var(--w-line)); box-shadow: var(--w-shadow); }
+.wisaa-mthumb { position: relative; block-size: 168px; background: var(--w-desk); border-block-end: 1px solid var(--w-line); display: flex; align-items: flex-end; justify-content: center; padding: 20px 22px 0; }
+.wisaa-mthumb-paper {
+  inline-size: 100%;
+  block-size: 100%;
+  background: #ffffff;
+  color: #0a1628;
+  border: 1px solid rgba(10, 22, 40, 0.14);
+  border-block-end: 0;
+  border-block-start: 2.5px solid var(--sb);
+  border-radius: 5px 5px 0 0;
+  box-shadow: 0 -2px 14px rgba(10, 22, 40, 0.08);
+  padding: 12px 13px 0;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.wisaa-mthumb-paper i { display: block; block-size: 5px; border-radius: 3px; background: #e2e8f0; }
+.wisaa-mthumb-paper i:nth-child(1) { inline-size: 58%; background: color-mix(in srgb, var(--sb) 38%, #e2e8f0); block-size: 7px; }
+.wisaa-mthumb-paper i:nth-child(3) { inline-size: 80%; }
+.wisaa-mthumb-paper i:nth-child(5) { inline-size: 68%; }
+.wisaa-mbadge { position: absolute; inset-block-start: 10px; padding: 2px 9px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; color: #ffffff; background: var(--sb); font-variant-numeric: tabular-nums; }
+.wisaa-mbadge--count { inset-inline-start: 10px; }
+.wisaa-mbadge--tag { inset-inline-end: 10px; background: rgba(255, 255, 255, 0.96); color: #0a1628; border: 1px solid rgba(10, 22, 40, 0.14); }
+html[data-theme="dark"] .wisaa-mbadge--tag { background: #16223a; color: #f8fafc; border-color: rgba(255, 255, 255, 0.16); }
+.wisaa-mbody { padding: 14px 16px 15px; display: grid; gap: 8px; }
+.wisaa-mbody strong { font-size: 1rem; font-weight: 700; line-height: 1.45; color: var(--w-ink); }
+.wisaa-mtags { display: flex; flex-wrap: wrap; gap: 5px; }
+.wisaa-mtags span { padding: 2px 8px; border-radius: 6px; background: var(--w-soft); border: 1px solid var(--w-line); color: var(--w-ink2); font-size: 0.75rem; font-weight: 600; }
+.wisaa-mmeta { color: var(--w-mute); font-size: 0.78rem; font-weight: 500; }
+.wisaa-sub-math { --sb: #1d4ed8; }
+.wisaa-sub-reading { --sb: #047857; }
+.wisaa-sub-science { --sb: #0f766e; }
+.wisaa-sub-english { --sb: #4338ca; }
+.wisaa-sub-other { --sb: #334155; }
+
+/* ---------- Empty States ---------- */
+.wisaa-empty { text-align: center; padding: 36px 20px; border: 1.5px dashed var(--w-line-strong); border-radius: var(--w-r); background: var(--w-card); color: var(--w-mute); }
+.wisaa-empty strong { display: block; color: var(--w-ink); font-size: 1.08rem; margin-block-end: 6px; }
+
+@media (max-width: 1020px) { .wisaa-card-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .wisaa-card-grid-3 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .wisaa-card-grid-2, .wisaa-card-grid-4 { grid-template-columns: minmax(0, 1fr); }
+  .wisaa-banner { padding: 18px; }
+  .wisaa-banner-ico { inline-size: 48px; block-size: 48px; }
+}
+@media (max-width: 768px), (pointer: coarse) {
+  .wisaa-chips button, .wisaa-chips a, .wisaa-seg button { min-block-size: 44px; min-inline-size: 44px; }
+}
+@media print {
+  .wisaa-app-top, .wisaa-bnav, .wisaa-drawer, .wisaa-search-dialog, .wisaa-app-foot { display: none !important; }
+}

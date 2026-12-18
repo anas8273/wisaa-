@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>نشاط بطاقة نافس</title>
+  <link rel="preload" href="/fonts/arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/portfolio-card-activity.css?v=3">
+  <script type="module" src="/portfolio-card-activity.js?v=3"></script>
+</head>
+<body>
+  <header class="card-masthead"><a href="/">نافس</a><span>من الورقة إلى التطبيق</span></header>
+  <main>
+    <p id="card-scope" class="card-scope"></p>
+    <h1 id="card-title">نشاط بطاقة نافس</h1>
+    <p id="card-status" role="status" aria-live="polite">جارٍ تحميل النشاط…</p>
+    <section class="card-content" aria-label="مهمة النشاط">
+      <nav id="card-bridge" class="card-bridge" aria-label="التدريب التفاعلي في المنصة" hidden>
+        <a id="card-practice-link" class="card-bridge-primary" href="/">تدرّب تفاعليًا مع التصحيح الفوري في المنصة ←</a>
+        <a id="card-join-link" class="card-bridge-secondary" href="/classroom#join">لدي رمز تكليف من المعلم</a>
+      </nav>
+      <h2>أبدأ بالتفكير</h2><p id="card-prompt"></p>
+      <h2>أطبّق</h2><p id="card-guided"></p>
+      <label for="card-answer">إجابتي ودليلها</label>
+      <textarea id="card-answer" rows="7" maxlength="12000" placeholder="اكتب إجابتك، ثم وضّح كيف توصلت إليها." autocomplete="off" spellcheck="true" disabled></textarea>
+      <details class="card-attachment">
+        <summary>إرفاق صورة الرسم أو العمل</summary>
+        <p class="card-note">يمكنك الرسم على ورقة ثم إرفاق صورة واضحة لعملك. اختر PNG أو JPEG بحجم ٤ ميجابايت أو أقل. تُجهّز الصورة على جهازك فقط، ولا تُرفع إلى الخادم.</p>
+        <label for="card-image">صورة الرسم أو العمل (اختياري)</label>
+        <input id="card-image" type="file" accept="image/png,image/jpeg" disabled aria-describedby="card-image-status">
+        <p id="card-image-status" class="card-note" role="status" aria-live="polite"></p>
+        <img id="card-image-preview" class="card-image-preview" alt="معاينة صورة الرسم أو العمل المرفقة محليًا" hidden>
+        <button id="card-image-remove" type="button" hidden>إزالة الصورة</button>
+      </details>
+      <p class="card-note">نشاط مفتوح يراجعه المعلم. لا تُمنح درجة آلية، ولا تُرسل إجابتك أو صورتك إلى الخادم. نزّل محاولتك للاحتفاظ بها قبل إغلاق الصفحة.</p>
+      <div class="card-actions"><button id="card-hint" type="button" disabled aria-controls="card-hint-text" aria-expanded="false">أحتاج تلميحًا</button><button id="card-review" type="button" disabled aria-controls="card-review-panel" aria-expanded="false">أراجع إجابتي</button></div>
+      <div id="card-hint-text" class="card-hint" hidden></div>
+      <section id="card-review-panel" class="card-review" aria-label="مراجعة إجابتي" hidden></section>
+      <div class="card-actions"><button id="card-revise" type="button" hidden>أعود لتحسين إجابتي</button><button id="card-download" type="button" disabled>أنزّل إجابتي للمعلم</button></div>
+      <details><summary>أوسّع التطبيق</summary><p id="card-extension"></p></details>
+    </section>
+  </main>
+  <footer>المهمة مرتبطة برمز البطاقة في ملف نافس. راجع اسم الصف والمادة قبل البدء.</footer>
+</body>
+</html>

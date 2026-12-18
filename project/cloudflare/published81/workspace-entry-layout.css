@@ -1,0 +1,47 @@
+@media screen and (scripting: enabled) {
+  #school-main:has(> #schoolWorkspace:empty, > #schoolWorkspace > h2:only-child),
+  #workspace:has(> p[data-initial-loading]:only-child) {
+    min-block-size: calc(100svh - 4rem);
+  }
+  #schoolStatus:empty {
+    min-block-size: 1.6em;
+  }
+  #school-portfolio[aria-busy="true"] > .pf-builder:not([hidden]):has(> legend:only-child) {
+    min-block-size: min(48svh, 26rem);
+  }
+  body.nu-student-view #easy-teacher-start {
+    display: none !important;
+  }
+}
+@media screen and (min-width: 641px) and (max-width: 900px) {
+  body[data-school-entry] .nafs-shell-header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand tools" "nav nav";
+    align-items: center;
+    gap: 8px;
+  }
+  body[data-school-entry] .nafs-shell-brand {
+    grid-area: brand;
+    justify-self: start;
+  }
+  body[data-school-entry] .nafs-header-utilities {
+    grid-area: tools;
+    justify-self: end;
+  }
+  body[data-school-entry] .nafs-shell-nav {
+    grid-area: nav;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border-radius: 15px;
+  }
+  body[data-school-entry] .nafs-shell-nav a:not([hidden]) {
+    justify-content: center;
+    min-height: 44px;
+    padding: 3px;
+    line-height: 1.45;
+    text-align: center;
+    white-space: normal;
+  }
+}

@@ -1,0 +1,365 @@
+{
+  "result": [
+    {
+      "results": [
+        {
+          "type": "index",
+          "name": "classroom_access_events_email",
+          "tbl_name": "classroom_access_events",
+          "sql": "CREATE INDEX classroom_access_events_email ON classroom_access_events(email,created_at)"
+        },
+        {
+          "type": "index",
+          "name": "classroom_ai_calls_day",
+          "tbl_name": "classroom_ai_calls",
+          "sql": "CREATE INDEX classroom_ai_calls_day ON classroom_ai_calls(day,teacher_id)"
+        },
+        {
+          "type": "index",
+          "name": "classroom_assignments_owner",
+          "tbl_name": "classroom_assignments",
+          "sql": "CREATE INDEX classroom_assignments_owner ON classroom_assignments(teacher_id,created_at)"
+        },
+        {
+          "type": "index",
+          "name": "classroom_followups_source",
+          "tbl_name": "classroom_followups",
+          "sql": "CREATE INDEX classroom_followups_source ON classroom_followups(source_assignment_id,teacher_id,created_at)"
+        },
+        {
+          "type": "index",
+          "name": "classroom_limits_expiry",
+          "tbl_name": "classroom_limits",
+          "sql": "CREATE INDEX classroom_limits_expiry ON classroom_limits(expires_at)"
+        },
+        {
+          "type": "index",
+          "name": "classroom_oauth_expiry",
+          "tbl_name": "classroom_oauth",
+          "sql": "CREATE INDEX classroom_oauth_expiry ON classroom_oauth(expires_at)"
+        },
+        {
+          "type": "index",
+          "name": "classroom_report_shares_assignment",
+          "tbl_name": "classroom_report_shares",
+          "sql": "CREATE INDEX classroom_report_shares_assignment ON classroom_report_shares(assignment_id,created_at)"
+        },
+        {
+          "type": "index",
+          "name": "classroom_sessions_expiry",
+          "tbl_name": "classroom_sessions",
+          "sql": "CREATE INDEX classroom_sessions_expiry ON classroom_sessions(expires_at)"
+        },
+        {
+          "type": "index",
+          "name": "classroom_student_sessions_expiry",
+          "tbl_name": "classroom_student_sessions",
+          "sql": "CREATE INDEX classroom_student_sessions_expiry ON classroom_student_sessions(expires_at)"
+        },
+        {
+          "type": "index",
+          "name": "classroom_student_sessions_student",
+          "tbl_name": "classroom_student_sessions",
+          "sql": "CREATE INDEX classroom_student_sessions_student ON classroom_student_sessions(student_id)"
+        },
+        {
+          "type": "index",
+          "name": "classroom_teachers_email",
+          "tbl_name": "classroom_teachers",
+          "sql": "CREATE INDEX classroom_teachers_email ON classroom_teachers(email,created_at)"
+        },
+        {
+          "type": "index",
+          "name": "nafs_assignments_school",
+          "tbl_name": "nafs_school_assignments",
+          "sql": "CREATE INDEX nafs_assignments_school ON nafs_school_assignments(school_id,assignment_id)"
+        },
+        {
+          "type": "index",
+          "name": "nafs_invites_email",
+          "tbl_name": "nafs_school_invites",
+          "sql": "CREATE INDEX nafs_invites_email ON nafs_school_invites(email,expires_at)"
+        },
+        {
+          "type": "index",
+          "name": "nafs_members_school",
+          "tbl_name": "nafs_school_members",
+          "sql": "CREATE INDEX nafs_members_school ON nafs_school_members(school_id,active,role)"
+        },
+        {
+          "type": "index",
+          "name": "nafs_school_assignments_owner",
+          "tbl_name": "nafs_school_assignments",
+          "sql": "CREATE INDEX nafs_school_assignments_owner ON nafs_school_assignments(shared_by,school_id)"
+        },
+        {
+          "type": "index",
+          "name": "nafs_school_invites_issuer",
+          "tbl_name": "nafs_school_invites",
+          "sql": "CREATE INDEX nafs_school_invites_issuer ON nafs_school_invites(school_id,created_by,revoked_at)"
+        },
+        {
+          "type": "index",
+          "name": "nafs_site_presence_seen",
+          "tbl_name": "nafs_site_presence",
+          "sql": "CREATE INDEX nafs_site_presence_seen ON nafs_site_presence(last_seen)"
+        },
+        {
+          "type": "index",
+          "name": "site_operation_limits_expiry",
+          "tbl_name": "site_operation_limits",
+          "sql": "CREATE INDEX `site_operation_limits_expiry` ON `site_operation_limits` (`expires_at`)"
+        },
+        {
+          "type": "index",
+          "name": "site_users_first_seen",
+          "tbl_name": "site_users",
+          "sql": "CREATE INDEX `site_users_first_seen` ON `site_users` (`first_seen_at`)"
+        },
+        {
+          "type": "index",
+          "name": "site_visitors_first_seen",
+          "tbl_name": "site_visitors",
+          "sql": "CREATE INDEX `site_visitors_first_seen` ON `site_visitors` (`first_seen_at`)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_access",
+          "tbl_name": "classroom_access",
+          "sql": "CREATE TABLE classroom_access (email TEXT PRIMARY KEY, expires_at INTEGER NOT NULL, granted_by TEXT NOT NULL, updated_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_access_events",
+          "tbl_name": "classroom_access_events",
+          "sql": "CREATE TABLE classroom_access_events (id TEXT PRIMARY KEY, email TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES classroom_teachers(id), previous_expires_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, note TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_activity_completions",
+          "tbl_name": "classroom_activity_completions",
+          "sql": "CREATE TABLE classroom_activity_completions (\n student_id TEXT NOT NULL REFERENCES classroom_students(id), activity_id TEXT NOT NULL, mode TEXT NOT NULL,\n assisted INTEGER NOT NULL, completed_at INTEGER NOT NULL, PRIMARY KEY(student_id,activity_id)\n)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_ai_calls",
+          "tbl_name": "classroom_ai_calls",
+          "sql": "CREATE TABLE classroom_ai_calls (id TEXT PRIMARY KEY, teacher_id TEXT NOT NULL REFERENCES classroom_teachers(id), day TEXT NOT NULL, created_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_ai_jobs",
+          "tbl_name": "classroom_ai_jobs",
+          "sql": "CREATE TABLE classroom_ai_jobs (cache_key TEXT PRIMARY KEY, teacher_id TEXT NOT NULL REFERENCES classroom_teachers(id), lease TEXT NOT NULL,state TEXT NOT NULL CHECK(state IN ('working','complete')), response_json TEXT, expires_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_assignment_entry",
+          "tbl_name": "classroom_assignment_entry",
+          "sql": "CREATE TABLE classroom_assignment_entry (assignment_id TEXT PRIMARY KEY REFERENCES classroom_assignments(id) ON DELETE CASCADE, join_mode TEXT NOT NULL CHECK(join_mode IN ('name','code')))"
+        },
+        {
+          "type": "table",
+          "name": "classroom_assignment_requests",
+          "tbl_name": "classroom_assignment_requests",
+          "sql": "CREATE TABLE classroom_assignment_requests (teacher_id TEXT NOT NULL, request_id TEXT NOT NULL, assignment_id TEXT NOT NULL UNIQUE REFERENCES classroom_assignments(id) ON DELETE CASCADE, PRIMARY KEY (teacher_id, request_id))"
+        },
+        {
+          "type": "table",
+          "name": "classroom_assignments",
+          "tbl_name": "classroom_assignments",
+          "sql": "CREATE TABLE classroom_assignments (\n id TEXT PRIMARY KEY, teacher_id TEXT NOT NULL REFERENCES classroom_teachers(id), share_code TEXT NOT NULL UNIQUE,\n title TEXT NOT NULL, class_name TEXT NOT NULL, grade TEXT NOT NULL, subject TEXT NOT NULL, kind TEXT NOT NULL,\n snapshot TEXT NOT NULL, due_at INTEGER, closed INTEGER NOT NULL DEFAULT 0, archived INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL\n)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_followups",
+          "tbl_name": "classroom_followups",
+          "sql": "CREATE TABLE classroom_followups (child_assignment_id TEXT PRIMARY KEY REFERENCES classroom_assignments(id),source_assignment_id TEXT NOT NULL REFERENCES classroom_assignments(id),teacher_id TEXT NOT NULL REFERENCES classroom_teachers(id),scope_student_id TEXT REFERENCES classroom_students(id),stage TEXT NOT NULL CHECK(stage IN ('support','check')),selected_skills TEXT NOT NULL,mapping_json TEXT NOT NULL,created_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_limits",
+          "tbl_name": "classroom_limits",
+          "sql": "CREATE TABLE classroom_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_oauth",
+          "tbl_name": "classroom_oauth",
+          "sql": "CREATE TABLE classroom_oauth (state_hash TEXT PRIMARY KEY, browser_hash TEXT NOT NULL, nonce TEXT NOT NULL, verifier TEXT NOT NULL, expires_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_practice_evidence",
+          "tbl_name": "classroom_practice_evidence",
+          "sql": "CREATE TABLE classroom_practice_evidence (student_id TEXT PRIMARY KEY REFERENCES classroom_students(id),opened_at INTEGER NOT NULL,completed_at INTEGER)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_report_shares",
+          "tbl_name": "classroom_report_shares",
+          "sql": "CREATE TABLE classroom_report_shares (\n id TEXT PRIMARY KEY, assignment_id TEXT NOT NULL REFERENCES classroom_assignments(id),\n teacher_id TEXT NOT NULL REFERENCES classroom_teachers(id), token_hash TEXT NOT NULL UNIQUE,\n student_id TEXT REFERENCES classroom_students(id), include_name INTEGER NOT NULL DEFAULT 0,\n snapshot TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, revoked_at INTEGER\n)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_sessions",
+          "tbl_name": "classroom_sessions",
+          "sql": "CREATE TABLE classroom_sessions (token_hash TEXT PRIMARY KEY, teacher_id TEXT NOT NULL REFERENCES classroom_teachers(id), csrf TEXT NOT NULL, expires_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_student_sessions",
+          "tbl_name": "classroom_student_sessions",
+          "sql": "CREATE TABLE classroom_student_sessions (token_hash TEXT PRIMARY KEY, student_id TEXT NOT NULL REFERENCES classroom_students(id), csrf TEXT NOT NULL, expires_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_students",
+          "tbl_name": "classroom_students",
+          "sql": "CREATE TABLE classroom_students (\n id TEXT PRIMARY KEY, assignment_id TEXT NOT NULL REFERENCES classroom_assignments(id), name TEXT NOT NULL,\n code_hash TEXT NOT NULL, UNIQUE(assignment_id,code_hash)\n)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_submissions",
+          "tbl_name": "classroom_submissions",
+          "sql": "CREATE TABLE classroom_submissions (\n student_id TEXT PRIMARY KEY REFERENCES classroom_students(id), answers TEXT NOT NULL, score INTEGER NOT NULL,\n total INTEGER NOT NULL, assisted INTEGER NOT NULL, submitted_at INTEGER NOT NULL\n)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_subscription_requests",
+          "tbl_name": "classroom_subscription_requests",
+          "sql": "CREATE TABLE classroom_subscription_requests (teacher_id TEXT PRIMARY KEY REFERENCES classroom_teachers(id), requested_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_teachers",
+          "tbl_name": "classroom_teachers",
+          "sql": "CREATE TABLE classroom_teachers (\n id TEXT PRIMARY KEY, google_sub TEXT NOT NULL UNIQUE, email TEXT NOT NULL,\n name TEXT NOT NULL DEFAULT '', school TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL\n)"
+        },
+        {
+          "type": "table",
+          "name": "classroom_trial_tests",
+          "tbl_name": "classroom_trial_tests",
+          "sql": "CREATE TABLE classroom_trial_tests (teacher_id TEXT PRIMARY KEY REFERENCES classroom_teachers(id), assignment_id TEXT NOT NULL UNIQUE REFERENCES classroom_assignments(id), created_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "nafs_school_assignments",
+          "tbl_name": "nafs_school_assignments",
+          "sql": "CREATE TABLE nafs_school_assignments(assignment_id TEXT PRIMARY KEY REFERENCES classroom_assignments(id),school_id TEXT NOT NULL REFERENCES nafs_schools(id),shared_by TEXT NOT NULL REFERENCES classroom_teachers(id),created_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "nafs_school_audit",
+          "tbl_name": "nafs_school_audit",
+          "sql": "CREATE TABLE nafs_school_audit(id TEXT PRIMARY KEY,school_id TEXT NOT NULL REFERENCES nafs_schools(id),actor_id TEXT NOT NULL,action TEXT NOT NULL,target_id TEXT,created_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "nafs_school_invites",
+          "tbl_name": "nafs_school_invites",
+          "sql": "CREATE TABLE nafs_school_invites(id TEXT PRIMARY KEY,school_id TEXT NOT NULL REFERENCES nafs_schools(id),email TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('principal','teacher')),created_by TEXT NOT NULL,created_at INTEGER NOT NULL,expires_at INTEGER NOT NULL,accepted_at INTEGER,accepted_by TEXT,acceptance_nonce TEXT,revoked_at INTEGER)"
+        },
+        {
+          "type": "table",
+          "name": "nafs_school_members",
+          "tbl_name": "nafs_school_members",
+          "sql": "CREATE TABLE nafs_school_members(teacher_id TEXT PRIMARY KEY REFERENCES classroom_teachers(id),school_id TEXT NOT NULL REFERENCES nafs_schools(id),role TEXT NOT NULL CHECK(role IN ('principal','teacher')),active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)),consented_at INTEGER NOT NULL,auto_share INTEGER NOT NULL DEFAULT 1 CHECK(auto_share IN (0,1)))"
+        },
+        {
+          "type": "table",
+          "name": "nafs_schools",
+          "tbl_name": "nafs_schools",
+          "sql": "CREATE TABLE nafs_schools(id TEXT PRIMARY KEY,name TEXT NOT NULL,created_by TEXT NOT NULL,created_at INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "nafs_site_presence",
+          "tbl_name": "nafs_site_presence",
+          "sql": "CREATE TABLE nafs_site_presence(visitor_key TEXT PRIMARY KEY,last_seen INTEGER NOT NULL)"
+        },
+        {
+          "type": "table",
+          "name": "nafs_stats_aggregate",
+          "tbl_name": "nafs_stats_aggregate",
+          "sql": "CREATE TABLE nafs_stats_aggregate(name TEXT PRIMARY KEY,value INTEGER NOT NULL CHECK(value>=0))"
+        },
+        {
+          "type": "table",
+          "name": "site_operation_keys",
+          "tbl_name": "site_operation_keys",
+          "sql": "CREATE TABLE `site_operation_keys` (\n\t`event_key` text PRIMARY KEY NOT NULL\n)"
+        },
+        {
+          "type": "table",
+          "name": "site_operation_limits",
+          "tbl_name": "site_operation_limits",
+          "sql": "CREATE TABLE `site_operation_limits` (\n\t`bucket_key` text PRIMARY KEY NOT NULL,\n\t`count` integer DEFAULT 0 NOT NULL,\n\t`expires_at` integer NOT NULL\n)"
+        },
+        {
+          "type": "table",
+          "name": "site_operation_totals",
+          "tbl_name": "site_operation_totals",
+          "sql": "CREATE TABLE `site_operation_totals` (\n\t`kind` text PRIMARY KEY NOT NULL,\n\t`total` integer DEFAULT 0 NOT NULL,\n\t`started_at` integer,\n\t`updated_at` integer\n)"
+        },
+        {
+          "type": "table",
+          "name": "site_users",
+          "tbl_name": "site_users",
+          "sql": "CREATE TABLE `site_users` (\n\t`user_key` text PRIMARY KEY NOT NULL,\n\t`first_seen_at` integer NOT NULL\n)"
+        },
+        {
+          "type": "table",
+          "name": "site_visitors",
+          "tbl_name": "site_visitors",
+          "sql": "CREATE TABLE `site_visitors` (\n\t`visitor_key` text PRIMARY KEY NOT NULL,\n\t`first_seen_at` integer NOT NULL\n)"
+        },
+        {
+          "type": "trigger",
+          "name": "nafs_stats_teachers_delete",
+          "tbl_name": "classroom_teachers",
+          "sql": "CREATE TRIGGER nafs_stats_teachers_delete AFTER DELETE ON classroom_teachers BEGIN UPDATE nafs_stats_aggregate SET value=MAX(0,value-1) WHERE name='teachers'; END"
+        },
+        {
+          "type": "trigger",
+          "name": "nafs_stats_teachers_insert",
+          "tbl_name": "classroom_teachers",
+          "sql": "CREATE TRIGGER nafs_stats_teachers_insert AFTER INSERT ON classroom_teachers BEGIN UPDATE nafs_stats_aggregate SET value=value+1 WHERE name='teachers'; END"
+        },
+        {
+          "type": "trigger",
+          "name": "nafs_stats_visitors_delete",
+          "tbl_name": "site_visitors",
+          "sql": "CREATE TRIGGER nafs_stats_visitors_delete AFTER DELETE ON site_visitors BEGIN UPDATE nafs_stats_aggregate SET value=MAX(0,value-1) WHERE name='visitors'; END"
+        },
+        {
+          "type": "trigger",
+          "name": "nafs_stats_visitors_insert",
+          "tbl_name": "site_visitors",
+          "sql": "CREATE TRIGGER nafs_stats_visitors_insert AFTER INSERT ON site_visitors BEGIN UPDATE nafs_stats_aggregate SET value=value+1 WHERE name='visitors'; END"
+        }
+      ],
+      "success": true,
+      "meta": {
+        "served_by": "v3-prod",
+        "served_by_region": "EEUR",
+        "served_by_colo": "ARN",
+        "served_by_primary": true,
+        "timings": {
+          "sql_duration_ms": 0.4181
+        },
+        "duration": 0.4181,
+        "changes": 0,
+        "last_row_id": 0,
+        "changed_db": false,
+        "size_after": 4071424,
+        "rows_read": 151,
+        "rows_written": 0,
+        "total_attempts": 1
+      }
+    }
+  ],
+  "errors": [],
+  "messages": [],
+  "success": true
+}

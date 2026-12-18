@@ -1,0 +1,946 @@
+// Microsoft Forms Honest Bridge: Quick-Import .docx + Immutable Question-Map Interchange
+// Manifest, Validated Duplicatable Template Registry, and Excel Results Header Drift Detector.
+// Pure ESM (Cloudflare Workers + Node 22+, zero node: imports).
+//
+// HONESTY CONTRACT: This module provides file-based Microsoft Forms Quick Import (.docx) and
+// browser-assisted transfer + template link storage ONLY. It does NOT claim or invoke any
+// undocumented Microsoft Graph quiz-creation API.
+
+import { WisaaError, newId } from './wisaa-http.mjs';
+import { QUESTION_TYPES } from './content-engine.mjs';
+import { buildArabicDocx, DOCX_MIME } from './docx-export.mjs';
+import { normalizeArabicName, normalizeArabicDigits } from './analytics-engine.mjs';
+
+export const FORMS_TRANSFER_DISCLAIMER_AR =
+  'هذا التصدير يعتمد على الاستيراد السريع عبر ملف Word (Microsoft Forms Quick Import) أو النقل بمساعدة المتصفح فقط، وليس اتصالًا بواجهة Microsoft Graph غير الموثقة لإنشاء الاختبارات آليًا.';
+
+const TYPE_META_BY_ID = new Map(QUESTION_TYPES.map(t => [t.id, t]));
+
+// Among types with supportsFormsExport === true, these require quick teacher verification
+// in Microsoft Forms after Quick Import (units/tolerance, attached image, shared passage, or Ranking type).
+const CONVERTED_WITH_REVIEW_TYPES = new Set([
+  'numeric',
+  'counting',
+  'reading_comprehension',
+  'word_order',
+  'sentence_order',
+]);
+
+const LONG_TEXT_TYPES = new Set(['essay', 'guided_writing', 'rewrite']);
+const CHOICE_SINGLE_TYPES = new Set(['mcq', 'true_false', 'harakat_practice']);
+const RANKING_TYPES = new Set(['word_order', 'sentence_order']);
+const ALLOWED_VISIBILITIES = new Set(['private', 'school', 'community']);
+const OPTION_LETTERS_AR = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي'];
+
+const clip = (v, n) => String(v ?? '').trim().slice(0, n);
+const safeNow = now => (Number.isFinite(Number(now)) && Number(now) > 0 ? Math.trunc(Number(now)) : Date.now());
+const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+function safeJsonParse(str, fallback = null) {
+  try {
+    return JSON.parse(str);
+  } catch {
+    return fallback;
+  }
+}
+
+function normalizeOptionsList(options, type) {
+  if (Array.isArray(options) && options.length) {
+    return options.map((o, idx) => (typeof o === 'string' || typeof o === 'number'
+      ? { id: `opt_${idx + 1}`, text: String(o).trim() }
+      : { id: String(o?.id || `opt_${idx + 1}`), text: String(o?.text ?? '').trim() }));
+  }
+  if (type === 'true_false') {
+    return [{ id: 'opt_1', text: 'صواب' }, { id: 'opt_2', text: 'خطأ' }];
+  }
+  return [];
+}
+
+function resolveAnswerKeyText(q, normalizedOptions) {
+  const key = q?.answerKey;
+  if (key === null || key === undefined || key === '') return null;
+  if (normalizedOptions.length) {
+    const byId = new Map(normalizedOptions.map(o => [o.id, o.text]));
+    if (Array.isArray(key)) {
+      return key.map(k => byId.get(String(k)) ?? String(k));
+    }
+    return byId.get(String(key)) ?? String(key);
+  }
+  if (Array.isArray(key) && Array.isArray(q.items)) {
+    const itemMap = new Map(
+      q.items.map(it => (typeof it === 'string' ? [it, it] : [String(it?.id ?? ''), String(it?.text ?? it?.id ?? '')]))
+    );
+    return key.map(k => itemMap.get(String(k)) ?? String(k));
+  }
+  return key;
+}
+
+function inferFormsQuestionType(type, options) {
+  if (type === 'multi_select') return 'ChoiceMulti';
+  if (CHOICE_SINGLE_TYPES.has(type)) return 'Choice';
+  if (type === 'missing_letter') return options.length >= 2 ? 'Choice' : 'Text';
+  if (RANKING_TYPES.has(type)) return 'Ranking';
+  if (LONG_TEXT_TYPES.has(type)) return 'LongText';
+  return 'Text';
+}
+
+function extractQuestionsInput(assessmentOrQuestions, formCode) {
+  if (Array.isArray(assessmentOrQuestions)) {
+    return { questions: assessmentOrQuestions, assessmentId: null, formCode: null, title: '' };
+  }
+  if (isPlainObject(assessmentOrQuestions)) {
+    if (Array.isArray(assessmentOrQuestions.forms) && assessmentOrQuestions.forms.length) {
+      const targetForm = formCode
+        ? assessmentOrQuestions.forms.find(f => f.formCode === formCode || f.formId === formCode)
+        : assessmentOrQuestions.forms[0];
+      if (!targetForm) {
+        throw new WisaaError(404, 'form_not_found', `النموذج المطلوب (${formCode}) غير موجود في الاختبار.`);
+      }
+      return {
+        questions: Array.isArray(targetForm.items) ? targetForm.items : [],
+        assessmentId: assessmentOrQuestions.assessmentId || assessmentOrQuestions.id || null,
+        formCode: targetForm.formCode || null,
+        title: assessmentOrQuestions.title || '',
+      };
+    }
+    if (Array.isArray(assessmentOrQuestions.items)) {
+      return {
+        questions: assessmentOrQuestions.items,
+        assessmentId: assessmentOrQuestions.assessmentId || assessmentOrQuestions.id || null,
+        formCode: assessmentOrQuestions.formCode || null,
+        title: assessmentOrQuestions.title || assessmentOrQuestions.labelAr || '',
+      };
+    }
+    if (Array.isArray(assessmentOrQuestions.questions)) {
+      return {
+        questions: assessmentOrQuestions.questions,
+        assessmentId: assessmentOrQuestions.assessmentId || assessmentOrQuestions.id || null,
+        formCode: assessmentOrQuestions.formCode || null,
+        title: assessmentOrQuestions.title || '',
+      };
+    }
+  }
+  throw new WisaaError(400, 'invalid_questions_input', 'مرر قائمة أسئلة أو اختبارًا صالحًا لبناء حزمة Microsoft Forms.');
+}
+
+function formatQuestionLinesForQuickImport(formsIndex, { stem, formsType, options, items, unit, rubric }) {
+  const lines = [];
+  const headerStem = clip(stem, 800);
+  const hint = formsType === 'ChoiceMulti'
+    ? ' (اختر جميع الإجابات الصحيحة)'
+    : (formsType === 'Ranking' ? ' (رتّب العناصر التالية بالترتيب الصحيح)' : '');
+  lines.push(`${formsIndex}. ${headerStem}${hint}`);
+
+  if ((formsType === 'Choice' || formsType === 'ChoiceMulti') && options.length) {
+    options.forEach((opt, oi) => {
+      lines.push(`${OPTION_LETTERS_AR[oi] || (oi + 1)}. ${clip(opt.text, 300)}`);
+    });
+  } else if (formsType === 'Ranking' && Array.isArray(items) && items.length) {
+    items.forEach((it, idx) => {
+      const txt = typeof it === 'string' ? it : (it?.text || it?.id || '');
+      if (txt) lines.push(`${OPTION_LETTERS_AR[idx] || (idx + 1)}. ${clip(txt, 300)}`);
+    });
+  } else if (formsType === 'LongText') {
+    if (Array.isArray(rubric) && rubric.length) {
+      const criteriaSummary = rubric.map(r => `${r.criterion || r.name || 'معيار'} (${Number(r.max || 0)})`).join('، ');
+      lines.push(`معايير التقييم: ${criteriaSummary}`);
+    }
+    lines.push('الإجابة المطوّلة: ____________________________________________________________');
+  } else {
+    lines.push(unit ? `الإجابة (بالوحدة: ${clip(unit, 30)}): ____________________________` : 'الإجابة: ____________________________');
+  }
+
+  return lines;
+}
+
+/**
+ * Converts a Wisa'a assessment or question list into an honest Microsoft Forms export bundle:
+ *  - Categorizes every item using QUESTION_TYPES into `exportableDirect`, `convertedWithReview`,
+ *    and `excludedWithNotice`.
+ *  - Builds an immutable JSON interchange `manifest` + `questionMap` linking Forms question index
+ *    to Wisa'a `questionId`, `skillId`, `version`, and `answerKey` for results matching + drift detection.
+ *  - Builds a clean Microsoft Forms Quick-Import compatible Word `.docx` via `buildArabicDocx`.
+ */
+export function buildFormsInterchangePackage(assessmentOrQuestions, { title = '', subject = '', grade = '', formCode = '', issuedAt } = {}) {
+  const extracted = extractQuestionsInput(assessmentOrQuestions, formCode);
+  const questions = extracted.questions;
+  if (!questions.length) {
+    throw new WisaaError(422, 'questions_required', 'لا توجد أسئلة لتصديرها إلى Microsoft Forms.');
+  }
+  if (questions.length > 200) {
+    throw new WisaaError(422, 'forms_export_too_large', `عدد الأسئلة (${questions.length}) يتجاوز الحد الأقصى للتصدير إلى Forms (200 سؤال).`);
+  }
+
+  const docTitle = clip(title || extracted.title, 180) || 'اختبار جاهز للاستيراد السريع في Microsoft Forms';
+  const exportableDirect = [];
+  const convertedWithReview = [];
+  const excludedWithNotice = [];
+  const questionMapEntries = [];
+  const docxSections = [];
+  let currentGeneralLines = [];
+  let formsIndex = 0;
+
+  const flushGeneralLines = () => {
+    if (currentGeneralLines.length) {
+      for (let off = 0; off < currentGeneralLines.length; off += 40) {
+        docxSections.push({
+          heading: docxSections.length === 0 && off === 0 ? 'الأسئلة القابلة للاستيراد السريع' : 'تابع الأسئلة',
+          body: currentGeneralLines.slice(off, off + 40).join('\n'),
+        });
+      }
+      currentGeneralLines = [];
+    }
+  };
+
+  for (let i = 0; i < questions.length; i++) {
+    const q = questions[i];
+    if (!isPlainObject(q)) continue;
+    const qid = String(q.questionId || q.id || `q_${i + 1}`);
+    const qtype = String(q.type || q.qtype || '');
+    const version = String(q.questionVersion || q.version || '1.0');
+    const skillId = q.skillId || (Array.isArray(q.skills) ? q.skills[0] : null) || null;
+    const skills = Array.isArray(q.skills) && q.skills.length ? [...q.skills] : (skillId ? [skillId] : []);
+    const typeMeta = TYPE_META_BY_ID.get(qtype);
+
+    if (!typeMeta || typeMeta.supportsFormsExport !== true) {
+      excludedWithNotice.push({
+        sourceIndex: i + 1,
+        questionId: qid,
+        type: qtype || 'unknown',
+        typeNameAr: typeMeta?.nameAr || 'نوع غير معروف',
+        stem: clip(q.stem, 200),
+        skillId,
+        version,
+        reason: typeMeta ? 'unsupported_by_forms_quick_import' : 'unknown_question_type',
+        conversionNoteAr: typeMeta?.formsConversionNote || 'نوع السؤال غير مدعوم في التصدير إلى Microsoft Forms ويُستبعد مع إشعار.',
+      });
+      continue;
+    }
+
+    const hasUnembeddedMedia = Boolean(q.media && (q.media.src || q.media.url));
+    const needsReview = CONVERTED_WITH_REVIEW_TYPES.has(qtype) || hasUnembeddedMedia;
+    const reviewReasons = [];
+    if (qtype === 'numeric') reviewReasons.push('راجع السماحية العددية ووحدة القياس يدويًا في Forms لأن قيد الأرقام في Forms لا يتحقق من الوحدات العربية تلقائيًا.');
+    if (qtype === 'counting') reviewReasons.push('أرفق صورة العدّ يدويًا داخل Forms وتحقق من قبول الإجابة العددية.');
+    if (qtype === 'reading_comprehension') reviewReasons.push('فُكّك الفهم القرائي إلى نص مشترك وأسئلة مرقمة تابعة؛ تحقق من جمعها في قسم واحد داخل Forms.');
+    if (qtype === 'word_order' || qtype === 'sentence_order') reviewReasons.push('تحقق من تحويل نوع السؤال إلى Ranking (ترتيب) داخل Forms بعد الاستيراد السريع.');
+    if (hasUnembeddedMedia) reviewReasons.push('يحتوي السؤال على صورة؛ أرفق الصورة يدويًا داخل Microsoft Forms بعد الاستيراد.');
+
+    const reviewNoteAr = reviewReasons.length ? reviewReasons.join(' ') : typeMeta.formsConversionNote;
+
+    if (qtype === 'reading_comprehension') {
+      flushGeneralLines();
+      const subs = Array.isArray(q.subQuestions) && q.subQuestions.length
+        ? q.subQuestions
+        : [{ id: 'sub_1', type: 'short_answer', stem: q.stem, answerKey: q.answerKey, points: q.points ?? 1 }];
+      const readingLines = [];
+      if (q.stem) readingLines.push(clip(q.stem, 400));
+      if (q.passage) readingLines.push(`النص القرائي: ${clip(q.passage, 6000)}`);
+
+      const emittedIndices = [];
+      for (const sq of subs) {
+        if (questionMapEntries.length >= 300) {
+          throw new WisaaError(422, 'forms_export_too_large', 'إجمالي البنود المولدة يتجاوز الحد الأقصى المسموح (300 بند).');
+        }
+        const subType = String(sq.type || 'mcq');
+        const subOpts = normalizeOptionsList(sq.options, subType);
+        const subFormsType = inferFormsQuestionType(subType, subOpts);
+        formsIndex += 1;
+        emittedIndices.push(formsIndex);
+
+        const subStem = clip(sq.stem, 800);
+        readingLines.push(...formatQuestionLinesForQuickImport(formsIndex, {
+          stem: subStem,
+          formsType: subFormsType,
+          options: subOpts,
+          items: sq.items,
+          unit: sq.unit,
+          rubric: sq.rubric,
+        }));
+
+        const subSkillId = sq.skillId || skillId;
+        const subSkills = Array.isArray(sq.skills) && sq.skills.length ? [...sq.skills] : (subSkillId ? [subSkillId] : skills);
+        questionMapEntries.push(Object.freeze({
+          formsIndex,
+          formsHeader: subStem,
+          questionId: qid,
+          subQuestionId: String(sq.id || `sub_${emittedIndices.length}`),
+          parentType: 'reading_comprehension',
+          type: subType,
+          formsType: subFormsType,
+          skillId: subSkillId,
+          skills: Object.freeze([...subSkills]),
+          version,
+          points: Number(sq.points ?? 1),
+          answerKey: sq.answerKey ?? null,
+          answerKeyText: resolveAnswerKeyText(sq, subOpts),
+          options: Object.freeze(subOpts.map(o => Object.freeze({ id: o.id, text: o.text }))),
+          reviewRequired: true,
+          conversionNoteAr: reviewNoteAr,
+        }));
+      }
+
+      docxSections.push({
+        heading: `قسم الفهم القرائي (الأسئلة ${emittedIndices[0]}–${emittedIndices[emittedIndices.length - 1]})`,
+        body: readingLines.join('\n'),
+      });
+
+      convertedWithReview.push({
+        sourceIndex: i + 1,
+        formsIndices: emittedIndices,
+        questionId: qid,
+        type: qtype,
+        typeNameAr: typeMeta.nameAr,
+        formsType: 'Section+SubQuestions',
+        stem: clip(q.stem, 200),
+        skillId,
+        version,
+        conversionNoteAr: reviewNoteAr,
+      });
+      continue;
+    }
+
+    if (questionMapEntries.length >= 300) {
+      throw new WisaaError(422, 'forms_export_too_large', 'إجمالي البنود المولدة يتجاوز الحد الأقصى المسموح (300 بند).');
+    }
+    const normOpts = normalizeOptionsList(q.options, qtype);
+    const formsType = inferFormsQuestionType(qtype, normOpts);
+    formsIndex += 1;
+
+    const cleanStem = clip(q.stem, 800);
+    currentGeneralLines.push(...formatQuestionLinesForQuickImport(formsIndex, {
+      stem: cleanStem,
+      formsType,
+      options: normOpts,
+      items: q.items,
+      unit: q.unit,
+      rubric: q.rubric,
+    }));
+
+    const mapEntry = Object.freeze({
+      formsIndex,
+      formsHeader: cleanStem,
+      questionId: qid,
+      subQuestionId: null,
+      parentType: null,
+      type: qtype,
+      formsType,
+      skillId,
+      skills: Object.freeze([...skills]),
+      version,
+      points: Number(q.points ?? 1),
+      answerKey: q.answerKey ?? null,
+      answerKeyText: resolveAnswerKeyText(q, normOpts),
+      options: Object.freeze(normOpts.map(o => Object.freeze({ id: o.id, text: o.text }))),
+      reviewRequired: needsReview,
+      conversionNoteAr: reviewNoteAr,
+    });
+    questionMapEntries.push(mapEntry);
+
+    const bucketEntry = {
+      sourceIndex: i + 1,
+      formsIndex,
+      questionId: qid,
+      type: qtype,
+      typeNameAr: typeMeta.nameAr,
+      formsType,
+      stem: clip(q.stem, 200),
+      skillId,
+      version,
+      conversionNoteAr: reviewNoteAr,
+    };
+
+    if (needsReview) convertedWithReview.push(bucketEntry);
+    else exportableDirect.push(bucketEntry);
+  }
+
+  flushGeneralLines();
+
+  if (!questionMapEntries.length) {
+    docxSections.push({
+      heading: 'تنبيه: لا توجد أسئلة قابلة للاستيراد السريع',
+      body: 'جميع الأسئلة المحددة تنتمي لأنواع تفاعلية أو صوتية أو بصرية لا يدعمها Microsoft Forms Quick Import مباشرة. راجع قائمة الاستبعاد أدناه.',
+    });
+  }
+
+  if (excludedWithNotice.length) {
+    docxSections.push({
+      heading: 'ملاحظة للمعلم — أسئلة مستبعدة من الاستيراد السريع (احذف هذا القسم قبل نشر النموذج)',
+      body: excludedWithNotice
+        .map((ex, idx) => `${idx + 1}. [${ex.typeNameAr}] ${ex.stem} — السبب: ${ex.conversionNoteAr}`)
+        .join('\n'),
+      pageBreakBefore: true,
+    });
+  }
+
+  if (questionMapEntries.length > 300) {
+    throw new WisaaError(422, 'forms_export_too_large', 'إجمالي البنود المولدة يتجاوز الحد الأقصى المسموح (300 بند).');
+  }
+  const questionMap = Object.freeze(questionMapEntries);
+  const subtitleBits = [
+    subject ? `المادة: ${clip(subject, 60)}` : null,
+    grade ? `الصف: ${clip(grade, 60)}` : null,
+    extracted.formCode ? `النموذج: ${extracted.formCode}` : null,
+    FORMS_TRANSFER_DISCLAIMER_AR,
+  ].filter(Boolean);
+
+  // showProvenance: false keeps the top of the Word file clean so Microsoft Forms Quick Import
+  // does not misinterpret a metadata table as a quiz question.
+  const docxBytes = buildArabicDocx({
+    title: docTitle,
+    subtitle: subtitleBits.join(' | '),
+    showProvenance: false,
+    issuedAt: issuedAt || new Date().toISOString().slice(0, 10),
+    sections: docxSections,
+    tables: [],
+    footerNote: 'تصدير استيراد سريع لـ Microsoft Forms (ملف Word) — ليس واجهة Microsoft Graph آلية',
+  });
+
+  const manifest = Object.freeze({
+    schemaVersion: 'wisaa-forms-interchange-v1',
+    title: docTitle,
+    subject: clip(subject, 80) || null,
+    grade: clip(grade, 80) || null,
+    assessmentId: extracted.assessmentId,
+    formCode: extracted.formCode,
+    transferMode: 'file_quick_import_and_browser_assisted',
+    usesUndocumentedGraphApi: false,
+    disclaimerAr: FORMS_TRANSFER_DISCLAIMER_AR,
+    counts: Object.freeze({
+      totalInput: questions.length,
+      exportableDirect: exportableDirect.length,
+      convertedWithReview: convertedWithReview.length,
+      excludedWithNotice: excludedWithNotice.length,
+      formsQuestionsEmitted: questionMap.length,
+    }),
+    exportableDirect,
+    convertedWithReview,
+    excludedWithNotice,
+    questionMap,
+  });
+
+  return {
+    manifest,
+    questionMap,
+    exportableDirect,
+    convertedWithReview,
+    excludedWithNotice,
+    docxBytes,
+    docxFilename: 'wisaa-forms-quick-import.docx',
+    mimeType: DOCX_MIME,
+    disclaimerAr: FORMS_TRANSFER_DISCLAIMER_AR,
+  };
+}
+
+/**
+ * Strictly validates a duplicatable Microsoft Forms link.
+ * Accepts ONLY https://forms.office.com/... or https://forms.microsoft.com/...
+ * Rejects javascript:, data:, http:, non-Microsoft domains, embedded credentials, and bare root URLs.
+ */
+export function validateMicrosoftFormsUrl(rawUrl) {
+  const s = String(rawUrl ?? '').trim();
+  if (!s || s.length > 2000) {
+    throw new WisaaError(400, 'invalid_forms_url', 'رابط قالب Microsoft Forms مطلوب ويجب ألا يتجاوز 2000 حرف.');
+  }
+  if (/^\s*(?:javascript|data|vbscript|file|blob):/i.test(s)) {
+    throw new WisaaError(400, 'invalid_forms_url', 'رابط غير آمن؛ يُقبل فقط رابط HTTPS رسمي من Microsoft Forms.');
+  }
+  let u;
+  try {
+    u = new URL(s);
+  } catch {
+    throw new WisaaError(400, 'invalid_forms_url', 'صيغة رابط Microsoft Forms غير صالحة.');
+  }
+  const host = u.hostname.toLowerCase();
+  const allowedHost = host === 'forms.office.com' || host === 'forms.microsoft.com';
+  if (u.protocol !== 'https:' || !allowedHost || u.username || u.password) {
+    throw new WisaaError(400, 'invalid_forms_url', 'يُسمح فقط بروابط HTTPS الرسمية من forms.office.com أو forms.microsoft.com.');
+  }
+  if (u.pathname.length <= 1 && !u.search) {
+    throw new WisaaError(400, 'invalid_forms_url', 'أدخل رابط القالب أو المشاركة الكامل من Microsoft Forms وليس الصفحة الرئيسية فقط.');
+  }
+  return u.toString();
+}
+
+function normalizeQuestionMapInput(raw) {
+  const list = Array.isArray(raw)
+    ? raw
+    : (isPlainObject(raw) && Array.isArray(raw.questionMap) ? raw.questionMap : null);
+  if (!list) {
+    throw new WisaaError(400, 'question_map_required', 'خريطة الأسئلة والمهارات (questionMap) مطلوبة بصيغة مصفوفة.');
+  }
+  return list.slice(0, 300).map((entry, idx) => {
+    if (!isPlainObject(entry)) {
+      throw new WisaaError(400, 'invalid_question_map_entry', `عنصر خريطة الأسئلة رقم ${idx + 1} غير صالح.`);
+    }
+    const formsHeader = clip(entry.formsHeader ?? entry.header ?? entry.stem, 800);
+    if (!formsHeader) {
+      throw new WisaaError(400, 'invalid_question_map_entry', `عنصر خريطة الأسئلة رقم ${idx + 1} يفتقد عنوان السؤال (formsHeader).`);
+    }
+    return {
+      formsIndex: Number.isInteger(Number(entry.formsIndex)) && Number(entry.formsIndex) > 0 ? Number(entry.formsIndex) : (idx + 1),
+      formsHeader,
+      questionId: clip(entry.questionId || entry.id || `q_${idx + 1}`, 120),
+      subQuestionId: entry.subQuestionId ? clip(entry.subQuestionId, 80) : null,
+      type: clip(entry.type, 60) || 'mcq',
+      skillId: entry.skillId ? clip(entry.skillId, 120) : null,
+      skills: Array.isArray(entry.skills) ? entry.skills.map(s => clip(s, 120)).filter(Boolean).slice(0, 10) : (entry.skillId ? [clip(entry.skillId, 120)] : []),
+      version: clip(entry.version, 40) || '1.0',
+      points: Number.isFinite(Number(entry.points)) && Number(entry.points) > 0 ? Number(entry.points) : 1,
+      answerKey: entry.answerKey ?? null,
+      answerKeyText: entry.answerKeyText ?? null,
+    };
+  });
+}
+
+const FORMS_PII_FORBIDDEN_KEYS = new Set([
+  'student', 'students', 'learner', 'learners', 'submission', 'submissions', 'grades', 'gradebook',
+  'roster', 'rosters', 'studentname', 'studentnames', 'studentid', 'studentids', 'studentref',
+  'studentemail', 'studentphone', 'nationalid', 'email', 'phone', 'attempts', 'responses', 'results', 'scores', 'marks',
+]);
+
+function hasForbiddenPiiKeys(value, depth = 0) {
+  if (depth > 8 || !value || typeof value !== 'object') return false;
+  if (Array.isArray(value)) return value.some(v => hasForbiddenPiiKeys(v, depth + 1));
+  for (const [k, v] of Object.entries(value)) {
+    const norm = String(k).toLowerCase().replace(/[_-]/g, '');
+    if (FORMS_PII_FORBIDDEN_KEYS.has(norm)) return true;
+    if (hasForbiddenPiiKeys(v, depth + 1)) return true;
+  }
+  return false;
+}
+
+function rowToFormsTemplate(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    scopeId: row.scope_id,
+    ownerId: row.owner_id,
+    title: row.title,
+    subject: row.subject ?? null,
+    grade: row.grade ?? null,
+    duplicateUrl: row.duplicate_url,
+    visibility: row.visibility,
+    reviewStatus: row.review_status || 'draft',
+    questionMap: safeJsonParse(row.question_map_json, []) || [],
+    version: Number(row.version) || 1,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+/**
+ * Persists a duplicatable Microsoft Forms template link (strictly https://forms.office.com/...
+ * or https://forms.microsoft.com/...) alongside its question/skill/key map in `wisaa_forms_templates`.
+ * Enforces school membership for `school` visibility, admin moderation (`pending_review` vs `published`)
+ * for `community` visibility, and blocks student PII in question maps.
+ */
+export async function saveFormsTemplate(db, actor, body, now = Date.now()) {
+  if (!isPlainObject(body)) {
+    throw new WisaaError(400, 'invalid_request', 'بيانات قالب Microsoft Forms غير صالحة.');
+  }
+  const ts = safeNow(now);
+  const title = clip(body.title, 200);
+  if (title.length < 3) {
+    throw new WisaaError(400, 'template_title_required', 'اكتب عنوانًا واضحًا لقالب Microsoft Forms (3 أحرف على الأقل).');
+  }
+  const duplicateUrl = validateMicrosoftFormsUrl(body.duplicateUrl ?? body.duplicate_url);
+  const rawVis = body.visibility ?? (actor.schoolId ? 'school' : 'private');
+  if (!ALLOWED_VISIBILITIES.has(rawVis)) {
+    throw new WisaaError(400, 'invalid_visibility', 'نطاق الظهور يجب أن يكون private أو school أو community.');
+  }
+  if (rawVis === 'school' && !actor.schoolId) {
+    throw new WisaaError(403, 'school_scope_required', 'حفظ قالب على مستوى المدرسة يتطلب العمل ضمن مساحة مدرسة نشطة.');
+  }
+  const rawQuestionMap = body.questionMap ?? body.question_map ?? [];
+  if (hasForbiddenPiiKeys(rawQuestionMap)) {
+    throw new WisaaError(422, 'student_data_forbidden', 'لا يجوز تضمين بيانات طلاب أو درجات أو تسليمات داخل قالب Microsoft Forms.');
+  }
+  const subject = body.subject ? clip(body.subject, 80) : null;
+  const grade = body.grade ? clip(body.grade, 80) : null;
+  const questionMap = normalizeQuestionMapInput(rawQuestionMap);
+  const questionMapJson = JSON.stringify(questionMap);
+  if (questionMapJson.length > 120000) {
+    throw new WisaaError(413, 'question_map_too_large', 'حجم خريطة الأسئلة يتجاوز الحد المسموح (120 كيلوبايت).');
+  }
+
+  let reviewStatus = 'draft';
+  if (rawVis === 'school') {
+    reviewStatus = 'published';
+  } else if (rawVis === 'community') {
+    reviewStatus = actor.admin ? (['published', 'pending_review', 'flagged'].includes(String(body.reviewStatus || '')) ? String(body.reviewStatus) : 'published') : 'pending_review';
+  }
+
+  let existing = null;
+  if (typeof body.id === 'string' && body.id.trim()) {
+    existing = await db.prepare('SELECT id, owner_id, visibility, version FROM wisaa_forms_templates WHERE id=? AND scope_id=?')
+      .bind(body.id.trim(), actor.scopeId).first();
+  }
+
+  if (existing && (existing.visibility === 'private' ? existing.owner_id !== actor.teacherId : (existing.owner_id !== actor.teacherId && actor.role !== 'director'))) {
+    throw new WisaaError(403, 'not_template_owner', 'لا تملك صلاحية تعديل قالب أنشأه معلم آخر.');
+  }
+
+  const id = existing ? existing.id : newId('ftpl');
+  const version = existing ? (Number(existing.version) || 1) + 1 : 1;
+
+  if (existing) {
+    await db.prepare(
+      `UPDATE wisaa_forms_templates
+       SET title=?, subject=?, grade=?, duplicate_url=?, visibility=?, review_status=?, question_map_json=?, version=?, updated_at=?
+       WHERE id=? AND scope_id=?`
+    ).bind(title, subject, grade, duplicateUrl, rawVis, reviewStatus, questionMapJson, version, ts, id, actor.scopeId).run();
+  } else {
+    await db.prepare(
+      `INSERT INTO wisaa_forms_templates
+       (id, scope_id, owner_id, title, subject, grade, duplicate_url, visibility, review_status, question_map_json, version, created_at, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
+    ).bind(id, actor.scopeId, actor.teacherId, title, subject, grade, duplicateUrl, rawVis, reviewStatus, questionMapJson, version, ts, ts).run();
+  }
+
+  const row = await db.prepare('SELECT * FROM wisaa_forms_templates WHERE id=? AND scope_id=?').bind(id, actor.scopeId).first();
+  return {
+    ...rowToFormsTemplate(row),
+    updated: Boolean(existing),
+    disclaimerAr: FORMS_TRANSFER_DISCLAIMER_AR,
+  };
+}
+
+/**
+ * Lists visible Microsoft Forms templates: actor's own scope (respecting private ownership)
+ * plus admin-published community templates, with optional subject/grade/visibility filters.
+ */
+export async function listFormsTemplates(db, actor, { subject, grade, visibility, reviewStatus, limit = 100 } = {}) {
+  const visCond = actor.admin
+    ? "((scope_id=? AND (visibility<>'private' OR owner_id=?)) OR (visibility='community' AND review_status IN ('published','pending_review','flagged')))"
+    : "((scope_id=? AND (visibility<>'private' OR owner_id=?)) OR (visibility='community' AND review_status='published'))";
+  const where = [visCond];
+  const values = [actor.scopeId, actor.teacherId];
+
+  const effSubject = clip(subject, 80);
+  if (effSubject) {
+    where.push('subject=?');
+    values.push(effSubject);
+  }
+  const effGrade = clip(grade, 80);
+  if (effGrade) {
+    where.push('grade=?');
+    values.push(effGrade);
+  }
+  if (visibility && ALLOWED_VISIBILITIES.has(visibility)) {
+    where.push('visibility=?');
+    values.push(visibility);
+  }
+  if (actor.admin && reviewStatus && ['draft', 'pending_review', 'published', 'flagged'].includes(String(reviewStatus))) {
+    where.push('review_status=?');
+    values.push(String(reviewStatus));
+  }
+
+  const cap = Math.max(1, Math.min(200, Number(limit) || 100));
+  values.push(cap);
+
+  const { results } = await db.prepare(
+    `SELECT * FROM wisaa_forms_templates WHERE ${where.join(' AND ')} ORDER BY updated_at DESC LIMIT ?`
+  ).bind(...values).all();
+
+  return (results || []).map(rowToFormsTemplate);
+}
+
+/**
+ * Platform-admin moderation of community Microsoft Forms templates (`pending_review` / `flagged` -> `published` / `flagged`).
+ * Strictly requires `actor.admin === true` and applies ONLY to `visibility='community'` templates.
+ */
+export async function moderateFormsTemplate(db, actor, templateId, { reviewStatus } = {}, now = Date.now()) {
+  if (!actor?.admin) {
+    throw new WisaaError(403, 'platform_admin_required', 'مراجعة قوالب المجتمع محصورة بمشرف المنصة فقط.');
+  }
+  const id = clip(templateId, 80);
+  if (!id) throw new WisaaError(400, 'template_id_required', 'معرّف القالب مطلوب.');
+  const target = String(reviewStatus || '').trim();
+  if (!['published', 'pending_review', 'flagged'].includes(target)) {
+    throw new WisaaError(400, 'invalid_review_status', 'حالة المراجعة يجب أن تكون published أو pending_review أو flagged.');
+  }
+  const row = await db.prepare("SELECT * FROM wisaa_forms_templates WHERE id=? AND visibility='community'").bind(id).first();
+  if (!row) {
+    throw new WisaaError(404, 'forms_template_not_found', 'قالب المجتمع غير موجود.');
+  }
+  const ts = safeNow(now);
+  await db.prepare("UPDATE wisaa_forms_templates SET review_status=?, updated_at=? WHERE id=? AND visibility='community'")
+    .bind(target, ts, id).run();
+  const updated = await db.prepare('SELECT * FROM wisaa_forms_templates WHERE id=?').bind(id).first();
+  return rowToFormsTemplate(updated);
+}
+
+// Standard Microsoft Forms metadata headers (English & Arabic) excluded from question drift comparison.
+const FORMS_METADATA_HEADERS = new Set([
+  'id', 'start time', 'completion time', 'email', 'name', 'last modified time',
+  'total points', 'quiz feedback', 'language',
+  'المعرف', 'معرف', 'وقت البدء', 'وقت الاكمال', 'وقت الإكمال',
+  'البريد الالكتروني', 'البريد الإلكتروني', 'الاسم', 'اسم الطالب', 'اسم الطالبه', 'اسم الطالبة',
+  'وقت التعديل الاخير', 'وقت التعديل الأخير', 'اجمالي النقاط', 'إجمالي النقاط',
+  'مجموع النقاط', 'الدرجه الكليه', 'الدرجة الكلية', 'ملاحظات الاختبار', 'اللغه', 'اللغة',
+]);
+
+const FORMS_AUXILIARY_PREFIX_RE = /^(?:points|feedback|grade|نقاط|النقاط|ملاحظات|تعليقات)\s*[-–—:]\s*/i;
+const BIDI_MARKS_RE = /[\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+
+function strictNormalizeHeader(h) {
+  return normalizeArabicDigits(String(h ?? '').replace(BIDI_MARKS_RE, ''))
+    .trim()
+    .replace(/^\d+[\.\)\-:]\s*/, '')
+    .replace(/\s+/g, ' ');
+}
+
+function fuzzyNormalizeHeader(h) {
+  return normalizeArabicName(strictNormalizeHeader(h))
+    .replace(/[؟?!.,،؛:()\[\]«»"'\-–—]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isMetadataOrAuxHeader(rawHeader) {
+  const cleaned = String(rawHeader ?? '').replace(BIDI_MARKS_RE, '').trim();
+  if (!cleaned) return true;
+  if (FORMS_AUXILIARY_PREFIX_RE.test(cleaned)) return true;
+  const lower = cleaned.toLowerCase().replace(/\s+/g, ' ');
+  if (FORMS_METADATA_HEADERS.has(lower)) return true;
+  if (FORMS_METADATA_HEADERS.has(normalizeArabicName(cleaned))) return true;
+  return false;
+}
+
+function tokenSimilarity(a, b) {
+  const fa = fuzzyNormalizeHeader(a);
+  const fb = fuzzyNormalizeHeader(b);
+  if (!fa || !fb) return 0;
+  if (fa === fb) return 0.99;
+  const setA = new Set(fa.split(' ').filter(Boolean));
+  const setB = new Set(fb.split(' ').filter(Boolean));
+  if (!setA.size || !setB.size) return 0;
+  let intersect = 0;
+  for (const tok of setA) if (setB.has(tok)) intersect += 1;
+  const union = setA.size + setB.size - intersect;
+  const jaccard = union > 0 ? intersect / union : 0;
+  const containment = (fa.includes(fb) || fb.includes(fa))
+    ? Math.min(fa.length, fb.length) / Math.max(fa.length, fb.length)
+    : 0;
+  return Math.round(Math.max(jaccard, containment) * 100) / 100;
+}
+
+function precomputedTokenSimilarity(a, b) {
+  if (!a.fuzzy || !b.fuzzy) return 0;
+  if (a.fuzzy === b.fuzzy) return 0.99;
+  if (!a.tokens.size || !b.tokens.size) return 0;
+  let intersect = 0;
+  const [smaller, larger] = a.tokens.size <= b.tokens.size ? [a.tokens, b.tokens] : [b.tokens, a.tokens];
+  for (const tok of smaller) if (larger.has(tok)) intersect += 1;
+  const union = a.tokens.size + b.tokens.size - intersect;
+  const jaccard = union > 0 ? intersect / union : 0;
+  const containment = (a.fuzzy.includes(b.fuzzy) || b.fuzzy.includes(a.fuzzy))
+    ? Math.min(a.fuzzy.length, b.fuzzy.length) / Math.max(a.fuzzy.length, b.fuzzy.length)
+    : 0;
+  return Math.round(Math.max(jaccard, containment) * 100) / 100;
+}
+
+const MAX_DRIFT_ITEMS = 200;
+
+/**
+ * Compares a saved Microsoft Forms template's `questionMap` against the headers of an imported
+ * Microsoft Forms Excel results sheet. Explicitly flags added, removed, renamed, reordered, and
+ * duplicate question headers so skills analysis is NEVER misaligned silently.
+ */
+export function detectFormsMapDrift(templateQuestionMap, importedFormsHeaders) {
+  const rawMap = Array.isArray(templateQuestionMap)
+    ? templateQuestionMap
+    : (isPlainObject(templateQuestionMap) && Array.isArray(templateQuestionMap.questionMap) ? templateQuestionMap.questionMap : []);
+  const rawHeaders = Array.isArray(importedFormsHeaders) ? importedFormsHeaders : [];
+  if (rawMap.length > MAX_DRIFT_ITEMS || rawHeaders.length > MAX_DRIFT_ITEMS) {
+    throw new WisaaError(422, 'forms_drift_input_too_large', `الحد الأقصى لفحص انجراف الأعمدة هو ${MAX_DRIFT_ITEMS} عنصرًا في كل قائمة.`);
+  }
+
+  const expected = rawMap.map((item, idx) => {
+    const expectedHeader = String(item?.formsHeader ?? item?.header ?? item?.stem ?? '').trim();
+    const fuzzy = fuzzyNormalizeHeader(expectedHeader);
+    return {
+      expectedPosition: idx,
+      formsIndex: Number(item?.formsIndex) || (idx + 1),
+      expectedHeader,
+      strictKey: strictNormalizeHeader(expectedHeader),
+      fuzzy,
+      tokens: new Set(fuzzy ? fuzzy.split(' ').filter(Boolean) : []),
+      questionId: item?.questionId || item?.id || `q_${idx + 1}`,
+      subQuestionId: item?.subQuestionId || null,
+      skillId: item?.skillId || null,
+      version: String(item?.version || '1.0'),
+    };
+  }).filter(e => e.strictKey);
+
+  const ignoredMetadataHeaders = [];
+  const importedCols = [];
+
+  rawHeaders.forEach((raw, columnIndex) => {
+    const header = String(raw ?? '').replace(BIDI_MARKS_RE, '').trim();
+    if (!header) return;
+    if (isMetadataOrAuxHeader(header)) {
+      ignoredMetadataHeaders.push({ columnIndex, header });
+      return;
+    }
+    const fuzzy = fuzzyNormalizeHeader(header);
+    importedCols.push({
+      columnIndex,
+      questionPosition: importedCols.length,
+      importedHeader: header,
+      strictKey: strictNormalizeHeader(header),
+      fuzzy,
+      tokens: new Set(fuzzy ? fuzzy.split(' ').filter(Boolean) : []),
+    });
+  });
+
+  // Detect duplicate imported question headers (prevents ambiguous column binding)
+  const importedByStrict = new Map();
+  for (const col of importedCols) {
+    if (!importedByStrict.has(col.strictKey)) importedByStrict.set(col.strictKey, []);
+    importedByStrict.get(col.strictKey).push(col);
+  }
+  const duplicateHeaders = [];
+  for (const [key, cols] of importedByStrict.entries()) {
+    if (cols.length > 1) {
+      duplicateHeaders.push({
+        header: cols[0].importedHeader,
+        strictKey: key,
+        columnIndices: cols.map(c => c.columnIndex),
+        messageAr: `عنوان السؤال «${cols[0].importedHeader}» مكرر في ${cols.length} أعمدة؛ يلزم فض الالتباس يدويًا قبل تحليل المهارات.`,
+      });
+    }
+  }
+
+  const matched = [];
+  const reordered = [];
+  const usedImportedPositions = new Set();
+  const unmatchedExpected = [];
+
+  // Pass 1: Strict normalized exact header match (1:1 consumption so duplicates don't double-bind)
+  for (const exp of expected) {
+    const candidates = (importedByStrict.get(exp.strictKey) || []).filter(c => !usedImportedPositions.has(c.questionPosition));
+    if (candidates.length === 1) {
+      const hit = candidates[0];
+      usedImportedPositions.add(hit.questionPosition);
+      const isReordered = hit.questionPosition !== exp.expectedPosition;
+      const entry = {
+        formsIndex: exp.formsIndex,
+        expectedPosition: exp.expectedPosition,
+        actualPosition: hit.questionPosition,
+        columnIndex: hit.columnIndex,
+        expectedHeader: exp.expectedHeader,
+        importedHeader: hit.importedHeader,
+        questionId: exp.questionId,
+        subQuestionId: exp.subQuestionId,
+        skillId: exp.skillId,
+        version: exp.version,
+        reordered: isReordered,
+      };
+      matched.push(entry);
+      if (isReordered) {
+        reordered.push({
+          ...entry,
+          messageAr: `تغيّر ترتيب السؤال #${exp.formsIndex} «${exp.expectedHeader}» (من الموضع ${exp.expectedPosition + 1} إلى ${hit.questionPosition + 1}).`,
+        });
+      }
+    } else if (candidates.length > 1) {
+      // Ambiguous duplicate in Excel -> do not guess!
+      unmatchedExpected.push(exp);
+    } else {
+      unmatchedExpected.push(exp);
+    }
+  }
+
+  const unmatchedImported = importedCols.filter(c => !usedImportedPositions.has(c.questionPosition));
+
+  // Pass 2: Greedy best-match pairing for renamed questions (wording/punctuation edits)
+  const pairCandidates = [];
+  for (const exp of unmatchedExpected) {
+    for (const imp of unmatchedImported) {
+      const sim = precomputedTokenSimilarity(exp, imp);
+      const samePosBonus = exp.expectedPosition === imp.questionPosition ? 0.08 : 0;
+      if (sim >= 0.45 || (exp.expectedPosition === imp.questionPosition && sim >= 0.35)) {
+        pairCandidates.push({ exp, imp, similarity: sim, rank: sim + samePosBonus });
+      }
+    }
+  }
+  pairCandidates.sort((a, b) => b.rank - a.rank);
+
+  const renamed = [];
+  const pairedExpPos = new Set();
+  const pairedImpPos = new Set();
+
+  for (const cand of pairCandidates) {
+    if (pairedExpPos.has(cand.exp.expectedPosition) || pairedImpPos.has(cand.imp.questionPosition)) continue;
+    pairedExpPos.add(cand.exp.expectedPosition);
+    pairedImpPos.add(cand.imp.questionPosition);
+    renamed.push({
+      formsIndex: cand.exp.formsIndex,
+      columnIndex: cand.imp.columnIndex,
+      expectedHeader: cand.exp.expectedHeader,
+      importedHeader: cand.imp.importedHeader,
+      questionId: cand.exp.questionId,
+      subQuestionId: cand.exp.subQuestionId,
+      skillId: cand.exp.skillId,
+      version: cand.exp.version,
+      similarity: cand.similarity,
+      messageAr: `تعدّلت صياغة السؤال #${cand.exp.formsIndex} من «${cand.exp.expectedHeader}» إلى «${cand.imp.importedHeader}»؛ تحقق من بقاء المهارة ومفتاح الإجابة صالحين قبل التحليل.`,
+    });
+  }
+
+  const removed = unmatchedExpected
+    .filter(exp => !pairedExpPos.has(exp.expectedPosition))
+    .map(exp => ({
+      formsIndex: exp.formsIndex,
+      expectedHeader: exp.expectedHeader,
+      questionId: exp.questionId,
+      subQuestionId: exp.subQuestionId,
+      skillId: exp.skillId,
+      version: exp.version,
+      messageAr: `السؤال #${exp.formsIndex} «${exp.expectedHeader}» محذوف أو غير موجود في ملف نتائج Forms المستورد.`,
+    }));
+
+  const added = unmatchedImported
+    .filter(imp => !pairedImpPos.has(imp.questionPosition))
+    .map(imp => ({
+      columnIndex: imp.columnIndex,
+      importedHeader: imp.importedHeader,
+      messageAr: `عمود سؤال جديد غير مسجل في خريطة القالب: «${imp.importedHeader}»؛ اربطه بمهارة ومفتاح إجابة قبل التحليل.`,
+    }));
+
+  const hasDrift = removed.length > 0 || added.length > 0 || renamed.length > 0 || duplicateHeaders.length > 0;
+  const safeForAutoSkillAnalysis = !hasDrift && expected.length > 0 && matched.length === expected.length;
+
+  let status = 'aligned';
+  let summaryAr = `تطابقت جميع الأسئلة (${matched.length}) بين خريطة القالب وملف نتائج Microsoft Forms دون انحراف.`;
+  if (!expected.length) {
+    status = 'empty_template_map';
+    summaryAr = 'خريطة القالب فارغة؛ لا يمكن التحقق من تطابق الأعمدة لتحليل المهارات.';
+  } else if (hasDrift) {
+    status = 'drift_detected_review_required';
+    summaryAr = `تم رصد انحراف في خريطة أسئلة Forms (محذوف: ${removed.length}، مضاف: ${added.length}، معدّل الصياغة: ${renamed.length}، مكرر: ${duplicateHeaders.length}) — أُوقف الربط الآلي للمهارات حتى مراجعة المعلم.`;
+  } else if (reordered.length) {
+    status = 'matched_with_reorder';
+    summaryAr = `تطابقت جميع الأسئلة (${matched.length}) مع تغيّر ترتيب ${reordered.length} منها؛ تم ربط كل عمود بمعرّف سؤاله الصحيح دون انحراف.`;
+  }
+
+  return {
+    hasDrift,
+    safeForAutoSkillAnalysis,
+    status,
+    summaryAr,
+    expectedCount: expected.length,
+    importedQuestionHeaderCount: importedCols.length,
+    ignoredMetadataHeaders,
+    matched,
+    renamed,
+    removed,
+    added,
+    reordered,
+    duplicateHeaders,
+  };
+}
+
+export { DOCX_MIME };

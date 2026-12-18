@@ -1,0 +1,15 @@
+{
+  "site": "https://upgrade-nafes.top/",
+  "worker": "upgrade-nafes-preview",
+  "version": 81,
+  "versionId": "6a7faef4-e4f4-4a40-8ecb-bb709a1c9d7f",
+  "deploymentId": "a201469d-1d92-4344-81d3-42b57636a337",
+  "deployedAt": "2026-11-02T14:19:26.181707Z",
+  "trafficPercent": 100,
+  "staticSourceCommit": "63d7f1f20f53a28cc9af38a8ea309da1f2d1be18",
+  "scope": "Recovered published modules plus schema definitions only. No production student records, sessions or secrets. Multipart framing normalized to LF on recovery; per-module hashes are recovery hashes, not claimed transport bytes.",
+  "protectedModules": [
+    "worker-v46.js"
+  ],
+  "entryCandidate": "growth-entry.js"
+}

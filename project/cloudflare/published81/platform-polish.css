@@ -1,0 +1,1625 @@
+/* Upgrade Nafes · Official NAFES Dual-Mode Home Experience v8 (/review-platform-polish.css)
+ * Light Mode (Default): Bright, airy, joyful daylight architecture using the 4 Official NAFES Logo Colors
+ *   (Navy Ink #132b35 · Turquoise #52b5c3 · Fresh Green #4db27b · Warm Apricot #f5a053).
+ * Dark Mode (html[data-theme="dark"]): Full cohesive Deep Ocean-Navy (#0c1f27 / #132b35) experience.
+ * Screen-only rules — A4 print/PDF output remains untouched. */
+
+@font-face { font-family: Nafs; src: url('/fonts/arabic-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Nafs; src: url('/fonts/arabic-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+@media screen {
+  main#main { position: relative; }
+  main#main > #loadState.loading-state {
+    position: absolute;
+    top: 24px;
+    inset-inline: 0;
+    margin: 0 auto;
+    z-index: 20;
+  }
+  .app-shell > main#main:has(> #loadState:not([hidden])) {
+    min-block-size: calc(100svh - 6rem);
+  }
+  #easy-home.nafs-start {
+    max-width: 1240px;
+    font-family: var(--nafs-font);
+    padding-top: 14px;
+  }
+
+  /* =========================================================================
+   * 1. LUMINOUS DAYLIGHT HERO (LIGHT DEFAULT) + DEEP NAVY HERO (DARK MODE)
+   * ========================================================================= */
+  #easy-home .nafs-start-hero {
+    position: relative;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
+    grid-template-areas:
+      "copy art"
+      "form art"
+      "foot foot";
+    gap: 18px 30px !important;
+    align-items: start !important;
+    padding: 32px 34px 22px !important;
+    border-radius: 30px !important;
+    background:
+      radial-gradient(600px 320px at 88% 6%, rgba(82, 181, 195, .15), transparent 68%),
+      radial-gradient(460px 260px at 48% 0%, rgba(77, 178, 123, .10), transparent 70%),
+      radial-gradient(480px 280px at 8% 92%, rgba(245, 160, 83, .14), transparent 72%),
+      linear-gradient(150deg, #ffffff 0%, #f4fbfd 54%, #fffaf4 100%) !important;
+    border: 1px solid #d1e6ec !important;
+    box-shadow:
+      0 24px 56px -28px rgba(19, 43, 53, .14),
+      inset 0 1px 0 rgba(255, 255, 255, .95) !important;
+    color: var(--nafs-ink);
+    overflow: hidden !important;
+  }
+  /* Subtle sky coordinate grid (fully overrides worker.js 6px top bar) */
+  #easy-home .nafs-start-hero::before {
+    content: '' !important;
+    position: absolute !important;
+    inset: 0 !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    background-image:
+      linear-gradient(rgba(82, 181, 195, .085) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(82, 181, 195, .085) 1px, transparent 1px) !important;
+    background-size: 38px 38px !important;
+    mask-image: radial-gradient(ellipse 80% 75% at 50% 42%, #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 42%, #000 35%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  /* Official NAFES Tri-Color Signature Hairline (#52b5c3 -> #4db27b -> #f5a053) */
+  #easy-home .nafs-start-hero::after {
+    content: '' !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 6% !important;
+    right: 6% !important;
+    height: 2.5px !important;
+    background: linear-gradient(90deg, transparent 0%, #52b5c3 28%, #4db27b 52%, #f5a053 76%, transparent 100%) !important;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  #easy-home .nafs-start-copy {
+    grid-area: copy;
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+  #easy-home .nafs-eyebrow {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 5px 14px 5px 11px;
+    border-radius: 999px;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    background: #ffffff !important;
+    border: 1px solid #c5e3eb !important;
+    color: var(--nafs-sky-deep) !important;
+    box-shadow: 0 2px 8px rgba(19, 43, 53, .05);
+  }
+  #easy-home .nafs-eyebrow i {
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: 50%;
+    background: #4db27b !important;
+    box-shadow: 0 0 8px rgba(77, 178, 123, .75);
+    animation: nafsPulse 2.4s infinite;
+  }
+  #easy-home #nafs-start-title {
+    margin: 13px 0 9px !important;
+    font-size: clamp(30px, 3.5vw, 46px) !important;
+    line-height: 1.2 !important;
+    font-weight: 700 !important;
+    letter-spacing: -.015em;
+    color: var(--nafs-ink) !important;
+  }
+  #easy-home #nafs-start-title span,
+  #easy-home #nafs-start-title .nx-grad {
+    background: var(--nafs-grad-hero-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+  }
+  #easy-home .nafs-intro {
+    font-size: clamp(14.5px, 1.18vw, 16px) !important;
+    line-height: 1.78 !important;
+    color: var(--nafs-muted) !important;
+    max-width: 520px;
+    margin: 0 !important;
+  }
+
+  /* =========================================================================
+   * 2. EFFORTLESS TACTILE VISUAL LAUNCHPAD (#nafs-quick-form — LIGHT DEFAULT)
+   * ========================================================================= */
+  #easy-home .nafs-quick-form {
+    grid-area: form;
+    position: relative;
+    z-index: 2;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 13px !important;
+    padding: 18px 20px 16px !important;
+    border-radius: 20px !important;
+    background: #ffffff !important;
+    border: 1px solid #d2e6ec !important;
+    box-shadow: 0 16px 38px -22px rgba(19, 43, 53, .14), 0 2px 6px rgba(19, 43, 53, .04) !important;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  #easy-home .nafs-quick-form:focus-within {
+    border-color: var(--nafs-sky) !important;
+    box-shadow: 0 0 0 3px rgba(82, 181, 195, .14), 0 18px 40px -22px rgba(19, 43, 53, .16) !important;
+  }
+
+  /* Top-bar V2 App Pill + Hero 4-Role Instant Switcher */
+  .nx-top-app-pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 36px; padding: 4px 13px; border-radius: 999px;
+    background: linear-gradient(135deg, #136d78 0%, #1c8566 100%);
+    color: #ffffff !important; font-size: 12.5px; font-weight: 700;
+    text-decoration: none !important; white-space: nowrap;
+    box-shadow: 0 4px 12px -4px rgba(19, 109, 120, .45);
+  }
+  .nx-hero-rolebar {
+    grid-area: copy;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px;
+    margin: 14px 0 0; position: relative; z-index: 3;
+  }
+  .nx-hero-role-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    min-height: 52px; padding: 7px 6px; border-radius: 13px;
+    border: 1.5px solid #d2e5eb; background: #ffffff; color: var(--nafs-ink);
+    cursor: pointer; transition: all .16s var(--nafs-ease);
+  }
+  .nx-hero-role-btn strong { font-size: 13.5px; line-height: 1.25; }
+  .nx-hero-role-btn small { font-size: 10.5px; color: var(--nafs-muted); }
+  .nx-hero-role-btn[aria-selected="true"] {
+    background: #126370; border-color: #126370; color: #ffffff;
+    box-shadow: 0 8px 18px -8px rgba(18, 99, 112, .55);
+  }
+  .nx-hero-role-btn[aria-selected="true"] small { color: rgba(255, 255, 255, .86); }
+  .nx-hero-role-panel {
+    grid-area: form; position: relative; z-index: 2;
+    padding: 22px; border-radius: 20px; background: #ffffff;
+    border: 1px solid #cfe3e9; box-shadow: 0 16px 36px -22px rgba(19, 43, 53, .14);
+    display: grid; gap: 12px;
+  }
+  .nx-hero-role-panel h3 { margin: 0; font-size: 18px; color: var(--nafs-ink); }
+  .nx-hero-role-panel p { margin: 0; font-size: 14px; color: var(--nafs-muted); line-height: 1.75; }
+  .nx-hero-role-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nx-role-cta {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+    padding: 8px 16px; border-radius: 12px; border: 1.5px solid #cde2e8;
+    background: #f5fbfc; color: var(--nafs-sky-deep) !important; font-size: 13.5px; font-weight: 700;
+    text-decoration: none !important; flex: 1 1 160px;
+  }
+  .nx-role-cta.is-primary {
+    background: var(--nafs-grad-apricot); border-color: transparent; color: #132b35 !important;
+    flex: 1 0 100%; box-shadow: var(--nafs-glow-amber);
+  }
+  html[data-theme="dark"] .nx-hero-role-btn { background: #10242e !important; border-color: rgba(185, 225, 231, .18) !important; color: #eef7fa !important; }
+  html[data-theme="dark"] .nx-hero-role-btn small { color: #bdd6e0 !important; }
+  html[data-theme="dark"] .nx-hero-role-btn[aria-selected="true"] { background: #52b5c3 !important; border-color: #52b5c3 !important; color: #08151c !important; }
+  html[data-theme="dark"] .nx-hero-role-btn[aria-selected="true"] strong,
+  html[data-theme="dark"] .nx-hero-role-btn[aria-selected="true"] small { color: #08151c !important; }
+  html[data-theme="dark"] .nx-hero-role-panel { background: #10242e; border-color: rgba(185, 225, 231, .18); }
+  html[data-theme="dark"] .nx-role-cta:not(.is-primary) { background: #142d39; border-color: rgba(185, 225, 231, .22); color: #8adbe6 !important; }
+  /* Hide legacy duplicate mode toggle inside #nafs-quick-form when Hero Role Bar is mounted */
+  #easy-home:has(.nx-hero-rolebar) .nafs-quick-form .journey-role-picker,
+  #easy-home:has(.nx-hero-rolebar) .nafs-quick-form .nafs-form-heading { display: none !important; }
+  @media (max-width: 640px) {
+    .nx-hero-rolebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* Sleek Segmented Mode Switcher */
+  #easy-home .nafs-quick-form .journey-role-picker {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 4px !important;
+    border-radius: 13px !important;
+    background: #eef6f8 !important;
+    border: 1px solid #d5e7ec !important;
+  }
+  #easy-home .nafs-quick-form .journey-role-picker button {
+    min-height: 38px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    border-radius: 9px !important;
+    border: 0 !important;
+    padding: 6px 14px !important;
+    background: transparent !important;
+    color: var(--nafs-muted) !important;
+    cursor: pointer;
+    transition: background-color .16s var(--nafs-ease), color .16s, box-shadow .16s;
+  }
+  #easy-home .nafs-quick-form .journey-role-picker button:hover { color: var(--nafs-ink) !important; }
+  #easy-home .nafs-quick-form .journey-role-picker button[aria-pressed="true"] {
+    background: #ffffff !important;
+    color: var(--nafs-ink) !important;
+    box-shadow: 0 4px 12px rgba(19, 43, 53, .10) !important;
+  }
+
+  /* Compact Form Heading */
+  #easy-home .nafs-form-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 !important;
+  }
+  #easy-home .nafs-form-heading h2 {
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    margin: 0 !important;
+    color: var(--nafs-ink) !important;
+  }
+  #easy-home .nafs-task-icon {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 9px !important;
+    display: grid !important;
+    place-items: center;
+    background: var(--nafs-sky-soft) !important;
+    border: 1px solid #c3e4ea !important;
+    color: var(--nafs-sky-deep) !important;
+    box-shadow: none !important;
+    flex: none;
+  }
+  #easy-home .nafs-task-icon svg { stroke: var(--nafs-sky-deep) !important; width: 16px !important; height: 16px !important; }
+  #easy-home .nafs-tag {
+    background: var(--nafs-apricot-soft) !important;
+    color: var(--nafs-apricot-deep) !important;
+    border-radius: 999px !important;
+    padding: 2px 9px !important;
+    font-size: 11px !important;
+    font-weight: 700;
+    border: 1px solid #f7d5b0 !important;
+  }
+
+  /* Tactile Visual Pill Pickers (Color-coded to NAFES Logo Hues!) */
+  #easy-home .nafs-quick-fields {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+  #easy-home .nafs-quick-fields label {
+    position: relative;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    margin: 4px 0 0 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: var(--nafs-muted) !important;
+  }
+  #easy-home .nafs-quick-fields label:first-child { margin-top: 0 !important; }
+  #easy-home .nafs-quick-fields label[hidden],
+  #easy-home .nafs-quick-fields .nx-pill-group[hidden] { display: none !important; }
+  #easy-home .nafs-quick-fields select.nx-sr-select {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    border: 0 !important;
+  }
+  .nx-pill-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 7px;
+  }
+  button.nx-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 6px 10px;
+    border-radius: 11px;
+    border: 1.5px solid #d9e9ee;
+    background: #f6fbfc;
+    color: var(--nafs-ink-2);
+    font: 700 13px var(--nafs-font);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .16s var(--nafs-ease), border-color .16s, color .16s, transform .16s var(--nafs-ease), box-shadow .16s;
+  }
+  button.nx-pill:hover:not(:disabled) {
+    background: #ffffff;
+    border-color: var(--nafs-sky);
+    color: var(--nafs-ink);
+    transform: translateY(-1px);
+  }
+  /* Grade active: NAFES Turquoise (#52b5c3) */
+  .nx-pill-group[data-pill-kind="grade"] button.nx-pill[aria-pressed="true"],
+  button.nx-pill[aria-pressed="true"] {
+    background: #e5f6f9;
+    border-color: #52b5c3;
+    color: #115865;
+    box-shadow: 0 4px 12px -4px rgba(82, 181, 195, .36);
+  }
+  button.nx-pill[aria-pressed="true"]::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3aa5b5;
+    flex: none;
+  }
+  /* Subject active: NAFES Fresh Green (#4db27b) */
+  .nx-pill-group[data-pill-kind="subject"] button.nx-pill[aria-pressed="true"] {
+    background: #e7f7ee;
+    border-color: #4db27b;
+    color: #1b6940;
+    box-shadow: 0 4px 12px -4px rgba(77, 178, 123, .36);
+  }
+  .nx-pill-group[data-pill-kind="subject"] button.nx-pill[aria-pressed="true"]::before {
+    background: #3aa66b;
+  }
+  /* Count active: NAFES Warm Apricot (#f5a053) */
+  .nx-pill-group[data-pill-kind="count"] button.nx-pill[aria-pressed="true"] {
+    background: #fff3e5;
+    border-color: #f5a053;
+    color: #a8520b;
+    box-shadow: 0 4px 12px -4px rgba(245, 160, 83, .36);
+  }
+  .nx-pill-group[data-pill-kind="count"] button.nx-pill[aria-pressed="true"]::before {
+    background: #eb8c36;
+  }
+  button.nx-pill:disabled {
+    display: none !important;
+  }
+
+  /* Official NAFES Warm Apricot Primary CTA & Crisp Secondary CTA */
+  #easy-home .journey-student-actions {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin: 4px 0 0 !important;
+  }
+  #easy-home .journey-student-actions[hidden] { display: none !important; }
+  #easy-home .nafs-start-button {
+    flex: 0 0 auto;
+    width: 100%;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-height: 48px !important;
+    max-height: 54px !important;
+    margin: 0 !important;
+    padding: 0 22px !important;
+    border-radius: 12px !important;
+    border: 0 !important;
+    background: var(--nafs-grad-apricot) !important;
+    color: #132b35 !important;
+    font-family: var(--nafs-font) !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    box-shadow: var(--nafs-glow-amber) !important;
+    transition: transform .18s var(--nafs-ease), box-shadow .18s, filter .18s !important;
+    white-space: nowrap;
+  }
+  #easy-home .journey-student-actions .nafs-start-button {
+    flex: 1 0 100%;
+    width: 100%;
+  }
+  #easy-home .nafs-start-button[hidden] { display: none !important; }
+  #easy-home .nafs-start-button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.03);
+    box-shadow: 0 14px 28px -6px rgba(245, 160, 83, .52) !important;
+  }
+  #easy-home .nafs-start-button svg { stroke: #132b35 !important; transition: transform .18s var(--nafs-ease); }
+  #easy-home .nafs-start-button:hover svg { transform: translateX(-3px); }
+  #easy-home .journey-student-actions [hidden] { display: none !important; }
+  #easy-home .journey-student-actions .journey-secondary-action:not([hidden]) {
+    flex: 1 1 140px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 40px !important;
+    padding: 0 14px !important;
+    border-radius: 11px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    border: 1px solid #d5e6ec !important;
+    color: var(--nafs-sky-deep) !important;
+    background: #f7fbfc !important;
+    white-space: nowrap;
+    text-decoration: none !important;
+    transition: background-color .16s, border-color .16s, color .16s;
+  }
+  #easy-home .journey-student-actions .journey-secondary-action:hover {
+    background: var(--nafs-sky-soft) !important;
+    border-color: var(--nafs-sky) !important;
+    color: var(--nafs-ink) !important;
+  }
+  #easy-home .journey-student-actions .journey-home-status {
+    flex-basis: 100%;
+    margin: 0 !important;
+    font-size: 12px !important;
+    color: var(--nafs-apricot-deep) !important;
+  }
+  #easy-home .journey-student-actions .journey-home-status:empty { display: none; }
+  #easy-home .nafs-form-note {
+    margin: 0 !important;
+    font-size: 11.5px !important;
+    line-height: 1.65 !important;
+    color: var(--nafs-muted) !important;
+  }
+
+  /* =========================================================================
+   * 3. DAYLIGHT LIVE QUESTION SIMULATOR COCKPIT (.nx-hero-art / .nx-cockpit)
+   * ========================================================================= */
+  .nx-hero-art {
+    grid-area: art;
+    position: relative;
+    z-index: 2;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .nx-cockpit {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 20px 20px 18px;
+    border-radius: 22px;
+    background: #ffffff;
+    border: 1px solid #cfe4ea;
+    box-shadow: 0 20px 44px -24px rgba(19, 43, 53, .14), 0 2px 6px rgba(19, 43, 53, .04);
+  }
+  .nx-cockpit-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e4f0f4;
+  }
+  .nx-cockpit-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--nafs-sky-deep);
+  }
+  .nx-cockpit-badge i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4db27b;
+    box-shadow: 0 0 8px rgba(77, 178, 123, .75);
+    animation: nafsPulse 2.4s infinite;
+  }
+  .nx-cockpit-subjects {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 10px;
+    background: #eef6f8;
+    border: 1px solid #d5e7ec;
+  }
+  button.nx-cockpit-subj {
+    border: 0;
+    background: transparent;
+    color: var(--nafs-muted);
+    font: 700 12px var(--nafs-font);
+    min-height: 36px;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color .16s, color .16s;
+  }
+  button.nx-cockpit-subj:hover { color: var(--nafs-ink); }
+  button.nx-cockpit-subj[aria-pressed="true"] {
+    background: var(--nafs-sky-deep);
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(27, 121, 136, .24);
+  }
+
+  .nx-cockpit-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--nafs-muted);
+  }
+  .nx-cockpit-skill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #fff4e8;
+    border: 1px solid #f7d4ae;
+    color: var(--nafs-apricot-deep);
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .nx-cockpit-q {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.68;
+    color: var(--nafs-ink);
+  }
+
+  .nx-cockpit-opts { display: grid; gap: 8px; }
+  button.nx-cockpit-opt {
+    width: 100%;
+    text-align: start;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1.5px solid #dcebf0;
+    background: #f9fcfd;
+    color: var(--nafs-ink);
+    font: 600 13.5px var(--nafs-font);
+    cursor: pointer;
+    transition: background-color .16s, border-color .16s, transform .16s var(--nafs-ease);
+  }
+  button.nx-cockpit-opt:hover {
+    background: #eef8fa;
+    border-color: #52b5c3;
+    transform: translateX(-2px);
+  }
+  .nx-opt-key {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: #e7f6f8;
+    border: 1px solid #c3e4ea;
+    color: var(--nafs-sky-deep);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .nx-opt-state {
+    margin-inline-start: auto;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  button.nx-cockpit-opt.is-right {
+    background: #e9f7f0;
+    border-color: #4db27b;
+    color: #165936;
+  }
+  button.nx-cockpit-opt.is-right .nx-opt-key {
+    background: #1b6f43;
+    border-color: #1b6f43;
+    color: #ffffff;
+  }
+  button.nx-cockpit-opt.is-wrong {
+    background: #fff1ee;
+    border-color: #e86b58;
+    color: #9e2d1d;
+  }
+  button.nx-cockpit-opt.is-wrong .nx-opt-key {
+    background: #b93221;
+    border-color: #b93221;
+    color: #ffffff;
+  }
+
+  .nx-cockpit-why {
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: #f3f9fb;
+    border: 1px solid #dcebf0;
+    color: var(--nafs-ink-2);
+    font-size: 12.5px;
+    line-height: 1.72;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    transition: background-color .2s, border-color .2s, color .2s;
+  }
+  .nx-cockpit-why.is-right {
+    background: #eaf8f1;
+    border-color: #9edbb9;
+    color: #185c39;
+  }
+  .nx-cockpit-why.is-wrong {
+    background: #fff5e9;
+    border-color: #f6cfa4;
+    color: #99490a;
+  }
+
+  .nx-cockpit-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #e4f0f4;
+  }
+  .nx-cockpit-meter {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 5px;
+  }
+  .nx-cockpit-meter-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--nafs-ink-2);
+  }
+  .nx-cockpit-meter-top b { color: var(--nafs-sky-deep); font-variant-numeric: tabular-nums; }
+  .nx-cockpit-track {
+    height: 7px;
+    border-radius: 999px;
+    background: #e4f0f4;
+    overflow: hidden;
+  }
+  .nx-cockpit-track i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #52b5c3 0%, #4db27b 55%, #f5a053 100%);
+    transition: width .45s var(--nafs-ease);
+  }
+  button.nx-cockpit-next {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 5px 13px;
+    border-radius: 10px;
+    border: 1px solid #c3e4ea;
+    background: #e8f6f8;
+    color: var(--nafs-sky-deep);
+    font: 700 12px var(--nafs-font);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .16s, border-color .16s, color .16s;
+  }
+  button.nx-cockpit-next:hover {
+    background: var(--nafs-sky-deep);
+    border-color: var(--nafs-sky-deep);
+    color: #ffffff;
+  }
+
+  /* =========================================================================
+   * 4. HERO INTEGRATED SHORTCUT & TRUST BAR (.nx-hero-foot)
+   * ========================================================================= */
+  .nx-hero-foot {
+    grid-area: foot;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+    padding-top: 16px;
+    margin-top: 4px;
+    border-top: 1px solid #d9eaf0;
+  }
+  #easy-home .review-home-paths {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  #easy-home .review-home-paths a {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 5px 13px !important;
+    border-radius: 999px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    background: #ffffff !important;
+    color: var(--nafs-ink-2) !important;
+    border: 1px solid #d1e5eb !important;
+    box-shadow: 0 2px 6px rgba(19, 43, 53, .04) !important;
+    transition: transform .16s var(--nafs-ease), background-color .16s, border-color .16s, color .16s;
+  }
+  #easy-home .review-home-paths a svg {
+    width: 14px !important;
+    height: 14px !important;
+    stroke: var(--nafs-sky-deep) !important;
+    flex-shrink: 0;
+  }
+  #easy-home .review-home-paths a:hover {
+    transform: translateY(-1px);
+    background: var(--nafs-sky-soft) !important;
+    border-color: var(--nafs-sky) !important;
+    color: var(--nafs-sky-deep) !important;
+  }
+
+  .nx-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    list-style: none;
+  }
+  .nx-trust li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--nafs-ink-2);
+  }
+  #easy-home .nx-trust svg {
+    width: 16px !important;
+    height: 16px !important;
+    padding: 2.5px;
+    border-radius: 50%;
+    background: #e6f7ee;
+    color: #298454;
+    stroke: #298454 !important;
+    stroke-width: 2.5 !important;
+  }
+
+  /* =========================================================================
+   * 5. QUICK-TOOLS RIBBON BELOW HERO — HIDDEN WHEN UNIFIED HUB IS MOUNTED (ZERO DUPLICATION)
+   * ========================================================================= */
+  #easy-home:has(#nafs-interactive-hub) .nafs-resource-row { display: none !important; }
+  #easy-home .nafs-resource-row { gap: 14px !important; margin: 20px 0 10px !important; }
+  #easy-home .nafs-resource-row a {
+    --tone: #298454;
+    --soft: #e9f7f0;
+    position: relative;
+    min-height: 62px !important;
+    padding: 12px 18px !important;
+    gap: 13px !important;
+    border-radius: 16px !important;
+    background: #ffffff !important;
+    border: 1px solid #d5e6eb !important;
+    box-shadow: var(--nafs-shadow-xs) !important;
+    color: var(--nafs-ink) !important;
+    font-size: 14.5px !important;
+    font-weight: 700;
+    --tone: #1c6b42;
+    transition: transform .18s var(--nafs-ease), border-color .18s, box-shadow .18s;
+  }
+  #easy-home .nafs-resource-row a:nth-child(2) { --tone: #13616e; --soft: #e7f6f8; }
+  #easy-home .nafs-resource-row a:nth-child(3) { --tone: #9e4f0e; --soft: #fff4e8; }
+  #easy-home .nafs-resource-row a:hover {
+    transform: translateY(-2px);
+    border-color: var(--nafs-border-strong) !important;
+    box-shadow: var(--nafs-shadow-sm) !important;
+  }
+  #easy-home .nafs-resource-row a > svg:first-child {
+    width: 38px !important;
+    height: 38px !important;
+    padding: 9px;
+    border-radius: 11px;
+    flex: none;
+    background: var(--soft);
+    stroke: var(--tone) !important;
+    stroke-width: 2 !important;
+  }
+  #easy-home .nafs-resource-row a > span:last-child {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #f2f8fa;
+    border: 1px solid #d7e8ed;
+    color: var(--tone);
+    font-size: 14px;
+    transition: transform .18s var(--nafs-ease), background-color .18s, color .18s, border-color .18s;
+  }
+  #easy-home .nafs-resource-row a:hover > span:last-child {
+    transform: translateX(-3px);
+    background: var(--tone);
+    border-color: var(--tone);
+    color: #ffffff;
+  }
+  #easy-home .nafs-access-note {
+    margin: 10px 0 0 !important;
+    border: 1px solid #dcebf0 !important;
+    border-radius: 14px;
+    background: #ffffff;
+    padding: 0 16px;
+  }
+  #easy-home .nafs-access-note summary {
+    color: var(--nafs-sky-deep) !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+  }
+
+  /* =========================================================================
+   * 6. SECTION HEADINGS & HUB SPACING
+   * ========================================================================= */
+  .nafs-hub-section { display: grid; gap: 64px; margin-top: 58px; }
+  .nx-section-head { text-align: center; max-width: 700px; margin: 0 auto 28px; }
+  .nx-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 13px;
+    border-radius: 999px;
+    background: var(--nafs-sky-soft);
+    border: 1px solid #c3e4ea;
+    color: var(--nafs-sky-deep);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .nx-section-head h2 {
+    margin: 10px 0 6px;
+    font-size: clamp(26px, 3.2vw, 38px);
+    line-height: 1.28;
+    letter-spacing: -.01em;
+    color: var(--nafs-ink);
+  }
+  .nx-section-head h2 span {
+    background: var(--nafs-grad-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .nx-section-head p { margin: 0; color: var(--nafs-muted); font-size: 15px; line-height: 1.8; }
+
+  /* =========================================================================
+   * 7. SYMMETRICAL 6-CARD MICRO-UI BENTO SHOWCASE (.nx-features)
+   * ========================================================================= */
+  .nx-bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .nx-tile {
+    --tone: #1c6b42;
+    --soft: #e9f7f0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 22px;
+    text-decoration: none !important;
+    color: var(--nafs-ink) !important;
+    background: #ffffff;
+    border: 1px solid #d5e6eb;
+    box-shadow: var(--nafs-shadow-xs);
+    transition: transform .22s var(--nafs-ease), box-shadow .22s var(--nafs-ease), border-color .22s;
+  }
+  a.nx-tile:hover {
+    transform: translateY(-3px);
+    border-color: var(--nafs-border-strong);
+    box-shadow: var(--nafs-shadow-md);
+  }
+  .nx-tile-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .nx-tile-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--soft);
+    color: var(--tone);
+    border: 1px solid color-mix(in srgb, var(--tone) 18%, transparent);
+    flex: none;
+  }
+  .nx-tile-ico svg {
+    width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .nx-tile-go {
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    background: #f2f8fa; color: var(--tone); font-size: 15px;
+    transition: transform .18s var(--nafs-ease), background-color .18s, color .18s;
+  }
+  a.nx-tile:hover .nx-tile-go { transform: translateX(-3px); background: var(--tone); color: #ffffff; }
+  .nx-tile-copy h3 { margin: 0 0 4px; font-size: 16.5px; line-height: 1.4; color: var(--nafs-ink); }
+  .nx-tile-copy p { margin: 0; font-size: 13px; color: var(--nafs-muted); line-height: 1.72; }
+  .nx-tile.is-wide { grid-column: span 2; }
+  .nx-tile[data-tone="teal"],
+  .nx-tile[data-tone="sky"] { --tone: #13616e; --soft: #e7f6f8; }
+  .nx-tile[data-tone="amber"] { --tone: #9e4f0e; --soft: #fff4e8; }
+  .nx-tile[data-tone="mint"] { --tone: #1c6b42; --soft: #e9f7f0; }
+
+  .nx-wide-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .98fr); gap: 18px; align-items: center; }
+
+  .nx-mini-stage {
+    border-radius: 15px; padding: 12px; background: #f3f9fb; border: 1px solid #ddecf1;
+    transition: border-color .2s, background-color .2s;
+  }
+  a.nx-tile:hover .nx-mini-stage { border-color: color-mix(in srgb, var(--tone) 34%, #ffffff); background: #f7fbfc; }
+
+  /* Micro-UI 1: Miniature A4 Paper */
+  .nx-mini-paper {
+    background: #ffffff; border: 1px solid #d7e7ec; border-radius: 11px; padding: 11px 12px;
+    box-shadow: 0 6px 14px -6px rgba(19, 43, 53, .10); display: grid; gap: 8px;
+  }
+  .nx-mp-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; border-bottom: 1.5px solid #e7f1f4; }
+  .nx-mp-head span { height: 6px; width: 48%; border-radius: 99px; background: #52b5c3; }
+  .nx-mp-badge { font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: #fff4e8; color: #c46818; direction: ltr; }
+  .nx-mp-line { height: 5px; border-radius: 99px; background: #d4e5ea; width: 90%; }
+  .nx-mp-line.short { width: 64%; }
+  .nx-mp-bubbles { display: flex; align-items: center; gap: 6px; padding-top: 2px; }
+  .nx-mp-bubbles i {
+    width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid #b3d2da;
+    font-style: normal; font-size: 9.5px; font-weight: 700; display: grid; place-items: center; color: #4f6c76;
+  }
+  .nx-mp-bubbles i.is-fill { background: #4db27b; border-color: #4db27b; color: #ffffff; }
+  .nx-mp-key { margin-inline-start: auto; font-size: 10px; font-weight: 700; color: #18633b; background: #e9f7f0; padding: 2px 7px; border-radius: 999px; }
+
+  /* Micro-UI 2: Teacher Gap Analytics Chart */
+  .nx-mini-analytics { display: grid; gap: 10px; }
+  .nx-ma-bars {
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; gap: 8px;
+    height: 78px; padding: 8px 10px 4px; border-radius: 11px; background: #ffffff; border: 1px solid #ddecf1;
+  }
+  .nx-ma-bar { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+  .nx-ma-bar i { display: block; width: 100%; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, #52b5c3, #4db27b); }
+  .nx-ma-bar.is-gap i { background: linear-gradient(180deg, #f9c697, #f5a053); }
+  .nx-ma-bar span { font-size: 9px; font-weight: 700; color: var(--nafs-muted); }
+  .nx-ma-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nx-ma-pills span { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #e8f6f8; color: var(--nafs-sky-deep); }
+
+  /* Micro-UI 3: Skill Mastery Progress Bars */
+  .nx-mini-progress { display: grid; gap: 8px; }
+  .nx-mpr-row { display: grid; gap: 4px; }
+  .nx-mpr-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--nafs-ink-2); }
+  .nx-mpr-top b { color: var(--nafs-green-deep); }
+  .nx-mpr-track { height: 6px; border-radius: 99px; background: #deedf1; overflow: hidden; }
+  .nx-mpr-track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #52b5c3, #4db27b); }
+
+  /* Micro-UI 4: Matching Game Cards */
+  .nx-mini-game { display: grid; gap: 7px; }
+  .nx-mg-pair { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+  .nx-mg-card { text-align: center; padding: 6px 8px; border-radius: 9px; background: #ffffff; border: 1px solid #d5e6eb; font-size: 11.5px; font-weight: 700; color: var(--nafs-ink); }
+  .nx-mg-pair.is-match .nx-mg-card { background: #e9f7f0; border-color: #4db27b; color: #1c5e3b; }
+  .nx-mg-dot { width: 18px; height: 18px; border-radius: 50%; background: #18663d; color: #ffffff; font-size: 10px; display: grid; place-items: center; font-weight: 700; }
+  .nx-mg-dot.is-idle { background: #dae9ee; color: #36525c; }
+
+  /* Micro-UI 5: Bright Sky-Teal Video Player Screen */
+  .nx-mini-video {
+    position: relative; border-radius: 12px; padding: 13px 12px 10px;
+    background: linear-gradient(135deg, #1b7988 0%, #3aa5b5 100%);
+    color: #ffffff; display: grid; gap: 10px;
+  }
+  .nx-mv-center { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .nx-mv-play {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--nafs-grad-apricot);
+    color: #132b35; display: grid; place-items: center; font-size: 12px;
+    box-shadow: 0 6px 14px rgba(19, 43, 53, .22); flex: none;
+  }
+  .nx-mv-meta { flex: 1; min-width: 0; }
+  .nx-mv-meta strong { display: block; font-size: 11.5px; color: #ffffff; line-height: 1.35; }
+  .nx-mv-meta small { display: block; font-size: 10px; color: rgba(235, 248, 252, .88); }
+  .nx-mv-bar { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .28); overflow: hidden; }
+  .nx-mv-bar i { display: block; width: 66%; height: 100%; background: #f9c697; border-radius: 99px; }
+
+  /* Micro-UI 6: Smart AI Assistant Mini Chat */
+  .nx-mini-ai { display: grid; gap: 7px; }
+  .nx-ai-msg { padding: 7px 10px; border-radius: 11px; font-size: 11px; line-height: 1.5; font-weight: 600; }
+  .nx-ai-msg.is-user { background: #ffffff; border: 1px solid #d5e6eb; color: var(--nafs-ink); justify-self: start; max-width: 90%; }
+  .nx-ai-msg.is-bot { background: linear-gradient(135deg, #1b7988, #369c84); color: #ffffff; justify-self: end; max-width: 94%; }
+
+  /* =========================================================================
+   * 8. CLEAN GEOMETRIC 4-ROLE EXPLORER (BRIGHT LIGHT DEFAULT — ZERO DARK SLABS)
+   * ========================================================================= */
+  .nafs-role-explorer {
+    position: relative;
+    padding: clamp(24px, 3.4vw, 40px);
+    border-radius: 28px;
+    background: #eef6f8;
+    border: 1px solid #cfe3e9;
+  }
+  .nafs-role-explorer-head { display: grid; gap: 18px; justify-items: center; }
+  .nafs-role-tabs {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+    width: 100%; max-width: 960px; padding: 6px; border-radius: 18px;
+    background: #e1eff3; border: 1px solid #c7dfe6;
+  }
+  .nafs-role-tab {
+    --tone: #298454; --soft: #e9f7f0;
+    display: flex; align-items: center; gap: 11px; padding: 9px 12px; min-height: 60px;
+    border-radius: 13px; border: 1.5px solid transparent; background: transparent;
+    cursor: pointer; font: 700 14.5px var(--nafs-font); color: var(--nafs-ink-2); text-align: start;
+  }
+  .nafs-role-tab[data-role-tab="teacher"] { --tone: #156674; --soft: #e7f6f8; }
+  .nafs-role-tab[data-role-tab="school"] { --tone: #9e4b08; --soft: #fff4e8; }
+  .nafs-role-tab[data-role-tab="parent"] { --tone: #295c73; --soft: #e9f2f6; }
+  .nafs-role-tab:hover { background: rgba(255, 255, 255, .75); }
+  .nafs-role-tab[aria-selected="true"] {
+    background: #ffffff; border-color: var(--tone); color: var(--tone);
+    box-shadow: 0 8px 20px -8px rgba(19, 43, 53, .14);
+  }
+  .nafs-role-ico {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    flex: none; background: #ffffff; color: var(--tone); border: 1px solid #d4e6eb;
+  }
+  .nafs-role-tab[aria-selected="true"] .nafs-role-ico { background: var(--tone); border-color: var(--tone); color: #ffffff; }
+  .nafs-role-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nafs-role-tab-copy { display: flex; flex-direction: column; min-width: 0; }
+  .nafs-role-tab-copy strong { font-size: 14px; line-height: 1.3; display: block; }
+  .nafs-role-tab-copy small { font-size: 11px; font-weight: 500; color: var(--nafs-muted); line-height: 1.35; display: block; }
+  #nafsRoleExplorerPanel { margin-top: 22px; }
+
+  /* Student Role Panel: White Readiness Ring + Sunlit Tri-Color Daily Challenge Card */
+  .nafs-hub-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 16px; }
+  .nafs-readiness-card,
+  .nafs-challenge-card { position: relative; overflow: hidden; border-radius: 22px; padding: 26px; }
+  .nafs-readiness-card {
+    display: flex; align-items: center; gap: 22px;
+    background: #ffffff; border: 1px solid #d5e6eb; box-shadow: var(--nafs-shadow-xs);
+  }
+  .nafs-ring-wrap { position: relative; width: 130px; height: 130px; flex: none; display: grid; place-items: center; }
+  .nafs-ring-wrap > svg.nafs-ring-svg { width: 130px !important; height: 130px !important; transform: rotate(-90deg); stroke: none !important; fill: none !important; }
+  .nafs-ring-bg { fill: none; stroke: #e3f0f4; stroke-width: 10; }
+  .nafs-ring-fill { fill: none; stroke: url(#nafsRingGrad); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.2s var(--nafs-ease); }
+  .nafs-ring-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .nafs-ring-center strong { font-size: 25px; color: var(--nafs-ink); line-height: 1.1; }
+  .nafs-ring-center small { font-size: 11.5px; color: var(--nafs-muted); }
+  .nafs-pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 9px; }
+  .nafs-streak-pill,
+  .nafs-level-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+  .nafs-streak-pill { background: #fff4e8; border: 1px solid #f7d6b3; color: var(--nafs-apricot-deep); }
+  .nafs-level-pill { background: #e7f6f8; border: 1px solid #c3e4ea; color: var(--nafs-sky-deep); }
+  .nafs-readiness-body h3 { margin: 0 0 6px; font-size: 18.5px; color: var(--nafs-ink); line-height: 1.45; }
+  .nafs-readiness-body p { margin: 0 0 12px; color: var(--nafs-muted); line-height: 1.75; font-size: 13.5px; }
+  .nafs-mini-stats { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--nafs-muted); }
+  .nafs-mini-stats strong { color: var(--nafs-ink); }
+
+  /* Sunlit Daylight Daily Challenge Card (Light Default) */
+  .nafs-challenge-card {
+    background:
+      radial-gradient(280px 200px at 8% 12%, rgba(82, 181, 195, .18), transparent 72%),
+      radial-gradient(240px 180px at 92% 90%, rgba(245, 160, 83, .18), transparent 72%),
+      linear-gradient(148deg, #ffffff 0%, #f1fafc 55%, #fff7ee 100%);
+    color: var(--nafs-ink);
+    border: 1px solid #c7e2ea;
+    box-shadow: var(--nafs-shadow-xs);
+    display: flex; flex-direction: column; justify-content: center; min-height: 214px;
+  }
+  .nafs-challenge-badge {
+    display: inline-flex; align-items: center; gap: 7px; width: fit-content; padding: 4px 12px;
+    border-radius: 999px; background: #ffffff; border: 1px solid #c3e4ea;
+    color: var(--nafs-sky-deep); font-size: 11.5px; font-weight: 700;
+  }
+  .nafs-challenge-card h3 { margin: 11px 0 6px; font-size: 20.5px; color: var(--nafs-ink); position: relative; }
+  .nafs-challenge-card p { margin: 0 0 18px; color: var(--nafs-muted); line-height: 1.75; position: relative; font-size: 13.5px; }
+  .nafs-challenge-actions { display: flex; flex-wrap: wrap; gap: 9px; position: relative; }
+  .nafs-challenge-btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px;
+    border: 0; border-radius: 12px; cursor: pointer; background: var(--nafs-grad-apricot);
+    color: #132b35; font: 700 14px var(--nafs-font); box-shadow: var(--nafs-glow-amber);
+    transition: transform .18s var(--nafs-ease), filter .18s;
+  }
+  .nafs-challenge-btn:hover { transform: translateY(-1px); filter: brightness(1.03); }
+  .nafs-challenge-btn svg { width: 15px; height: 15px; fill: currentColor; stroke: none; }
+  .nafs-challenge-secondary {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px;
+    background: #ffffff; border: 1.5px solid #cde2e8; color: var(--nafs-sky-deep) !important;
+    text-decoration: none !important; font-weight: 700; font-size: 13px;
+    transition: background-color .16s, border-color .16s, color .16s;
+  }
+  .nafs-challenge-secondary:hover { background: var(--nafs-sky-soft); border-color: var(--nafs-sky); color: var(--nafs-ink) !important; }
+
+  /* Teacher / School / Parent Panels — Clean Light Tinted Role Summary Card */
+  .nafs-role-panel {
+    --tone: #298454; --soft: #e9f7f0;
+    display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: stretch;
+  }
+  .nafs-role-panel[data-role="teacher"] { --tone: #156674; --soft: #e7f6f8; }
+  .nafs-role-panel[data-role="school"] { --tone: #9e4b08; --soft: #fff4e8; }
+  .nafs-role-panel[data-role="parent"] { --tone: #295c73; --soft: #e9f2f6; }
+  .nafs-role-hero {
+    position: relative; overflow: hidden; display: flex; flex-direction: column;
+    justify-content: space-between; gap: 14px; border-radius: 20px; padding: 22px; text-align: start;
+    background: linear-gradient(155deg, #ffffff 0%, var(--soft) 100%);
+    border: 1.5px solid color-mix(in srgb, var(--tone) 26%, #ffffff);
+    color: var(--nafs-ink);
+  }
+  .nafs-role-hero-ico {
+    width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center;
+    background: var(--tone); border: 0; color: #ffffff;
+    box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--tone) 45%, transparent);
+  }
+  .nafs-role-hero-ico svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nafs-role-hero h3 { margin: 0 0 6px; font-size: 18px; color: var(--tone); }
+  .nafs-role-hero p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--nafs-ink-2); }
+  .nafs-role-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .nafs-role-chips span {
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: #ffffff; border: 1px solid color-mix(in srgb, var(--tone) 25%, #ffffff); color: var(--tone);
+  }
+
+  .nafs-journey-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .nafs-journey-card {
+    position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px;
+    padding: 20px; border-radius: 20px; background: #ffffff; border: 1px solid #d5e6eb;
+    transition: transform .18s var(--nafs-ease), box-shadow .18s var(--nafs-ease), border-color .18s;
+  }
+  .nafs-journey-card:hover { transform: translateY(-2px); box-shadow: var(--nafs-shadow-sm); border-color: var(--nafs-border-strong); }
+  .nafs-journey-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .nafs-step-num { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 13.5px; font-weight: 700; color: #fff; background: var(--tone); }
+  .nafs-journey-card-icon { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--soft); color: var(--tone); }
+  .nafs-journey-card-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nafs-journey-card h3 { margin: 0; font-size: 15.5px; color: var(--nafs-ink); line-height: 1.45; }
+  .nafs-journey-card p { margin: 0; font-size: 13px; color: var(--nafs-muted); line-height: 1.75; flex: 1; }
+  .nafs-journey-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: 700; font-size: 13.5px; color: var(--tone) !important; text-decoration: none !important; }
+  .nafs-journey-link svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .18s var(--nafs-ease); }
+  .nafs-journey-link:hover svg { transform: translateX(-3px); }
+
+  /* =========================================================================
+   * 9. SUNLIT TRI-COLOR SUGGESTIONS BANNER (LIGHT DEFAULT)
+   * ========================================================================= */
+  .nafs-suggest-banner {
+    position: relative; overflow: hidden; display: flex; align-items: center;
+    justify-content: space-between; gap: 22px; flex-wrap: wrap; padding: 28px 34px; border-radius: 26px;
+    background:
+      radial-gradient(360px 210px at 10% 50%, rgba(245, 160, 83, .18), transparent 70%),
+      radial-gradient(380px 220px at 90% 20%, rgba(82, 181, 195, .18), transparent 72%),
+      linear-gradient(135deg, #f0f9fb 0%, #f1faf5 52%, #fff6eb 100%);
+    border: 1px solid #c9e3ea;
+    color: var(--nafs-ink);
+    box-shadow: var(--nafs-shadow-sm);
+  }
+  .nafs-suggest-copy { position: relative; display: flex; align-items: center; gap: 16px; }
+  .nafs-suggest-icon {
+    width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center;
+    background: #ffffff; border: 1px solid #f7d5b0; color: var(--nafs-apricot-deep);
+    box-shadow: var(--nafs-shadow-xs); flex: none;
+  }
+  .nafs-suggest-icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .nafs-suggest-copy h2,
+  .nafs-suggest-copy h3 { margin: 0 0 3px; font-size: 19.5px; color: var(--nafs-ink); }
+  .nafs-suggest-copy p { margin: 0; font-size: 14px; color: var(--nafs-muted); line-height: 1.75; }
+  .nafs-suggest-cta {
+    position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 46px;
+    padding: 0 22px; border-radius: 12px; background: var(--nafs-grad-apricot);
+    color: #132b35 !important; text-decoration: none !important; font-size: 14px; font-weight: 700;
+    box-shadow: var(--nafs-glow-amber); transition: transform .18s var(--nafs-ease), filter .18s;
+  }
+  .nafs-suggest-cta:hover { transform: translateY(-1px); filter: brightness(1.03); }
+  .nafs-suggest-cta svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+  /* =========================================================================
+   * 10. FULL COHESIVE DARK MODE OVERRIDES (html[data-theme="dark"])
+   * ========================================================================= */
+  html[data-theme="dark"] #easy-home .nafs-start-hero {
+    background:
+      radial-gradient(640px 340px at 88% 8%, rgba(82, 181, 195, .24), transparent 68%),
+      radial-gradient(480px 300px at 48% 2%, rgba(77, 178, 123, .14), transparent 70%),
+      radial-gradient(460px 280px at 10% 90%, rgba(245, 160, 83, .16), transparent 72%),
+      linear-gradient(148deg, #0c1f27 0%, #132b35 48%, #1a404f 100%) !important;
+    border-color: rgba(185, 225, 231, .20) !important;
+    box-shadow: 0 32px 72px -28px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .12) !important;
+    color: #ffffff;
+  }
+  html[data-theme="dark"] #easy-home .nafs-start-hero::before {
+    background-image:
+      linear-gradient(rgba(185, 225, 231, .055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(185, 225, 231, .055) 1px, transparent 1px) !important;
+  }
+  html[data-theme="dark"] #easy-home .nafs-eyebrow {
+    background: rgba(82, 181, 195, .15) !important;
+    border-color: rgba(124, 215, 228, .32) !important;
+    color: #a4e5ee !important;
+    box-shadow: none;
+  }
+  html[data-theme="dark"] #easy-home #nafs-start-title { color: #ffffff !important; }
+  html[data-theme="dark"] #easy-home .nafs-intro { color: rgba(220, 238, 244, .84) !important; }
+
+  html[data-theme="dark"] #easy-home .nafs-quick-form {
+    background: rgba(255, 255, 255, .06) !important;
+    border-color: rgba(185, 225, 231, .16) !important;
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 16px 36px -18px rgba(0, 0, 0, .4) !important;
+  }
+  html[data-theme="dark"] #easy-home .nafs-quick-form .journey-role-picker {
+    background: rgba(8, 21, 27, .64) !important;
+    border-color: rgba(185, 225, 231, .13) !important;
+  }
+  html[data-theme="dark"] #easy-home .nafs-quick-form .journey-role-picker button { color: rgba(214, 234, 240, .80) !important; }
+  html[data-theme="dark"] #easy-home .nafs-quick-form .journey-role-picker button[aria-pressed="true"] {
+    background: #ffffff !important; color: #132b35 !important;
+  }
+  html[data-theme="dark"] #easy-home .nafs-form-heading h2 { color: #ffffff !important; }
+  html[data-theme="dark"] #easy-home .nafs-task-icon {
+    background: rgba(82, 181, 195, .18) !important; border-color: rgba(124, 215, 228, .32) !important;
+  }
+  html[data-theme="dark"] #easy-home .nafs-task-icon svg { stroke: #8adbe6 !important; }
+  html[data-theme="dark"] #easy-home .nafs-tag {
+    background: rgba(245, 160, 83, .18) !important; color: #ffc58a !important; border-color: rgba(245, 160, 83, .36) !important;
+  }
+  html[data-theme="dark"] #easy-home .nafs-quick-fields label { color: rgba(208, 232, 239, .86) !important; }
+  html[data-theme="dark"] #easy-home button.nx-pill {
+    border-color: rgba(255, 255, 255, .15) !important; background: rgba(255, 255, 255, .06) !important; color: rgba(235, 246, 250, .92) !important;
+  }
+  html[data-theme="dark"] #easy-home button.nx-pill:hover:not(:disabled) {
+    background: rgba(255, 255, 255, .12) !important; border-color: rgba(124, 215, 228, .48) !important; color: #ffffff !important;
+  }
+  html[data-theme="dark"] #easy-home .nx-pill-group[data-pill-kind="grade"] button.nx-pill[aria-pressed="true"],
+  html[data-theme="dark"] #easy-home button.nx-pill[aria-pressed="true"] {
+    background: rgba(82, 181, 195, .24) !important; border-color: #52b5c3 !important; color: #ffffff !important;
+  }
+  html[data-theme="dark"] #easy-home button.nx-pill[aria-pressed="true"]::before { background: #7cd7e4 !important; box-shadow: 0 0 8px #7cd7e4; }
+  html[data-theme="dark"] #easy-home .nx-pill-group[data-pill-kind="subject"] button.nx-pill[aria-pressed="true"] {
+    background: rgba(77, 178, 123, .24) !important; border-color: #4db27b !important; color: #ffffff !important;
+  }
+  html[data-theme="dark"] #easy-home .nx-pill-group[data-pill-kind="subject"] button.nx-pill[aria-pressed="true"]::before { background: #7be0a7 !important; box-shadow: 0 0 8px #7be0a7; }
+  html[data-theme="dark"] #easy-home .nx-pill-group[data-pill-kind="count"] button.nx-pill[aria-pressed="true"] {
+    background: rgba(245, 160, 83, .24) !important; border-color: #f5a053 !important; color: #ffffff !important;
+  }
+  html[data-theme="dark"] #easy-home .nx-pill-group[data-pill-kind="count"] button.nx-pill[aria-pressed="true"]::before { background: #ffc07f !important; box-shadow: 0 0 8px #ffc07f; }
+  html[data-theme="dark"] #easy-home button.nx-pill:disabled { opacity: .34; background: rgba(255, 255, 255, .03) !important; }
+  html[data-theme="dark"] #easy-home .journey-student-actions .journey-secondary-action {
+    border-color: rgba(185, 225, 231, .22) !important; color: #e8f6f9 !important; background: rgba(255, 255, 255, .07) !important;
+  }
+  html[data-theme="dark"] #easy-home .journey-student-actions .journey-secondary-action:hover {
+    background: rgba(82, 181, 195, .20) !important; border-color: rgba(124, 215, 228, .52) !important; color: #ffffff !important;
+  }
+  html[data-theme="dark"] #easy-home .nafs-form-note { color: rgba(196, 222, 232, .68) !important; }
+
+  /* Dark Cockpit */
+  html[data-theme="dark"] .nx-cockpit {
+    background: linear-gradient(168deg, rgba(10, 26, 34, .90) 0%, rgba(16, 40, 50, .86) 100%) !important;
+    border-color: rgba(124, 215, 228, .24) !important;
+    box-shadow: 0 22px 48px -20px rgba(0, 0, 0, .48), inset 0 1px 0 rgba(255, 255, 255, .11) !important;
+  }
+  html[data-theme="dark"] .nx-cockpit-bar,
+  html[data-theme="dark"] .nx-cockpit-foot { border-color: rgba(255, 255, 255, .10) !important; }
+  html[data-theme="dark"] .nx-cockpit-badge { color: #9ce3ed !important; }
+  html[data-theme="dark"] .nx-cockpit-subjects { background: rgba(255, 255, 255, .06) !important; border-color: rgba(255, 255, 255, .11) !important; }
+  html[data-theme="dark"] button.nx-cockpit-subj { color: rgba(214, 234, 240, .82) !important; background: transparent !important; }
+  html[data-theme="dark"] button.nx-cockpit-subj[aria-pressed="true"] { background: #ffffff !important; color: #132b35 !important; }
+  html[data-theme="dark"] .nx-cockpit-meta { color: rgba(214, 234, 240, .82) !important; }
+  html[data-theme="dark"] .nx-cockpit-skill { background: rgba(245, 160, 83, .16) !important; border-color: rgba(245, 160, 83, .34) !important; color: #ffc58a !important; }
+  html[data-theme="dark"] .nx-cockpit-q { color: #ffffff !important; }
+  html[data-theme="dark"] button.nx-cockpit-opt {
+    border-color: rgba(255, 255, 255, .14) !important; background: rgba(255, 255, 255, .06) !important; color: rgba(242, 250, 253, .96) !important;
+  }
+  html[data-theme="dark"] button.nx-cockpit-opt:hover { background: rgba(82, 181, 195, .16) !important; border-color: rgba(124, 215, 228, .48) !important; }
+  html[data-theme="dark"] .nx-opt-key { background: rgba(82, 181, 195, .16) !important; border-color: rgba(124, 215, 228, .28) !important; color: #9ce3ed !important; }
+  html[data-theme="dark"] button.nx-cockpit-opt.is-right { background: rgba(77, 178, 123, .24) !important; border-color: #4db27b !important; color: #ffffff !important; }
+  html[data-theme="dark"] button.nx-cockpit-opt.is-right .nx-opt-key { background: #4db27b !important; border-color: #4db27b !important; color: #0b2418 !important; }
+  html[data-theme="dark"] button.nx-cockpit-opt.is-wrong { background: rgba(232, 107, 88, .22) !important; border-color: #f39586 !important; color: #ffe2dc !important; }
+  html[data-theme="dark"] button.nx-cockpit-opt.is-wrong .nx-opt-key { background: #ffb4a8 !important; border-color: #ffb4a8 !important; color: #2a0a06 !important; }
+  html[data-theme="dark"] .nx-cockpit-why { background: rgba(255, 255, 255, .06) !important; border-color: rgba(255, 255, 255, .12) !important; color: rgba(214, 234, 240, .88) !important; }
+  html[data-theme="dark"] .nx-cockpit-why.is-right { background: rgba(77, 178, 123, .18) !important; border-color: rgba(111, 212, 156, .40) !important; color: #dcfce9 !important; }
+  html[data-theme="dark"] .nx-cockpit-why.is-wrong { background: rgba(245, 160, 83, .18) !important; border-color: rgba(245, 160, 83, .38) !important; color: #ffe7ce !important; }
+  html[data-theme="dark"] .nx-cockpit-meter-top { color: rgba(220, 238, 244, .84) !important; }
+  html[data-theme="dark"] .nx-cockpit-meter-top b { color: #8adbe6 !important; }
+  html[data-theme="dark"] .nx-cockpit-track { background: rgba(255, 255, 255, .12) !important; }
+  html[data-theme="dark"] button.nx-cockpit-next {
+    border-color: rgba(82, 181, 195, .36) !important; background: rgba(82, 181, 195, .16) !important; color: #b4edf5 !important;
+  }
+  html[data-theme="dark"] button.nx-cockpit-next:hover { background: rgba(82, 181, 195, .30) !important; color: #ffffff !important; }
+
+  /* Dark Hero Footer Bar */
+  html[data-theme="dark"] .nx-hero-foot { border-top-color: rgba(255, 255, 255, .10); }
+  html[data-theme="dark"] #easy-home .review-home-paths a {
+    background: rgba(255, 255, 255, .07) !important; color: rgba(235, 246, 250, .92) !important;
+    border-color: rgba(185, 225, 231, .16) !important; box-shadow: none !important;
+  }
+  html[data-theme="dark"] #easy-home .review-home-paths a svg { stroke: #7cd7e4 !important; }
+  html[data-theme="dark"] #easy-home .review-home-paths a:hover {
+    background: rgba(82, 181, 195, .20) !important; border-color: rgba(124, 215, 228, .50) !important; color: #ffffff !important;
+  }
+  html[data-theme="dark"] .nx-trust li { color: rgba(208, 231, 238, .82); }
+  html[data-theme="dark"] #easy-home .nx-trust svg { background: rgba(77, 178, 123, .22); stroke: #7be0a7 !important; color: #7be0a7; }
+
+  /* Dark Quick-Tools, Bento Grid & Micro-UI Previews */
+  html[data-theme="dark"] #easy-home .nafs-resource-row a {
+    background: #10242e !important; border-color: rgba(185, 225, 231, .16) !important; color: #eef7fa !important;
+    --soft: rgba(77, 178, 123, .16); --tone: #7be0a7;
+  }
+  html[data-theme="dark"] #easy-home .nafs-resource-row a:nth-child(2) { --soft: rgba(82, 181, 195, .18); --tone: #7cd7e4; }
+  html[data-theme="dark"] #easy-home .nafs-resource-row a:nth-child(3) { --soft: rgba(245, 160, 83, .18); --tone: #ffc58a; }
+  html[data-theme="dark"] #easy-home .nafs-resource-row a > span:last-child { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); }
+  html[data-theme="dark"] #easy-home .nafs-access-note { background: #10242e !important; border-color: rgba(185, 225, 231, .16) !important; color: #d6ebf2 !important; }
+  html[data-theme="dark"] #easy-home .nafs-access-note p,
+  html[data-theme="dark"] #easy-home .nafs-access-note b,
+  html[data-theme="dark"] #easy-home .nafs-eyebrow span,
+  html[data-theme="dark"] .nx-cockpit-meta span { color: #d6ebf2 !important; }
+  html[data-theme="dark"] #easy-home .nafs-access-note summary { color: #8adbe6 !important; }
+  html[data-theme="dark"] .nx-kicker { background: rgba(82, 181, 195, .14); border-color: rgba(82, 181, 195, .32); color: #8adbe6; }
+  html[data-theme="dark"] .nx-tile { background: #10242e; border-color: rgba(185, 225, 231, .16); color: #eef7fa !important; --soft: rgba(77, 178, 123, .16); --tone: #7be0a7; }
+  html[data-theme="dark"] .nx-tile[data-tone="teal"],
+  html[data-theme="dark"] .nx-tile[data-tone="sky"] { --soft: rgba(82, 181, 195, .16); --tone: #7cd7e4; }
+  html[data-theme="dark"] .nx-tile[data-tone="amber"] { --soft: rgba(245, 160, 83, .16); --tone: #ffc58a; }
+  html[data-theme="dark"] .nx-tile-go { background: rgba(255, 255, 255, .07); }
+  html[data-theme="dark"] .nx-mini-stage { background: #0b1c24; border-color: rgba(185, 225, 231, .12); }
+  html[data-theme="dark"] a.nx-tile:hover .nx-mini-stage { background: #0d212b; border-color: rgba(124, 215, 228, .30); }
+  html[data-theme="dark"] .nx-mini-paper,
+  html[data-theme="dark"] .nx-ma-bars,
+  html[data-theme="dark"] .nx-mg-card,
+  html[data-theme="dark"] .nx-ai-msg.is-user { background: #132b35; border-color: rgba(185, 225, 231, .16); color: #eef7fa; }
+  html[data-theme="dark"] .nx-mp-head { border-bottom-color: rgba(255, 255, 255, .10); }
+  html[data-theme="dark"] .nx-mp-line { background: rgba(185, 225, 231, .20); }
+  html[data-theme="dark"] .nx-mp-bubbles i { border-color: rgba(185, 225, 231, .32); color: #a7c5d0; }
+  html[data-theme="dark"] .nx-mp-key { background: rgba(77, 178, 123, .20); color: #7be0a7; }
+  html[data-theme="dark"] .nx-ma-pills span { background: rgba(82, 181, 195, .16); color: #8adbe6; }
+  html[data-theme="dark"] .nx-mpr-track { background: rgba(255, 255, 255, .10); }
+  html[data-theme="dark"] .nx-mpr-top b { color: #7be0a7; }
+  html[data-theme="dark"] .nx-mg-pair.is-match .nx-mg-card { background: rgba(77, 178, 123, .18); border-color: #4db27b; color: #dcfce9; }
+  html[data-theme="dark"] .nx-mg-dot { background: #18663d; color: #ffffff; }
+  html[data-theme="dark"] .nx-mg-dot.is-idle { background: rgba(255, 255, 255, .10); color: #cde2ea; }
+  html[data-theme="dark"] .footer-nafs span { color: #b8d8e3 !important; }
+
+  /* Dark 4-Role Explorer & Suggestions Banner */
+  html[data-theme="dark"] .nafs-role-explorer { background: #0d2029; border-color: rgba(185, 225, 231, .14); }
+  html[data-theme="dark"] .nafs-role-tabs { background: #08151b; border-color: rgba(185, 225, 231, .12); }
+  html[data-theme="dark"] .nafs-role-tab { color: #cde2ea; --tone: #7be0a7; }
+  html[data-theme="dark"] .nafs-role-tab[data-role-tab="teacher"] { --tone: #7cd7e4; }
+  html[data-theme="dark"] .nafs-role-tab[data-role-tab="school"] { --tone: #ffc58a; }
+  html[data-theme="dark"] .nafs-role-tab[data-role-tab="parent"] { --tone: #9ce3ed; }
+  html[data-theme="dark"] .nafs-role-tab:hover { background: rgba(255, 255, 255, .06); }
+  html[data-theme="dark"] .nafs-role-tab[aria-selected="true"] { background: #132b35; border-color: var(--tone); color: var(--tone); }
+  html[data-theme="dark"] .nafs-role-ico { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); }
+  html[data-theme="dark"] .nafs-role-tab[aria-selected="true"] .nafs-role-ico { background: var(--tone); border-color: var(--tone); color: #091820; }
+  html[data-theme="dark"] .nafs-readiness-card,
+  html[data-theme="dark"] .nafs-journey-card { background: #10242e; border-color: rgba(185, 225, 231, .16); }
+  html[data-theme="dark"] .nafs-ring-bg { stroke: rgba(255, 255, 255, .10); }
+  html[data-theme="dark"] .nafs-ring-center strong { color: #ffffff; }
+  html[data-theme="dark"] .nafs-streak-pill { background: rgba(245, 160, 83, .16); border-color: rgba(245, 160, 83, .34); color: #ffc58a; }
+  html[data-theme="dark"] .nafs-level-pill { background: rgba(82, 181, 195, .16); border-color: rgba(82, 181, 195, .34); color: #8adbe6; }
+  html[data-theme="dark"] .nafs-challenge-card {
+    background:
+      radial-gradient(300px 220px at 8% 12%, rgba(82, 181, 195, .24), transparent 72%),
+      radial-gradient(240px 180px at 92% 90%, rgba(245, 160, 83, .20), transparent 72%),
+      linear-gradient(148deg, #0d2029 0%, #132b35 55%, #1b4353 100%);
+    border-color: rgba(185, 225, 231, .22); color: #ffffff;
+  }
+  html[data-theme="dark"] .nafs-challenge-badge { background: rgba(82, 181, 195, .18); border-color: rgba(124, 215, 228, .34); color: #a4e5ee; }
+  html[data-theme="dark"] .nafs-challenge-card h3 { color: #ffffff; }
+  html[data-theme="dark"] .nafs-challenge-card p { color: rgba(214, 234, 240, .84); }
+  html[data-theme="dark"] .nafs-challenge-secondary { background: rgba(255, 255, 255, .08); border-color: rgba(185, 225, 231, .22); color: #e8f6f9 !important; }
+  .nafs-how-it-works { --tone: #156674; --soft: #e7f6f8; }
+  html[data-theme="dark"] .nafs-how-it-works { --tone: #7cd7e4; --soft: rgba(82, 181, 195, .16); }
+  html[data-theme="dark"] .nafs-role-panel { --tone: #7be0a7; --soft: rgba(77, 178, 123, .16); }
+  html[data-theme="dark"] .nafs-role-panel[data-role="teacher"] { --tone: #7cd7e4; --soft: rgba(82, 181, 195, .16); }
+  html[data-theme="dark"] .nafs-role-panel[data-role="school"] { --tone: #ffc58a; --soft: rgba(245, 160, 83, .16); }
+  html[data-theme="dark"] .nafs-role-panel[data-role="parent"] { --tone: #9ce3ed; --soft: rgba(82, 181, 195, .14); }
+  html[data-theme="dark"] .nafs-role-hero {
+    background: linear-gradient(155deg, #10242e 0%, #173846 100%);
+    border-color: rgba(185, 225, 231, .20); color: #ffffff;
+  }
+  html[data-theme="dark"] .nafs-role-hero-ico { background: rgba(82, 181, 195, .18); border: 1px solid rgba(124, 215, 228, .34); color: #8adbe6; box-shadow: none; }
+  html[data-theme="dark"] .nafs-role-hero h3 { color: #ffffff; }
+  html[data-theme="dark"] .nafs-role-hero p { color: rgba(214, 234, 240, .82); }
+  html[data-theme="dark"] .nafs-role-chips span { background: rgba(255, 255, 255, .08); border-color: rgba(185, 225, 231, .16); color: #a4e5ee; }
+  html[data-theme="dark"] .nafs-step-num { color: #091820; }
+  html[data-theme="dark"] .nafs-suggest-banner {
+    background:
+      radial-gradient(380px 220px at 10% 50%, rgba(245, 160, 83, .18), transparent 70%),
+      radial-gradient(380px 220px at 90% 20%, rgba(82, 181, 195, .20), transparent 72%),
+      linear-gradient(148deg, #0d2029 0%, #132b35 55%, #1b4353 100%);
+    border-color: rgba(185, 225, 231, .22); color: #ffffff;
+  }
+  html[data-theme="dark"] .nafs-suggest-icon { background: rgba(245, 160, 83, .16); border-color: rgba(245, 160, 83, .38); color: #ffc58a; }
+  html[data-theme="dark"] .nafs-suggest-copy h2,
+  html[data-theme="dark"] .nafs-suggest-copy h3 { color: #ffffff; }
+  html[data-theme="dark"] .nafs-suggest-copy p { color: rgba(214, 234, 240, .84); }
+
+  /* Guard SVG sizing against easy.css overrides */
+  #easy-home .nx-tile h3 { color: var(--nafs-ink); }
+  #easy-home .nafs-journey-card-icon svg { width: 19px; height: 19px; }
+  #easy-home .nafs-journey-link svg { width: 15px; height: 15px; stroke-width: 2; }
+  #easy-home .nx-tile-ico svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; }
+  #easy-home .nafs-role-ico svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; }
+  #easy-home .nafs-role-hero-ico svg { width: 26px; height: 26px; stroke: currentColor; stroke-width: 2; }
+  #easy-home .nafs-suggest-icon svg { width: 25px; height: 25px; stroke-width: 2; }
+  #easy-home .nafs-suggest-cta svg { width: 17px; height: 17px; stroke-width: 2; }
+  #easy-home .nafs-challenge-btn svg { width: 15px; height: 15px; fill: currentColor; stroke: none; }
+  #easy-home .nafs-ring-wrap > svg.nafs-ring-svg { width: 130px !important; height: 130px !important; }
+
+  /* =========================================================================
+   * 11. RESPONSIVE BREAKPOINTS
+   * ========================================================================= */
+  @media (max-width: 1080px) {
+    .nx-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nafs-role-panel { grid-template-columns: 1fr; }
+    .nafs-role-hero { flex-direction: row; align-items: center; flex-wrap: wrap; }
+  }
+  @media (max-width: 960px) {
+    #easy-home .nafs-start-hero {
+      grid-template-columns: 1fr !important;
+      grid-template-areas:
+        "copy"
+        "form"
+        "art"
+        "foot";
+      padding: 24px 22px 20px !important;
+      gap: 20px !important;
+    }
+    .nafs-hub-grid { grid-template-columns: 1fr; }
+    .nafs-role-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 650px) {
+    #easy-home.nafs-start { padding-top: 8px; }
+    #easy-home .nafs-start-hero {
+      padding: 20px 16px 18px !important;
+      border-radius: 24px !important;
+      gap: 16px !important;
+    }
+    #easy-home .nafs-start-hero::before {
+      right: 0 !important; width: auto !important; height: auto !important; box-shadow: none !important;
+    }
+    #easy-home #nafs-start-title { font-size: 28px !important; margin-top: 10px !important; }
+    #easy-home .nafs-quick-form { padding: 14px !important; border-radius: 17px !important; }
+    .nx-pill-group { gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    button.nx-pill { font-size: 12px; padding: 5px 6px; min-height: 38px; }
+    #easy-home .journey-student-actions .nafs-start-button,
+    #easy-home .journey-student-actions .journey-secondary-action,
+    #easy-home .nafs-start-button { width: 100% !important; flex: 1 1 100%; }
+    .nx-cockpit { padding: 15px 14px 14px; border-radius: 18px; }
+    .nx-cockpit-q { font-size: 14.5px; }
+    button.nx-cockpit-opt { padding: 9px 10px; font-size: 13px; }
+    .nx-cockpit-foot { flex-direction: column; align-items: stretch; }
+    button.nx-cockpit-next { justify-content: center; }
+    #easy-home .review-home-paths a { min-height: 34px; font-size: 12px !important; padding: 4px 11px !important; }
+    #easy-home .nafs-resource-row { grid-template-columns: 1fr !important; gap: 10px !important; }
+    .nafs-hub-section { gap: 46px; margin-top: 42px; }
+    .nafs-role-explorer { padding: 18px 14px; border-radius: 22px; }
+    .nafs-role-tab { min-height: 54px; padding: 8px; gap: 8px; font-size: 13.5px; border-radius: 12px; }
+    .nafs-role-ico { width: 34px; height: 34px; border-radius: 10px; }
+    .nafs-role-tab-copy small { display: none; }
+    .nafs-readiness-card { flex-direction: column; text-align: center; padding: 20px 16px; }
+    .nafs-pill-row, .nafs-mini-stats { justify-content: center; }
+    .nafs-challenge-card { padding: 20px 18px; }
+    .nafs-journey-grid { grid-template-columns: 1fr; }
+    .nx-bento { grid-template-columns: 1fr; }
+    .nx-tile.is-wide { grid-column: auto; }
+    .nx-wide-body { grid-template-columns: 1fr; }
+    .nafs-suggest-banner { padding: 22px 18px; border-radius: 20px; }
+    .nafs-suggest-cta { width: 100%; justify-content: center; }
+  }
+  @media (max-width: 380px) {
+    .nx-pill-group { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    button.nx-pill { white-space: normal; text-align: center; font-size: 12px !important; line-height: 1.35; padding: 6px 5px !important; gap: 4px; min-height: 44px; }
+    button.nx-pill[aria-pressed="true"]::before { display: none; }
+    .nx-cockpit-subjects { width: 100%; justify-content: space-between; }
+    button.nx-cockpit-subj { flex: 1 1 auto; text-align: center; padding: 6px 8px; min-height: 44px; }
+  }
+
+  /* ---------- Learning Views Clarity, Mastery Map & Dual-Mode Support ---------- */
+  .nafs-mastery-map {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+    width: 100%;
+  }
+  .nafs-mastery-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .nafs-mastery-pill.is-mastered { background: #e8f7ef; color: #0e623c; border-color: #b7e3cb; }
+  .nafs-mastery-pill.is-review { background: #fff4e3; color: #9a5708; border-color: #f3d29c; }
+  .nafs-mastery-pill.is-ready { background: #eef5f4; color: #264f57; border-color: #cde0dd; }
+  html[data-theme="dark"] .nafs-mastery-pill.is-mastered { background: rgba(45, 180, 115, .18); color: #9af0c4; border-color: rgba(77, 178, 123, .4); }
+  html[data-theme="dark"] .nafs-mastery-pill.is-review { background: rgba(245, 160, 83, .18); color: #ffd09e; border-color: rgba(245, 160, 83, .4); }
+  html[data-theme="dark"] .nafs-mastery-pill.is-ready { background: rgba(82, 181, 195, .16); color: #bceef5; border-color: rgba(82, 181, 195, .36); }
+
+  .nafs-skill-labs {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed #c8ddd7;
+    display: grid;
+    gap: 8px;
+  }
+  html[data-theme="dark"] .nafs-skill-labs { border-top-color: rgba(148, 197, 192, .25); }
+  .nafs-skill-labs-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #24575c;
+  }
+  html[data-theme="dark"] .nafs-skill-labs-label { color: #a7d8de; }
+  .nafs-skill-labs-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nafs-lab-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #eef8f5;
+    border: 1px solid #b5d8ce;
+    color: #0e5d53 !important;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .nafs-lab-pill:hover {
+    transform: translateY(-1px);
+    background: #dff2ec;
+    border-color: #0e6358;
+  }
+  html[data-theme="dark"] .nafs-lab-pill {
+    background: rgba(22, 118, 130, .24);
+    border-color: rgba(82, 181, 195, .42);
+    color: #c6f3f7 !important;
+  }
+  html[data-theme="dark"] .nafs-lab-pill:hover {
+    background: rgba(22, 118, 130, .38);
+    border-color: #6fd3e0;
+  }
+
+  .nafs-mode-badge {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 4px 11px;
+    margin-bottom: 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: #eaf5f2;
+    color: #0f5f54;
+    border: 1px solid #c3dfd7;
+  }
+  .nafs-mode-badge.mode-test { background: #fff3df; color: #965206; border-color: #f0cf97; }
+  .nafs-mode-badge.mode-sectioned { background: #fdeee3; color: #8c4308; border-color: #efc29a; }
+  .nafs-mode-badge.mode-timed { background: #eef0fb; color: #2b3f8c; border-color: #c5cdf0; }
+  .nafs-mode-badge.mode-diagnostic { background: #e8f3fa; color: #12567a; border-color: #bad9ec; }
+  html[data-theme="dark"] .nafs-mode-badge { background: rgba(45, 180, 115, .18); color: #9ef0c6; border-color: rgba(77, 178, 123, .38); }
+  html[data-theme="dark"] .nafs-mode-badge.mode-test,
+  html[data-theme="dark"] .nafs-mode-badge.mode-sectioned { background: rgba(245, 160, 83, .18); color: #ffd19e; border-color: rgba(245, 160, 83, .4); }
+  html[data-theme="dark"] .nafs-mode-badge.mode-timed { background: rgba(125, 146, 242, .2); color: #d1dafb; border-color: rgba(125, 146, 242, .42); }
+  html[data-theme="dark"] .nafs-mode-badge.mode-diagnostic { background: rgba(82, 181, 195, .2); color: #bceef5; border-color: rgba(82, 181, 195, .42); }
+
+  /* Eliminate duplicate second grade/subject & progress box when #easy-home is active */
+  body:has(#easy-home:not([hidden])) #learningArea .home-launch-panel > .catalog-context,
+  body:has(#easy-home:not([hidden])) #learningArea .home-workspace > .home-progress {
+    display: none !important;
+  }
+}
+
+@media print {
+  .nx-hero-art, .nx-hero-foot, .nafs-hub-section, .nx-trust, .nx-pill-group, .nafs-smart-fab, dialog.nafs-assistant-dialog { display: none !important; }
+}

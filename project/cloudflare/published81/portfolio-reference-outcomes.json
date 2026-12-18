@@ -1,0 +1,2133 @@
+{
+  "version": 1,
+  "sourceTitle": "المهارات المستهدفة في نافس",
+  "officialDocumentTitle": "وثيقة نواتج التعلم للاختبارات الوطنية ٢٠٢٦",
+  "officialDocumentUrl": "https://media.etec.gov.sa/media/sszdnh2h/%D9%86%D9%88%D8%A7%D8%AA%D8%AC-%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%85-2026.pdf",
+  "skills": {
+    "R3-01": {
+      "guidePage": 4,
+      "outcomeIds": [
+        "3-2-1-1-1"
+      ]
+    },
+    "R3-02": {
+      "guidePage": 4,
+      "outcomeIds": [
+        "3-2-1-1-1"
+      ]
+    },
+    "R3-03": {
+      "guidePage": 4,
+      "outcomeIds": [
+        "3-2-1-1-1"
+      ]
+    },
+    "R3-04": {
+      "guidePage": 4,
+      "outcomeIds": [
+        "3-2-1-1-1",
+        "3-2-1-1-3"
+      ]
+    },
+    "R3-05": {
+      "guidePage": 4,
+      "outcomeIds": [
+        "3-2-1-1-2",
+        "3-2-1-1-3"
+      ]
+    },
+    "R3-06": {
+      "guidePage": 4,
+      "outcomeIds": [
+        "3-2-1-1-2",
+        "3-2-1-1-3"
+      ]
+    },
+    "R3-07": {
+      "guidePage": 4,
+      "outcomeIds": [
+        "3-2-1-1-2",
+        "3-2-1-1-3"
+      ]
+    },
+    "R3-08": {
+      "guidePage": 4,
+      "outcomeIds": [
+        "3-2-1-1-2"
+      ]
+    },
+    "R3-09": {
+      "guidePage": 4,
+      "outcomeIds": [
+        "3-2-1-1-2",
+        "3-2-1-1-3"
+      ]
+    },
+    "R3-10": {
+      "guidePage": 4,
+      "outcomeIds": [
+        "3-2-1-1-3"
+      ]
+    },
+    "R3-11": {
+      "guidePage": 4,
+      "outcomeIds": [
+        "3-2-1-1-2",
+        "3-2-1-1-3"
+      ]
+    },
+    "R3-12": {
+      "guidePage": 4,
+      "outcomeIds": [
+        "3-2-1-1-2",
+        "3-2-1-1-3"
+      ]
+    },
+    "M3-01": {
+      "guidePage": 5,
+      "outcomeIds": [
+        "3-4-1-1-1"
+      ]
+    },
+    "M3-02": {
+      "guidePage": 5,
+      "outcomeIds": [
+        "3-4-1-1-2"
+      ]
+    },
+    "M3-03": {
+      "guidePage": 5,
+      "outcomeIds": [
+        "3-4-1-2-1"
+      ]
+    },
+    "M3-04": {
+      "guidePage": 5,
+      "outcomeIds": [
+        "3-4-1-2-2"
+      ]
+    },
+    "M3-05": {
+      "guidePage": 5,
+      "outcomeIds": [
+        "3-4-2-1-1"
+      ]
+    },
+    "M3-06": {
+      "guidePage": 5,
+      "outcomeIds": [
+        "3-4-2-2-1"
+      ]
+    },
+    "M3-07": {
+      "guidePage": 5,
+      "outcomeIds": [
+        "3-4-2-2-2"
+      ]
+    },
+    "M3-08": {
+      "guidePage": 5,
+      "outcomeIds": [
+        "3-4-3-1-1"
+      ]
+    },
+    "M3-09": {
+      "guidePage": 5,
+      "outcomeIds": [
+        "3-4-3-2-1"
+      ]
+    },
+    "M3-10": {
+      "guidePage": 5,
+      "outcomeIds": [
+        "3-4-3-2-2"
+      ]
+    },
+    "M3-11": {
+      "guidePage": 5,
+      "outcomeIds": [
+        "3-4-3-2-3"
+      ]
+    },
+    "M3-12": {
+      "guidePage": 5,
+      "outcomeIds": [
+        "3-4-3-2-4"
+      ]
+    },
+    "M3-13": {
+      "guidePage": 5,
+      "outcomeIds": [
+        "3-4-4-1-1"
+      ]
+    },
+    "R6-01": {
+      "guidePage": 6,
+      "outcomeIds": [
+        "6-2-1-1-1"
+      ]
+    },
+    "R6-02": {
+      "guidePage": 6,
+      "outcomeIds": [
+        "6-2-1-1-1",
+        "6-2-1-1-2"
+      ]
+    },
+    "R6-03": {
+      "guidePage": 6,
+      "outcomeIds": [
+        "6-2-1-1-1"
+      ]
+    },
+    "R6-04": {
+      "guidePage": 6,
+      "outcomeIds": [
+        "6-2-1-1-1"
+      ]
+    },
+    "R6-05": {
+      "guidePage": 6,
+      "outcomeIds": [
+        "6-2-1-1-2"
+      ]
+    },
+    "R6-06": {
+      "guidePage": 6,
+      "outcomeIds": [
+        "6-2-1-1-2",
+        "6-2-1-1-3"
+      ]
+    },
+    "R6-07": {
+      "guidePage": 6,
+      "outcomeIds": [
+        "6-2-1-1-2",
+        "6-2-1-1-3"
+      ]
+    },
+    "R6-08": {
+      "guidePage": 6,
+      "outcomeIds": [
+        "6-2-1-1-2",
+        "6-2-1-1-3"
+      ]
+    },
+    "R6-09": {
+      "guidePage": 6,
+      "outcomeIds": [
+        "6-2-1-1-2",
+        "6-2-1-1-3"
+      ]
+    },
+    "R6-10": {
+      "guidePage": 6,
+      "outcomeIds": [
+        "6-2-1-1-3"
+      ]
+    },
+    "R6-11": {
+      "guidePage": 6,
+      "outcomeIds": [
+        "6-2-1-1-2",
+        "6-2-1-1-3"
+      ]
+    },
+    "R6-12": {
+      "guidePage": 6,
+      "outcomeIds": [
+        "6-2-1-1-3"
+      ]
+    },
+    "M6-01": {
+      "guidePage": 7,
+      "outcomeIds": [
+        "6-4-1-1-1"
+      ]
+    },
+    "M6-02": {
+      "guidePage": 7,
+      "outcomeIds": [
+        "6-4-1-1-2"
+      ]
+    },
+    "M6-03": {
+      "guidePage": 7,
+      "outcomeIds": [
+        "6-4-1-1-3"
+      ]
+    },
+    "M6-04": {
+      "guidePage": 7,
+      "outcomeIds": [
+        "6-4-1-2-1"
+      ]
+    },
+    "M6-05": {
+      "guidePage": 7,
+      "outcomeIds": [
+        "6-4-1-2-2"
+      ]
+    },
+    "M6-06": {
+      "guidePage": 7,
+      "outcomeIds": [
+        "6-4-1-2-3"
+      ]
+    },
+    "M6-07": {
+      "guidePage": 7,
+      "outcomeIds": [
+        "6-4-1-2-4"
+      ]
+    },
+    "M6-08": {
+      "guidePage": 7,
+      "outcomeIds": [
+        "6-4-1-2-5"
+      ]
+    },
+    "M6-09": {
+      "guidePage": 7,
+      "outcomeIds": [
+        "6-4-1-2-6"
+      ]
+    },
+    "M6-10": {
+      "guidePage": 7,
+      "outcomeIds": [
+        "6-4-1-2-7"
+      ]
+    },
+    "M6-11": {
+      "guidePage": 7,
+      "outcomeIds": [
+        "6-4-2-1-1"
+      ]
+    },
+    "M6-12": {
+      "guidePage": 8,
+      "outcomeIds": [
+        "6-4-2-2-1"
+      ]
+    },
+    "M6-13": {
+      "guidePage": 8,
+      "outcomeIds": [
+        "6-4-3-1-1"
+      ]
+    },
+    "M6-14": {
+      "guidePage": 8,
+      "outcomeIds": [
+        "6-4-3-1-2"
+      ]
+    },
+    "M6-15": {
+      "guidePage": 8,
+      "outcomeIds": [
+        "6-4-3-2-1"
+      ]
+    },
+    "M6-16": {
+      "guidePage": 8,
+      "outcomeIds": [
+        "6-4-3-3-1"
+      ]
+    },
+    "M6-17": {
+      "guidePage": 8,
+      "outcomeIds": [
+        "6-4-3-3-2"
+      ]
+    },
+    "M6-18": {
+      "guidePage": 8,
+      "outcomeIds": [
+        "6-4-3-3-3"
+      ]
+    },
+    "M6-19": {
+      "guidePage": 8,
+      "outcomeIds": [
+        "6-4-4-1-1"
+      ]
+    },
+    "M6-20": {
+      "guidePage": 8,
+      "outcomeIds": [
+        "6-4-4-2-1"
+      ]
+    },
+    "M6-21": {
+      "guidePage": 8,
+      "outcomeIds": [
+        "6-4-4-3-1"
+      ]
+    },
+    "S6-01": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-1-1-1"
+      ]
+    },
+    "S6-02": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-1-1-2"
+      ]
+    },
+    "S6-03": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-1-1-3"
+      ]
+    },
+    "S6-04": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-1-1-4"
+      ]
+    },
+    "S6-05": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-1-2-1"
+      ]
+    },
+    "S6-06": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-1-3-1"
+      ]
+    },
+    "S6-07": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-1-3-2"
+      ]
+    },
+    "S6-08": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-1-3-3"
+      ]
+    },
+    "S6-09": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-1-3-4"
+      ]
+    },
+    "S6-10": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-1-3-5"
+      ]
+    },
+    "S6-11": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-1-4-1"
+      ]
+    },
+    "S6-12": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-2-1-1"
+      ]
+    },
+    "S6-13": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-2-1-2"
+      ]
+    },
+    "S6-14": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-2-1-3"
+      ]
+    },
+    "S6-15": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-2-1-4"
+      ]
+    },
+    "S6-16": {
+      "guidePage": 9,
+      "outcomeIds": [
+        "6-5-2-2-1"
+      ]
+    },
+    "S6-17": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-2-2-2"
+      ]
+    },
+    "S6-18": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-2-2-3"
+      ]
+    },
+    "S6-19": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-2-3-1"
+      ]
+    },
+    "S6-20": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-2-3-2"
+      ]
+    },
+    "S6-21": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-2-4-1"
+      ]
+    },
+    "S6-22": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-2-4-2"
+      ]
+    },
+    "S6-23": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-2-5-1"
+      ]
+    },
+    "S6-24": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-2-5-2"
+      ]
+    },
+    "S6-25": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-3-1-1"
+      ]
+    },
+    "S6-26": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-3-1-2"
+      ]
+    },
+    "S6-27": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-3-1-3"
+      ]
+    },
+    "S6-28": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-3-1-4"
+      ]
+    },
+    "S6-29": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-3-2-1"
+      ]
+    },
+    "S6-30": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-3-2-2"
+      ]
+    },
+    "S6-31": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-3-2-3"
+      ]
+    },
+    "S6-32": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-3-2-4"
+      ]
+    },
+    "S6-33": {
+      "guidePage": 10,
+      "outcomeIds": [
+        "6-5-3-2-5"
+      ]
+    },
+    "R9-01": {
+      "guidePage": 11,
+      "outcomeIds": [
+        "9-2-1-1-1"
+      ]
+    },
+    "R9-02": {
+      "guidePage": 11,
+      "outcomeIds": [
+        "9-2-1-1-1"
+      ]
+    },
+    "R9-03": {
+      "guidePage": 11,
+      "outcomeIds": [
+        "9-2-1-1-1",
+        "9-2-1-1-2",
+        "9-2-1-1-3"
+      ]
+    },
+    "R9-04": {
+      "guidePage": 11,
+      "outcomeIds": [
+        "9-2-1-1-2",
+        "9-2-1-1-3"
+      ]
+    },
+    "R9-05": {
+      "guidePage": 11,
+      "outcomeIds": [
+        "9-2-1-1-2",
+        "9-2-1-1-3"
+      ]
+    },
+    "R9-06": {
+      "guidePage": 11,
+      "outcomeIds": [
+        "9-2-1-1-2"
+      ]
+    },
+    "R9-07": {
+      "guidePage": 11,
+      "outcomeIds": [
+        "9-2-1-1-2",
+        "9-2-1-1-3"
+      ]
+    },
+    "R9-08": {
+      "guidePage": 11,
+      "outcomeIds": [
+        "9-2-1-1-2",
+        "9-2-1-1-3"
+      ]
+    },
+    "R9-09": {
+      "guidePage": 11,
+      "outcomeIds": [
+        "9-2-1-1-2",
+        "9-2-1-1-3"
+      ]
+    },
+    "R9-10": {
+      "guidePage": 11,
+      "outcomeIds": [
+        "9-2-1-1-2",
+        "9-2-1-1-3"
+      ]
+    },
+    "R9-11": {
+      "guidePage": 11,
+      "outcomeIds": [
+        "9-2-1-1-1",
+        "9-2-1-1-2",
+        "9-2-1-1-3"
+      ]
+    },
+    "R9-12": {
+      "guidePage": 11,
+      "outcomeIds": [
+        "9-2-1-1-2",
+        "9-2-1-1-3"
+      ]
+    },
+    "M9-01": {
+      "guidePage": 12,
+      "outcomeIds": [
+        "9-4-1-1-1"
+      ]
+    },
+    "M9-02": {
+      "guidePage": 12,
+      "outcomeIds": [
+        "9-4-1-1-2"
+      ]
+    },
+    "M9-03": {
+      "guidePage": 12,
+      "outcomeIds": [
+        "9-4-1-2-1"
+      ]
+    },
+    "M9-04": {
+      "guidePage": 12,
+      "outcomeIds": [
+        "9-4-1-2-2"
+      ]
+    },
+    "M9-05": {
+      "guidePage": 12,
+      "outcomeIds": [
+        "9-4-1-2-3"
+      ]
+    },
+    "M9-06": {
+      "guidePage": 12,
+      "outcomeIds": [
+        "9-4-2-1-1"
+      ]
+    },
+    "M9-07": {
+      "guidePage": 12,
+      "outcomeIds": [
+        "9-4-2-1-2"
+      ]
+    },
+    "M9-08": {
+      "guidePage": 12,
+      "outcomeIds": [
+        "9-4-2-2-1"
+      ]
+    },
+    "M9-09": {
+      "guidePage": 12,
+      "outcomeIds": [
+        "9-4-2-2-2"
+      ]
+    },
+    "M9-10": {
+      "guidePage": 12,
+      "outcomeIds": [
+        "9-4-2-2-3"
+      ]
+    },
+    "M9-11": {
+      "guidePage": 12,
+      "outcomeIds": [
+        "9-4-2-2-4"
+      ]
+    },
+    "M9-12": {
+      "guidePage": 12,
+      "outcomeIds": [
+        "9-4-2-2-5"
+      ]
+    },
+    "M9-13": {
+      "guidePage": 13,
+      "outcomeIds": [
+        "9-4-3-1-1"
+      ]
+    },
+    "M9-14": {
+      "guidePage": 13,
+      "outcomeIds": [
+        "9-4-3-1-2"
+      ]
+    },
+    "M9-15": {
+      "guidePage": 13,
+      "outcomeIds": [
+        "9-4-3-1-3"
+      ]
+    },
+    "M9-16": {
+      "guidePage": 13,
+      "outcomeIds": [
+        "9-4-3-1-4"
+      ]
+    },
+    "M9-17": {
+      "guidePage": 13,
+      "outcomeIds": [
+        "9-4-3-1-5"
+      ]
+    },
+    "M9-18": {
+      "guidePage": 13,
+      "outcomeIds": [
+        "9-4-3-2-1"
+      ]
+    },
+    "M9-19": {
+      "guidePage": 13,
+      "outcomeIds": [
+        "9-4-3-2-2"
+      ]
+    },
+    "M9-20": {
+      "guidePage": 13,
+      "outcomeIds": [
+        "9-4-3-3-1"
+      ]
+    },
+    "M9-21": {
+      "guidePage": 13,
+      "outcomeIds": [
+        "9-4-3-3-2"
+      ]
+    },
+    "M9-22": {
+      "guidePage": 13,
+      "outcomeIds": [
+        "9-4-3-3-3"
+      ]
+    },
+    "M9-23": {
+      "guidePage": 13,
+      "outcomeIds": [
+        "9-4-4-1-1"
+      ]
+    },
+    "M9-24": {
+      "guidePage": 13,
+      "outcomeIds": [
+        "9-4-4-2-1"
+      ]
+    },
+    "M9-25": {
+      "guidePage": 13,
+      "outcomeIds": [
+        "9-4-4-3-1"
+      ]
+    },
+    "S9-01": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-1-1-1"
+      ]
+    },
+    "S9-02": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-1-1-2"
+      ]
+    },
+    "S9-03": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-1-1-3"
+      ]
+    },
+    "S9-04": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-1-2-1"
+      ]
+    },
+    "S9-05": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-1-3-1"
+      ]
+    },
+    "S9-06": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-1-3-2"
+      ]
+    },
+    "S9-07": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-1-3-3"
+      ]
+    },
+    "S9-08": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-1-3-4"
+      ]
+    },
+    "S9-09": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-1-3-5"
+      ]
+    },
+    "S9-10": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-1-3-6"
+      ]
+    },
+    "S9-11": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-1-4-1"
+      ]
+    },
+    "S9-12": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-1-4-2"
+      ]
+    },
+    "S9-13": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-2-1-1"
+      ]
+    },
+    "S9-14": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-2-1-2"
+      ]
+    },
+    "S9-15": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-2-1-3"
+      ]
+    },
+    "S9-16": {
+      "guidePage": 14,
+      "outcomeIds": [
+        "9-5-2-1-4"
+      ]
+    },
+    "S9-17": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-1-5"
+      ]
+    },
+    "S9-18": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-1-6"
+      ]
+    },
+    "S9-19": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-1-7"
+      ]
+    },
+    "S9-20": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-1-8"
+      ]
+    },
+    "S9-21": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-2-1"
+      ]
+    },
+    "S9-22": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-2-2"
+      ]
+    },
+    "S9-23": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-2-3"
+      ]
+    },
+    "S9-24": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-2-4"
+      ]
+    },
+    "S9-25": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-2-5"
+      ]
+    },
+    "S9-26": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-2-6"
+      ]
+    },
+    "S9-27": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-3-1"
+      ]
+    },
+    "S9-28": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-3-2"
+      ]
+    },
+    "S9-29": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-3-3"
+      ]
+    },
+    "S9-30": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-3-4"
+      ]
+    },
+    "S9-31": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-4-1"
+      ]
+    },
+    "S9-32": {
+      "guidePage": 15,
+      "outcomeIds": [
+        "9-5-2-4-2"
+      ]
+    },
+    "S9-33": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-2-4-3"
+      ]
+    },
+    "S9-34": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-2-4-4"
+      ]
+    },
+    "S9-35": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-2-4-5"
+      ]
+    },
+    "S9-36": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-2-5-1"
+      ]
+    },
+    "S9-37": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-2-5-2"
+      ]
+    },
+    "S9-38": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-3-1-1"
+      ]
+    },
+    "S9-39": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-3-1-2"
+      ]
+    },
+    "S9-40": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-3-2-1"
+      ]
+    },
+    "S9-41": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-3-2-2"
+      ]
+    },
+    "S9-42": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-3-2-3"
+      ]
+    },
+    "S9-43": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-3-2-4"
+      ]
+    },
+    "S9-44": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-3-2-5"
+      ]
+    },
+    "S9-45": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-3-2-6"
+      ]
+    },
+    "S9-46": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-3-2-7"
+      ]
+    },
+    "S9-47": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-3-3-1"
+      ]
+    },
+    "S9-48": {
+      "guidePage": 16,
+      "outcomeIds": [
+        "9-5-3-3-2"
+      ]
+    }
+  },
+  "outcomes": {
+    "3-2-1-1-1": {
+      "grade": "g3",
+      "subject": "reading",
+      "title": "مفردات النص وتصنيفها واستعمالها",
+      "guidePage": 17,
+      "documentPage": 10
+    },
+    "3-2-1-1-2": {
+      "grade": "g3",
+      "subject": "reading",
+      "title": "استيعاب المعنى المباشر وترابط المعلومات ونوع النص",
+      "guidePage": 17,
+      "documentPage": 10
+    },
+    "3-2-1-1-3": {
+      "grade": "g3",
+      "subject": "reading",
+      "title": "الحكم على النص والقيم وتقديم بدائل",
+      "guidePage": 17,
+      "documentPage": 10
+    },
+    "3-4-1-1-1": {
+      "grade": "g3",
+      "subject": "math",
+      "title": "منزلة الرقم في عدد من أربعة أرقام",
+      "guidePage": 17,
+      "documentPage": 18
+    },
+    "3-4-1-1-2": {
+      "grade": "g3",
+      "subject": "math",
+      "title": "تمثيل الكسر والمقارنة بين الكسور",
+      "guidePage": 17,
+      "documentPage": 18
+    },
+    "3-4-1-2-1": {
+      "grade": "g3",
+      "subject": "math",
+      "title": "الجمع والطرح في أعداد من ثلاث منازل",
+      "guidePage": 17,
+      "documentPage": 18
+    },
+    "3-4-1-2-2": {
+      "grade": "g3",
+      "subject": "math",
+      "title": "توظيف حقائق الضرب والقسمة في المسألة",
+      "guidePage": 17,
+      "documentPage": 18
+    },
+    "3-4-2-1-1": {
+      "grade": "g3",
+      "subject": "math",
+      "title": "اكتشاف الأنماط العددية والشكلية",
+      "guidePage": 17,
+      "documentPage": 19
+    },
+    "3-4-2-2-1": {
+      "grade": "g3",
+      "subject": "math",
+      "title": "استعمال خواص العمليات الحسابية",
+      "guidePage": 17,
+      "documentPage": 19
+    },
+    "3-4-2-2-2": {
+      "grade": "g3",
+      "subject": "math",
+      "title": "التحقق من الحساب بالعملية المرتبطة به",
+      "guidePage": 17,
+      "documentPage": 19
+    },
+    "3-4-3-1-1": {
+      "grade": "g3",
+      "subject": "math",
+      "title": "تمييز الأشكال المسطحة والمجسمات",
+      "guidePage": 17,
+      "documentPage": 19
+    },
+    "3-4-3-2-1": {
+      "grade": "g3",
+      "subject": "math",
+      "title": "قياس حدود السطح ومقدار ما يغطيه",
+      "guidePage": 17,
+      "documentPage": 20
+    },
+    "3-4-3-2-2": {
+      "grade": "g3",
+      "subject": "math",
+      "title": "قياس الأطوال والكتل والسعات",
+      "guidePage": 17,
+      "documentPage": 20
+    },
+    "3-4-3-2-3": {
+      "grade": "g3",
+      "subject": "math",
+      "title": "التعامل مع النقود في مسألة",
+      "guidePage": 17,
+      "documentPage": 20
+    },
+    "3-4-3-2-4": {
+      "grade": "g3",
+      "subject": "math",
+      "title": "قراءة الساعة وحساب المدة",
+      "guidePage": 17,
+      "documentPage": 20
+    },
+    "3-4-4-1-1": {
+      "grade": "g3",
+      "subject": "math",
+      "title": "تنظيم البيانات وعرضها وقراءتها",
+      "guidePage": 17,
+      "documentPage": 20
+    },
+    "6-2-1-1-1": {
+      "grade": "g6",
+      "subject": "reading",
+      "title": "المعنى في السياق والعلاقة بين الألفاظ",
+      "guidePage": 18,
+      "documentPage": 12
+    },
+    "6-2-1-1-2": {
+      "grade": "g6",
+      "subject": "reading",
+      "title": "فهم أفكار النص وترابط معلوماته ونوعه",
+      "guidePage": 18,
+      "documentPage": 12
+    },
+    "6-2-1-1-3": {
+      "grade": "g6",
+      "subject": "reading",
+      "title": "مناقشة الرأي والقيمة واقتراح حل",
+      "guidePage": 18,
+      "documentPage": 12
+    },
+    "6-4-1-1-1": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "قراءة المنازل حتى اثنتي عشرة منزلة",
+      "guidePage": 18,
+      "documentPage": 22
+    },
+    "6-4-1-1-2": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "تمثيل الكسور والأعداد الكسرية",
+      "guidePage": 18,
+      "documentPage": 22
+    },
+    "6-4-1-1-3": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "تمثيل العدد العشري والتحويل بين صور العدد",
+      "guidePage": 18,
+      "documentPage": 22
+    },
+    "6-4-1-2-1": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "الحساب باستخدام الأعداد الكلية",
+      "guidePage": 18,
+      "documentPage": 22
+    },
+    "6-4-1-2-2": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "استعمال العوامل والمضاعفات",
+      "guidePage": 18,
+      "documentPage": 23
+    },
+    "6-4-1-2-3": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "حساب القوى ومراعاة أولوية العمليات",
+      "guidePage": 18,
+      "documentPage": 23
+    },
+    "6-4-1-2-4": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "النسب والمعدلات والتناسب والمئويات",
+      "guidePage": 18,
+      "documentPage": 23
+    },
+    "6-4-1-2-5": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "حساب الكسور والأعداد الكسرية",
+      "guidePage": 18,
+      "documentPage": 23
+    },
+    "6-4-1-2-6": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "الحساب بالأعداد العشرية",
+      "guidePage": 18,
+      "documentPage": 23
+    },
+    "6-4-1-2-7": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "فحص معقولية الإجابة بالتقدير الذهني",
+      "guidePage": 18,
+      "documentPage": 23
+    },
+    "6-4-2-1-1": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "اكتشاف علاقة عددية من جدول",
+      "guidePage": 18,
+      "documentPage": 24
+    },
+    "6-4-2-2-1": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "تمثيل المسألة بعبارة جبرية أو معادلة",
+      "guidePage": 19,
+      "documentPage": 24
+    },
+    "6-4-3-1-1": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "العلاقات بين الزوايا والخطوط",
+      "guidePage": 19,
+      "documentPage": 24
+    },
+    "6-4-3-1-2": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "تصنيف الأشكال والمجسمات بخصائصها",
+      "guidePage": 19,
+      "documentPage": 24
+    },
+    "6-4-3-2-1": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "تمثيل النقاط والتحويلات على شبكة",
+      "guidePage": 19,
+      "documentPage": 25
+    },
+    "6-4-3-3-1": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "التعبير عن القياس بوحدات متكافئة",
+      "guidePage": 19,
+      "documentPage": 25
+    },
+    "6-4-3-3-2": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "حساب محيط الشكل ومساحته",
+      "guidePage": 19,
+      "documentPage": 25
+    },
+    "6-4-3-3-3": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "حجم المجسم ومساحة غلافه",
+      "guidePage": 19,
+      "documentPage": 25
+    },
+    "6-4-4-1-1": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "تنظيم البيانات وتمثيلها واستخلاص معنى منها",
+      "guidePage": 19,
+      "documentPage": 25
+    },
+    "6-4-4-2-1": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "تفسير المتوسط والوسيط والمنوال والمدى",
+      "guidePage": 19,
+      "documentPage": 26
+    },
+    "6-4-4-3-1": {
+      "grade": "g6",
+      "subject": "math",
+      "title": "احتمال نتيجة في تجربة عشوائية",
+      "guidePage": 19,
+      "documentPage": 26
+    },
+    "6-5-1-1-1": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "ربط مكونات الخلية بوظائفها",
+      "guidePage": 19,
+      "documentPage": 35
+    },
+    "6-5-1-1-2": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "مقارنة خلية النبات بخلية الحيوان",
+      "guidePage": 19,
+      "documentPage": 35
+    },
+    "6-5-1-1-3": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "وظائف أجهزة الكائن وأجزاء النبات",
+      "guidePage": 19,
+      "documentPage": 35
+    },
+    "6-5-1-1-4": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تعاقب مراحل الحياة",
+      "guidePage": 19,
+      "documentPage": 35
+    },
+    "6-5-1-2-1": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تجميع الكائنات في فئات",
+      "guidePage": 20,
+      "documentPage": 35
+    },
+    "6-5-1-3-1": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "العلاقات بين الأنواع في المجتمع الحيوي",
+      "guidePage": 20,
+      "documentPage": 35
+    },
+    "6-5-1-3-2": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "العناصر والموارد في النظام البيئي",
+      "guidePage": 20,
+      "documentPage": 36
+    },
+    "6-5-1-3-3": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "مسارات المادة والطاقة بين الكائنات",
+      "guidePage": 20,
+      "documentPage": 36
+    },
+    "6-5-1-3-4": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "التكيف مع تغير البيئة",
+      "guidePage": 20,
+      "documentPage": 36
+    },
+    "6-5-1-3-5": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تأثير البشر وصون المواطن",
+      "guidePage": 20,
+      "documentPage": 36
+    },
+    "6-5-1-4-1": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تفاعل الوراثة والبيئة في الصفات",
+      "guidePage": 20,
+      "documentPage": 36
+    },
+    "6-5-2-1-1": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تصنيف خواص المادة وحالاتها",
+      "guidePage": 20,
+      "documentPage": 37
+    },
+    "6-5-2-1-2": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تمييز المركب والمخلوط وتتبّع الكتلة",
+      "guidePage": 20,
+      "documentPage": 37
+    },
+    "6-5-2-1-3": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تغير المواد والروابط أثناء التفاعل",
+      "guidePage": 20,
+      "documentPage": 37
+    },
+    "6-5-2-1-4": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "خواص الأحماض والقواعد وغيرها من المواد",
+      "guidePage": 20,
+      "documentPage": 37
+    },
+    "6-5-2-2-1": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تمييز القوى المؤثرة",
+      "guidePage": 20,
+      "documentPage": 38
+    },
+    "6-5-2-2-2": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "وصف الحركة بقوانين نيوتن",
+      "guidePage": 20,
+      "documentPage": 38
+    },
+    "6-5-2-2-3": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تغير مقدار القوة بتغير العوامل",
+      "guidePage": 20,
+      "documentPage": 38
+    },
+    "6-5-2-3-1": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "ربط الشغل بالطاقة",
+      "guidePage": 21,
+      "documentPage": 38
+    },
+    "6-5-2-3-2": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تتبع تحويل الطاقة وحفظها",
+      "guidePage": 21,
+      "documentPage": 38
+    },
+    "6-5-2-4-1": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "توصيف الموجة",
+      "guidePage": 21,
+      "documentPage": 38
+    },
+    "6-5-2-4-2": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تطبيقات الظواهر الضوئية والصوتية",
+      "guidePage": 21,
+      "documentPage": 39
+    },
+    "6-5-2-5-1": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "سلوك الشحنات والدائرة الكهربائية",
+      "guidePage": 21,
+      "documentPage": 39
+    },
+    "6-5-2-5-2": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "سلوك المغانط وتطبيقها",
+      "guidePage": 21,
+      "documentPage": 39
+    },
+    "6-5-3-1-1": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تفسير أطوار القمر",
+      "guidePage": 21,
+      "documentPage": 39
+    },
+    "6-5-3-1-2": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "الحركات النسبية للأرض والقمر والشمس",
+      "guidePage": 21,
+      "documentPage": 39
+    },
+    "6-5-3-1-3": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "الجذب ومسارات الأجرام",
+      "guidePage": 21,
+      "documentPage": 39
+    },
+    "6-5-3-1-4": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "موقع النظام الشمسي ضمن المجرة والكون",
+      "guidePage": 21,
+      "documentPage": 40
+    },
+    "6-5-3-2-1": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تركيب الغلاف الجوي وسماته",
+      "guidePage": 21,
+      "documentPage": 40
+    },
+    "6-5-3-2-2": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تبادل التأثير بين أغلفة الأرض",
+      "guidePage": 21,
+      "documentPage": 40
+    },
+    "6-5-3-2-3": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تغير التضاريس بفعل العمليات الطبيعية",
+      "guidePage": 21,
+      "documentPage": 40
+    },
+    "6-5-3-2-4": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "سمات الصخور والمعادن",
+      "guidePage": 21,
+      "documentPage": 40
+    },
+    "6-5-3-2-5": {
+      "grade": "g6",
+      "subject": "science",
+      "title": "تفسير النشاط الزلزالي والبركاني",
+      "guidePage": 21,
+      "documentPage": 40
+    },
+    "9-2-1-1-1": {
+      "grade": "g9",
+      "subject": "reading",
+      "title": "تفسير المفردة وتوظيفها حسب السياق",
+      "guidePage": 22,
+      "documentPage": 14
+    },
+    "9-2-1-1-2": {
+      "grade": "g9",
+      "subject": "reading",
+      "title": "تحليل بنية النص ومعانيه الضمنية",
+      "guidePage": 22,
+      "documentPage": 14
+    },
+    "9-2-1-1-3": {
+      "grade": "g9",
+      "subject": "reading",
+      "title": "نقد النص وتلخيصه والاستفادة من معطياته",
+      "guidePage": 22,
+      "documentPage": 14
+    },
+    "9-4-1-1-1": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "تمثيل الأعداد الصحيحة والنسبية",
+      "guidePage": 22,
+      "documentPage": 27
+    },
+    "9-4-1-1-2": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "تصنيف الأعداد الحقيقية وتقدير الجذور",
+      "guidePage": 22,
+      "documentPage": 27
+    },
+    "9-4-1-2-1": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "التعبير بالأسس والصيغة العلمية",
+      "guidePage": 22,
+      "documentPage": 27
+    },
+    "9-4-1-2-2": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "حساب الأعداد والجذور التربيعية",
+      "guidePage": 22,
+      "documentPage": 27
+    },
+    "9-4-1-2-3": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "استخدام النسبة والمعدل وعلاقة التناسب",
+      "guidePage": 22,
+      "documentPage": 28
+    },
+    "9-4-2-1-1": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "وصف المتتابعات والعلاقات الخطية",
+      "guidePage": 22,
+      "documentPage": 28
+    },
+    "9-4-2-1-2": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "دراسة الدالة الخطية والتربيعية",
+      "guidePage": 22,
+      "documentPage": 28
+    },
+    "9-4-2-2-1": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "تبسيط العبارات واستعمال المتطابقات",
+      "guidePage": 22,
+      "documentPage": 28
+    },
+    "9-4-2-2-2": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "تفكيك العبارة إلى عوامل",
+      "guidePage": 22,
+      "documentPage": 28
+    },
+    "9-4-2-2-3": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "حل معادلة خطية أو تربيعية",
+      "guidePage": 22,
+      "documentPage": 29
+    },
+    "9-4-2-2-4": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "حل معادلات خطية مرتبطة",
+      "guidePage": 22,
+      "documentPage": 29
+    },
+    "9-4-2-2-5": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "حل المتباينة الخطية والمركبة",
+      "guidePage": 22,
+      "documentPage": 29
+    },
+    "9-4-3-1-1": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "زوايا المضلعات والقواطع وبناء التبليط",
+      "guidePage": 23,
+      "documentPage": 29
+    },
+    "9-4-3-1-2": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "التماثل وخصائص الرباعيات والمجسمات",
+      "guidePage": 23,
+      "documentPage": 29
+    },
+    "9-4-3-1-3": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "علاقات أضلاع المثلث وفيثاغورس",
+      "guidePage": 23,
+      "documentPage": 29
+    },
+    "9-4-3-1-4": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "التمييز بين تشابه الأشكال وتطابقها",
+      "guidePage": 23,
+      "documentPage": 30
+    },
+    "9-4-3-1-5": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "حساب النسب المثلثية في قائم الزاوية",
+      "guidePage": 23,
+      "documentPage": 30
+    },
+    "9-4-3-2-1": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "الميل والمسافة في المستوى الإحداثي",
+      "guidePage": 23,
+      "documentPage": 30
+    },
+    "9-4-3-2-2": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "وصف التحويل الهندسي",
+      "guidePage": 23,
+      "documentPage": 30
+    },
+    "9-4-3-3-1": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "التحويل بين النظامين المتري والإنجليزي",
+      "guidePage": 23,
+      "documentPage": 30
+    },
+    "9-4-3-3-2": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "قياس المحيط والمساحة في الأشكال",
+      "guidePage": 23,
+      "documentPage": 30
+    },
+    "9-4-3-3-3": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "تقدير حجم المجسم ومساحته الخارجية",
+      "guidePage": 23,
+      "documentPage": 31
+    },
+    "9-4-4-1-1": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "العينات والمسوح وعرض نتائجها",
+      "guidePage": 23,
+      "documentPage": 31
+    },
+    "9-4-4-2-1": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "تفسير موضع البيانات وتشتتها",
+      "guidePage": 23,
+      "documentPage": 31
+    },
+    "9-4-4-3-1": {
+      "grade": "g9",
+      "subject": "math",
+      "title": "حصر النواتج وحساب احتمال الحدث",
+      "guidePage": 23,
+      "documentPage": 31
+    },
+    "9-5-1-1-1": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "مبادئ النظرية الخلوية وأجزاء الخلية",
+      "guidePage": 23,
+      "documentPage": 42
+    },
+    "9-5-1-1-2": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "مراحل دورة الخلية وأنماط الانقسام",
+      "guidePage": 23,
+      "documentPage": 42
+    },
+    "9-5-1-1-3": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "تكامل أجهزة الجسم وحفظ اتزانه",
+      "guidePage": 24,
+      "documentPage": 43
+    },
+    "9-5-1-2-1": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "أسس التصنيف الحديث للكائنات",
+      "guidePage": 24,
+      "documentPage": 43
+    },
+    "9-5-1-3-1": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "التكيف وتنوع الأنواع",
+      "guidePage": 24,
+      "documentPage": 43
+    },
+    "9-5-1-3-2": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "قراءة السجل الأحفوري لفهم الانقراض",
+      "guidePage": 24,
+      "documentPage": 43
+    },
+    "9-5-1-3-3": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "دوران المادة وانتقال الطاقة في البيئة",
+      "guidePage": 24,
+      "documentPage": 43
+    },
+    "9-5-1-3-4": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "ترابط الكائنات في الأنظمة البيئية",
+      "guidePage": 24,
+      "documentPage": 43
+    },
+    "9-5-1-3-5": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "حماية اتزان البيئة",
+      "guidePage": 24,
+      "documentPage": 43
+    },
+    "9-5-1-3-6": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "الكتلة الحيوية بوصفها مصدر وقود",
+      "guidePage": 24,
+      "documentPage": 43
+    },
+    "9-5-1-4-1": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "قوانين الوراثة المندلية والصفات",
+      "guidePage": 24,
+      "documentPage": 44
+    },
+    "9-5-1-4-2": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "دور الكروموسومات والتغيرات الجينية",
+      "guidePage": 24,
+      "documentPage": 44
+    },
+    "9-5-2-1-1": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "تطور تصور الذرة وبنيتها",
+      "guidePage": 24,
+      "documentPage": 44
+    },
+    "9-5-2-1-2": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "خصائص المركبات والمخاليط والمحاليل",
+      "guidePage": 24,
+      "documentPage": 44
+    },
+    "9-5-2-1-3": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "كمية المادة الذائبة وسرعة ذوبانها",
+      "guidePage": 24,
+      "documentPage": 44
+    },
+    "9-5-2-1-4": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "سلوك السوائل وبنية المواد الصلبة",
+      "guidePage": 24,
+      "documentPage": 44
+    },
+    "9-5-2-1-5": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "موقع العنصر الدوري وعلاقته بصفاته",
+      "guidePage": 24,
+      "documentPage": 45
+    },
+    "9-5-2-1-6": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "تمييز الحمض والقاعدة بالكاشف",
+      "guidePage": 25,
+      "documentPage": 45
+    },
+    "9-5-2-1-7": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "تفسير الترابط بين الذرات",
+      "guidePage": 25,
+      "documentPage": 45
+    },
+    "9-5-2-1-8": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "تمثيل التفاعل بمعادلة تحقق حفظ الكتلة",
+      "guidePage": 25,
+      "documentPage": 45
+    },
+    "9-5-2-2-1": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "قياس السرعة وتغيرها",
+      "guidePage": 25,
+      "documentPage": 45
+    },
+    "9-5-2-2-2": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "تتبّع الزخم في نظام",
+      "guidePage": 25,
+      "documentPage": 45
+    },
+    "9-5-2-2-3": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "تفسير أثر قوة الاحتكاك",
+      "guidePage": 25,
+      "documentPage": 46
+    },
+    "9-5-2-2-4": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "القصور وتفسير قانون نيوتن الأول",
+      "guidePage": 25,
+      "documentPage": 46
+    },
+    "9-5-2-2-5": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "العلاقة بين محصلة القوة والكتلة والتسارع",
+      "guidePage": 25,
+      "documentPage": 46
+    },
+    "9-5-2-2-6": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "تعيين قوتي الفعل ورد الفعل",
+      "guidePage": 25,
+      "documentPage": 46
+    },
+    "9-5-2-3-1": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "العلاقة بين التيار والمقاومة والجهد",
+      "guidePage": 25,
+      "documentPage": 46
+    },
+    "9-5-2-3-2": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "وصف المجالين الكهربائي والمغناطيسي",
+      "guidePage": 25,
+      "documentPage": 46
+    },
+    "9-5-2-3-3": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "خصائص المواد الموصلة والعازلة",
+      "guidePage": 25,
+      "documentPage": 46
+    },
+    "9-5-2-3-4": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "العلاقة بين التيار والمغناطيسية في الآلات",
+      "guidePage": 25,
+      "documentPage": 47
+    },
+    "9-5-2-4-1": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "التمييز بين درجة الحرارة والطاقة الحرارية",
+      "guidePage": 25,
+      "documentPage": 47
+    },
+    "9-5-2-4-2": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "طرق انتقال الحرارة وقياسها",
+      "guidePage": 25,
+      "documentPage": 47
+    },
+    "9-5-2-4-3": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "تفسير اختلاف الحرارة النوعية",
+      "guidePage": 26,
+      "documentPage": 47
+    },
+    "9-5-2-4-4": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "حساب طاقة الحركة والوضع",
+      "guidePage": 26,
+      "documentPage": 47
+    },
+    "9-5-2-4-5": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "تتبع حفظ الطاقة في التوليد",
+      "guidePage": 26,
+      "documentPage": 47
+    },
+    "9-5-2-5-1": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "خصائص موجة الصوت",
+      "guidePage": 26,
+      "documentPage": 47
+    },
+    "9-5-2-5-2": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "سلوك موجات الضوء",
+      "guidePage": 26,
+      "documentPage": 48
+    },
+    "9-5-3-1-1": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "وسائل رصد الكون",
+      "guidePage": 26,
+      "documentPage": 48
+    },
+    "9-5-3-1-2": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "تفسير حركة الأجرام في الفضاء",
+      "guidePage": 26,
+      "documentPage": 48
+    },
+    "9-5-3-2-1": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "تفسير التغير في المناخ",
+      "guidePage": 26,
+      "documentPage": 48
+    },
+    "9-5-3-2-2": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "انتقال الكربون في العمليات الجيولوجية",
+      "guidePage": 26,
+      "documentPage": 48
+    },
+    "9-5-3-2-3": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "الدورات التي تنقل المواد في الطبيعة",
+      "guidePage": 26,
+      "documentPage": 48
+    },
+    "9-5-3-2-4": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "استخدام الصخور والمعادن وفق الخصائص",
+      "guidePage": 26,
+      "documentPage": 48
+    },
+    "9-5-3-2-5": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "تصنيف الصخور وتتبّع تحولها",
+      "guidePage": 26,
+      "documentPage": 49
+    },
+    "9-5-3-2-6": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "استجابة الصخور للإجهاد",
+      "guidePage": 26,
+      "documentPage": 49
+    },
+    "9-5-3-2-7": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "حركة الصفائح والدليل على انجراف القارات",
+      "guidePage": 26,
+      "documentPage": 49
+    },
+    "9-5-3-3-1": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "أثر الإنسان في التعرض للأخطار الطبيعية",
+      "guidePage": 26,
+      "documentPage": 49
+    },
+    "9-5-3-3-2": {
+      "grade": "g9",
+      "subject": "science",
+      "title": "إدارة الموارد الطبيعية على المدى البعيد",
+      "guidePage": 26,
+      "documentPage": 49
+    }
+  }
+}

@@ -1,0 +1,130 @@
+.report-assistant {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.report-assistant h2 {
+  margin-block-end: 4px;
+}
+
+.report-assistant form {
+  margin-block-start: 1rem;
+}
+
+.report-assistant textarea {
+  resize: vertical;
+}
+
+.report-assistant select,
+.report-skill-action {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+}
+
+.report-skill-action {
+  display: block;
+  margin-block-start: .4rem;
+  text-align: start;
+}
+
+.report-assistant .report-assistant-examples {
+  margin-block-end: 1rem;
+}
+
+.report-assistant-output {
+  display: grid;
+  gap: .75rem;
+}
+
+.report-assistant-output:focus {
+  outline: 2px solid var(--nu-green, #116b61);
+  outline-offset: 4px;
+}
+
+.report-assistant-status:empty {
+  margin: 0;
+}
+
+.report-assistant-result {
+  min-width: 0;
+  border: 1px solid var(--nu-line, #d8e4e5);
+  border-radius: 12px;
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  background: var(--nu-bg, #f4f7f8);
+}
+
+.report-assistant-result dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .5rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.report-assistant-result dt,
+.report-assistant-question-text {
+  font-weight: 700;
+}
+
+.report-assistant-result dd {
+  margin: 0;
+}
+
+.report-assistant-result ol {
+  margin: .75rem 0;
+  padding-inline-start: 1.25em;
+}
+
+.report-assistant-questions-panel {
+  margin-block: .75rem;
+}
+
+.report-assistant-questions-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: .5rem;
+}
+
+.report-assistant-questions > li {
+  padding-block: .5rem;
+  border-block-end: 1px solid var(--nu-line, #d8e4e5);
+}
+
+.report-assistant-passage {
+  white-space: pre-wrap;
+}
+
+.report-assistant-passage h4 {
+  margin: 0;
+}
+
+.report-assistant .question-stimulus-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.report-assistant .question-stimulus-image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.report-assistant-review {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  min-height: 44px;
+  margin-block: .75rem;
+}
+
+.report-assistant-review input[type=checkbox] {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media print {
+  .report-assistant {
+    display: none;
+  }
+}

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>اقتراحات التطوير وخارطة الطريق | منصة نافس</title>
+  <meta name="description" content="شاركنا اقتراحاتك لتطوير منصة نافس، صوّت لأهم الميزات المطلوبة، وتابع خارطة التطوير والتحديثات المنفذة.">
+  <link rel="icon" href="/brand/nafs-symbol.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/suggestions.css?v=2">
+  <script defer src="/suggestions.js?v=2"></script>
+</head>
+<body>
+  <main id="suggestions-main" class="sg-main">
+    <section class="sg-hero" aria-labelledby="sg-title">
+      <div class="sg-hero-copy">
+        <span class="sg-badge">صوت المعلمين والطلاب وأولياء الأمور</span>
+        <h1 id="sg-title">نبني نافس معك.<br><span>شارك اقتراحك وصوّت للأهم.</span></h1>
+        <p>كل فكرة عملية لتحسين التدريب أو لوحة المعلم أو الطباعة أو تجربة الجوال تدخل مباشرة في لوحة التطوير. صوّت للاقتراحات التي تهمك أو أضف اقتراحًا جديدًا خلال دقيقة.</p>
+        <div class="sg-hero-actions">
+          <a class="sg-btn sg-btn-primary" href="#sg-form-card">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            أضف اقتراحًا جديدًا
+          </a>
+          <a class="sg-btn sg-btn-ghost" href="#sg-board">تصفّح خارطة التطوير</a>
+        </div>
+      </div>
+      <div class="sg-stats-grid" aria-label="ملخص خارطة التطوير">
+        <div class="sg-stat-card">
+          <strong id="stat-total">٠</strong>
+          <span>إجمالي الاقتراحات</span>
+        </div>
+        <div class="sg-stat-card accent-amber">
+          <strong id="stat-planned">٠</strong>
+          <span>مخطط للتنفيذ</span>
+        </div>
+        <div class="sg-stat-card accent-teal">
+          <strong id="stat-progress">٠</strong>
+          <span>قيد التطوير الآن</span>
+        </div>
+        <div class="sg-stat-card accent-green">
+          <strong id="stat-shipped">٠</strong>
+          <span>تم تنفيذه</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-roadmap" aria-labelledby="sg-roadmap-title">
+      <div class="sg-roadmap-head">
+        <h2 id="sg-roadmap-title">على طاولة التطوير الآن</h2>
+        <p class="sg-muted">أولويات مأخوذة من سجل تدقيق المنصة الفعلي، وتتحدث مع كل إصدار.</p>
+      </div>
+      <ol class="sg-roadmap-list">
+        <li><span class="sg-tag sg-status-shipped">تم التنفيذ</span><strong>شرح سبب خطأ كل خيار (١٠٠٪)</strong><span>تغطية ٢٥٦٢ من ٢٥٦٢ سؤالًا بتعليلات الخيارات (١٧٩٤ مراجعًا و٧٦٨ حسابيًا محدّدًا) مع استمرار المراجعة التخصصية.</span></li>
+        <li><span class="sg-tag sg-status-in_progress">قيد التطوير</span><strong>الجداول والرسوم والمعادلات في بنك المعلم</strong><span>تتوفر حاليًا الجداول المخصصة و٩ رسوم علمية ورياضية معتمدة وحقل معادلة نصي مع طباعة A4؛ ويجري التخطيط لرفع الصور الخاصة والمعادلات المهيكلة.</span></li>
+        <li><span class="sg-tag sg-status-planned">مخطط له</span><strong>فتح أسرع للصفحة الرئيسية</strong><span>تأجيل تحميل بنك الأسئلة حتى الحاجة لتسريع الفتح الأول على الجوال.</span></li>
+        <li><span class="sg-tag sg-status-reviewing">قيد المراجعة</span><strong>PDF نصّي قابل للبحث</strong><span>تصدير أوراق يمكن نسخ نصها العربي وقراءتها آليًا.</span></li>
+      </ol>
+    </section>
+
+    <div class="sg-layout">
+      <section id="sg-board" class="sg-board-col" aria-labelledby="sg-board-title">
+        <div class="sg-board-head">
+          <div>
+            <h2 id="sg-board-title">لوحة الاقتراحات وخارطة التطوير</h2>
+            <p class="sg-muted">اضغط على زر التأييد بجانب أي فكرة لرفع أولويتها.</p>
+          </div>
+          <label class="sg-sort">
+            <span>الترتيب</span>
+            <select id="sg-sort">
+              <option value="votes">الأكثر تأييدًا</option>
+              <option value="newest">الأحدث</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="sg-controls">
+          <label class="sg-search-wrap" for="sg-search">
+            <span class="sr-only">ابحث في الاقتراحات والميزات</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+            <input id="sg-search" type="search" aria-label="ابحث في الاقتراحات والميزات" placeholder="ابحث في الاقتراحات والميزات…" maxlength="80" autocomplete="off">
+          </label>
+          <div class="sg-pills" id="sg-status-pills" role="group" aria-label="تصفية حسب الحالة">
+            <button type="button" data-status="all" aria-pressed="true">الكل</button>
+            <button type="button" data-status="in_progress" aria-pressed="false">قيد التطوير</button>
+            <button type="button" data-status="planned" aria-pressed="false">مخطط له</button>
+            <button type="button" data-status="reviewing" aria-pressed="false">قيد المراجعة</button>
+            <button type="button" data-status="shipped" aria-pressed="false">تم التنفيذ</button>
+          </div>
+          <div class="sg-pills sg-cat-pills" id="sg-category-pills" role="group" aria-label="تصفية حسب المجال">
+            <button type="button" data-category="all" aria-pressed="true">جميع المجالات</button>
+            <button type="button" data-category="student" aria-pressed="false">رحلة الطالب</button>
+            <button type="button" data-category="teacher" aria-pressed="false">لوحة المعلم</button>
+            <button type="button" data-category="school" aria-pressed="false">المدرسة والأسرة</button>
+            <button type="button" data-category="uiux" aria-pressed="false">التصميم والتفاعل</button>
+            <button type="button" data-category="content" aria-pressed="false">المحتوى والأسئلة</button>
+            <button type="button" data-category="print" aria-pressed="false">الطباعة والتقارير</button>
+          </div>
+        </div>
+
+        <p id="sg-board-status" class="sg-status" role="status" aria-live="polite">جارٍ تحميل لوحة الاقتراحات…</p>
+        <div id="sg-list" class="sg-list"></div>
+      </section>
+
+      <aside id="sg-form-card" class="sg-form-col" aria-labelledby="sg-form-title">
+        <div class="sg-card sg-sticky">
+          <div class="sg-card-head">
+            <span class="sg-icon-chip" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m12 2 2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5Z"/></svg>
+            </span>
+            <div>
+              <h2 id="sg-form-title">أرسل اقتراحًا للتطوير</h2>
+              <p class="sg-muted">لا يتطلب تسجيل دخول، وتُحفظ الخصوصية بالكامل.</p>
+            </div>
+          </div>
+
+          <form id="sg-form" novalidate>
+            <label class="sg-field">
+              <span>عنوان الاقتراح <em aria-hidden="true">*</em></span>
+              <input id="sg-input-title" name="title" type="text" required minlength="6" maxlength="120" placeholder="مثال: إضافة مؤقت صوتي اختياري في المحاكاة">
+            </label>
+
+            <div class="sg-field-row">
+              <label class="sg-field">
+                <span>المجال</span>
+                <select id="sg-input-category" name="category">
+                  <option value="student">رحلة الطالب</option>
+                  <option value="teacher" selected>لوحة المعلم</option>
+                  <option value="school">المدرسة والأسرة</option>
+                  <option value="uiux">التصميم والتفاعل</option>
+                  <option value="content">المحتوى والأسئلة</option>
+                  <option value="print">الطباعة والتقارير</option>
+                </select>
+              </label>
+
+              <label class="sg-field">
+                <span>صفتك</span>
+                <select id="sg-input-role" name="role">
+                  <option value="teacher" selected>معلم / معلمة</option>
+                  <option value="student">طالب / طالبة</option>
+                  <option value="principal">مدير / منسق مدرسة</option>
+                  <option value="parent">ولي أمر</option>
+                  <option value="visitor">زائر / مهتم بالتعليم</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="sg-field">
+              <span class="sg-label-row">
+                <span>تفاصيل الفكرة والفائدة المتوقعة <em aria-hidden="true">*</em></span>
+                <small id="sg-char-count">0 / 800</small>
+              </span>
+              <textarea id="sg-input-detail" name="detail" rows="4" required minlength="15" maxlength="800" placeholder="اشرح المشكلة أو الفكرة باختصار وكيف ستفيد الطلاب أو المعلمين…"></textarea>
+            </label>
+
+            <label class="sg-field">
+              <span>الاسم أو اللقب (اختياري)</span>
+              <input id="sg-input-author" name="authorLabel" type="text" maxlength="40" placeholder="مثال: معلمة رياضيات — الرياض">
+            </label>
+
+            <p class="sg-privacy-note">حفاظًا على خصوصية الطلاب والمعلمين، يُمنع كتابة أرقام الجوال أو البريد الإلكتروني أو الأسماء الكاملة للطلاب داخل الاقتراح.</p>
+
+            <p id="sg-form-status" class="sg-form-status" role="status" aria-live="polite"></p>
+            <button id="sg-submit" class="sg-btn sg-btn-primary sg-btn-full" type="submit">إرسال الاقتراح إلى اللوحة</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <noscript><p class="sg-noscript">فعّل JavaScript لعرض الاقتراحات وإرسال اقتراح جديد.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,3694 @@
+// Persistent 25-Type Question Bank, Multi-Form Saved Assessments, Deterministic Grading
+// Submissions, and Connected Analytics -> Intervention Plan + Locked Computed Report Engine.
+// Pure ESM (Cloudflare Workers + Node 22+, zero node: imports).
+
+import { WisaaError, newId, randomToken } from './wisaa-http.mjs';
+import {
+  WISAA_TRACKS,
+  QUESTION_TYPES,
+  validateQuestionRecord,
+  buildMultiFormAssessment,
+} from './content-engine.mjs';
+import { gradeResponse } from './grading-engine.mjs';
+import { analyzeCohortScores, analyzePrePostMatched, normalizeArabicName } from './analytics-engine.mjs';
+import { buildArabicDocx, buildExamSheetDocx, buildExamKeyDocx, normalizeSaudiPrintOpts, fetchLocalSvgAssets, DOCX_MIME } from './docx-export.mjs';
+import { WISAA_MONO_PRINT_SVG, isEnglishModel } from './doc-math-qr.mjs';
+import { buildZip } from './zip.mjs';
+import { createReport, fitReportPayloadJson } from './wisaa-reports.mjs';
+
+const VALID_TRACK_IDS = new Set(WISAA_TRACKS.map(t => t.id));
+const TRACK_BY_ID = new Map(WISAA_TRACKS.map(t => [t.id, t]));
+const KNOWN_QTYPE_IDS = new Set(QUESTION_TYPES.map(t => t.id));
+const SHARE_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 31 unambiguous chars
+const VALID_ASSESSMENT_STATUSES = new Set(['draft', 'assigned', 'closed']);
+const VALID_REVIEW_STATUSES = new Set(['draft', 'pending_review', 'reviewed', 'approved', 'draft_needs_sme', 'deprecated']);
+
+export const INTERVENTION_SOURCE_TYPES = Object.freeze({
+  noor_import: 'استيراد نتائج من نظام نور',
+  forms_import: 'استيراد نتائج Microsoft Forms',
+  assessment: 'اختبار محفوظ في وِساع',
+  nafes_card: 'بطاقة تشخيص نافس',
+});
+
+const round2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+const clip = (v, n) => String(v ?? '').trim().slice(0, n);
+const safeNow = now => (Number.isFinite(Number(now)) && Number(now) > 0 ? Math.trunc(Number(now)) : Date.now());
+const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+function safeJsonParse(str, fallback = null) {
+  try {
+    return JSON.parse(str);
+  } catch {
+    return fallback;
+  }
+}
+
+function rowToBankQuestion(row) {
+  if (!row) return null;
+  const payload = safeJsonParse(row.payload_json, {}) || {};
+  return {
+    ...payload,
+    id: row.id,
+    scopeId: row.scope_id,
+    ownerId: row.owner_id,
+    trackId: row.track_id,
+    qtype: row.qtype,
+    type: payload.type || row.qtype,
+    subject: row.subject ?? payload.subject ?? null,
+    grade: row.grade ?? payload.grade ?? null,
+    skillId: row.skill_id ?? payload.skillId ?? null,
+    difficulty: row.difficulty ?? payload.difficulty ?? 'medium',
+    sourceType: row.source_type ?? payload.sourceType ?? 'teacher_authored',
+    reviewStatus: row.review_status ?? payload.reviewStatus ?? 'draft',
+    version: Number(row.version) || 1,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+/**
+ * Validates any of the 25 Wisa'a question types via validateQuestionRecord() and persists
+ * the question in `wisaa_bank_questions` scoped strictly to `actor.scopeId`.
+ */
+export async function saveBankQuestion(db, actor, body, now = Date.now()) {
+  if (!isPlainObject(body)) {
+    throw new WisaaError(400, 'invalid_question', 'بيانات السؤال غير صالحة.');
+  }
+  const ts = safeNow(now);
+  const rawType = clip(body.type || body.qtype, 60);
+  const rawTrackId = clip(body.trackId || body.track_id || 'general-ed', 60) || 'general-ed';
+  if (!VALID_TRACK_IDS.has(rawTrackId)) {
+    throw new WisaaError(422, 'unknown_track', `المسار غير معروف: ${rawTrackId}`);
+  }
+
+  const candidate = {
+    ...body,
+    type: rawType,
+    trackId: rawTrackId,
+    skillId: body.skillId ?? body.skill_id ?? null,
+    sourceType: body.sourceType ?? body.source_type ?? 'teacher_authored',
+    reviewStatus: body.reviewStatus ?? body.review_status ?? undefined,
+  };
+
+  const check = validateQuestionRecord(candidate);
+  if (!check.valid) {
+    throw new WisaaError(
+      422,
+      'invalid_question',
+      `تعذر حفظ السؤال لعدم استيفاء شروط نوعه: ${check.errors.join('، ')}`,
+      { errors: check.errors, warnings: check.warnings }
+    );
+  }
+
+  const norm = check.normalized;
+  const reviewStatus = VALID_REVIEW_STATUSES.has(norm.reviewStatus) ? norm.reviewStatus : 'draft';
+  const difficulty = ['easy', 'medium', 'hard'].includes(String(norm.difficulty || '').toLowerCase())
+    ? String(norm.difficulty).toLowerCase()
+    : clip(norm.difficulty, 30) || 'medium';
+
+  // Preserve safe optional structural fields used by specific question types (e.g. image_labeling, color_quantity, rewrite).
+  const payload = {
+    ...norm,
+    trackId: rawTrackId,
+    difficulty,
+    reviewStatus,
+    ...(Array.isArray(body.labelBank) ? { labelBank: body.labelBank.map(v => clip(v, 120)).slice(0, 40) } : {}),
+    ...(Array.isArray(body.cells) ? { cells: body.cells.map(v => clip(v, 40)).slice(0, 100) } : {}),
+    ...(typeof body.modelAnswer === 'string' ? { modelAnswer: clip(body.modelAnswer, 4000) } : {}),
+    ...(body.shuffleOptions === false ? { shuffleOptions: false } : {}),
+  };
+
+  let existing = null;
+  if (typeof body.id === 'string' && body.id.trim()) {
+    existing = await db.prepare('SELECT id, owner_id, version, review_status, created_at FROM wisaa_bank_questions WHERE id=? AND scope_id=?')
+      .bind(body.id.trim(), actor.scopeId).first();
+  }
+
+  const id = existing ? existing.id : newId('bq');
+  const version = existing ? (Number(existing.version) || 1) + 1 : 1;
+  if (existing && existing.owner_id !== actor.teacherId && actor.role !== 'director') {
+    throw new WisaaError(403, 'not_question_owner', 'لا تملك صلاحية تعديل سؤال أنشأه معلم آخر.');
+  }
+  if (existing && existing.review_status === 'deprecated') {
+    throw new WisaaError(409, 'question_deprecated', 'هذا الإصدار من السؤال مؤرشف وموقوف (deprecated) ولا يمكن تعديله أو إعادته؛ عدّل الإصدار الأحدث.');
+  }
+
+  payload.id = id;
+  payload.version = String(version);
+
+  const payloadJson = JSON.stringify(payload);
+  if (payloadJson.length > 60000) {
+    throw new WisaaError(413, 'question_payload_too_large', 'حجم بيانات السؤال يتجاوز الحد المسموح (60 كيلوبايت).');
+  }
+
+  const subject = norm.subject ? clip(norm.subject, 80) : null;
+  const grade = norm.grade ? clip(norm.grade, 80) : null;
+  const skillId = norm.skillId ? clip(norm.skillId, 120) : null;
+
+  if (existing) {
+    await db.prepare(
+      `UPDATE wisaa_bank_questions
+       SET track_id=?, qtype=?, subject=?, grade=?, skill_id=?, difficulty=?, source_type=?, review_status=?, version=?, payload_json=?, updated_at=?
+       WHERE id=? AND scope_id=?`
+    ).bind(
+      rawTrackId, norm.type, subject, grade, skillId, difficulty, norm.sourceType, reviewStatus, version, payloadJson, ts, id, actor.scopeId
+    ).run();
+  } else {
+    await db.prepare(
+      `INSERT INTO wisaa_bank_questions
+       (id, scope_id, owner_id, track_id, qtype, subject, grade, skill_id, difficulty, source_type, review_status, version, payload_json, created_at, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+    ).bind(
+      id, actor.scopeId, actor.teacherId, rawTrackId, norm.type, subject, grade, skillId, difficulty, norm.sourceType, reviewStatus, version, payloadJson, ts, ts
+    ).run();
+  }
+
+  const saved = await db.prepare('SELECT * FROM wisaa_bank_questions WHERE id=? AND scope_id=?').bind(id, actor.scopeId).first();
+  return {
+    ...rowToBankQuestion(saved),
+    warnings: check.warnings,
+    updated: Boolean(existing),
+  };
+}
+
+/**
+ * Lists saved bank questions scoped to `actor.scopeId` with optional track/type/skill filters.
+ */
+export async function listBankQuestions(db, actor, { trackId, qtype, type, skillId, subject, grade, difficulty, includeDeprecated, limit = 100 } = {}) {
+  const where = ['scope_id=?'];
+  const values = [actor.scopeId];
+  if (includeDeprecated !== '1' && includeDeprecated !== true) {
+    where.push("review_status!='deprecated'");
+  }
+
+  const effTrack = clip(trackId, 60);
+  if (effTrack) {
+    where.push('track_id=?');
+    values.push(effTrack);
+  }
+  const effType = clip(qtype || type, 60);
+  if (effType) {
+    if (!KNOWN_QTYPE_IDS.has(effType)) return [];
+    where.push('qtype=?');
+    values.push(effType);
+  }
+  const effSkill = clip(skillId, 120);
+  if (effSkill) {
+    where.push('skill_id=?');
+    values.push(effSkill);
+  }
+  const effSubject = clip(subject, 80);
+  if (effSubject) {
+    where.push('subject=?');
+    values.push(effSubject);
+  }
+  const effGrade = clip(grade, 80);
+  if (effGrade) {
+    where.push('grade=?');
+    values.push(effGrade);
+  }
+  const effDiff = clip(difficulty, 30);
+  if (effDiff) {
+    where.push('difficulty=?');
+    values.push(effDiff);
+  }
+
+  const cap = Math.max(1, Math.min(200, Number(limit) || 100));
+  values.push(cap);
+  const { results } = await db.prepare(
+    `SELECT * FROM wisaa_bank_questions WHERE ${where.join(' AND ')} ORDER BY updated_at DESC LIMIT ?`
+  ).bind(...values).all();
+
+  return (results || []).map(rowToBankQuestion);
+}
+
+function makeShareCode() {
+  const hex = randomToken(8); // 16 hex chars -> 8 bytes
+  let code = '';
+  for (let i = 0; i < 8; i++) {
+    const byte = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    code += SHARE_CODE_ALPHABET[byte % SHARE_CODE_ALPHABET.length];
+  }
+  return code;
+}
+
+async function uniqueShareCode(db) {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const code = makeShareCode();
+    const hit = await db.prepare('SELECT 1 FROM wisaa_saved_assessments WHERE share_code=?').bind(code).first();
+    if (!hit) return code;
+  }
+  throw new WisaaError(503, 'share_code_busy', 'تعذر توليد رمز مشاركة فريد؛ أعد المحاولة.');
+}
+
+async function loadBankQuestionsByIds(db, scopeId, ids) {
+  const cleanIds = [...new Set(ids.map(v => String(v || '').trim()).filter(Boolean))].slice(0, 200);
+  if (!cleanIds.length) return { found: [], missing: [] };
+  const byId = new Map();
+  const chunkSize = 50;
+  for (let i = 0; i < cleanIds.length; i += chunkSize) {
+    const batch = cleanIds.slice(i, i + chunkSize);
+    const placeholders = batch.map(() => '?').join(',');
+    const { results } = await db.prepare(
+      `SELECT * FROM wisaa_bank_questions WHERE scope_id=? AND id IN (${placeholders})`
+    ).bind(scopeId, ...batch).all();
+    for (const row of results || []) {
+      byId.set(row.id, rowToBankQuestion(row));
+    }
+  }
+  const found = [];
+  const missing = [];
+  for (const id of cleanIds) {
+    if (byId.has(id)) found.push(byId.get(id));
+    else missing.push(id);
+  }
+  return { found, missing };
+}
+
+function enrichFormItemWithFrozenQuestion(formItem, src) {
+  if (!src) return formItem;
+  return {
+    // Frozen structural metadata needed for student rendering & deterministic grading
+    skillId: src.skillId ?? null,
+    skills: Array.isArray(src.skills) && src.skills.length ? [...src.skills] : (src.skillId ? [src.skillId] : []),
+    difficulty: src.difficulty || 'medium',
+    subject: src.subject || null,
+    grade: src.grade || null,
+    explanation: src.explanation || '',
+    media: src.media ?? null,
+    passage: src.passage ?? null,
+    audio: src.audio ?? null,
+    subQuestions: Array.isArray(src.subQuestions) ? src.subQuestions : null,
+    nodes: src.nodes ?? null,
+    startNode: src.startNode ?? null,
+    items: Array.isArray(src.items) ? src.items : null,
+    targets: Array.isArray(src.targets) ? src.targets : null,
+    acceptedAnswers: Array.isArray(src.acceptedAnswers) ? src.acceptedAnswers : null,
+    tolerance: src.tolerance ?? null,
+    unit: src.unit ?? null,
+    rubric: Array.isArray(src.rubric) ? src.rubric : null,
+    letter: src.letter ?? null,
+    strokeHint: src.strokeHint ?? null,
+    ...(Array.isArray(src.labelBank) ? { labelBank: src.labelBank } : {}),
+    ...(Array.isArray(src.cells) ? { cells: src.cells } : {}),
+    ...(typeof src.modelAnswer === 'string' ? { modelAnswer: src.modelAnswer } : {}),
+    // Authoritative multi-form slot, shuffled options, and fixed-ID answer key always take precedence
+    ...formItem,
+  };
+}
+
+/**
+ * Builds a multi-form (default 4 forms A-D) assessment using buildMultiFormAssessment()
+ * from saved bank questionIds and/or inline validated questions, persists to `wisaa_saved_assessments`
+ * with a unique 8-char share_code, fixed question/option IDs, and grading policy version.
+ * Reports exact bank gaps without silent padding.
+ */
+export async function createSavedAssessment(db, actor, body, now = Date.now()) {
+  if (!isPlainObject(body)) {
+    throw new WisaaError(400, 'invalid_request', 'بيانات الاختبار غير صالحة.');
+  }
+  const ts = safeNow(now);
+  const title = clip(body.title || body.blueprint?.title, 200) || 'اختبار متعدد النماذج';
+  const trackId = clip(body.trackId || body.track_id || 'general-ed', 60) || 'general-ed';
+  if (!VALID_TRACK_IDS.has(trackId)) {
+    throw new WisaaError(422, 'unknown_track', `المسار غير معروف: ${trackId}`);
+  }
+  const status = VALID_ASSESSMENT_STATUSES.has(body.status) ? body.status : 'draft';
+  const formCount = Math.max(1, Math.min(12, Number(body.formCount ?? 4) || 4));
+
+  const pool = [];
+  const seenIds = new Set();
+  let missingQuestionIds = [];
+
+  if (Array.isArray(body.questionIds) && body.questionIds.length) {
+    const loaded = await loadBankQuestionsByIds(db, actor.scopeId, body.questionIds);
+    missingQuestionIds = loaded.missing;
+    const deprecatedIds = loaded.found.filter(q => q.reviewStatus === 'deprecated').map(q => q.id);
+    if (deprecatedIds.length) {
+      throw new WisaaError(
+        422,
+        'deprecated_question_blocked',
+        `لا يمكن إسناد أسئلة ملغاة/محدّثة (${deprecatedIds.join('، ')}) إلى اختبار جديد؛ استخدم الإصدار الأحدث من السؤال.`,
+        { deprecatedIds }
+      );
+    }
+    for (const q of loaded.found) {
+      if (!seenIds.has(q.id)) {
+        seenIds.add(q.id);
+        pool.push(q);
+      }
+    }
+  }
+
+  if (Array.isArray(body.questions) && body.questions.length) {
+    const invalidQuestions = [];
+    body.questions.slice(0, 200).forEach((raw, idx) => {
+      const check = validateQuestionRecord({ ...raw, type: raw?.type || raw?.qtype, trackId: raw?.trackId || trackId });
+      if (!check.valid) {
+        invalidQuestions.push({ index: idx + 1, errors: check.errors });
+        return;
+      }
+      const norm = {
+        ...check.normalized,
+        ...(Array.isArray(raw.labelBank) ? { labelBank: raw.labelBank } : {}),
+        ...(Array.isArray(raw.cells) ? { cells: raw.cells } : {}),
+        ...(typeof raw.modelAnswer === 'string' ? { modelAnswer: raw.modelAnswer } : {}),
+        ...(raw.shuffleOptions === false ? { shuffleOptions: false } : {}),
+      };
+      if (!seenIds.has(norm.id)) {
+        seenIds.add(norm.id);
+        pool.push(norm);
+      }
+    });
+    if (invalidQuestions.length) {
+      throw new WisaaError(
+        422,
+        'invalid_questions',
+        `يوجد ${invalidQuestions.length} سؤال غير صالح؛ صحّح الأسئلة قبل بناء الاختبار.`,
+        { invalidQuestions }
+      );
+    }
+  }
+
+  // If neither questionIds nor inline questions were supplied, allow loading the actor's bank for a blueprint.
+  if (!pool.length && !(Array.isArray(body.questionIds) && body.questionIds.length) && Array.isArray(body.blueprint?.skills) && body.blueprint.skills.length) {
+    const bankItems = await listBankQuestions(db, actor, { trackId: body.blueprint.trackId || trackId, limit: 200 });
+    for (const q of bankItems) {
+      if (!seenIds.has(q.id)) {
+        seenIds.add(q.id);
+        pool.push(q);
+      }
+    }
+  }
+
+  if (!pool.length) {
+    throw new WisaaError(
+      422,
+      'question_pool_required',
+      'لا توجد أسئلة متاحة لبناء الاختبار؛ أضف أسئلة صالحة من البنك أو مباشرة دون ملء وهمي.',
+      { missingQuestionIds }
+    );
+  }
+
+  const assessmentId = newId('asm');
+  const shareCode = await uniqueShareCode(db);
+  const trackMeta = TRACK_BY_ID.get(trackId);
+  const rawPolicy = isPlainObject(body.policy) ? body.policy : {};
+  const gradingPolicyVersion = clip(rawPolicy.policyVersion || rawPolicy.gradingPolicyVersion || body.gradingPolicyVersion, 60) || 'wisaa-grading-v1.1';
+  const durationMinutes = Math.max(1, Math.min(300, Number(rawPolicy.durationMinutes ?? body.durationMinutes ?? body.blueprint?.durationMinutes ?? 30) || 30));
+
+  const policy = {
+    gradingPolicyVersion,
+    restricted: Boolean(rawPolicy.restricted ?? body.restricted ?? false),
+    revealKeyAfterSubmit: Boolean(rawPolicy.revealKeyAfterSubmit ?? false),
+    revealScoreOnSubmit: rawPolicy.revealScoreOnSubmit !== false,
+    durationMinutes,
+    shuffleOptions: body.blueprint?.shuffleOptions !== false && rawPolicy.shuffleOptions !== false,
+    ...(rawPolicy.partialCredit !== undefined ? { partialCredit: Boolean(rawPolicy.partialCredit) } : {}),
+    ...(rawPolicy.adjacentPairCredit !== undefined ? { adjacentPairCredit: Boolean(rawPolicy.adjacentPairCredit) } : {}),
+    ...(rawPolicy.numericTolerance !== undefined && Number.isFinite(Number(rawPolicy.numericTolerance)) ? { numericTolerance: Number(rawPolicy.numericTolerance) } : {}),
+    ...(rawPolicy.requireUnit !== undefined ? { requireUnit: Boolean(rawPolicy.requireUnit) } : {}),
+    trackPolicy: trackMeta?.policy || null,
+  };
+
+  const requestedTotal = Number(body.blueprint?.totalQuestions)
+    || (Array.isArray(body.questionIds) && body.questionIds.length && !(Array.isArray(body.questions) && body.questions.length)
+      ? body.questionIds.length
+      : pool.length);
+
+  const blueprint = {
+    ...(isPlainObject(body.blueprint) ? body.blueprint : {}),
+    id: assessmentId,
+    title,
+    version: '1',
+    durationMinutes,
+    shuffleOptions: policy.shuffleOptions,
+    seed: Number.isFinite(Number(body.blueprint?.seed)) ? Number(body.blueprint.seed) : (ts % 2147483647),
+    ...(Array.isArray(body.blueprint?.skills) && body.blueprint.skills.length
+      ? { skills: body.blueprint.skills }
+      : { totalQuestions: requestedTotal }),
+  };
+
+  const built = buildMultiFormAssessment(blueprint, pool, formCount);
+  const poolById = new Map(pool.map(q => [q.id, q]));
+
+  const enrichedForms = built.forms.map(form => ({
+    ...form,
+    items: form.items.map(item => enrichFormItemWithFrozenQuestion(item, poolById.get(item.questionId))),
+  }));
+
+  const gaps = [...built.gaps];
+  if (missingQuestionIds.length) {
+    gaps.push({
+      skillId: 'missing_bank_ids',
+      requested: missingQuestionIds.length,
+      available: 0,
+      shortfall: missingQuestionIds.length,
+      missingQuestionIds,
+      messageAr: `تعذر العثور على ${missingQuestionIds.length} سؤالًا مطلوبًا في بنك هذه المساحة (${missingQuestionIds.join('، ')}).`,
+    });
+  }
+
+  const storedFormsPayload = {
+    assessmentId,
+    version: 1,
+    title,
+    durationMinutes,
+    formCount: enrichedForms.length,
+    hasGaps: gaps.length > 0,
+    gaps,
+    missingQuestionIds,
+    forms: enrichedForms,
+  };
+
+  const policyJson = JSON.stringify(policy);
+  const formsJson = JSON.stringify(storedFormsPayload);
+  if (formsJson.length > 400000) {
+    throw new WisaaError(413, 'assessment_too_large', 'حجم نماذج الاختبار يتجاوز الحد المسموح للحفظ (400 كيلوبايت).');
+  }
+
+  await db.prepare(
+    `INSERT INTO wisaa_saved_assessments
+     (id, scope_id, owner_id, title, track_id, share_code, policy_json, forms_json, version, status, created_at, updated_at)
+     VALUES (?,?,?,?,?,?,?,?,1,?,?,?)`
+  ).bind(
+    assessmentId, actor.scopeId, actor.teacherId, title, trackId, shareCode, policyJson, formsJson, status, ts, ts
+  ).run();
+
+  return {
+    id: assessmentId,
+    scopeId: actor.scopeId,
+    ownerId: actor.teacherId,
+    title,
+    trackId,
+    shareCode,
+    status,
+    version: 1,
+    policy,
+    durationMinutes,
+    formCount: enrichedForms.length,
+    questionCount: enrichedForms[0]?.questionCount || 0,
+    hasGaps: gaps.length > 0,
+    gaps,
+    missingQuestionIds,
+    forms: enrichedForms,
+    createdAt: ts,
+    updatedAt: ts,
+  };
+}
+
+/**
+ * Lists saved assessments in `actor.scopeId`.
+ */
+export async function listSavedAssessments(db, actor, { trackId, status, limit = 100 } = {}) {
+  const where = ['scope_id=?'];
+  const values = [actor.scopeId];
+  if (actor.role !== 'director') {
+    where.push('owner_id=?');
+    values.push(actor.teacherId);
+  }
+  const effTrack = clip(trackId, 60);
+  if (effTrack) {
+    where.push('track_id=?');
+    values.push(effTrack);
+  }
+  if (status && VALID_ASSESSMENT_STATUSES.has(status)) {
+    where.push('status=?');
+    values.push(status);
+  }
+  const cap = Math.max(1, Math.min(200, Number(limit) || 100));
+  values.push(cap);
+
+  const { results } = await db.prepare(
+    `SELECT * FROM wisaa_saved_assessments WHERE ${where.join(' AND ')} ORDER BY updated_at DESC LIMIT ?`
+  ).bind(...values).all();
+
+  return (results || []).map(row => {
+    const policy = safeJsonParse(row.policy_json, {}) || {};
+    const formsData = safeJsonParse(row.forms_json, {}) || {};
+    const forms = Array.isArray(formsData.forms) ? formsData.forms : [];
+    return {
+      id: row.id,
+      scopeId: row.scope_id,
+      ownerId: row.owner_id,
+      title: row.title,
+      trackId: row.track_id,
+      shareCode: row.share_code,
+      status: row.status,
+      version: Number(row.version) || 1,
+      policy,
+      formCount: forms.length,
+      questionCount: forms[0]?.questionCount || 0,
+      hasGaps: Boolean(formsData.hasGaps),
+      gaps: Array.isArray(formsData.gaps) ? formsData.gaps : [],
+      formsSummary: forms.map(f => ({
+        formId: f.formId,
+        formCode: f.formCode,
+        labelAr: f.labelAr,
+        questionCount: f.questionCount,
+        totalPoints: f.totalPoints,
+        bubbleSheetSlots: f.bubbleSheetSlots,
+      })),
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    };
+  });
+}
+
+/**
+ * Strict allowlist projection for student delivery: strips answerKey, correctOptionId(s),
+ * correctOptionText, correctSlotLetter, acceptedAnswers, explanation, modelAnswer, and
+ * branching node outcomes so keys can NEVER leak to students.
+ */
+export function stripQuestionForStudent(item) {
+  const out = {
+    slot: item.slot ?? null,
+    bubbleSlot: item.bubbleSlot ?? null,
+    questionId: item.questionId || item.id,
+    questionVersion: String(item.questionVersion || item.version || '1.0'),
+    type: item.type,
+    stem: String(item.stem || ''),
+    points: Number(item.points ?? 1),
+    optionBased: Boolean(item.optionBased),
+  };
+  if (item.skillId) out.skillId = item.skillId;
+  if (item.media) out.media = item.media;
+  if (item.passage) out.passage = item.passage;
+  if (item.audio && isPlainObject(item.audio)) {
+    out.audio = {
+      ...(item.audio.url ? { url: item.audio.url } : {}),
+      ...(item.audio.ttsText ? { ttsText: item.audio.ttsText } : {}),
+      ...(item.audio.lang ? { lang: item.audio.lang } : {}),
+      ...(item.audio.note ? { note: item.audio.note } : {}),
+    };
+  }
+  if (Array.isArray(item.options) && item.options.length) {
+    out.options = item.options.map((o, idx) => (typeof o === 'string'
+      ? { id: `opt_${idx + 1}`, text: o }
+      : { id: o.id || `opt_${idx + 1}`, text: String(o.text ?? '') }));
+  }
+  if (Array.isArray(item.items)) {
+    out.items = item.items.map(it => (typeof it === 'string'
+      ? it
+      : { id: it.id, ...(it.text !== undefined ? { text: it.text } : {}), ...(it.media ? { media: it.media } : {}) }));
+  }
+  if (Array.isArray(item.targets)) {
+    out.targets = item.targets.map(t => (typeof t === 'string'
+      ? t
+      : { id: t.id, ...(t.text !== undefined ? { text: t.text } : {}), ...(t.media ? { media: t.media } : {}) }));
+  }
+  if (Array.isArray(item.labelBank)) out.labelBank = [...item.labelBank];
+  if (Array.isArray(item.cells)) out.cells = [...item.cells];
+  if (item.unit) out.unit = item.unit;
+  if (item.letter) out.letter = item.letter;
+  if (item.strokeHint) out.strokeHint = item.strokeHint;
+  if (Array.isArray(item.rubric)) {
+    out.rubric = item.rubric.map(r => ({
+      criterion: r.criterion || r.name || '',
+      max: Number(r.max ?? 0),
+      ...(r.descriptor ? { descriptor: r.descriptor } : {}),
+    }));
+  }
+  if (Array.isArray(item.subQuestions)) {
+    out.subQuestions = item.subQuestions.map(sq => ({
+      id: sq.id,
+      type: sq.type || 'mcq',
+      stem: String(sq.stem || ''),
+      points: Number(sq.points ?? 1),
+      ...(Array.isArray(sq.options) ? {
+        options: sq.options.map((o, idx) => (typeof o === 'string'
+          ? { id: `opt_${idx + 1}`, text: o }
+          : { id: o.id || `opt_${idx + 1}`, text: String(o.text ?? '') })),
+      } : {}),
+      ...(sq.unit ? { unit: sq.unit } : {}),
+      ...(Array.isArray(sq.rubric) ? {
+        rubric: sq.rubric.map(r => ({
+          criterion: r.criterion || r.name || '',
+          max: Number(r.max ?? 0),
+          ...(r.descriptor ? { descriptor: r.descriptor } : {}),
+        })),
+      } : {}),
+    }));
+  }
+  if (isPlainObject(item.nodes)) {
+    out.startNode = item.startNode || 'start';
+    out.nodes = Object.fromEntries(
+      Object.entries(item.nodes).map(([k, n]) => [k, {
+        text: String(n?.text || ''),
+        ...(Array.isArray(n?.choices) ? { choices: n.choices.map(c => ({ label: c.label, next: c.next })) } : {}),
+        ...(n?.terminal ? { terminal: true } : {}),
+      }])
+    );
+  }
+  return out;
+}
+
+function stripFormForStudent(form) {
+  return {
+    formId: form.formId,
+    formCode: form.formCode,
+    labelAr: form.labelAr,
+    version: form.version,
+    totalPoints: form.totalPoints,
+    questionCount: form.questionCount,
+    items: (Array.isArray(form.items) ? form.items : []).map(stripQuestionForStudent),
+  };
+}
+
+/**
+ * Fetches an assessment by its 8-char share code and strips ALL answer keys, explanations,
+ * model answers, and branching outcomes for student delivery.
+ */
+export async function getAssessmentByShareCode(db, shareCode, { formCode } = {}) {
+  const cleanCode = clip(shareCode, 32).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!cleanCode) {
+    throw new WisaaError(400, 'share_code_required', 'أدخل رمز الاختبار.');
+  }
+  const row = await db.prepare('SELECT * FROM wisaa_saved_assessments WHERE share_code=?').bind(cleanCode).first();
+  if (!row) {
+    throw new WisaaError(404, 'assessment_not_found', 'رمز الاختبار غير صحيح أو غير موجود.');
+  }
+  if (row.status === 'draft') {
+    throw new WisaaError(404, 'assessment_not_published', 'هذا الاختبار ما زال مسودة ولم يُسند للطلاب بعد.');
+  }
+  if (row.status !== 'assigned') {
+    throw new WisaaError(409, 'assessment_closed', 'أُغلق هذا الاختبار ولم يعد يستقبل إجابات جديدة.');
+  }
+
+  const policy = safeJsonParse(row.policy_json, {}) || {};
+  const formsData = safeJsonParse(row.forms_json, {}) || {};
+  const forms = (Array.isArray(formsData.forms) ? formsData.forms : []).map(stripFormForStudent);
+
+  let selectedForm = forms[0] || null;
+  if (formCode) {
+    const wanted = clip(formCode, 60);
+    const match = forms.find(f => f.formCode === wanted || f.formId === wanted);
+    if (!match) {
+      throw new WisaaError(404, 'form_not_found', 'النموذج المطلوب غير موجود في هذا الاختبار.');
+    }
+    selectedForm = match;
+  }
+
+  return {
+    id: row.id,
+    title: row.title,
+    trackId: row.track_id,
+    shareCode: row.share_code,
+    version: Number(row.version) || 1,
+    status: row.status,
+    durationMinutes: Number(policy.durationMinutes || formsData.durationMinutes || 30),
+    policy: {
+      gradingPolicyVersion: policy.gradingPolicyVersion || 'wisaa-grading-v1.1',
+      restricted: Boolean(policy.restricted),
+      durationMinutes: Number(policy.durationMinutes || formsData.durationMinutes || 30),
+      revealKeyAfterSubmit: Boolean(!policy.restricted && policy.revealKeyAfterSubmit),
+      revealScoreOnSubmit: Boolean(!policy.restricted && policy.revealScoreOnSubmit !== false),
+    },
+    formCount: forms.length,
+    selectedForm,
+  };
+}
+
+function normalizeMultiSelectResponse(item, response) {
+  if (item.type !== 'multi_select' || !Array.isArray(item.options) || !item.options.length) return response;
+  const list = Array.isArray(response) ? response : (response !== undefined && response !== null && response !== '' ? [response] : []);
+  if (!list.length) return response;
+  const idSet = new Set(item.options.map(o => String(o.id)));
+  const byText = new Map(item.options.map(o => [String(o.text ?? '').trim(), String(o.id)]));
+  return list.map(val => {
+    const s = String(val).trim();
+    if (idSet.has(s)) return s;
+    return byText.get(s) || s;
+  });
+}
+
+function extractAnswersMap(rawAnswers, formItems) {
+  const byQid = new Map();
+  const bySlot = new Map();
+  if (Array.isArray(rawAnswers)) {
+    for (const entry of rawAnswers) {
+      if (!isPlainObject(entry)) continue;
+      const val = entry.response !== undefined ? entry.response : entry.answer;
+      if (entry.questionId) byQid.set(String(entry.questionId), val);
+      if (entry.slot !== undefined && entry.slot !== null) bySlot.set(String(entry.slot), val);
+    }
+  } else if (isPlainObject(rawAnswers)) {
+    for (const [k, v] of Object.entries(rawAnswers)) {
+      byQid.set(String(k), v);
+      bySlot.set(String(k), v);
+    }
+  }
+  const resolved = {};
+  for (const item of formItems) {
+    const qid = String(item.questionId);
+    const slotKey = String(item.slot);
+    if (byQid.has(qid)) resolved[qid] = byQid.get(qid);
+    else if (bySlot.has(slotKey)) resolved[qid] = bySlot.get(slotKey);
+    else resolved[qid] = null;
+  }
+  return resolved;
+}
+
+/**
+ * Deterministically grades a student assessment submission via gradeResponse(), persists it
+ * to `wisaa_assessment_submissions` separating auto-graded points from `pending_manual` items,
+ * and returns a policy-compliant student result (strictly hiding keys under restricted policy).
+ */
+export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now = Date.now(), {shareCodeOnly = false} = {}) {
+  if (!isPlainObject(body)) {
+    throw new WisaaError(400, 'invalid_submission', 'بيانات التسليم غير صالحة.');
+  }
+  const key = clip(assessmentIdOrCode, 80);
+  if (!key) {
+    throw new WisaaError(400, 'assessment_id_required', 'معرّف الاختبار أو رمز المشاركة مطلوب.');
+  }
+  const row = shareCodeOnly
+    ? await db.prepare('SELECT * FROM wisaa_saved_assessments WHERE share_code=?').bind(key.toUpperCase()).first()
+    : await db.prepare('SELECT * FROM wisaa_saved_assessments WHERE id=? OR share_code=?').bind(key, key.toUpperCase()).first();
+  if (!row) {
+    throw new WisaaError(404, 'assessment_not_found', 'الاختبار غير موجود.');
+  }
+  if (row.status === 'draft') {
+    throw new WisaaError(404, 'assessment_not_published', 'هذا الاختبار ما زال مسودة ولم يُسند للطلاب بعد.');
+  }
+  if (row.status !== 'assigned') {
+    throw new WisaaError(409, 'assessment_closed', 'أُغلق هذا الاختبار؛ لا يمكن قبول تسليمات جديدة.');
+  }
+
+  const studentName = clip(body.studentName || body.name, 120);
+  if (studentName.length < 2) {
+    throw new WisaaError(400, 'student_name_required', 'اكتب اسم الطالب قبل تسليم الاختبار.');
+  }
+  const studentRef = body.studentRef ? clip(body.studentRef, 120) : null;
+  const rawClientSubId = typeof body.clientSubmissionId === 'string' ? body.clientSubmissionId.trim() : '';
+  const clientSubmissionId = /^[A-Za-z0-9_-]{8,80}$/.test(rawClientSubId) ? rawClientSubId : null;
+  const ts = safeNow(now);
+
+  const policy = safeJsonParse(row.policy_json, {}) || {};
+  const formsData = safeJsonParse(row.forms_json, {}) || {};
+  const forms = Array.isArray(formsData.forms) ? formsData.forms : [];
+
+  // Idempotent retry for interrupted digital submissions: if this exact student already committed
+  // the same `clientSubmissionId`, replay the policy-compliant receipt instead of duplicating rows
+  // or returning a spurious 409 already_submitted on restricted exams.
+  if (clientSubmissionId) {
+    const candRes = await db.prepare(
+      `SELECT * FROM wisaa_assessment_submissions
+       WHERE assessment_id=? AND scope_id=? AND json_extract(answers_json, '$.clientSubmissionId') = ?
+       ORDER BY submitted_at DESC LIMIT 10`
+    ).bind(row.id, row.scope_id, clientSubmissionId).all();
+    const normIncomingName = normalizeArabicName(studentName);
+    const normIncomingRef = studentRef ? studentRef.toLowerCase() : null;
+    const matchedRow = (candRes.results || []).find(r => {
+      const p = safeJsonParse(r.answers_json, {}) || {};
+      if (p.clientSubmissionId !== clientSubmissionId) return false;
+      if (normalizeArabicName(r.student_name) !== normIncomingName) return false;
+      const rRef = r.student_ref ? String(r.student_ref).trim().toLowerCase() : null;
+      return rRef === normIncomingRef;
+    });
+    if (matchedRow) {
+      const mp = safeJsonParse(matchedRow.answers_json, {}) || {};
+      const mSum = isPlainObject(mp.summary) ? mp.summary : {};
+      const mItems = Array.isArray(mp.items) ? mp.items : [];
+      const restricted = Boolean(policy.restricted);
+      const allowRevealKey = !restricted && policy.revealKeyAfterSubmit === true;
+      const hideScore = restricted || policy.revealScoreOnSubmit === false;
+      const mForm = forms.find(f => f.formCode === matchedRow.form_code || f.formId === mp.formId) || forms[0];
+      const byQid = new Map((Array.isArray(mForm?.items) ? mForm.items : []).map(it => [String(it.questionId), it]));
+      const mPending = Number(matchedRow.pending_manual ?? mSum.pendingManualCount ?? 0);
+      const mAutoEarned = Number(mSum.autoGradedPoints ?? matchedRow.earned ?? 0);
+      const mAutoMax = Number(mSum.autoGradedMaxPoints ?? 0);
+      const mTotalMax = Number(matchedRow.max_points ?? mSum.totalMaxPoints ?? 0);
+      const mFinal = mPending > 0 ? null : mAutoEarned;
+      return {
+        replayed: true,
+        submissionId: matchedRow.id,
+        assessmentId: row.id,
+        shareCode: row.share_code,
+        formId: mp.formId || mForm?.formId || null,
+        formCode: matchedRow.form_code,
+        studentName: matchedRow.student_name,
+        studentRef: matchedRow.student_ref,
+        submittedAt: Number(matchedRow.submitted_at),
+        policyVersion: mp.gradingPolicyVersion || policy.gradingPolicyVersion || 'wisaa-grading-v1.1',
+        restricted,
+        keyHidden: !allowRevealKey,
+        status: mPending > 0 ? 'partially_graded_pending_manual' : 'graded',
+        autoGradedPoints: hideScore ? null : mAutoEarned,
+        autoGradedMaxPoints: mAutoMax,
+        autoItemCount: Number(mSum.autoItemCount ?? 0),
+        pendingManualCount: mPending,
+        pendingManualMaxPoints: Number(mSum.pendingManualMaxPoints ?? 0),
+        pendingManualItems: mItems.filter(isPendingManualItem).map(it => ({ slot: it.slot, questionId: it.questionId, type: it.type, maxPoints: it.maxPoints, status: it.status })),
+        earned: hideScore ? null : mFinal,
+        provisionalEarned: hideScore ? null : mAutoEarned,
+        maxPoints: mTotalMax,
+        percent: (!hideScore && mPending === 0 && mTotalMax > 0) ? round2((mAutoEarned / mTotalMax) * 100) : null,
+        autoPercent: (!hideScore && mAutoMax > 0) ? round2((mAutoEarned / mAutoMax) * 100) : null,
+        items: mItems.map(it => {
+          const orig = byQid.get(String(it.questionId));
+          const out = {
+            slot: it.slot,
+            questionId: it.questionId,
+            type: it.type,
+            gradingMode: it.gradingMode,
+            status: it.status,
+            maxPoints: it.maxPoints,
+            earnedPoints: hideScore ? null : it.earnedPoints,
+            isCorrect: hideScore ? null : it.isCorrect,
+          };
+          if (it.provisionalEarnedPoints !== null && it.provisionalEarnedPoints !== undefined) {
+            out.provisionalEarnedPoints = hideScore ? null : it.provisionalEarnedPoints;
+          }
+          if (it.noteAr) out.noteAr = it.noteAr;
+          if (allowRevealKey && orig) {
+            out.answerKey = orig.answerKey ?? null;
+            if (orig.correctOptionText) out.correctOptionText = orig.correctOptionText;
+            if (orig.explanation) out.explanation = orig.explanation;
+          }
+          return out;
+        }),
+        noteAr: 'تم استلام تسليمك السابق بنجاح دون تكرار المحاولة.',
+      };
+    }
+  }
+
+  if (policy.restricted) {
+    const dup = studentRef
+      ? await db.prepare('SELECT id FROM wisaa_assessment_submissions WHERE assessment_id=? AND student_ref=? LIMIT 1').bind(row.id, studentRef).first()
+      : await db.prepare('SELECT id FROM wisaa_assessment_submissions WHERE assessment_id=? AND LOWER(TRIM(student_name))=LOWER(TRIM(?)) LIMIT 1').bind(row.id, studentName).first();
+    if (dup) {
+      throw new WisaaError(409, 'already_submitted', 'سُجّل تسليم لهذا الطالب بالفعل في هذا الاختبار المقيد.');
+    }
+  }
+  if (!forms.length) {
+    throw new WisaaError(422, 'assessment_has_no_forms', 'الاختبار لا يحتوي على نماذج صالحة للتصحيح.');
+  }
+
+  const requestedForm = clip(body.formCode || body.formId, 80);
+  const form = requestedForm
+    ? forms.find(f => f.formCode === requestedForm || f.formId === requestedForm)
+    : forms[0];
+  if (!form) {
+    throw new WisaaError(400, 'invalid_form_code', `رمز النموذج (${requestedForm}) غير مطابق لهذا الاختبار.`);
+  }
+
+  const policyVersion = policy.gradingPolicyVersion || 'wisaa-grading-v1.1';
+  const gradingPolicy = {
+    policyVersion,
+    ...(policy.partialCredit !== undefined ? { partialCredit: policy.partialCredit } : {}),
+    ...(policy.adjacentPairCredit !== undefined ? { adjacentPairCredit: policy.adjacentPairCredit } : {}),
+    ...(policy.numericTolerance !== undefined ? { numericTolerance: policy.numericTolerance } : {}),
+    ...(policy.requireUnit !== undefined ? { requireUnit: policy.requireUnit } : {}),
+  };
+
+  const formItems = Array.isArray(form.items) ? form.items : [];
+  const answerMap = extractAnswersMap(body.answers ?? body.responses ?? {}, formItems);
+
+  let autoEarned = 0;
+  let autoMaxPoints = 0;
+  let autoItemCount = 0;
+  let pendingManualCount = 0;
+  let pendingManualMaxPoints = 0;
+  let totalMaxPoints = 0;
+  const pendingManualItems = [];
+  const internalItems = [];
+
+  for (const item of formItems) {
+    const rawResp = answerMap[String(item.questionId)];
+    const normResp = normalizeMultiSelectResponse(item, rawResp);
+    const graded = gradeResponse(item, normResp, gradingPolicy);
+
+    totalMaxPoints += Number(graded.maxPoints || 0);
+
+    let normalizedItemStatus = graded.status;
+    let normalizedItemEarned = graded.earnedPoints;
+    let normalizedItemCorrect = graded.isCorrect;
+    let normalizedSubResults = null;
+
+    if (graded.gradingMode === 'composite' && Array.isArray(graded.subResults) && graded.subResults.length) {
+      let compPending = 0;
+      let compAutoEarned = 0;
+      normalizedSubResults = graded.subResults.map(sr => {
+        if (isPendingManualItem(sr)) {
+          pendingManualCount += 1;
+          compPending += 1;
+          pendingManualMaxPoints += Number(sr.maxPoints || 0);
+          pendingManualItems.push({
+            slot: item.slot,
+            questionId: item.questionId,
+            subQuestionId: sr.subQuestionId,
+            type: sr.type,
+            maxPoints: Number(sr.maxPoints || 0),
+            status: sr.status,
+          });
+          return {
+            subQuestionId: sr.subQuestionId,
+            type: sr.type,
+            gradingMode: sr.gradingMode,
+            status: sr.status,
+            earnedPoints: null,
+            maxPoints: sr.maxPoints,
+            isCorrect: null,
+          };
+        }
+        autoItemCount += 1;
+        const pts = Number(sr.earnedPoints || 0);
+        autoEarned += pts;
+        compAutoEarned += pts;
+        autoMaxPoints += Number(sr.maxPoints || 0);
+        return {
+          subQuestionId: sr.subQuestionId,
+          type: sr.type,
+          gradingMode: sr.gradingMode,
+          status: sr.status,
+          earnedPoints: sr.earnedPoints,
+          maxPoints: sr.maxPoints,
+          isCorrect: sr.isCorrect,
+        };
+      });
+      if (compPending > 0) {
+        normalizedItemStatus = 'partially_pending_manual';
+        normalizedItemEarned = null;
+        normalizedItemCorrect = null;
+      } else {
+        normalizedItemEarned = round2(compAutoEarned);
+      }
+    } else if (isPendingManualItem(graded)) {
+      pendingManualCount += 1;
+      pendingManualMaxPoints += Number(graded.maxPoints || 0);
+      normalizedItemEarned = null;
+      normalizedItemCorrect = null;
+      pendingManualItems.push({
+        slot: item.slot,
+        questionId: item.questionId,
+        type: item.type,
+        maxPoints: Number(graded.maxPoints || 0),
+        status: graded.status,
+      });
+    } else {
+      autoItemCount += 1;
+      autoEarned += Number(graded.earnedPoints || 0);
+      autoMaxPoints += Number(graded.maxPoints || 0);
+    }
+
+    internalItems.push({
+      slot: item.slot,
+      questionId: item.questionId,
+      questionVersion: item.questionVersion || '1.0',
+      skillId: item.skillId || null,
+      type: item.type,
+      gradingMode: graded.gradingMode,
+      status: normalizedItemStatus,
+      earnedPoints: normalizedItemEarned,
+      provisionalEarnedPoints: graded.provisionalEarnedPoints ?? null,
+      maxPoints: graded.maxPoints,
+      isCorrect: normalizedItemCorrect,
+      response: rawResp ?? null,
+      ...(normalizedSubResults ? { subResults: normalizedSubResults } : {}),
+      ...(graded.noteAr ? { noteAr: graded.noteAr } : {}),
+      // Internal-only reference (stripped before returning to students under restricted policy)
+      _reveal: {
+        answerKey: item.answerKey ?? null,
+        correctOptionText: item.correctOptionText ?? null,
+        explanation: item.explanation || null,
+      },
+    });
+  }
+
+  autoEarned = round2(autoEarned);
+  autoMaxPoints = round2(autoMaxPoints);
+  pendingManualMaxPoints = round2(pendingManualMaxPoints);
+  totalMaxPoints = round2(totalMaxPoints);
+
+  const submissionId = newId('sub');
+  const finalEarned = pendingManualCount > 0 ? null : autoEarned;
+  const dbEarned = autoMaxPoints > 0 ? autoEarned : null;
+
+  const persistedPayload = {
+    ...(clientSubmissionId ? { clientSubmissionId } : {}),
+    submissionKind: 'digital',
+    attendanceStatus: pendingManualCount > 0 ? 'grading' : 'graded',
+    gradingPolicyVersion: policyVersion,
+    formId: form.formId,
+    formCode: form.formCode,
+    responses: answerMap,
+    summary: {
+      autoGradedPoints: autoEarned,
+      autoGradedMaxPoints: autoMaxPoints,
+      autoItemCount,
+      pendingManualCount,
+      pendingManualMaxPoints,
+      totalMaxPoints,
+      finalEarned,
+    },
+    items: internalItems.map(({ _reveal, ...rest }) => rest),
+  };
+
+  const answersJson = JSON.stringify(persistedPayload);
+  if (answersJson.length > 100000) {
+    throw new WisaaError(413, 'submission_too_large', 'حجم إجابات التسليم يتجاوز الحد المسموح (100 كيلوبايت).');
+  }
+
+  await db.prepare(
+    `INSERT INTO wisaa_assessment_submissions
+     (id, assessment_id, scope_id, student_name, student_ref, form_code, answers_json, earned, max_points, pending_manual, submitted_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?)`
+  ).bind(
+    submissionId, row.id, row.scope_id, studentName, studentRef, form.formCode, answersJson, dbEarned, totalMaxPoints, pendingManualCount, ts
+  ).run();
+
+  const restricted = Boolean(policy.restricted);
+  const allowRevealKey = !restricted && policy.revealKeyAfterSubmit === true;
+  // Restricted assessments NEVER expose per-item correctness or immediate scores (prevents answer-key oracle).
+  const hideScore = restricted || policy.revealScoreOnSubmit === false;
+
+  const studentItems = internalItems.map(it => {
+    const out = {
+      slot: it.slot,
+      questionId: it.questionId,
+      type: it.type,
+      gradingMode: it.gradingMode,
+      status: it.status,
+      maxPoints: it.maxPoints,
+      earnedPoints: hideScore ? null : it.earnedPoints,
+      isCorrect: hideScore ? null : it.isCorrect,
+    };
+    if (it.provisionalEarnedPoints !== null) {
+      out.provisionalEarnedPoints = hideScore ? null : it.provisionalEarnedPoints;
+    }
+    if (Array.isArray(it.subResults)) {
+      out.subResults = it.subResults.map(sr => ({
+        subQuestionId: sr.subQuestionId,
+        type: sr.type,
+        gradingMode: sr.gradingMode,
+        status: sr.status,
+        maxPoints: sr.maxPoints,
+        earnedPoints: hideScore ? null : sr.earnedPoints,
+        isCorrect: hideScore ? null : sr.isCorrect,
+      }));
+    }
+    if (it.noteAr) out.noteAr = it.noteAr;
+    if (allowRevealKey) {
+      out.answerKey = it._reveal.answerKey;
+      if (it._reveal.correctOptionText) out.correctOptionText = it._reveal.correctOptionText;
+      if (it._reveal.explanation) out.explanation = it._reveal.explanation;
+    }
+    return out;
+  });
+
+  return {
+    submissionId,
+    assessmentId: row.id,
+    shareCode: row.share_code,
+    formId: form.formId,
+    formCode: form.formCode,
+    studentName,
+    studentRef,
+    submittedAt: ts,
+    policyVersion,
+    restricted,
+    keyHidden: !allowRevealKey,
+    status: pendingManualCount > 0 ? 'partially_graded_pending_manual' : 'graded',
+    autoGradedPoints: hideScore ? null : autoEarned,
+    autoGradedMaxPoints: autoMaxPoints,
+    autoItemCount,
+    pendingManualCount,
+    pendingManualMaxPoints,
+    pendingManualItems,
+    earned: hideScore ? null : finalEarned,
+    provisionalEarned: hideScore ? null : autoEarned,
+    maxPoints: totalMaxPoints,
+    percent: (!hideScore && pendingManualCount === 0 && totalMaxPoints > 0) ? round2((autoEarned / totalMaxPoints) * 100) : null,
+    autoPercent: (!hideScore && autoMaxPoints > 0) ? round2((autoEarned / autoMaxPoints) * 100) : null,
+    items: studentItems,
+    noteAr: restricted
+      ? 'سُجّلت إجاباتك وفق سياسة الاختبار المقيد؛ مفاتيح الإجابة والتعليل محجوبة.'
+      : (pendingManualCount > 0
+        ? `تم تصحيح ${autoItemCount} بندًا آليًا (${autoEarned} من ${autoMaxPoints})، ويوجد ${pendingManualCount} بندًا بانتظار التصحيح اليدوي للمعلم (${pendingManualMaxPoints} درجة).`
+        : 'تم تسليم الاختبار وتصحيحه آليًا بالكامل.'),
+  };
+}
+
+function isPendingManualItem(item) {
+  if (!item) return false;
+  if (item.status === 'graded_manual') return false;
+  if (item.gradingMode === 'manual') return true;
+  return item.earnedPoints === null
+    || item.earnedPoints === undefined
+    || item.status === 'pending_manual_rubric'
+    || item.status === 'pending_teacher_check'
+    || item.status === 'unsupported_type';
+}
+
+function isManuallyGradableItem(item) {
+  return item?.gradingMode === 'manual'
+    || item?.status === 'pending_manual_rubric'
+    || item?.status === 'pending_teacher_check'
+    || item?.status === 'graded_manual'
+    || item?.status === 'unsupported_type';
+}
+
+function computeFormMaxPoints(form) {
+  if (!form || !Array.isArray(form.items) || !form.items.length) return null;
+  let sum = 0;
+  for (const it of form.items) {
+    if (Array.isArray(it.subQuestions) && it.subQuestions.length) {
+      for (const sq of it.subQuestions) sum += Number(sq?.points ?? 1);
+    } else {
+      sum += Number(it?.points ?? 1);
+    }
+  }
+  return sum > 0 ? round2(sum) : null;
+}
+
+function recalculateSubmissionSummary(items) {
+  let autoEarned = 0;
+  let autoMax = 0;
+  let autoItemCount = 0;
+  let manualGradedEarned = 0;
+  let manualGradedMax = 0;
+  let pendingManualCount = 0;
+  let pendingManualMax = 0;
+  let totalMax = 0;
+
+  for (const item of items) {
+    if (Array.isArray(item.subResults) && item.subResults.length) {
+      let subAutoEarned = 0;
+      let subManualEarned = 0;
+      let subMax = 0;
+      let subPending = 0;
+      for (const sr of item.subResults) {
+        const sMax = Number(sr.maxPoints || 0);
+        subMax += sMax;
+        totalMax += sMax;
+        if (isPendingManualItem(sr)) {
+          pendingManualCount += 1;
+          pendingManualMax += sMax;
+          subPending += 1;
+        } else if (sr.status === 'graded_manual') {
+          const pts = Number(sr.earnedPoints || 0);
+          manualGradedEarned += pts;
+          manualGradedMax += sMax;
+          subManualEarned += pts;
+        } else {
+          const pts = Number(sr.earnedPoints || 0);
+          autoItemCount += 1;
+          autoEarned += pts;
+          autoMax += sMax;
+          subAutoEarned += pts;
+        }
+      }
+      const subEarned = round2(subAutoEarned + subManualEarned);
+      item.maxPoints = round2(subMax);
+      if (subPending > 0) {
+        item.status = 'partially_pending_manual';
+        item.earnedPoints = null;
+        item.provisionalEarnedPoints = subEarned;
+        item.isCorrect = null;
+      } else {
+        item.status = item.subResults.some(sr => sr.status === 'graded_manual') ? 'graded_composite_with_manual' : 'graded';
+        item.earnedPoints = subEarned;
+        item.provisionalEarnedPoints = subEarned;
+        item.isCorrect = subMax > 0 ? subEarned >= subMax : true;
+      }
+      continue;
+    }
+
+    const iMax = Number(item.maxPoints || 0);
+    totalMax += iMax;
+    if (isPendingManualItem(item)) {
+      pendingManualCount += 1;
+      pendingManualMax += iMax;
+    } else if (item.status === 'graded_manual') {
+      manualGradedEarned += Number(item.earnedPoints || 0);
+      manualGradedMax += iMax;
+    } else {
+      autoItemCount += 1;
+      autoEarned += Number(item.earnedPoints || 0);
+      autoMax += iMax;
+    }
+  }
+
+  autoEarned = round2(autoEarned);
+  autoMax = round2(autoMax);
+  manualGradedEarned = round2(manualGradedEarned);
+  manualGradedMax = round2(manualGradedMax);
+  pendingManualMax = round2(pendingManualMax);
+  totalMax = round2(totalMax);
+  const totalEarned = round2(autoEarned + manualGradedEarned);
+  const finalEarned = pendingManualCount === 0 ? totalEarned : null;
+  const dbEarned = (autoMax + manualGradedMax) > 0 ? totalEarned : null;
+
+  return {
+    summary: {
+      autoGradedPoints: autoEarned,
+      autoGradedMaxPoints: autoMax,
+      autoItemCount,
+      manualGradedPoints: manualGradedEarned,
+      manualGradedMaxPoints: manualGradedMax,
+      pendingManualCount,
+      pendingManualMaxPoints: pendingManualMax,
+      totalMaxPoints: totalMax,
+      finalEarned,
+    },
+    pendingManualCount,
+    totalEarned,
+    finalEarned,
+    dbEarned,
+    totalMax,
+  };
+}
+
+async function requireOwnedAssessment(db, actor, assessmentId) {
+  const id = clip(assessmentId, 80);
+  if (!id) throw new WisaaError(400, 'assessment_id_required', 'معرّف الاختبار مطلوب.');
+  const row = await db.prepare('SELECT * FROM wisaa_saved_assessments WHERE id=? AND scope_id=?')
+    .bind(id, actor.scopeId).first();
+  if (!row || (row.owner_id !== actor.teacherId && actor.role !== 'director')) {
+    throw new WisaaError(404, 'assessment_not_found', 'الاختبار غير موجود في مساحتك.');
+  }
+  return row;
+}
+
+function buildQuestionMetaLookup(formsData) {
+  const byFormAndQid = new Map();
+  const byQid = new Map();
+  for (const form of (Array.isArray(formsData?.forms) ? formsData.forms : [])) {
+    for (const it of (Array.isArray(form.items) ? form.items : [])) {
+      const meta = {
+        stem: it.stem || '',
+        rubric: Array.isArray(it.rubric) ? it.rubric : null,
+        skillId: it.skillId || null,
+        subQuestions: Array.isArray(it.subQuestions)
+          ? Object.fromEntries(it.subQuestions.map(sq => [String(sq.id), { stem: sq.stem || '', rubric: sq.rubric || null }]))
+          : null,
+      };
+      byFormAndQid.set(`${form.formCode}:${it.questionId}`, meta);
+      if (!byQid.has(String(it.questionId))) byQid.set(String(it.questionId), meta);
+    }
+  }
+  return (formCode, questionId) => byFormAndQid.get(`${formCode}:${questionId}`) || byQid.get(String(questionId)) || null;
+}
+
+/**
+ * Lists submissions for an owned (or school-director) saved assessment, enriches manual items
+ * with stems/rubrics for teacher grading, and computes cohort metrics & support/excellence groups
+ * ready for the Connected Analytics -> Intervention Plan & Report engine.
+ * Ungraded manual submissions are marked 'grading' and NEVER coerced to 0.
+ */
+export async function listAssessmentSubmissions(db, actor, assessmentId) {
+  const row = await requireOwnedAssessment(db, actor, assessmentId);
+  const formsData = safeJsonParse(row.forms_json, {}) || {};
+  const policy = safeJsonParse(row.policy_json, {}) || {};
+  const lookupMeta = buildQuestionMetaLookup(formsData);
+
+  const subRes = await db.prepare(
+    `SELECT * FROM wisaa_assessment_submissions
+     WHERE assessment_id=? AND scope_id=?
+     ORDER BY submitted_at DESC
+     LIMIT 200`
+  ).bind(row.id, actor.scopeId).all();
+  const rows = subRes.results || [];
+
+  const submissions = [];
+  const cohortRecords = [];
+  const supportStudents = [];
+  const averageStudents = [];
+  const excellenceStudents = [];
+  const nonGradedStudents = [];
+  const missedSkillMap = new Map();
+  let pendingManualSubmissionsCount = 0;
+  let absentCount = 0;
+  let unrecordedCount = 0;
+  let exemptCount = 0;
+  let gradedSubmissionsCount = 0;
+
+  for (const r of rows) {
+    const payload = safeJsonParse(r.answers_json, {}) || {};
+    const items = Array.isArray(payload.items) ? payload.items : [];
+    const summary = isPlainObject(payload.summary) ? payload.summary : {};
+    const submissionKind = typeof payload.submissionKind === 'string' ? payload.submissionKind : 'digital';
+    const attStatus = ['absent', 'unrecorded', 'exempt'].includes(payload.attendanceStatus) ? payload.attendanceStatus : null;
+    const isNonGradedRoster = attStatus !== null;
+    const pendingManualCount = isNonGradedRoster ? 0 : Number(r.pending_manual ?? summary.pendingManualCount ?? 0);
+    const maxPoints = Number(r.max_points ?? summary.totalMaxPoints ?? 0);
+    const provisionalEarned = (!isNonGradedRoster && r.earned !== null && r.earned !== undefined)
+      ? Number(r.earned)
+      : (!isNonGradedRoster && summary.autoGradedPoints !== undefined && summary.autoGradedPoints !== null ? Number(summary.autoGradedPoints) : null);
+    const finalEarned = (!isNonGradedRoster && pendingManualCount === 0 && provisionalEarned !== null && Number.isFinite(provisionalEarned))
+      ? round2(provisionalEarned)
+      : null;
+    const percent = (finalEarned !== null && maxPoints > 0) ? round2((finalEarned / maxPoints) * 100) : null;
+
+    const enrichedItems = items.map(it => {
+      const meta = lookupMeta(r.form_code, it.questionId);
+      const subResults = Array.isArray(it.subResults)
+        ? it.subResults.map(sr => ({
+            ...sr,
+            stem: meta?.subQuestions?.[String(sr.subQuestionId)]?.stem || null,
+            rubric: meta?.subQuestions?.[String(sr.subQuestionId)]?.rubric || null,
+            needsManualGrade: isPendingManualItem(sr),
+          }))
+        : undefined;
+      return {
+        ...it,
+        stem: meta?.stem || null,
+        rubric: meta?.rubric || null,
+        needsManualGrade: subResults
+          ? subResults.some(sr => sr.needsManualGrade)
+          : isPendingManualItem(it),
+        ...(subResults ? { subResults } : {}),
+      };
+    });
+
+    const missedItems = enrichedItems.filter(
+      it => it.isCorrect === false || (it.earnedPoints !== null && it.earnedPoints !== undefined && it.maxPoints > 0 && (it.earnedPoints / it.maxPoints) < 0.6)
+    );
+    const weaknessSkills = [...new Set(
+      missedItems.map(it => it.skillId || it.type).filter(Boolean)
+    )];
+
+    const subStatus = isNonGradedRoster
+      ? attStatus
+      : (pendingManualCount > 0 ? 'partially_graded_pending_manual' : 'graded');
+
+    submissions.push({
+      id: r.id,
+      assessmentId: r.assessment_id,
+      studentName: r.student_name,
+      studentRef: r.student_ref,
+      formCode: r.form_code,
+      submissionKind,
+      attendanceStatus: attStatus || (pendingManualCount > 0 ? 'grading' : 'graded'),
+      status: subStatus,
+      earned: finalEarned,
+      provisionalEarned: provisionalEarned !== null && Number.isFinite(provisionalEarned) ? round2(provisionalEarned) : null,
+      maxPoints: round2(maxPoints),
+      percent,
+      pendingManualCount,
+      submittedAt: Number(r.submitted_at),
+      summary,
+      items: enrichedItems,
+      auditTrail: Array.isArray(payload.auditTrail) ? payload.auditTrail : [],
+      weaknessSkills,
+      ...(payload.omrOperationId ? { omrOperationId: payload.omrOperationId } : {}),
+      ...(payload.note ? { note: payload.note } : {}),
+    });
+
+    const studentCohortId = r.student_ref ? `ref:${String(r.student_ref).trim().toLowerCase()}` : r.id;
+
+    if (isNonGradedRoster) {
+      if (attStatus === 'absent') absentCount += 1;
+      else if (attStatus === 'unrecorded') unrecordedCount += 1;
+      else if (attStatus === 'exempt') exemptCount += 1;
+      cohortRecords.push({
+        studentId: studentCohortId,
+        name: r.student_name,
+        score: attStatus,
+        maxScore: maxPoints || null,
+      });
+      nonGradedStudents.push({
+        name: r.student_name,
+        studentRef: r.student_ref || null,
+        status: attStatus,
+        maxScore: maxPoints > 0 ? round2(maxPoints) : null,
+        note: payload.note || null,
+      });
+    } else if (pendingManualCount > 0) {
+      pendingManualSubmissionsCount += 1;
+      cohortRecords.push({
+        studentId: studentCohortId,
+        name: r.student_name,
+        score: 'grading',
+        maxScore: maxPoints || null,
+      });
+      nonGradedStudents.push({
+        name: r.student_name,
+        studentRef: r.student_ref || null,
+        status: 'grading',
+        maxScore: maxPoints > 0 ? round2(maxPoints) : null,
+      });
+    } else if (finalEarned !== null) {
+      gradedSubmissionsCount += 1;
+      cohortRecords.push({
+        studentId: studentCohortId,
+        name: r.student_name,
+        score: finalEarned,
+        maxScore: maxPoints || null,
+      });
+      const snap = {
+        name: r.student_name,
+        studentRef: r.student_ref || null,
+        score: finalEarned,
+        maxScore: maxPoints > 0 ? round2(maxPoints) : null,
+        percent,
+        weaknessSkills,
+      };
+      if (percent !== null && percent < 60) {
+        supportStudents.push(snap);
+      } else if (percent !== null && percent >= 85) {
+        excellenceStudents.push({
+          name: r.student_name,
+          studentRef: r.student_ref || null,
+          score: finalEarned,
+          maxScore: maxPoints > 0 ? round2(maxPoints) : null,
+          percent,
+        });
+      } else {
+        averageStudents.push(snap);
+      }
+      for (const it of missedItems) {
+        const sk = it.skillId || it.type;
+        if (!sk) continue;
+        if (!missedSkillMap.has(sk)) {
+          missedSkillMap.set(sk, { skillId: sk, missedCount: 0, studentsByKey: new Map(), questionIds: new Set() });
+        }
+        const bkt = missedSkillMap.get(sk);
+        bkt.missedCount += 1;
+        bkt.studentsByKey.set(r.id, {
+          name: r.student_name,
+          studentRef: r.student_ref || null,
+          score: finalEarned,
+          maxScore: maxPoints > 0 ? round2(maxPoints) : null,
+          percent,
+        });
+        if (it.questionId) bkt.questionIds.add(String(it.questionId));
+      }
+    }
+  }
+
+  const missedSkillsSummary = [...missedSkillMap.values()]
+    .map(b => ({
+      skillId: b.skillId,
+      missedCount: b.missedCount,
+      affectedStudentCount: b.studentsByKey.size,
+      affectedStudents: [...b.studentsByKey.values()],
+      sampleQuestionIds: [...b.questionIds].slice(0, 6),
+    }))
+    .sort((a, b) => (b.affectedStudentCount - a.affectedStudentCount) || (b.missedCount - a.missedCount));
+
+  const defaultMax = computeFormMaxPoints(formsData.forms?.[0])
+    || (submissions.length && submissions[0].maxPoints > 0 ? submissions[0].maxPoints : null);
+  const cohortSummary = cohortRecords.length
+    ? analyzeCohortScores(cohortRecords, {
+        maxScore: defaultMax,
+        passThreshold: defaultMax ? round2(defaultMax * 0.5) : null,
+        masteryThreshold: defaultMax ? round2(defaultMax * 0.85) : null,
+        unit: 'attempt',
+      })
+    : {
+        counts: { enrolled: 0, graded: 0, absent: 0, exempt: 0, unrecorded: 0, grading: 0, incomplete: 0, missing: 0, needsReview: 0 },
+        stats: {
+          maxScore: defaultMax, mean: null, median: null, min: null, max: null,
+          equalWeightPercentMean: null, totalPointsRatioPercent: null, totalEarned: 0, totalPossible: 0,
+          passRatePercent: null, masteryRatePercent: null,
+        },
+      };
+
+  const partialSampleWarningAr = (pendingManualSubmissionsCount > 0 && gradedSubmissionsCount > 0)
+    ? `تنبيه عينة جزئية: التقرير/المتوسط الحالي مبني على ${gradedSubmissionsCount} تسليمًا مصححًا فقط من أصل ${submissions.length} سجلًا (${pendingManualSubmissionsCount} قيد التصحيح اليدوي${absentCount ? `، ${absentCount} غائب` : ''}) — ولا تمثل هذه النتيجة الصف كاملًا بعد.`
+    : null;
+
+  return {
+    assessment: {
+      id: row.id,
+      title: row.title,
+      trackId: row.track_id,
+      shareCode: row.share_code,
+      status: row.status,
+      version: Number(row.version) || 1,
+      restricted: Boolean(policy.restricted),
+      maxPoints: defaultMax,
+      formCount: Array.isArray(formsData.forms) ? formsData.forms.length : 0,
+      formsMeta: (Array.isArray(formsData.forms) ? formsData.forms : []).map((f, idx) => ({
+        index: idx,
+        formCode: f.formCode,
+        formId: f.formId,
+        itemCount: Array.isArray(f.items) ? f.items.length : 0,
+      })),
+      rekeyHistory: Array.isArray(policy.rekeyHistory) ? policy.rekeyHistory : [],
+    },
+    totalSubmissions: submissions.length,
+    gradedSubmissionsCount,
+    pendingManualSubmissionsCount,
+    absentCount,
+    unrecordedCount,
+    exemptCount,
+    partialSampleWarningAr,
+    cohortSummary,
+    supportStudents,
+    averageStudents,
+    excellenceStudents,
+    nonGradedStudents,
+    missedSkillsSummary,
+    interventionPayload: {
+      sourceType: 'assessment',
+      sourceRef: `assessment:${row.id}`,
+      title: row.title,
+      cohortSummary: { ...cohortSummary, partialSampleWarningAr },
+      supportStudents,
+      averageStudents,
+      excellenceStudents,
+      nonGradedStudents,
+    },
+    submissions,
+    noteAr: partialSampleWarningAr
+      || (pendingManualSubmissionsCount > 0
+        ? `يوجد ${pendingManualSubmissionsCount} تسليمًا يتضمن بنودًا بانتظار التصحيح اليدوي؛ فُصلت عن المتوسطات ولم تُحتسب صفرًا.`
+        : (submissions.length ? 'جميع التسليمات المرصودة جاهزة لبناء الخطة العلاجية والتقرير المرتبط مع فصل الغياب وغير المرصود.' : 'لا توجد تسليمات طلاب بعد لهذا الاختبار.')),
+  };
+}
+
+/**
+ * Records either a verified Paper/OMR submission OR an explicit roster attendance status
+ * (`absent` | `unrecorded` | `exempt`) directly into `wisaa_assessment_submissions` for an owned
+ * saved assessment, unifying digital + paper + attendance inside one honest cohort & reporting flow.
+ */
+export async function recordPaperOrRosterSubmission(db, actor, assessmentId, body, now = Date.now()) {
+  if (!isPlainObject(body)) {
+    throw new WisaaError(400, 'invalid_request', 'بيانات تسجيل الورقة أو حالة الطالب غير صالحة.');
+  }
+  const ts = safeNow(now);
+  const row = await requireOwnedAssessment(db, actor, assessmentId);
+  const studentName = clip(body.studentName || body.name, 120);
+  if (studentName.length < 2) {
+    throw new WisaaError(400, 'student_name_required', 'اسم الطالب مطلوب (حرفان على الأقل).');
+  }
+  const studentRef = body.studentRef ? clip(body.studentRef, 120) : null;
+  const formsData = safeJsonParse(row.forms_json, {}) || {};
+  const forms = Array.isArray(formsData.forms) ? formsData.forms : [];
+  const requestedForm = clip(body.formCode || body.formId, 80);
+  const form = requestedForm
+    ? (forms.find(f => f.formCode === requestedForm || f.formId === requestedForm) || forms[0])
+    : forms[0];
+  const formCode = form?.formCode || requestedForm || 'FORM-أ';
+  const defaultMax = computeFormMaxPoints(form) || 10;
+
+  const rawAtt = clip(body.attendanceStatus, 30);
+  const isRosterStatus = body.submissionKind === 'roster_status' || ['absent', 'unrecorded', 'exempt'].includes(rawAtt);
+
+  let submissionId = newId('sub');
+  let dbEarned = null;
+  let totalMaxPoints = defaultMax;
+  let pendingManualCount = 0;
+  let persistedPayload;
+
+  if (isRosterStatus) {
+    if (!['absent', 'unrecorded', 'exempt'].includes(rawAtt)) {
+      throw new WisaaError(400, 'invalid_attendance_status', 'حالة الكشف يجب أن تكون absent أو unrecorded أو exempt.');
+    }
+    const explicitMax = Number(body.maxPoints ?? body.maxScore);
+    totalMaxPoints = Number.isFinite(explicitMax) && explicitMax > 0 ? round2(explicitMax) : defaultMax;
+    persistedPayload = {
+      submissionKind: 'roster_status',
+      attendanceStatus: rawAtt,
+      formId: form?.formId || null,
+      formCode,
+      note: clip(body.note, 300) || null,
+      recordedBy: actor.teacherId,
+      recordedAt: ts,
+      summary: {
+        autoGradedPoints: null,
+        autoGradedMaxPoints: 0,
+        autoItemCount: 0,
+        pendingManualCount: 0,
+        pendingManualMaxPoints: 0,
+        totalMaxPoints,
+        finalEarned: null,
+      },
+      items: [],
+    };
+  } else {
+    // Paper / OMR submission: block unverified ambiguous/pending_teacher_review sheets unless teacher explicitly confirms verification.
+    const unresolvedReview = Array.isArray(body.needsReview) && body.needsReview.length > 0;
+    if ((body.status === 'pending_teacher_review' || unresolvedReview) && body.teacherVerified !== true) {
+      throw new WisaaError(
+        422,
+        'omr_review_required',
+        'الورقة تحتوي على علامات غامضة أو رقم طالب غير مقروء؛ راجع الورقة وأكّد اعتمادك (teacherVerified: true) قبل تسجيلها في كشف الاختبار.',
+        { needsReview: body.needsReview || [] }
+      );
+    }
+
+    const policy = safeJsonParse(row.policy_json, {}) || {};
+    const formItems = Array.isArray(form?.items) ? form.items : [];
+    const hasAnswers = body.answers !== undefined || body.responses !== undefined;
+
+    if (hasAnswers && formItems.length) {
+      const policyVersion = policy.gradingPolicyVersion || 'wisaa-grading-v1.1';
+      const gradingPolicy = {
+        policyVersion,
+        ...(policy.partialCredit !== undefined ? { partialCredit: policy.partialCredit } : {}),
+        ...(policy.adjacentPairCredit !== undefined ? { adjacentPairCredit: policy.adjacentPairCredit } : {}),
+        ...(policy.numericTolerance !== undefined ? { numericTolerance: policy.numericTolerance } : {}),
+        ...(policy.requireUnit !== undefined ? { requireUnit: policy.requireUnit } : {}),
+      };
+      const answerMap = extractAnswersMap(body.answers ?? body.responses ?? {}, formItems);
+      let autoEarned = 0;
+      let autoMaxPoints = 0;
+      let autoItemCount = 0;
+      let pendingManualMaxPoints = 0;
+      totalMaxPoints = 0;
+      const items = [];
+
+      for (const item of formItems) {
+        const rawResp = answerMap[String(item.questionId)];
+        const normResp = normalizeMultiSelectResponse(item, rawResp);
+        const graded = gradeResponse(item, normResp, gradingPolicy);
+        totalMaxPoints += Number(graded.maxPoints || 0);
+        if (isPendingManualItem(graded)) {
+          pendingManualCount += 1;
+          pendingManualMaxPoints += Number(graded.maxPoints || 0);
+          items.push({
+            slot: item.slot, questionId: item.questionId, questionVersion: item.questionVersion || '1.0',
+            skillId: item.skillId || null, type: item.type, gradingMode: graded.gradingMode,
+            status: graded.status, earnedPoints: null, maxPoints: graded.maxPoints, isCorrect: null, response: rawResp ?? null,
+          });
+        } else {
+          autoItemCount += 1;
+          autoEarned += Number(graded.earnedPoints || 0);
+          autoMaxPoints += Number(graded.maxPoints || 0);
+          items.push({
+            slot: item.slot, questionId: item.questionId, questionVersion: item.questionVersion || '1.0',
+            skillId: item.skillId || null, type: item.type, gradingMode: graded.gradingMode,
+            status: graded.status, earnedPoints: graded.earnedPoints, maxPoints: graded.maxPoints,
+            isCorrect: graded.isCorrect, response: rawResp ?? null,
+          });
+        }
+      }
+      autoEarned = round2(autoEarned);
+      autoMaxPoints = round2(autoMaxPoints);
+      totalMaxPoints = round2(totalMaxPoints);
+      dbEarned = autoMaxPoints > 0 ? autoEarned : null;
+      persistedPayload = {
+        submissionKind: 'paper_omr',
+        attendanceStatus: pendingManualCount > 0 ? 'grading' : 'graded',
+        gradingPolicyVersion: policyVersion,
+        formId: form?.formId || null,
+        formCode,
+        omrOperationId: body.omrOperationId ? clip(body.omrOperationId, 80) : null,
+        sheetFingerprint: body.sheetFingerprint ? clip(body.sheetFingerprint, 120) : null,
+        teacherVerified: body.teacherVerified === true,
+        verifiedBy: actor.teacherId,
+        verifiedAt: ts,
+        note: clip(body.note, 300) || null,
+        responses: answerMap,
+        summary: {
+          autoGradedPoints: autoEarned,
+          autoGradedMaxPoints: autoMaxPoints,
+          autoItemCount,
+          pendingManualCount,
+          pendingManualMaxPoints: round2(pendingManualMaxPoints),
+          totalMaxPoints,
+          finalEarned: pendingManualCount > 0 ? null : autoEarned,
+        },
+        items,
+      };
+    } else {
+      const rawScore = body.earned ?? body.score;
+      const numScore = (typeof rawScore === 'number' || (typeof rawScore === 'string' && rawScore.trim() !== '')) ? Number(rawScore) : NaN;
+      const rawMax = body.maxPoints ?? body.maxScore ?? defaultMax;
+      const numMax = Number(rawMax);
+      if (!Number.isFinite(numScore) || numScore < 0 || !Number.isFinite(numMax) || numMax <= 0 || numScore > numMax) {
+        throw new WisaaError(422, 'invalid_paper_score', 'درجة الورقة أو الدرجة العظمى غير صالحة (يجب أن تكون بين 0 والدرجة العظمى).');
+      }
+      dbEarned = round2(numScore);
+      totalMaxPoints = round2(numMax);
+      const weaknessSkills = Array.isArray(body.weaknessSkills)
+        ? body.weaknessSkills.slice(0, 15).map(s => clip(s, 120)).filter(Boolean)
+        : [];
+      const syntheticMissedItems = weaknessSkills.map((sk, idx) => ({
+        slot: idx + 1,
+        questionId: `paper_skill_${idx + 1}`,
+        skillId: sk,
+        type: 'paper_omr',
+        gradingMode: 'auto',
+        status: 'graded_paper',
+        earnedPoints: 0,
+        maxPoints: 1,
+        isCorrect: false,
+      }));
+      persistedPayload = {
+        submissionKind: 'paper_omr',
+        attendanceStatus: 'graded',
+        formId: form?.formId || null,
+        formCode,
+        omrOperationId: body.omrOperationId ? clip(body.omrOperationId, 80) : null,
+        sheetFingerprint: body.sheetFingerprint ? clip(body.sheetFingerprint, 120) : null,
+        teacherVerified: body.teacherVerified === true,
+        verifiedBy: actor.teacherId,
+        verifiedAt: ts,
+        note: clip(body.note, 300) || null,
+        summary: {
+          autoGradedPoints: dbEarned,
+          autoGradedMaxPoints: totalMaxPoints,
+          autoItemCount: 1,
+          pendingManualCount: 0,
+          pendingManualMaxPoints: 0,
+          totalMaxPoints,
+          finalEarned: dbEarned,
+        },
+        items: syntheticMissedItems,
+      };
+    }
+  }
+
+  const answersJson = JSON.stringify(persistedPayload);
+  if (answersJson.length > 100000) {
+    throw new WisaaError(413, 'submission_too_large', 'حجم سجل الورقة يتجاوز الحد المسموح (100 كيلوبايت).');
+  }
+
+  // Optional replaceExisting for updating a student's roster status or rescanning paper result
+  if (body.replaceExisting === true) {
+    const existing = studentRef
+      ? await db.prepare('SELECT id FROM wisaa_assessment_submissions WHERE assessment_id=? AND scope_id=? AND LOWER(TRIM(COALESCE(student_ref,"")))=LOWER(TRIM(?)) LIMIT 1')
+          .bind(row.id, actor.scopeId, studentRef).first()
+      : await db.prepare('SELECT id FROM wisaa_assessment_submissions WHERE assessment_id=? AND scope_id=? AND LOWER(TRIM(student_name))=LOWER(TRIM(?)) LIMIT 1')
+          .bind(row.id, actor.scopeId, studentName).first();
+    if (existing) {
+      submissionId = existing.id;
+      await db.prepare(
+        `UPDATE wisaa_assessment_submissions
+         SET student_name=?, student_ref=?, form_code=?, answers_json=?, earned=?, max_points=?, pending_manual=?, submitted_at=?
+         WHERE id=? AND assessment_id=? AND scope_id=?`
+      ).bind(studentName, studentRef, formCode, answersJson, dbEarned, totalMaxPoints, pendingManualCount, ts, submissionId, row.id, actor.scopeId).run();
+    } else {
+      await db.prepare(
+        `INSERT INTO wisaa_assessment_submissions
+         (id, assessment_id, scope_id, student_name, student_ref, form_code, answers_json, earned, max_points, pending_manual, submitted_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?)`
+      ).bind(submissionId, row.id, actor.scopeId, studentName, studentRef, formCode, answersJson, dbEarned, totalMaxPoints, pendingManualCount, ts).run();
+    }
+  } else {
+    await db.prepare(
+      `INSERT INTO wisaa_assessment_submissions
+       (id, assessment_id, scope_id, student_name, student_ref, form_code, answers_json, earned, max_points, pending_manual, submitted_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?)`
+    ).bind(submissionId, row.id, actor.scopeId, studentName, studentRef, formCode, answersJson, dbEarned, totalMaxPoints, pendingManualCount, ts).run();
+  }
+
+  const impactedReportIds = await flagImpactedReportsForAssessment(
+    db, actor, row.id, `تسجيل نتيجة ورقية/حالة حضور للطالب (${studentName})`, ts
+  );
+
+  return {
+    impactedReportIds,
+    submission: {
+      id: submissionId,
+      assessmentId: row.id,
+      studentName,
+      studentRef,
+      formCode,
+      submissionKind: persistedPayload.submissionKind,
+      attendanceStatus: persistedPayload.attendanceStatus,
+      status: isRosterStatus ? rawAtt : (pendingManualCount > 0 ? 'partially_graded_pending_manual' : 'graded'),
+      earned: (!isRosterStatus && pendingManualCount === 0) ? dbEarned : null,
+      maxPoints: totalMaxPoints,
+      percent: (!isRosterStatus && pendingManualCount === 0 && dbEarned !== null && totalMaxPoints > 0) ? round2((dbEarned / totalMaxPoints) * 100) : null,
+      pendingManualCount,
+      submittedAt: ts,
+    },
+  };
+}
+
+/**
+ * Flags all reports in `actor.scopeId` whose computed section references `assessment:<id>`
+ * WITHOUT mutating any immutable approved snapshot in `wisaa_report_versions`.
+ */
+async function flagImpactedReportsForAssessment(db, actor, assessmentId, reason, ts) {
+  const ref = `assessment:${assessmentId}`;
+  const { results } = await db.prepare(
+    'SELECT id, approval_status, version, payload_json FROM wisaa_reports WHERE scope_id=? AND instr(payload_json, ?) > 0'
+  ).bind(actor.scopeId, ref).all();
+
+  const impactedIds = [];
+  for (const r of (results || [])) {
+    const p = safeJsonParse(r.payload_json, {}) || {};
+    const matches = Array.isArray(p.sections) && p.sections.some(s => s && s.sourceRef === ref);
+    if (!matches) continue;
+    await db.prepare('UPDATE wisaa_reports SET impact_flagged=1, updated_at=? WHERE id=? AND scope_id=?')
+      .bind(ts, r.id, actor.scopeId).run();
+    await db.prepare(
+      'INSERT INTO wisaa_report_events (id, report_id, scope_id, actor_id, action, from_status, to_status, version, reason, at) VALUES (?,?,?,?,?,?,?,?,?,?)'
+    ).bind(newId('evt'), r.id, actor.scopeId, actor.teacherId, 'source_changed', r.approval_status, r.approval_status, r.version, clip(reason, 400), ts).run();
+    impactedIds.push(r.id);
+  }
+  return impactedIds;
+}
+
+/**
+ * Applies teacher manual rubric grading to one or more pending/manual items on a student
+ * submission, records a mandatory audit trail (grader, timestamp, previous/new points, reason),
+ * recalculates final totals & pending_manual count, and persists to D1.
+ */
+export async function gradeAssessmentSubmissionManual(db, actor, assessmentId, submissionId, body, now = Date.now()) {
+  if (!isPlainObject(body)) {
+    throw new WisaaError(400, 'invalid_request', 'بيانات التصحيح اليدوي غير صالحة.');
+  }
+  const row = await requireOwnedAssessment(db, actor, assessmentId);
+  const subId = clip(submissionId, 80);
+  if (!subId) throw new WisaaError(400, 'submission_id_required', 'معرّف التسليم مطلوب.');
+
+  const subRow = await db.prepare(
+    'SELECT * FROM wisaa_assessment_submissions WHERE id=? AND assessment_id=? AND scope_id=?'
+  ).bind(subId, row.id, actor.scopeId).first();
+  if (!subRow) {
+    throw new WisaaError(404, 'submission_not_found', 'التسليم غير موجود لهذا الاختبار.');
+  }
+
+  const rawEntries = Array.isArray(body.itemScores)
+    ? body.itemScores
+    : (body.questionId ? [body] : []);
+  if (!rawEntries.length || rawEntries.length > 50) {
+    throw new WisaaError(400, 'rubric_scores_required', 'أرسل درجة بند يدوي واحد على الأقل (بحد أقصى 50 بندًا).');
+  }
+
+  const payload = safeJsonParse(subRow.answers_json, {}) || {};
+  const items = Array.isArray(payload.items) ? payload.items : [];
+  if (!Array.isArray(payload.auditTrail)) payload.auditTrail = [];
+  const ts = safeNow(now);
+
+  for (const entry of rawEntries) {
+    if (!isPlainObject(entry)) {
+      throw new WisaaError(400, 'invalid_rubric_entry', 'بند التصحيح اليدوي غير صالح.');
+    }
+    const qid = clip(entry.questionId, 120);
+    if (!qid) throw new WisaaError(400, 'question_id_required', 'معرّف السؤال مطلوب للتصحيح اليدوي.');
+    const reason = clip(entry.reason ?? body.reason, 400);
+    if (reason.length < 3) {
+      throw new WisaaError(400, 'rubric_reason_required', 'اكتب تعليل/سبب التقدير اليدوي (3 أحرف على الأقل) لحفظ سجل التدقيق.');
+    }
+    const rawPts = entry.earnedPoints ?? entry.points;
+    const validRawPts = (typeof rawPts === 'number' && Number.isFinite(rawPts))
+      || (typeof rawPts === 'string' && rawPts.trim() !== '' && Number.isFinite(Number(rawPts.trim())));
+    if (!validRawPts) {
+      throw new WisaaError(422, 'invalid_rubric_score', 'أدخل درجة رقمية صالحة.');
+    }
+    const pts = typeof rawPts === 'number' ? rawPts : Number(rawPts.trim());
+    if (pts < 0) {
+      throw new WisaaError(422, 'invalid_rubric_score', 'الدرجة اليدوية يجب أن تكون رقمًا غير سالب.');
+    }
+
+    const item = items.find(it => String(it.questionId) === qid);
+    if (!item) {
+      throw new WisaaError(404, 'item_not_found', `السؤال (${qid}) غير موجود في هذا التسليم.`);
+    }
+
+    const subQid = entry.subQuestionId ? clip(entry.subQuestionId, 120) : '';
+    if (subQid) {
+      if (!Array.isArray(item.subResults)) {
+        throw new WisaaError(404, 'sub_question_not_found', `السؤال (${qid}) لا يحتوي على بنود فرعية.`);
+      }
+      const sr = item.subResults.find(s => String(s.subQuestionId) === subQid);
+      if (!sr) {
+        throw new WisaaError(404, 'sub_question_not_found', `البند الفرعي (${subQid}) غير موجود.`);
+      }
+      if (!isManuallyGradableItem(sr)) {
+        throw new WisaaError(422, 'item_is_auto_graded', 'هذا البند الفرعي مصحح آليًا ولا يقبل التصحيح اليدوي.');
+      }
+      const maxPts = Number(sr.maxPoints || 0);
+      if (pts > maxPts) {
+        throw new WisaaError(422, 'invalid_rubric_score', `الدرجة (${pts}) تتجاوز الدرجة العظمى للبند الفرعي (${maxPts}).`);
+      }
+      const prev = sr.earnedPoints ?? null;
+      sr.earnedPoints = round2(pts);
+      sr.status = 'graded_manual';
+      sr.isCorrect = maxPts > 0 ? sr.earnedPoints >= maxPts : true;
+      sr.gradedBy = actor.teacherId;
+      sr.gradedAt = ts;
+      sr.gradingReason = reason;
+      if (!Array.isArray(sr.auditTrail)) sr.auditTrail = [];
+      const auditEntry = {
+        by: actor.teacherId,
+        byName: actor.name || '',
+        at: ts,
+        questionId: qid,
+        subQuestionId: subQid,
+        previousPoints: prev,
+        earnedPoints: sr.earnedPoints,
+        maxPoints: maxPts,
+        reason,
+      };
+      sr.auditTrail.push(auditEntry);
+      payload.auditTrail.push(auditEntry);
+    } else {
+      if (Array.isArray(item.subResults) && item.subResults.length) {
+        throw new WisaaError(400, 'sub_question_id_required', 'حدّد معرّف البند الفرعي (subQuestionId) للسؤال المركّب.');
+      }
+      if (!isManuallyGradableItem(item)) {
+        throw new WisaaError(422, 'item_is_auto_graded', 'هذا السؤال مصحح آليًا ولا يقبل التصحيح اليدوي.');
+      }
+      const maxPts = Number(item.maxPoints || 0);
+      if (pts > maxPts) {
+        throw new WisaaError(422, 'invalid_rubric_score', `الدرجة (${pts}) تتجاوز الدرجة العظمى للسؤال (${maxPts}).`);
+      }
+      const prev = item.earnedPoints ?? null;
+      item.earnedPoints = round2(pts);
+      item.status = 'graded_manual';
+      item.isCorrect = maxPts > 0 ? item.earnedPoints >= maxPts : true;
+      item.gradedBy = actor.teacherId;
+      item.gradedAt = ts;
+      item.gradingReason = reason;
+      if (!Array.isArray(item.auditTrail)) item.auditTrail = [];
+      const auditEntry = {
+        by: actor.teacherId,
+        byName: actor.name || '',
+        at: ts,
+        questionId: qid,
+        previousPoints: prev,
+        earnedPoints: item.earnedPoints,
+        maxPoints: maxPts,
+        reason,
+      };
+      item.auditTrail.push(auditEntry);
+      payload.auditTrail.push(auditEntry);
+    }
+  }
+
+  const recalc = recalculateSubmissionSummary(items);
+  payload.items = items;
+  payload.summary = recalc.summary;
+
+  const answersJson = JSON.stringify(payload);
+  if (answersJson.length > 100000) {
+    throw new WisaaError(413, 'submission_too_large', 'حجم سجل التسليم يتجاوز الحد المسموح (100 كيلوبايت).');
+  }
+
+  await db.prepare(
+    `UPDATE wisaa_assessment_submissions
+     SET answers_json=?, earned=?, pending_manual=?
+     WHERE id=? AND assessment_id=? AND scope_id=?`
+  ).bind(answersJson, recalc.dbEarned, recalc.pendingManualCount, subRow.id, row.id, actor.scopeId).run();
+
+  const impactedReportIds = await flagImpactedReportsForAssessment(
+    db, actor, row.id, `تحديث تصحيح يدوي للتسليم (${subRow.id})`, ts
+  );
+
+  const percent = (recalc.finalEarned !== null && recalc.totalMax > 0)
+    ? round2((recalc.finalEarned / recalc.totalMax) * 100)
+    : null;
+
+  return {
+    impactedReportIds,
+    submission: {
+      id: subRow.id,
+      assessmentId: row.id,
+      studentName: subRow.student_name,
+      studentRef: subRow.student_ref,
+      formCode: subRow.form_code,
+      status: recalc.pendingManualCount > 0 ? 'partially_graded_pending_manual' : 'graded',
+      earned: recalc.finalEarned,
+      provisionalEarned: recalc.totalEarned,
+      maxPoints: recalc.totalMax,
+      percent,
+      pendingManualCount: recalc.pendingManualCount,
+      summary: recalc.summary,
+      items,
+      auditTrail: payload.auditTrail,
+    },
+  };
+}
+
+function finiteOrNull(v) {
+  if (v === null || v === undefined || v === '' || typeof v === 'boolean') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? round2(n) : null;
+}
+
+function extractDeterministicMetrics(cohortSummary, supportCount, excellenceCount, { averageCount = 0, allGraded = [] } = {}) {
+  const cs = isPlainObject(cohortSummary) ? cohortSummary : {};
+  const counts = isPlainObject(cs.counts) ? cs.counts : {};
+  const stats = isPlainObject(cs.stats) ? cs.stats : {};
+
+  const enrolled = finiteOrNull(cs.enrolled ?? counts.enrolled);
+  const graded = finiteOrNull(cs.graded ?? counts.graded);
+  const absent = finiteOrNull(cs.absent ?? counts.absent) ?? 0;
+  const exempt = finiteOrNull(cs.exempt ?? counts.exempt) ?? 0;
+  const unrecorded = finiteOrNull(cs.unrecorded ?? counts.unrecorded) ?? 0;
+  const grading = finiteOrNull(cs.grading ?? counts.grading) ?? 0;
+  const needsReview = finiteOrNull(cs.needsReview ?? counts.needsReview) ?? 0;
+  const maxScore = finiteOrNull(cs.maxScore ?? cs.confirmedMaxScore ?? stats.maxScore);
+  const mean = finiteOrNull(cs.mean ?? stats.mean);
+  const median = finiteOrNull(cs.median ?? stats.median);
+  const min = finiteOrNull(cs.min ?? stats.min);
+  const max = finiteOrNull(cs.max ?? stats.max);
+
+  // Derive dual-metric fallbacks from per-student score/maxScore snapshots when cohortSummary omitted them.
+  const validWithMax = (Array.isArray(allGraded) ? allGraded : []).filter(
+    s => s && s.score !== null && s.score !== undefined && s.maxScore !== null && s.maxScore !== undefined && Number(s.maxScore) > 0
+  );
+  const derivedEarned = validWithMax.length ? round2(validWithMax.reduce((a, s) => a + Number(s.score), 0)) : null;
+  const derivedPossible = validWithMax.length ? round2(validWithMax.reduce((a, s) => a + Number(s.maxScore), 0)) : null;
+  const derivedEqualWeight = validWithMax.length
+    ? round2(validWithMax.reduce((a, s) => a + (Number(s.score) / Number(s.maxScore)) * 100, 0) / validWithMax.length)
+    : null;
+  const derivedPooled = derivedPossible && derivedPossible > 0
+    ? round2((derivedEarned / derivedPossible) * 100)
+    : null;
+
+  const equalWeightPercentMean = finiteOrNull(
+    cs.equalWeightPercentMean
+    ?? stats.equalWeightPercentMean
+    ?? derivedEqualWeight
+  );
+  const totalEarned = finiteOrNull(cs.totalEarned ?? stats.totalEarned ?? derivedEarned);
+  const totalPossible = finiteOrNull(cs.totalPossible ?? stats.totalPossible ?? derivedPossible);
+  const totalPointsRatioPercent = finiteOrNull(
+    cs.totalPointsRatioPercent
+    ?? stats.totalPointsRatioPercent
+    ?? (totalEarned !== null && totalPossible !== null && totalPossible > 0 ? (totalEarned / totalPossible) * 100 : derivedPooled)
+  );
+  const meanPercent = finiteOrNull(
+    cs.meanPercent
+    ?? equalWeightPercentMean
+    ?? stats.selectedAggregatePercent
+    ?? (mean !== null && maxScore !== null && maxScore > 0 ? (mean / maxScore) * 100 : null)
+  );
+  const passRatePercent = finiteOrNull(cs.passRatePercent ?? stats.passRatePercent);
+  const masteryRatePercent = finiteOrNull(cs.masteryRatePercent ?? stats.masteryRatePercent);
+
+  return {
+    enrolled,
+    graded,
+    absent,
+    exempt,
+    unrecorded,
+    grading,
+    needsReview,
+    maxScore,
+    mean,
+    median,
+    min,
+    max,
+    meanPercent,
+    equalWeightPercentMean: equalWeightPercentMean ?? meanPercent,
+    totalPointsRatioPercent,
+    totalEarned,
+    totalPossible,
+    passRatePercent,
+    masteryRatePercent,
+    supportCount,
+    averageCount,
+    excellenceCount,
+  };
+}
+
+function sanitizeStudentSnapshotList(list, { defaultGroup = null, includeSkills = false } = {}) {
+  if (!Array.isArray(list)) return [];
+  return list.slice(0, 200).map(s => {
+    const name = clip(s?.name, 120);
+    if (!name) return null;
+    const score = finiteOrNull(s?.score);
+    const maxScore = finiteOrNull(s?.maxScore ?? s?.maxPoints);
+    const percent = finiteOrNull(
+      s?.percent ?? (score !== null && maxScore !== null && maxScore > 0 ? (score / maxScore) * 100 : null)
+    );
+    const studentRef = s?.studentRef ? clip(s.studentRef, 120) : null;
+    const weaknessSkills = includeSkills && Array.isArray(s?.weaknessSkills)
+      ? [...new Set(s.weaknessSkills.map(sk => clip(sk, 120)).filter(Boolean))].slice(0, 20)
+      : [];
+    return {
+      name,
+      ...(studentRef ? { studentRef } : {}),
+      score,
+      ...(maxScore !== null ? { maxScore } : {}),
+      ...(percent !== null ? { percent } : {}),
+      ...(defaultGroup ? { group: defaultGroup } : {}),
+      ...(includeSkills ? { weaknessSkills } : {}),
+    };
+  }).filter(Boolean);
+}
+
+function sanitizeSupportStudents(list) {
+  return sanitizeStudentSnapshotList(list, { includeSkills: true });
+}
+
+function sanitizeAverageStudents(list) {
+  return sanitizeStudentSnapshotList(list, { includeSkills: true });
+}
+
+function sanitizeExcellenceStudents(list) {
+  return sanitizeStudentSnapshotList(list, { includeSkills: false });
+}
+
+function sanitizeNonGradedStudents(list) {
+  if (!Array.isArray(list)) return [];
+  const validStatuses = new Set(['absent', 'unrecorded', 'exempt', 'grading', 'incomplete', 'needsReview']);
+  return list.slice(0, 200).map(s => {
+    const name = clip(s?.name, 120);
+    if (!name) return null;
+    const status = validStatuses.has(String(s?.status || '')) ? String(s.status) : 'unrecorded';
+    const studentRef = s?.studentRef ? clip(s.studentRef, 120) : null;
+    const maxScore = finiteOrNull(s?.maxScore ?? s?.maxPoints);
+    return {
+      name,
+      ...(studentRef ? { studentRef } : {}),
+      status,
+      ...(maxScore !== null ? { maxScore } : {}),
+      ...(s?.note ? { note: clip(s.note, 200) } : {}),
+    };
+  }).filter(Boolean);
+}
+
+function formatStudentScoreLabel(st) {
+  if (!st) return '';
+  if (st.score !== null && st.score !== undefined) {
+    const scorePart = st.maxScore ? `${st.score} من ${st.maxScore}` : String(st.score);
+    const pctPart = st.percent !== null && st.percent !== undefined ? ` — ${st.percent}%` : '';
+    return `${st.name} (${scorePart}${pctPart})`;
+  }
+  return st.name;
+}
+
+function buildStudentTraceTable(studentSnapshots) {
+  const list = Array.isArray(studentSnapshots) ? studentSnapshots : [];
+  if (!list.length) return null;
+  const statusArMap = {
+    support: 'دعم علاجي',
+    average: 'متوسط (متابعة)',
+    excellence: 'تميز وإثراء',
+    absent: 'غائب (دون احتساب صفر)',
+    unrecorded: 'لم يُرصد بعد',
+    exempt: 'معفى',
+    grading: 'قيد التصحيح اليدوي',
+    incomplete: 'غير مكتمل',
+    needsReview: 'بانتظار المراجعة',
+  };
+  return {
+    caption: 'سجل نتائج الطلاب المفصل (مقفل من مصدر البيانات)',
+    headers: ['الطالب', 'المعرّف', 'الدرجة', 'النسبة المئوية', 'الحالة / التصنيف', 'المهارات المستهدفة'],
+    rows: list.slice(0, 200).map(st => {
+      const isGraded = st.status === 'graded' || (!st.status && st.score !== null && st.score !== undefined);
+      const scoreText = isGraded && st.score !== null && st.score !== undefined
+        ? (st.maxScore ? `${st.score} من ${st.maxScore}` : String(st.score))
+        : '—';
+      const pctText = isGraded && st.percent !== null && st.percent !== undefined ? `${st.percent}%` : '—';
+      const groupOrStatus = isGraded ? (statusArMap[st.group] || 'مصحح') : (statusArMap[st.status] || st.status || '—');
+      const skillsText = Array.isArray(st.weaknessSkills) && st.weaknessSkills.length ? st.weaknessSkills.slice(0, 4).join('، ') : '—';
+      return [st.name, st.studentRef || '—', scoreText, pctText, groupOrStatus, skillsText];
+    }),
+  };
+}
+
+function buildInterventionMatrixTable(remedialActivities, { assignedTo, dueDate, horizonWeeks }) {
+  const list = Array.isArray(remedialActivities) ? remedialActivities : [];
+  if (!list.length) return null;
+  const ownerLabel = clip(assignedTo, 120) || 'المعلم المسؤول';
+  const dateLabel = dueDate || `بعد ${horizonWeeks || 2} أسبوع`;
+  return {
+    caption: 'مصفوفة التدخل العلاجي والمتابعة (الشاهد ← الإجراء ← المسؤول ← موعد إعادة القياس)',
+    headers: ['الشاهد / المهارة المستهدفة', 'الإجراء العلاجي', 'المسؤول', 'موعد إعادة القياس'],
+    rows: list.slice(0, 20).map(act => [
+      clip(act?.skill, 120) || 'مهارة مستهدفة',
+      clip(act?.title, 160) || 'نشاط دعم علاجي',
+      ownerLabel,
+      dateLabel,
+    ]),
+  };
+}
+
+function buildRemedialActivities(skills, { subject, grade }) {
+  const ctxLabel = [subject, grade].filter(Boolean).join(' — ');
+  if (skills.length) {
+    return skills.slice(0, 12).map((skill, idx) => ({
+      id: `act_rem_${idx + 1}`,
+      skill,
+      title: `نشاط علاجي موجّه: ${skill}`,
+      objective: `تمكين الطالب من إتقان مهارة «${skill}» عبر مثال محلول ثم تطبيق موجه ثم مسألة مستقلة.`,
+      estimatedMinutes: 15,
+      steps: [
+        `مراجعة المفهوم الأساسي في مهارة «${skill}» بمثال مبسّط خطوة بخطوة.`,
+        `حل تدريب موجّه مع تلميح واحد لتصحيح الخطأ الشائع.`,
+        `إنجاز تدريب مستقل بلا مساعدة لقياس التمكن الفعلي.`,
+      ],
+      practicePrompts: [
+        `تدريب (1 — موجّه): طبّق خطوات مهارة «${skill}» على مثال تأسيسي موضحًا خطوات الحل.`,
+        `تدريب (2 — مستقل): حل مسألة جديدة على مهارة «${skill}» دون الرجوع إلى المثال، ثم تحقّق من معقولية إجابتك.`,
+      ],
+      teacherNote: ctxLabel ? `مخصص لنطاق (${ctxLabel}) — قابل للتعديل قبل الطباعة.` : 'قابل للتعديل قبل الطباعة.',
+    }));
+  }
+  return [
+    {
+      id: 'act_rem_1',
+      skill: 'مراجعة أساسية حسب تشخيص المعلم',
+      title: 'نشاط دعم علاجي متدرج (بانتظار تحديد المهارات التفصيلية)',
+      objective: 'مراجعة المفاهيم الأساسية التي ظهرت فيها فجوات أداء وفق رصد المعلم.',
+      estimatedMinutes: 20,
+      steps: [
+        'تحديد أكثر خطأين شائعين لاحظهما المعلم في أوراق الطلاب.',
+        'تقديم مثال محلول وتفكيك خطوات الحل أمام مجموعة الدعم.',
+        'تطبيق تمرينين متدرجين (موجّه ثم مستقل) مع متابعة فردية.',
+      ],
+      practicePrompts: [
+        'تدريب (1 — موجّه): اكتب الخطوة الأولى للحل وناقشها مع المعلم قبل الإكمال.',
+        'تدريب (2 — مستقل): أعد الحل على موقف مشابه بمفردك مع توضيح خطواتك.',
+      ],
+      teacherNote: 'المصدر لم يتضمن تفصيل مهارات لكل بند؛ حدّد المهارة الدقيقة قبل التوزيع على الطلاب.',
+    },
+  ];
+}
+
+function buildEnrichmentActivities(skills, { subject, grade }) {
+  const focus = skills.length ? `توظيف مهارات (${skills.slice(0, 3).join('، ')})` : 'تعميق الفهم ونقل الأثر';
+  const ctxLabel = [subject, grade].filter(Boolean).join(' — ');
+  return [
+    {
+      id: 'act_enr_1',
+      title: 'نشاط إثرائي: تطبيق في موقف غير مألوف',
+      objective: `${focus} في مسألة مفتوحة تتطلب تبرير الطريقة ومقارنة أكثر من حل.`,
+      estimatedMinutes: 20,
+      steps: [
+        'قراءة الموقف التطبيقي وتحديد المعطيات والمطلوب بدقة.',
+        'ابتكار طريقتين للحل والمقارنة بينهما من حيث الكفاءة والدقة.',
+        'صياغة سؤال تحدٍ قصير يختبر فهم الزملاء مع تبرير خطوات الحل.',
+      ],
+      challengePrompts: [
+        'تحدٍ (1): اقترح موقفًا حياتيًا يتطلب توظيف المهارة وحلّه بطريقتين مختلفتين.',
+        'تحدٍ (2): اكتشف خطأً مقصودًا في حل زميل افتراضي واشرح لماذا وقع الخطأ وكيف يُصحّح.',
+      ],
+      teacherNote: ctxLabel ? `نشاط إثرائي لمجموعة التميز (${ctxLabel}).` : 'نشاط إثرائي لمجموعة التميز.',
+    },
+  ];
+}
+
+/**
+ * Connected Analytics -> Action Engine:
+ * Consumes a real source snapshot (`noor_import | forms_import | assessment | nafes_card`)
+ * and persists TWO linked D1 entities:
+ *  (a) Remedial/Enrichment Plan entity in `wisaa_entities` (`entity_type: 'plan'`), AND
+ *  (b) Saved Report in `wisaa_reports` via `createReport()` whose FIRST section is
+ *      `computed: true` (locked against manual number tampering) with exact deterministic metrics.
+ */
+export async function generateConnectedInterventionBundle(db, actor, body, now = Date.now()) {
+  if (!isPlainObject(body)) {
+    throw new WisaaError(400, 'invalid_request', 'بيانات لقطة التحليل غير صالحة.');
+  }
+  const ts = safeNow(now);
+  const sourceType = clip(body.sourceType, 40);
+  if (!Object.hasOwn(INTERVENTION_SOURCE_TYPES, sourceType)) {
+    throw new WisaaError(
+      400,
+      'invalid_source_type',
+      `نوع مصدر البيانات غير مدعوم؛ الأنواع المعتمدة: ${Object.keys(INTERVENTION_SOURCE_TYPES).join('، ')}.`
+    );
+  }
+  const sourceRef = clip(body.sourceRef, 200);
+  if (!sourceRef) {
+    throw new WisaaError(400, 'source_ref_required', 'مرجع لقطة مصدر البيانات (sourceRef) مطلوب لربط الخطة والتقرير ببيانات حقيقية.');
+  }
+
+  const cohortSummary = isPlainObject(body.cohortSummary) ? body.cohortSummary : null;
+  const supportStudents = sanitizeSupportStudents(body.supportStudents);
+  const averageStudents = sanitizeAverageStudents(body.averageStudents);
+  const excellenceStudents = sanitizeExcellenceStudents(body.excellenceStudents);
+  const nonGradedStudents = sanitizeNonGradedStudents(body.nonGradedStudents);
+
+  if (!cohortSummary && !supportStudents.length && !averageStudents.length && !excellenceStudents.length) {
+    throw new WisaaError(
+      422,
+      'source_snapshot_required',
+      'يلزم تمرير لقطة بيانات حقيقية (cohortSummary أو مجموعات طلاب) قبل إنشاء الخطة والتقرير.'
+    );
+  }
+
+  const baseTitle = clip(body.title, 150) || INTERVENTION_SOURCE_TYPES[sourceType];
+  const subject = clip(body.subject, 80) || null;
+  const grade = clip(body.grade, 80) || null;
+  const className = clip(body.className, 80) || null;
+  const assignedTo = clip(body.assignedTo, 120) || clip(actor?.name, 120) || 'المعلم المسؤول';
+  const dueDate = typeof body.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.dueDate.trim())
+    ? body.dueDate.trim()
+    : null;
+  const horizonWeeks = Math.max(1, Math.min(16, Number(body.horizonWeeks || 2) || 2));
+  const supportCutoffPct = Math.max(1, Math.min(99, Number(body.supportCutoffPct || 60) || 60));
+  const excellenceCutoffPct = Math.max(supportCutoffPct, Math.min(100, Number(body.excellenceCutoffPct || 85) || 85));
+
+  const allGraded = [
+    ...supportStudents.map(s => ({ ...s, group: 'support', status: 'graded' })),
+    ...averageStudents.map(s => ({ ...s, group: 'average', status: 'graded' })),
+    ...excellenceStudents.map(s => ({ ...s, group: 'excellence', status: 'graded' })),
+  ];
+  const studentSnapshots = [
+    ...allGraded,
+    ...nonGradedStudents.map(s => ({ ...s, score: null, percent: null, group: null })),
+  ];
+
+  const metrics = extractDeterministicMetrics(cohortSummary, supportStudents.length, excellenceStudents.length, {
+    averageCount: averageStudents.length,
+    allGraded,
+  });
+  const skillFrequency = new Map();
+  const explicitFocusSkills = [
+    ...(typeof body.focusSkill === 'string' && body.focusSkill.trim() ? [clip(body.focusSkill, 120)] : []),
+    ...(Array.isArray(body.focusSkills) ? body.focusSkills.slice(0, 12).map(sk => clip(sk, 120)).filter(Boolean) : []),
+  ];
+  for (const sk of explicitFocusSkills) {
+    skillFrequency.set(sk, Math.max(skillFrequency.get(sk) || 0, 1));
+  }
+  for (const st of [...supportStudents, ...averageStudents]) {
+    for (const sk of (st.weaknessSkills || [])) {
+      skillFrequency.set(sk, (skillFrequency.get(sk) || 0) + 1);
+    }
+  }
+  const prioritizedSkills = [...skillFrequency.entries()]
+    .sort((a, b) => {
+      const aFocus = explicitFocusSkills.includes(a[0]) ? 1 : 0;
+      const bFocus = explicitFocusSkills.includes(b[0]) ? 1 : 0;
+      return (bFocus - aFocus) || (b[1] - a[1]);
+    })
+    .map(([skill, count]) => ({ skill, studentCount: count }));
+  const skillNames = prioritizedSkills.map(s => s.skill);
+
+  const dataBoundaryNoteAr = skillNames.length
+    ? `استُخرجت ${skillNames.length} مهارة ضعف من بيانات المصدر المرفقة؛ لا تُعمم النتائج خارج هذا الفوج.`
+    : 'تقتصر هذه اللقطة على المجاميع المتاحة دون تفصيل مهارات؛ لا يجوز استنتاج ضعف مهارة محددة من المجموع الكلي وحده.';
+
+  const planId = newId('ent');
+  const planTitle = clip(body.planTitle || `خطة علاجية وإثرائية — ${baseTitle}`, 200);
+  const reportTitle = clip(body.reportTitle || `تقرير التحليل والتدخل — ${baseTitle}`, 200);
+
+  const remedialActivities = Array.isArray(body.remedialActivities) && body.remedialActivities.length
+    ? body.remedialActivities.slice(0, 15).map((a, i) => ({
+        id: clip(a?.id, 40) || `act_rem_${i + 1}`,
+        skill: clip(a?.skill, 120) || skillNames[i] || 'مهارة مستهدفة',
+        title: clip(a?.title, 160) || `نشاط علاجي موجّه ${i + 1}`,
+        objective: clip(a?.objective, 300) || `تمكين الطالب من إتقان المهارة المستهدفة بخطوات عملية متدرجة.`,
+        estimatedMinutes: Math.max(5, Math.min(120, Number(a?.estimatedMinutes) || 15)),
+        steps: Array.isArray(a?.steps) && a.steps.length ? a.steps.slice(0, 8).map(s => clip(s, 300)).filter(Boolean) : ['مثال محلول', 'تدريب موجّه', 'تدريب مستقل'],
+        practicePrompts: Array.isArray(a?.practicePrompts) ? a.practicePrompts.slice(0, 8).map(s => clip(s, 400)).filter(Boolean) : [],
+        teacherNote: clip(a?.teacherNote, 240) || 'نشاط معدّل من المعلم.',
+      }))
+    : buildRemedialActivities(skillNames, { subject, grade });
+  const enrichmentActivities = buildEnrichmentActivities(skillNames, { subject, grade });
+
+  const planPayload = {
+    planId,
+    title: planTitle,
+    sourceType,
+    sourceTypeAr: INTERVENTION_SOURCE_TYPES[sourceType],
+    sourceRef,
+    subject,
+    grade,
+    className,
+    assignedTo,
+    ...(dueDate ? { dueDate } : {}),
+    ...(explicitFocusSkills.length ? { focusSkills: explicitFocusSkills } : {}),
+    baseline: {
+      recordedDate: new Date(ts).toISOString().slice(0, 10),
+      sourceType,
+      sourceRef,
+      metrics,
+      prioritizedSkills,
+      studentSnapshots,
+      dataBoundaryNoteAr,
+    },
+    targetCriteria: {
+      horizonWeeks,
+      ...(dueDate ? { dueDate } : {}),
+      supportCutoffPct,
+      excellenceCutoffPct,
+      supportTargetAr: `معالجة فجوات مجموعة الدعم (${supportStudents.length} طالبًا) ورفع الأداء المستقل في المهارات المستهدفة خلال ${horizonWeeks} أسبوع${dueDate ? ` (موعد إعادة القياس: ${dueDate})` : ''}.`,
+      excellenceTargetAr: `تقديم مهام تطبيق وتبرير متقدمة لمجموعة التميز (${excellenceStudents.length} طالبًا) مع الحفاظ على الإتقان.`,
+    },
+    groups: {
+      support: supportStudents,
+      average: averageStudents,
+      excellence: excellenceStudents,
+      nonGraded: nonGradedStudents,
+    },
+    activities: {
+      remedial: remedialActivities,
+      enrichment: enrichmentActivities,
+    },
+    remeasurementCheck: {
+      scheduledAfterWeeks: horizonWeeks,
+      ...(dueDate ? { scheduledDate: dueDate } : {}),
+      methodAr: 'قياس بعدي مستقل (دون تلميحات) باستخدام أسئلة مكافئة للمهارات المستهدفة على الفوج المشترك نفسه.',
+      metricAr: 'فرق النقاط المئوية (Δ نقطة مئوية) للطلاب المشتركين بين القياسين القبلي والبعدي مع فصل الغائبين.',
+      checklist: [
+        'تنفيذ الأنشطة العلاجية والإثرائية وتوثيق الحضور الفعلي.',
+        dueDate ? `تطبيق إعادة قياس مستقلة في الموعد المحدد (${dueDate}).` : 'تطبيق بطاقة خروج / إعادة قياس مستقلة بعد انتهاء فترة التدخل.',
+        'مقارنة النتائج القبلية والبعدية للفوج المشترك وتحديث حالة التقرير.',
+      ],
+    },
+  };
+
+  // Pre-verify plan size (leaving room for linkedReportId) before persisting either entity
+  const prelimSize = JSON.stringify({ ...planPayload, linkedReportId: 'rep_' + '0'.repeat(32) }).length;
+  if (prelimSize > 60000) {
+    throw new WisaaError(413, 'plan_payload_too_large', 'حجم بيانات الخطة يتجاوز الحد المسموح (60 كيلوبايت)؛ قسّم الدفعة حسب الفصل.');
+  }
+
+  const partialSampleLine = (metrics.grading > 0 && metrics.graded !== null && metrics.graded > 0 && metrics.enrolled !== null)
+    ? `تنبيه عينة جزئية: هذا التقرير مبني على ${metrics.graded} تسليمًا مصححًا من أصل ${metrics.enrolled} (${metrics.grading} قيد التصحيح اليدوي) ولا يمثل الصف كاملًا بعد.`
+    : (cohortSummary?.partialSampleWarningAr ? clip(cohortSummary.partialSampleWarningAr, 400) : null);
+
+  const hasDualDiff = metrics.equalWeightPercentMean !== null
+    && metrics.totalPointsRatioPercent !== null
+    && Math.abs(metrics.equalWeightPercentMean - metrics.totalPointsRatioPercent) >= 0.01;
+
+  // Deterministic formatted metrics for the locked computed section (Section 0)
+  // Avoid raw ASCII `<` and `>=` next to Arabic percentages to prevent Word RTL Bidi mirroring.
+  const metricLines = [
+    `مصدر اللقطة: ${INTERVENTION_SOURCE_TYPES[sourceType]} (${sourceRef})`,
+    ...(partialSampleLine ? [partialSampleLine] : []),
+    ...(subject || grade || className ? [`النطاق: ${[subject, grade, className].filter(Boolean).join(' | ')}`] : []),
+    ...(metrics.enrolled !== null ? [`إجمالي المسجلين: ${metrics.enrolled}`] : []),
+    ...(metrics.graded !== null ? [`المرصودون (المصححون): ${metrics.graded}`] : []),
+    `الغائبون (دون احتساب صفر): ${metrics.absent} | المعفون: ${metrics.exempt} | لم يُرصد: ${metrics.unrecorded} | قيد التصحيح اليدوي: ${metrics.grading} | بانتظار المراجعة: ${metrics.needsReview}`,
+    ...(metrics.mean !== null ? [`المتوسط الحسابي للدرجات: ${metrics.mean}${metrics.maxScore !== null ? ` من ${metrics.maxScore}` : ''}`] : []),
+    ...(metrics.median !== null ? [`الوسيط: ${metrics.median}`] : []),
+    ...(metrics.min !== null && metrics.max !== null ? [`المدى (أدنى / أعلى): ${metrics.min} — ${metrics.max}`] : []),
+    ...(metrics.equalWeightPercentMean !== null ? [`متوسط النسب المئوية (متساوي الوزن بين الطلاب): ${metrics.equalWeightPercentMean}%`] : []),
+    ...(metrics.totalPointsRatioPercent !== null ? [`نسبة مجموع النقاط إلى مجموع الدرجة العظمى (المجمّع): ${metrics.totalPointsRatioPercent}%${metrics.totalEarned !== null && metrics.totalPossible !== null && metrics.totalPossible > 0 ? ` (${metrics.totalEarned} من ${metrics.totalPossible})` : ''}`] : []),
+    ...(hasDualDiff ? [`توضيح الفارق بين المتوسطين: المتوسط متساوي الوزن (${metrics.equalWeightPercentMean}%) يمنح كل طالب وزنًا متساويًا، بينما النسبة المجمّعة (${metrics.totalPointsRatioPercent}% = ${metrics.totalEarned} من ${metrics.totalPossible}) تعكس مجموع النقاط المكتسبة إلى مجموع النقاط الممكنة.`] : []),
+    ...(metrics.passRatePercent !== null ? [`نسبة النجاح: ${metrics.passRatePercent}%`] : []),
+    ...(metrics.masteryRatePercent !== null ? [`نسبة الإتقان: ${metrics.masteryRatePercent}%`] : []),
+    `مجموعة الدعم العلاجي (أقل من ${supportCutoffPct}%): ${metrics.supportCount} طالبًا`,
+    ...(averageStudents.length ? [`المجموعة المتوسطة (بين ${supportCutoffPct}% و ${excellenceCutoffPct}%): ${averageStudents.length} طالبًا`] : []),
+    `مجموعة التميز والإثراء (${excellenceCutoffPct}% فأكثر): ${metrics.excellenceCount} طالبًا`,
+    ...(prioritizedSkills.length ? [`المهارات الأكثر احتياجًا للدعم: ${prioritizedSkills.map(s => `${s.skill} (${s.studentCount})`).join('، ')}`] : []),
+    `تنبيه حدود البيانات: ${dataBoundaryNoteAr}`,
+  ];
+
+  const planSummaryLines = [
+    `عنوان الخطة: ${planTitle}`,
+    `المسؤول عن التنفيذ: ${assignedTo}`,
+    dueDate ? `موعد إعادة القياس المجدول: ${dueDate} (خلال ${horizonWeeks} أسبوع).` : `مدة التدخل المستهدفة: ${horizonWeeks} أسبوع.`,
+    `عدد أنشطة الدعم العلاجي: ${remedialActivities.length} | عدد أنشطة الإثراء: ${enrichmentActivities.length}.`,
+    supportStudents.length
+      ? `طلاب مجموعة الدعم (${supportStudents.length}): ${supportStudents.slice(0, 25).map(formatStudentScoreLabel).join('، ')}${supportStudents.length > 25 ? ' ...' : ''}`
+      : 'طلاب مجموعة الدعم: لا يوجد طلاب مسجلون في هذه المجموعة ضمن اللقطة الحالية.',
+    ...(averageStudents.length
+      ? [`طلاب المجموعة المتوسطة (${averageStudents.length}): ${averageStudents.slice(0, 25).map(formatStudentScoreLabel).join('، ')}${averageStudents.length > 25 ? ' ...' : ''}`]
+      : []),
+    excellenceStudents.length
+      ? `طلاب مجموعة التميز (${excellenceStudents.length}): ${excellenceStudents.slice(0, 25).map(formatStudentScoreLabel).join('، ')}${excellenceStudents.length > 25 ? ' ...' : ''}`
+      : 'طلاب مجموعة التميز: لا يوجد طلاب مسجلون في هذه المجموعة ضمن اللقطة الحالية.',
+  ];
+
+  const factsSummary = [
+    `تم إنشاء التقرير والخطة المرتبطة استنادًا إلى لقطة «${INTERVENTION_SOURCE_TYPES[sourceType]}» بالمرجع (${sourceRef}).`,
+    metrics.graded !== null ? `عدد المرصودين: ${metrics.graded}.` : null,
+    metrics.equalWeightPercentMean !== null ? `متوسط النسب (متساوي الوزن): ${metrics.equalWeightPercentMean}%.` : (metrics.mean !== null ? `المتوسط: ${metrics.mean}.` : null),
+    metrics.totalPointsRatioPercent !== null ? `النسبة المجمّعة للنقاط: ${metrics.totalPointsRatioPercent}%${metrics.totalEarned !== null && metrics.totalPossible ? ` (${metrics.totalEarned} من ${metrics.totalPossible})` : ''}.` : null,
+    `مجموعة الدعم: ${supportStudents.length}، المتوسطة: ${averageStudents.length}، التميز: ${excellenceStudents.length}.`,
+  ].filter(Boolean).join(' ');
+
+  const computedTables = [
+    buildStudentTraceTable(studentSnapshots),
+    buildInterventionMatrixTable(remedialActivities, { assignedTo, dueDate, horizonWeeks }),
+  ].filter(Boolean);
+
+  // (b) Create locked-metrics Report via createReport()
+  const report = await createReport(
+    db,
+    actor,
+    {
+      family: 'improvement_plan',
+      title: reportTitle,
+      templateOrigin: body.templateOrigin || 'platform',
+      documentIdentity: body.documentIdentity,
+      proofType: 'plan',
+      facts: factsSummary,
+      computedTables,
+      sections: [
+        {
+          id: 'cohort_metrics',
+          heading: 'مؤشرات الفوج المحسوبة من المصدر (مقفلة ضد التعديل اليدوي)',
+          body: metricLines.join('\n'),
+          computed: true,
+          sourceRef,
+        },
+        {
+          id: 'linked_plan_summary',
+          heading: 'ملخص الخطة العلاجية والإثرائية المرتبطة',
+          body: planSummaryLines.join('\n'),
+          computed: false,
+          sourceRef: `plan:${planId}`,
+        },
+        {
+          id: 'remeasurement_check',
+          heading: 'آلية التحقق وإعادة القياس البعدي',
+          body: [
+            `طريقة القياس البعدي: ${planPayload.remeasurementCheck.methodAr}`,
+            ...(dueDate ? [`موعد إعادة القياس المجدول: ${dueDate}`] : []),
+            `مؤشر المقارنة: ${planPayload.remeasurementCheck.metricAr}`,
+            ...planPayload.remeasurementCheck.checklist.map((step, i) => `${i + 1}. ${step}`),
+          ].join('\n'),
+          computed: false,
+          sourceRef: `plan:${planId}`,
+        },
+      ],
+    },
+    ts,
+    { allowComputed: true }
+  );
+
+  // (a) Persist linked Remedial/Enrichment Plan in `wisaa_entities` (`entity_type: 'plan'`)
+  planPayload.linkedReportId = report.id;
+  const sourceMeta = {
+    sourceType,
+    sourceRef,
+    linkedReportId: report.id,
+    generatedAt: ts,
+  };
+
+  await db.prepare(
+    `INSERT INTO wisaa_entities
+     (id, scope_id, owner_id, operation_id, entity_type, title, status, generation, payload_json, source_json, created_at, updated_at)
+     VALUES (?,?,?,NULL,'plan',?,'draft','template',?,?,?,?)`
+  ).bind(
+    planId,
+    actor.scopeId,
+    actor.teacherId,
+    planTitle,
+    JSON.stringify(planPayload),
+    JSON.stringify(sourceMeta),
+    ts,
+    ts
+  ).run();
+
+  return {
+    plan: {
+      id: planId,
+      scopeId: actor.scopeId,
+      ownerId: actor.teacherId,
+      entityType: 'plan',
+      title: planTitle,
+      status: 'draft',
+      generation: 'template',
+      payload: planPayload,
+      source: sourceMeta,
+      createdAt: ts,
+      updatedAt: ts,
+    },
+    report,
+    linkedIds: {
+      planId,
+      reportId: report.id,
+    },
+  };
+}
+
+/**
+ * Generates an editable Arabic RTL `.docx` student practice workbook from a remedial plan.
+ * Strictly strips ALL answer keys, explanations, model answers, and peer score tables so
+ * student pages never leak answers or confidential classmate results.
+ */
+export function buildRemedialWorkbookDocx(planPayload, { schoolName = '', issuedAt } = {}) {
+  const plan = isPlainObject(planPayload) ? planPayload : {};
+  const cleanSchool = clip(schoolName, 120);
+  const title = clip(plan.title ? `كراسة التدريب العلاجي — ${plan.title}` : 'كراسة التدريب العلاجي للطالب', 200);
+  const metaBits = [
+    cleanSchool ? `المدرسة: ${cleanSchool}` : null,
+    plan.subject ? `المادة: ${clip(plan.subject, 60)}` : null,
+    plan.grade ? `الصف: ${clip(plan.grade, 60)}` : null,
+    plan.dueDate ? `موعد إعادة القياس: ${clip(plan.dueDate, 20)}` : null,
+    'نسخة الطالب (خالٍ من مفاتيح الإجابة)',
+  ].filter(Boolean);
+
+  const remedialList = Array.isArray(plan.activities?.remedial)
+    ? plan.activities.remedial
+    : (Array.isArray(plan.activities) ? plan.activities : []);
+  const enrichmentList = Array.isArray(plan.activities?.enrichment) ? plan.activities.enrichment : [];
+  const skills = Array.isArray(plan.baseline?.prioritizedSkills)
+    ? plan.baseline.prioritizedSkills.map(s => (typeof s === 'string' ? s : s?.skill)).filter(Boolean)
+    : remedialList.map(a => a?.skill).filter(Boolean);
+
+  const sections = [
+    {
+      heading: 'بيانات الطالب وإرشادات الكراسة',
+      body: [
+        'اسم الطالب: ........................................................    الفصل: ........................    التاريخ: .... / .... / ........',
+        'إرشادات الحل:',
+        '1. اقرأ الهدف وخطوات كل نشاط بهدوء قبل البدء.',
+        '2. نفّذ التدريب الموجّه أولًا، ثم أجب عن التدريب المستقل بمفردك دون مساعدة.',
+        '3. اكتب خطوات حلك بوضوح في المساحات المخصصة لمراجعتها مع المعلم.',
+      ].join('\n'),
+    },
+  ];
+
+  if (skills.length) {
+    sections.push({
+      heading: 'المهارات المستهدفة في هذه الكراسة',
+      body: skills.slice(0, 15).map((sk, i) => `${i + 1}. ${clip(sk, 160)}`).join('\n'),
+    });
+  }
+
+  const effectiveRemedial = remedialList.length
+    ? remedialList.slice(0, 20)
+    : [{
+      skill: 'تدريب علاجي عام',
+      title: 'نشاط تدريب ومراجعة',
+      objective: 'تعزيز الفهم وحل مسائل متدرجة بثقة.',
+      steps: ['اقرأ المثال مع معلمك', 'طبّق الحل بخطوات منظمة'],
+      practicePrompts: ['أجب عن التمرين المحدد من المعلم مع توضيح خطوات الحل.'],
+    }];
+
+  const OPTION_AR = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
+
+  effectiveRemedial.forEach((act, idx) => {
+    const lines = [];
+    if (act?.skill) lines.push(`المهارة المستهدفة: ${clip(act.skill, 160)}`);
+    if (act?.objective) lines.push(`الهدف: ${clip(act.objective, 300)}`);
+    if (act?.estimatedMinutes) lines.push(`الزمن المقترح: ${Number(act.estimatedMinutes)} دقيقة`);
+    if (Array.isArray(act?.steps) && act.steps.length) {
+      lines.push('خطوات التدريب:');
+      act.steps.slice(0, 8).forEach((st, si) => lines.push(`  - الخطوة ${si + 1}: ${clip(st, 300)}`));
+    }
+    if (Array.isArray(act?.practicePrompts) && act.practicePrompts.length) {
+      lines.push('التمارين التطبيقية:');
+      act.practicePrompts.slice(0, 10).forEach((prompt, pi) => {
+        lines.push(`${pi + 1}) ${clip(prompt, 500)}`);
+        lines.push('الحل: ............................................................................................................');
+        lines.push('.....................................................................................................................');
+      });
+    }
+    // If structured practice questions are attached, strictly strip ALL answer keys before rendering!
+    if (Array.isArray(act?.questions) && act.questions.length) {
+      lines.push('أسئلة تدريبية:');
+      act.questions.slice(0, 15).forEach((rawQ, qi) => {
+        const safeQ = stripQuestionForStudent({ ...rawQ, slot: qi + 1 });
+        if (safeQ.passage) lines.push(`النص: ${clip(safeQ.passage, 1500)}`);
+        lines.push(`${qi + 1}. ${clip(safeQ.stem, 500)}`);
+        if (Array.isArray(safeQ.options) && safeQ.options.length) {
+          safeQ.options.forEach((opt, oi) => {
+            lines.push(`   ${OPTION_AR[oi] || (oi + 1)}) ${clip(opt.text, 240)}`);
+          });
+        } else {
+          lines.push('   الإجابة: ................................................................................................');
+        }
+      });
+    }
+    sections.push({
+      heading: clip(act?.title || `النشاط العلاجي (${idx + 1})`, 160),
+      body: lines.join('\n'),
+      pageBreakBefore: idx > 0,
+    });
+  });
+
+  if (enrichmentList.length) {
+    const enrLines = [];
+    enrichmentList.slice(0, 5).forEach((act, idx) => {
+      enrLines.push(`${idx + 1}. ${clip(act?.title || 'تحدٍ إثرائي', 160)}`);
+      if (act?.objective) enrLines.push(`   الهدف: ${clip(act.objective, 300)}`);
+      const prompts = Array.isArray(act?.challengePrompts) ? act.challengePrompts : [];
+      prompts.slice(0, 5).forEach((p, pi) => {
+        enrLines.push(`   (${pi + 1}) ${clip(p, 400)}`);
+        enrLines.push('   مساحة التفكير والحل: ..................................................................................');
+      });
+    });
+    sections.push({
+      heading: 'تحدٍ إثرائي اختياري',
+      body: enrLines.join('\n'),
+      pageBreakBefore: true,
+    });
+  }
+
+  sections.push({
+    heading: 'بطاقة التحقق المستقل بعد إتمام التدريب',
+    body: [
+      'بعد الانتهاء من التدريبات السابقة، أجيب عن سؤال التحقق المستقل الذي يحدده المعلم دون مساعدة:',
+      'إجابة التحقق المستقل: ............................................................................................',
+      '.....................................................................................................................',
+    ].join('\n'),
+  });
+
+  const trackingRows = effectiveRemedial.map((act, idx) => [
+    clip(act?.title || act?.skill || `نشاط ${idx + 1}`, 120),
+    '☐ نعم   ☐ جزئيًا',
+    '☐ نعم   ☐ لا',
+    '',
+  ]);
+
+  return buildArabicDocx({
+    title,
+    subtitle: metaBits.join(' | '),
+    documentIdentity: cleanSchool ? `${cleanSchool} — عبر منصة وِساع` : 'هوية منصة وِساع',
+    templateOrigin: 'مصمم للمنصة',
+    contentStatus: 'مسودة',
+    approvalStatus: 'لم يقدم',
+    docVersion: 'v1.0',
+    issuedAt: issuedAt || new Date().toISOString().slice(0, 10),
+    brandLogoSvg: WISAA_MONO_PRINT_SVG,
+    sections,
+    tables: [
+      {
+        caption: 'بطاقة متابعة إنجاز الطالب وتوجيه المعلم',
+        headers: ['النشاط / المهارة', 'أنجزته بمفردي', 'أحتاج مراجعة إضافية', 'ملاحظة المعلم وتوقيعه'],
+        rows: trackingRows,
+      },
+    ],
+    footerNote: 'كراسة تدريب للطالب — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي',
+  });
+}
+
+export { DOCX_MIME };
+
+/**
+ * R22 + R32 + R40: Recomputes an assessment-linked report's locked `cohort_metrics` section
+ * fresh from live D1 submissions, creating a new draft version (`version + 1`) for re-review
+ * while keeping every previously approved snapshot in `wisaa_report_versions` immutable.
+ */
+export async function refreshAssessmentReportMetrics(db, actor, reportId, assessmentId, now = Date.now(), { expectedVersion } = {}) {
+  const ts = safeNow(now);
+  const repRow = await db.prepare('SELECT * FROM wisaa_reports WHERE id=? AND scope_id=?')
+    .bind(String(reportId), actor.scopeId).first();
+  if (!repRow || (repRow.owner_id !== actor.teacherId && actor.role !== 'director')) {
+    throw new WisaaError(404, 'report_not_found', 'التقرير غير موجود في مساحتك.');
+  }
+  if (['in_review', 'archived'].includes(repRow.approval_status)) {
+    throw new WisaaError(409, 'report_locked', 'لا يمكن تحديث تقرير قيد المراجعة أو مؤرشف.');
+  }
+  if (expectedVersion !== undefined && expectedVersion !== null && Number(expectedVersion) !== Number(repRow.version)) {
+    throw new WisaaError(409, 'stale_version', 'تغيّر إصدار التقرير؛ حدّث الصفحة قبل إعادة حساب المؤشرات.', { currentVersion: repRow.version });
+  }
+
+  const subData = await listAssessmentSubmissions(db, actor, assessmentId);
+  const allGraded = [
+    ...subData.supportStudents.map(s => ({ ...s, group: 'support', status: 'graded' })),
+    ...(subData.averageStudents || []).map(s => ({ ...s, group: 'average', status: 'graded' })),
+    ...subData.excellenceStudents.map(s => ({ ...s, group: 'excellence', status: 'graded' })),
+  ];
+  const freshSnapshots = [
+    ...allGraded,
+    ...(subData.nonGradedStudents || []).map(s => ({ ...s, score: null, percent: null, group: null })),
+  ];
+  const metrics = extractDeterministicMetrics(
+    subData.cohortSummary,
+    subData.supportStudents.length,
+    subData.excellenceStudents.length,
+    { averageCount: (subData.averageStudents || []).length, allGraded }
+  );
+  const ref = `assessment:${subData.assessment.id}`;
+  const rawPayload = safeJsonParse(repRow.payload_json, {}) || {};
+  const sections = Array.isArray(rawPayload.sections) ? rawPayload.sections.map(s => ({ ...s })) : [];
+  const idx = sections.findIndex(s => s && s.computed === true && s.sourceRef === ref);
+  if (idx < 0) {
+    throw new WisaaError(422, 'report_not_linked_to_assessment', 'هذا التقرير لا يرتبط بقسم محسوب لهذا الاختبار.');
+  }
+
+  let partialLine = null;
+  if (metrics.grading > 0 && metrics.enrolled !== null) {
+    partialLine = (metrics.graded !== null && metrics.graded > 0)
+      ? `تنبيه عينة جزئية: هذا التقرير مبني على ${metrics.graded} تسليمًا مصححًا من أصل ${metrics.enrolled} (${metrics.grading} قيد التصحيح اليدوي) ولا يمثل الصف كاملًا بعد.`
+      : `تنبيه: لا توجد تسليمات مصححة بالكامل بعد؛ جميع التسليمات المعلّقة (${metrics.grading} من ${metrics.enrolled}) قيد التصحيح اليدوي.`;
+  }
+  const hasDualDiff = metrics.equalWeightPercentMean !== null
+    && metrics.totalPointsRatioPercent !== null
+    && Math.abs(metrics.equalWeightPercentMean - metrics.totalPointsRatioPercent) >= 0.01;
+  const freshLines = [
+    `مصدر اللقطة: ${INTERVENTION_SOURCE_TYPES.assessment} (${ref})`,
+    ...(partialLine ? [partialLine] : []),
+    ...(metrics.enrolled !== null ? [`إجمالي المسجلين: ${metrics.enrolled}`] : []),
+    ...(metrics.graded !== null ? [`المرصودون (المصححون): ${metrics.graded}`] : []),
+    `الغائبون (دون احتساب صفر): ${metrics.absent} | المعفون: ${metrics.exempt} | لم يُرصد: ${metrics.unrecorded} | قيد التصحيح اليدوي: ${metrics.grading} | بانتظار المراجعة: ${metrics.needsReview}`,
+    ...(metrics.mean !== null ? [`المتوسط الحسابي للدرجات: ${metrics.mean}${metrics.maxScore !== null ? ` من ${metrics.maxScore}` : ''}`] : []),
+    ...(metrics.median !== null ? [`الوسيط: ${metrics.median}`] : []),
+    ...(metrics.min !== null && metrics.max !== null ? [`المدى (أدنى / أعلى): ${metrics.min} — ${metrics.max}`] : []),
+    ...(metrics.equalWeightPercentMean !== null ? [`متوسط النسب المئوية (متساوي الوزن بين الطلاب): ${metrics.equalWeightPercentMean}%`] : []),
+    ...(metrics.totalPointsRatioPercent !== null ? [`نسبة مجموع النقاط إلى مجموع الدرجة العظمى (المجمّع): ${metrics.totalPointsRatioPercent}%${metrics.totalEarned !== null && metrics.totalPossible !== null && metrics.totalPossible > 0 ? ` (${metrics.totalEarned} من ${metrics.totalPossible})` : ''}`] : []),
+    ...(hasDualDiff ? [`توضيح الفارق بين المتوسطين: المتوسط متساوي الوزن (${metrics.equalWeightPercentMean}%) يمنح كل طالب وزنًا متساويًا، بينما النسبة المجمّعة (${metrics.totalPointsRatioPercent}% = ${metrics.totalEarned} من ${metrics.totalPossible}) تعكس مجموع النقاط المكتسبة إلى مجموع النقاط الممكنة.`] : []),
+    ...(metrics.passRatePercent !== null ? [`نسبة النجاح: ${metrics.passRatePercent}%`] : []),
+    ...(metrics.masteryRatePercent !== null ? [`نسبة الإتقان: ${metrics.masteryRatePercent}%`] : []),
+    `مجموعة الدعم العلاجي (أقل من 60%): ${metrics.supportCount} طالبًا`,
+    ...(metrics.averageCount ? [`المجموعة المتوسطة (بين 60% و 85%): ${metrics.averageCount} طالبًا`] : []),
+    `مجموعة التميز والإثراء (85% فأكثر): ${metrics.excellenceCount} طالبًا`,
+  ];
+
+  const prevHistory = Array.isArray(rawPayload.revisionHistory) ? rawPayload.revisionHistory.slice(-14) : [];
+  prevHistory.push({
+    version: repRow.version,
+    at: repRow.updated_at,
+    by: rawPayload.lastEditedBy || repRow.owner_id,
+    title: repRow.title,
+    facts: rawPayload.facts || '',
+    sections: rawPayload.sections || [],
+  });
+  sections[idx] = { ...sections[idx], body: freshLines.join('\n') };
+  const freshTraceTable = buildStudentTraceTable(freshSnapshots);
+  const existingTables = Array.isArray(rawPayload.computedTables) ? rawPayload.computedTables : [];
+  const otherTables = existingTables.filter(t => t && t.caption !== 'سجل نتائج الطلاب المفصل (مقفل من مصدر البيانات)');
+  const nextComputedTables = freshTraceTable ? [freshTraceTable, ...otherTables] : otherTables;
+  const refreshedFacts = typeof rawPayload.facts === 'string'
+    && (rawPayload.facts.startsWith('تم إنشاء التقرير والخطة المرتبطة') || rawPayload.facts.startsWith('حُدّثت مؤشرات هذا التقرير تلقائيًا'))
+    ? [
+        `حُدّثت مؤشرات هذا التقرير تلقائيًا من لقطة «${INTERVENTION_SOURCE_TYPES.assessment}» بالمرجع (${ref}).`,
+        metrics.graded !== null ? `عدد المرصودين: ${metrics.graded}.` : null,
+        metrics.equalWeightPercentMean !== null ? `متوسط النسب (متساوي الوزن): ${metrics.equalWeightPercentMean}%.` : (metrics.mean !== null ? `المتوسط: ${metrics.mean}.` : null),
+        metrics.totalPointsRatioPercent !== null ? `النسبة المجمّعة للنقاط: ${metrics.totalPointsRatioPercent}%${metrics.totalEarned !== null && metrics.totalPossible ? ` (${metrics.totalEarned} من ${metrics.totalPossible})` : ''}.` : null,
+        `مجموعة الدعم: ${metrics.supportCount}، المتوسطة: ${metrics.averageCount}، التميز: ${metrics.excellenceCount}.`,
+      ].filter(Boolean).join(' ')
+    : (rawPayload.facts || '');
+  const nextPayload = {
+    ...rawPayload,
+    facts: refreshedFacts,
+    sections,
+    ...(nextComputedTables.length ? { computedTables: nextComputedTables } : {}),
+    lastEditedBy: actor.teacherId,
+    revisionHistory: prevHistory,
+  };
+  const nextPayloadJson = fitReportPayloadJson(nextPayload);
+  const nextStatus = ['approved_internal', 'finalized_personal'].includes(repRow.approval_status) ? 'not_submitted' : repRow.approval_status;
+  const nextContentStatus = String(nextPayload.facts || '').trim().length >= 10 ? 'draft' : 'incomplete';
+
+  const upd = await db.prepare(
+    `UPDATE wisaa_reports SET payload_json=?, content_status=?, approval_status=?, impact_flagged=0, version=version+1, updated_at=?
+     WHERE id=? AND scope_id=? AND version=?`
+  ).bind(nextPayloadJson, nextContentStatus, nextStatus, ts, repRow.id, actor.scopeId, repRow.version).run();
+  if (!Number(upd.meta?.changes || 0)) {
+    throw new WisaaError(409, 'stale_version', 'تغيّر التقرير أثناء إعادة حساب المؤشرات؛ حدّث الصفحة وأعد المحاولة.');
+  }
+  await db.prepare(
+    'INSERT INTO wisaa_report_events (id, report_id, scope_id, actor_id, action, from_status, to_status, version, reason, at) VALUES (?,?,?,?,?,?,?,?,?,?)'
+  ).bind(newId('evt'), repRow.id, actor.scopeId, actor.teacherId, 'source_refreshed', repRow.approval_status, nextStatus, repRow.version + 1, `إعادة حساب مؤشرات الاختبار (${subData.assessment.id}) — نسخة تصحيح`, ts).run();
+
+  return {
+    reportId: repRow.id,
+    previousVersion: repRow.version,
+    version: repRow.version + 1,
+    approvedVersionPreserved: repRow.approved_version,
+    contentStatus: nextContentStatus,
+    approvalStatus: nextStatus,
+    impactFlagged: false,
+    metrics,
+  };
+}
+
+/**
+ * R40: Creates a new version (`version + 1`) of a bank question, deprecates the old version
+ * (blocking it from new assessments), and lists all saved assessments referencing the old version.
+ */
+export async function versionBankQuestion(db, actor, questionId, body, now = Date.now()) {
+  const ts = safeNow(now);
+  const oldRow = await db.prepare('SELECT * FROM wisaa_bank_questions WHERE id=? AND scope_id=?')
+    .bind(String(questionId), actor.scopeId).first();
+  if (!oldRow || (oldRow.owner_id !== actor.teacherId && actor.role !== 'director')) {
+    throw new WisaaError(404, 'question_not_found', 'السؤال غير موجود في بنكك.');
+  }
+  if (oldRow.review_status === 'deprecated') {
+    throw new WisaaError(409, 'question_already_deprecated', 'هذا الإصدار من السؤال مؤرشف وموقوف بالفعل؛ أنشئ إصدارًا جديدًا من أحدث نسخة نشطة.');
+  }
+  const oldQ = rowToBankQuestion(oldRow);
+  const merged = {
+    ...oldQ,
+    ...(isPlainObject(body) ? body : {}),
+    id: newId('bq'),
+    version: String((Number(oldRow.version) || 1) + 1),
+    reviewStatus: VALID_REVIEW_STATUSES.has(body?.reviewStatus) && body.reviewStatus !== 'deprecated' ? body.reviewStatus : 'draft',
+  };
+  const check = validateQuestionRecord(merged);
+  if (!check.valid) {
+    throw new WisaaError(422, 'invalid_question', `الإصدار الجديد غير صالح: ${check.errors.join(', ')}`);
+  }
+  const newPayload = {
+    ...check.normalized,
+    previousVersionId: oldRow.id,
+    changeReason: clip(body?.reason, 300) || 'تحديث إصدار السؤال',
+  };
+  const newPayloadJson = JSON.stringify(newPayload);
+  if (newPayloadJson.length > 60000) {
+    throw new WisaaError(413, 'question_payload_too_large', 'حجم بيانات الإصدار الجديد يتجاوز الحد المسموح (60 كيلوبايت).');
+  }
+  const newVer = (Number(oldRow.version) || 1) + 1;
+
+  // Atomic CAS deprecation first so only the winning concurrent caller inserts the new version row (N-01)
+  const depRes = await db.prepare(
+    "UPDATE wisaa_bank_questions SET review_status='deprecated', updated_at=? WHERE id=? AND scope_id=? AND review_status!='deprecated'"
+  ).bind(ts, oldRow.id, actor.scopeId).run();
+  if (Number(depRes.meta?.changes || 0) !== 1) {
+    throw new WisaaError(409, 'question_already_deprecated', 'أُوقف هذا الإصدار بالتوازي؛ حدّث القائمة.');
+  }
+  await db.prepare(
+    `INSERT INTO wisaa_bank_questions
+     (id, scope_id, owner_id, track_id, qtype, subject, grade, skill_id, difficulty, source_type, review_status, version, payload_json, created_at, updated_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+  ).bind(
+    newPayload.id, actor.scopeId, actor.teacherId, newPayload.trackId, newPayload.type,
+    newPayload.subject, newPayload.grade, newPayload.skillId, newPayload.difficulty,
+    newPayload.sourceType, newPayload.reviewStatus, newVer, newPayloadJson, ts, ts
+  ).run();
+
+  const refWhere = ['scope_id=?', 'instr(forms_json, ?) > 0'];
+  const refBinds = [actor.scopeId, oldRow.id];
+  if (actor.role !== 'director') {
+    refWhere.push('owner_id=?');
+    refBinds.push(actor.teacherId);
+  }
+  const refRows = await db.prepare(
+    `SELECT id, title, version, status FROM wisaa_saved_assessments WHERE ${refWhere.join(' AND ')} LIMIT 100`
+  ).bind(...refBinds).all();
+
+  return {
+    deprecatedId: oldRow.id,
+    question: { ...newPayload, version: newVer, scopeId: actor.scopeId, ownerId: actor.teacherId },
+    referencingAssessments: (refRows.results || []).map(a => ({ id: a.id, title: a.title, version: a.version, status: a.status })),
+  };
+}
+
+const REKEY_DISALLOWED_MANUAL_TYPES = new Set(['essay', 'guided_writing', 'rewrite', 'letter_tracing']);
+
+/**
+ * R40: Corrects an answer key on a saved assessment with mandatory reason & explicit policy
+ * (`regrade_all` | `keep_historical`), blocks manual/composite corruption, preserves every
+ * manually graded rubric item, applies the exact assessment gradingPolicy, paginates safely
+ * past 500 submissions with JSON byte guards, and flags impacted reports without mutating
+ * immutable approved snapshots.
+ */
+export async function rekeyAssessmentQuestion(db, actor, assessmentId, body, now = Date.now()) {
+  if (!isPlainObject(body)) throw new WisaaError(400, 'invalid_request', 'بيانات تعديل المفتاح غير صالحة.');
+  const ts = safeNow(now);
+  const row = await requireOwnedAssessment(db, actor, assessmentId);
+  const qid = clip(body.questionId, 120);
+  const reason = clip(body.reason, 400);
+  const policyMode = body.policy === 'keep_historical' ? 'keep_historical' : 'regrade_all';
+  if (!qid) throw new WisaaError(400, 'question_id_required', 'معرّف السؤال مطلوب.');
+  if (reason.length < 5) throw new WisaaError(400, 'rekey_reason_required', 'اكتب سبب تصحيح المفتاح (5 أحرف على الأقل) لسجل التدقيق.');
+  if (body.newAnswerKey === undefined || body.newAnswerKey === null || body.newAnswerKey === '') {
+    throw new WisaaError(400, 'new_answer_key_required', 'حدّد مفتاح الإجابة المصحّح.');
+  }
+
+  const formsData = safeJsonParse(row.forms_json, {}) || {};
+  const forms = Array.isArray(formsData.forms) ? formsData.forms : [];
+  const policy = safeJsonParse(row.policy_json, {}) || {};
+  const OPTION_LETTERS_AR = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي'];
+
+  let matchedCount = 0;
+  let previousKey = null;
+  for (const form of forms) {
+    for (const item of (Array.isArray(form.items) ? form.items : [])) {
+      if (String(item.questionId) !== qid) continue;
+      if (REKEY_DISALLOWED_MANUAL_TYPES.has(item.type) || item.gradingMode === 'manual') {
+        throw new WisaaError(422, 'rekey_manual_not_supported', 'لا يُستخدم تصحيح المفتاح الآلي للأسئلة المقالية أو اليدوية؛ عدّل درجة الطالب من نافذة التصحيح اليدوي بسجل التدقيق.');
+      }
+      if (Array.isArray(item.subQuestions) && item.subQuestions.length > 0) {
+        throw new WisaaError(422, 'rekey_composite_not_supported', 'إعادة ضبط المفتاح غير مدعومة على السؤال المركّب دفعة واحدة حفاظًا على سلامة البنود الفرعية.');
+      }
+      if (matchedCount === 0) previousKey = item.answerKey ?? null;
+      matchedCount += 1;
+
+      if (item.type === 'multi_select' && Array.isArray(item.options) && item.options.length) {
+        const rawList = Array.isArray(body.newAnswerKey) ? body.newAnswerKey : [body.newAnswerKey];
+        const resolved = [];
+        const seenOpt = new Set();
+        for (const entry of rawList) {
+          const target = item.options.find(o => String(o.id) === String(entry) || String(o.text).trim() === String(entry).trim());
+          if (!target) {
+            throw new WisaaError(422, 'invalid_new_answer_key', 'أحد الخيارات في المفتاح الجديد غير موجود في السؤال.');
+          }
+          if (!seenOpt.has(target.id)) {
+            seenOpt.add(target.id);
+            resolved.push(target);
+          }
+        }
+        if (!resolved.length) {
+          throw new WisaaError(422, 'invalid_new_answer_key', 'حدّد خيارًا صحيحًا واحدًا على الأقل لسؤال الاختيار المتعدد.');
+        }
+        item.answerKey = resolved.map(o => o.id);
+        item.correctOptionIds = resolved.map(o => o.id);
+        item.correctOptionText = resolved.map(o => o.text);
+        item.correctSlotLetter = resolved.map(o => OPTION_LETTERS_AR[item.options.indexOf(o)] || String(item.options.indexOf(o) + 1)).join('، ');
+      } else if (Array.isArray(item.options) && item.options.length) {
+        const target = item.options.find(o => String(o.id) === String(body.newAnswerKey) || String(o.text).trim() === String(body.newAnswerKey).trim());
+        if (!target) {
+          throw new WisaaError(422, 'invalid_new_answer_key', 'المفتاح الجديد لا يطابق أي خيار متاح في السؤال.');
+        }
+        const idx = item.options.indexOf(target);
+        item.answerKey = target.id;
+        item.correctOptionId = target.id;
+        item.correctOptionIds = [target.id];
+        item.correctOptionText = [target.text];
+        item.correctSlotLetter = OPTION_LETTERS_AR[idx] || String(idx + 1);
+      } else {
+        item.answerKey = body.newAnswerKey;
+        if (['short_answer', 'fill_blank', 'image_completion'].includes(item.type) || Array.isArray(item.acceptedAnswers)) {
+          const accepted = Array.isArray(body.newAcceptedAnswers)
+            ? body.newAcceptedAnswers.map(v => clip(v, 300)).filter(Boolean)
+            : (Array.isArray(body.newAnswerKey)
+              ? body.newAnswerKey.map(v => clip(v, 300)).filter(Boolean)
+              : [clip(body.newAnswerKey, 300)].filter(Boolean));
+          if (accepted.length) item.acceptedAnswers = accepted;
+        }
+      }
+
+      if (Array.isArray(form.answerKey)) {
+        const ak = form.answerKey.find(k => String(k.questionId) === qid);
+        if (ak) {
+          ak.answerKey = item.answerKey;
+          ak.acceptedAnswers = item.acceptedAnswers ?? null;
+          ak.correctOptionId = item.correctOptionId ?? null;
+          ak.correctOptionIds = item.correctOptionIds ?? null;
+          ak.correctOptionText = item.correctOptionText ?? null;
+          ak.correctSlotLetter = item.correctSlotLetter ?? item.answerKey;
+        }
+      }
+    }
+  }
+  if (!matchedCount) {
+    throw new WisaaError(404, 'question_not_in_assessment', `السؤال (${qid}) غير موجود في هذا الاختبار.`);
+  }
+
+  const nextVersion = (Number(row.version) || 1) + 1;
+  const rekeyEntry = {
+    version: nextVersion,
+    questionId: qid,
+    previousKey,
+    newAnswerKey: body.newAnswerKey,
+    policy: policyMode,
+    reason,
+    by: actor.teacherId,
+    at: ts,
+  };
+  policy.rekeyHistory = [...(Array.isArray(policy.rekeyHistory) ? policy.rekeyHistory : []), rekeyEntry].slice(-25);
+
+  const formsJson = JSON.stringify(formsData);
+  const policyJson = JSON.stringify(policy);
+  if (formsJson.length > 400000 || policyJson.length > 100000) {
+    throw new WisaaError(413, 'assessment_payload_too_large', 'تجاوزت بيانات الاختبار بعد تعديل المفتاح الحد التخزيني المسموح.');
+  }
+
+  const gradingPolicy = {
+    policyVersion: policy.gradingPolicyVersion || 'wisaa-grading-v1.1',
+    ...(policy.partialCredit !== undefined ? { partialCredit: policy.partialCredit } : {}),
+    ...(policy.adjacentPairCredit !== undefined ? { adjacentPairCredit: policy.adjacentPairCredit } : {}),
+    ...(policy.numericTolerance !== undefined ? { numericTolerance: policy.numericTolerance } : {}),
+    ...(policy.requireUnit !== undefined ? { requireUnit: policy.requireUnit } : {}),
+  };
+
+  // Pre-compute ALL submission updates across paginated chunks BEFORE writing so we never half-update on size error
+  const affectedSubmissions = [];
+  const pendingUpdates = [];
+  let lastSubId = '';
+  for (let page = 0; page < 20; page++) {
+    const subRows = await db.prepare(
+      'SELECT * FROM wisaa_assessment_submissions WHERE assessment_id=? AND scope_id=? AND id>? ORDER BY id ASC LIMIT 500'
+    ).bind(row.id, actor.scopeId, lastSubId).all();
+    const chunk = subRows.results || [];
+    if (!chunk.length) break;
+    lastSubId = chunk[chunk.length - 1].id;
+
+    for (const sRow of chunk) {
+      const payload = safeJsonParse(sRow.answers_json, {}) || {};
+      const items = Array.isArray(payload.items) ? payload.items : [];
+      const form = forms.find(f => f.formCode === sRow.form_code || f.formId === payload.formId) || forms[0];
+      const formItem = form?.items?.find(it => String(it.questionId) === qid);
+      const subItem = items.find(it => String(it.questionId) === qid);
+      if (!formItem || !subItem) continue;
+      // Never overwrite manually graded items
+      if (subItem.status === 'graded_manual' || isManuallyGradableItem(subItem)) continue;
+
+      const prevItemEarned = subItem.earnedPoints;
+      const prevTotal = sRow.earned !== null && sRow.earned !== undefined ? Number(sRow.earned) : null;
+      const rawResp = subItem.response ?? payload.responses?.[qid] ?? null;
+      const normResp = normalizeMultiSelectResponse(formItem, rawResp);
+      const regraded = gradeResponse(formItem, normResp, gradingPolicy);
+
+      const newItemEarned = isPendingManualItem(regraded) ? null : regraded.earnedPoints;
+      const changed = prevItemEarned !== newItemEarned;
+
+      if (changed) {
+        let newTotal = prevTotal;
+        if (policyMode === 'regrade_all') {
+          subItem.earnedPoints = newItemEarned;
+          subItem.status = regraded.status;
+          subItem.isCorrect = newItemEarned === null ? null : regraded.isCorrect;
+          if (!Array.isArray(payload.auditTrail)) payload.auditTrail = [];
+          payload.auditTrail.push({
+            type: 'rekey',
+            by: actor.teacherId,
+            at: ts,
+            questionId: qid,
+            previousPoints: prevItemEarned,
+            earnedPoints: newItemEarned,
+            reason,
+          });
+          if (payload.auditTrail.length > 80) payload.auditTrail = payload.auditTrail.slice(-80);
+          const recalc = recalculateSubmissionSummary(items);
+          payload.items = items;
+          payload.summary = recalc.summary;
+          newTotal = recalc.dbEarned;
+          const nextAnswersJson = JSON.stringify(payload);
+          if (nextAnswersJson.length > 100000) {
+            throw new WisaaError(413, 'submission_payload_too_large', 'تجاوز سجل أحد التسليمات الحد المسموح (100 كيلوبايت) أثناء إعادة التصحيح.');
+          }
+          pendingUpdates.push({ id: sRow.id, answersJson: nextAnswersJson, earned: recalc.dbEarned, pendingManual: recalc.pendingManualCount });
+        } else {
+          newTotal = prevTotal !== null && prevItemEarned !== null && newItemEarned !== null
+            ? round2(prevTotal - Number(prevItemEarned) + Number(newItemEarned))
+            : prevTotal;
+        }
+        affectedSubmissions.push({
+          submissionId: sRow.id,
+          studentName: sRow.student_name,
+          previousEarned: prevTotal,
+          recomputedEarned: newTotal,
+          applied: policyMode === 'regrade_all',
+        });
+      }
+    }
+    if (chunk.length < 500) break;
+  }
+
+  await db.prepare(
+    'UPDATE wisaa_saved_assessments SET forms_json=?, policy_json=?, version=?, updated_at=? WHERE id=? AND scope_id=?'
+  ).bind(formsJson, policyJson, nextVersion, ts, row.id, actor.scopeId).run();
+
+  // Execute pre-validated submission updates in D1 batches of 50
+  for (let i = 0; i < pendingUpdates.length; i += 50) {
+    const slice = pendingUpdates.slice(i, i + 50);
+    await db.batch(slice.map(u =>
+      db.prepare(
+        'UPDATE wisaa_assessment_submissions SET answers_json=?, earned=?, pending_manual=? WHERE id=? AND assessment_id=? AND scope_id=?'
+      ).bind(u.answersJson, u.earned, u.pendingManual, u.id, row.id, actor.scopeId)
+    ));
+  }
+
+  const impactedReportIds = await flagImpactedReportsForAssessment(
+    db, actor, row.id, `تصحيح مفتاح السؤال (${qid}) — السياسة: ${policyMode}`, ts
+  );
+
+  if (actor.schoolId) {
+    try {
+      await db.prepare(
+        `INSERT INTO wisaa_school_events (id, scope_id, school_id, actor_id, event_type, term_label, payload_json, created_at)
+         VALUES (?,?,?,?,'assessment_rekey',NULL,?,?)`
+      ).bind(newId('sev'), actor.scopeId, actor.schoolId, actor.teacherId, JSON.stringify({ assessmentId: row.id, ...rekeyEntry, affectedCount: affectedSubmissions.length, impactedReportIds }), ts).run();
+    } catch {}
+  }
+
+  return {
+    assessmentId: row.id,
+    assessmentVersion: nextVersion,
+    policy: policyMode,
+    questionId: qid,
+    affectedCount: affectedSubmissions.length,
+    affectedSubmissions,
+    impactedReportIds,
+    noteAr: policyMode === 'regrade_all'
+      ? `حُدّث المفتاح وأُعيد تصحيح ${affectedSubmissions.length} تسليمًا متأثرًا مع حفظ سجل التدقيق وتعليم ${impactedReportIds.length} تقريرًا متأثرًا دون تعديل النسخ المعتمدة.`
+      : `حُفظ المفتاح الجديد للإصدار ${nextVersion} مع الإبقاء على الدرجات التاريخية (${affectedSubmissions.length} تسليمًا متأثرًا محتملًا) وتعليم ${impactedReportIds.length} تقريرًا متأثرًا.`,
+  };
+}
+
+/**
+ * R27: Lists saved remedial/enrichment plans (`entity_type = 'plan'`) in `actor.scopeId`
+ * with strict horizontal teacher isolation (non-directors see only their own plans).
+ */
+export async function listRemedialPlans(db, actor) {
+  const where = ["scope_id=?", "entity_type='plan'"];
+  const values = [actor.scopeId];
+  if (actor.role !== 'director') {
+    where.push('owner_id=?');
+    values.push(actor.teacherId);
+  }
+  const { results } = await db.prepare(
+    `SELECT * FROM wisaa_entities WHERE ${where.join(' AND ')} ORDER BY updated_at DESC LIMIT 100`
+  ).bind(...values).all();
+  return (results || []).map(r => ({
+    id: r.id,
+    scopeId: r.scope_id,
+    ownerId: r.owner_id,
+    title: r.title,
+    status: r.status,
+    payload: safeJsonParse(r.payload_json, {}) || {},
+    source: safeJsonParse(r.source_json, {}) || {},
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  }));
+}
+
+async function requireOwnedPlan(db, actor, planId) {
+  const row = await db.prepare("SELECT * FROM wisaa_entities WHERE id=? AND scope_id=? AND entity_type='plan'")
+    .bind(String(planId), actor.scopeId).first();
+  if (!row || (row.owner_id !== actor.teacherId && actor.role !== 'director')) {
+    throw new WisaaError(404, 'plan_not_found', 'الخطة العلاجية غير موجودة في مساحتك.');
+  }
+  return row;
+}
+
+const PLAN_LIFECYCLE_STATUSES = new Set(['draft', 'active', 'remeasured', 'completed', 'archived']);
+
+/**
+ * R27: Updates plan assignment (owner, due date, lifecycle status, activities) and logs
+ * execution evidence entries before independent remeasurement.
+ */
+export async function updateRemedialPlan(db, actor, planId, body, now = Date.now()) {
+  if (!isPlainObject(body)) throw new WisaaError(400, 'invalid_request', 'بيانات تحديث الخطة غير صالحة.');
+  const ts = safeNow(now);
+  const row = await requireOwnedPlan(db, actor, planId);
+  const payload = safeJsonParse(row.payload_json, {}) || {};
+
+  let nextTitle = row.title;
+  if (typeof body.title === 'string' && clip(body.title, 200).length >= 2) {
+    nextTitle = clip(body.title, 200);
+    payload.title = nextTitle;
+  }
+  if (typeof body.assignedTo === 'string') payload.assignedTo = clip(body.assignedTo, 120);
+  if (typeof body.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.dueDate.trim())) {
+    payload.dueDate = body.dueDate.trim();
+    if (isPlainObject(payload.remeasurementCheck)) payload.remeasurementCheck.scheduledDate = payload.dueDate;
+  }
+  if (typeof body.planStatus === 'string' && PLAN_LIFECYCLE_STATUSES.has(body.planStatus)) {
+    payload.planStatus = body.planStatus;
+  }
+  if (Array.isArray(body.remedialActivities)) {
+    payload.activities = {
+      ...(isPlainObject(payload.activities) ? payload.activities : {}),
+      remedial: body.remedialActivities.slice(0, 15).map((a, i) => ({
+        id: clip(a?.id, 40) || `act_rem_${i + 1}`,
+        skill: clip(a?.skill, 120) || 'مهارة مستهدفة',
+        title: clip(a?.title, 160) || `نشاط علاجي ${i + 1}`,
+        objective: clip(a?.objective, 300),
+        estimatedMinutes: Math.max(5, Math.min(120, Number(a?.estimatedMinutes) || 15)),
+        steps: Array.isArray(a?.steps) ? a.steps.slice(0, 8).map(s => clip(s, 300)) : [],
+        practicePrompts: Array.isArray(a?.practicePrompts) ? a.practicePrompts.slice(0, 8).map(s => clip(s, 400)) : [],
+      })),
+    };
+  }
+  if (isPlainObject(body.executionEntry)) {
+    const note = clip(body.executionEntry.note, 500);
+    if (note.length < 3) throw new WisaaError(400, 'execution_note_required', 'اكتب وصف تنفيذ النشاط (3 أحرف على الأقل).');
+    if (!Array.isArray(payload.executionLog)) payload.executionLog = [];
+    payload.executionLog.push({
+      id: newId('exl'),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(String(body.executionEntry.date || '')) ? body.executionEntry.date : new Date(ts).toISOString().slice(0, 10),
+      note,
+      attendedCount: Number.isFinite(Number(body.executionEntry.attendedCount)) ? Math.max(0, Math.trunc(Number(body.executionEntry.attendedCount))) : null,
+      evidenceRef: body.executionEntry.evidenceRef ? clip(body.executionEntry.evidenceRef, 300) : null,
+      recordedBy: actor.teacherId,
+      recordedAt: ts,
+    });
+    if (!payload.planStatus || payload.planStatus === 'draft') payload.planStatus = 'active';
+  }
+
+  const serialized = JSON.stringify(payload);
+  if (serialized.length > 60000) throw new WisaaError(413, 'plan_payload_too_large', 'حجم الخطة يتجاوز الحد المسموح.');
+  const entityStatus = payload.planStatus === 'archived' ? 'archived' : (payload.planStatus === 'completed' || payload.planStatus === 'remeasured' ? 'reviewed' : row.status);
+  await db.prepare('UPDATE wisaa_entities SET title=?, status=?, payload_json=?, updated_at=? WHERE id=? AND scope_id=?')
+    .bind(nextTitle, entityStatus, serialized, ts, row.id, actor.scopeId).run();
+
+  return { id: row.id, title: nextTitle, status: entityStatus, payload, updatedAt: ts };
+}
+
+/**
+ * R27: Runs independent Pre/Post matched-cohort remeasurement on a saved remedial plan
+ * (accepting explicit `postRecords` or a `postAssessmentId`), separating absentees and
+ * non-matched students, and persists exact Δ percentage points to D1.
+ */
+export async function remeasureRemedialPlan(db, actor, planId, body, now = Date.now()) {
+  if (!isPlainObject(body)) throw new WisaaError(400, 'invalid_request', 'بيانات إعادة القياس غير صالحة.');
+  const ts = safeNow(now);
+  const row = await requireOwnedPlan(db, actor, planId);
+  const payload = safeJsonParse(row.payload_json, {}) || {};
+  if (row.status === 'archived' || payload.planStatus === 'archived') {
+    throw new WisaaError(409, 'plan_archived', 'هذه الخطة العلاجية مؤرشفة؛ لا يمكن إجراء إعادة قياس عليها.');
+  }
+
+  const normalizeRecMax = (raw, fallback) => (
+    raw !== null && raw !== undefined && raw !== '' && typeof raw !== 'boolean' && Number.isFinite(Number(raw)) && Number(raw) > 0
+      ? Number(raw)
+      : fallback
+  );
+
+  // Build baseline preRecords from plan groups (or explicit preRecords override when baseline had no individual scores)
+  const baselineMax = Number(payload.baseline?.metrics?.maxScore || body.preMaxScore || 100) || 100;
+  let preRecords = [];
+  if (Array.isArray(body.preRecords) && body.preRecords.length) {
+    preRecords = body.preRecords.slice(0, 200).filter(isPlainObject).map(r => ({
+      ...r,
+      studentId: r.studentId || normalizeArabicName(r.name),
+      maxScore: normalizeRecMax(r.maxScore, baselineMax),
+    }));
+  } else {
+    const groupList = Array.isArray(payload.baseline?.studentSnapshots) && payload.baseline.studentSnapshots.length
+      ? payload.baseline.studentSnapshots
+      : [
+          ...(Array.isArray(payload.groups?.support) ? payload.groups.support : []),
+          ...(Array.isArray(payload.groups?.average) ? payload.groups.average : []),
+          ...(Array.isArray(payload.groups?.excellence) ? payload.groups.excellence : []),
+        ];
+    for (const st of groupList) {
+      if (st?.name && st.score !== null && st.score !== undefined && st.score !== '' && typeof st.score !== 'boolean' && Number.isFinite(Number(st.score))) {
+        preRecords.push({
+          studentId: normalizeArabicName(st.name),
+          name: st.name,
+          score: Number(st.score),
+          maxScore: normalizeRecMax(st.maxScore, baselineMax),
+        });
+      }
+    }
+  }
+  if (!preRecords.length) {
+    throw new WisaaError(422, 'baseline_scores_required', 'لا توجد درجات قبلية فردية في الخطة للمقارنة؛ مرّر preRecords أو اربطها باختبار قبلي.');
+  }
+
+  let postRecords = [];
+  const postMax = Number(body.postMaxScore || baselineMax) || baselineMax;
+  if (body.postAssessmentId) {
+    const postSubData = await listAssessmentSubmissions(db, actor, body.postAssessmentId);
+    for (const s of postSubData.submissions) {
+      const scoreVal = ['absent', 'unrecorded', 'exempt'].includes(s.status)
+        ? s.status
+        : (s.pendingManualCount > 0 ? 'grading' : s.earned);
+      postRecords.push({
+        studentId: normalizeArabicName(s.studentName),
+        name: s.studentName,
+        score: scoreVal,
+        maxScore: s.maxPoints || postMax,
+      });
+    }
+  } else if (Array.isArray(body.postRecords) && body.postRecords.length) {
+    postRecords = body.postRecords.slice(0, 200).filter(isPlainObject).map(r => ({
+      ...r,
+      studentId: r.studentId || normalizeArabicName(r.name),
+      maxScore: normalizeRecMax(r.maxScore, postMax),
+    }));
+  }
+  if (!postRecords.length) {
+    throw new WisaaError(422, 'post_records_required', 'أرسل نتائج القياس البعدي المستقل (postRecords أو postAssessmentId).');
+  }
+
+  const comparison = analyzePrePostMatched(preRecords, postRecords, {
+    preMaxScore: baselineMax,
+    postMaxScore: postMax,
+  });
+
+  payload.remeasurementResult = {
+    recordedAt: ts,
+    postAssessmentId: body.postAssessmentId ? clip(body.postAssessmentId, 80) : null,
+    ...comparison,
+  };
+  payload.planStatus = 'remeasured';
+
+  const serialized = JSON.stringify(payload);
+  if (serialized.length > 60000) throw new WisaaError(413, 'plan_payload_too_large', 'حجم الخطة بعد إعادة القياس يتجاوز الحد المسموح.');
+  await db.prepare("UPDATE wisaa_entities SET status='reviewed', payload_json=?, updated_at=? WHERE id=? AND scope_id=?")
+    .bind(serialized, ts, row.id, actor.scopeId).run();
+
+  return {
+    planId: row.id,
+    planStatus: 'remeasured',
+    remeasurement: payload.remeasurementResult,
+  };
+}
+
+const VARIANT_AR_LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
+const VARIANT_LATIN_MAP = { a: 0, b: 1, c: 2, d: 3, 'أ': 0, 'ا': 0, 'ب': 1, 'ج': 2, 'د': 3 };
+
+function resolveAssessmentVariant(forms, requested) {
+  if (!Array.isArray(forms) || !forms.length) return null;
+  if (requested === undefined || requested === null || String(requested).trim() === '') return { form: forms[0], index: 0 };
+  const raw = String(requested).trim();
+  const byExact = forms.findIndex(f => f.formCode === raw || f.formId === raw);
+  if (byExact >= 0) return { form: forms[byExact], index: byExact };
+  const stripped = raw.replace(/^FORM[-_\s]*/i, '').trim().toLowerCase();
+  if (/^\d+$/.test(stripped)) {
+    const idx = Number(stripped);
+    if (idx >= 0 && idx < forms.length) return { form: forms[idx], index: idx };
+  }
+  if (Object.hasOwn(VARIANT_LATIN_MAP, stripped) && VARIANT_LATIN_MAP[stripped] < forms.length) {
+    const idx = VARIANT_LATIN_MAP[stripped];
+    return { form: forms[idx], index: idx };
+  }
+  const bySuffix = forms.findIndex(f => String(f.formCode || '').replace(/^FORM[-_\s]*/i, '').trim().toLowerCase() === stripped);
+  if (bySuffix >= 0) return { form: forms[bySuffix], index: bySuffix };
+  return null;
+}
+
+function formatAnswerKeyDisplay(item, ak) {
+  if (ak?.correctSlotLetter && Array.isArray(ak.correctOptionText) && ak.correctOptionText.length) {
+    return `${ak.correctSlotLetter} (${ak.correctOptionText.join('، ')})`;
+  }
+  if (ak?.correctSlotLetter) return String(ak.correctSlotLetter);
+  if (item?.correctSlotLetter && Array.isArray(item.correctOptionText) && item.correctOptionText.length) {
+    return `${item.correctSlotLetter} (${item.correctOptionText.join('، ')})`;
+  }
+  if (Array.isArray(item?.acceptedAnswers) && item.acceptedAnswers.length) {
+    return item.acceptedAnswers.join(' / ');
+  }
+  const val = ak?.answerKey ?? item?.answerKey;
+  if (val === null || val === undefined || val === '') return 'تصحيح يدوي وفق سلم التقدير';
+  if (typeof val === 'object') return JSON.stringify(val);
+  return String(val);
+}
+
+/**
+ * UX-A: Pairs a specific student assessment variant (أ/ب/ج/د) directly with its exact matching
+ * teacher answer key (verified by shared `formCode` + `formId` + `version`) before download.
+ * Supports `part`: `'meta'` (JSON pairing preview), `'student'` (key-free student DOCX),
+ * `'key'` (matching teacher key DOCX), or `'zip'` (paired student + key + pairing manifest).
+ */
+export async function buildAssessmentVariantPack(db, actor, assessmentId, { form, part = 'meta', schoolName = '', includeExplain = true, printOpts = {}, request = null, env = null } = {}) {
+  const row = await requireOwnedAssessment(db, actor, assessmentId);
+  const formsData = safeJsonParse(row.forms_json, {}) || {};
+  const forms = Array.isArray(formsData.forms) ? formsData.forms : [];
+  if (!forms.length) {
+    throw new WisaaError(422, 'assessment_has_no_forms', 'الاختبار لا يحتوي على نماذج محفوظة.');
+  }
+
+  const version = Number(row.version) || 1;
+  const cleanSchool = clip(schoolName, 120);
+  const resolved = resolveAssessmentVariant(forms, form);
+  if (!resolved) {
+    throw new WisaaError(404, 'variant_not_found', `النموذج المطلوب (${clip(form, 40)}) غير موجود في هذا الاختبار.`);
+  }
+  const { form: targetForm, index: variantIndex } = resolved;
+  const formItems = Array.isArray(targetForm.items) ? targetForm.items : [];
+  const keyList = Array.isArray(targetForm.answerKey) ? targetForm.answerKey : [];
+  const keyByQid = new Map(keyList.map(k => [String(k.questionId), k]));
+  const maxPoints = computeFormMaxPoints(targetForm);
+  const variantLetter = VARIANT_AR_LETTERS[variantIndex] || String(variantIndex + 1);
+  const variantSlug = `form-${['a', 'b', 'c', 'd', 'e', 'f'][variantIndex] || (variantIndex + 1)}`;
+
+  const keySummary = formItems.map((it, idx) => {
+    const ak = keyByQid.get(String(it.questionId)) || null;
+    return {
+      slot: it.slot ?? (idx + 1),
+      questionId: it.questionId,
+      type: it.type,
+      points: Number(it.points || 1),
+      skillId: it.skillId || null,
+      displayKey: formatAnswerKeyDisplay(it, ak),
+      explanation: includeExplain && it.explanation ? clip(it.explanation, 500) : null,
+    };
+  });
+
+  const meta = {
+    assessmentId: row.id,
+    title: row.title,
+    version,
+    variantIndex,
+    variantLetter,
+    formCode: targetForm.formCode,
+    formId: targetForm.formId,
+    questionCount: formItems.length,
+    maxPoints,
+    pairedVerified: true,
+    variants: forms.map((f, idx) => ({
+      index: idx,
+      letter: VARIANT_AR_LETTERS[idx] || String(idx + 1),
+      formCode: f.formCode,
+      formId: f.formId,
+      questionCount: Array.isArray(f.items) ? f.items.length : 0,
+      maxPoints: computeFormMaxPoints(f),
+    })),
+    keySummary,
+  };
+
+  if (part === 'meta') return { meta };
+
+  const issuedAt = new Date(Number(row.updated_at || Date.now())).toISOString().slice(0, 10);
+  const resolvedPrint = normalizeSaudiPrintOpts({
+    ...(printOpts || {}),
+    hdr: printOpts?.hdr || 'saudi',
+    schoolName: cleanSchool || printOpts?.schoolName || '',
+    explain: includeExplain,
+    total: maxPoints,
+  }, { defaultHdr: 'saudi', duration: '٤٥ دقيقة' });
+
+  const studentQuestions = formItems.map(rawIt => {
+    const safeIt = stripQuestionForStudent(rawIt);
+    return {
+      ...safeIt,
+      q: clip(safeIt.stem, 800),
+      o: Array.isArray(safeIt.options) ? safeIt.options.map(opt => clip(opt.text, 300)) : [],
+      passage: safeIt.passage ? clip(safeIt.passage, 2000) : '',
+    };
+  });
+  const keyQuestions = formItems.map((it, idx) => {
+    const ak = keyByQid.get(String(it.questionId)) || null;
+    const sum = keySummary[idx];
+    return {
+      ...it,
+      q: clip(it.stem, 800),
+      o: Array.isArray(it.options) ? it.options.map(opt => clip(opt.text, 300)) : [],
+      answerKey: ak?.answerKey ?? ak?.correctOptionText ?? sum?.displayKey ?? it.answerKey,
+      e: includeExplain ? (sum?.explanation || '') : '',
+      s: it.skillId || '',
+    };
+  });
+
+  const explicitLtr = printOpts?.isLtr;
+  const isLtr = resolvedPrint.isLtr !== undefined
+    ? Boolean(resolvedPrint.isLtr)
+    : (explicitLtr !== undefined && explicitLtr !== null && explicitLtr !== '')
+      ? (explicitLtr === true || explicitLtr === '1' || explicitLtr === 1 || explicitLtr === 'true')
+      : isEnglishModel({
+          id: row.id,
+          subject: resolvedPrint.subject || row.subject || '',
+          title: row.title || '',
+          questions: studentQuestions,
+        });
+  const svgByPath = request && env
+    ? await fetchLocalSvgAssets([{ questions: studentQuestions }], request, env)
+    : null;
+
+  const buildStudentBytes = () => buildExamSheetDocx({
+    title: row.title,
+    metaLine: [cleanSchool || null, `الإصدار v${version}`].filter(Boolean).join(' · '),
+    modelId: targetForm.formId,
+    forms: [{ label: variantLetter, questions: studentQuestions }],
+    opts: { ...resolvedPrint, isLtr, variant: variantIndex },
+    svgByPath,
+    footerNote: `ورقة الطالب — نموذج ${targetForm.formCode} — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي`,
+    brandLogoSvg: WISAA_MONO_PRINT_SVG,
+  });
+
+  const buildKeyBytes = () => buildExamKeyDocx({
+    title: row.title,
+    metaLine: [cleanSchool || null, `نموذج ${targetForm.formCode}`, `الإصدار v${version}`].filter(Boolean).join(' · '),
+    modelId: targetForm.formId,
+    forms: [{ label: variantLetter, questions: keyQuestions }],
+    opts: { ...resolvedPrint, isLtr, explain: includeExplain, variant: variantIndex },
+    footerNote: `نموذج إجابة خاص بالمعلم — نموذج ${targetForm.formCode} — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي`,
+    brandLogoSvg: WISAA_MONO_PRINT_SVG,
+  });
+
+  if (part === 'student') {
+    return {
+      bytes: buildStudentBytes(),
+      mime: DOCX_MIME,
+      filename: `wisaa-${row.id.slice(-8)}-${variantSlug}-student.docx`,
+      meta,
+    };
+  }
+  if (part === 'key') {
+    return {
+      bytes: buildKeyBytes(),
+      mime: DOCX_MIME,
+      filename: `wisaa-${row.id.slice(-8)}-${variantSlug}-key.docx`,
+      meta,
+    };
+  }
+  if (part === 'zip') {
+    const studentName = `01-student-${variantSlug}.docx`;
+    const keyName = `02-teacher-key-${variantSlug}.docx`;
+    const manifest = {
+      schema: 'wisaa.variant_pairing.v1',
+      assessmentId: row.id,
+      title: row.title,
+      version,
+      formCode: targetForm.formCode,
+      formId: targetForm.formId,
+      questionCount: formItems.length,
+      maxPoints,
+      pairedVerified: true,
+      studentFile: studentName,
+      keyFile: keyName,
+      keySummary,
+    };
+    const zipBytes = buildZip([
+      { name: studentName, content: buildStudentBytes() },
+      { name: keyName, content: buildKeyBytes() },
+      { name: 'variant-pairing-manifest.json', content: new TextEncoder().encode(JSON.stringify(manifest, null, 2)) },
+    ]);
+    return {
+      bytes: zipBytes,
+      mime: 'application/zip',
+      filename: `wisaa-${row.id.slice(-8)}-${variantSlug}-paired-pack.zip`,
+      meta,
+    };
+  }
+  throw new WisaaError(400, 'invalid_variant_part', 'قيمة part يجب أن تكون meta أو student أو key أو zip.');
+}
+
+/**
+ * Extracts launch-ready live session MCQ / True-False questions from a saved assessment
+ * owned by `actor` (enforcing full scope + owner isolation via `requireOwnedAssessment`).
+ */
+export async function extractAssessmentLivePayload(db, actor, assessmentId, { title = '', maxQuestions = 20 } = {}) {
+  const row = await requireOwnedAssessment(db, actor, assessmentId);
+  const formsData = safeJsonParse(row.forms_json, {}) || {};
+  const forms = Array.isArray(formsData.forms) ? formsData.forms : [];
+  if (!forms.length) {
+    throw new WisaaError(422, 'assessment_has_no_forms', 'الاختبار لا يحتوي على نماذج محفوظة.');
+  }
+  const targetForm = forms[0];
+  const formItems = Array.isArray(targetForm.items) ? targetForm.items : [];
+  const keyList = Array.isArray(targetForm.answerKey) ? targetForm.answerKey : [];
+  const keyByQid = new Map(keyList.map(k => [String(k.questionId), k]));
+  const letterMap = { 'أ': 0, 'ا': 0, 'إ': 0, 'آ': 0, a: 0, 'ب': 1, b: 1, 'ج': 2, c: 2, 'د': 3, d: 3, 'هـ': 4, 'ه': 4, e: 4, 'و': 5, f: 5 };
+  const cap = Math.max(1, Math.min(30, Number(maxQuestions) || 20));
+  const questions = [];
+
+  for (const it of formItems) {
+    if (questions.length >= cap) break;
+    const ak = keyByQid.get(String(it.questionId)) || null;
+    let rawOpts = Array.isArray(it.options) && it.options.length >= 2 ? it.options.slice(0, 6) : null;
+    if (!rawOpts && String(it.type || '') === 'true_false') {
+      rawOpts = [{ id: 'true', text: 'صواب' }, { id: 'false', text: 'خطأ' }];
+    }
+    if (!rawOpts) continue;
+
+    const opts = rawOpts.map(o => clip(typeof o === 'object' ? (o.text ?? o.label ?? '') : String(o), 200)).filter(Boolean);
+    if (opts.length < 2) continue;
+
+    let ansIdx = -1;
+    const slotLtr = String(ak?.correctSlotLetter || it?.correctSlotLetter || '').trim().toLowerCase();
+    if (slotLtr && Object.prototype.hasOwnProperty.call(letterMap, slotLtr) && letterMap[slotLtr] < opts.length) {
+      ansIdx = letterMap[slotLtr];
+    }
+    if (ansIdx < 0) {
+      const optTexts = Array.isArray(ak?.correctOptionText) ? ak.correctOptionText : Array.isArray(it?.correctOptionText) ? it.correctOptionText : [];
+      for (const ct of optTexts) {
+        const hit = opts.findIndex(o => o.trim() === String(ct || '').trim());
+        if (hit >= 0) { ansIdx = hit; break; }
+      }
+    }
+    if (ansIdx < 0) {
+      const rawKey = ak?.answerKey ?? it?.answerKey;
+      const ks = String(rawKey ?? '').trim();
+      if (ks) {
+        const byId = rawOpts.findIndex(o => typeof o === 'object' && String(o.id || '').trim() === ks);
+        if (byId >= 0) ansIdx = byId;
+        else {
+          const byText = opts.findIndex(o => o.trim() === ks);
+          if (byText >= 0) ansIdx = byText;
+          else {
+            const kLow = ks.replace(/^[\(\[]+|[\)\]\.\-:\s]+$/g, '').toLowerCase();
+            if (Object.prototype.hasOwnProperty.call(letterMap, kLow) && letterMap[kLow] < opts.length) ansIdx = letterMap[kLow];
+            else if (String(it.type || '') === 'true_false') {
+              ansIdx = /^(false|f|0|خطأ|خاطئة|لا)$/i.test(kLow) ? 1 : 0;
+            }
+          }
+        }
+      }
+    }
+    questions.push({
+      stem: clip(it.stem || '', 400),
+      options: opts,
+      answer: ansIdx >= 0 && ansIdx < opts.length ? ansIdx : 0,
+    });
+  }
+
+  if (!questions.length) {
+    throw new WisaaError(422, 'assessment_no_mcq', 'لا توجد أسئلة خيارات متعددة أو صواب وخطأ جاهزة للإطلاق الحي في هذا الاختبار.');
+  }
+  return {
+    title: clip(title || row.title || 'جلسة صفية حية', 120),
+    questions,
+  };
+}

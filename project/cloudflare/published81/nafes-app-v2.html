@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>جولة تعريفية بأدوات نافس · منصة الترقية</title>
+  <meta name="description" content="جولة تفاعلية موحّدة بأدوات منصة نافس للطالب والمعلم والمدرسة والأسرة.">
+  <link rel="icon" href="/brand/nafs-symbol.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/arabic-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/arabic-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/nafs-ui.css?v=12">
+  <link rel="stylesheet" href="/nafes-app-v2.css?v=4">
+  <script defer src="/nafs-text.js"></script>
+  <script defer src="/review-platform-polish.js?v=12"></script>
+  <script defer src="/nafes-app-v2.js?v=5"></script>
+</head>
+<body>
+  <div class="v2-shell" id="v2-app">
+    <main class="v2-main" id="v2-stage" tabindex="-1">
+      <header class="v2-topbar">
+        <div class="v2-topbar-title">
+          <span class="v2-live-dot" aria-hidden="true"></span>
+          <h1 id="v2-heading">جولة أدوات الطالب</h1>
+        </div>
+        <nav class="v2-role-bar" id="v2-role-nav" aria-label="مساحات العمل حسب الدور">
+          <button type="button" class="v2-nav-item is-active" data-workspace="student" aria-current="page">مساحة الطالب</button>
+          <button type="button" class="v2-nav-item" data-workspace="teacher">استوديو المعلم</button>
+          <button type="button" class="v2-nav-item" data-workspace="school">قيادة المدرسة</button>
+          <button type="button" class="v2-nav-item" data-workspace="family">بوابة الأسرة والتواصل</button>
+        </nav>
+      </header>
+
+      <div class="v2-canvas" id="v2-canvas" aria-live="polite">
+        <div class="v2-loading">جارٍ تجهيز مساحة العمل التفاعلية…</div>
+      </div>
+    </main>
+  </div>
+
+  <div class="v2-confetti" id="v2-confetti" aria-hidden="true"></div>
+</body>
+</html>

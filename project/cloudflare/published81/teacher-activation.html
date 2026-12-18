@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-activation-mode="teacher">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="referrer" content="same-origin">
+ <title>تفعيل اشتراك المعلم · نافس</title>
+ <link rel="stylesheet" href="/activation.css?v=1">
+ <script defer src="/activation.js?v=4"></script>
+</head>
+<body>
+<main id="main-content" tabindex="-1">
+ <!-- activation:teacher -->
+ <h1 id="activation-heading">تفعيل اشتراك المعلم</h1>
+ <!-- /activation:teacher -->
+ <!-- activation:admin -->
+ <h1>إدارة رموز الاشتراك</h1>
+ <!-- /activation:admin -->
+ <p id="activation-account-status" role="status">جارٍ التحقق من الحساب…</p>
+ <div id="activation-current" hidden>
+  <p>الحساب الحالي <bdi id="activation-email"></bdi></p>
+  <div class="actions">
+   <button id="activation-switch-account" class="secondary" type="button">تبديل الحساب</button>
+   <a id="activation-role-link" href="/activation" hidden></a>
+  </div>
+ </div>
+ <div id="activation-login" class="actions" hidden>
+  <button id="activation-sign-in" type="button">تسجيل الدخول باستخدام Google</button>
+  <a href="/classroom">فتح لوحة المعلم</a>
+ </div>
+ <button id="activation-retry" class="secondary" type="button" hidden>أعد التحقق من الحساب</button>
+ <!-- activation:teacher -->
+ <section id="activation-teacher" aria-labelledby="activation-teacher-title" hidden>
+  <h2 id="activation-teacher-title">حالة الاشتراك</h2>
+  <p id="activation-access"></p>
+  <p id="activation-dashboard" hidden><a href="/classroom">انتقل إلى لوحة المعلم</a></p>
+  <form id="activation-redeem" method="post" aria-labelledby="activation-redeem-title">
+   <h2 id="activation-redeem-title">استخدم رمز التفعيل</h2>
+   <label for="activation-code">رمز التفعيل</label>
+   <input id="activation-code" name="code" type="text" dir="ltr" required maxlength="96" autocomplete="off" autocapitalize="none" spellcheck="false">
+   <p id="activation-redeem-status" role="status"></p>
+   <button id="activation-redeem-submit" type="submit">فعّل الاشتراك</button>
+  </form>
+ </section>
+ <section id="activation-request" aria-labelledby="activation-request-title" hidden>
+  <h2 id="activation-request-title">تحتاج رمز تفعيل؟</h2>
+  <p><a href="mailto:upgrade.sa.academic@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%B1%D9%85%D8%B2%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D9%86%D8%A7%D9%81%D8%B3">اطلب رمز التفعيل عبر البريد الرسمي</a></p>
+ </section>
+ <!-- /activation:teacher -->
+ <!-- activation:admin -->
+ <section id="activation-admin" aria-label="إدارة رموز الاشتراك" hidden>
+  <form id="activation-issue" method="post" aria-labelledby="activation-issue-title">
+   <h2 id="activation-issue-title">أصدر رمزًا لحساب معلّم</h2>
+   <label for="activation-issue-email">البريد المسجل للمعلم</label>
+   <input id="activation-issue-email" name="email" type="email" dir="ltr" maxlength="254" autocomplete="off" spellcheck="false" required>
+   <label for="activation-days">مدة الاشتراك بالأيام</label>
+   <input id="activation-days" name="days" type="number" min="1" max="366" value="30" step="1" inputmode="numeric" required>
+   <p id="activation-issue-status" role="status"></p>
+   <button type="submit">أصدر الرمز</button>
+   <div id="activation-issued" hidden>
+    <label for="activation-issued-code">رمز التفعيل الجديد</label>
+    <input id="activation-issued-code" type="text" dir="ltr" autocomplete="off" spellcheck="false" readonly>
+    <p id="activation-issued-detail"></p>
+    <button id="activation-copy" class="secondary" type="button">انسخ الرمز</button>
+    <p id="activation-copy-status" role="status"></p>
+   </div>
+  </form>
+  <form id="activation-revoke" method="post" aria-labelledby="activation-revoke-title">
+   <h2 id="activation-revoke-title">ألغِ رمزًا قبل استخدامه</h2>
+   <p id="activation-revoke-guide">أدخل الرمز أو البريد المسجل للمعلم. استخدم البريد لإلغاء الرمز المعلّق إذا فُقد.</p>
+   <label for="activation-revoke-code">الرمز المطلوب إلغاؤه</label>
+   <input id="activation-revoke-code" name="code" type="text" dir="ltr" maxlength="96" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="activation-revoke-guide">
+   <label for="activation-revoke-email">أو البريد المسجل للمعلم</label>
+   <input id="activation-revoke-email" name="email" type="email" dir="ltr" maxlength="254" autocomplete="off" spellcheck="false" aria-describedby="activation-revoke-guide">
+   <p id="activation-revoke-status" role="status"></p>
+   <button type="submit" class="secondary">ألغِ الرمز</button>
+  </form>
+ </section>
+ <!-- /activation:admin -->
+ <noscript><p>فعّل JavaScript في المتصفح لاستخدام هذه الصفحة.</p></noscript>
+</main>
+</body>
+</html>

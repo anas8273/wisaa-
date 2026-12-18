@@ -1,0 +1,72 @@
+[
+  {
+    "name": "school.js",
+    "bytes": 22615,
+    "sha256": "ad82221404eb3408ac70a542a2dd41465ae59651c93e9c588f4d4cad0d1168f7"
+  },
+  {
+    "name": "verified-variants.js",
+    "bytes": 5525,
+    "sha256": "0b1b5becc3ba56b6f80718686051112d6606ded4c6980cbda77c5cae42a17846"
+  },
+  {
+    "name": "growth-entry.js",
+    "bytes": 5755,
+    "sha256": "7655200715ddeafad0140be4b97da91ddf5b55d09b9a5b5c0786142718c3385d"
+  },
+  {
+    "name": "metrics.js",
+    "bytes": 5123,
+    "sha256": "94b15bef09847ddfa493233245beda310ff4b8054970ded1804b5b5b16b4e183"
+  },
+  {
+    "name": "pdf-assets.js",
+    "bytes": 82349,
+    "sha256": "20b48d3f3077796a14a8259eeb81b04c158ec588d7634682fb7b078f30e0d93b"
+  },
+  {
+    "name": "school-entry.js",
+    "bytes": 4928,
+    "sha256": "ad622202e4535ee06544f61b238e7776c61f67661905fc8c1887b9cfe3c52002"
+  },
+  {
+    "name": "weekly-report.js",
+    "bytes": 12974,
+    "sha256": "779d1e50db30dbc2f2ad03c59d75c0d7b0304d5fa069ffb9e9c47473a3c3d225"
+  },
+  {
+    "name": "worker-v46.js",
+    "bytes": 2982403,
+    "sha256": "eb2c8c39746ae17c7daa9d8a1d14f2332a8c2212e5c2db49a953060955c34927"
+  },
+  {
+    "name": "audit-entry.js",
+    "bytes": 6712,
+    "sha256": "3d29a05e9b010ee3926b4236c64c88d65520439e95d3bcc988ddc722de03af4e"
+  },
+  {
+    "name": "growth-assets.js",
+    "bytes": 21200,
+    "sha256": "19aaa1c12775a372786a23afd134908c6988e7448a387a4c8b01c70e68209713"
+  },
+  {
+    "name": "outcome-assets.js",
+    "bytes": 17900,
+    "sha256": "a8794b39819ec962c2488f78e4034df8b3bad8818b0692464db0db1cbdd8ace1"
+  },
+  {
+    "name": "outcome-entry.js",
+    "bytes": 4826,
+    "sha256": "a5f58f60b73672c26e451769acc5870fb19f192610b1f6e69803c98e265ad396"
+  },
+  {
+    "name": "pdf-entry.js",
+    "bytes": 6580,
+    "sha256": "5b825741fbf1b1d1c6dcfe88654749b9b731200cac18afb1253fd1a4e7dc405f"
+  },
+  {
+    "name": "school-assets.js",
+    "bytes": 31923,
+    "sha256": "89bf020d6d585b5519858945f49e60fa27b23a1f71fbf68c42556d1f5d1f8423"
+  }
+]

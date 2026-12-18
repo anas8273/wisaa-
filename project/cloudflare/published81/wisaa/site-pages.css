@@ -1,0 +1,1568 @@
+/* ==========================================================================
+   Wisa'a App-Shell Site Pages (/wisaa/tools, /wisaa/pro, /wisaa/about,
+   /wisaa/privacy, /wisaa/terms, /wisaa/contact, /wisaa/login, 404).
+   Option A: Warm Saudi Architectural Paper x Mineral Emerald x True Linear Obsidian.
+   Loaded after wisaa-ui.css + wisaa-app.css. Prefixes: .sp- / .wlogin-
+   ========================================================================== */
+
+:root,
+html[data-theme="light"] {
+  --sp-canvas: #f8fafc;
+  --sp-paper: #FFFFFF;
+  --sp-stone: #f1f5f9;
+  --sp-ink: #0a1628;
+  --sp-ink-2: #1e293b;
+  --sp-mute: #475569;
+  --sp-emerald: #1d4ed8;
+  --sp-emerald-hover: #1e40af;
+  --sp-emerald-soft: #eff6ff;
+  --sp-mastery: #047857;
+  --sp-ochre: #d97706;
+  --sp-ochre-ink: #8A5312;
+  --sp-ochre-soft: #fef3c7;
+  --sp-line: rgba(17, 22, 26, 0.09);
+  --sp-line-strong: rgba(17, 22, 26, 0.16);
+  --sp-shadow-sm: 0 1px 2px rgba(17, 22, 26, 0.04), 0 4px 12px rgba(17, 22, 26, 0.04);
+  --sp-shadow: 0 2px 6px rgba(17, 22, 26, 0.05), 0 12px 28px rgba(17, 22, 26, 0.07);
+  --sp-rim: none;
+  --sp-r: 16px;
+}
+
+html[data-theme="dark"] {
+  --sp-canvas: #060b18;
+  --sp-paper: #0e172a;
+  --sp-stone: #16223a;
+  --sp-ink: #f8fafc;
+  --sp-ink-2: #D2D7DE;
+  --sp-mute: #94a3b8;
+  --sp-emerald: #34D399;
+  --sp-emerald-hover: #6EE7B7;
+  --sp-emerald-soft: rgba(52, 211, 153, 0.14);
+  --sp-mastery: #34D399;
+  --sp-ochre: #f59e0b;
+  --sp-ochre-ink: #F3C67A;
+  --sp-ochre-soft: rgba(245, 158, 11, 0.15);
+  --sp-line: rgba(255, 255, 255, 0.09);
+  --sp-line-strong: rgba(255, 255, 255, 0.17);
+  --sp-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.40);
+  --sp-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+  --sp-rim: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* ---------- Shared Utility & Obsidian Public Footer Guard ---------- */
+.wisaa-app-foot {
+  border-block-start: 1px solid var(--sp-line);
+  padding: 14px 24px 20px;
+  font-size: 0.82rem;
+  color: var(--sp-mute);
+}
+.wisaa-app-foot-in {
+  max-inline-size: 1080px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.wisaa-app-foot-brand {
+  font-weight: 800;
+  color: var(--sp-ink);
+}
+.wisaa-app-foot-sep {
+  opacity: 0.45;
+}
+.wisaa-app-foot a {
+  color: var(--sp-mute);
+  text-decoration: none;
+  font-weight: 600;
+}
+.wisaa-app-foot a:hover {
+  color: var(--sp-emerald);
+  text-decoration: underline;
+}
+@media (min-width: 1120px) {
+  body.wisaa-has-sidebar > footer.wisaa-app-foot {
+    margin-inline-start: var(--wf-sidebar-w, 252px);
+    inline-size: calc(100% - var(--wf-sidebar-w, 252px));
+    padding-inline: 32px;
+  }
+}
+
+.wisaa-footer--obsidian {
+  background: #060b18;
+  color: #D2D7DE;
+  border-block-start: 1px solid rgba(255, 255, 255, 0.09);
+  padding-block: 3rem 4.5rem;
+}
+.wisaa-footer--obsidian h3 {
+  color: #f8fafc;
+  letter-spacing: 0;
+}
+.wisaa-footer--obsidian .wisaa-footer-about {
+  color: #94a3b8;
+  line-height: 1.75;
+}
+.wisaa-footer--obsidian .wisaa-footer-brand-link {
+  color: #f8fafc;
+  min-block-size: auto;
+}
+.wisaa-footer--obsidian .wisaa-footer-brand-link .wisaa-brand-name {
+  color: #f8fafc;
+  font-size: 1.25rem;
+}
+.wisaa-footer--obsidian a {
+  color: #D2D7DE;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+.wisaa-footer--obsidian a:hover {
+  color: #34D399;
+  text-decoration: underline;
+}
+.wisaa-footer--obsidian .wisaa-footer-bottom {
+  border-block-start-color: rgba(255, 255, 255, 0.09);
+  color: #94a3b8;
+}
+
+/* ---------- Quick Start Strip (/wisaa/tools) ---------- */
+.sp-quick-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-block-end: 24px;
+}
+.sp-quick-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: var(--sp-paper);
+  border: 1px solid var(--sp-line);
+  color: var(--sp-ink);
+  text-decoration: none;
+  box-shadow: var(--sp-shadow-sm), var(--sp-rim);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 180ms ease;
+}
+.sp-quick-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--sp-emerald);
+  box-shadow: var(--sp-shadow), var(--sp-rim);
+  color: var(--sp-ink);
+}
+.sp-quick-card strong {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.sp-quick-card small {
+  display: block;
+  color: var(--sp-mute);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-block-start: 2px;
+}
+
+/* ---------- Rich Tool Cards (/wisaa/tools) ---------- */
+.sp-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.sp-tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--sp-r);
+  background: var(--sp-paper);
+  border: 1px solid var(--sp-line);
+  color: var(--sp-ink);
+  box-shadow: var(--sp-shadow-sm), var(--sp-rim);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 180ms ease;
+}
+.sp-tool-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--sp-emerald);
+  box-shadow: var(--sp-shadow), var(--sp-rim);
+}
+.sp-tool-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sp-tool-head h3 {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: var(--sp-ink);
+  letter-spacing: 0;
+}
+.sp-tool-card p {
+  margin: 0;
+  color: var(--sp-ink-2);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.75;
+}
+.sp-tool-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-start: auto;
+  padding-block-start: 4px;
+}
+.sp-tool-tags span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--sp-stone);
+  border: 1px solid var(--sp-line);
+  color: var(--sp-ink-2);
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+.sp-tool-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--sp-line);
+}
+.sp-tool-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--sp-emerald-soft);
+  color: var(--sp-emerald);
+  font-weight: 800;
+  font-size: 0.87rem;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.sp-tool-open:hover {
+  background: var(--sp-emerald);
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .sp-tool-open:hover {
+  background: #f8fafc;
+  color: #060b18;
+}
+.sp-tool-sublink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--sp-line-strong);
+  color: var(--sp-ink-2);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+.sp-tool-sublink:hover {
+  border-color: var(--sp-emerald);
+  color: var(--sp-emerald);
+}
+
+/* ---------- Shared Pill Sub-Nav (/wisaa/about|privacy|terms|contact) ---------- */
+.sp-subnav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--sp-paper);
+  border: 1px solid var(--sp-line);
+  box-shadow: var(--sp-shadow-sm), var(--sp-rim);
+  margin-block-end: 24px;
+}
+.sp-subnav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: var(--sp-ink-2);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  letter-spacing: 0;
+  transition: background-color 160ms ease, color 160ms ease;
+  white-space: nowrap;
+}
+.sp-subnav-link:hover {
+  background: var(--sp-stone);
+  color: var(--sp-emerald);
+}
+.sp-subnav-link.is-active,
+.sp-subnav-link.is-active--emerald {
+  background-color: #1d4ed8;
+  color: #FFFFFF;
+}
+.sp-subnav-link.is-active--ochre {
+  background-color: #8A5312;
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .sp-subnav-link.is-active,
+html[data-theme="dark"] .sp-subnav-link.is-active--emerald {
+  background-color: #f8fafc;
+  color: #060b18;
+}
+html[data-theme="dark"] .sp-subnav-link.is-active--ochre {
+  background-color: #f59e0b;
+  color: #060b18;
+}
+
+/* ---------- Banner Pill & Metadata ---------- */
+.sp-banner-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Executive Pro Page (/wisaa/pro — Warm Paper + Emerald + Ochre) ---------- */
+.sp-pro-ed-head {
+  margin-block-end: 26px;
+  padding-block-end: 20px;
+  border-block-end: 1px solid var(--sp-line);
+}
+.sp-pro-ed-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+.sp-pro-ed-copy {
+  max-inline-size: 62ch;
+}
+.sp-pro-kicker {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--sp-emerald);
+  letter-spacing: 0;
+  margin-block-end: 8px;
+}
+.sp-pro-h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.7rem, 2.5vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.28;
+  color: var(--sp-ink);
+  letter-spacing: 0;
+}
+.sp-pro-ed-copy p {
+  margin: 0;
+  color: var(--sp-ink-2);
+  font-size: 0.98rem;
+  line-height: 1.75;
+}
+.sp-ent-status {
+  margin: 0;
+  flex-shrink: 0;
+}
+.sp-ent-status[hidden] {
+  display: none !important;
+}
+.sp-ent-pill {
+  display: grid;
+  gap: 3px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--sp-emerald-soft);
+  border: 1px solid color-mix(in srgb, var(--sp-emerald) 30%, var(--sp-line));
+  color: var(--sp-ink);
+  font-variant-numeric: tabular-nums;
+}
+.sp-ent-pill strong {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--sp-emerald);
+}
+.sp-ent-pill span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sp-ink-2);
+}
+
+.sp-plans-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+  margin-block-end: 26px;
+}
+.sp-tier {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 22px 22px;
+  border-radius: var(--sp-r);
+  background: var(--sp-paper);
+  border: 1px solid var(--sp-line);
+  box-shadow: var(--sp-shadow-sm), var(--sp-rim);
+}
+.sp-tier--featured {
+  border-color: color-mix(in srgb, var(--sp-emerald) 40%, var(--sp-line));
+  border-block-start: 3px solid var(--sp-emerald);
+  box-shadow: var(--sp-shadow), var(--sp-rim);
+}
+.sp-tier--school {
+  border-block-start: 3px solid var(--sp-ochre);
+}
+.sp-tier-top {
+  display: grid;
+  gap: 6px;
+}
+.sp-tier-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sp-tier-idx {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sp-mute);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.sp-tier-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.sp-tier-tag--emerald {
+  background: var(--sp-emerald-soft);
+  color: var(--sp-emerald);
+}
+.sp-tier-tag--ochre {
+  background: var(--sp-ochre-soft);
+  color: var(--sp-ochre-ink);
+}
+.sp-tier h2 {
+  margin: 2px 0 0;
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--sp-ink);
+  letter-spacing: 0;
+}
+.sp-tier-sub {
+  margin: 0;
+  color: var(--sp-mute);
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.65;
+  min-block-size: 2.9em;
+}
+.sp-tier-meta {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--sp-stone);
+  border: 1px solid var(--sp-line);
+}
+.sp-tier--featured .sp-tier-meta {
+  background: var(--sp-emerald-soft);
+  border-color: color-mix(in srgb, var(--sp-emerald) 24%, var(--sp-line));
+}
+.sp-tier-meta strong {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--sp-ink);
+  line-height: 1.35;
+}
+.sp-tier-meta small {
+  display: block;
+  margin-block-start: 3px;
+  color: var(--sp-mute);
+  font-size: 0.79rem;
+  font-weight: 600;
+}
+.sp-tier-limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-block: 12px;
+  border-block: 1px solid var(--sp-line);
+  font-variant-numeric: tabular-nums;
+}
+.sp-tier-limits > div {
+  display: grid;
+  gap: 2px;
+}
+.sp-tier-limits b {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--sp-ink);
+}
+.sp-tier--featured .sp-tier-limits b {
+  color: var(--sp-emerald);
+}
+.sp-tier--school .sp-tier-limits b {
+  color: var(--sp-ochre-ink);
+}
+.sp-tier-limits span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sp-mute);
+}
+.sp-plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: var(--sp-ink-2);
+}
+.sp-plan-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.55;
+}
+.sp-plan-list svg {
+  color: var(--sp-emerald);
+  flex-shrink: 0;
+  margin-block-start: 3px;
+}
+.sp-plan-cta {
+  margin-block-start: auto;
+  inline-size: 100%;
+  justify-content: center;
+  min-block-size: 46px;
+}
+
+/* ---------- Comparison Table (/wisaa/pro) ---------- */
+.sp-table-card {
+  padding: 24px;
+  border-radius: var(--sp-r);
+  background: var(--sp-paper);
+  border: 1px solid var(--sp-line);
+  box-shadow: var(--sp-shadow-sm), var(--sp-rim);
+  margin-block-end: 22px;
+}
+.sp-table-wrap {
+  overflow-x: auto;
+  margin-block-start: 14px;
+  max-inline-size: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--sp-line);
+}
+.sp-table-wrap:focus-visible {
+  outline: 2.5px solid var(--sp-emerald);
+  outline-offset: 2px;
+}
+.sp-table {
+  inline-size: 100%;
+  min-inline-size: 620px;
+  border-collapse: collapse;
+  font-size: 0.91rem;
+  font-variant-numeric: tabular-nums;
+}
+.sp-table th,
+.sp-table td {
+  padding: 13px 16px;
+  text-align: start;
+  border-block-end: 1px solid var(--sp-line);
+  vertical-align: middle;
+}
+.sp-table thead th {
+  background: var(--sp-stone);
+  color: var(--sp-ink);
+  font-weight: 800;
+  font-size: 0.88rem;
+  letter-spacing: 0;
+}
+.sp-table tbody td:first-child {
+  font-weight: 700;
+  color: var(--sp-ink);
+}
+.sp-table tbody td {
+  color: var(--sp-ink-2);
+  font-weight: 600;
+}
+.sp-table tbody tr:last-child td {
+  border-block-end: 0;
+}
+.sp-yes {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sp-mastery);
+  font-weight: 800;
+}
+.sp-no {
+  color: var(--sp-mute);
+  font-weight: 600;
+}
+
+/* ---------- Calm Collapsible FAQ Accordion (/wisaa/pro) ---------- */
+.sp-faq-list {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 14px;
+}
+.sp-faq-item {
+  border-radius: 12px;
+  border: 1px solid var(--sp-line);
+  background: var(--sp-stone);
+  overflow: hidden;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.sp-faq-item[open] {
+  background: var(--sp-paper);
+  border-color: var(--sp-line-strong);
+}
+.sp-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 48px;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 800;
+  font-size: 0.94rem;
+  color: var(--sp-ink);
+  letter-spacing: 0;
+}
+.sp-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.sp-faq-item summary svg {
+  color: var(--sp-mute);
+  flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+.sp-faq-item[open] summary svg {
+  transform: rotate(-90deg);
+  color: var(--sp-emerald);
+}
+.sp-faq-body {
+  padding: 0 16px 15px;
+  border-block-start: 1px solid var(--sp-line);
+}
+.sp-faq-body p {
+  margin: 12px 0 0;
+  color: var(--sp-ink-2);
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+.sp-faq-body a {
+  color: var(--sp-emerald);
+  font-weight: 700;
+}
+
+/* ---------- Info & Legal Cards (/wisaa/about|privacy|terms|contact) ---------- */
+.sp-stack {
+  display: grid;
+  gap: 16px;
+}
+.sp-doc-card {
+  padding: 24px 26px;
+  border-radius: var(--sp-r);
+  background: var(--sp-paper);
+  border: 1px solid var(--sp-line);
+  box-shadow: var(--sp-shadow-sm), var(--sp-rim);
+}
+.sp-doc-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 12px;
+}
+.sp-doc-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 10px;
+  background: var(--sp-emerald-soft);
+  color: var(--sp-emerald);
+  font-weight: 800;
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.sp-doc-head h2 {
+  margin: 0;
+  font-size: 1.16rem;
+  font-weight: 800;
+  color: var(--sp-ink);
+  letter-spacing: 0;
+}
+.sp-doc-card p {
+  margin: 0 0 10px;
+  color: var(--sp-ink-2);
+  font-weight: 500;
+  line-height: 1.85;
+}
+.sp-doc-card p:last-child {
+  margin-block-end: 0;
+}
+.sp-doc-card a {
+  color: var(--sp-emerald);
+  font-weight: 700;
+}
+.sp-doc-list {
+  margin: 8px 0 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 9px;
+  color: var(--sp-ink-2);
+  font-weight: 500;
+  line-height: 1.82;
+}
+.sp-doc-list strong {
+  color: var(--sp-ink);
+  font-weight: 700;
+}
+
+.sp-cap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.sp-cap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border-radius: var(--sp-r);
+  background: var(--sp-paper);
+  border: 1px solid var(--sp-line);
+  box-shadow: var(--sp-shadow-sm), var(--sp-rim);
+}
+.sp-cap-card h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--sp-ink);
+  letter-spacing: 0;
+}
+.sp-cap-card p {
+  margin: 0;
+  color: var(--sp-ink-2);
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.sp-split-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* ---------- Contact Page (/wisaa/contact) ---------- */
+.sp-channels-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-block-end: 20px;
+}
+.sp-channel-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: var(--sp-r);
+  background: var(--sp-paper);
+  border: 1px solid var(--sp-line);
+  color: var(--sp-ink);
+  text-decoration: none;
+  box-shadow: var(--sp-shadow-sm), var(--sp-rim);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+.sp-channel-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--sp-emerald);
+  box-shadow: var(--sp-shadow), var(--sp-rim);
+  color: var(--sp-ink);
+}
+.sp-channel-meta {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.sp-channel-meta small {
+  color: var(--sp-mute);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.sp-channel-meta strong {
+  color: var(--sp-ink);
+  font-size: 1.02rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sp-channel-meta span {
+  color: var(--sp-ink-2);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.sp-channel-card .sp-chev {
+  margin-inline-start: auto;
+  color: var(--sp-mute);
+  flex-shrink: 0;
+}
+
+.sp-topic-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block: 14px 12px;
+}
+.sp-topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  background: var(--sp-stone);
+  border: 1px solid var(--sp-line-strong);
+  color: var(--sp-ink);
+  font-weight: 700;
+  font-size: 0.89rem;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.sp-topic-chip:hover {
+  border-color: var(--sp-emerald);
+  background: var(--sp-emerald-soft);
+  color: var(--sp-emerald);
+  transform: translateY(-1px);
+}
+.sp-topic-chip svg {
+  color: var(--sp-emerald);
+  flex-shrink: 0;
+}
+.sp-copy-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-start: 12px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--sp-line);
+}
+.sp-copy-status {
+  color: var(--sp-mastery);
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+.sp-checklist {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.sp-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--sp-ink-2);
+  font-weight: 600;
+  line-height: 1.72;
+}
+.sp-checklist li span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background: var(--sp-emerald-soft);
+  color: var(--sp-mastery);
+  flex-shrink: 0;
+  margin-block-start: 3px;
+}
+
+/* ==========================================================================
+   Full-Viewport 50/50 Split-Screen Login (/wisaa/login)
+   ========================================================================== */
+body.wisaa-bare-viewport .wisaa-main.wlogin-main {
+  padding: 0;
+  margin: 0;
+  max-inline-size: none;
+  inline-size: 100%;
+  min-block-size: 100dvh;
+}
+
+.wlogin-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-block-size: 100dvh;
+  inline-size: 100%;
+}
+
+/* Right Panel: Deep Obsidian Architectural Showcase */
+.wlogin-showcase {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(28px, 4vw, 56px);
+  background-color: #060b18;
+  background-image:
+    radial-gradient(560px 380px at 85% 10%, rgba(16, 185, 129, 0.16), transparent 68%),
+    radial-gradient(460px 320px at 14% 90%, rgba(217, 119, 6, 0.11), transparent 68%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+  color: #f8fafc;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.wlogin-showcase-in {
+  inline-size: 100%;
+  max-inline-size: 480px;
+  display: grid;
+  gap: 28px;
+}
+.wlogin-showcase-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.wlogin-brand {
+  color: #f8fafc;
+  min-block-size: 44px;
+}
+.wlogin-brand .wisaa-brand-name {
+  color: #f8fafc;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.wlogin-edition {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  color: #F3C67A;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.wlogin-showcase-hero {
+  display: grid;
+  gap: 12px;
+}
+.wlogin-showcase-hero h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 2.6vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.28;
+  color: #f8fafc;
+  letter-spacing: 0;
+}
+.wlogin-showcase-hero p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.96rem;
+  line-height: 1.8;
+}
+
+/* Tactile Closed-Loop Mini Preview */
+.wlogin-loop {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #0e172a;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.wlogin-loop-step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #16223a;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.wlogin-loop-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 8px;
+  background: rgba(52, 211, 153, 0.14);
+  color: #34D399;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.wlogin-loop-txt {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.wlogin-loop-txt strong {
+  color: #f8fafc;
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.wlogin-loop-txt small {
+  color: #94a3b8;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+.wlogin-loop-arrow {
+  display: none;
+}
+
+.wlogin-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wlogin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #D2D7DE;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.wlogin-chip svg {
+  color: #34D399;
+  flex-shrink: 0;
+}
+
+/* Left Panel: Calm Architectural Paper Card */
+.wlogin-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(20px, 3vw, 36px) clamp(20px, 4vw, 48px);
+  background: var(--sp-canvas);
+  color: var(--sp-ink);
+}
+.wlogin-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wlogin-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--sp-ink-2);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.wlogin-back:hover {
+  background: var(--sp-stone);
+  color: var(--sp-emerald);
+}
+.wlogin-back svg {
+  transform: rotate(180deg);
+}
+.wlogin-panel .wlogin-theme-corner {
+  inline-size: 44px;
+  block-size: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--sp-line-strong);
+  background: var(--sp-paper);
+  color: var(--sp-ink);
+  box-shadow: var(--sp-shadow-sm), var(--sp-rim);
+}
+.wlogin-panel .wlogin-theme-corner:hover {
+  border-color: var(--sp-emerald);
+  color: var(--sp-emerald);
+}
+
+.wlogin-panel-body {
+  inline-size: 100%;
+  max-inline-size: 440px;
+  margin-inline: auto;
+  padding: clamp(24px, 3vw, 34px);
+  border-radius: 20px;
+  background: var(--sp-paper);
+  border: 1px solid var(--sp-line);
+  box-shadow: var(--sp-shadow), var(--sp-rim);
+  display: grid;
+  gap: 20px;
+}
+.wlogin-card-head {
+  display: grid;
+  gap: 6px;
+}
+.wlogin-kicker {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--sp-emerald);
+  letter-spacing: 0;
+}
+.wlogin-card-head h1 {
+  margin: 0;
+  font-size: clamp(1.55rem, 2.2vw, 1.95rem);
+  font-weight: 800;
+  color: var(--sp-ink);
+  line-height: 1.28;
+  letter-spacing: 0;
+}
+.wlogin-sub {
+  margin: 0;
+  color: var(--sp-mute);
+  font-size: 0.91rem;
+  font-weight: 500;
+  line-height: 1.72;
+}
+
+.sp-login-state {
+  display: grid;
+  gap: 14px;
+}
+.wlogin-ssr-signed[hidden] {
+  display: none !important;
+}
+.wisaa-login-lead {
+  margin: 0;
+  color: var(--sp-ink-2);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.75;
+}
+.wisaa-login-next {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--sp-emerald-soft);
+  border: 1px solid color-mix(in srgb, var(--sp-emerald) 26%, var(--sp-line));
+  color: var(--sp-ink);
+  font-size: 0.89rem;
+}
+
+/* Crisp Official Google-Branded Sign-In CTA (works with wisaa-client.js dynamic button) */
+.wlogin-panel .wisaa-login-google {
+  inline-size: 100%;
+  justify-content: center;
+  gap: 12px;
+  min-block-size: 50px;
+  padding-inline: 20px;
+  border-radius: 12px;
+  background-color: #1d4ed8;
+  background-image: none;
+  color: #FFFFFF;
+  border: 1px solid #1d4ed8;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  box-shadow: 0 6px 18px rgba(29, 78, 216, 0.20);
+}
+.wlogin-panel .wisaa-login-google:hover:not(:disabled) {
+  background-color: #1e40af;
+  background-image: none;
+  border-color: #1e40af;
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .wlogin-panel .wisaa-login-google {
+  background-color: #f8fafc;
+  background-image: none;
+  color: #060b18;
+  border-color: #f8fafc;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+}
+html[data-theme="dark"] .wlogin-panel .wisaa-login-google:hover:not(:disabled) {
+  background-color: #FFFFFF;
+  background-image: none;
+  color: #060b18;
+}
+.wlogin-panel .wisaa-login-google::before {
+  content: "";
+  display: inline-block;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%234285F4' d='M21.6 12.23c0-.71-.06-1.4-.18-2.06H12v3.9h5.39a4.6 4.6 0 0 1-2 3.02v2.5h3.24c1.9-1.75 2.97-4.32 2.97-7.36Z'/%3E%3Cpath fill='%2334A853' d='M12 22c2.7 0 4.97-.9 6.63-2.41l-3.24-2.5c-.9.6-2.04.96-3.39.96-2.6 0-4.81-1.76-5.6-4.12H3.06v2.58A10 10 0 0 0 12 22Z'/%3E%3Cpath fill='%23FBBC05' d='M6.4 13.93a6 6 0 0 1 0-3.86V7.49H3.06a10 10 0 0 0 0 9.02l3.34-2.58Z'/%3E%3Cpath fill='%23EA4335' d='M12 5.95c1.47 0 2.79.5 3.83 1.5l2.87-2.87C16.96 2.97 14.7 2 12 2a10 10 0 0 0-8.94 5.49l3.34 2.58c.79-2.36 3-4.12 5.6-4.12Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 16px 16px;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(17, 22, 26, 0.14);
+}
+
+.wisaa-login-notes {
+  margin: 2px 0 0;
+  padding-inline-start: 18px;
+  display: grid;
+  gap: 7px;
+  color: var(--sp-mute);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.68;
+}
+.wisaa-login-who {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wisaa-login-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--sp-ink);
+}
+.wisaa-login-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.wisaa-login-links .wisaa-list-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+.wisaa-login-links .wisaa-list-card strong {
+  font-size: 0.92rem;
+}
+.wisaa-login-links .wisaa-list-card small {
+  font-size: 0.78rem;
+}
+.wlogin-noscript {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--sp-ochre-soft);
+  color: var(--sp-ochre-ink);
+  font-size: 0.86rem;
+}
+
+.wlogin-student-box {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--sp-stone);
+  border: 1px solid var(--sp-line);
+  display: grid;
+  gap: 10px;
+}
+.wlogin-student-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sp-ink-2);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.wlogin-student-head svg {
+  color: var(--sp-emerald);
+  flex-shrink: 0;
+}
+.wlogin-student-head strong {
+  color: var(--sp-ink);
+  font-weight: 800;
+}
+.wlogin-student-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wlogin-quick-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--sp-paper);
+  border: 1px solid var(--sp-line-strong);
+  color: var(--sp-emerald);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+  flex: 1 1 140px;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.wlogin-quick-link:hover {
+  border-color: var(--sp-emerald);
+  background: var(--sp-emerald-soft);
+}
+
+.wlogin-panel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 0.82rem;
+  color: var(--sp-mute);
+}
+.wlogin-panel-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 4px;
+  color: var(--sp-mute);
+  text-decoration: none;
+  font-weight: 600;
+}
+.wlogin-panel-foot a:hover {
+  color: var(--sp-emerald);
+  text-decoration: underline;
+}
+
+/* ---------- Friendly 404 ---------- */
+.sp-404 {
+  max-inline-size: 680px;
+  margin: 24px auto;
+  padding: 36px 28px;
+  text-align: center;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  background: var(--sp-paper);
+  border: 1px solid var(--sp-line);
+  border-radius: var(--sp-r);
+  box-shadow: var(--sp-shadow-sm), var(--sp-rim);
+}
+.sp-404-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 20px;
+  border-radius: 999px;
+  background: var(--sp-emerald-soft);
+  color: var(--sp-emerald);
+  font-size: 2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.sp-404 h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.sp-404 p {
+  margin: 0;
+  max-inline-size: 52ch;
+  line-height: 1.8;
+}
+.sp-404-path {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--sp-stone);
+  color: var(--sp-ink);
+  font-family: var(--wisaa-font-mono);
+  font-size: 0.86rem;
+}
+.sp-404-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-block: 6px;
+}
+.sp-404-links {
+  inline-size: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: start;
+  margin-block-start: 8px;
+}
+
+/* ---------- Responsive & 390px Mobile Touch Ergonomics ---------- */
+@media (max-width: 1120px) {
+  .sp-quick-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .sp-tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-plans-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-tier-sub {
+    min-block-size: auto;
+  }
+  .wlogin-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wlogin-panel {
+    order: -1;
+    min-block-size: auto;
+  }
+  .wlogin-showcase {
+    border-inline-end: 0;
+    border-block-start: 1px solid rgba(255, 255, 255, 0.08);
+    padding-block: 32px 40px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sp-doc-list a,
+  .sp-faq-body a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 2px;
+  }
+  .sp-tool-open,
+  .sp-tool-sublink {
+    min-block-size: 44px;
+  }
+}
+
+@media (max-width: 720px) {
+  .sp-subnav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-cap-grid,
+  .sp-split-2,
+  .sp-channels-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Stacked responsive comparison table on mobile (0 horizontal overflow) */
+  .sp-table-wrap {
+    border: 0;
+  }
+  .sp-table {
+    min-inline-size: 0;
+    display: block;
+  }
+  .sp-table thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sp-table tbody {
+    display: grid;
+    gap: 10px;
+  }
+  .sp-table tr {
+    display: grid;
+    gap: 6px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--sp-stone);
+    border: 1px solid var(--sp-line);
+  }
+  .sp-table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 0;
+    border-block-end: 1px dashed var(--sp-line);
+    font-size: 0.86rem;
+  }
+  .sp-table td:last-child {
+    border-block-end: 0;
+  }
+  .sp-table tbody td:first-child {
+    display: block;
+    font-size: 0.93rem;
+    padding-block-end: 7px;
+    border-block-end: 1.5px solid var(--sp-line-strong);
+    color: var(--sp-ink);
+  }
+  .sp-table td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 800;
+    color: var(--sp-mute);
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .sp-quick-row,
+  .sp-tools-grid,
+  .wisaa-login-links,
+  .sp-404-links,
+  .wlogin-loop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-doc-card,
+  .sp-table-card,
+  .sp-404 {
+    padding: 18px 16px;
+  }
+  .wlogin-panel {
+    padding: 16px;
+  }
+  .wlogin-panel-body {
+    padding: 20px 16px;
+  }
+  .sp-subnav-link {
+    font-size: 0.88rem;
+    padding: 8px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-quick-card,
+  .sp-tool-card,
+  .sp-subnav-link,
+  .sp-tool-open,
+  .sp-channel-card,
+  .sp-topic-chip,
+  .sp-faq-item summary svg {
+    transition: none !important;
+    transform: none !important;
+  }
+}

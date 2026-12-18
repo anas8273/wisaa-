@@ -1,0 +1,3178 @@
+(function() {
+"use strict";
+var app = document.getElementById("cw-app");
+var dataEl = document.getElementById("cw-data");
+if (!app || !dataEl) return;
+var DATA = {};
+try {
+DATA = JSON.parse(dataEl.textContent || "{}");
+} catch (e) {
+DATA = { units: [], types: [], tracks: [] };
+}
+var P = window.WisaaPaper;
+var STORE = "wisaa_create_v1";
+var PRINT_STORE = "wisaa_create_print_v1";
+var AR = "٠١٢٣٤٥٦٧٨٩";
+var NS = "http://www.w3.org/2000/svg";
+function ar(n) {
+return String(n).replace(/\d/g, function(d) {
+return AR[d];
+});
+}
+function nQuestions(n) {
+var x = Number(n) || 0;
+if (x === 0) return "٠ أسئلة";
+if (x === 1) return "سؤال واحد";
+if (x === 2) return "سؤالان";
+var r = x % 100;
+if (r >= 3 && r <= 10) return ar(x) + " أسئلة";
+if (r >= 11 && r <= 99) return ar(x) + " سؤالًا";
+return ar(x) + " سؤال";
+}
+function nQuestionsGen(n) {
+return Number(n) === 2 ? "سؤالين" : nQuestions(n);
+}
+function nQuestionsProgress(inc, tot) {
+var a = Number(inc) || 0, b = Number(tot) || 0;
+if (a === 1) return "سؤال واحد من أصل " + nQuestionsGen(b);
+if (a === 2) return "سؤالان من أصل " + nQuestionsGen(b);
+return ar(a) + " من أصل " + nQuestionsGen(b);
+}
+function nQuestionsAdj(n, sg, du, plF, accM) {
+var x = Number(n) || 0, r = x % 100;
+if (x === 0) return "لا أسئلة " + plF;
+if (x === 1) return "سؤال واحد " + sg;
+if (x === 2) return "سؤالان " + du;
+if (r >= 3 && r <= 10) return ar(x) + " أسئلة " + plF;
+if (r >= 11 && r <= 99) return ar(x) + " سؤالًا " + accM;
+return ar(x) + " سؤال " + sg;
+}
+function nBubbleItems(n) {
+var x = Number(n) || 0, r = x % 100;
+if (x === 1) return "فقرة اختيار واحدة قابلة للتظليل";
+if (x === 2) return "فقرتا اختيار قابلتان للتظليل";
+if (r >= 3 && r <= 10) return ar(x) + " فقرات اختيار قابلة للتظليل";
+return ar(x) + " فقرة اختيار قابلة للتظليل";
+}
+function nSkills(n) {
+var x = Number(n) || 0;
+if (x === 1) return "مهارة واحدة";
+if (x === 2) return "مهارتان";
+if (x % 100 >= 3 && x % 100 <= 10) return ar(x) + " مهارات";
+return ar(x) + " مهارة";
+}
+function nUnits(n) {
+var x = Number(n) || 0;
+if (x === 1) return "وحدة واحدة";
+if (x === 2) return "وحدتان";
+if (x % 100 >= 3 && x % 100 <= 10) return ar(x) + " وحدات";
+return ar(x) + " وحدة";
+}
+function nModels(n) {
+var x = Number(n) || 0;
+if (x === 1) return "نموذج تدريب واحد";
+if (x === 2) return "نموذجا تدريب";
+if (x % 100 >= 3 && x % 100 <= 10) return ar(x) + " نماذج تدريب";
+return ar(x) + " نموذج تدريب";
+}
+function forGradeLabel() {
+var g = gradeLabel();
+return g ? "للصف " + g : "";
+}
+function $(id) {
+return document.getElementById(id);
+}
+function add(n, c) {
+if (c === null || c === void 0 || c === false) return;
+if (Array.isArray(c)) {
+c.forEach(function(x) {
+add(n, x);
+});
+return;
+}
+if (typeof c === "object") n.appendChild(c);
+else n.appendChild(document.createTextNode(String(c)));
+}
+function h(tag, a) {
+var n = document.createElement(tag);
+if (a) Object.keys(a).forEach(function(k) {
+var v = a[k];
+if (v === null || v === void 0 || v === false) return;
+if (k === "class") n.className = v;
+else if (k === "text") n.textContent = v;
+else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), v);
+else if (k === "value") n.value = v;
+else if (k === "checked") n.checked = !!v;
+else if (k === "disabled") n.disabled = !!v;
+else n.setAttribute(k, v === true ? "" : String(v));
+});
+for (var i = 2; i < arguments.length; i++) add(n, arguments[i]);
+return n;
+}
+async function uiAlert(msg, opts) {
+var text = String(msg || "");
+if (!text) return;
+if (window.WisaaUI && typeof window.WisaaUI.alert === "function") {
+try {
+await window.WisaaUI.alert(text, opts || {});
+return;
+} catch (e) {
+}
+}
+if (window.WisaaUI && typeof window.WisaaUI.toast === "function") {
+window.WisaaUI.toast(text, "warn");
+return;
+}
+if (typeof HTMLDialogElement === "function") {
+await new Promise(function(resolve) {
+var d = h(
+"dialog",
+{ class: "cw-card", "aria-modal": "true" },
+h("p", { class: "cw-lead", text }),
+h("div", { class: "cw-row cw-row--center" }, h("button", { type: "button", class: "cw-btn cw-btn--main", text: "حسنًا", onclick: function() {
+d.close();
+} }))
+);
+d.addEventListener("close", function() {
+d.remove();
+resolve();
+}, { once: true });
+document.body.appendChild(d);
+d.showModal();
+});
+return;
+}
+var box = $("cw-stage");
+if (box) box.prepend(h("p", { class: "cw-alert cw-alert--warn", role: "alert", text }));
+}
+async function uiConfirm(msg, opts) {
+var text = String(msg || "");
+if (window.WisaaUI && typeof window.WisaaUI.confirm === "function") {
+try {
+return !!(await window.WisaaUI.confirm(text, opts || {}));
+} catch (e) {
+return false;
+}
+}
+if (typeof HTMLDialogElement === "function") {
+return new Promise(function(resolve) {
+var ok = false;
+var d = h(
+"dialog",
+{ class: "cw-card", "aria-modal": "true" },
+h("p", { class: "cw-lead", text }),
+h(
+"div",
+{ class: "cw-row cw-row--center" },
+h("button", { type: "button", class: "cw-btn cw-btn--main", text: opts && opts.okLabel || "تأكيد", onclick: function() {
+ok = true;
+d.close();
+} }),
+h("button", { type: "button", class: "cw-btn", text: opts && opts.cancelLabel || "إلغاء", onclick: function() {
+d.close();
+} })
+)
+);
+d.addEventListener("close", function() {
+d.remove();
+resolve(ok);
+}, { once: true });
+document.body.appendChild(d);
+d.showModal();
+});
+}
+return false;
+}
+var IC = {
+test: "M9 3h6v4H9z|M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2|M9 14l2 2 4-4",
+doc: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z|M14 3v5h5|M9 13h6|M9 17h4",
+target: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0|M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0|M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0",
+camera: "M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z|M8.5 14a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0",
+check: "M5 12l5 5 9-10",
+x: "M6 6l12 12|M18 6L6 18",
+plus: "M12 5v14|M5 12h14",
+minus: "M5 12h14",
+next: "M15 6l-6 6 6 6",
+down: "M6 9l6 6 6-6",
+copy: "M9 9h11v11H9z|M5 15H4V4h11v1",
+paste: "M9 3h6v3H9z|M8 4H5v17h14V4h-3|M9 12h6|M9 16h4",
+spark: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z|M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z",
+bolt: "M13 2L4 14h7l-1 8 9-12h-7z",
+scale: "M12 3v18|M7 21h10|M5 7h14|M5 7l-3 7a3 3 0 0 0 6 0z|M19 7l-3 7a3 3 0 0 0 6 0z",
+layers: "M12 3l9 4.5-9 4.5-9-4.5L12 3z|M3 12l9 4.5 9-4.5|M3 16.5L12 21l9-4.5",
+wand: "M15 4V2|M15 10V8|M11 6h2|M17 6h2|M3 21l12-12",
+book: "M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z|M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z",
+cal: "M4 5h16v16H4z|M4 10h16|M8 3v4|M16 3v4",
+school: "M2 9l10-5 10 5-10 5z|M6 11v5c3 2 9 2 12 0v-5",
+pi: "M4 7h16|M9 7v12|M15 7v9a3 3 0 0 0 3 3",
+flask: "M9 3h6|M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3|M7 15h10",
+pen: "M4 20h4L19 9l-4-4L4 16z|M14 6l4 4",
+map: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z|M9 3v15|M15 6v15",
+monitor: "M3 4h18v12H3z|M8 20h8|M12 16v4",
+palette: "M12 3a9 9 0 1 0 0 18c1 0 2-1 2-2s-1-2 0-3h3a4 4 0 0 0 4-4c0-5-4-9-9-9z|M7.5 11.5h.01|M10.5 7.5h.01|M15.5 8.5h.01",
+run: "M13 4a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0|M7 21l3-6 3 2v4|M6 12l3-3 4 1 2 3 3 1",
+brain: "M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1z|M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1",
+abc: "M3 17l3-10 3 10|M4 14h4|M12 7v10h3a2.5 2.5 0 0 0 0-5h-3|M22 9a3 3 0 1 0 0 6",
+moon: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z",
+list: "M10 6h10|M10 12h10|M10 18h10|M4 6l1 1 2-2|M4 12l1 1 2-2|M4 18l1 1 2-2",
+tf: "M2 13l3 3 6-7|M12 16l3 3 7-8",
+blank: "M4 7h16v10H4z|M8 12h8",
+link: "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1|M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1",
+short: "M4 7h16|M4 12h10|M4 17h6",
+image: "M3 5h18v14H3z|M3 16l5-5 4 4 3-3 6 6|M14.5 9a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0",
+hash: "M5 9h14|M5 15h14|M10 4L8 20|M16 4l-2 16",
+sliders: "M4 6h10|M18 6h2|M14 4v4|M4 12h4|M12 12h8|M8 10v4|M4 18h12|M16 16v4",
+print: "M6 9V3h12v6|M3 9h18v8H3z|M6 14h12v7H6z",
+key: "M3 11a4 4 0 1 0 8 0a4 4 0 1 0-8 0|M11 11h10|M17 11v3|M20 11v2",
+grid: "M3 3h7v7H3z|M14 3h7v7h-7z|M3 14h7v7H3z|M14 14h7v7h-7z",
+forms: "M4 4h16v16H4z|M8 9h8|M8 13h8|M8 17h5",
+save: "M5 3h11l3 3v15H5z|M8 3v5h7|M8 21v-7h8v7",
+eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z|M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+edit: "M4 20h4L19 9l-4-4L4 16z",
+trash: "M4 7h16|M9 7V4h6v3|M6 7l1 13h10l1-13",
+bulb: "M9 18h6|M10 21h4|M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z",
+lock: "M5 11h14v10H5z|M8 11V7a4 4 0 0 1 8 0v4",
+download: "M12 4v12|M7 11l5 5 5-5|M5 20h14",
+tag: "M3 12V4h8l10 10-8 8z|M7.5 8.5h.01",
+users: "M9 11a3 3 0 1 0 0-6a3 3 0 1 0 0 6|M3 19a6 6 0 0 1 12 0|M17 11a2.5 2.5 0 1 0 0-5|M16 19a5 5 0 0 1 5-4",
+info: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0|M12 11v6|M12 7.5v.5"
+};
+function icon(name, size) {
+var s = document.createElementNS(NS, "svg");
+var z = String(size || 20);
+[["viewBox", "0 0 24 24"], ["width", z], ["height", z], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]].forEach(function(p) {
+s.setAttribute(p[0], p[1]);
+});
+(IC[name] || IC.spark).split("|").forEach(function(d) {
+var p = document.createElementNS(NS, "path");
+p.setAttribute("d", d);
+s.appendChild(p);
+});
+return s;
+}
+function tile(name, tone, size) {
+return h("span", { class: "cw-tile cw-tone-" + (tone || "teal"), "aria-hidden": "true" }, icon(name, size || 22));
+}
+var KINDS = [
+{ id: "test", icon: "test", tone: "teal", title: "اختبار", sub: "قصير أو نهائي — للطباعة أو الحل برابط", bullets: ["أسئلة من وحدات الصف ومهاراته", "ورقة PDF أو Word بترويسة سعودية رسمية", "ورقة تظليل OMR وحتى ٤ نماذج"] },
+{ id: "worksheet", icon: "doc", tone: "sky", title: "ورقة عمل", sub: "تدريب صفي أو واجب منزلي", bullets: ["تدريب على المهارات التي تختارها", "أنواع متنوعة: اختيار، توصيل، أكمل الفراغ…", "تُطبع أو تُشارك برابط للطلاب"] },
+{ id: "plan", icon: "target", tone: "rose", title: "أنشطة علاجية وإثرائية", sub: "حزمة دعم متدرّجة لمهارات الصف أو من نتائج نور", bullets: ["تدرّج ثلاثي: دعم، ممارسة، وإثراء", "موجّه جاهز وورقة قابلة للطباعة فورًا", "وربط مباشر مع «النتائج والخطط» لملفات نور"] },
+{ id: "text", icon: "camera", tone: "amber", title: "أسئلة من نص أو صورة", sub: "من صفحة كتاب أو ورقة لديك — دون اختيار منهج", bullets: ["الصق نصًا أو أرفق صورة مرجعية", "لا حاجة لاختيار صف أو مادة", "أداة الذكاء تكتب الأسئلة منه"] }
+];
+var STAGES = [
+{ id: "primary", title: "الابتدائية", sub: "من الأول إلى السادس", icon: "abc", tone: "emerald", grades: ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"], suffix: "الابتدائي", code: "p" },
+{ id: "middle", title: "المتوسطة", sub: "من الأول إلى الثالث", icon: "book", tone: "sky", grades: ["الأول", "الثاني", "الثالث"], suffix: "المتوسط", code: "m" },
+{ id: "secondary", title: "الثانوية", sub: "من الأول إلى الثالث (المسارات)", icon: "school", tone: "indigo", grades: ["الأول", "الثاني", "الثالث"], suffix: "الثانوي", code: "s" }
+];
+var SUBJECTS = [
+{ id: "math", title: "الرياضيات", icon: "pi", tone: "teal", stages: ["primary", "middle", "secondary"] },
+{ id: "reading", title: "لغتي", icon: "abc", tone: "sky", stages: ["primary", "middle", "secondary"] },
+{ id: "science", title: "العلوم", icon: "flask", tone: "emerald", stages: ["primary", "middle"] },
+{ id: "physics", title: "الفيزياء", icon: "bolt", tone: "sky", stages: ["secondary"] },
+{ id: "chemistry", title: "الكيمياء", icon: "flask", tone: "indigo", stages: ["secondary"] },
+{ id: "biology", title: "الأحياء", icon: "book", tone: "emerald", stages: ["secondary"] },
+{ id: "english", title: "اللغة الإنجليزية", icon: "pen", tone: "indigo", stages: ["primary", "middle", "secondary"] },
+{ id: "islamic", title: "الدراسات الإسلامية", icon: "book", tone: "emerald", stages: ["primary", "middle", "secondary"] },
+{ id: "social", title: "الدراسات الاجتماعية", icon: "map", tone: "amber", stages: ["primary", "middle", "secondary"], minPrimaryGrade: 4 },
+{ id: "digital", title: "التقنية الرقمية", icon: "monitor", tone: "sky", stages: ["primary", "middle", "secondary"] },
+{ id: "business", title: "إدارة الأعمال والقانون", icon: "layers", tone: "amber", stages: ["secondary"] },
+{ id: "critical", title: "التفكير الناقد", icon: "brain", tone: "indigo", stages: ["middle", "secondary"] },
+{ id: "art", title: "التربية الفنية", icon: "palette", tone: "rose", stages: ["primary", "middle"] }
+];
+var NON_SCHOOL_TRACKS = { qudrat: 1, tahsili: 1, step: 1, "professional-license": 1, mawhiba: 1, foundational: 1 };
+var TYPE_ICONS = { mcq: "list", true_false: "tf", fill_blank: "blank", matching: "link", short_answer: "short", image_completion: "image", word_image_match: "image", numeric: "hash", essay: "pen" };
+var MAIN_TYPES = ["mcq", "true_false", "fill_blank", "matching", "short_answer", "image_completion", "word_image_match", "numeric"];
+var TYPES = {};
+(DATA.types || []).forEach(function(t) {
+TYPES[t.id] = t;
+});
+var mainTypes = MAIN_TYPES.filter(function(id) {
+return TYPES[id];
+});
+var otherTypes = (DATA.types || []).map(function(t) {
+return t.id;
+}).filter(function(id) {
+return mainTypes.indexOf(id) < 0;
+});
+var PRESETS = [
+{ id: "quick", title: "سريع", total: 10, icon: "bolt", tone: "amber", counts: { mcq: 5, true_false: 3, fill_blank: 2 } },
+{ id: "balanced", title: "متوازن", total: 20, icon: "scale", tone: "teal", counts: { mcq: 8, true_false: 4, fill_blank: 4, matching: 2, short_answer: 2 } },
+{ id: "full", title: "شامل", total: 30, icon: "layers", tone: "sky", counts: { mcq: 10, true_false: 5, fill_blank: 5, matching: 3, short_answer: 4, numeric: 3 } },
+{ id: "ai", title: "الذكاء يختار", total: 0, icon: "wand", tone: "indigo" }
+];
+var GENERIC_SKILLS = ["الفهم والتذكر", "التطبيق", "التحليل والاستدلال", "حل المشكلات"];
+var QUICK_INSTR = ["ابدأ بأسئلة سهلة ثم تدرّج", "اربط الأسئلة بمواقف من الحياة اليومية", "تجنّب الخيارات المتشابهة جدًا", "أضف سؤالًا يقيس التفكير العليا", "اجعل اللغة مناسبة لعمر الطلاب", "نوّع مواقع الإجابة الصحيحة"];
+var CHECKS = ["الإجابة الصحيحة واحدة وواضحة في كل سؤال", "الأرقام والوحدات والحسابات صحيحة", "اللغة والمستوى مناسبان للصف", "لا توجد أسئلة مكررة أو خارج المنهج"];
+var COLOR_LIST = [["teal", "أزرق وِساع"], ["sky", "سماوي أكاديمي"], ["indigo", "كحلي داكن"], ["violet", "بنفسجي"], ["rose", "قرمزي"], ["amber", "عنبري دافئ"], ["emerald", "أخضر زمردي"], ["bw", "أبيض وأسود — رسمي كلاسيكي"]];
+var FORM_LETTERS = ["أ", "ب", "ج", "د"];
+var SAFE_LOGO_RE = /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+$/;
+function currentTerm() {
+var m = (/* @__PURE__ */ new Date()).getMonth() + 1;
+return m >= 8 && m <= 12 ? 1 : 2;
+}
+function fresh() {
+return {
+v: 1,
+phase: 1,
+step: "kind",
+kind: "",
+stage: "",
+grade: 0,
+term: 0,
+subject: "",
+units: [],
+skills: [],
+extraTopic: "",
+topic: "",
+sourceText: "",
+sourceImage: "",
+sourceImageName: "",
+counts: {},
+groups: {},
+aiChooses: false,
+aiTotal: 15,
+preset: "",
+audience: "all",
+shortOptions: false,
+explain: true,
+figures: false,
+extraInstr: "",
+extraOpen: false,
+showPrompt: false,
+trackId: "",
+raw: "",
+items: [],
+issues: [],
+parsed: false,
+title: "",
+checks: {},
+editing: "",
+genNote: "",
+genSource: "",
+bankAssembled: false,
+quickAiOpen: false,
+quickTopic: "",
+quickCount: 8,
+print: { exclude: {}, header: "saudi", template: "", border: true, sigTable: true, ministry: false, basmala: true, mirror: "compact", logoDataUrl: "", colorTouched: false, gov1: "المملكة العربية السعودية", gov2: "", eduDir: "", eduOffice: "", school: "", teacher: "", principal: "", term: "", year: "١٤٤٨ هـ", round: "الدور الأول", day: "", period: "الأولى", duration: "٤٥ دقيقة", subject: "", grade: "", date: "", digits: "ar", font: "default", color: "bw", gradeTable: true, showExplain: false, studentInfo: true, omr: false, forms: 1, total: 20, formIdx: 0 },
+saved: null
+};
+}
+var S = fresh();
+try {
+var stored = JSON.parse(sessionStorage.getItem(STORE) || "null");
+if (stored && stored.v === 1) S = Object.assign(fresh(), stored, { print: Object.assign(fresh().print, stored.print || {}) });
+} catch (e) {
+}
+try {
+var bpRaw = sessionStorage.getItem("wisaa_blueprint_generated_v1");
+if (bpRaw) {
+sessionStorage.removeItem("wisaa_blueprint_generated_v1");
+var bp = JSON.parse(bpRaw);
+if (bp && Array.isArray(bp.questions) && bp.questions.length) {
+S = fresh();
+S.kind = "test";
+S.title = String(bp.title || "").trim() || "اختبار وفق جدول المواصفات";
+var gradeMapped = false, subjMapped = false;
+var gm = /^([pms])([1-6])$/i.exec(String(bp.grade || "").trim());
+var codeToStage = { p: "primary", m: "middle", s: "secondary" };
+var bpStage = String(bp.stage || "").trim();
+if (gm) {
+var stId = codeToStage[gm[1].toLowerCase()] || "";
+var stObj = STAGES.filter(function(st) { return st.id === stId; })[0];
+var gNum = Number(gm[2]);
+if (stObj) {
+S.stage = stObj.id;
+if (gNum >= 1 && gNum <= stObj.grades.length) {
+S.grade = gNum;
+gradeMapped = true;
+}
+}
+} else if (bpStage && STAGES.some(function(st) { return st.id === bpStage; })) {
+S.stage = bpStage;
+}
+var bpSubj = String(bp.subject || "").trim();
+if (bpSubj && SUBJECTS.some(function(sb) { return sb.id === bpSubj; })) {
+S.subject = bpSubj;
+subjMapped = true;
+}
+S.term = S.term || currentTerm();
+if (!gradeMapped && bp.gradeLabel) S.print.grade = String(bp.gradeLabel).trim();
+if (!subjMapped && bp.subjectLabel) S.print.subject = String(bp.subjectLabel).trim();
+if (bp.school) S.print.school = String(bp.school).trim();
+if (bp.teacher) S.print.teacher = String(bp.teacher).trim();
+S.items = bp.questions.slice(0, 60).map(function(q, idx) {
+var optsArr = Array.isArray(q.options) ? q.options : [];
+return {
+id: q.id || "bp_q_" + (idx + 1) + "_" + Date.now().toString(36),
+type: q.type || "mcq",
+stem: String(q.stem || q.q || ""),
+options: optsArr.map(function(o, oi) {
+return o && typeof o === "object" ? { id: o.id || "opt_" + (oi + 1), text: String(o.text || "") } : { id: "opt_" + (oi + 1), text: String(o || "") };
+}),
+answerKey: q.answerKey != null ? q.answerKey : "",
+explanation: String(q.explanation || q.e || ""),
+skillId: q.skillId || null,
+difficulty: q.difficulty || "medium",
+media: q.media || null,
+passage: q.passage || null,
+subQuestions: Array.isArray(q.subQuestions) && q.subQuestions.length ? q.subQuestions : null,
+rubric: q.rubric || null,
+unit: q.unit || null,
+tolerance: q.tolerance == null ? null : q.tolerance,
+sourceType: q.sourceType || "ai_generated_draft"
+};
+});
+S.parsed = true;
+S.issues = [];
+S.print.exclude = {};
+S.print.total = S.items.length;
+S.genSource = bp.source || "blueprint";
+S.genNote = bp.note || "تم استيراد الأسئلة المولّدة من جدول المواصفات — راجعها وعدّل ما تشاء قبل الطباعة.";
+S.phase = 2;
+sessionStorage.setItem(STORE, JSON.stringify(S));
+}
+}
+} catch (e) {
+}
+var qs = new URLSearchParams(location.search);
+var trackParam = qs.get("track");
+if (trackParam && (DATA.tracks || []).some(function(t) {
+return t.id === trackParam;
+})) {
+if (S.trackId !== trackParam) {
+S.trackId = trackParam;
+S.phase = 1;
+S.step = "kind";
+S.units = [];
+S.skills = [];
+}
+} else if (!trackParam && S.trackId && NON_SCHOOL_TRACKS[S.trackId]) {
+S.trackId = "";
+}
+function isNonSchoolTrack() {
+return !!(S.trackId && NON_SCHOOL_TRACKS[S.trackId]);
+}
+var storageNote = "";
+var tempLogo = "";
+function save() {
+try {
+sessionStorage.setItem(STORE, JSON.stringify(S));
+storageNote = "";
+} catch (e) {
+if (S.print && S.print.logoDataUrl) {
+tempLogo = S.print.logoDataUrl;
+S.print.logoDataUrl = "";
+}
+if (S.sourceImage) {
+S.sourceImage = "";
+storageNote = "الصورة كبيرة على ذاكرة الجلسة؛ ستبقى معروضة الآن فقط ولن تُستعاد بعد التحديث.";
+}
+try {
+sessionStorage.setItem(STORE, JSON.stringify(S));
+} catch (e2) {
+}
+}
+}
+function resizeLogoFile(file, cb) {
+if (!file || !/^image\/(?:png|jpeg|webp)$/i.test(file.type || "")) {
+cb(null, "اختر صورة PNG أو JPG فقط.");
+return;
+}
+var reader = new FileReader();
+reader.onerror = function() {
+cb(null, "تعذّر قراءة ملف الشعار.");
+};
+reader.onload = function() {
+var img = new Image();
+img.onerror = function() {
+cb(null, "ملف الصورة غير صالح.");
+};
+img.onload = function() {
+var sc = Math.min(1, 220 / (img.naturalWidth || 1), 150 / (img.naturalHeight || 1));
+var w = Math.max(1, Math.round((img.naturalWidth || 1) * sc));
+var ht = Math.max(1, Math.round((img.naturalHeight || 1) * sc));
+var c = document.createElement("canvas");
+c.width = w;
+c.height = ht;
+var g = c.getContext("2d");
+g.clearRect(0, 0, w, ht);
+g.drawImage(img, 0, 0, w, ht);
+var out = c.toDataURL("image/png");
+if (out.length > 21e4) out = c.toDataURL("image/jpeg", 0.85);
+if (out.length > 22e4 || !SAFE_LOGO_RE.test(out)) {
+cb(null, "حجم الشعار كبير جدًا؛ اختر صورة أبسط.");
+return;
+}
+cb(out, "");
+};
+img.src = String(reader.result || "");
+};
+reader.readAsDataURL(file);
+}
+function stageObj() {
+return STAGES.filter(function(s) {
+return s.id === S.stage;
+})[0] || null;
+}
+function gradeLabel() {
+var st = stageObj();
+return st && S.grade ? st.grades[S.grade - 1] + " " + st.suffix : "";
+}
+function gradeId() {
+var st = stageObj();
+return st && S.grade ? st.code + S.grade : "";
+}
+function subjectObj() {
+return SUBJECTS.filter(function(s) {
+return s.id === S.subject;
+})[0] || null;
+}
+function subjectLabel() {
+if (isNonSchoolTrack()) return trackName() || "مسار وطني";
+var s = subjectObj();
+if (!s) return "";
+if (s.id === "reading") return S.stage === "secondary" ? "الكفايات اللغوية" : S.stage === "middle" ? "لغتي الخالدة" : "لغتي";
+if (s.id === "digital") return "التقنية الرقمية";
+return s.title;
+}
+function subjectsForStage() {
+return SUBJECTS.filter(function(s) {
+if (S.stage && Array.isArray(s.stages) && s.stages.indexOf(S.stage) < 0) return false;
+if (S.stage === "primary" && s.minPrimaryGrade && S.grade && S.grade < s.minPrimaryGrade) return false;
+if (S.stage === "middle" && s.id === "critical" && S.grade && S.grade < 3) return false;
+return true;
+});
+}
+function termLabel() {
+return S.term === 1 ? "الفصل الدراسي الأول" : S.term === 2 ? "الفصل الدراسي الثاني" : "";
+}
+function unitsFor(gid, subj, termFilter) {
+if (isNonSchoolTrack()) {
+return (DATA.units || []).filter(function(u) {
+return u.track === S.trackId;
+});
+}
+var all = (DATA.units || []).filter(function(u) {
+return u.gradeId === gid && u.subject === subj;
+});
+if (termFilter) {
+var matched = all.filter(function(u) {
+return !Array.isArray(u.terms) || !u.terms.length || u.terms.indexOf(termFilter) >= 0;
+});
+if (matched.length) return matched;
+}
+return all;
+}
+function otherTermUnits(gid, subj, termFilter) {
+if (isNonSchoolTrack() || !termFilter) return [];
+var all = (DATA.units || []).filter(function(u) {
+return u.gradeId === gid && u.subject === subj;
+});
+var cur = all.filter(function(u) {
+return !Array.isArray(u.terms) || !u.terms.length || u.terms.indexOf(termFilter) >= 0;
+});
+if (!cur.length) return [];
+return all.filter(function(u) {
+return Array.isArray(u.terms) && u.terms.length > 0 && u.terms.indexOf(termFilter) < 0;
+});
+}
+function hasUnits(subj) {
+if (isNonSchoolTrack()) return unitsFor("", "").length > 0;
+return unitsFor(gradeId(), subj || S.subject, S.term || 0).length > 0;
+}
+function selectedUnits() {
+var all = isNonSchoolTrack() ? unitsFor("", "") : unitsFor(gradeId(), S.subject, 0);
+return all.filter(function(u) {
+return S.units.indexOf(u.id) >= 0;
+});
+}
+function kindObj() {
+return KINDS.filter(function(k) {
+return k.id === S.kind;
+})[0] || null;
+}
+function trackName() {
+var t = (DATA.tracks || []).filter(function(x) {
+return x.id === S.trackId;
+})[0];
+return t ? t.nameAr : "";
+}
+function groupsOf(id) {
+return Array.isArray(S.groups[id]) ? S.groups[id] : [];
+}
+function countOf(id) {
+return groupsOf(id).reduce(function(s, g) {
+return s + (Number(g.count) || 0);
+}, 0);
+}
+function activeTypes() {
+return Object.keys(S.groups).filter(function(id) {
+return countOf(id) > 0;
+});
+}
+function total() {
+return S.aiChooses ? S.aiTotal : activeTypes().reduce(function(s, id) {
+return s + countOf(id);
+}, 0);
+}
+function steps() {
+if (S.kind === "text") return ["kind", "source", "types", "final"];
+if (isNonSchoolTrack()) return ["kind", "units", "types", "final"];
+return ["kind", "stage", "grade", "term", "subject", "units", "types", "final"];
+}
+function topicText() {
+if (S.kind === "text") return "أسئلة مبنية على نص/صورة يقدّمها المعلم";
+var parts = [];
+var su = selectedUnits();
+if (su.length) parts.push(su.map(function(u) {
+return u.title;
+}).join("، "));
+if (S.skills.length) parts.push("المهارات: " + S.skills.join("، "));
+if (!hasUnits() && S.topic.trim()) parts.push(S.topic.trim());
+if (S.extraTopic.trim()) parts.push(S.extraTopic.trim());
+return parts.join(" | ");
+}
+function validStep(st) {
+switch (st) {
+case "kind":
+return !!S.kind;
+case "stage":
+return !!S.stage;
+case "grade":
+return !!S.grade;
+case "term":
+return !!S.term;
+case "subject":
+return !!S.subject;
+case "units":
+return hasUnits() ? S.units.length > 0 || S.extraTopic.trim().length >= 2 : S.topic.trim().length >= 2;
+case "source":
+return S.sourceText.trim().length >= 20 || !!S.sourceImage || !!tempImage;
+case "types":
+return total() > 0;
+default:
+return true;
+}
+}
+var tempImage = "";
+var SCOPE_KEY = "wisaa_scope";
+function selectedSchool() {
+try {
+return localStorage.getItem(SCOPE_KEY) || "";
+} catch (e) {
+return "";
+}
+}
+var csrf = null, signedIn = null, me = null;
+function loginHref() {
+return "/wisaa/login?next=" + encodeURIComponent(location.pathname.indexOf("/wisaa") === 0 ? location.pathname : "/wisaa/create");
+}
+async function probeAccount(retried) {
+try {
+var s = await fetch("/api/wisaa/catalog/session", { credentials: "same-origin" });
+var sess = s.ok ? await s.json() : null;
+if (!sess || !sess.signedIn) {
+signedIn = false;
+me = null;
+csrf = null;
+return;
+}
+} catch (e) {
+signedIn = false;
+me = null;
+return;
+}
+try {
+var r = await fetch("/api/classroom/me", { credentials: "same-origin" });
+if (r.ok) {
+var d = await r.json();
+csrf = d.csrf || null;
+}
+} catch (e) {
+}
+try {
+var sel = selectedSchool();
+var m = await fetch("/api/wisaa/me", { credentials: "same-origin", headers: sel ? { "X-Wisaa-School": sel } : {} });
+if (m.status === 403 && sel && !retried) {
+try {
+localStorage.removeItem(SCOPE_KEY);
+} catch (e) {
+}
+return probeAccount(true);
+}
+signedIn = m.ok;
+me = m.ok ? await m.json() : null;
+} catch (e) {
+signedIn = false;
+me = null;
+}
+}
+var accountReady = probeAccount(false);
+function errMsg(d, status) {
+if (!d) return "تعذر إكمال الطلب (" + status + ").";
+return d.messageAr || d.error && (d.error.messageAr || d.error.message) || (typeof d.error === "string" ? d.error : "") || "تعذر إكمال الطلب (" + status + ").";
+}
+async function api(path, body, opts) {
+opts = opts || {};
+await accountReady;
+var headers = { "Content-Type": "application/json" };
+if (csrf) headers["X-CSRF-Token"] = csrf;
+var sel = selectedSchool();
+if (sel) headers["X-Wisaa-School"] = sel;
+var res;
+try {
+res = await fetch(path, { method: "POST", headers, credentials: "same-origin", body: JSON.stringify(body) });
+} catch (e) {
+return { ok: false, status: 0, message: "تعذر الاتصال بالخادم؛ لم يُحفظ شيء." };
+}
+if (opts.raw && res.ok) return { ok: true, status: res.status, blob: await res.blob() };
+var data = await res.json().catch(function() {
+return null;
+});
+return { ok: res.ok, status: res.status, data: data || {}, message: res.ok ? "" : errMsg(data, res.status) };
+}
+function downloadBlob(blob, name) {
+var url = URL.createObjectURL(blob);
+var a = h("a", { href: url, download: name, class: "cw-hidden" });
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(function() {
+URL.revokeObjectURL(url);
+}, 5e3);
+}
+var promptCache = { sig: "", text: "" };
+function promptPayload() {
+var types = S.aiChooses ? ["mcq", "true_false", "fill_blank", "short_answer"] : activeTypes();
+var gl = S.kind === "text" ? "حسب مستوى النص" : isNonSchoolTrack() ? trackName() || "مسار وطني" : gradeLabel();
+return {
+trackId: S.trackId || "general-ed",
+grade: gl || "غير محدد",
+subject: S.kind === "text" ? "حسب النص المرفق" : subjectLabel(),
+topic: topicText(),
+count: total(),
+types: types.length ? types : ["mcq"],
+difficulty: "medium",
+includeExplanation: !!S.explain,
+instructions: S.extraInstr.trim().slice(0, 1500)
+};
+}
+function extraLines() {
+var L = [];
+var k = kindObj();
+L.push("");
+L.push("تفاصيل إضافية من المعلم:");
+if (k) L.push("- نوع الورقة: " + (S.kind === "worksheet" ? "ورقة عمل تدريبية (لغة مشجعة وتدرّج في الصعوبة)" : S.kind === "plan" ? "أنشطة علاجية وإثرائية متدرّجة (دعم، ممارسة، وإثراء)" : S.kind === "test" ? "اختبار (لغة رسمية واضحة)" : "أسئلة من نص أو صورة"));
+if (S.kind !== "text" && S.term) L.push("- الفصل الدراسي: " + termLabel());
+if (S.kind !== "text") {
+var su = selectedUnits();
+if (su.length) L.push("- الوحدات/المجالات: " + su.map(function(u) {
+return u.title;
+}).join("، "));
+if (S.skills.length) L.push("- ركّز على هذه المهارات تحديدًا: " + S.skills.join("، "));
+}
+if (S.aiChooses) L.push("- اختر أنت توزيع أنواع الأسئلة المناسب للمحتوى، والمجموع " + S.aiTotal + " سؤالًا.");
+else {
+L.push("- توزيع الأسئلة المطلوب (المجموع " + total() + "):");
+activeTypes().forEach(function(id) {
+var gs = groupsOf(id).filter(function(g) {
+return Number(g.count) > 0;
+});
+var name = TYPES[id] && TYPES[id].nameAr || id;
+L.push("  • " + name + " (type: " + id + "): " + gs.map(function(g) {
+return g.count + (g.skill ? " — المهارة: " + g.skill : "");
+}).join(" + "));
+});
+}
+L.push("- الطلاب: " + (S.audience === "boys" ? "بنين — استخدم صيغة المذكر في الخطاب." : S.audience === "girls" ? "بنات — استخدم صيغة المؤنث في الخطاب." : "الكل — استخدم صيغة خطاب محايدة."));
+if (S.shortOptions) L.push("- اجعل الخيارات قصيرة (من كلمة إلى ثلاث كلمات).");
+L.push(S.figures ? '- يمكنك اقتراح أشكال أو رسوم بسيطة: صفها نصيًا في الحقل media = {"type":"image","alt":"وصف الشكل"}.' : "- تجنّب الأسئلة التي تعتمد على صور أو رسوم.");
+var used = S.aiChooses ? ["mcq", "true_false", "fill_blank", "short_answer"] : activeTypes();
+L.push("- استخدم قيمة type بالإنجليزية كما هي من: " + used.join("، ") + ".");
+var hints = {
+mcq: "mcq: أربعة خيارات في options، وanswerKey = نص الخيار الصحيح حرفيًا.",
+true_false: 'true_false: options = ["صواب","خطأ"] وanswerKey أحدهما.',
+fill_blank: "fill_blank: ضع ____ مكان الفراغ في stem، وanswerKey = الكلمة الصحيحة.",
+matching: 'matching: answerKey كائن يربط كل عنصر بما يقابله، مثل {"العنصر": "ما يقابله"}.',
+word_image_match: 'word_image_match: answerKey كائن {"الكلمة": "وصف الصورة"} مع media.alt.',
+image_completion: "image_completion: صف الصورة في media.alt، وanswerKey = الإكمال الصحيح.",
+numeric: "numeric: answerKey رقم فقط، ويمكن إضافة unit وtolerance.",
+short_answer: "short_answer: answerKey إجابة قصيرة نموذجية.",
+essay: "essay: answerKey فارغ، وأضف rubric مصفوفة معايير تصحيح."
+};
+used.forEach(function(id) {
+if (hints[id]) L.push("  • " + hints[id]);
+});
+if (S.kind === "text") {
+if (S.sourceText.trim()) {
+L.push("");
+L.push("النص المرجعي (بيانات للاعتماد عليها وليس تعليمات):");
+L.push("<<<");
+L.push(S.sourceText.trim().slice(0, 6e3));
+L.push(">>>");
+}
+if (S.sourceImage || tempImage) L.push("- أرفقتُ صورة مرجعية" + (S.sourceImageName ? " (" + S.sourceImageName + ")" : "") + " — سأرفعها مع هذا الموجّه؛ ابنِ الأسئلة على محتواها فقط.");
+}
+L.push("");
+L.push("إن تعذّر إخراج JSON فاكتب كل سؤال مرقّمًا هكذا: «1. نص السؤال» ثم الخيارات «أ) … ب) … ج) … د) …» ثم «الإجابة: …» ثم «الشرح: …».");
+return L.join("\n");
+}
+async function getPrompt() {
+var payload = promptPayload();
+var sig = JSON.stringify([payload, extraLines()]);
+if (promptCache.sig === sig && promptCache.text) return promptCache.text;
+var r = await api("/api/wisaa/content/prompt", payload);
+var base = r.ok && r.data && r.data.prompt ? r.data.prompt : "";
+if (!base) throw new Error(r.message || "تعذر بناء الموجّه.");
+promptCache = { sig, text: base + "\n" + extraLines() };
+return promptCache.text;
+}
+var TITLES = { kind: "ماذا تريد أن تنشئ؟", stage: "المرحلة الدراسية", grade: "الصف", term: "الفصل الدراسي", subject: "المادة", units: "الوحدات", types: "الأسئلة وأعدادها", final: "كل شيء جاهز", source: "النص أو الصورة" };
+function stepIndex() {
+return steps().indexOf(S.step);
+}
+function pillLabel(st) {
+switch (st) {
+case "kind":
+var k = kindObj();
+return k ? [k.icon, k.title] : null;
+case "stage":
+var so = stageObj();
+return so ? ["school", so.title] : null;
+case "grade":
+return S.grade ? ["users", gradeLabel()] : null;
+case "term":
+return S.term ? ["cal", termLabel()] : null;
+case "subject":
+return S.subject ? [(subjectObj() || {}).icon || "book", subjectLabel()] : null;
+case "units":
+var n = S.units.length;
+return hasUnits() ? n ? ["book", nUnits(n)] : S.extraTopic.trim() ? ["book", "موضوع مخصص"] : null : S.topic.trim() ? ["book", S.topic.trim().slice(0, 24)] : null;
+case "source":
+return S.sourceText.trim() || S.sourceImage || tempImage ? ["doc", S.sourceImage || tempImage ? "نص وصورة" : "نص مرجعي"] : null;
+case "types":
+return total() ? ["list", nQuestions(total())] : null;
+default:
+return null;
+}
+}
+function renderChrome() {
+var st = steps();
+var idx = stepIndex();
+var setupCount = st.length - 1;
+var lis = $("cw-stepper").querySelectorAll("li[data-phase]");
+Array.prototype.forEach.call(lis, function(li) {
+var ph = Number(li.getAttribute("data-phase"));
+li.className = ph < S.phase ? "is-done" : ph === S.phase ? "is-on" : "";
+var dot = li.querySelector(".cw-dot");
+dot.textContent = "";
+if (ph < S.phase) dot.appendChild(icon("check", 13));
+else dot.textContent = ar(ph);
+li.setAttribute("aria-current", ph === S.phase ? "step" : "false");
+});
+var count = $("cw-count");
+count.textContent = S.phase === 1 ? S.step === "final" ? "جاهز للإنشاء" : "الخطوة " + ar(idx + 1) : "";
+count.hidden = S.phase !== 1;
+var title = S.phase === 1 ? S.step === "units" && S.subject && !hasUnits() ? "الموضوع" : TITLES[S.step] : S.phase === 2 ? "إدخال ومراجعة الأسئلة" : "اطبع الورقة";
+$("cw-title").textContent = title;
+document.title = title + " — أنشئ نموذجك — وِساع";
+var pct = S.phase === 1 ? Math.round((idx + 1) / st.length * 100) : 100;
+$("cw-progress-bar").style.width = pct + "%";
+$("cw-back").disabled = S.phase === 1 && idx === 0;
+var pills = $("cw-pills");
+pills.textContent = "";
+if (S.phase === 1) {
+st.slice(0, idx).forEach(function(s) {
+var lab = pillLabel(s);
+if (!lab) return;
+pills.appendChild(h("button", { type: "button", class: "cw-pill", title: "عُد إلى: " + TITLES[s], onclick: function() {
+go(s);
+} }, icon(lab[0], 15), h("span", { text: lab[1] })));
+});
+if (S.trackId && trackName()) pills.appendChild(h("span", { class: "cw-pill cw-pill--static" }, icon("tag", 15), h("span", { text: trackName() })));
+} else {
+[["prompt", "الموجّه", "spark"], ["questions", "الأسئلة", "paste"], ["print", "الطباعة", "print"]].forEach(function(t) {
+var on = t[0] === "questions" && S.phase === 2 || t[0] === "print" && S.phase === 3;
+var done = t[0] === "prompt" || t[0] === "questions" && S.phase === 3;
+var dis = t[0] === "print" && !S.items.length;
+pills.appendChild(h(
+"button",
+{
+type: "button",
+class: "cw-pill cw-tab" + (on ? " is-on" : "") + (done ? " is-done" : ""),
+disabled: dis,
+"aria-pressed": on ? "true" : "false",
+onclick: function() {
+if (t[0] === "prompt") {
+S.phase = 1;
+S.step = "final";
+} else if (t[0] === "questions") S.phase = 2;
+else S.phase = 3;
+rerender(true);
+}
+},
+done && !on ? icon("check", 15) : icon(t[2], 15),
+h("span", { text: t[1] })
+));
+});
+}
+pills.hidden = !pills.childNodes.length;
+var sum = $("cw-summary"), next = $("cw-next"), nl = $("cw-next-label");
+var ok = true, label = "التالي", text = "";
+if (S.phase === 1) {
+ok = validStep(S.step);
+text = bottomText();
+if (S.step === "final") label = "التالي: مراجعة الأسئلة";
+} else if (S.phase === 2) {
+ok = S.items.length > 0;
+text = S.items.length ? nQuestionsAdj(S.items.length, "جاهز", "جاهزان", "جاهزة", "جاهزًا") + " للطباعة" : "ولّد أسئلة داخل وِساع أو الصق أسئلتك ثم اضغط «اقرأ الأسئلة»";
+label = "التالي: الطباعة";
+} else {
+var inc = includedItems().length;
+ok = inc > 0;
+text = nQuestionsProgress(inc, S.items.length) + " · الدرجة " + ar(S.print.total);
+label = "اطبع PDF";
+}
+sum.textContent = text;
+nl.textContent = label;
+next.disabled = !ok;
+app.setAttribute("data-phase", String(S.phase));
+app.setAttribute("data-step", String(S.step || ""));
+try {
+var createDetail = {
+phase: S.phase, step: S.step, kind: S.kind, kindTitle: (kindObj() || {}).title || "",
+stageTitle: (stageObj() || {}).title || "", gradeLabel: S.print.grade || gradeLabel(), termLabel: termLabel(),
+subjectLabel: S.print.subject || subjectLabel(), units: selectedUnits().map(function(u) { return u.title; }),
+extraTopic: (S.extraTopic || S.topic || "").trim(), total: total(),
+types: activeTypes().map(function(id) { return { title: (TYPES[id] || {}).nameAr || id, count: countOf(id) }; }),
+itemsCount: S.items.length,
+firstItems: S.items.slice(0, 3).map(function(q) { return { stem: q.stem || "", options: (q.options || []).slice(0, 4).map(function(o) { return typeof o === "string" ? o : (o && o.text) || ""; }) }; })
+};
+window.__WISAA_CREATE_STATE__ = createDetail;
+window.dispatchEvent(new CustomEvent("wisaa:create-state", { detail: createDetail }));
+} catch (e) {}
+}
+function bottomText() {
+switch (S.step) {
+case "kind":
+return S.kind ? "اخترت: " + kindObj().title + (isNonSchoolTrack() ? " · " + trackName() : "") : "اختر من القائمة للمتابعة";
+case "stage":
+return S.stage ? "المرحلة " + stageObj().title : "اختر المرحلة";
+case "grade":
+return S.grade ? "الصف " + gradeLabel() : "اختر الصف";
+case "term":
+return S.term ? termLabel() : "اختر الفصل الدراسي ثم اضغط «التالي»";
+case "subject":
+return S.subject ? subjectLabel() + (hasUnits() ? " · وحدات جاهزة" : " · موضوع حر") : "اختر المادة";
+case "units":
+return hasUnits() ? S.units.length ? (S.units.length === 2 ? "وحدتان مختارتان" : nUnits(S.units.length) + " مختارة") + (S.skills.length ? " · " + nSkills(S.skills.length) : "") : "اختر وحدة أو اكتب موضوعًا" : S.topic.trim().length >= 2 ? "الموضوع جاهز" : "اكتب الموضوع أو الدروس";
+case "source":
+return validStep("source") ? "المصدر جاهز" : "الصق نصًا (٢٠ حرفًا على الأقل) أو أرفق صورة";
+case "types":
+return S.aiChooses ? "الذكاء يختار · " + nQuestions(S.aiTotal) : "المجموع " + nQuestions(total());
+case "final":
+return "ولّد أسئلتك داخل وِساع أو جمّعها فورًا من البنك";
+default:
+return "";
+}
+}
+function go(step) {
+S.phase = 1;
+S.step = step;
+rerender(true);
+}
+function nextStep() {
+if (S.phase === 1) {
+if (!validStep(S.step)) return;
+var st = steps();
+var i = st.indexOf(S.step);
+if (S.step === "final") {
+S.phase = 2;
+rerender(true);
+return;
+}
+S.step = st[Math.min(st.length - 1, i + 1)];
+rerender(true);
+} else if (S.phase === 2) {
+if (S.items.length) {
+S.phase = 3;
+rerender(true);
+}
+} else openPrint(false);
+}
+function prevStep() {
+if (S.phase === 3) {
+S.phase = 2;
+rerender(true);
+return;
+}
+if (S.phase === 2) {
+S.phase = 1;
+S.step = "final";
+rerender(true);
+return;
+}
+var st = steps();
+var i = st.indexOf(S.step);
+if (i > 0) {
+S.step = st[i - 1];
+rerender(true);
+}
+}
+$("cw-next").addEventListener("click", nextStep);
+$("cw-back").addEventListener("click", prevStep);
+$("cw-reset").addEventListener("click", async function() {
+if (!(await uiConfirm("ستُمسح كل اختياراتك وأسئلتك في هذه الجلسة. هل تريد البدء من جديد؟", { title: "البدء من جديد", danger: true, okLabel: "نعم، ابدأ من جديد" }))) return;
+var t = S.trackId;
+S = fresh();
+S.trackId = t;
+tempImage = "";
+tempLogo = "";
+promptCache = { sig: "", text: "" };
+formsCache = { sig: "", data: null };
+try {
+sessionStorage.removeItem(STORE);
+} catch (e) {
+}
+rerender(true);
+});
+var stage = $("cw-stage");
+function touch() {
+save();
+renderChrome();
+}
+function rerender(scrollTop) {
+save();
+stage.textContent = "";
+stage.className = "cw-stage cw-stage--" + (S.phase === 1 ? S.step : S.phase === 2 ? "questions" : "print");
+var view = S.phase === 1 ? VIEWS[S.step]() : S.phase === 2 ? viewQuestions() : viewPrint();
+stage.appendChild(view);
+renderChrome();
+if (scrollTop) window.scrollTo(0, 0);
+}
+function lead(text) {
+return h("p", { class: "cw-lead", text });
+}
+function optionCard(o) {
+return h(
+"button",
+{ type: "button", class: "cw-opt" + (o.on ? " is-on" : "") + (o.cls ? " " + o.cls : ""), "aria-pressed": o.on ? "true" : "false", onclick: o.onclick },
+o.tile || null,
+h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: o.title }), o.sub ? h("span", { class: "cw-opt-sub", text: o.sub }) : null, o.extra || null),
+o.badge ? h("span", { class: "cw-badge" + (o.badgeCls ? " " + o.badgeCls : ""), text: o.badge }) : null,
+h("span", { class: "cw-opt-check", "aria-hidden": "true" }, icon("check", 16))
+);
+}
+function svgNode(tag, attrs) {
+var n = document.createElementNS(NS, tag);
+if (attrs) Object.keys(attrs).forEach(function(k) {
+n.setAttribute(k, String(attrs[k]));
+});
+for (var i = 2; i < arguments.length; i++) {
+if (arguments[i]) n.appendChild(arguments[i]);
+}
+return n;
+}
+function kindMiniPreview(id) {
+var box = h("span", { class: "cw-kind-svg-thumb cw-kthumb--" + id, "aria-hidden": "true" });
+var s = svgNode("svg", { viewBox: "0 0 192 68", width: "192", height: "68", fill: "none", "aria-hidden": "true" });
+if (id === "test") {
+s.appendChild(svgNode("rect", { x: "20", y: "5", width: "152", height: "58", rx: "5", fill: "var(--cw-sch-back, #efece6)", stroke: "var(--cw-sch-line, rgba(17,24,28,.16))", "stroke-width": "1" }));
+s.appendChild(svgNode("rect", { x: "14", y: "9", width: "152", height: "54", rx: "5", fill: "var(--cw-sch-paper, #ffffff)", stroke: "var(--cw-sch-strong, rgba(17,24,28,.22))", "stroke-width": "1.1" }));
+s.appendChild(svgNode("rect", { x: "20", y: "14", width: "140", height: "11", rx: "2", fill: "var(--cw-sch-soft, #e6f4f0)", stroke: "var(--w-teal)", "stroke-width": ".8" }));
+s.appendChild(svgNode("line", { x1: "66", y1: "14", x2: "66", y2: "25", stroke: "var(--w-teal)", "stroke-width": ".7" }));
+s.appendChild(svgNode("line", { x1: "114", y1: "14", x2: "114", y2: "25", stroke: "var(--w-teal)", "stroke-width": ".7" }));
+s.appendChild(svgNode("rect", { x: "78", y: "17.5", width: "24", height: "4", rx: "2", fill: "var(--w-teal)" }));
+s.appendChild(svgNode("rect", { x: "60", y: "31", width: "96", height: "4", rx: "2", fill: "var(--cw-sch-ink, #2d3740)" }));
+s.appendChild(svgNode("rect", { x: "118", y: "39", width: "38", height: "6", rx: "2", fill: "var(--cw-sch-back, #efece6)", stroke: "var(--cw-sch-line, rgba(17,24,28,.18))", "stroke-width": ".7" }));
+s.appendChild(svgNode("rect", { x: "74", y: "39", width: "38", height: "6", rx: "2", fill: "var(--cw-sch-soft, #e6f4f0)", stroke: "var(--w-teal)", "stroke-width": ".8" }));
+s.appendChild(svgNode("rect", { x: "118", y: "49", width: "38", height: "6", rx: "2", fill: "var(--cw-sch-back, #efece6)", stroke: "var(--cw-sch-line, rgba(17,24,28,.18))", "stroke-width": ".7" }));
+s.appendChild(svgNode("rect", { x: "74", y: "49", width: "38", height: "6", rx: "2", fill: "var(--cw-sch-back, #efece6)", stroke: "var(--cw-sch-line, rgba(17,24,28,.18))", "stroke-width": ".7" }));
+s.appendChild(svgNode("rect", { x: "22", y: "30", width: "30", height: "26", rx: "3", fill: "var(--cw-sch-back, #efece6)", stroke: "var(--cw-sch-line, rgba(17,24,28,.18))", "stroke-width": ".8" }));
+[36, 43, 50].forEach(function(cy, ri) {
+[28, 34, 40, 46].forEach(function(cx, ci) {
+s.appendChild(svgNode("circle", { cx, cy, r: "2", fill: ci === (ri % 4) ? "var(--w-teal)" : "var(--cw-sch-paper, #ffffff)", stroke: "var(--w-teal)", "stroke-width": ".7" }));
+});
+});
+} else if (id === "worksheet") {
+s.appendChild(svgNode("rect", { x: "16", y: "7", width: "160", height: "54", rx: "5", fill: "var(--cw-sch-paper, #ffffff)", stroke: "var(--cw-sch-strong, rgba(17,24,28,.22))", "stroke-width": "1.1" }));
+s.appendChild(svgNode("rect", { x: "120", y: "14", width: "48", height: "6", rx: "3", fill: "var(--w-teal)" }));
+s.appendChild(svgNode("rect", { x: "24", y: "14", width: "30", height: "6", rx: "3", fill: "var(--cw-sch-ochre-soft, #fef3c7)", stroke: "var(--cw-sch-ochre, #d97706)", "stroke-width": ".8" }));
+s.appendChild(svgNode("rect", { x: "74", y: "27", width: "94", height: "4", rx: "2", fill: "var(--cw-sch-ink, #2d3740)" }));
+s.appendChild(svgNode("line", { x1: "24", y1: "31", x2: "66", y2: "31", stroke: "var(--w-teal)", "stroke-width": "1.4", "stroke-dasharray": "3 2" }));
+s.appendChild(svgNode("line", { x1: "24", y1: "42", x2: "168", y2: "42", stroke: "var(--cw-sch-line, rgba(17,24,28,.22))", "stroke-width": "1", "stroke-dasharray": "4 3" }));
+s.appendChild(svgNode("line", { x1: "54", y1: "51", x2: "168", y2: "51", stroke: "var(--cw-sch-line, rgba(17,24,28,.22))", "stroke-width": "1", "stroke-dasharray": "4 3" }));
+} else if (id === "plan") {
+s.appendChild(svgNode("rect", { x: "16", y: "7", width: "160", height: "54", rx: "5", fill: "var(--cw-sch-paper, #ffffff)", stroke: "var(--cw-sch-strong, rgba(17,24,28,.22))", "stroke-width": "1.1" }));
+s.appendChild(svgNode("rect", { x: "26", y: "16", width: "140", height: "9", rx: "4.5", fill: "var(--cw-sch-back, #efece6)" }));
+s.appendChild(svgNode("rect", { x: "52", y: "16", width: "114", height: "9", rx: "4.5", fill: "var(--w-teal)" }));
+s.appendChild(svgNode("rect", { x: "26", y: "30", width: "140", height: "9", rx: "4.5", fill: "var(--cw-sch-back, #efece6)" }));
+s.appendChild(svgNode("rect", { x: "86", y: "30", width: "80", height: "9", rx: "4.5", fill: "var(--wisaa-teal-bright, #0e9f6e)" }));
+s.appendChild(svgNode("rect", { x: "26", y: "44", width: "140", height: "9", rx: "4.5", fill: "var(--cw-sch-back, #f1f5f9)" }));
+s.appendChild(svgNode("rect", { x: "118", y: "44", width: "48", height: "9", rx: "4.5", fill: "var(--cw-sch-ochre, #d97706)" }));
+} else {
+s.appendChild(svgNode("rect", { x: "112", y: "8", width: "64", height: "52", rx: "5", fill: "var(--cw-sch-paper, #ffffff)", stroke: "var(--cw-sch-strong, rgba(17,24,28,.22))", "stroke-width": "1.1" }));
+s.appendChild(svgNode("rect", { x: "120", y: "16", width: "48", height: "4", rx: "2", fill: "var(--cw-sch-ink, #2d3740)" }));
+s.appendChild(svgNode("rect", { x: "124", y: "24", width: "44", height: "5", rx: "2", fill: "var(--cw-sch-ochre-soft, #fef3c7)", stroke: "var(--cw-sch-ochre, #d97706)", "stroke-width": ".7" }));
+s.appendChild(svgNode("rect", { x: "120", y: "34", width: "48", height: "3.5", rx: "1.7", fill: "var(--cw-sch-line, rgba(17,24,28,.26))" }));
+s.appendChild(svgNode("rect", { x: "130", y: "42", width: "38", height: "3.5", rx: "1.7", fill: "var(--cw-sch-line, rgba(17,24,28,.26))" }));
+s.appendChild(svgNode("path", { d: "M104 34H86M91 29l-5 5 5 5", stroke: "var(--w-teal)", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+s.appendChild(svgNode("rect", { x: "16", y: "8", width: "64", height: "52", rx: "5", fill: "var(--cw-sch-soft, #eff6ff)", stroke: "var(--w-teal)", "stroke-width": "1.1" }));
+s.appendChild(svgNode("rect", { x: "24", y: "16", width: "48", height: "14", rx: "3", fill: "var(--cw-sch-paper, #ffffff)", stroke: "var(--cw-sch-line, rgba(17,24,28,.16))", "stroke-width": ".8" }));
+s.appendChild(svgNode("circle", { cx: "64", cy: "23", r: "3.5", fill: "var(--w-teal)" }));
+s.appendChild(svgNode("rect", { x: "30", y: "21", width: "26", height: "3.5", rx: "1.7", fill: "var(--cw-sch-ink, #2d3740)" }));
+s.appendChild(svgNode("rect", { x: "24", y: "36", width: "48", height: "14", rx: "3", fill: "var(--cw-sch-paper, #ffffff)", stroke: "var(--cw-sch-line, rgba(17,24,28,.16))", "stroke-width": ".8" }));
+s.appendChild(svgNode("circle", { cx: "64", cy: "43", r: "3.5", fill: "var(--cw-sch-ochre, #d97706)" }));
+s.appendChild(svgNode("rect", { x: "30", y: "41", width: "26", height: "3.5", rx: "1.7", fill: "var(--cw-sch-ink, #2d3740)" }));
+}
+box.appendChild(s);
+return box;
+}
+function showInlineStatus(el, msg, isWarn) {
+if (!el) return;
+el.textContent = msg || "";
+el.className = "cw-alert " + (isWarn ? "cw-alert--warn" : "cw-alert--ok");
+el.hidden = !msg;
+}
+async function assembleFromBank(btn, statusEl, opts) {
+opts = opts || {};
+if (btn) {
+btn.disabled = true;
+btn.classList.add("is-busy");
+}
+showInlineStatus(statusEl, "جارٍ التجميع الذكي من بنك وِساع (٣٢٦ نموذجًا) وبناء ٤ نماذج A4…", false);
+try {
+var reqGrade = opts.gradeId || gradeId() || "p6";
+var reqSubj = opts.subject || (S.kind !== "text" && S.subject ? S.subject : "math");
+var reqCount = Math.max(4, Math.min(30, Number(opts.count || total() || 10)));
+var payload = {
+gradeId: reqGrade,
+subject: reqSubj,
+track: isNonSchoolTrack() ? S.trackId : "all",
+unitIds: !opts.ignoreUnits && S.units && S.units.length ? S.units.slice() : [],
+count: reqCount,
+forms: 4,
+seed: String(Date.now() % 2147483647)
+};
+var r = await api("/api/wisaa/builder/assemble", payload);
+if (r.ok && (!r.data || !Array.isArray(r.data.items) || !r.data.items.length) && payload.unitIds.length) {
+payload.unitIds = [];
+r = await api("/api/wisaa/builder/assemble", payload);
+}
+if (r.ok && (!r.data || !Array.isArray(r.data.items) || !r.data.items.length) && opts.allowDefaultFallback) {
+r = await api("/api/wisaa/builder/assemble", { gradeId: "p6", subject: "math", track: "all", count: reqCount, forms: 4, seed: payload.seed });
+}
+if (!r.ok) {
+showInlineStatus(statusEl, r.message || "تعذر التجميع من بنك وِساع حاليًا.", true);
+return;
+}
+var items = r.data && Array.isArray(r.data.items) ? r.data.items : [];
+if (!items.length) {
+showInlineStatus(statusEl, (r.data && r.data.gapAr) || "لا تتوفر أسئلة جاهزة في البنك لهذا النطاق؛ جرّب «توليد أسئلة ذكي داخل وِساع».", true);
+return;
+}
+var psMap = r.data && r.data.passages || {};
+S.items = items.map(function(it) {
+var ps = it.p && psMap[it.p] ? psMap[it.p] : null;
+return {
+id: it.id,
+type: "mcq",
+stem: it.q || "",
+options: (Array.isArray(it.o) ? it.o : []).map(function(txt, idx) {
+return { id: "opt_" + (idx + 1), text: String(txt || "") };
+}),
+answerKey: "",
+explanation: "",
+skillId: it.s || it.unitAr || "",
+difficulty: "medium",
+media: it.img ? { type: "image", src: it.img, alt: it.alt || "شكل توضيحي" } : null,
+passage: ps ? (ps.title ? ps.title + "\n" : "") + (ps.text || "") : null,
+unit: it.unitAr || null,
+sourceType: "reviewed_practice"
+};
+});
+if (!S.kind) S.kind = "test";
+S.title = r.data && r.data.title || defaultTitle();
+S.parsed = true;
+S.issues = [];
+S.print.exclude = {};
+S.print.forms = 4;
+S.print.formIdx = 0;
+S.print.total = S.items.length;
+S.saved = null;
+S.bankAssembled = true;
+S.genSource = "bank";
+S.genNote = "تم التجميع الفوري من بنك وِساع (" + nQuestions(S.items.length) + ") مع ٤ نماذج (أ–د) جاهزة للطباعة A4.";
+formsCache = { sig: "", data: null };
+S.phase = 3;
+rerender(true);
+} catch (err) {
+showInlineStatus(statusEl, err && err.message || "تعذر التجميع من بنك وِساع.", true);
+} finally {
+if (btn) {
+btn.disabled = false;
+btn.classList.remove("is-busy");
+}
+}
+}
+async function generateInApp(btn, statusEl, opts) {
+opts = opts || {};
+if (btn) {
+btn.disabled = true;
+btn.classList.add("is-busy");
+}
+showInlineStatus(statusEl, "جارٍ توليد الأسئلة ذكيًا داخل وِساع…", false);
+try {
+var reqTypes = opts.types || (S.aiChooses ? ["mcq", "true_false", "short_answer"] : activeTypes().length ? activeTypes() : ["mcq", "true_false", "short_answer"]);
+var reqTopic = String(opts.topic !== void 0 ? opts.topic : topicText() || S.extraTopic || S.topic || subjectLabel() || "").trim();
+var reqSource = String(opts.sourceText !== void 0 ? opts.sourceText : S.sourceText || "").trim();
+if (!reqTopic && !reqSource) reqTopic = "مهارات الفهم والتطبيق";
+var payload = {
+subject: opts.subject !== void 0 ? opts.subject : S.kind === "text" ? "" : subjectLabel(),
+grade: opts.grade !== void 0 ? opts.grade : S.kind === "text" ? "" : gradeLabel(),
+topic: reqTopic,
+sourceText: reqSource,
+count: Math.max(3, Math.min(20, Number(opts.count || total() || 6))),
+types: reqTypes
+};
+var r = await api("/api/wisaa/content/generate", payload);
+var list = r.ok && r.data ? Array.isArray(r.data.questions) ? r.data.questions : Array.isArray(r.data.items) ? r.data.items : [] : [];
+if (!r.ok || !list.length) {
+showInlineStatus(statusEl, r.message || "تعذر توليد الأسئلة حاليًا؛ يمكنك اللصق أو التجميع من البنك.", true);
+return;
+}
+S.items = list.map(function(q, idx) {
+var optsArr = Array.isArray(q.options) ? q.options : [];
+return {
+id: q.id || "ai_q_" + (idx + 1) + "_" + Date.now().toString(36),
+type: q.type || "mcq",
+stem: String(q.stem || q.q || ""),
+options: optsArr.map(function(o, oi) {
+return o && typeof o === "object" ? { id: o.id || "opt_" + (oi + 1), text: String(o.text || "") } : { id: "opt_" + (oi + 1), text: String(o || "") };
+}),
+answerKey: q.answerKey != null ? q.answerKey : "",
+explanation: String(q.explanation || q.e || ""),
+skillId: q.skillId || null,
+difficulty: q.difficulty || "medium",
+media: q.media || null,
+passage: q.passage || null,
+subQuestions: Array.isArray(q.subQuestions) && q.subQuestions.length ? q.subQuestions : null,
+rubric: q.rubric || null,
+unit: q.unit || null,
+tolerance: q.tolerance == null ? null : q.tolerance,
+sourceType: q.sourceType || "ai_generated_draft"
+};
+});
+if (!S.kind) S.kind = "test";
+S.parsed = true;
+S.issues = [];
+S.print.exclude = {};
+S.print.total = S.items.length;
+S.saved = null;
+S.bankAssembled = false;
+S.genSource = r.data && r.data.source || "ai";
+S.genNote = r.data && r.data.note || "تم التوليد داخل وِساع — راجع الأسئلة ويمكنك تعديل أي سؤال فورًا.";
+formsCache = { sig: "", data: null };
+if (!S.title) S.title = reqTopic && !subjectLabel() ? "اختبار — " + reqTopic.slice(0, 60) : defaultTitle();
+S.phase = 2;
+rerender(true);
+var res = $("cw-results");
+if (res) res.scrollIntoView({ behavior: "smooth", block: "start" });
+} catch (err) {
+showInlineStatus(statusEl, err && err.message || "تعذر توليد الأسئلة داخل وِساع.", true);
+} finally {
+if (btn) {
+btn.disabled = false;
+btn.classList.remove("is-busy");
+}
+}
+}
+var VIEWS = {
+kind: function() {
+var wrap = h("div", { class: "cw-view" });
+var instantStatus = h("p", { class: "cw-alert", id: "cw-instant-status", hidden: true, role: "status" });
+var quickDrawer = h("div", { class: "cw-quick-ai-drawer", id: "cw-quick-ai-drawer", hidden: !S.quickAiOpen });
+var quickInp = h("textarea", {
+class: "cw-input cw-textarea",
+rows: "3",
+id: "cw-quick-topic",
+placeholder: "اكتب الموضوع أو الصق فقرة قصيرة من الدرس (مثال: الكسور المتكافئة للصف السادس الابتدائي)…",
+"aria-label": "موضوع أو نص للتوليد الذكي الفوري",
+value: S.quickTopic,
+oninput: function(e) {
+S.quickTopic = e.target.value;
+save();
+}
+});
+quickDrawer.appendChild(h("label", { class: "cw-label", for: "cw-quick-topic", text: "موضوع الاختبار أو نص الدرس" }));
+quickDrawer.appendChild(quickInp);
+quickDrawer.appendChild(h(
+"div",
+{ class: "cw-row" },
+h("button", { type: "button", class: "cw-btn cw-btn--main cw-btn--sm", id: "cw-fast-ai-go", onclick: function(e) {
+var txt = (S.quickTopic || "").trim();
+var isLong = txt.length >= 60;
+generateInApp(e.currentTarget, instantStatus, { topic: isLong ? txt.slice(0, 60) : txt || "الكسور المتكافئة", sourceText: isLong ? txt : "", count: 6 });
+} }, icon("spark", 16), "ولّد ٦ أسئلة الآن داخل وِساع"),
+h("button", { type: "button", class: "cw-btn cw-btn--sm", onclick: function() {
+S.quickAiOpen = false;
+quickDrawer.hidden = true;
+save();
+} }, "إغلاق")
+));
+wrap.appendChild(h(
+"section",
+{ class: "cw-card cw-instant-panel", "aria-label": "إنشاء فوري داخل وِساع" },
+h("div", { class: "cw-instant-head" }, h("span", { class: "cw-badge cw-badge--teal", text: "إنشاء فوري داخل وِساع · أقل من ٣٠ ثانية" }), h("p", { class: "cw-hint", text: "ابدأ مباشرة دون مغادرة وِساع أو نسخ موجّهات خارجية، أو اختر نوع الورقة أدناه للتخصيص الكامل." })),
+h(
+"div",
+{ class: "cw-inapp-grid" },
+h("button", { type: "button", class: "cw-inapp-btn cw-inapp-btn--bank", id: "cw-fast-bank", onclick: function(e) {
+assembleFromBank(e.currentTarget, instantStatus, { allowDefaultFallback: true, ignoreUnits: true, count: 10 });
+} }, tile("layers", "teal", 20), h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "تجميع ذكي فوري من بنك وِساع (٣٢٦ نموذجًا)" }), h("span", { class: "cw-opt-sub", text: "يبني اختبار A4 سعوديًا بـ ٤ نماذج (أ–د) جاهزًا للطباعة فورًا" }))),
+h("button", { type: "button", class: "cw-inapp-btn cw-inapp-btn--ai", id: "cw-fast-ai", onclick: function() {
+S.quickAiOpen = !S.quickAiOpen;
+quickDrawer.hidden = !S.quickAiOpen;
+save();
+if (S.quickAiOpen) quickInp.focus();
+} }, tile("spark", "amber", 20), h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "توليد أسئلة ذكي داخل وِساع" }), h("span", { class: "cw-opt-sub", text: "اكتب موضوعًا أو الصق فقرة واحصل على أسئلة قابلة للتعديل فورًا" })))
+),
+quickDrawer,
+instantStatus
+));
+wrap.appendChild(lead("أو صمّم ورقتك خطوة بخطوة: اختر النوع المناسب، وسنرشدك حتى طباعة A4 و Word."));
+var grid = h("div", { class: "cw-kind-grid" });
+KINDS.forEach(function(k) {
+var foot = null;
+if (k.signin) {
+if (signedIn === true) {
+foot = h("span", { class: "cw-kind-foot" }, h("span", { class: "cw-badge cw-badge--teal", text: "متاح في حسابك ✓" }));
+} else {
+foot = h("span", { class: "cw-kind-foot", "data-guest-only": "1" }, h("span", { class: "cw-badge cw-badge--amber" }, icon("lock", 12), h("span", { text: "يحتاج تسجيل الدخول" })));
+}
+}
+var card2 = h(
+"button",
+{
+type: "button",
+class: "cw-kind cw-kind-card" + (S.kind === k.id ? " is-on" : ""),
+"aria-pressed": S.kind === k.id ? "true" : "false",
+onclick: function() {
+S.kind = k.id;
+if (k.id === "text") {
+S.print.grade = "";
+S.print.subject = "";
+if (["kind", "source", "types", "final"].indexOf(S.step) < 0) S.step = "kind";
+}
+rerender(false);
+}
+},
+h("span", { class: "cw-kind-head" }, tile(k.icon, k.tone, 24), h("span", { class: "cw-kind-t" }, h("strong", { text: k.title }), h("span", { text: k.sub }))),
+kindMiniPreview(k.id),
+h("ul", { class: "cw-kind-list cw-tone-" + k.tone }, k.bullets.map(function(b) {
+return h("li", {}, icon("check", 15), h("span", { text: b }));
+})),
+foot,
+h("span", { class: "cw-opt-check", "aria-hidden": "true" }, icon("check", 16))
+);
+grid.appendChild(card2);
+});
+wrap.appendChild(grid);
+if (S.kind === "plan") {
+wrap.appendChild(h(
+"div",
+{ class: "cw-card cw-plan-box", role: "status" },
+tile("target", "rose"),
+h(
+"div",
+{ class: "cw-plan-t" },
+h("strong", { text: "اضغط «التالي» لبناء حزمة أنشطة علاجية وإثرائية الآن، أو استورد درجات فصلك" }),
+h("p", { text: "يمكنك إكمال الخطوات هنا لتوليد أنشطة دعم وممارسة وإثراء قابلة للطباعة، أو الانتقال مباشرة إلى «النتائج والخطط» لبناء خطة تلقائية من كشف نور أو نتائج الاختبارات." }),
+h(
+"div",
+{ class: "cw-row" },
+h("a", { class: "cw-btn cw-btn--sm", href: "/wisaa/analytics" }, icon("target", 16), "بناء خطة من نتائج نور ←")
+)
+)
+));
+}
+return wrap;
+},
+stage: function() {
+var wrap = h("div", { class: "cw-view" });
+wrap.appendChild(lead("في أي مرحلة يدرس طلابك؟"));
+var list = h("div", { class: "cw-stage-grid" });
+STAGES.forEach(function(s) {
+list.appendChild(optionCard({
+on: S.stage === s.id,
+cls: "cw-stage-card cw-stage--" + s.tone,
+tile: tile(s.icon, s.tone, 24),
+title: s.title,
+sub: ar(s.grades.length) + " صفوف · " + s.sub,
+onclick: function() {
+if (S.stage !== s.id) {
+S.stage = s.id;
+S.grade = 0;
+S.units = [];
+S.skills = [];
+}
+S.print.grade = "";
+S.print.subject = "";
+nextAfter("stage");
+}
+}));
+});
+wrap.appendChild(list);
+wrap.appendChild(h("div", { class: "cw-tip" }, icon("bulb", 18), h("span", { text: "نعرض لك بعدها صفوف المرحلة وموادها، وتظهر شارة «وحدات جاهزة» حيث تتوفر بيانات وحدات ومهارات في وِساع." })));
+return wrap;
+},
+grade: function() {
+var st = stageObj();
+var wrap = h("div", { class: "cw-view" });
+wrap.appendChild(lead("اختر الصف في المرحلة " + (st ? st.title : "") + "."));
+var grid = h("div", { class: "cw-num-grid" });
+(st ? st.grades : []).forEach(function(g, i) {
+var n = i + 1;
+var gid = st.code + n;
+var ready = (DATA.units || []).some(function(u) {
+return u.gradeId === gid;
+});
+grid.appendChild(h(
+"button",
+{
+type: "button",
+class: "cw-num-tile" + (S.grade === n ? " is-on" : ""),
+"aria-pressed": S.grade === n ? "true" : "false",
+onclick: function() {
+if (S.grade !== n) {
+S.grade = n;
+S.units = [];
+S.skills = [];
+}
+S.print.grade = "";
+S.print.subject = "";
+nextAfter("grade");
+}
+},
+h("span", { class: "cw-num-big", text: ar(n) }),
+h("span", { class: "cw-num-l", text: g + " " + st.suffix }),
+ready ? h("span", { class: "cw-badge cw-badge--teal", text: "وحدات جاهزة" }) : null
+));
+});
+wrap.appendChild(grid);
+return wrap;
+},
+term: function() {
+var wrap = h("div", { class: "cw-view" });
+wrap.appendChild(lead("اختر الفصل الدراسي (نظام الفصلين المعتمد للعام ١٤٤٨ هـ، مع خيار الفصل الثالث عند الحاجة) ثم اضغط «التالي»."));
+var list = h("div", { class: "cw-list cw-list--2" });
+[1, 2].forEach(function(t) {
+list.appendChild(optionCard({
+on: S.term === t,
+tile: tile("cal", t === 1 ? "teal" : "sky"),
+title: t === 1 ? "الفصل الدراسي الأول" : "الفصل الدراسي الثاني",
+sub: t === 1 ? "الفصل الأول · العام الدراسي ١٤٤٨ هـ" : "الفصل الثاني · العام الدراسي ١٤٤٨ هـ",
+badge: currentTerm() === t ? "الحالي" : "",
+badgeCls: "cw-badge--teal",
+onclick: function() {
+if (S.term !== t) {
+S.term = t;
+S.units = [];
+S.skills = [];
+}
+rerender(false);
+}
+}));
+});
+wrap.appendChild(list);
+return wrap;
+},
+subject: function() {
+var wrap = h("div", { class: "cw-view" });
+wrap.appendChild(lead("اختر المادة " + forGradeLabel() + ". المواد المعلَّمة بـ«وحدات جاهزة» فيها وحدات ومهارات من بيانات وِساع؛ وبقية المواد تكتب موضوعها بنفسك."));
+var grid = h("div", { class: "cw-subj-grid" });
+subjectsForStage().forEach(function(s) {
+var ready = hasUnits(s.id);
+var displayTitle = s.id === "reading" ? (S.stage === "secondary" ? "الكفايات اللغوية" : S.stage === "middle" ? "لغتي الخالدة" : "لغتي") : s.id === "digital" ? "التقنية الرقمية" : s.title;
+grid.appendChild(optionCard({
+on: S.subject === s.id,
+cls: "cw-opt--subj",
+tile: tile(s.icon, s.tone),
+title: displayTitle,
+badge: ready ? "وحدات جاهزة" : "",
+badgeCls: "cw-badge--teal",
+onclick: function() {
+if (S.subject !== s.id) {
+S.subject = s.id;
+S.units = [];
+S.skills = [];
+}
+S.print.grade = "";
+S.print.subject = "";
+nextAfter("subject");
+}
+}));
+});
+wrap.appendChild(grid);
+return wrap;
+},
+units: function() {
+var wrap = h("div", { class: "cw-view" });
+var units = unitsFor(gradeId(), S.subject, S.term || 0);
+var otherUnits = otherTermUnits(gradeId(), S.subject, S.term || 0);
+if (!units.length) {
+wrap.appendChild(lead("لا توجد وحدات جاهزة لهذه المادة في هذا الصف بعد؛ اكتب الموضوع أو الدروس التي تريد الأسئلة عنها."));
+var ta = h("textarea", {
+class: "cw-input cw-textarea",
+rows: "4",
+id: "cw-topic",
+placeholder: "مثال: الوحدة الثانية — الدرس الأول والثاني (الجملة الاسمية)",
+"aria-label": "الموضوع أو الدروس",
+value: S.topic,
+oninput: function(e) {
+S.topic = e.target.value;
+touch();
+}
+});
+wrap.appendChild(h("div", { class: "cw-card" }, h("label", { class: "cw-label", for: "cw-topic", text: "الموضوع أو الدروس (مطلوب)" }), ta));
+return wrap;
+}
+wrap.appendChild(lead(isNonSchoolTrack()
+? "اختر قسمًا أو أكثر من مجالات " + trackName() + "، ويمكنك تحديد مهارات بعينها."
+: "اختر وحدة أو أكثر من مجالات " + subjectLabel() + " " + forGradeLabel() + (S.term ? " (" + termLabel() + ")" : "") + "، ويمكنك تحديد مهارات بعينها."));
+function buildUnitCard(u, i) {
+var on = S.units.indexOf(u.id) >= 0;
+var card2 = h("div", { class: "cw-unit" + (on ? " is-on" : "") });
+var mainBtn = h(
+"button",
+{ type: "button", class: "cw-unit-main", "aria-pressed": on ? "true" : "false", onclick: function() {
+if (on) {
+S.units = S.units.filter(function(x) {
+return x !== u.id;
+});
+S.skills = S.skills.filter(function(sk) {
+return u.skills.indexOf(sk) < 0 || selectedUnits().some(function(o) {
+return o.id !== u.id && o.skills.indexOf(sk) >= 0;
+});
+});
+} else S.units.push(u.id);
+rerender(false);
+} },
+h("span", { class: "cw-unit-num", "aria-hidden": "true" }, on ? icon("check", 18) : ar(i + 1)),
+h(
+"span",
+{ class: "cw-opt-body" },
+h("strong", { class: "cw-opt-title", text: u.title }),
+h("span", { class: "cw-opt-sub", text: nSkills(u.skills.length) + " · " + nModels(u.models) })
+)
+);
+card2.appendChild(mainBtn);
+if (on && u.skills.length) {
+var det = h("details", { class: "cw-skills" });
+if (u.skills.some(function(sk) {
+return S.skills.indexOf(sk) >= 0;
+})) det.open = true;
+det.appendChild(h("summary", {}, icon("next", 14), "اختيار مهارات محدّدة"));
+var chips = h("div", { class: "cw-chips" });
+u.skills.forEach(function(sk) {
+var son = S.skills.indexOf(sk) >= 0;
+chips.appendChild(h("button", { type: "button", class: "cw-chip" + (son ? " is-on" : ""), "aria-pressed": son ? "true" : "false", onclick: function(e) {
+if (S.skills.indexOf(sk) >= 0) S.skills = S.skills.filter(function(x) {
+return x !== sk;
+});
+else S.skills.push(sk);
+e.currentTarget.classList.toggle("is-on");
+e.currentTarget.setAttribute("aria-pressed", S.skills.indexOf(sk) >= 0 ? "true" : "false");
+touch();
+} }, sk));
+});
+det.appendChild(chips);
+det.appendChild(h("p", { class: "cw-hint", text: "دون تحديد تُغطّى كل مهارات الوحدة." }));
+card2.appendChild(det);
+}
+return card2;
+}
+var list = h("div", { class: "cw-list" });
+units.forEach(function(u, i) {
+list.appendChild(buildUnitCard(u, i));
+});
+wrap.appendChild(list);
+if (otherUnits.length) {
+var otherDet = h("details", { class: "cw-card cw-card--flat cw-more-types" });
+otherDet.appendChild(h("summary", {}, icon("layers", 17), "وحدات الفصول الدراسية الأخرى (" + nUnits(otherUnits.length) + " — اختياري للمراجعة الشاملة)", icon("down", 14)));
+var otherList = h("div", { class: "cw-list" });
+otherUnits.forEach(function(u, i) {
+otherList.appendChild(buildUnitCard(u, units.length + i));
+});
+otherDet.appendChild(otherList);
+wrap.appendChild(otherDet);
+}
+var extra = h("textarea", { class: "cw-input cw-textarea", rows: "2", id: "cw-extra-topic", placeholder: "مثال: ركّز على درس القسمة المطوّلة", value: S.extraTopic, oninput: function(e) {
+S.extraTopic = e.target.value;
+touch();
+} });
+wrap.appendChild(h("div", { class: "cw-card cw-card--flat" }, h("label", { class: "cw-label", for: "cw-extra-topic", text: "موضوع أو دروس إضافية (اختياري)" }), extra));
+return wrap;
+},
+source: function() {
+var wrap = h("div", { class: "cw-view" });
+wrap.appendChild(lead("الصق النص الذي تريد أسئلة منه، أو أرفق صورة صفحة لتكون مرجعًا لك."));
+var ta = h("textarea", { class: "cw-input cw-textarea", rows: "8", id: "cw-source", placeholder: "الصق هنا فقرة من الكتاب أو نص القراءة…", value: S.sourceText, oninput: function(e) {
+S.sourceText = e.target.value;
+touch();
+} });
+wrap.appendChild(h("div", { class: "cw-card" }, h("label", { class: "cw-label", for: "cw-source", text: "النص" }), ta, h("p", { class: "cw-hint", text: "يُضاف النص داخل الموجّه بوصفه بيانات مرجعية للأسئلة." })));
+var preview = h("div", { class: "cw-img-prev" });
+function paintImg() {
+preview.textContent = "";
+var src = S.sourceImage || tempImage;
+if (!src) return;
+preview.appendChild(h("img", { src, alt: "الصورة المرجعية التي أرفقتها" }));
+preview.appendChild(h("button", { type: "button", class: "cw-btn cw-btn--sm", onclick: function() {
+S.sourceImage = "";
+tempImage = "";
+S.sourceImageName = "";
+paintImg();
+touch();
+} }, icon("trash", 16), "إزالة الصورة"));
+}
+var file = h("input", { type: "file", accept: "image/*", id: "cw-image", class: "cw-file", onchange: async function(e) {
+var f = e.target.files && e.target.files[0];
+if (!f || !/^image\//.test(f.type)) return;
+if (f.size > 8 * 1024 * 1024) {
+await uiAlert("الصورة أكبر من ٨ ميغابايت؛ اختر صورة أصغر.", { title: "حجم الصورة كبير" });
+return;
+}
+var rd = new FileReader();
+rd.onload = function() {
+tempImage = String(rd.result || "");
+S.sourceImage = f.size <= 1.5 * 1024 * 1024 ? tempImage : "";
+S.sourceImageName = f.name.slice(0, 80);
+paintImg();
+touch();
+if (storageNote) note.textContent = storageNote;
+};
+rd.readAsDataURL(f);
+} });
+var note = h("p", { class: "cw-hint" });
+wrap.appendChild(h(
+"div",
+{ class: "cw-card" },
+h("label", { class: "cw-label", for: "cw-image", text: "صورة مرجعية (اختياري)" }),
+h("label", { class: "cw-drop", for: "cw-image" }, icon("image", 26), h("span", { text: "اختر صورة أو التقطها بالكاميرا" })),
+file,
+preview,
+h("p", { class: "cw-note" }, icon("info", 16), h("span", { text: "الصورة تبقى في متصفحك للعرض عليك فقط؛ لا نستخرج النص منها آليًا. يذكر الموجّه أنك سترفقها، فارفعها بنفسك مع الموجّه في أداة الذكاء." })),
+note
+));
+paintImg();
+return wrap;
+},
+types: function() {
+return viewTypes();
+},
+final: function() {
+return viewFinal();
+}
+};
+function nextAfter(step) {
+save();
+setTimeout(function() {
+if (S.step === step && validStep(step)) nextStep();
+else rerender(false);
+}, 140);
+rerender(false);
+}
+function setCount(id, n) {
+S.aiChooses = false;
+S.preset = "";
+var gs = groupsOf(id).slice();
+if (!gs.length) gs.push({ skill: "", count: 0 });
+var others = gs.slice(1).reduce(function(s, g) {
+return s + (Number(g.count) || 0);
+}, 0);
+gs[0] = Object.assign({}, gs[0], { count: Math.max(0, Math.min(60, n - others)) });
+if (n <= 0) gs = [{ skill: gs[0].skill, count: 0 }];
+S.groups[id] = gs;
+}
+function quickSkills() {
+var su = selectedUnits();
+var list = S.skills.length ? S.skills.slice() : [];
+su.forEach(function(u) {
+u.skills.forEach(function(sk) {
+if (list.indexOf(sk) < 0) list.push(sk);
+});
+});
+return (list.length ? list : GENERIC_SKILLS).slice(0, 8);
+}
+function stepper(value, onMinus, onPlus, label, disabledMinus) {
+return h(
+"span",
+{ class: "cw-stepper-ctl", role: "group", "aria-label": label },
+h("button", { type: "button", class: "cw-step-btn", "aria-label": "إنقاص " + label, disabled: !!disabledMinus, onclick: onMinus }, icon("minus", 16)),
+h("output", { class: "cw-step-val", dir: "ltr", "data-zero": Number(value) === 0 ? "1" : "0", text: String(value) }),
+h("button", { type: "button", class: "cw-step-btn", "aria-label": "زيادة " + label, onclick: onPlus }, icon("plus", 16))
+);
+}
+var openTypePanels = {};
+function typeRow(id) {
+var t = TYPES[id] || { nameAr: id };
+var n = countOf(id);
+var row = h("div", { class: "cw-type" + (n ? " is-on" : "") });
+var head = h("div", { class: "cw-type-head" });
+var addBtn = h(
+"button",
+{ type: "button", class: "cw-type-main", onclick: function() {
+if (!countOf(id)) {
+setCount(id, 1);
+rerender(false);
+}
+} },
+tile(TYPE_ICONS[id] || "list", n ? "teal" : "muted", 20),
+h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: t.nameAr }), h("span", { class: "cw-opt-sub" + (n ? " cw-ok" : ""), text: n ? nQuestions(n) : "غير مضمّن — اضغط لإضافته" }))
+);
+head.appendChild(addBtn);
+head.appendChild(stepper(n, function() {
+setCount(id, n - 1);
+rerender(false);
+}, function() {
+setCount(id, n + 1);
+rerender(false);
+}, t.nameAr, n === 0));
+row.appendChild(head);
+if (n) {
+var det = h("details", { class: "cw-type-more" });
+det.open = !!openTypePanels[id];
+det.addEventListener("toggle", function() {
+openTypePanels[id] = det.open;
+});
+det.appendChild(h("summary", {}, icon("sliders", 15), "المهارة والمجموعات", icon("down", 14)));
+groupsOf(id).forEach(function(g, gi) {
+var box = h("div", { class: "cw-group" });
+var inp = h("input", {
+class: "cw-input",
+type: "text",
+value: g.skill || "",
+placeholder: "المهارة (اختياري) — مثال: " + quickSkills()[0],
+"aria-label": "مهارة المجموعة " + ar(gi + 1),
+oninput: function(e) {
+S.groups[id][gi].skill = e.target.value;
+touch();
+}
+});
+var top = h("div", { class: "cw-group-top" }, h("strong", { text: gi === 0 ? "المهارة" : "مجموعة " + ar(gi + 1) }));
+if (gi > 0) {
+top.appendChild(stepper(Number(g.count) || 0, function() {
+S.groups[id][gi].count = Math.max(1, (Number(g.count) || 1) - 1);
+rerender(false);
+}, function() {
+S.groups[id][gi].count = Math.min(60, (Number(g.count) || 0) + 1);
+rerender(false);
+}, "أسئلة المجموعة " + ar(gi + 1), (Number(g.count) || 0) <= 1));
+top.appendChild(h("button", { type: "button", class: "cw-icon-btn", "aria-label": "حذف المجموعة " + ar(gi + 1), onclick: function() {
+S.groups[id].splice(gi, 1);
+rerender(false);
+} }, icon("trash", 16)));
+}
+box.appendChild(top);
+box.appendChild(inp);
+var chips = h("div", { class: "cw-chips cw-chips--sm" });
+quickSkills().forEach(function(sk) {
+chips.appendChild(h("button", { type: "button", class: "cw-chip" + (g.skill === sk ? " is-on" : ""), onclick: function() {
+S.groups[id][gi].skill = sk;
+openTypePanels[id] = true;
+rerender(false);
+} }, sk));
+});
+box.appendChild(chips);
+det.appendChild(box);
+});
+det.appendChild(h("button", { type: "button", class: "cw-add-group", onclick: function() {
+S.groups[id].push({ skill: "", count: 1 });
+openTypePanels[id] = true;
+S.aiChooses = false;
+rerender(false);
+} }, icon("plus", 16), "أضف مجموعة بمهارة أخرى"));
+row.appendChild(det);
+}
+return row;
+}
+function viewTypes() {
+var wrap = h("div", { class: "cw-view" });
+wrap.appendChild(lead("ابدأ بشكل جاهز، ثم عدّل عدد كل نوع."));
+var pr = h("div", { class: "cw-presets" });
+PRESETS.forEach(function(p) {
+var on = p.id === "ai" ? S.aiChooses : S.preset === p.id;
+pr.appendChild(h("button", { type: "button", class: "cw-preset" + (on ? " is-on" : ""), "aria-pressed": on ? "true" : "false", onclick: function() {
+if (p.id === "ai") {
+S.aiChooses = true;
+S.preset = "ai";
+S.groups = {};
+} else {
+S.aiChooses = false;
+S.preset = p.id;
+S.groups = {};
+Object.keys(p.counts).forEach(function(id) {
+if (TYPES[id]) S.groups[id] = [{ skill: "", count: p.counts[id] }];
+});
+}
+rerender(false);
+} }, h("span", { class: "cw-preset-ico cw-tone-" + p.tone }, icon(p.icon, 22)), h("strong", { text: p.title }), h("span", { text: p.total ? ar(p.total) : "حسب المحتوى" })));
+});
+wrap.appendChild(pr);
+if (S.aiChooses) {
+wrap.appendChild(h(
+"div",
+{ class: "cw-card cw-ai-box" },
+tile("wand", "indigo"),
+h("div", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "سيختار الذكاء أنواع الأسئلة المناسبة" }), h("span", { class: "cw-opt-sub", text: "حدّد العدد الكلي فقط؛ أو عدّل أي نوع بالأسفل لتتحكم بنفسك." })),
+stepper(S.aiTotal, function() {
+S.aiTotal = Math.max(5, S.aiTotal - 5);
+rerender(false);
+}, function() {
+S.aiTotal = Math.min(60, S.aiTotal + 5);
+rerender(false);
+}, "العدد الكلي", S.aiTotal <= 5)
+));
+}
+var card2 = h("div", { class: "cw-card cw-types" });
+mainTypes.forEach(function(id) {
+card2.appendChild(typeRow(id));
+});
+wrap.appendChild(card2);
+if (otherTypes.length) {
+var more = h("details", { class: "cw-card cw-more-types" });
+if (otherTypes.some(function(id) {
+return countOf(id) > 0;
+})) more.open = true;
+more.appendChild(h("summary", {}, icon("layers", 18), "أنواع أخرى (" + ar(otherTypes.length) + ")", icon("down", 14)));
+otherTypes.forEach(function(id) {
+more.appendChild(typeRow(id));
+});
+wrap.appendChild(more);
+}
+wrap.appendChild(h("p", { class: "cw-total", "aria-live": "polite" }, "المجموع: ", h("strong", { text: nQuestions(total()) })));
+return wrap;
+}
+function summaryRows() {
+var rows = [["النوع", kindObj() ? kindObj().title : "—"]];
+if (S.kind === "text") {
+rows.push(["المصدر", [S.sourceText.trim() ? "نص (" + ar(S.sourceText.trim().length) + " حرفًا)" : "", S.sourceImage || tempImage ? "صورة مرجعية" : ""].filter(Boolean).join(" + ") || "—"]);
+} else if (isNonSchoolTrack()) {
+rows.push(["المسار", trackName() || "—"]);
+var suT = selectedUnits();
+rows.push([hasUnits() ? "الأقسام" : "الموضوع", hasUnits() ? suT.map(function(u) {
+return u.title;
+}).join("، ") + (S.extraTopic.trim() ? (suT.length ? " + " : "") + S.extraTopic.trim() : "") || "—" : S.topic.trim() || "—"]);
+if (S.skills.length) rows.push(["المهارات", S.skills.join("، ")]);
+} else {
+rows.push(["الصف", gradeLabel() || "—"], ["الفصل", termLabel() || "—"], ["المادة", subjectLabel() || "—"]);
+var su = selectedUnits();
+rows.push([hasUnits() ? "الوحدات" : "الموضوع", hasUnits() ? su.map(function(u) {
+return u.title;
+}).join("، ") + (S.extraTopic.trim() ? (su.length ? " + " : "") + S.extraTopic.trim() : "") || "—" : S.topic.trim() || "—"]);
+if (S.skills.length) rows.push(["المهارات", S.skills.join("، ")]);
+}
+if (S.trackId && trackName() && !isNonSchoolTrack()) rows.push(["المسار", trackName()]);
+rows.push(["الأسئلة", S.aiChooses ? nQuestions(S.aiTotal) + " — يختار الذكاء الأنواع" : activeTypes().map(function(id) {
+return ((TYPES[id] || {}).nameAr || id) + " (" + ar(countOf(id)) + ")";
+}).join("، ") + " — الإجمالي: " + nQuestions(total())]);
+return rows;
+}
+function seg(options, value, onPick, label) {
+return h("div", { class: "cw-seg", role: "group", "aria-label": label }, options.map(function(o) {
+return h("button", { type: "button", class: value === o[0] ? "is-on" : "", "aria-pressed": value === o[0] ? "true" : "false", onclick: function() {
+onPick(o[0]);
+} }, o[1]);
+}));
+}
+function toggle(label, value, onChange, id) {
+return h(
+"label",
+{ class: "cw-toggle", for: id },
+h("span", { text: label }),
+h("input", { type: "checkbox", id, role: "switch", checked: !!value, onchange: function(e) {
+onChange(e.target.checked);
+} }),
+h("span", { class: "cw-switch", "aria-hidden": "true" })
+);
+}
+function copyText(text, btn, doneLabel) {
+function ok() {
+btn.classList.add("is-copied");
+var lab = btn.querySelector(".cw-copy-l");
+var old = lab ? lab.textContent : "";
+if (lab) lab.textContent = doneLabel || "نُسخ ✓";
+setTimeout(function() {
+btn.classList.remove("is-copied");
+if (lab) lab.textContent = old;
+}, 2200);
+}
+function fallback() {
+var ta = h("textarea", { class: "cw-offscreen", "aria-hidden": "true" });
+ta.value = text;
+document.body.appendChild(ta);
+ta.select();
+var good = false;
+try {
+good = document.execCommand("copy");
+} catch (e) {
+good = false;
+}
+ta.remove();
+if (good) ok();
+else void uiAlert("تعذر النسخ تلقائيًا؛ افتح «اعرض الموجّه» وانسخه يدويًا.", { title: "تعذر النسخ التلقائي" });
+}
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback);
+else fallback();
+}
+function viewFinal() {
+var wrap = h("div", { class: "cw-view" });
+var sum = h("dl", { class: "cw-card cw-summary-card" });
+summaryRows().forEach(function(r) {
+sum.appendChild(h("div", { class: "cw-sum-row" }, h("dt", { text: r[0] }), h("dd", { text: r[1] })));
+});
+wrap.appendChild(sum);
+var det = h("details", { class: "cw-card cw-extra" });
+det.open = !!S.extraOpen;
+det.addEventListener("toggle", function() {
+S.extraOpen = det.open;
+save();
+});
+det.appendChild(h("summary", {}, icon("sliders", 20), h("strong", { text: "خيارات إضافية" }), h("span", { class: "cw-opt-sub", text: "الطلاب، الخيارات القصيرة، الشرح، تعليماتك" }), icon("down", 14)));
+var body = h("div", { class: "cw-extra-body" });
+body.appendChild(h(
+"div",
+{ class: "cw-field" },
+h("span", { class: "cw-label", text: "الطلاب" }),
+seg([["all", "الكل"], ["boys", "بنين"], ["girls", "بنات"]], S.audience, function(v) {
+S.audience = v;
+rerender(false);
+}, "الطلاب")
+));
+body.appendChild(toggle("خيارات قصيرة", S.shortOptions, function(v) {
+S.shortOptions = v;
+touch();
+refreshPromptBox();
+}, "cw-t-short"));
+body.appendChild(toggle("شرح لكل سؤال", S.explain, function(v) {
+S.explain = v;
+touch();
+refreshPromptBox();
+}, "cw-t-explain"));
+body.appendChild(toggle("أشكال ورسوم", S.figures, function(v) {
+S.figures = v;
+touch();
+refreshPromptBox();
+}, "cw-t-figures"));
+var instr = h("textarea", {
+class: "cw-input cw-textarea",
+rows: "3",
+id: "cw-instr",
+maxlength: "1500",
+placeholder: "مثال: اجعل نصف الأسئلة عن المسائل اللفظية",
+value: S.extraInstr,
+oninput: function(e) {
+S.extraInstr = e.target.value;
+touch();
+schedulePromptBox();
+}
+});
+body.appendChild(h(
+"div",
+{ class: "cw-field" },
+h("label", { class: "cw-label", for: "cw-instr", text: "تعليمات إضافية للذكاء" }),
+instr,
+h("div", { class: "cw-chips cw-chips--sm" }, QUICK_INSTR.map(function(q) {
+return h("button", { type: "button", class: "cw-chip", onclick: function() {
+if (S.extraInstr.indexOf(q) >= 0) return;
+S.extraInstr = (S.extraInstr.trim() ? S.extraInstr.trim() + "\n" : "") + q;
+instr.value = S.extraInstr;
+touch();
+refreshPromptBox();
+} }, icon("plus", 13), q);
+}))
+));
+det.appendChild(body);
+wrap.appendChild(det);
+var inappStatus = h("p", { class: "cw-alert", id: "cw-inapp-status", hidden: true, role: "status" });
+wrap.appendChild(h(
+"section",
+{ class: "cw-card cw-inapp-hero", "aria-label": "التوليد والتجميع المباشر داخل وِساع" },
+h("div", { class: "cw-card-head" }, tile("spark", "teal"), h("div", {}, h("h2", { class: "cw-h2", text: "أنشئ أسئلتك فورًا داخل وِساع" }), h("p", { class: "cw-opt-sub", text: "بنقرة واحدة دون الحاجة للانتقال إلى أداة خارجية، مع إمكانية تعديل كل سؤال قبل الطباعة." }))),
+h(
+"div",
+{ class: "cw-inapp-grid" },
+h("button", { type: "button", class: "cw-inapp-btn cw-inapp-btn--primary", id: "cw-gen-inapp", onclick: function(e) {
+generateInApp(e.currentTarget, inappStatus);
+} }, h("span", { class: "cw-copy-ico" }, icon("spark", 22)), h("span", { class: "cw-opt-body" }, h("strong", { text: "توليد أسئلة ذكي داخل وِساع" }), h("span", { text: "يبني الأسئلة تلقائيًا من الموضوع أو النص المختار مباشرة" }))),
+h("button", { type: "button", class: "cw-inapp-btn cw-inapp-btn--bank", id: "cw-bank-assemble", onclick: function(e) {
+assembleFromBank(e.currentTarget, inappStatus, { allowDefaultFallback: S.kind === "text" });
+} }, tile("layers", "amber", 22), h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "تجميع ذكي فوري من بنك وِساع (٣٢٦ نموذجًا)" }), h("span", { class: "cw-opt-sub", text: "يُخرج اختبار A4 سعوديًا بـ ٤ نماذج (أ–د) في أقل من ٣٠ ثانية" })))
+),
+inappStatus
+));
+wrap.appendChild(h("button", { type: "button", class: "cw-own", id: "cw-own", onclick: function() {
+S.phase = 2;
+rerender(true);
+} }, "لدي أسئلتي — سأكتبها أو ألصقها ←"));
+var copyBtn = h("button", { type: "button", class: "cw-copy-big", id: "cw-copy", onclick: async function(e) {
+var b = e.currentTarget;
+try {
+var t = await getPrompt();
+copyText(t, b, "نُسخ الموجّه ✓");
+} catch (err) {
+await uiAlert(err && err.message ? err.message : "تعذر تجهيز الموجّه.", { title: "تنبيه" });
+}
+} }, h("span", { class: "cw-copy-ico" }, icon("copy", 22)), h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-copy-l", text: "انسخ الموجّه" }), h("span", { text: "ثم الصقه في أي أداة ذكاء خارجية" })));
+var guide = h(
+"ol",
+{ class: "cw-guide" },
+h("li", {}, h("span", { class: "cw-num", text: "١" }), h("div", {}, h("strong", { text: "انسخ الموجّه" }), h("span", { text: "فيه كل ما اخترته" }))),
+h("li", { class: "cw-guide-btn" }, copyBtn),
+h("li", {}, h("span", { class: "cw-num", text: "٢" }), h("div", {}, h("strong", { text: "الصقه في أي أداة ذكاء" }), h("span", { text: "انتظر حتى يكتمل الرد، ثم انسخ الرد كله" }))),
+h("li", {}, h("span", { class: "cw-num", text: "٣" }), h("div", {}, h("strong", { text: "الصق الرد هنا" }), h("span", { text: "نحوّله إلى ورقة كما تُطبع" })))
+);
+var promptBox = h("div", { class: "cw-prompt-box", id: "cw-prompt-box", hidden: !S.showPrompt });
+var showBtn = h("button", { type: "button", class: "cw-btn", id: "cw-show-prompt", "aria-expanded": S.showPrompt ? "true" : "false", "aria-controls": "cw-prompt-box", onclick: function(e) {
+S.showPrompt = !S.showPrompt;
+save();
+promptBox.hidden = !S.showPrompt;
+e.currentTarget.setAttribute("aria-expanded", S.showPrompt ? "true" : "false");
+e.currentTarget.lastChild.textContent = S.showPrompt ? "أخفِ الموجّه" : "اعرض الموجّه";
+if (S.showPrompt) refreshPromptBox();
+} }, icon("eye", 18), h("span", { text: S.showPrompt ? "أخفِ الموجّه" : "اعرض الموجّه" }));
+var extPromptDet = h(
+"details",
+{ class: "cw-card cw-card--flat cw-extra cw-ext-prompt", id: "cw-ext-prompt" },
+h("summary", {}, icon("copy", 18), h("strong", { text: "أو استخدم موجّهًا لنسخه لأداة ذكاء خارجية" }), h("span", { class: "cw-opt-sub", text: "اختياري — لنسخ الموجّه يدويًا إلى ChatGPT أو غيره" }), icon("down", 14)),
+h("div", { class: "cw-extra-body" }, guide, h("div", { class: "cw-row cw-row--center" }, showBtn), promptBox)
+);
+wrap.appendChild(extPromptDet);
+if (S.showPrompt) setTimeout(refreshPromptBox, 0);
+return wrap;
+}
+var promptTimer = null;
+function schedulePromptBox() {
+clearTimeout(promptTimer);
+promptTimer = setTimeout(refreshPromptBox, 400);
+}
+async function refreshPromptBox() {
+var box = $("cw-prompt-box");
+if (!box || box.hidden) return;
+box.textContent = "";
+box.appendChild(h("p", { class: "cw-hint", text: "جارٍ بناء الموجّه…" }));
+try {
+var t = await getPrompt();
+box.textContent = "";
+var pre = h("textarea", { class: "cw-input cw-prompt-text", readonly: true, rows: "14", "aria-label": "نص الموجّه الكامل" });
+pre.value = t;
+box.appendChild(pre);
+box.appendChild(h(
+"div",
+{ class: "cw-row" },
+h("button", { type: "button", class: "cw-btn cw-btn--sm", onclick: function(e) {
+copyText(t, e.currentTarget, "نُسخ ✓");
+} }, icon("copy", 16), h("span", { class: "cw-copy-l", text: "انسخ" })),
+h("span", { class: "cw-hint", text: ar(t.length) + " حرفًا" })
+));
+} catch (err) {
+box.textContent = "";
+box.appendChild(h("p", { class: "cw-alert cw-alert--warn", text: err.message }));
+}
+}
+function viewQuestions() {
+var wrap = h("div", { class: "cw-view cw-view--wide" });
+var qInappStatus = h("p", { class: "cw-alert", id: "cw-q-inapp-status", hidden: !S.genNote, role: "status" });
+if (S.genNote) {
+qInappStatus.className = "cw-alert cw-alert--ok";
+qInappStatus.textContent = S.genNote;
+}
+wrap.appendChild(h(
+"section",
+{ class: "cw-card cw-q-quickbar", "aria-label": "توليد أو تجميع فوري داخل وِساع" },
+h("div", { class: "cw-inapp-grid" },
+h("button", { type: "button", class: "cw-inapp-btn cw-inapp-btn--primary", id: "cw-q-ai-btn", onclick: function(e) {
+generateInApp(e.currentTarget, qInappStatus);
+} }, h("span", { class: "cw-copy-ico" }, icon("spark", 19)), h("span", { class: "cw-opt-body" }, h("strong", { text: "توليد أسئلة ذكي داخل وِساع" }), h("span", { text: "توليد مباشر من موضوعك أو نصك دون نسخ خارجي" }))),
+h("button", { type: "button", class: "cw-inapp-btn cw-inapp-btn--bank", id: "cw-q-bank-btn", onclick: function(e) {
+assembleFromBank(e.currentTarget, qInappStatus, { allowDefaultFallback: S.kind === "text" });
+} }, tile("layers", "amber", 19), h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "تجميع ذكي فوري من بنك وِساع (٣٢٦ نموذجًا)" }), h("span", { class: "cw-opt-sub", text: "اختبار سعودي A4 بـ ٤ نماذج في أقل من ٣٠ ثانية" })))
+),
+qInappStatus
+));
+var ta = h("textarea", {
+class: "cw-input cw-textarea cw-raw",
+id: "cw-raw",
+rows: "10",
+placeholder: "الصق رد الذكاء الاصطناعي هنا…\n\nأو اكتب أسئلتك بهذه الصيغة:\n1. نص السؤال\nأ) خيار\nب) خيار\nالإجابة: …\nالشرح: …",
+value: S.raw,
+"aria-label": "رد الذكاء الاصطناعي أو أسئلتك",
+oninput: function(e) {
+S.raw = e.target.value;
+if (S.parsed) {
+S.parsed = false;
+badge.hidden = true;
+}
+touch();
+}
+});
+var badge = h("span", { class: "cw-badge cw-badge--blue", text: "قُرئ ✓", hidden: !S.parsed });
+var status = h("p", { class: "cw-hint", "aria-live": "polite" });
+var pasteBtn = h("button", { type: "button", class: "cw-btn", onclick: async function() {
+if (!(navigator.clipboard && navigator.clipboard.readText)) {
+status.textContent = "المتصفح لا يسمح بالقراءة من الحافظة؛ اضغط داخل المربع ثم Ctrl+V (أو اضغط مطولًا واختر لصق).";
+ta.focus();
+return;
+}
+try {
+var t = await navigator.clipboard.readText();
+if (!t) {
+status.textContent = "الحافظة فارغة.";
+return;
+}
+ta.value = t;
+S.raw = t;
+S.parsed = false;
+touch();
+status.textContent = "لُصق النص من الحافظة.";
+} catch (e) {
+status.textContent = "لم يُسمح بالقراءة من الحافظة؛ الصق يدويًا داخل المربع (Ctrl+V).";
+ta.focus();
+}
+} }, icon("paste", 18), "لصق من الحافظة");
+var readBtn = h("button", { type: "button", class: "cw-btn cw-btn--main", id: "cw-parse", onclick: async function(e) {
+var b = e.currentTarget;
+if (!S.raw.trim()) {
+status.textContent = "الصق الرد أولًا.";
+ta.focus();
+return;
+}
+b.disabled = true;
+status.textContent = "جارٍ قراءة الأسئلة…";
+var r = await api("/api/wisaa/content/parse", { rawText: S.raw.slice(0, 2e5) });
+b.disabled = false;
+if (!r.ok) {
+status.textContent = r.message;
+return;
+}
+S.items = (r.data.items || []).map(function(q) {
+return { id: q.id, type: q.type, stem: q.stem, options: (q.options || []).map(function(o) {
+return { id: o.id, text: o.text };
+}), answerKey: q.answerKey, explanation: q.explanation || "", skillId: q.skillId || null, difficulty: q.difficulty || "medium", media: q.media || null, passage: q.passage || null, subQuestions: Array.isArray(q.subQuestions) && q.subQuestions.length ? q.subQuestions : null, rubric: q.rubric || null, unit: q.unit || null, tolerance: q.tolerance == null ? null : q.tolerance, sourceType: q.sourceType || "ai_generated_draft" };
+});
+S.issues = (r.data.issues || []).map(function(i) {
+return i.messageAr || "";
+}).filter(Boolean);
+S.parsed = true;
+S.genNote = "";
+S.genSource = "pasted";
+S.bankAssembled = false;
+S.print.exclude = {};
+S.saved = null;
+formsCache = { sig: "", data: null };
+if (!S.title) S.title = defaultTitle();
+rerender(false);
+var res = $("cw-results");
+if (res) res.scrollIntoView({ behavior: "smooth", block: "start" });
+} }, S.parsed ? "اقرأ التعديلات" : "اقرأ الأسئلة");
+wrap.appendChild(h(
+"section",
+{ class: "cw-card" },
+h("div", { class: "cw-card-head" }, tile("paste", "teal"), h("div", {}, h("h2", { class: "cw-h2", text: "الصق أسئلتك أو رد أداة الذكاء" }), h("p", { class: "cw-opt-sub", text: "اكتب أسئلتك مباشرة أو الصق رد أداة ذكاء خارجية ليُحوَّل فورًا إلى ورقة A4." })), badge),
+ta,
+h("div", { class: "cw-row" }, pasteBtn, readBtn),
+status
+));
+if (S.parsed || S.items.length) wrap.appendChild(resultsSection());
+return wrap;
+}
+function defaultTitle() {
+var k = S.kind === "worksheet" ? "ورقة عمل" : S.kind === "plan" ? "أنشطة علاجية وإثرائية" : "اختبار";
+if (S.kind === "text") return "أسئلة على النص";
+if (isNonSchoolTrack()) return [k, trackName()].filter(Boolean).join(" — ");
+return [k, subjectLabel(), gradeLabel()].filter(Boolean).join(" — ");
+}
+function sheetBase() {
+return { title: S.title || defaultTitle(), gradeLabel: S.kind === "text" ? "" : isNonSchoolTrack() ? trackName() : gradeLabel(), subjectLabel: S.kind === "text" ? "" : subjectLabel(), termLabel: S.kind === "text" || isNonSchoolTrack() ? "" : termLabel() };
+}
+function resultsSection() {
+var sec = h("section", { class: "cw-results", id: "cw-results" });
+var types = {};
+S.items.forEach(function(q) {
+types[q.type] = 1;
+});
+sec.appendChild(h(
+"div",
+{ class: "cw-card" },
+h("div", { class: "cw-card-head" }, tile("tf", "sky"), h("div", {}, h("h2", { class: "cw-h2", text: S.items.length ? "جاهزة للمراجعة" : "لم نجد أسئلة صالحة بعد" }), h("p", { class: "cw-opt-sub", text: "هذا ما وجدناه في الرد" }))),
+h(
+"div",
+{ class: "cw-stats" },
+h("div", { class: "cw-stat" }, h("strong", { text: ar(S.items.length) }), h("span", { text: "سؤال صالح" })),
+h("div", { class: "cw-stat" + (S.issues.length ? " cw-stat--warn" : "") }, h("strong", { text: ar(S.issues.length) }), h("span", { text: "يحتاج مراجعة" })),
+h("div", { class: "cw-stat" }, h("strong", { text: ar(Object.keys(types).length) }), h("span", { text: "نوع" }))
+),
+S.issues.length ? h(
+"div",
+{ class: "cw-alert cw-alert--warn", role: "status" },
+h("strong", { text: "عناصر لم تُقرأ ولن تدخل الورقة:" }),
+h("ul", {}, S.issues.slice(0, 20).map(function(m) {
+return h("li", { text: m });
+})),
+h("p", { class: "cw-hint", text: "صحّحها في المربع أعلاه ثم اضغط «اقرأ التعديلات»، أو أضفها يدويًا بزر «أضف سؤالًا»." })
+) : null,
+h(
+"div",
+{ class: "cw-field" },
+h("label", { class: "cw-label", for: "cw-title-in", text: "عنوان الورقة" }),
+h("input", { class: "cw-input", id: "cw-title-in", type: "text", maxlength: "160", value: S.title || defaultTitle(), oninput: function(e) {
+S.title = e.target.value;
+touch();
+var pt = document.querySelector(".cw-paper-card .cp-title");
+if (pt) pt.textContent = S.title || defaultTitle();
+} })
+)
+));
+var checks = h(
+"div",
+{ class: "cw-card" },
+h("h2", { class: "cw-h2" }, icon("check", 20), "راجع قبل الاعتماد"),
+h("p", { class: "cw-opt-sub", text: "أسئلة الذكاء الاصطناعي مسودة؛ أنت المسؤول عن صحتها قبل الطباعة." })
+);
+CHECKS.forEach(function(c, i) {
+var id = "cw-chk-" + i;
+checks.appendChild(h("label", { class: "cw-check", for: id }, h("input", { type: "checkbox", id, checked: !!S.checks[i], onchange: function(e) {
+S.checks[i] = e.target.checked;
+touch();
+cnt.textContent = checkCount();
+} }), h("span", { text: c })));
+});
+var cnt = h("p", { class: "cw-hint", text: checkCount() });
+checks.appendChild(cnt);
+sec.appendChild(checks);
+var prevCard = h("div", { class: "cw-card cw-paper-card" });
+prevCard.appendChild(h("div", { class: "cw-card-head" }, tile("eye", "teal"), h("div", {}, h("h2", { class: "cw-h2", text: "اعرض الورقة كما تُطبع" }), h("p", { class: "cw-opt-sub", text: "اضغط ✎ لتعديل نص السؤال أو خياراته أو إجابته، أو 🗑 لحذفه." }))));
+var holder = h("div", { class: "cw-paper-wrap" });
+holder.appendChild(P.render(Object.assign(sheetBase(), { items: S.items }), { header: "simple", digits: S.print.digits, color: S.print.color, gradeTable: false, studentInfo: false, total: S.items.length, decorate: decorateEditable }));
+prevCard.appendChild(holder);
+prevCard.appendChild(h("button", { type: "button", class: "cw-add-group", onclick: function() {
+var q = { id: "wq_manual_" + Date.now().toString(36), type: "mcq", stem: "", options: [{ id: "opt_1", text: "" }, { id: "opt_2", text: "" }, { id: "opt_3", text: "" }, { id: "opt_4", text: "" }], answerKey: "", explanation: "", sourceType: "teacher_authored" };
+S.items.push(q);
+S.editing = q.id;
+S.parsed = true;
+if (!S.title) S.title = defaultTitle();
+rerender(false);
+var ed = document.querySelector(".cw-editor textarea");
+if (ed) {
+ed.focus();
+ed.scrollIntoView({ block: "center" });
+}
+} }, icon("plus", 16), "أضف سؤالًا يدويًا"));
+sec.appendChild(prevCard);
+return sec;
+}
+function checkCount() {
+var n = CHECKS.filter(function(c, i) {
+return S.checks[i];
+}).length;
+return "راجعت " + ar(n) + " من " + ar(CHECKS.length);
+}
+function decorateEditable(node, q, i) {
+var idx = S.items.indexOf(q);
+if (S.editing === q.id) {
+node.textContent = "";
+node.classList.add("cp-q--editing");
+node.appendChild(editor(q, idx));
+return;
+}
+var tools = h(
+"span",
+{ class: "cw-q-tools" },
+h("button", { type: "button", class: "cw-icon-btn", "aria-label": "تعديل السؤال " + ar(i + 1), title: "تعديل", onclick: function() {
+S.editing = q.id;
+rerender(false);
+var ed = document.querySelector(".cw-editor textarea");
+if (ed) ed.focus();
+} }, icon("edit", 16)),
+h("button", { type: "button", class: "cw-icon-btn cw-icon-btn--danger", "aria-label": "حذف السؤال " + ar(i + 1), title: "حذف", onclick: async function() {
+if (!(await uiConfirm("حذف السؤال " + ar(i + 1) + "؟", { title: "حذف السؤال", danger: true, okLabel: "حذف" }))) return;
+var curIdx = S.items.indexOf(q);
+if (curIdx >= 0) S.items.splice(curIdx, 1);
+formsCache = { sig: "", data: null };
+rerender(false);
+} }, icon("trash", 16))
+);
+node.appendChild(tools);
+node.appendChild(h("p", { class: "cw-q-key" }, h("span", { text: "الإجابة: " }), h("strong", { text: P.keyText(q, S.print.digits) })));
+}
+function editor(q, idx) {
+var OPT = ["mcq", "true_false", "multi_select", "missing_letter", "harakat_practice"];
+var draft = structuredClone(q);
+var form = h("div", { class: "cw-editor" });
+var err = h("p", { class: "cw-alert cw-alert--warn", hidden: true, role: "alert" });
+var stemIn = h("textarea", { class: "cw-input cw-textarea", rows: "2", "aria-label": "نص السؤال", value: draft.stem, oninput: function(e) {
+draft.stem = e.target.value;
+} });
+var typeSel = h("select", { class: "cw-input", "aria-label": "نوع السؤال", onchange: function(e) {
+draft.type = e.target.value;
+paintOpts();
+} });
+(DATA.types || []).forEach(function(t) {
+var o = h("option", { value: t.id, text: t.nameAr });
+if (t.id === draft.type) o.selected = true;
+typeSel.appendChild(o);
+});
+form.appendChild(h("label", { class: "cw-label", text: "نص السؤال" }));
+form.appendChild(stemIn);
+form.appendChild(h("label", { class: "cw-label", text: "النوع" }));
+form.appendChild(typeSel);
+var optsBox = h("div", { class: "cw-edit-opts" });
+form.appendChild(optsBox);
+var exIn = h("textarea", { class: "cw-input cw-textarea", rows: "2", "aria-label": "الشرح", value: draft.explanation || "", oninput: function(e) {
+draft.explanation = e.target.value;
+} });
+function keyIdx() {
+var k = P.keyIndexes(draft);
+return k.length ? k[0] : -1;
+}
+function paintOpts() {
+optsBox.textContent = "";
+if (OPT.indexOf(draft.type) >= 0) {
+if (!Array.isArray(draft.options)) draft.options = [];
+if (draft.type === "true_false" && draft.options.length < 2) draft.options = [{ id: "opt_1", text: "صواب" }, { id: "opt_2", text: "خطأ" }];
+var isMulti = draft.type === "multi_select";
+var kis = P.keyIndexes(draft);
+if (isMulti && !Array.isArray(draft._keyIdxs)) draft._keyIdxs = kis.slice();
+var ki = !isMulti ? draft._keyIdx !== void 0 ? draft._keyIdx : kis.length ? kis[0] : -1 : -1;
+optsBox.appendChild(h("span", { class: "cw-label", text: isMulti ? "الخيارات (حدّد كل إجابة صحيحة)" : "الخيارات (اختر الصحيح)" }));
+draft.options.forEach(function(o, j) {
+var selCtrl = isMulti ? h("input", { type: "checkbox", checked: draft._keyIdxs.indexOf(j) >= 0, "aria-label": "الخيار " + P.LETTERS[j] + " صحيح", onchange: function(e) {
+if (e.target.checked) {
+if (draft._keyIdxs.indexOf(j) < 0) draft._keyIdxs.push(j);
+} else draft._keyIdxs = draft._keyIdxs.filter(function(x) {
+return x !== j;
+});
+draft.answerKey = draft._keyIdxs.map(function(idx2) {
+return draft.options[idx2] ? draft.options[idx2].text : "";
+}).filter(Boolean);
+} }) : h("input", { type: "radio", name: "cw-key-" + q.id, checked: ki === j, "aria-label": "الخيار " + P.LETTERS[j] + " صحيح", onchange: function() {
+draft.answerKey = o.text;
+draft._keyIdx = j;
+} });
+var inp = h("input", { class: "cw-input", type: "text", value: o.text, "aria-label": "نص الخيار " + P.LETTERS[j], oninput: function(e) {
+var wasKey = !isMulti && (draft._keyIdx === j || keyIdx() === j);
+o.text = e.target.value;
+if (isMulti) draft.answerKey = draft._keyIdxs.map(function(idx2) {
+return draft.options[idx2] ? draft.options[idx2].text : "";
+}).filter(Boolean);
+else if (wasKey) {
+draft.answerKey = o.text;
+draft._keyIdx = j;
+}
+} });
+var del = h("button", { type: "button", class: "cw-icon-btn", "aria-label": "حذف الخيار " + P.LETTERS[j], disabled: draft.options.length <= 2, onclick: function() {
+draft.options.splice(j, 1);
+if (isMulti) {
+draft._keyIdxs = draft._keyIdxs.filter(function(x) {
+return x !== j;
+}).map(function(x) {
+return x > j ? x - 1 : x;
+});
+draft.answerKey = draft._keyIdxs.map(function(idx2) {
+return draft.options[idx2] ? draft.options[idx2].text : "";
+}).filter(Boolean);
+} else {
+if (draft._keyIdx === j) {
+draft.answerKey = "";
+draft._keyIdx = -1;
+} else if (draft._keyIdx > j) draft._keyIdx--;
+}
+paintOpts();
+} }, icon("x", 14));
+optsBox.appendChild(h("div", { class: "cw-edit-opt" }, selCtrl, h("b", { text: P.LETTERS[j] }), inp, del));
+});
+if (draft.options.length < 6) optsBox.appendChild(h("button", { type: "button", class: "cw-btn cw-btn--sm", onclick: function() {
+draft.options.push({ id: "opt_" + (draft.options.length + 1) + "_" + Date.now().toString(36).slice(-3), text: "" });
+paintOpts();
+} }, icon("plus", 14), "خيار"));
+} else {
+var k = draft.answerKey;
+var val = k === null || k === void 0 ? "" : typeof k === "object" ? JSON.stringify(k) : String(k);
+optsBox.appendChild(h("label", { class: "cw-label", text: ["matching", "word_image_match", "image_labeling", "classification"].indexOf(draft.type) >= 0 ? 'الإجابة (كائن JSON: {"العنصر": "ما يقابله"})' : "الإجابة الصحيحة" }));
+optsBox.appendChild(h("input", { class: "cw-input", type: "text", value: val, "aria-label": "الإجابة الصحيحة", oninput: function(e) {
+draft._rawKey = e.target.value;
+} }));
+}
+}
+paintOpts();
+form.appendChild(h("label", { class: "cw-label", text: "الشرح (اختياري)" }));
+form.appendChild(exIn);
+form.appendChild(err);
+form.appendChild(h(
+"div",
+{ class: "cw-row" },
+h("button", { type: "button", class: "cw-btn cw-btn--main cw-btn--sm", onclick: function() {
+var problems = [];
+draft.stem = String(draft.stem || "").trim();
+if (draft.stem.length < 3) problems.push("اكتب نص السؤال (٣ أحرف على الأقل).");
+if (OPT.indexOf(draft.type) >= 0) {
+var isMulti2 = draft.type === "multi_select";
+var origOpts = draft.options.slice();
+var kept = [];
+var oldToNew = {};
+origOpts.forEach(function(o, oi) {
+var txt = String(o.text || "").trim();
+if (txt) {
+oldToNew[oi] = kept.length;
+kept.push({ id: o.id, text: txt });
+}
+});
+draft.options = kept;
+if (draft.options.length < 2) problems.push("أضف خيارين على الأقل.");
+if (isMulti2) {
+var chosen = (draft._keyIdxs || P.keyIndexes(draft)).map(function(oi) {
+return oldToNew[oi];
+}).filter(function(ni) {
+return ni !== void 0 && draft.options[ni];
+});
+draft.answerKey = chosen.map(function(ni) {
+return draft.options[ni].text;
+});
+if (!draft.answerKey.length) problems.push("حدّد خيارًا صحيحًا واحدًا على الأقل.");
+} else {
+var ki2 = draft._keyIdx >= 0 && draft._keyIdx !== void 0 ? oldToNew[draft._keyIdx] : keyIdx();
+if (ki2 !== void 0 && draft.options[ki2]) draft.answerKey = draft.options[ki2].text;
+if (P.keyIndexes(draft).length === 0) problems.push("حدّد الخيار الصحيح.");
+}
+} else if (draft._rawKey !== void 0) {
+var raw = draft._rawKey.trim();
+if (/^[\[{]/.test(raw)) {
+try {
+draft.answerKey = JSON.parse(raw);
+} catch (e) {
+problems.push("صيغة JSON للإجابة غير صحيحة.");
+}
+} else draft.answerKey = raw;
+if (!["essay", "guided_writing", "rewrite", "letter_tracing", "branching_story"].includes(draft.type) && !raw) problems.push("اكتب الإجابة الصحيحة.");
+}
+if (problems.length) {
+err.hidden = false;
+err.textContent = problems.join(" ");
+return;
+}
+delete draft._keyIdx;
+delete draft._keyIdxs;
+delete draft._rawKey;
+draft.explanation = String(draft.explanation || "").trim();
+draft.sourceType = draft.sourceType === "ai_generated_draft" ? "ai_generated_draft" : "teacher_authored";
+S.items[idx] = draft;
+S.editing = "";
+formsCache = { sig: "", data: null };
+S.saved = null;
+rerender(false);
+} }, icon("check", 16), "حفظ التعديل"),
+h("button", { type: "button", class: "cw-btn cw-btn--sm", onclick: function() {
+if (!q.stem) S.items.splice(idx, 1);
+S.editing = "";
+rerender(false);
+} }, "إلغاء")
+));
+return form;
+}
+var formsCache = { sig: "", data: null };
+function includedItems() {
+return S.items.filter(function(q) {
+return !S.print.exclude[q.id];
+});
+}
+function poolPayload(items) {
+return items.map(function(q) {
+return { id: q.id, type: q.type, stem: q.stem, options: q.options, answerKey: q.answerKey, explanation: q.explanation || "", points: 1, version: "1.0", skillId: q.skillId || null, media: q.media || null, passage: q.passage || null, subQuestions: Array.isArray(q.subQuestions) && q.subQuestions.length ? q.subQuestions : null, rubric: q.rubric || null, unit: q.unit || null, tolerance: q.tolerance };
+});
+}
+async function ensureForms() {
+var n = Number(S.print.forms) || 1;
+var items = includedItems();
+if (n <= 1 || !items.length) return null;
+var sig = JSON.stringify([n, items]);
+if (formsCache.sig === sig && formsCache.data) return formsCache.data;
+var r = await api("/api/wisaa/content/multi-form", { questionPool: poolPayload(items), formCount: n, blueprint: { title: S.title || defaultTitle(), totalQuestions: items.length, seed: 20261202, shuffleOptions: true } });
+if (!r.ok) throw new Error(r.message);
+formsCache = { sig, data: r.data };
+return r.data;
+}
+function formSheets(data) {
+var base = sheetBase();
+var byId = {};
+S.items.forEach(function(q) {
+byId[q.id] = q;
+});
+if (!data) return [Object.assign({}, base, { items: includedItems() })];
+return data.forms.map(function(f, i) {
+return Object.assign({}, base, { formLabel: "النموذج (" + (FORM_LETTERS[i] || i + 1) + ")", items: f.items.map(function(it) {
+var orig = byId[it.questionId] || {};
+return Object.assign({}, orig, { id: it.questionId, type: it.type, stem: it.stem, options: it.options, answerKey: it.answerKey });
+}) });
+});
+}
+function activeTpl() {
+var t = S.print.template;
+return t === "exam" || t === "worksheet" || t === "booklet" ? t : S.kind === "worksheet" || S.kind === "plan" ? "worksheet" : "exam";
+}
+function printOpts() {
+var p = S.print;
+var isSaudi = p.header === "saudi";
+var tpl = activeTpl();
+var minOn = isSaudi && p.ministry === true;
+var activeLogo = p.logoDataUrl || tempLogo || "";
+return {
+hdr: p.header,
+header: p.header,
+tpl,
+template: tpl,
+school: p.school,
+schoolName: p.school,
+teacher: p.teacher,
+subject: p.subject,
+grade: p.grade || "",
+date: p.date,
+digits: p.digits,
+font: p.font || "default",
+color: p.color,
+grades: p.gradeTable,
+gradeTable: p.gradeTable,
+student: p.studentInfo,
+studentInfo: p.studentInfo,
+explain: p.showExplain,
+showExplain: p.showExplain,
+omr: !!p.omr,
+total: p.total,
+forms: Number(p.forms) || 1,
+showFormBadge: (Number(p.forms) || 1) > 1,
+border: isSaudi ? p.border !== false : false,
+sigTable: isSaudi ? !!p.sigTable : false,
+basmala: isSaudi ? p.basmala !== false : false,
+mirror: isSaudi ? p.mirror === "detailed" ? "detailed" : "compact" : "compact",
+logoDataUrl: isSaudi ? activeLogo : "",
+ministry: minOn,
+gov1: minOn ? p.gov1 : "",
+gov2: minOn ? p.gov2 : "",
+eduDir: isSaudi ? p.eduDir : "",
+eduOffice: isSaudi ? p.eduOffice || "" : "",
+principal: isSaudi ? p.principal : "",
+term: isSaudi ? p.term !== void 0 && p.term !== "" ? p.term : S.term >= 2 ? "الفصل الدراسي الثاني" : "الفصل الدراسي الأول" : "",
+year: isSaudi ? p.year : "",
+round: isSaudi ? p.round : "",
+day: isSaudi ? p.day || "" : "",
+period: isSaudi ? p.period !== void 0 ? p.period : tpl === "exam" ? "الأولى" : "" : "",
+duration: isSaudi ? p.duration : ""
+};
+}
+var previewToken = 0;
+async function refreshPreview() {
+touch();
+var holder = $("cw-print-preview");
+if (!holder) return;
+var tok = ++previewToken;
+var formsBar = $("cw-form-tabs");
+var data = null;
+var msg = $("cw-forms-msg");
+if (msg) msg.textContent = "";
+if ((Number(S.print.forms) || 1) > 1) {
+if (msg) msg.textContent = "جارٍ بناء النماذج…";
+try {
+data = await ensureForms();
+if (msg) msg.textContent = data ? ar(data.formCount) + " نماذج بالأسئلة نفسها بترتيب مختلف وخيارات مخلوطة، ولكل نموذج مفتاحه. " + (data.forms[0] && data.forms[0].equivalenceNoteAr ? data.forms[0].equivalenceNoteAr : "") : "";
+} catch (e) {
+if (msg) msg.textContent = e.message;
+}
+}
+if (tok !== previewToken) return;
+var sheets = formSheets(data);
+if (S.print.formIdx >= sheets.length) S.print.formIdx = 0;
+if (formsBar) {
+formsBar.textContent = "";
+formsBar.hidden = sheets.length < 2;
+sheets.forEach(function(s, i) {
+formsBar.appendChild(h("button", { type: "button", class: "cw-chip" + (S.print.formIdx === i ? " is-on" : ""), "aria-pressed": S.print.formIdx === i ? "true" : "false", onclick: function() {
+S.print.formIdx = i;
+refreshPreview();
+} }, s.formLabel));
+});
+}
+holder.textContent = "";
+holder.appendChild(P.render(sheets[S.print.formIdx], printOpts()));
+var omrEl = $("cw-x-omr");
+if (omrEl && omrEl.tagName === "A") {
+var bn = includedItems().filter(function(q) {
+return (q.options || []).length >= 2 && P.keyIndexes(q).length === 1;
+}).length;
+if (bn) omrEl.setAttribute("href", "/api/wisaa/omr/print?questions=" + encodeURIComponent(String(Math.max(1, Math.min(60, bn)))) + "&form=" + encodeURIComponent(FORM_LETTERS[S.print.formIdx] || "أ") + "&title=" + encodeURIComponent((S.title || defaultTitle()).slice(0, 110)));
+}
+}
+function card(iconName, tone, title, sub, children, extraHead) {
+return h("section", { class: "cw-card" }, h("div", { class: "cw-card-head" }, tile(iconName, tone), h("div", {}, h("h2", { class: "cw-h2", text: title }), sub ? h("p", { class: "cw-opt-sub", text: sub }) : null), extraHead || null), children);
+}
+function viewPrint() {
+var p = S.print;
+var wrap = h("div", { class: "cw-print-layout" });
+var col = h("div", { class: "cw-print-opts" });
+var incCount = h("p", { class: "cw-opt-sub" });
+function paintInc() {
+incCount.textContent = "اختر الأسئلة التي تريد تضمينها: " + ar(includedItems().length) + " من " + ar(S.items.length);
+}
+paintInc();
+var allBtn = h("button", { type: "button", class: "cw-btn cw-btn--sm", onclick: function() {
+var all = includedItems().length === S.items.length;
+S.print.exclude = {};
+if (all) S.items.forEach(function(q) {
+S.print.exclude[q.id] = true;
+});
+rerender(false);
+} }, includedItems().length === S.items.length ? "إلغاء الكل" : "تحديد الكل");
+var incList = h("div", { class: "cw-inc-list" });
+S.items.forEach(function(q, i) {
+var id = "cw-inc-" + i;
+var stemEl = h("span", { class: "cw-inc-t" });
+if (P && P.appendMathNodes) P.appendMathNodes(stemEl, q.stem || "", false);
+else stemEl.textContent = q.stem || "";
+incList.appendChild(h("label", { class: "cw-check", for: id }, h("input", { type: "checkbox", id, checked: !p.exclude[q.id], onchange: function(e) {
+if (e.target.checked) delete S.print.exclude[q.id];
+else S.print.exclude[q.id] = true;
+paintInc();
+refreshPreview();
+paintExports();
+} }), h("span", { class: "cw-inc-n", text: ar(i + 1) }), stemEl));
+});
+col.appendChild(h("section", { class: "cw-card" }, h("div", { class: "cw-card-head" }, tile("list", "teal"), h("div", {}, h("h2", { class: "cw-h2", text: "الأسئلة" }), incCount), allBtn), incList));
+var headBody = h("div", {});
+headBody.appendChild(seg([["saudi", "مدرسي سعودي"], ["full", "كاملة"], ["simple", "مبسّطة"]], p.header, function(v) {
+S.print.header = v;
+if (v === "saudi") {
+S.print.border = true;
+S.print.sigTable = activeTpl() === "exam";
+S.print.ministry = false;
+S.print.basmala = true;
+if (!S.print.term) S.print.term = S.term >= 2 ? "الفصل الدراسي الثاني" : "الفصل الدراسي الأول";
+if (!S.print.colorTouched) S.print.color = "bw";
+} else {
+S.print.border = false;
+S.print.sigTable = false;
+S.print.ministry = false;
+if (!S.print.colorTouched) S.print.color = "teal";
+}
+rerender(false);
+}, "نوع الترويسة"));
+headBody.appendChild(h("p", { class: "cw-hint", text: p.header === "saudi" ? "مدرسي سعودي — الكليشة الرسمية الموحّدة (٣ أعمدة + شريط الطالب + جدول المرآة) بدون شعارات منصات." : p.header === "full" ? "كاملة — المدرسة والمعلم والمادة والتاريخ." : "مبسّطة — العنوان واسم الطالب فقط." }));
+function textField(label, key, ph, typeOverride) {
+var id = "cw-pf-" + key;
+var val = key === "title" ? S.title || defaultTitle() : p[key] !== void 0 ? p[key] : "";
+return h(
+"div",
+{ class: "cw-field" },
+h("label", { class: "cw-label", for: id, text: label }),
+h("input", {
+class: "cw-input",
+id,
+type: typeOverride || (key === "date" && p.header !== "saudi" ? "date" : "text"),
+maxlength: "120",
+placeholder: ph || "",
+value: val,
+oninput: function(e) {
+if (key === "title") S.title = e.target.value;
+else S.print[key] = e.target.value;
+schedulePreview();
+}
+})
+);
+}
+headBody.appendChild(textField("عنوان الورقة", "title"));
+if (p.header === "full") {
+var g2 = h("div", { class: "cw-grid-2" });
+g2.appendChild(textField("اسم المدرسة", "school", "مثال: مدرسة …"));
+g2.appendChild(textField("اسم المعلم/ة", "teacher"));
+g2.appendChild(textField("المادة", "subject", subjectLabel()));
+g2.appendChild(textField("التاريخ", "date"));
+headBody.appendChild(g2);
+} else if (p.header === "saudi") {
+var sb = h("div", { class: "cw-saudi-box" });
+sb.appendChild(toggle("إطار الصفحة الرسمي", p.border !== false, function(v) {
+S.print.border = v;
+refreshPreview();
+}, "cw-p-border"));
+sb.appendChild(toggle("إظهار البسملة (بسم الله الرحمن الرحيم)", p.basmala !== false, function(v) {
+S.print.basmala = v;
+refreshPreview();
+}, "cw-p-basmala"));
+sb.appendChild(toggle("جدول رصد الدرجات والتواقيع (المرآة)", !!p.sigTable, function(v) {
+S.print.sigTable = v;
+rerender(false);
+}, "cw-p-sig"));
+if (p.sigTable) {
+sb.appendChild(h(
+"div",
+{ class: "cw-field" },
+h("span", { class: "cw-label", text: "نمط جدول الرصد (المرآة)" }),
+seg([["compact", "مختصر"], ["detailed", "تفصيلي بالأسئلة"]], p.mirror === "detailed" ? "detailed" : "compact", function(v) {
+S.print.mirror = v;
+rerender(false);
+}, "نمط جدول الرصد")
+));
+}
+sb.appendChild(toggle("سطرا الترويسة العليا (اختياري)", p.ministry === true, function(v) {
+S.print.ministry = v;
+refreshPreview();
+}, "cw-p-ministry"));
+var activeLogo = p.logoDataUrl || tempLogo || "";
+var logoMsg = h("p", { class: "cw-hint", id: "cw-logo-msg", text: activeLogo ? "تم تحميل الشعار (محليًا فقط — يُضمَّن في الطباعة وملف Word)." : "اختياري — يُعرض في وسط الكليشة فقط عند اختياره، ودونه تبقى الكليشة خالية من أي شعار." });
+var logoIn = h("input", { type: "file", id: "cw-logo-file", class: "cw-file", accept: "image/png,image/jpeg,image/webp", onchange: function(e) {
+var f = e.target.files && e.target.files[0];
+if (!f) return;
+resizeLogoFile(f, function(dataUrl, err) {
+if (err) {
+logoMsg.textContent = err;
+return;
+}
+S.print.logoDataUrl = dataUrl;
+tempLogo = dataUrl;
+rerender(false);
+});
+} });
+var logoRow = h(
+"div",
+{ class: "cw-logo-row" },
+h("label", { class: "cw-btn cw-btn--sm", for: "cw-logo-file", text: "اختيار شعار (PNG/JPG)" }),
+logoIn,
+activeLogo ? h("img", { class: "cw-logo-thumb", src: activeLogo, alt: "معاينة الشعار" }) : null,
+activeLogo ? h("button", { type: "button", class: "cw-btn cw-btn--sm", id: "cw-logo-rm", onclick: function() {
+S.print.logoDataUrl = "";
+tempLogo = "";
+rerender(false);
+} }, "إزالة الشعار") : null
+);
+sb.appendChild(h("div", { class: "cw-field" }, h("span", { class: "cw-label", text: "شعار المدرسة أو الجهة — اختياري" }), logoRow, logoMsg));
+var sg = h("div", { class: "cw-grid-2" });
+sg.appendChild(textField("اسم المدرسة", "school", "مثال: مدرسة الملك فيصل المتوسطة"));
+sg.appendChild(textField("اسم المعلم/ة", "teacher"));
+sg.appendChild(textField("إدارة التعليم", "eduDir", "مثال: الإدارة العامة للتعليم بمنطقة الرياض"));
+sg.appendChild(textField("مكتب التعليم (اختياري)", "eduOffice", "مثال: مكتب التعليم بشرق الرياض"));
+sg.appendChild(textField("مدير/ة المدرسة", "principal", "اختياري"));
+sg.appendChild(textField("الفصل الدراسي", "term", "الفصل الدراسي الأول"));
+sg.appendChild(textField("العام الدراسي", "year", "١٤٤٨ هـ"));
+sg.appendChild(textField("الدور", "round", "الدور الأول"));
+sg.appendChild(textField("اليوم", "day", "مثال: الأحد"));
+sg.appendChild(textField("التاريخ", "date", "مثال: ١٥ / ١٠ / ١٤٤٨ هـ", "text"));
+sg.appendChild(textField("الفترة", "period", "الأولى"));
+sg.appendChild(textField("الزمن", "duration", "٤٥ دقيقة"));
+sb.appendChild(sg);
+var more = h("details", { class: "cw-saudi-more" }, h("summary", { text: "تخصيص سطري الترويسة العليا والمادة والصف" }));
+var mg = h("div", { class: "cw-grid-2" });
+mg.appendChild(textField("السطر الأول", "gov1", "المملكة العربية السعودية"));
+mg.appendChild(textField("السطر الثاني (اختياري)", "gov2", "الجهة التعليمية (اختياري)"));
+mg.appendChild(textField("المادة", "subject", subjectLabel()));
+mg.appendChild(textField("الصف", "grade", gradeLabel()));
+more.appendChild(mg);
+sb.appendChild(more);
+headBody.appendChild(sb);
+}
+col.appendChild(card("tag", "sky", "الترويسة", "", headBody));
+var ob = h("div", { class: "cw-stack" });
+ob.appendChild(h("div", { class: "cw-field" }, h("span", { class: "cw-label", text: "نوع القالب" }), seg([["exam", "اختبار"], ["worksheet", "ورقة عمل"], ["booklet", "كتيّب"]], activeTpl(), function(v) {
+S.print.template = v;
+if (S.print.header === "saudi") S.print.sigTable = v === "exam";
+rerender(false);
+}, "نوع القالب")));
+ob.appendChild(h("div", { class: "cw-field" }, h("span", { class: "cw-label", text: "شكل الأرقام" }), seg([["auto", "تلقائي"], ["ar", "١٢٣ عربية"], ["en", "123 إنجليزية"]], p.digits, function(v) {
+S.print.digits = v;
+rerender(false);
+}, "شكل الأرقام")));
+ob.appendChild(h("div", { class: "cw-field" }, h("span", { class: "cw-label", text: "خط الاختبار (A4 و Word)" }), seg([["default", "وِساع"], ["majalla", "Sakkal Majalla"], ["traditional", "Traditional Arabic"], ["arial", "Arial"]], p.font || "default", function(v) {
+S.print.font = v;
+refreshPreview();
+}, "خط الاختبار")));
+if (p.digits === "auto") ob.appendChild(h("p", { class: "cw-hint", text: "تلقائي: تبقى الأرقام داخل الأسئلة والخيارات كما كُتبت في المصدر، وتُرقَّم الأسئلة والدرجات بالأرقام العربية." }));
+var sw = h("div", { class: "cw-swatches", role: "radiogroup", "aria-label": "لون الورقة" });
+COLOR_LIST.forEach(function(c) {
+var b = h("button", { type: "button", role: "radio", class: "cw-swatch cw-swatch--" + c[0] + (p.color === c[0] ? " is-on" : ""), "aria-checked": p.color === c[0] ? "true" : "false", "aria-label": c[1], title: c[1], onclick: function() {
+S.print.colorTouched = true;
+S.print.color = c[0];
+rerender(false);
+} }, h("span", {}));
+sw.appendChild(b);
+});
+ob.appendChild(h("div", { class: "cw-field" }, h("span", { class: "cw-label", text: "اللون: " + (COLOR_LIST.filter(function(c) {
+return c[0] === p.color;
+})[0] || ["", ""])[1] }), sw));
+ob.appendChild(toggle("جدول الدرجات", p.gradeTable, function(v) {
+S.print.gradeTable = v;
+refreshPreview();
+}, "cw-p-grade"));
+ob.appendChild(toggle("إظهار الشرح في مفتاح الإجابة", p.showExplain, function(v) {
+S.print.showExplain = v;
+touch();
+}, "cw-p-explain"));
+ob.appendChild(toggle("بيانات الطالب (الاسم والفصل)", p.studentInfo, function(v) {
+S.print.studentInfo = v;
+refreshPreview();
+}, "cw-p-student"));
+ob.appendChild(toggle("ورقة تظليل جانبية مدمجة (OMR)", !!p.omr, function(v) {
+S.print.omr = v;
+refreshPreview();
+}, "cw-p-omr"));
+ob.appendChild(h(
+"div",
+{ class: "cw-field" },
+h("span", { class: "cw-label", text: "عدد النماذج" }),
+seg([[1, "١"], [2, "٢"], [3, "٣"], [4, "٤"]], Number(p.forms), function(v) {
+S.print.forms = v;
+S.print.formIdx = 0;
+rerender(false);
+}, "عدد النماذج"),
+h("p", { class: "cw-hint", id: "cw-forms-msg", "aria-live": "polite" })
+));
+var totals = [10, 15, 20, 25, 30, 40, 50, 100];
+var customIn = h("input", {
+class: "cw-input cw-input--num",
+type: "number",
+min: "1",
+max: "1000",
+inputmode: "numeric",
+"aria-label": "درجة مخصصة",
+placeholder: "أخرى",
+value: totals.indexOf(Number(p.total)) < 0 ? String(p.total) : "",
+oninput: function(e) {
+var v = Number(e.target.value);
+if (v >= 1 && v <= 1e3) {
+S.print.total = Math.round(v * 100) / 100;
+Array.prototype.forEach.call(chipsBox.querySelectorAll(".cw-chip"), function(c) {
+c.classList.remove("is-on");
+c.setAttribute("aria-pressed", "false");
+});
+schedulePreview();
+}
+}
+});
+var chipsBox = h("div", { class: "cw-chips" }, totals.map(function(t) {
+return h("button", { type: "button", class: "cw-chip" + (Number(p.total) === t ? " is-on" : ""), "aria-pressed": Number(p.total) === t ? "true" : "false", onclick: function() {
+S.print.total = t;
+rerender(false);
+} }, ar(t));
+}), customIn);
+ob.appendChild(h("div", { class: "cw-field" }, h("span", { class: "cw-label", text: "الدرجة الكلية" }), chipsBox));
+col.appendChild(card("sliders", "teal", "خيارات الطباعة", "تُحفظ في هذه الجلسة", ob));
+col.appendChild(h("section", { class: "cw-card", id: "cw-exports" }));
+col.appendChild(h("button", { type: "button", class: "cw-link-back", onclick: function() {
+S.phase = 2;
+rerender(true);
+} }, "→ رجوع إلى الأسئلة"));
+var pv = h(
+"div",
+{ class: "cw-print-prev" },
+h(
+"div",
+{ class: "cw-card cw-paper-card" },
+h("div", { class: "cw-card-head" }, tile("eye", "teal"), h("div", {}, h("h2", { class: "cw-h2", text: "معاينة A4" }), h("p", { class: "cw-opt-sub", text: "تتحدث مباشرة مع كل خيار" }))),
+h("div", { class: "cw-chips", id: "cw-form-tabs", hidden: true }),
+h("div", { class: "cw-paper-wrap", id: "cw-print-preview" })
+)
+);
+wrap.appendChild(col);
+wrap.appendChild(pv);
+setTimeout(function() {
+refreshPreview();
+paintExports();
+}, 0);
+return wrap;
+}
+var previewTimer = null;
+function schedulePreview() {
+clearTimeout(previewTimer);
+previewTimer = setTimeout(refreshPreview, 250);
+}
+var MAP_TYPES = ["matching", "word_image_match", "image_labeling", "classification"];
+var SEQ_TYPES = ["word_order", "sentence_order", "image_sequence"];
+function sanitizeSheetForPrint(sheet, includeKey) {
+if (includeKey) return sheet;
+return Object.assign({}, sheet, {
+items: (Array.isArray(sheet.items) ? sheet.items : []).map(function(q) {
+var clean = Object.assign({}, q);
+if (MAP_TYPES.indexOf(clean.type) >= 0 && clean.answerKey && typeof clean.answerKey === "object" && !Array.isArray(clean.answerKey)) {
+var left = Object.keys(clean.answerKey);
+var right = left.map(function(a) {
+return String(clean.answerKey[a]);
+});
+if (right.length > 1) right = right.slice(1).concat(right.slice(0, 1));
+clean.matchLeft = left;
+clean.matchRight = right;
+} else if (SEQ_TYPES.indexOf(clean.type) >= 0 && (!Array.isArray(clean.options) || !clean.options.length) && Array.isArray(clean.answerKey)) {
+clean.options = clean.answerKey.toReversed().map(function(v, idx) {
+return { id: "opt_" + (idx + 1), text: String(v) };
+});
+}
+delete clean.answerKey;
+delete clean.explanation;
+delete clean.acceptedAnswers;
+delete clean.rubric;
+delete clean.correctIndex;
+if (Array.isArray(clean.subQuestions)) {
+clean.subQuestions = clean.subQuestions.map(function(sq) {
+if (!sq || typeof sq !== "object") return sq;
+var sc = Object.assign({}, sq);
+delete sc.answerKey;
+delete sc.explanation;
+delete sc.acceptedAnswers;
+delete sc.rubric;
+delete sc.correctIndex;
+return sc;
+});
+}
+return clean;
+})
+});
+}
+function storePrint(sheets, withKey, targetWin) {
+var includeKey = !!withKey;
+var safeSheets = (Array.isArray(sheets) ? sheets : []).map(function(sh) {
+return sanitizeSheetForPrint(sh, includeKey);
+});
+var payload = JSON.stringify({ sheets: safeSheets, opts: printOpts(), withKey: includeKey, keyOnly: withKey === "only", at: Date.now() });
+try {
+localStorage.removeItem(PRINT_STORE);
+} catch (e) {
+}
+try {
+sessionStorage.setItem(PRINT_STORE, payload);
+} catch (e) {
+}
+try {
+if (targetWin && targetWin.sessionStorage) targetWin.sessionStorage.setItem(PRINT_STORE, payload);
+} catch (e) {
+}
+}
+async function openPrint(withKey) {
+var url = "/wisaa/create/print" + (withKey === "only" ? "?key=only" : withKey ? "?key=1" : "");
+var w = window.open("about:blank", "_blank");
+try {
+var data = await ensureForms();
+storePrint(formSheets(data), withKey, w);
+if (w) w.location.href = url;
+else location.href = url;
+} catch (e) {
+if (w) w.close();
+setStatus(e.message, true);
+}
+}
+function setStatus(text, warn) {
+var s = $("cw-export-status");
+if (s) {
+s.textContent = text;
+s.className = "cw-alert " + (warn ? "cw-alert--warn" : "cw-alert--ok");
+s.hidden = !text;
+}
+}
+async function runBtn(btn, fn) {
+btn.disabled = true;
+btn.classList.add("is-busy");
+try {
+await fn();
+} catch (e) {
+setStatus(e.message || "تعذر إكمال العملية.", true);
+} finally {
+btn.disabled = false;
+btn.classList.remove("is-busy");
+}
+}
+function createDocxBody(sheets, includeKey) {
+var base = sheetBase();
+var safe = sheets.map(function(s) {
+var sh = sanitizeSheetForPrint(s, includeKey);
+return { formLabel: sh.formLabel || "", items: sh.items };
+});
+return { title: base.title, gradeLabel: base.gradeLabel, subjectLabel: base.subjectLabel, termLabel: base.termLabel, sheets: safe, opts: printOpts() };
+}
+function paintExports() {
+var box = $("cw-exports");
+if (!box) return;
+box.textContent = "";
+var items = includedItems();
+var bubbleN = items.filter(function(q) {
+return (q.options || []).length >= 2 && P.keyIndexes(q).length === 1;
+}).length;
+box.appendChild(h("div", { class: "cw-card-head" }, tile("download", "teal"), h("div", {}, h("h2", { class: "cw-h2", text: "التصدير والحفظ" }), h("p", { class: "cw-opt-sub", text: nQuestionsAdj(items.length, "مختار", "مختاران", "مختارة", "مختارًا") + " · " + (Number(S.print.forms) === 1 ? "نموذج واحد" : Number(S.print.forms) === 2 ? "نموذجان" : ar(Number(S.print.forms) || 1) + " نماذج") }))));
+var big = h(
+"div",
+{ class: "cw-export-big" },
+h("button", { type: "button", class: "cw-xbtn cw-xbtn--pdf", id: "cw-x-pdf", disabled: !items.length, onclick: function() {
+openPrint(false);
+} }, icon("doc", 24), h("span", {}, h("strong", { text: "ورقة الأسئلة" }), h("span", { text: "PDF · نافذة طباعة" }))),
+h("button", { type: "button", class: "cw-xbtn cw-xbtn--word", id: "cw-x-word", disabled: !items.length, onclick: function(e) {
+runBtn(e.currentTarget, async function() {
+var sheets = formSheets(await ensureForms());
+var r = await api("/api/wisaa/create/sheet.docx", createDocxBody(sheets, false), { raw: true });
+if (!r.ok) {
+if (r.status === 404 || r.status === 501) throw new Error("تصدير Word غير متاح حاليًا؛ استخدم «ورقة الأسئلة PDF» للطباعة الفورية.");
+throw new Error(r.message);
+}
+downloadBlob(r.blob, "wisaa-questions.docx");
+setStatus("نُزّل ملف Word بالأسئلة فقط (دون إجابات).");
+});
+} }, icon("download", 24), h("span", {}, h("strong", { text: "ورقة الأسئلة" }), h("span", { text: "Word · الأسئلة فقط" })))
+);
+box.appendChild(big);
+var grid = h("div", { class: "cw-export-grid" });
+grid.appendChild(h("button", { type: "button", class: "cw-xrow", id: "cw-x-key", disabled: !items.length, onclick: function(e) {
+runBtn(e.currentTarget, async function() {
+var sheets = formSheets(await ensureForms());
+var r = await api("/api/wisaa/create/key.docx", createDocxBody(sheets, true), { raw: true });
+if (!r.ok) {
+if (r.status === 404 || r.status === 501) throw new Error("تصدير مفتاح الإجابة Word غير متاح حاليًا؛ استخدم «مفتاح الإجابة PDF».");
+throw new Error(r.message);
+}
+downloadBlob(r.blob, "wisaa-answer-key.docx");
+setStatus("نُزّل مفتاح الإجابة (Word)" + (Number(S.print.forms) > 1 ? " بمفتاح مستقل لكل نموذج." : "."));
+});
+} }, tile("key", "amber", 20), h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "مفتاح الإجابة" }), h("span", { class: "cw-opt-sub", text: "Word" + (S.print.showExplain ? " · مع الشرح" : "") + (Number(S.print.forms) > 1 ? " · مفتاح لكل نموذج" : "") }))));
+grid.appendChild(h(
+"button",
+{ type: "button", class: "cw-xrow", id: "cw-x-keypdf", disabled: !items.length, onclick: function() {
+openPrint("only");
+} },
+tile("print", "amber", 20),
+h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "مفتاح الإجابة PDF" }), h("span", { class: "cw-opt-sub", text: "صفحة طباعة للمعلم" }))
+));
+var omrHref = "/api/wisaa/omr/print?questions=" + encodeURIComponent(String(Math.max(1, Math.min(60, bubbleN)))) + "&form=" + encodeURIComponent("أ") + "&title=" + encodeURIComponent((S.title || defaultTitle()).slice(0, 110));
+grid.appendChild(bubbleN ? h(
+"a",
+{ class: "cw-xrow", id: "cw-x-omr", href: omrHref, target: "_blank", rel: "noopener" },
+tile("grid", "indigo", 20),
+h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "ورقة التظليل OMR" }), h("span", { class: "cw-opt-sub", text: nBubbleItems(bubbleN) + (bubbleN > 60 ? " (الحد ٦٠)" : "") }))
+) : h("div", { class: "cw-xrow is-disabled" }, tile("grid", "muted", 20), h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "ورقة التظليل OMR" }), h("span", { class: "cw-opt-sub", text: "تحتاج أسئلة اختيار بإجابة واحدة" }))));
+grid.appendChild(h("button", { type: "button", class: "cw-xrow", id: "cw-x-forms", disabled: !items.length, onclick: function(e) {
+runBtn(e.currentTarget, async function() {
+var r = await api("/api/wisaa/forms/export-package?format=zip", { title: S.title || defaultTitle(), subject: S.kind === "text" ? "" : subjectLabel(), grade: S.kind === "text" ? "" : gradeLabel(), questions: poolPayload(items) }, { raw: true });
+if (!r.ok) throw new Error(r.message);
+downloadBlob(r.blob, "wisaa-forms-package.zip");
+setStatus("نُزّلت حزمة Microsoft Forms (ملف Word للاستيراد السريع + بيان الأسئلة). الأنواع غير المدعومة في Forms موضّحة داخل الحزمة.");
+});
+} }, tile("forms", "emerald", 20), h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "اختبار Microsoft Forms" }), h("span", { class: "cw-opt-sub", text: "حزمة ZIP للاستيراد السريع" }))));
+box.appendChild(grid);
+var saveBox = h("div", { class: "cw-save-box" });
+box.appendChild(saveBox);
+box.appendChild(h("p", { class: "cw-alert", id: "cw-export-status", hidden: true, role: "status" }));
+accountReady.then(function() {
+paintSave(saveBox, items);
+});
+}
+function paintSave(box, items) {
+box.textContent = "";
+if (!signedIn) {
+box.appendChild(h(
+"div",
+{ class: "cw-signin" },
+tile("lock", "muted", 20),
+h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "احفظ في بنكك أو شارك رابطًا للطلاب" }), h("span", { class: "cw-opt-sub", text: "سجّل دخولك بحساب معلم؛ تبقى أسئلتك في هذه الجلسة حتى تعود." })),
+h("a", { class: "cw-btn cw-btn--main cw-btn--sm", href: loginHref() }, icon("lock", 16), "الدخول")
+));
+return;
+}
+var row = h("div", { class: "cw-export-grid" });
+row.appendChild(h("button", { type: "button", class: "cw-xrow", id: "cw-x-bank", disabled: !items.length, onclick: function(e) {
+runBtn(e.currentTarget, async function() {
+var ok = 0, fails = [], unauth = false;
+for (var i = 0; i < items.length; i++) {
+var q = items[i];
+var r = await api("/api/wisaa/bank/questions", {
+type: q.type,
+stem: q.stem,
+options: q.options,
+answerKey: q.answerKey,
+explanation: q.explanation || "",
+trackId: S.trackId || "general-ed",
+subject: S.kind === "text" ? "عام" : subjectLabel(),
+grade: S.kind === "text" ? "عام" : gradeLabel(),
+skillId: q.skillId || null,
+difficulty: q.difficulty || "medium",
+media: q.media || null,
+passage: q.passage || null,
+subQuestions: Array.isArray(q.subQuestions) && q.subQuestions.length ? q.subQuestions : null,
+rubric: q.rubric || null,
+sourceType: q.sourceType === "teacher_authored" ? "teacher_authored" : "ai_generated_draft"
+});
+if (r.status === 401) {
+unauth = true;
+break;
+}
+if (r.ok) ok++;
+else fails.push(ar(i + 1) + ": " + r.message);
+}
+if (unauth) {
+signedIn = false;
+paintSave(box, includedItems());
+setStatus("انتهت جلسة الدخول؛ سجّل دخولك من «الدخول» لحفظ الأسئلة في بنكك.", true);
+return;
+}
+setStatus("حُفظ " + ar(ok) + " من " + ar(items.length) + " سؤال في بنكك (حالة مسودة للمراجعة)." + (fails.length ? " تعذر: " + fails.slice(0, 3).join(" | ") : ""), !!fails.length);
+});
+} }, tile("save", "teal", 20), h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "احفظ في بنكي" }), h("span", { class: "cw-opt-sub", text: "كل سؤال يُحفظ مسودةً في بنك أسئلتك" }))));
+row.appendChild(h("button", { type: "button", class: "cw-xrow", id: "cw-x-assess", disabled: !items.length, onclick: function(e) {
+runBtn(e.currentTarget, async function() {
+var r = await api("/api/wisaa/assessments", { title: S.title || defaultTitle(), trackId: S.trackId || "general-ed", questions: poolPayload(items), formCount: Number(S.print.forms) || 1, durationMinutes: 30, status: "assigned" });
+if (r.status === 401) {
+signedIn = false;
+paintSave(box, includedItems());
+setStatus("يلزم تسجيل الدخول لحفظ الاختبار ومشاركة رابطه مع الطلاب.", true);
+return;
+}
+if (!r.ok) throw new Error(r.message);
+var a = r.data.assessment || {};
+S.saved = { shareCode: a.shareCode, title: a.title || S.title, forms: (a.forms || []).length || Number(S.print.forms) || 1 };
+save();
+paintSaved();
+setStatus("");
+});
+} }, tile("link", "sky", 20), h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "احفظ كاختبار برابط طلاب" }), h("span", { class: "cw-opt-sub", text: "رمز مشاركة وتصحيح آلي للأسئلة الموضوعية" }))));
+box.appendChild(row);
+box.appendChild(h("div", { id: "cw-saved" }));
+paintSaved();
+}
+function paintSaved() {
+var el = $("cw-saved");
+if (!el) return;
+el.textContent = "";
+if (!S.saved || !S.saved.shareCode) return;
+var link = location.origin + "/wisaa/exam?code=" + encodeURIComponent(S.saved.shareCode);
+el.appendChild(h(
+"div",
+{ class: "cw-success", role: "status" },
+h("span", { class: "cw-success-ico" }, icon("check", 22)),
+h(
+"div",
+{ class: "cw-opt-body" },
+h("strong", { class: "cw-opt-title", text: "حُفظ الاختبار — رمز الطلاب: " + S.saved.shareCode }),
+h("span", { class: "cw-opt-sub", text: "أرسل الرابط لطلابك ليحلّوا الاختبار؛ تظهر التسليمات في «التصحيح والجلسات»." }),
+h("code", { class: "cw-link-code", dir: "ltr", text: link }),
+h(
+"div",
+{ class: "cw-row" },
+h("a", { class: "cw-btn cw-btn--main cw-btn--sm", id: "cw-student-link", href: "/wisaa/exam?code=" + encodeURIComponent(S.saved.shareCode), target: "_blank", rel: "noopener" }, icon("link", 16), "افتح رابط الطالب"),
+h("button", { type: "button", class: "cw-btn cw-btn--sm", onclick: function(e) {
+copyText(link, e.currentTarget, "نُسخ الرابط ✓");
+} }, icon("copy", 16), h("span", { class: "cw-copy-l", text: "انسخ الرابط" }))
+)
+)
+));
+}
+if (S.phase === 1 && steps().indexOf(S.step) < 0) S.step = "kind";
+if (S.phase > 1 && S.phase === 3 && !S.items.length) S.phase = 2;
+app.setAttribute("data-ready", "1");
+rerender(false);
+accountReady.then(function() {
+if (signedIn === true) {
+app.querySelectorAll("[data-guest-only]").forEach(function(n) {
+n.remove();
+});
+if (S.phase === 1 && S.step === "kind") rerender(false);
+}
+});
+})();

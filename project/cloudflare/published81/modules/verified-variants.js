@@ -1,0 +1,23 @@
+/** New content is computed from reviewed mathematical templates, never called AI-written. */
+export const SOURCE='https://media.etec.gov.sa/media/sszdnh2h/%D9%86%D9%88%D8%A7%D8%AA%D8%AC-%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%85-2026.pdf';
+const definitions=[['place',21,'القيمة المنزلية','الأعداد والعمليات',18],['add',24,'الجمع','الأعداد والعمليات',18],['subtract',25,'الطرح','الأعداد والعمليات',18],['multiply',26,'الضرب','الأعداد والعمليات',18],['divide',27,'القسمة','الأعداد والعمليات',18],['pattern',34,'الأنماط','البيانات والأنماط',19],['perimeter',39,'المحيط','القياس والهندسة',20],['time',29,'قراءة الزمن','القياس والهندسة',20]];
+const time=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+export function verifiedVariants(){const questions=[],activityUnits=[];
+ for(const[family,anchor,skill,group,page]of definitions){const ids=[];
+  for(let i=0;i<32;i++){let question,expected,explanation,params={},format=String;
+   if(family==='place'){const thousands=2+i%7,hundreds=1+Math.floor(i/7),tens=1+(i*3)%9,ones=1+(i*5)%9;const value=thousands*1000+hundreds*100+tens*10+ones,digit=i%2?hundreds:thousands,multiplier=i%2?100:1000;expected=digit*multiplier;question=`ما القيمة المنزلية للرقم ${digit} في منزلة ${i%2?'المئات':'الآلاف'} في العدد ${value}؟`;explanation=`الرقم ${digit} في منزلة ${i%2?'المئات':'الآلاف'}؛ قيمته ${digit} × ${multiplier} = ${expected}.`;params={value,digit,multiplier};}
+   if(family==='add'){const a=100+(i*37)%400,b=100+(i*29)%300;expected=a+b;question=`ما ناتج ${a} + ${b}؟`;explanation=`نجمع المنازل مع إعادة التجميع عند الحاجة: ${a} + ${b} = ${expected}.`;params={a,b};}
+   if(family==='subtract'){const a=500+(i*19)%400,b=100+(i*13)%300;expected=a-b;question=`ما ناتج ${a} − ${b}؟`;explanation=`الفرق هو ${expected}؛ للتحقق نجمعه مع المطروح: ${expected} + ${b} = ${a}.`;params={a,b};}
+   if(family==='multiply'){const a=2+i%8,b=2+Math.floor(i/8);expected=a*b;question=`وُضعت بطاقات في ${a} مجموعات متساوية، في كل مجموعة ${b} بطاقات. كم عدد البطاقات كلها؟`;explanation=`عدد البطاقات يساوي عدد المجموعات مضروبًا في بطاقات المجموعة: ${a} × ${b} = ${expected}.`;params={a,b};}
+   if(family==='divide'){const b=2+i%8,quotient=2+Math.floor(i/8),a=b*quotient;expected=quotient;question=`وُزّعت ${a} بطاقة بالتساوي على ${b} مجموعات. كم بطاقة في كل مجموعة؟`;explanation=`نقسم عدد البطاقات على عدد المجموعات: ${a} ÷ ${b} = ${expected}، ونتحقق بأن ${b} × ${expected} = ${a}.`;params={a,b};}
+   if(family==='pattern'){const start=1+i,step=2+i%8;expected=start+3*step;question=`ما العدد التالي في النمط: ${start}، ${start+step}، ${start+2*step}، …؟`;explanation=`يزيد كل حد بمقدار ${step}؛ نضيفه إلى ${start+2*step} فنحصل على ${expected}.`;params={start,step};}
+   if(family==='perimeter'){const a=5+i%8,b=2+Math.floor(i/8);expected=2*(a+b);question=`مستطيل طوله ${a} سم وعرضه ${b} سم. ما محيطه بالسنتيمتر؟`;explanation=`نجمع أطوال الأضلاع الأربعة: ${a} + ${b} + ${a} + ${b} = ${expected} سم.`;params={a,b};}
+   if(family==='time'){const start=(8+i%3)*60+(i%4)*15,duration=15*(1+Math.floor(i/12));expected=start+duration;format=time;question=`بدأ نشاط الساعة ${time(start)} صباحًا واستمر ${duration} دقيقة. متى انتهى؟`;explanation=`نضيف ${duration} دقيقة إلى ${time(start)}، فينتهي النشاط الساعة ${time(expected)} صباحًا.`;params={start,duration};}
+   const distractors=family==='time'?[expected+5,expected+10,expected-10]:[expected+1,expected+10,Math.max(0,expected-1)],position=i%4,values=[...distractors];values.splice(position,0,expected);const options=values.map(format);
+   if(new Set(options).size!==4||!Number.isFinite(expected))throw Error('Invalid generated variant');
+   const id=`gen26-g3-math-${family}-${String(i+1).padStart(2,'0')}`;ids.push(id);questions.push({id,grade:'g3',subject:'math',resource:'test-g3-math',number:i+1,question,options,correct:position,explanation,hint:'حدّد المعطيات والمطلوب، ثم استخدم العلاقة الرياضية المناسبة وتحقق من الناتج.',skill,group,skillId:'skill-test-g3-math-'+anchor,referenceQuestionId:'test-g3-math-'+anchor,baseQuestionId:'test-g3-math-'+anchor,evidenceId:id,origin:'verified-math-template',reviewedPdf:false,enrichment:false,reassessment:false,sourcePage:null,passage:null,stimulus:null,generation:{version:1,family,params,expected,source:SOURCE,referencePage:page}});
+  }
+  activityUnits.push({id:'generated-g3-'+family,title:'تدريب متجدد — '+skill,grade:'g3',subject:'math',kind:'bank',questionIds:ids,matchIds:[],modes:['quiz','boxes','cards'],passage:null,relatedResources:['test-g3-math'],weeks:[]});
+ }
+ return {questions,activityUnits,passages:{},version:1,method:'verified-math-templates',officialReference:{source:SOURCE,pages:[18,19,20],scope:'Selected grade3 mathematical indicators, not a whole-test blueprint.'}};
+}

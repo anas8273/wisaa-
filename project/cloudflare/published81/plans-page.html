@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة استحقاقات المدرسة والأسرة · نافس</title>
+<link rel="stylesheet" href="/plans.css?v=1">
+<script defer src="/plans.js?v=1"></script>
+</head>
+<body>
+<main id="main-content" tabindex="-1">
+  <h1>استحقاقات المدرسة والأسرة</h1>
+  <p>هذه اللوحة مخصّصة لإدارة المنصة فقط لتفعيل مدد الوصول والمقاعد للمدارس والأسر.</p>
+  <p id="plan-status" role="status">جارٍ التحقق من صلاحية الإدارة…</p>
+  <div class="school-local-actions">
+    <a class="button primary" href="/classroom">العودة إلى لوحة المعلم / حساب الإدارة</a>
+    <a class="button" href="/admin">لوحة الإدارة العامة</a>
+    <a class="button" href="/admin/activation">إدارة رموز المعلمين</a>
+  </div>
+  <section id="plan-admin" hidden aria-label="إدارة الاستحقاق">
+    <form id="plan-lookup">
+      <label for="plan-scope">الباقة</label>
+      <select id="plan-scope"><option value="school">مدرسة</option><option value="family">أسرة</option></select>
+      <label for="plan-id">مرجع المدرسة أو مرجع تفعيل باقة الأسرة</label>
+      <input id="plan-id" required pattern="[a-f0-9]{32}" maxlength="32" autocomplete="off" dir="ltr">
+      <button type="submit">اعرض حالة الوصول</button>
+    </form>
+    <form id="plan-edit" hidden>
+      <h2>تعديل الاستحقاق</h2>
+      <p id="plan-current"></p>
+      <label for="plan-action">الإجراء</label>
+      <select id="plan-action">
+        <option value="activate">تفعيل</option><option value="renew">تجديد</option>
+        <option value="cancel_at_end">إنهاء في نهاية المدة</option><option value="cancel_now">إيقاف الوصول الآن</option>
+      </select>
+      <div id="plan-limits">
+        <label for="plan-days">مدة الوصول بالأيام</label>
+        <input id="plan-days" type="number" min="1" max="366" value="30" required>
+        <label for="plan-seats">عدد المقاعد</label>
+        <input id="plan-seats" type="number" min="1" max="200" required>
+      </div>
+      <label><input type="checkbox" id="plan-confirm" required> أوافق على تطبيق الإجراء على المرجع المعروض</label>
+      <button type="submit">حفظ الاستحقاق</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

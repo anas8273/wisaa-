@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "metadataVerifiedAt": "2026-11-25T22:15:26.499Z",
+  "sourceVisibility": "access_not_verified",
+  "links": [
+    {"id":"16ZJWBO-W2-LpZGfuJjif1-KJdEtofj7E","title":"الدليل الإرشادي لأولياء الأمور لاختبار نافس","href":"https://drive.google.com/file/d/16ZJWBO-W2-LpZGfuJjif1-KJdEtofj7E/view","sections":["guides"],"grades":["g3","g6","g9"],"sourcePage":10},
+    {"id":"1GfqRZ-60Vr5BPu7FYot3KYns9y91SXwD","title":"دليل آلية تطبيق الاختبارات الوطنية نافس","href":"https://drive.google.com/file/d/1GfqRZ-60Vr5BPu7FYot3KYns9y91SXwD/view","sections":["guides"],"grades":["g3","g6","g9"],"sourcePage":10},
+    {"id":"19fv5fNjXqWap2o7MysCZSVPiDao81z-S","title":"نواتج التعلم ٢٠٢٦","href":"https://drive.google.com/file/d/19fv5fNjXqWap2o7MysCZSVPiDao81z-S/view","sections":["guides"],"grades":["g3","g6","g9"],"sourcePage":11},
+    {"id":"1iBso1TTIQagF7ufInky3qqHDQQya5CpF","title":"المهارات المستهدفة","href":"https://drive.google.com/drive/folders/1iBso1TTIQagF7ufInky3qqHDQQya5CpF","sections":["skills"],"grades":["g3","g6","g9"],"sourcePage":13},
+    {"id":"15jy5PfueWXmqK5Yju9KXjO3UVBfmGmBB","title":"خطط تهيئة الاختبارات الوطنية نافس","href":"https://drive.google.com/drive/folders/15jy5PfueWXmqK5Yju9KXjO3UVBfmGmBB","sections":["preparation"],"grades":["g3","g6","g9"],"sourcePage":14},
+    {"id":"1m14rMWwgKiwS-FOjkHIbwzV11tsAHQHz","title":"نماذج محاكية — الثالث الابتدائي","href":"https://drive.google.com/drive/folders/1m14rMWwgKiwS-FOjkHIbwzV11tsAHQHz","sections":["mock"],"grades":["g3"],"sourcePage":15},
+    {"id":"1pK5f7pI51hzBrOveBtua2NBS6fruaA3Q","title":"نماذج محاكية — السادس الابتدائي","href":"https://drive.google.com/drive/folders/1pK5f7pI51hzBrOveBtua2NBS6fruaA3Q","sections":["mock"],"grades":["g6"],"sourcePage":15},
+    {"id":"1NorNQyKUeeAWsP0SZ6HMIIFwrzb8tB5E","title":"نماذج محاكية — الثالث المتوسط","href":"https://drive.google.com/drive/folders/1NorNQyKUeeAWsP0SZ6HMIIFwrzb8tB5E","sections":["mock"],"grades":["g9"],"sourcePage":15},
+    {"id":"1Fs-fdLoI47w5UhEUDFrAG8SfAL_noYjh","title":"ورقة إجابة اختبار نافس","year":1445,"href":"https://drive.google.com/file/d/1Fs-fdLoI47w5UhEUDFrAG8SfAL_noYjh/view","sections":["answer"],"grades":["g3","g6","g9"],"sourcePage":17},
+    {"id":"1cHzmX8GFaZWf-5CdU8VXEQHeGJIDzGbF","title":"الخطط الإجرائية","href":"https://drive.google.com/drive/folders/1cHzmX8GFaZWf-5CdU8VXEQHeGJIDzGbF","sections":["procedure"],"grades":["g3","g6","g9"],"sourcePage":19},
+    {"id":"1sBjbebdgxt6DKCe-7SDclwqv8rl27u-R","title":"الخطط العلاجية والإثرائية","href":"https://drive.google.com/drive/folders/1sBjbebdgxt6DKCe-7SDclwqv8rl27u-R","sections":["remediation","enrichment"],"grades":["g3","g6","g9"],"sourcePages":[21,23]},
+    {"id":"1i1zFwd3csmaIzJupVaZbzp5f6kjkP44t","title":"الخطط الفصلية","href":"https://drive.google.com/drive/folders/1i1zFwd3csmaIzJupVaZbzp5f6kjkP44t","sections":["procedure"],"grades":["g3","g6","g9"],"sourcePage":24},
+    {"id":"1Xfqp_2ugPZgysL6Oxw-74hPEOK3DTfiu","title":"خطط التحسين لرفع نواتج التعلم","href":"https://drive.google.com/drive/folders/1Xfqp_2ugPZgysL6Oxw-74hPEOK3DTfiu","sections":["procedure"],"grades":["g3","g6","g9"],"sourcePage":25}
+  ]
+}

@@ -1,0 +1,52 @@
+.nafs-archive-panel{margin:18px 0;padding:20px 22px;background:#f0f6f3;border:1px solid #cbded4;border-radius:14px;color:#173e43}.nafs-archive-panel h2,.nafs-archive-dialog h2{margin:4px 0 8px;font-size:23px;line-height:1.6}.nafs-archive-heading{display:flex;align-items:start;justify-content:space-between;gap:18px}.nafs-archive-heading>div{min-width:0}.nafs-archive-heading p{margin:5px 0;font-size:14px}.nafs-archive-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.nafs-archive-actions button,.nafs-archive-actions .button,.nafs-archive-dialog>header>button{min-height:46px;font:inherit;font-size:14px;line-height:1.6;padding:10px 16px;border:1px solid #b6cec3;border-radius:10px;color:#173e43;background:white;cursor:pointer;text-decoration:none;white-space:normal}.nafs-archive-actions button:focus-visible,.nafs-archive-actions a:focus-visible,.nafs-archive-dialog button:focus-visible{outline:3px solid #b77b2c;outline-offset:3px}.nafs-archive-actions button:disabled{opacity:.55;cursor:not-allowed}.nafs-archive-note{font-size:13px!important;line-height:1.9;color:#526e6c}.nafs-archive-warning{font-size:14px;background:#fff5df;border:1px solid #d9c293;border-radius:9px;padding:12px 15px}.nafs-archive-panel [role=alert],.nafs-archive-dialog [role=alert]{color:#8c3728}.nafs-archive-dialog{box-sizing:border-box;width:min(850px,calc(100vw - 28px));max-height:88vh;max-height:88dvh;overflow:auto;border:1px solid #cbded4;border-radius:18px;padding:24px;color:#173e43;background:white;font:inherit}.nafs-archive-dialog::backdrop{background:rgba(10,35,35,.45)}.nafs-archive-dialog .eyebrow{font-size:12px;color:#176958;font-weight:700}.nafs-archive-list{display:grid;gap:14px;margin:18px 0}.nafs-archive-item{display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid #d6e4dc;border-radius:12px;padding:18px;min-width:0}.nafs-archive-item>div{min-width:0}.nafs-archive-item h3{font-size:19px;line-height:1.6;margin:0 0 6px;overflow-wrap:anywhere}.nafs-archive-item p{margin:4px 0;font-size:14px}.nafs-archive-empty{padding:24px 8px;text-align:center}.nafs-archive-empty h3{font-size:21px}.nafs-archive-panel [data-archive-message]:empty,.nafs-archive-dialog [data-archive-message]:empty{display:none}
+@media(max-width:700px){.nafs-archive-panel{padding:18px 15px}.nafs-archive-heading,.nafs-archive-item{display:block}.nafs-archive-panel h2,.nafs-archive-dialog h2{font-size:21px}.nafs-archive-heading>.nafs-archive-actions{margin-top:12px}.nafs-archive-actions{width:100%;gap:9px}.nafs-archive-actions>*{flex:1 1 130px;min-width:0}.nafs-archive-dialog{padding:19px 14px}.nafs-archive-dialog>header>button{width:100%;margin-top:12px}.nafs-archive-item{padding:15px}.nafs-archive-item>.nafs-archive-actions{margin-top:14px}}
+@media print{.nafs-archive-panel,.nafs-archive-dialog,[data-nafs-archive-card]{display:none!important}}
+/* Readable classroom controls, shared by the teacher and assigned student view. */
+@media screen{
+html.nafs-classroom-readable body{font-size:18px;line-height:1.9}
+.nafs-classroom-readable #workspace label,.nafs-classroom-readable #workspace .catalog .choice{font-size:17px;line-height:1.85}
+.nafs-classroom-readable #workspace :is(button,.button,input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:17px;line-height:1.7;min-height:48px}
+.nafs-classroom-readable #workspace :is(.report-note,.muted,.assignment-class,.assignment-due,.assignment-progress-label,.assignment-path,.assignment-entry-note,.join-recovery summary,.dashboard-summary span,.metric span,.roster-card>span){font-size:16px;line-height:1.85}
+.nafs-classroom-readable #workspace .roster-card h3{font-size:18px}
+.nafs-classroom-readable #workspace :is(table,.catalog small){font-size:16px;line-height:1.8}
+.nafs-classroom-readable #workspace td :is(button,.button){font-size:16px;min-height:44px}
+.nafs-classroom-readable #workspace .pill,.nafs-classroom-readable #workspace .eyebrow{font-size:15px}
+.nafs-classroom-readable #workspace :is(.rem-skill-evidence small,.rem-targets small,.rem-step-meta,.rem-followup-card small,.rem-resource-description){font-size:16px;line-height:1.85}
+.nafs-classroom-readable .nafs-archive-heading p,.nafs-classroom-readable .nafs-archive-item p,.nafs-classroom-readable .nafs-archive-note,.nafs-classroom-readable .nafs-archive-warning{font-size:16px!important;line-height:1.85}
+.nafs-classroom-readable .nafs-archive-actions :is(button,.button),.nafs-classroom-readable .nafs-archive-dialog>header>button{font-size:17px;min-height:48px}
+.nafs-classroom-readable .top nav{font-size:16px;line-height:1.7}
+.nafs-classroom-readable .brand small,.nafs-classroom-readable .page-footer{font-size:14px;line-height:1.85}
+.nafs-classroom-readable .nafs-archive-panel:has(.nafs-archive-tools:not([open])){padding-block:13px}
+.nafs-archive-tools>summary{cursor:pointer;font-weight:700;font-size:17px;line-height:1.8;padding:7px 0;min-height:44px}
+.nafs-archive-tools>summary:focus-visible{outline:3px solid #b77b2c;outline-offset:4px;border-radius:4px}
+.nafs-archive-count-summary{font-weight:400;font-size:15px;color:#526e6c;margin-inline-start:12px;white-space:nowrap}
+.nafs-archive-tools[open]>.nafs-archive-heading{margin-top:14px}
+@media(max-width:700px){
+.nafs-classroom-readable #workspace .assignment-toolbar .actions{grid-template-columns:minmax(0,1fr)}
+.nafs-classroom-readable #workspace :is(.rem-summary,.dashboard-summary){gap:12px}
+.nafs-classroom-readable #workspace .join-intro p{font-size:17px}
+.nafs-classroom-readable #workspace .catalog-tools .field,.nafs-classroom-readable #workspace .report-sharing .actions>label{min-width:0}
+.nafs-classroom-readable #workspace .rem-issue-section .grid{grid-template-columns:minmax(0,1fr)}
+.nafs-classroom-readable .nafs-archive-count-summary{display:block;margin-inline-start:0}
+}
+}
+
+@media screen{
+ .nafs-classroom-readable :is(.top nav a,.top nav button){display:inline-flex;align-items:center;min-height:44px}
+ .nafs-classroom-readable :is(#workspace,.nafs-archive-dialog,.report-share-dialog) :is(input,select,textarea,a,button,summary):focus-visible{outline:3px solid #a56a24;outline-offset:3px}
+ .nafs-classroom-readable #workspace :is(.join-recovery,.rem-targets,.rem-material,.rem-answer-key,.rem-game-passage,.rem-method-notes)>summary{min-height:44px;padding-block:7px}
+ .nafs-archive-dialog,.report-share-dialog{overscroll-behavior:contain}
+ .nafs-archive-actions :is(button,a){overflow-wrap:anywhere}
+ @media(max-width:700px){
+  .nafs-classroom-readable #workspace :is(.rem-summary>div,.rem-comparison-metrics>div,.dashboard-summary>div){min-width:0;overflow-wrap:anywhere}
+  .nafs-classroom-readable :is(.top,.top nav,.brand){min-width:0}
+  .nafs-classroom-readable .brand small{white-space:normal}
+ }
+}
+
+/* Visible draft state beside the advanced builder, without an extra step. */
+.teacher-draft-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px;padding:14px 18px;background:#edf6f3;border:1px solid #c8ddd4;border-radius:12px;color:#214e49}
+.teacher-draft-bar p{margin:0;font-size:15px;line-height:1.8;min-width:0}
+.teacher-draft-bar button{flex:0 0 auto;min-height:44px;background:#fff;border:1px solid #b6cec3;border-radius:9px;color:#214e49;padding:8px 14px;font:inherit}
+.teacher-draft-bar a{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:540px){.teacher-draft-bar{align-items:stretch;flex-direction:column;padding:14px}.teacher-draft-bar button{align-self:flex-start}}

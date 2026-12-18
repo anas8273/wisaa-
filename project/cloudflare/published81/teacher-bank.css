@@ -1,0 +1,76 @@
+@font-face { font-family: Nafs; src: url('/fonts/arabic-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Nafs; src: url('/fonts/arabic-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+html { color-scheme: light; background: #f3f7f6; color: #132e35; font-family: Nafs, 'Noto Sans Arabic', Tahoma, sans-serif; line-height: 1.75; }
+body { margin: 0; }
+main { max-inline-size: 52rem; margin-inline: auto; padding: 1.5rem 1.25rem 3.25rem; }
+main > nav, .actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+main > nav { padding: .85rem 1rem; background: #fff; border: 1px solid #d3e3de; border-radius: 14px; box-shadow: 0 4px 14px rgba(15, 58, 64, .05); margin-block-end: 1.25rem; }
+main > nav a { display: inline-flex; align-items: center; min-block-size: 40px; padding: .35rem .85rem; border-radius: 10px; font-weight: 700; color: #0f6359; text-decoration: none; background: #eef7f4; transition: background .15s; }
+main > nav a:hover { background: #dcf0ea; }
+h1 { font-size: clamp(1.65rem, 3.8vw, 2.2rem); line-height: 1.4; color: #10373d; margin-block: .25rem .45rem; }
+h2 { font-size: 1.22rem; color: #134047; margin-block: 0 .65rem; }
+a { color: #0f6359; font-weight: 600; }
+form, #bank-items > li, section[id^="activation-"], #activation-current {
+  background: #fff; border: 1px solid #cde0da; border-radius: 18px; padding: 1.25rem; margin-block: 1rem;
+  box-shadow: 0 8px 24px rgba(15, 58, 64, .06);
+}
+#bank-filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .75rem; align-items: end; }
+#bank-items { padding: 0; list-style: none; display: grid; gap: .85rem; }
+#bank-items > li { margin-block: 0; transition: transform .16s, box-shadow .16s, border-color .16s; }
+#bank-items > li:hover { transform: translateY(-2px); border-color: #9dc5b9; box-shadow: 0 12px 26px rgba(15, 58, 64, .09); }
+#bank-items p { overflow-wrap: anywhere; margin-block: 0 .4rem; font-weight: 600; color: #13343b; }
+#bank-items .skill { display: inline-block; padding: .2rem .65rem; border-radius: 999px; background: #edf6f3; color: #265b53; font-size: .84rem; margin-block-end: .65rem; }
+label { display: block; margin-block: .5rem; font-weight: 700; color: #1b4349; }
+fieldset { min-inline-size: 0; border: 1px solid #c5dbd4; border-radius: 14px; padding: .95rem 1.1rem; background: #fafdfb; margin-block: .85rem; }
+#bank-editor > fieldset:not(.bank-material) { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .65rem 1rem; }
+#bank-editor > fieldset:not(.bank-material) > legend { grid-column: 1 / -1; }
+#bank-editor > fieldset:not(.bank-material) > label { margin-block: .15rem; }
+legend { font-weight: 700; color: #0f6359; padding-inline: .45rem; }
+input, select, button {
+  box-sizing: border-box; min-block-size: 2.85rem; line-height: 1.45; padding: .45rem .8rem; font: inherit;
+  border: 1px solid #a7c5bd; border-radius: 11px; transition: border-color .15s, box-shadow .15s, transform .14s;
+}
+select { appearance: auto; height: 2.85rem; padding-block: .35rem; }
+input, select { display: block; inline-size: 100%; background: #fbfdfd; color: #132e35; margin-block-start: .25rem; }
+input:focus, select:focus { border-color: #0f6359; background: #fff; box-shadow: 0 0 0 3px rgba(15, 99, 89, .12); }
+button {
+  background: linear-gradient(135deg, #0f6359 0%, #167682 100%); border-color: transparent;
+  color: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(15, 99, 89, .2);
+}
+button:hover:not(:disabled) { transform: translateY(-1px); }
+.secondary { background: #fff; color: #0f6359; border-color: #b4d1c9; box-shadow: none; }
+.secondary:hover:not(:disabled) { background: #eef7f4; }
+button:disabled { opacity: .6; cursor: wait; transform: none; }
+[role="status"] { color: #2b5a55; font-weight: 600; }
+:focus-visible { outline: 3px solid var(--nafs-focus, #135f6d); outline-offset: 3px; }
+[hidden] { display: none !important; }
+html[data-theme="dark"] form, html[data-theme="dark"] #bank-items > li, html[data-theme="dark"] section[id^="activation-"], html[data-theme="dark"] #activation-current, html[data-theme="dark"] main > nav {
+  background: #10242e; border-color: rgba(185, 225, 231, .18); color: #eef7fa;
+}
+html[data-theme="dark"] fieldset { background: #0c1e26; border-color: rgba(185, 225, 231, .18); }
+html[data-theme="dark"] legend, html[data-theme="dark"] a, html[data-theme="dark"] main > nav a { color: #8adbe6; }
+html[data-theme="dark"] main > nav a { background: rgba(82, 181, 195, .14); }
+html[data-theme="dark"] h1, html[data-theme="dark"] h2, html[data-theme="dark"] label, html[data-theme="dark"] #bank-items p { color: #eef7fa; }
+html[data-theme="dark"] #bank-items .skill { background: rgba(82, 181, 195, .16); color: #9ce3ed; }
+html[data-theme="dark"] .secondary { background: #152f3c; color: #e8f6f9; border-color: rgba(185, 225, 231, .26); }
+html[data-theme="dark"] [role="status"] { color: #8adbe6; }
+@media (max-width: 480px) { main { padding: 1rem .8rem 2.5rem; } form, #bank-items > li, section[id^="activation-"] { padding: 1rem; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.bank-material { margin-block: 1rem; padding: .65rem 1rem 1rem; }
+.bank-material > legend { font-weight: 700; }
+.bank-material > legend small { font-weight: 400; color: #375953; }
+.bank-material > fieldset { margin-block: .75rem; }
+.bank-grid-scroll { max-inline-size: 100%; overflow: auto; margin-block: .8rem; }
+#bank-grid { width: 100%; border-collapse: separate; border-spacing: .25rem; }
+#bank-grid input { min-inline-size: 6rem; }
+#bank-grid th input { background: #e9f3ef; font-weight: 600; }
+#bank-preview { padding: .7rem 1rem; background: #f3f8f6; border-inline-start: .25rem solid #387568; overflow-wrap: anywhere; border-radius: 10px; }
+#bank-preview h3 { font-size: 1rem; margin: 0 0 .35rem; color: #24584f; }
+#bank-prompt-preview { white-space: pre-line; }
+#bank-preview img { max-inline-size: 100%; height: auto; }
+#bank-preview .nafs-math { unicode-bidi: isolate-override; }
+html[data-theme="dark"] .bank-material > legend small { color: #9dbbc7; }
+html[data-theme="dark"] #bank-grid th input { background: #15313e; color: #eef7fa; }
+html[data-theme="dark"] #bank-preview { background: #0c1e26; border-inline-start-color: #52b5c3; color: #eef7fa; }
+html[data-theme="dark"] #bank-preview h3 { color: #8adbe6; }

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="/workspace-entry-layout.js" as="script">
+<link rel="preload" href="/fonts/arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/arabic-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/arabic-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>من النتائج إلى خطة نافس | منصة الترقية</title>
+<link rel="stylesheet" href="/school-plan.css">
+<link rel="stylesheet" href="/nafs-ui.css?v=12">
+<link rel="stylesheet" href="/workspace-entry-layout.css">
+<script defer src="/review-platform-polish.js?v=12"></script>
+<script type="module" src="/school-plan.js"></script>
+</head>
+<body data-school-entry>
+<a class="nafs-skip-link" href="#main-content">انتقل إلى المحتوى الرئيسي</a>
+<header class="nafs-shell-header">
+  <div class="nafs-shell-header-inner">
+    <a class="nafs-shell-brand" href="/" aria-label="نافس · الرئيسية">
+      <img src="/brand/nafs-light.svg" alt="نافس" width="42" height="44">
+      <span><strong>تعلّم. تدرّب. تقدّم.</strong><small>من منصة الترقية الإلكترونية</small></span>
+    </a>
+    <nav class="nafs-shell-nav" aria-label="التنقل الرئيسي">
+      <a href="/">الرئيسية</a>
+      <a href="/classroom">لوحة المعلم</a>
+      <a href="/create-test">إنشاء اختبار</a>
+      <a href="/teacher-bank">بنك المعلم</a>
+      <a href="/school-plan" aria-current="page">تحليل بطاقة نافس والخطة</a>
+      <a href="/school-readiness">ملف نافس والمدرسة</a>
+      <a href="/suggestions">اقتراحات التطوير</a>
+    </nav>
+  </div>
+</header>
+<main id="main-content" tabindex="-1">
+  <header class="intro">
+    <p class="eyebrow">أدوات المدرسة والمعلم المخوّل</p>
+    <h1>تحليل بطاقة نافس وخطة التدخل لأسبوعين</h1>
+    <p>استخرج مؤشرات بطاقة الأداء المدرسي الرسمية وراجعها، أو حوّل نتائج الصف إلى خطة علاجية أو إثرائية قابلة للمتابعة والطباعة.</p>
+  </header>
+  <fieldset id="connected-intervention" hidden>
+    <legend>نتائج التكليف المرتبطة بالخطة</legend>
+    <p id="intervention-status" role="status"></p>
+    <div class="fields" id="intervention-selection" hidden>
+      <label>مهارة الخطة<select id="intervention-skill"></select></label>
+      <label>إعادة القياس<select id="intervention-followup"></select></label>
+    </div>
+    <div class="actions">
+      <button id="intervention-open" type="button" hidden>راجع أسئلة إعادة القياس في تقرير المعلم</button>
+      <button id="intervention-refresh" type="button">حدّث النتائج</button>
+      <a href="/school-plan">خطة بإدخال يدوي</a>
+    </div>
+    <p class="hint">تعرض الخطة نتائج الطلاب الذين سلّموا القياسين عند اختيار إعادة القياس. استخدم بطاقة المدرسة لتحديد الأولوية وسجّل مرجعها في خانة مستقلة دون خلطها بدرجات الطلاب الفردية.</p>
+  </fieldset>
+  <details id="card-review">
+    <summary>تحليل بطاقة نافس الرسمية أو تقرير PDF واستخراج المؤشرات</summary>
+    <script src="/workspace-entry-layout.js"></script>
+    <p id="card-help" class="hint">ارفع ملف PDF لبطاقة أداء المدرسة الصادرة من منصة «تميّز» (أو تقرير اختبار محاكي/صفي) لقراءة المؤشرات والمجالات الفرعية داخل متصفحك ومراجعتها قبل الاعتماد، أو أدخل القيم مباشرة أدناه. نتائج بطاقة نافس مجمّعة على مستوى المدرسة والصف ولا تُشتق منها درجات فردية للطلاب.</p>
+    <div class="fields">
+      <label>نوع الملف
+        <select id="card-source">
+          <option value="">اختر نوع البيانات</option>
+          <option value="official">بطاقة أداء المدرسة الرسمية</option>
+          <option value="simulation">اختبار محاكي</option>
+          <option value="classroom">قياس الصف الداخلي</option>
+        </select>
+      </label>
+      <label>ملف PDF<input id="card-file" type="file" accept=".pdf,application/pdf" aria-describedby="card-help"></label>
+    </div>
+    <p id="card-status" role="status" aria-atomic="true"></p>
+    <div id="card-fields" class="fields"></div>
+    <div id="card-confirm" hidden>
+      <label class="check"><input type="checkbox" id="card-checked"> تحققت من نوع التقرير والفترة، ومن أن قيم كل قياس مأخوذة من الجدول نفسه.</label>
+      <button type="button" id="card-apply" disabled>انقل القيم التي راجعتها إلى الخطة</button>
+    </div>
+    <noscript>يمكنك إدخال القيم يدويًا من الملف.</noscript>
+  </details>
+  <form id="plan-form">
+    <fieldset>
+      <legend>بيانات الخطة</legend>
+      <div class="fields">
+        <label>المدرسة أو المجموعة<input name="school" required maxlength="90"></label>
+        <label>الفترة<input name="period" required maxlength="70"></label>
+        <label>الصف<select name="grade"><option value="g3">الثالث الابتدائي</option><option value="g6">السادس الابتدائي</option><option value="g9">الثالث المتوسط</option></select></label>
+        <label>المادة<select name="subject"></select></label>
+        <label>المهارة أو رمز الناتج<input name="skill" required maxlength="100"></label>
+        <label>المسؤول عن التنفيذ<input name="owner" required maxlength="70" placeholder="مثل معلم المادة"></label>
+        <label id="priority-reference" class="full" hidden>مرجع أولوية المهارة من بطاقة المدرسة (اختياري)<input name="priorityRef" maxlength="140" placeholder="مثل بطاقة المدرسة ٢٠٢٦ · الرياضيات · ص ٣"></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>مصدر القياس</legend>
+      <div class="fields">
+        <label>نوع البيانات<select name="source"><option value="classroom">قياس الصف الداخلي</option><option value="simulation">اختبار محاكي</option><option value="official">بطاقة أداء المدرسة الرسمية</option></select></label>
+        <label id="year-field" hidden>سنة البطاقة<input name="year" maxlength="12" placeholder="مثل ١٤٤٧هـ أو ٢٠٢٦"></label>
+        <label>تعريف المؤشر<input name="label" required maxlength="110" placeholder="مثل نسبة الإجابات الصحيحة في المهارة"></label>
+        <label>مرجع القيمة وموضعها<input name="baselineRef" required maxlength="120" placeholder="اسم التقرير والجدول أو رقم الصفحة"></label>
+        <label><span id="baseline-label">إجابات صحيحة في القياس الأول</span><input name="baseCorrect" inputmode="decimal" required maxlength="10"></label>
+        <label id="denominator-field">إجمالي الفرص في القياس الأول<input name="baseTotal" inputmode="numeric" required maxlength="10"></label>
+      </div>
+      <p class="hint" id="source-hint"></p>
+      <button type="button" id="priority-to-classroom" class="secondary" hidden>انقل أولوية البطاقة إلى تكليف صفي</button>
+    </fieldset>
+    <fieldset>
+      <legend>التدخل وإعادة القياس</legend>
+      <div class="fields">
+        <label>الهدف ٪<input name="target" required inputmode="decimal" maxlength="6"></label>
+        <label>مدة التدخل بالدقائق<input name="minutes" type="number" required min="5" max="120" value="15"></label>
+        <label class="full">النشاط أو ورقة العمل<textarea name="activity" required maxlength="350" rows="2"></textarea></label>
+      </div>
+      <div id="followup-fields">
+        <p class="hint">يمكن إضافة القياس اللاحق بعد التنفيذ. اترك حقوله فارغة إلى ذلك الحين.</p>
+        <div class="fields">
+          <label>إجابات صحيحة في القياس اللاحق<input name="afterCorrect" inputmode="numeric" maxlength="10"></label>
+          <label>إجمالي الفرص في القياس اللاحق<input name="afterTotal" inputmode="numeric" maxlength="10"></label>
+          <label class="full">مرجع القيمة اللاحقة وموضعها<input name="followupRef" maxlength="120"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="sameCohort"> الطلاب أنفسهم شاركوا في القياسين بفرص مكتملة</label>
+        <label class="check"><input type="checkbox" name="parallelMeasure"> القياسان لنفس المهارة وبأسئلة مختلفة متقاربة الصعوبة</label>
+      </div>
+    </fieldset>
+    <p class="hint">استخدم أعدادًا مجمّعة بلا أسماء طلاب. يمكنك حفظ مسودة في هذا المتصفح والعودة إليها لاحقًا.</p>
+    <div class="actions"><button type="submit">اعرض خطة الأسبوعين</button><button type="button" id="example" class="secondary">جرّب مثالًا اصطناعيًا</button></div>
+    <div class="actions draft"><button type="button" id="save" class="secondary">حفظ المسودة محليًا</button><button type="button" id="restore" class="secondary">استعادة المسودة</button><button type="button" id="forget" class="secondary">حذف المسودة المحفوظة</button></div>
+    <p id="message" role="status"></p>
+  </form>
+  <section id="plan-result" aria-labelledby="result-title" hidden>
+    <div class="actions export">
+      <label>نطاق التصدير<select id="scope"><option value="all">الأسبوعان</option><option value="first">الأسبوع الأول</option><option value="second">الأسبوع الثاني</option></select></label>
+      <label>النسخة<select id="audience"><option value="teacher">المعلم والمنسق</option><option value="student">الطالب</option></select></label>
+      <button type="button" id="print">طباعة الخطة</button><button type="button" id="download-plan-doc" class="secondary">تنزيل ملف الخطة A4 (HTML)</button><button type="button" id="csv" class="secondary">تنزيل جدول CSV</button><button type="button" id="txt" class="secondary">تنزيل ملخص نصي TXT</button><button type="button" id="export-portfolio" class="secondary">ترحيل إلى ملف نافس المدرسي (قسم ١١/١٢)</button>
+    </div>
+    <article id="document">
+      <p class="eyebrow">منصة الترقية الإلكترونية · نافس</p>
+      <h2 id="result-title" tabindex="-1">خطة تنفيذ ومتابعة</h2>
+      <div id="document-body"></div>
+    </article>
+  </section>
+</main>
+<footer class="nafs-shell-footer" aria-label="دليل الموقع ومنصة الترقية">
+  <div class="nafs-shell-footer-card">
+    <div class="nafs-shell-footer-inner has-platform-card">
+      <div class="nafs-shell-footer-brand">
+        <b class="nafs-shell-footer-kicker" lang="en" dir="ltr">Upgrade Nafes</b>
+        <a class="nafs-shell-footer-logo" href="/" aria-label="منصة نافس — العودة للرئيسية">
+          <img src="/brand/nafs-symbol.svg" alt="نافس" width="44" height="44">
+          <div><strong>منصة نافس · الترقية الإلكترونية</strong><span>كل فكرة تفهمها، خطوة تتقدّم بها.</span></div>
+        </a>
+        <p class="nafs-shell-footer-desc">مساحة تعليمية متكاملة تجمع التدريب التفاعلي، وتفسير الإجابات، وبناء الاختبارات، وتقارير المهارات.</p>
+        <span class="nafs-shell-footer-pill"><i aria-hidden="true"></i>للثالث والسادس الابتدائي والثالث المتوسط</span>
+      </div>
+      <nav class="nafs-shell-footer-links" aria-label="روابط المنصة">
+        <div class="nafs-shell-footer-col"><p class="nafs-shell-footer-col-title">تعلّم وتدرّب</p><a href="/">الرئيسية ومساحة التعلّم</a><a href="/#improvement">المهارات والدروس</a><a href="/#games">المختبرات والألعاب</a><a href="/#practice">محاكي الاختبار</a><a href="/create-test">إنشاء اختبار وأوراق A4</a><a href="/learning-sources">المصادر والنماذج الرسمية</a><a href="/easy-help">دليل البداية والاستخدام</a></div>
+        <div class="nafs-shell-footer-col"><p class="nafs-shell-footer-col-title">المعلم والمدرسة</p><a href="/classroom">لوحة المعلم والتقارير</a><a href="/#library">مكتبة المعلم والنماذج الموحّدة</a><a href="/school-readiness#school-portfolio">ملف نافس المدرسي (١٤ قسمًا)</a><a href="/school-readiness">مؤشر جاهزية المدرسة</a><a href="/school-plan#card-review">تحليل بطاقة نافس الرسمية</a><a href="/school-plan">خطة التدخل لأسبوعين</a><a href="/teacher-bank">بنك أسئلة المعلم</a><a href="/activation">تفعيل الاشتراك</a></div>
+        <div class="nafs-shell-footer-col"><p class="nafs-shell-footer-col-title">المنصة والسياسات</p><a href="/family">متابعة الأسرة</a><a href="/suggestions">اقتراحات التطوير</a><a href="/classroom-privacy">سياسة الخصوصية</a><a href="/terms">شروط الاستخدام</a></div>
+      </nav>
+      <div class="nafs-shell-footer-platform">
+        <a class="nafs-shell-upgrade-logo" href="https://sites.google.com/view/upgrade-ex" target="_blank" rel="noopener noreferrer" aria-label="زيارة موقع منصة الترقية الإلكترونية">
+          <img src="/brand/upgrade-original.png" alt="منصة الترقية الإلكترونية — Upgrade Academy" width="1790" height="878">
+        </a>
+        <span class="nafs-shell-platform-label">منصة الترقية الإلكترونية</span>
+        <a class="nafs-shell-platform-title" href="https://sites.google.com/view/upgrade-ex" target="_blank" rel="noopener noreferrer">نرتقي بالتعلّم، معًا.</a>
+        <p>تابع الجديد، وتواصل معنا عبر حسابات المنصة.</p>
+        <div class="nafs-shell-socials" aria-label="حسابات منصة الترقية الإلكترونية">
+          <a href="https://sites.google.com/view/upgrade-ex" aria-label="موقع منصة الترقية" title="الموقع الإلكتروني" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>الموقع الإلكتروني</span></a>
+          <a href="https://t.me/upgrade_sa_academic" aria-label="تيليجرام منصة الترقية" title="تيليجرام" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-7-4 16-6-5-4 3 1-6Zm5 1 9-5-6 8"/></svg><span>تيليجرام</span></a>
+          <a href="https://instagram.com/upgrade.sa_academic" aria-label="إنستغرام منصة الترقية" title="إنستغرام" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5"/></svg><span>إنستغرام</span></a>
+          <a href="https://tiktok.com/@upgrade.sa_academic" aria-label="تيك توك منصة الترقية" title="تيك توك" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v12a5 5 0 1 1-4-4.9v3a2 2 0 1 0 1 1.9V3h3c.5 3 2 4.5 5 5v3c-2-.2-3.7-1-5-2.2"/></svg><span>تيك توك</span></a>
+          <a href="https://youtube.com/@upgradingeducationplatform" aria-label="يوتيوب منصة الترقية" title="يوتيوب" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 6 3-6 3Z"/></svg><span>يوتيوب</span></a>
+          <a href="mailto:upgrade.sa.academic@gmail.com" aria-label="التواصل عبر البريد الإلكتروني" title="التواصل والدعم"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>التواصل والدعم</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="nafs-shell-footer-policy">
+      <p><b>Upgrade Nafes — نافس</b> مساحة تعليمية من منصة الترقية الإلكترونية، تجمع التدريب والأنشطة والموارد لمساندة الطلاب والمعلمين. نماذج تدريبية مستقلة؛ النتائج مؤشرات تعليمية وليست اختبار نافس الرسمي.</p>
+    </div>
+    <div class="nafs-shell-footer-bottom">
+      <div class="nafs-shell-footer-bottom-inner">
+        <span>تصميم وتطوير <strong>منصة الترقية الإلكترونية</strong> · ٢٠٢٦</span>
+        <span>نافس · تعلّم. تدرّب. تقدّم.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

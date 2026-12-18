@@ -1,0 +1,71 @@
+{
+  "id": "/wisaa/",
+  "name": "وِساع — منصة التعلم والتقويم الذكي",
+  "short_name": "وِساع",
+  "description": "منظومة التقويم والاختبارات المدرسية السعودية: جدول المواصفات، ورقة الاختبار، تصحيح OMR، الجلسات الحية، والخطط العلاجية.",
+  "dir": "rtl",
+  "lang": "ar",
+  "start_url": "/wisaa/home",
+  "scope": "/wisaa/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1D4ED8",
+  "background_color": "#FFFFFF",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/assets/wisaa-visuals/wisaa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/wisaa-visuals/wisaa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/wisaa-visuals/wisaa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/wisaa-visuals/wisaa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "أنشئ اختبارًا جديدًا",
+      "short_name": "إنشاء اختبار",
+      "description": "معالج تصميم الاختبارات وأوراق العمل السعودية",
+      "url": "/wisaa/create",
+      "icons": [{ "src": "/assets/wisaa-visuals/wisaa-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "مساحة الطالب",
+      "short_name": "مساحة الطالب",
+      "description": "التدريب التفاعلي ومختبر الكلمات ومسارات قياس ونافس",
+      "url": "/wisaa/student",
+      "icons": [{ "src": "/assets/wisaa-visuals/wisaa-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "التصحيح بالتظليل OMR",
+      "short_name": "تصحيح OMR",
+      "description": "تصوير وتصحيح أوراق التظليل والجلسات الصفية",
+      "url": "/wisaa/grading",
+      "icons": [{ "src": "/assets/wisaa-visuals/wisaa-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "جدول المواصفات",
+      "short_name": "جدول المواصفات",
+      "description": "حساب الأوزان النسبية وتوزيع بلوم وتصدير Word و PDF",
+      "url": "/wisaa/blueprint",
+      "icons": [{ "src": "/assets/wisaa-visuals/wisaa-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
