@@ -1,0 +1,1830 @@
+{
+  "version": 2,
+  "weekNote": "اقتراح تنظيمي يخصصه المعلم؛ لا يمثل توزيعًا رسميًا.",
+  "activities": [
+    {
+      "id": "bank-g3-reading-1",
+      "grade": "g3",
+      "subject": "reading",
+      "kind": "bank",
+      "title": "حديقة المدرسة",
+      "questionIds": [
+        "test-g3-reading-1",
+        "test-g3-reading-2",
+        "test-g3-reading-3",
+        "test-g3-reading-4",
+        "test-g3-reading-5",
+        "test-g3-reading-6",
+        "test-g3-reading-7",
+        "test-g3-reading-8"
+      ],
+      "matchIds": [
+        "test-g3-reading-1",
+        "test-g3-reading-2",
+        "test-g3-reading-3",
+        "test-g3-reading-4"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": "test-g3-reading-p1",
+      "relatedResources": [
+        "test-g3-reading"
+      ],
+      "weeks": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "bank-g3-reading-2",
+      "grade": "g3",
+      "subject": "reading",
+      "kind": "bank",
+      "title": "مكتبة الحي",
+      "questionIds": [
+        "test-g3-reading-9",
+        "test-g3-reading-10",
+        "test-g3-reading-11",
+        "test-g3-reading-12",
+        "test-g3-reading-13",
+        "test-g3-reading-14",
+        "test-g3-reading-15",
+        "test-g3-reading-16"
+      ],
+      "matchIds": [
+        "test-g3-reading-9",
+        "test-g3-reading-10",
+        "test-g3-reading-11",
+        "test-g3-reading-12"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": "test-g3-reading-p2",
+      "relatedResources": [
+        "test-g3-reading"
+      ],
+      "weeks": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "bank-g3-reading-3",
+      "grade": "g3",
+      "subject": "reading",
+      "kind": "bank",
+      "title": "المفردات",
+      "questionIds": [
+        "test-g3-reading-17",
+        "test-g3-reading-18",
+        "test-g3-reading-19"
+      ],
+      "matchIds": [
+        "test-g3-reading-17",
+        "test-g3-reading-18",
+        "test-g3-reading-19"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g3-reading"
+      ],
+      "weeks": [
+        2,
+        3,
+        10
+      ]
+    },
+    {
+      "id": "bank-g3-reading-4",
+      "grade": "g3",
+      "subject": "reading",
+      "kind": "bank",
+      "title": "الفهم والاستنتاج",
+      "questionIds": [
+        "test-g3-reading-20"
+      ],
+      "matchIds": [
+        "test-g3-reading-20"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g3-reading"
+      ],
+      "weeks": [
+        4,
+        6,
+        10
+      ]
+    },
+    {
+      "id": "bank-g3-math-1",
+      "grade": "g3",
+      "subject": "math",
+      "kind": "bank",
+      "title": "الأعداد والعمليات",
+      "questionIds": [
+        "test-g3-math-21",
+        "test-g3-math-22",
+        "test-g3-math-23",
+        "test-g3-math-24",
+        "test-g3-math-25",
+        "test-g3-math-26",
+        "test-g3-math-27",
+        "test-g3-math-35",
+        "test-g3-math-36",
+        "test-g3-math-37",
+        "test-g3-math-38"
+      ],
+      "matchIds": [
+        "test-g3-math-21",
+        "test-g3-math-22",
+        "test-g3-math-23",
+        "test-g3-math-24"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g3-math",
+        "train-1",
+        "train-2",
+        "train-3",
+        "train-4",
+        "train-5",
+        "train-6"
+      ],
+      "weeks": [
+        2,
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "bank-g3-math-2",
+      "grade": "g3",
+      "subject": "math",
+      "kind": "bank",
+      "title": "الكسور",
+      "questionIds": [
+        "test-g3-math-28",
+        "test-g3-math-40"
+      ],
+      "matchIds": [
+        "test-g3-math-28",
+        "test-g3-math-40"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g3-math"
+      ],
+      "weeks": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "bank-g3-math-3",
+      "grade": "g3",
+      "subject": "math",
+      "kind": "bank",
+      "title": "القياس والهندسة",
+      "questionIds": [
+        "test-g3-math-29",
+        "test-g3-math-30",
+        "test-g3-math-31",
+        "test-g3-math-32",
+        "test-g3-math-39"
+      ],
+      "matchIds": [
+        "test-g3-math-29",
+        "test-g3-math-30",
+        "test-g3-math-31",
+        "test-g3-math-32"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g3-math"
+      ],
+      "weeks": [
+        7,
+        8
+      ]
+    },
+    {
+      "id": "bank-g3-math-4",
+      "grade": "g3",
+      "subject": "math",
+      "kind": "bank",
+      "title": "البيانات والأنماط",
+      "questionIds": [
+        "test-g3-math-33",
+        "test-g3-math-34"
+      ],
+      "matchIds": [
+        "test-g3-math-33",
+        "test-g3-math-34"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g3-math"
+      ],
+      "weeks": [
+        8,
+        10
+      ]
+    },
+    {
+      "id": "bank-g6-reading-1",
+      "grade": "g6",
+      "subject": "reading",
+      "kind": "bank",
+      "title": "الماء الذي لا نراه",
+      "questionIds": [
+        "test-g6-reading-1",
+        "test-g6-reading-2",
+        "test-g6-reading-3",
+        "test-g6-reading-4",
+        "test-g6-reading-5",
+        "test-g6-reading-6",
+        "test-g6-reading-7",
+        "test-g6-reading-8"
+      ],
+      "matchIds": [
+        "test-g6-reading-1",
+        "test-g6-reading-2",
+        "test-g6-reading-3",
+        "test-g6-reading-4"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": "test-g6-reading-p1",
+      "relatedResources": [
+        "test-g6-reading"
+      ],
+      "weeks": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "bank-g6-reading-2",
+      "grade": "g6",
+      "subject": "reading",
+      "kind": "bank",
+      "title": "مشروع المرصد الصغير",
+      "questionIds": [
+        "test-g6-reading-9",
+        "test-g6-reading-10",
+        "test-g6-reading-11",
+        "test-g6-reading-12",
+        "test-g6-reading-13",
+        "test-g6-reading-14",
+        "test-g6-reading-15",
+        "test-g6-reading-16"
+      ],
+      "matchIds": [
+        "test-g6-reading-9",
+        "test-g6-reading-10",
+        "test-g6-reading-11",
+        "test-g6-reading-12"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": "test-g6-reading-p2",
+      "relatedResources": [
+        "test-g6-reading"
+      ],
+      "weeks": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "bank-g6-reading-3",
+      "grade": "g6",
+      "subject": "reading",
+      "kind": "bank",
+      "title": "التعلّم من الخطأ",
+      "questionIds": [
+        "test-g6-reading-17",
+        "test-g6-reading-18",
+        "test-g6-reading-19",
+        "test-g6-reading-20",
+        "test-g6-reading-21",
+        "test-g6-reading-22",
+        "test-g6-reading-23",
+        "test-g6-reading-24"
+      ],
+      "matchIds": [
+        "test-g6-reading-17",
+        "test-g6-reading-18",
+        "test-g6-reading-19",
+        "test-g6-reading-20"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": "test-g6-reading-p3",
+      "relatedResources": [
+        "test-g6-reading"
+      ],
+      "weeks": [
+        8,
+        10
+      ]
+    },
+    {
+      "id": "bank-g6-math-1",
+      "grade": "g6",
+      "subject": "math",
+      "kind": "bank",
+      "title": "الأعداد والعمليات",
+      "questionIds": [
+        "test-g6-math-25",
+        "test-g6-math-26",
+        "test-g6-math-32",
+        "test-g6-math-33"
+      ],
+      "matchIds": [
+        "test-g6-math-25",
+        "test-g6-math-26",
+        "test-g6-math-32",
+        "test-g6-math-33"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g6-math"
+      ],
+      "weeks": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "bank-g6-math-2",
+      "grade": "g6",
+      "subject": "math",
+      "kind": "bank",
+      "title": "الكسور والنسب",
+      "questionIds": [
+        "test-g6-math-27",
+        "test-g6-math-28",
+        "test-g6-math-29",
+        "test-g6-math-30",
+        "test-g6-math-31",
+        "test-g6-math-34",
+        "test-g6-math-35",
+        "test-g6-math-46",
+        "test-g6-math-47",
+        "test-g6-math-48"
+      ],
+      "matchIds": [
+        "test-g6-math-27",
+        "test-g6-math-28",
+        "test-g6-math-29",
+        "test-g6-math-30"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g6-math",
+        "train-12",
+        "train-13",
+        "train-15"
+      ],
+      "weeks": [
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "id": "bank-g6-math-3",
+      "grade": "g6",
+      "subject": "math",
+      "kind": "bank",
+      "title": "البيانات والاحتمال",
+      "questionIds": [
+        "test-g6-math-36",
+        "test-g6-math-42",
+        "test-g6-math-43"
+      ],
+      "matchIds": [
+        "test-g6-math-36",
+        "test-g6-math-42",
+        "test-g6-math-43"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g6-math",
+        "train-11"
+      ],
+      "weeks": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "bank-g6-math-4",
+      "grade": "g6",
+      "subject": "math",
+      "kind": "bank",
+      "title": "القياس والهندسة",
+      "questionIds": [
+        "test-g6-math-37",
+        "test-g6-math-38",
+        "test-g6-math-39",
+        "test-g6-math-40",
+        "test-g6-math-41"
+      ],
+      "matchIds": [
+        "test-g6-math-37",
+        "test-g6-math-38",
+        "test-g6-math-39",
+        "test-g6-math-40"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g6-math"
+      ],
+      "weeks": [
+        7,
+        8
+      ]
+    },
+    {
+      "id": "bank-g6-math-5",
+      "grade": "g6",
+      "subject": "math",
+      "kind": "bank",
+      "title": "الجبر",
+      "questionIds": [
+        "test-g6-math-44",
+        "test-g6-math-45"
+      ],
+      "matchIds": [
+        "test-g6-math-44",
+        "test-g6-math-45"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g6-math"
+      ],
+      "weeks": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "bank-g6-science-1",
+      "grade": "g6",
+      "subject": "science",
+      "kind": "bank",
+      "title": "علوم الحياة",
+      "questionIds": [
+        "test-g6-science-49",
+        "test-g6-science-50",
+        "test-g6-science-51",
+        "test-g6-science-52",
+        "test-g6-science-53",
+        "test-g6-science-54",
+        "test-g6-science-68",
+        "test-g6-science-69"
+      ],
+      "matchIds": [
+        "test-g6-science-49",
+        "test-g6-science-50",
+        "test-g6-science-51",
+        "test-g6-science-52"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g6-science",
+        "train-16",
+        "train-17",
+        "train-19"
+      ],
+      "weeks": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "bank-g6-science-2",
+      "grade": "g6",
+      "subject": "science",
+      "kind": "bank",
+      "title": "المادة والطاقة",
+      "questionIds": [
+        "test-g6-science-55",
+        "test-g6-science-56",
+        "test-g6-science-57",
+        "test-g6-science-58",
+        "test-g6-science-59",
+        "test-g6-science-60"
+      ],
+      "matchIds": [
+        "test-g6-science-55",
+        "test-g6-science-56",
+        "test-g6-science-57",
+        "test-g6-science-58"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g6-science"
+      ],
+      "weeks": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "bank-g6-science-3",
+      "grade": "g6",
+      "subject": "science",
+      "kind": "bank",
+      "title": "الأرض والفضاء",
+      "questionIds": [
+        "test-g6-science-61",
+        "test-g6-science-62",
+        "test-g6-science-63",
+        "test-g6-science-64"
+      ],
+      "matchIds": [
+        "test-g6-science-61",
+        "test-g6-science-62",
+        "test-g6-science-63",
+        "test-g6-science-64"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g6-science",
+        "train-20"
+      ],
+      "weeks": [
+        8,
+        10
+      ]
+    },
+    {
+      "id": "bank-g6-science-4",
+      "grade": "g6",
+      "subject": "science",
+      "kind": "bank",
+      "title": "الاستقصاء العلمي",
+      "questionIds": [
+        "test-g6-science-65",
+        "test-g6-science-66",
+        "test-g6-science-67",
+        "test-g6-science-70"
+      ],
+      "matchIds": [
+        "test-g6-science-65",
+        "test-g6-science-66",
+        "test-g6-science-67",
+        "test-g6-science-70"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g6-science",
+        "train-16",
+        "train-21"
+      ],
+      "weeks": [
+        3,
+        8
+      ]
+    },
+    {
+      "id": "bank-g9-reading-1",
+      "grade": "g9",
+      "subject": "reading",
+      "kind": "bank",
+      "title": "المدن القابلة للمشي",
+      "questionIds": [
+        "test-g9-reading-1",
+        "test-g9-reading-2",
+        "test-g9-reading-3",
+        "test-g9-reading-4",
+        "test-g9-reading-5",
+        "test-g9-reading-6",
+        "test-g9-reading-7",
+        "test-g9-reading-8"
+      ],
+      "matchIds": [
+        "test-g9-reading-1",
+        "test-g9-reading-2",
+        "test-g9-reading-3",
+        "test-g9-reading-4"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": "test-g9-reading-p1",
+      "relatedResources": [
+        "test-g9-reading"
+      ],
+      "weeks": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "bank-g9-reading-2",
+      "grade": "g9",
+      "subject": "reading",
+      "kind": "bank",
+      "title": "حين تصبح البيانات قصة",
+      "questionIds": [
+        "test-g9-reading-9",
+        "test-g9-reading-10",
+        "test-g9-reading-11",
+        "test-g9-reading-12",
+        "test-g9-reading-13",
+        "test-g9-reading-14",
+        "test-g9-reading-15",
+        "test-g9-reading-16"
+      ],
+      "matchIds": [
+        "test-g9-reading-9",
+        "test-g9-reading-10",
+        "test-g9-reading-11",
+        "test-g9-reading-12"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": "test-g9-reading-p2",
+      "relatedResources": [
+        "test-g9-reading"
+      ],
+      "weeks": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "bank-g9-reading-3",
+      "grade": "g9",
+      "subject": "reading",
+      "kind": "bank",
+      "title": "المبادرة التي تغيّرت",
+      "questionIds": [
+        "test-g9-reading-17",
+        "test-g9-reading-18",
+        "test-g9-reading-19",
+        "test-g9-reading-20",
+        "test-g9-reading-21",
+        "test-g9-reading-22",
+        "test-g9-reading-23",
+        "test-g9-reading-24"
+      ],
+      "matchIds": [
+        "test-g9-reading-17",
+        "test-g9-reading-18",
+        "test-g9-reading-19",
+        "test-g9-reading-20"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": "test-g9-reading-p3",
+      "relatedResources": [
+        "test-g9-reading"
+      ],
+      "weeks": [
+        8,
+        10
+      ]
+    },
+    {
+      "id": "bank-g9-math-1",
+      "grade": "g9",
+      "subject": "math",
+      "kind": "bank",
+      "title": "الأعداد والنسب",
+      "questionIds": [
+        "test-g9-math-25",
+        "test-g9-math-26",
+        "test-g9-math-44",
+        "test-g9-math-45",
+        "test-g9-math-46"
+      ],
+      "matchIds": [
+        "test-g9-math-25",
+        "test-g9-math-26",
+        "test-g9-math-44",
+        "test-g9-math-45"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g9-math"
+      ],
+      "weeks": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "bank-g9-math-2",
+      "grade": "g9",
+      "subject": "math",
+      "kind": "bank",
+      "title": "الجبر والدوال",
+      "questionIds": [
+        "test-g9-math-27",
+        "test-g9-math-28",
+        "test-g9-math-29",
+        "test-g9-math-30",
+        "test-g9-math-31",
+        "test-g9-math-32",
+        "test-g9-math-47"
+      ],
+      "matchIds": [
+        "test-g9-math-27",
+        "test-g9-math-28",
+        "test-g9-math-29",
+        "test-g9-math-30"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g9-math",
+        "train-28",
+        "train-29",
+        "train-30",
+        "train-32"
+      ],
+      "weeks": [
+        3,
+        4,
+        7
+      ]
+    },
+    {
+      "id": "bank-g9-math-3",
+      "grade": "g9",
+      "subject": "math",
+      "kind": "bank",
+      "title": "الهندسة",
+      "questionIds": [
+        "test-g9-math-33",
+        "test-g9-math-34",
+        "test-g9-math-35",
+        "test-g9-math-36",
+        "test-g9-math-37",
+        "test-g9-math-38"
+      ],
+      "matchIds": [
+        "test-g9-math-33",
+        "test-g9-math-34",
+        "test-g9-math-35",
+        "test-g9-math-36"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g9-math"
+      ],
+      "weeks": [
+        8,
+        10
+      ]
+    },
+    {
+      "id": "bank-g9-math-4",
+      "grade": "g9",
+      "subject": "math",
+      "kind": "bank",
+      "title": "البيانات والاحتمال",
+      "questionIds": [
+        "test-g9-math-39",
+        "test-g9-math-40",
+        "test-g9-math-41",
+        "test-g9-math-42",
+        "test-g9-math-43",
+        "test-g9-math-48"
+      ],
+      "matchIds": [
+        "test-g9-math-39",
+        "test-g9-math-40",
+        "test-g9-math-41",
+        "test-g9-math-42"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g9-math"
+      ],
+      "weeks": [
+        8,
+        10
+      ]
+    },
+    {
+      "id": "bank-g9-science-1",
+      "grade": "g9",
+      "subject": "science",
+      "kind": "bank",
+      "title": "علوم الحياة",
+      "questionIds": [
+        "test-g9-science-49",
+        "test-g9-science-50",
+        "test-g9-science-51",
+        "test-g9-science-52",
+        "test-g9-science-53"
+      ],
+      "matchIds": [
+        "test-g9-science-49",
+        "test-g9-science-50",
+        "test-g9-science-51",
+        "test-g9-science-52"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g9-science",
+        "train-36"
+      ],
+      "weeks": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "bank-g9-science-2",
+      "grade": "g9",
+      "subject": "science",
+      "kind": "bank",
+      "title": "الأرض والفضاء",
+      "questionIds": [
+        "test-g9-science-54",
+        "test-g9-science-65",
+        "test-g9-science-66",
+        "test-g9-science-67"
+      ],
+      "matchIds": [
+        "test-g9-science-54",
+        "test-g9-science-65",
+        "test-g9-science-66",
+        "test-g9-science-67"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g9-science",
+        "train-35"
+      ],
+      "weeks": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "bank-g9-science-3",
+      "grade": "g9",
+      "subject": "science",
+      "kind": "bank",
+      "title": "المادة والطاقة",
+      "questionIds": [
+        "test-g9-science-55",
+        "test-g9-science-56",
+        "test-g9-science-57",
+        "test-g9-science-58",
+        "test-g9-science-59",
+        "test-g9-science-60",
+        "test-g9-science-61",
+        "test-g9-science-62",
+        "test-g9-science-63",
+        "test-g9-science-64"
+      ],
+      "matchIds": [
+        "test-g9-science-55",
+        "test-g9-science-56",
+        "test-g9-science-57",
+        "test-g9-science-58"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g9-science"
+      ],
+      "weeks": [
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "id": "bank-g9-science-4",
+      "grade": "g9",
+      "subject": "science",
+      "kind": "bank",
+      "title": "الاستقصاء العلمي",
+      "questionIds": [
+        "test-g9-science-68",
+        "test-g9-science-69",
+        "test-g9-science-70"
+      ],
+      "matchIds": [
+        "test-g9-science-68",
+        "test-g9-science-69",
+        "test-g9-science-70"
+      ],
+      "modes": [
+        "quiz",
+        "boxes",
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g9-science",
+        "train-35"
+      ],
+      "weeks": [
+        3,
+        8
+      ]
+    },
+    {
+      "id": "match-g3-math",
+      "grade": "g3",
+      "subject": "math",
+      "kind": "match",
+      "title": "الأعداد وقيمتها",
+      "packId": "match-g3-math",
+      "modes": [
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g3-math"
+      ],
+      "weeks": [
+        2,
+        3,
+        6,
+        10
+      ]
+    },
+    {
+      "id": "match-g3-reading",
+      "grade": "g3",
+      "subject": "reading",
+      "kind": "match",
+      "title": "مفاتيح فهم النص",
+      "packId": "match-g3-reading",
+      "modes": [
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g3-reading"
+      ],
+      "weeks": [
+        2,
+        3,
+        6,
+        10
+      ]
+    },
+    {
+      "id": "match-g6-math",
+      "grade": "g6",
+      "subject": "math",
+      "kind": "match",
+      "title": "تمثيلات رياضية",
+      "packId": "match-g6-math",
+      "modes": [
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g6-math"
+      ],
+      "weeks": [
+        2,
+        3,
+        6,
+        10
+      ]
+    },
+    {
+      "id": "match-g6-science",
+      "grade": "g6",
+      "subject": "science",
+      "kind": "match",
+      "title": "تركيب ووظيفة",
+      "packId": "match-g6-science",
+      "modes": [
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "train-16",
+        "train-17"
+      ],
+      "weeks": [
+        2,
+        3,
+        6,
+        10
+      ]
+    },
+    {
+      "id": "match-g6-reading",
+      "grade": "g6",
+      "subject": "reading",
+      "kind": "match",
+      "title": "قراءة واعية",
+      "packId": "match-g6-reading",
+      "modes": [
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g6-reading"
+      ],
+      "weeks": [
+        2,
+        3,
+        6,
+        10
+      ]
+    },
+    {
+      "id": "match-g9-math",
+      "grade": "g9",
+      "subject": "math",
+      "kind": "match",
+      "title": "الجبر والدوال",
+      "packId": "match-g9-math",
+      "modes": [
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g9-math"
+      ],
+      "weeks": [
+        2,
+        3,
+        6,
+        10
+      ]
+    },
+    {
+      "id": "match-g9-science",
+      "grade": "g9",
+      "subject": "science",
+      "kind": "match",
+      "title": "مفاهيم مترابطة",
+      "packId": "match-g9-science",
+      "modes": [
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g9-science",
+        "train-35",
+        "train-36"
+      ],
+      "weeks": [
+        2,
+        3,
+        6,
+        10
+      ]
+    },
+    {
+      "id": "match-g9-reading",
+      "grade": "g9",
+      "subject": "reading",
+      "kind": "match",
+      "title": "تقييم المعلومات",
+      "packId": "match-g9-reading",
+      "modes": [
+        "match",
+        "cards"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g9-reading"
+      ],
+      "weeks": [
+        2,
+        3,
+        6,
+        10
+      ]
+    },
+    {
+      "id": "order-g3-math",
+      "grade": "g3",
+      "subject": "math",
+      "kind": "order",
+      "title": "نبني حل ٢٤٧ + ١٣٦",
+      "packId": "order-g3-math",
+      "modes": [
+        "order"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "train-2"
+      ],
+      "weeks": [
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "order-g3-reading",
+      "grade": "g3",
+      "subject": "reading",
+      "kind": "order",
+      "title": "أحداث حديقة المدرسة",
+      "packId": "order-g3-reading",
+      "modes": [
+        "order"
+      ],
+      "passage": "test-g3-reading-p1",
+      "relatedResources": [
+        "test-g3-reading"
+      ],
+      "weeks": [
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "order-g6-math",
+      "grade": "g6",
+      "subject": "math",
+      "kind": "order",
+      "title": "نجمع ٣/٤ + ١/٦",
+      "packId": "order-g6-math",
+      "modes": [
+        "order"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "train-15"
+      ],
+      "weeks": [
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "order-g6-science",
+      "grade": "g6",
+      "subject": "science",
+      "kind": "order",
+      "title": "تجربة أثر الضوء",
+      "packId": "order-g6-science",
+      "modes": [
+        "order"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "train-21"
+      ],
+      "weeks": [
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "order-g6-reading",
+      "grade": "g6",
+      "subject": "reading",
+      "kind": "order",
+      "title": "رحلة المرصد الصغير",
+      "packId": "order-g6-reading",
+      "modes": [
+        "order"
+      ],
+      "passage": "test-g6-reading-p2",
+      "relatedResources": [
+        "test-g6-reading"
+      ],
+      "weeks": [
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "order-g9-math",
+      "grade": "g9",
+      "subject": "math",
+      "kind": "order",
+      "title": "نفك المعادلة ٢x + ٣ = ١١",
+      "packId": "order-g9-math",
+      "modes": [
+        "order"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "train-28"
+      ],
+      "weeks": [
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "order-g9-science",
+      "grade": "g9",
+      "subject": "science",
+      "kind": "order",
+      "title": "من سؤال إلى استنتاج",
+      "packId": "order-g9-science",
+      "modes": [
+        "order"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "train-35"
+      ],
+      "weeks": [
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "order-g9-reading",
+      "grade": "g9",
+      "subject": "reading",
+      "kind": "order",
+      "title": "المبادرة التي تغيّرت",
+      "packId": "order-g9-reading",
+      "modes": [
+        "order"
+      ],
+      "passage": "test-g9-reading-p3",
+      "relatedResources": [
+        "test-g9-reading"
+      ],
+      "weeks": [
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "error-g3-math",
+      "grade": "g3",
+      "subject": "math",
+      "kind": "error",
+      "title": "محقق الأعداد",
+      "packId": "error-g3-math",
+      "modes": [
+        "error"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g3-math"
+      ],
+      "weeks": [
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "id": "error-g3-reading",
+      "grade": "g3",
+      "subject": "reading",
+      "kind": "error",
+      "title": "هل يؤيده النص؟",
+      "packId": "error-g3-reading",
+      "modes": [
+        "error"
+      ],
+      "passage": "test-g3-reading-p1",
+      "relatedResources": [
+        "test-g3-reading"
+      ],
+      "weeks": [
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "id": "error-g6-math",
+      "grade": "g6",
+      "subject": "math",
+      "kind": "error",
+      "title": "خطأ في الحساب",
+      "packId": "error-g6-math",
+      "modes": [
+        "error"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g6-math"
+      ],
+      "weeks": [
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "id": "error-g6-science",
+      "grade": "g6",
+      "subject": "science",
+      "kind": "error",
+      "title": "دقة المعلومة العلمية",
+      "packId": "error-g6-science",
+      "modes": [
+        "error"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g6-science",
+        "train-16",
+        "train-19"
+      ],
+      "weeks": [
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "id": "error-g6-reading",
+      "grade": "g6",
+      "subject": "reading",
+      "kind": "error",
+      "title": "نراجع الاستنتاج",
+      "packId": "error-g6-reading",
+      "modes": [
+        "error"
+      ],
+      "passage": "test-g6-reading-p2",
+      "relatedResources": [
+        "test-g6-reading"
+      ],
+      "weeks": [
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "id": "error-g9-math",
+      "grade": "g9",
+      "subject": "math",
+      "kind": "error",
+      "title": "اختبر صحة الحل",
+      "packId": "error-g9-math",
+      "modes": [
+        "error"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "test-g9-math"
+      ],
+      "weeks": [
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "id": "error-g9-science",
+      "grade": "g9",
+      "subject": "science",
+      "kind": "error",
+      "title": "أين الخلل؟",
+      "packId": "error-g9-science",
+      "modes": [
+        "error"
+      ],
+      "passage": null,
+      "relatedResources": [
+        "train-36",
+        "test-g9-science"
+      ],
+      "weeks": [
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "id": "error-g9-reading",
+      "grade": "g9",
+      "subject": "reading",
+      "kind": "error",
+      "title": "الادعاء ودليله",
+      "packId": "error-g9-reading",
+      "modes": [
+        "error"
+      ],
+      "passage": "test-g9-reading-p3",
+      "relatedResources": [
+        "test-g9-reading"
+      ],
+      "weeks": [
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "id": "evidence-test-g3-reading-p1",
+      "grade": "g3",
+      "subject": "reading",
+      "kind": "evidence",
+      "title": "حديقة المدرسة · الدليل",
+      "packId": "test-g3-reading-p1",
+      "modes": [
+        "evidence"
+      ],
+      "passage": "test-g3-reading-p1",
+      "relatedResources": [
+        "test-g3-reading"
+      ],
+      "weeks": [
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "evidence-test-g3-reading-p2",
+      "grade": "g3",
+      "subject": "reading",
+      "kind": "evidence",
+      "title": "مكتبة الحي · الدليل",
+      "packId": "test-g3-reading-p2",
+      "modes": [
+        "evidence"
+      ],
+      "passage": "test-g3-reading-p2",
+      "relatedResources": [
+        "test-g3-reading"
+      ],
+      "weeks": [
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "evidence-test-g6-reading-p1",
+      "grade": "g6",
+      "subject": "reading",
+      "kind": "evidence",
+      "title": "الماء الذي لا نراه · الدليل",
+      "packId": "test-g6-reading-p1",
+      "modes": [
+        "evidence"
+      ],
+      "passage": "test-g6-reading-p1",
+      "relatedResources": [
+        "test-g6-reading"
+      ],
+      "weeks": [
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "evidence-test-g6-reading-p2",
+      "grade": "g6",
+      "subject": "reading",
+      "kind": "evidence",
+      "title": "مشروع المرصد الصغير · الدليل",
+      "packId": "test-g6-reading-p2",
+      "modes": [
+        "evidence"
+      ],
+      "passage": "test-g6-reading-p2",
+      "relatedResources": [
+        "test-g6-reading"
+      ],
+      "weeks": [
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "evidence-test-g6-reading-p3",
+      "grade": "g6",
+      "subject": "reading",
+      "kind": "evidence",
+      "title": "التعلّم من الخطأ · الدليل",
+      "packId": "test-g6-reading-p3",
+      "modes": [
+        "evidence"
+      ],
+      "passage": "test-g6-reading-p3",
+      "relatedResources": [
+        "test-g6-reading"
+      ],
+      "weeks": [
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "evidence-test-g9-reading-p1",
+      "grade": "g9",
+      "subject": "reading",
+      "kind": "evidence",
+      "title": "المدن القابلة للمشي · الدليل",
+      "packId": "test-g9-reading-p1",
+      "modes": [
+        "evidence"
+      ],
+      "passage": "test-g9-reading-p1",
+      "relatedResources": [
+        "test-g9-reading"
+      ],
+      "weeks": [
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "evidence-test-g9-reading-p2",
+      "grade": "g9",
+      "subject": "reading",
+      "kind": "evidence",
+      "title": "حين تصبح البيانات قصة · الدليل",
+      "packId": "test-g9-reading-p2",
+      "modes": [
+        "evidence"
+      ],
+      "passage": "test-g9-reading-p2",
+      "relatedResources": [
+        "test-g9-reading"
+      ],
+      "weeks": [
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "evidence-test-g9-reading-p3",
+      "grade": "g9",
+      "subject": "reading",
+      "kind": "evidence",
+      "title": "المبادرة التي تغيّرت · الدليل",
+      "packId": "test-g9-reading-p3",
+      "modes": [
+        "evidence"
+      ],
+      "passage": "test-g9-reading-p3",
+      "relatedResources": [
+        "test-g9-reading"
+      ],
+      "weeks": [
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "number-g3",
+      "grade": "g3",
+      "subject": "math",
+      "kind": "number",
+      "title": "ابنِ العدد",
+      "modes": [
+        "number"
+      ],
+      "relatedResources": [
+        "train-1"
+      ],
+      "weeks": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "number-g6",
+      "grade": "g6",
+      "subject": "math",
+      "kind": "number",
+      "title": "لوّن الكسر المكافئ",
+      "modes": [
+        "number"
+      ],
+      "relatedResources": [
+        "train-13"
+      ],
+      "weeks": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "number-g9",
+      "grade": "g9",
+      "subject": "math",
+      "kind": "number",
+      "title": "وازن المعادلة",
+      "modes": [
+        "number"
+      ],
+      "relatedResources": [
+        "train-28"
+      ],
+      "weeks": [
+        2,
+        3
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3864 @@
+{
+  "version": 1,
+  "checkedAt": "2026-10-26",
+  "videos": [
+    {
+      "id": "math-g3-place-value",
+      "youtubeId": "eYknyMCUstk",
+      "url": "https://www.youtube.com/watch?v=eYknyMCUstk",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "القيمة المنزلية",
+        "قراءة وكتابة الأعداد"
+      ],
+      "activityIds": [
+        "bank-g3-math-1",
+        "match-g3-math",
+        "error-g3-math",
+        "number-g3"
+      ],
+      "resourceIds": [
+        "train-1",
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "القيمة المنزلية",
+        "قراءة وكتابة الأعداد"
+      ],
+      "scope": "lesson",
+      "note": "تعرّف كيف تُقرأ الأعداد وتُكتب بحسب منازلها، وكيف تتغير قيمة الرقم مع موضعه. استخدم الشرح في بناء العدد وفهم تمثيلاته المختلفة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-21",
+        "test-g3-math-22"
+      ],
+      "title": "القيمه المنزلية ضمن الالوف( 3) - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/eYknyMCUstk/hqdefault.jpg",
+      "durationSeconds": 1587
+    },
+    {
+      "id": "math-g3-rounding-hundreds",
+      "youtubeId": "hlc7E6CboOo",
+      "url": "https://www.youtube.com/watch?v=hlc7E6CboOo",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "التقريب"
+      ],
+      "activityIds": [
+        "bank-g3-math-1"
+      ],
+      "resourceIds": [
+        "train-1",
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "التقريب"
+      ],
+      "scope": "lesson",
+      "note": "تدرّب على تقريب الأعداد إلى أقرب عشرة أو مئة، واختيار المنزلة المناسبة. يساعدك الشرح على تقدير القيم ومراجعة معقولية النتائج الحسابية.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-23"
+      ],
+      "title": "التقريب إلى أقرب عشرة واقرب مائة 1 - الرياضيات - ثالث ابتدائي - الفصل الدراسي الأول",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/hlc7E6CboOo/hqdefault.jpg",
+      "durationSeconds": 1217
+    },
+    {
+      "id": "math-rounding-thousands",
+      "youtubeId": "PNPES-3GcDo",
+      "url": "https://www.youtube.com/watch?v=PNPES-3GcDo",
+      "grades": [
+        "g3",
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "التقريب إلى أقرب ألف"
+      ],
+      "activityIds": [
+        "bank-g6-math-1"
+      ],
+      "resourceIds": [
+        "train-1",
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "التقريب"
+      ],
+      "scope": "skill",
+      "note": "شرح من مقرر الصف الثالث للتقريب إلى أقرب ألف، ومراجعة تأسيسية لطلاب السادس. تدرّب على تحديد المنزلة وملاحظة الأرقام المؤثرة في التقريب.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-26"
+      ],
+      "title": "التقريب الي اقرب الف (1) - الرياضيات - ثالث ابتدائي - الفصل الدراسي الأول",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/PNPES-3GcDo/hqdefault.jpg",
+      "durationSeconds": 1654
+    },
+    {
+      "id": "math-g3-comparing-numbers",
+      "youtubeId": "XSMRbauadz0",
+      "url": "https://www.youtube.com/watch?v=XSMRbauadz0",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "مقارنة الأعداد"
+      ],
+      "activityIds": [
+        "bank-g3-math-1"
+      ],
+      "resourceIds": [
+        "train-1",
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "مقارنة الأعداد"
+      ],
+      "scope": "lesson",
+      "note": "تعلّم مقارنة الأعداد بالاعتماد على القيمة المنزلية، واختيار علاقة المقارنة المناسبة. استفد من الدرس في تفسير ترتيب الأعداد وتمييز الأكبر والأصغر بثقة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-35"
+      ],
+      "title": "مقارنة الأعداد 1 - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/XSMRbauadz0/hqdefault.jpg",
+      "durationSeconds": 1741
+    },
+    {
+      "id": "math-g3-three-digit-addition",
+      "youtubeId": "QFAeHlJyaXE",
+      "url": "https://www.youtube.com/watch?v=QFAeHlJyaXE",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "الجمع"
+      ],
+      "activityIds": [
+        "bank-g3-math-1",
+        "order-g3-math"
+      ],
+      "resourceIds": [
+        "train-2",
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "الجمع"
+      ],
+      "scope": "lesson",
+      "note": "تدرّب على جمع الأعداد المكونة من ثلاث منازل مع محاذاة الأرقام وإعادة التجميع. تابع تسلسل العمل من الآحاد إلى المنازل الأعلى.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-24"
+      ],
+      "title": "جمع الاعداد المكونة من ثلاث ارقام - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/QFAeHlJyaXE/hqdefault.jpg",
+      "durationSeconds": 1462
+    },
+    {
+      "id": "math-g3-subtraction-with-zero",
+      "youtubeId": "fNizY2k9Jfo",
+      "url": "https://www.youtube.com/watch?v=fNizY2k9Jfo",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "الطرح"
+      ],
+      "activityIds": [
+        "bank-g3-math-1"
+      ],
+      "resourceIds": [
+        "train-3",
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "الطرح"
+      ],
+      "scope": "lesson",
+      "note": "تعلّم التعامل مع الأصفار عند الطرح، وإعادة تجميع المنازل عند الحاجة. يساعدك الدرس على متابعة خطوات الحل ومراجعة الناتج بعناية ودقة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-25"
+      ],
+      "title": "الطرح مع وجود الاصفار (1) - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/fNizY2k9Jfo/hqdefault.jpg",
+      "durationSeconds": 1442
+    },
+    {
+      "id": "math-g3-multiplication-arrays",
+      "youtubeId": "Kfmq9GWj4k0",
+      "url": "https://www.youtube.com/watch?v=Kfmq9GWj4k0",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "الضرب"
+      ],
+      "activityIds": [
+        "bank-g3-math-1",
+        "match-g3-math",
+        "error-g3-math"
+      ],
+      "resourceIds": [
+        "train-4",
+        "train-5",
+        "train-6",
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "الضرب"
+      ],
+      "scope": "lesson",
+      "note": "استخدم الصفوف والأعمدة لفهم الضرب وتمثيل المجموعات المتساوية. اربط بين الشبكة والجملة العددية لتفسير مواقف الضرب والتحقق من فهمك للعملية قبل الحساب.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-26"
+      ],
+      "title": "الشبكات وعملية الضرب - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/Kfmq9GWj4k0/hqdefault.jpg",
+      "durationSeconds": 1433
+    },
+    {
+      "id": "math-g3-division-concept",
+      "youtubeId": "f_RT-6HT2lE",
+      "url": "https://www.youtube.com/watch?v=f_RT-6HT2lE",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "القسمة"
+      ],
+      "activityIds": [
+        "bank-g3-math-1",
+        "error-g3-math"
+      ],
+      "resourceIds": [
+        "train-4",
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "القسمة"
+      ],
+      "scope": "lesson",
+      "note": "استكشف القسمة من خلال توزيع الأشياء إلى مجموعات متساوية، وفهم ما يمثله الناتج. استخدم الفكرة في تفسير المواقف واختيار العملية المناسبة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-27"
+      ],
+      "title": "أستكشف مفهوم القسمة - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/f_RT-6HT2lE/hqdefault.jpg",
+      "durationSeconds": 1354
+    },
+    {
+      "id": "math-g3-word-problem-strategy",
+      "youtubeId": "JsOM_bTIdIc",
+      "url": "https://www.youtube.com/watch?v=JsOM_bTIdIc",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "مسألة لفظية"
+      ],
+      "activityIds": [
+        "bank-g3-math-1"
+      ],
+      "resourceIds": [
+        "train-2",
+        "train-3",
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "مسألة لفظية"
+      ],
+      "scope": "lesson",
+      "note": "تعلّم تنظيم حل المسألة اللفظية عبر فهم المعطيات، والتخطيط، والتنفيذ، والتحقق. يساعدك الشرح على اختيار طريقة مناسبة وتفسير خطواتك بوضوح وثقة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-36"
+      ],
+      "title": "مهارة حل الاسأله استعمال الخطوات الأربع (1) - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/JsOM_bTIdIc/hqdefault.jpg",
+      "durationSeconds": 1302
+    },
+    {
+      "id": "math-g3-equivalent-fractions",
+      "youtubeId": "lFUi0nLzhVQ",
+      "url": "https://www.youtube.com/watch?v=lFUi0nLzhVQ",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "الكسور"
+      ],
+      "activityIds": [
+        "bank-g3-math-2",
+        "match-g3-math"
+      ],
+      "resourceIds": [
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "الكسور"
+      ],
+      "scope": "lesson",
+      "note": "تعرّف الكسور التي تمثل المقدار نفسه رغم اختلاف كتابتها. استخدم النماذج والمقارنة لفهم التكافؤ وربط الصور بالكسور المناسبة في أنشطة التدريب.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-28"
+      ],
+      "title": "الكسور المتكافئة - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/lFUi0nLzhVQ/hqdefault.jpg",
+      "durationSeconds": 1282
+    },
+    {
+      "id": "math-fractions-of-a-set",
+      "youtubeId": "eEdzMAmwCy4",
+      "url": "https://www.youtube.com/watch?v=eEdzMAmwCy4",
+      "grades": [
+        "g3",
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "الكسور كأجزاء من مجموعة",
+        "النصف والربع"
+      ],
+      "activityIds": [
+        "bank-g3-math-2",
+        "error-g3-math",
+        "match-g6-math"
+      ],
+      "resourceIds": [
+        "test-g3-math",
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "كسر من مجموعة"
+      ],
+      "scope": "skill",
+      "note": "شرح للصف الثالث عن الكسور بوصفها أجزاء من مجموعة، ومراجعة تأسيسية للسادس. تدرّب على ربط الجزء بعدد العناصر الكلي وفهم نصيب كل مجموعة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-40"
+      ],
+      "title": "الكسور كأجزاء من مجموعة - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/eEdzMAmwCy4/hqdefault.jpg",
+      "durationSeconds": 1532
+    },
+    {
+      "id": "math-g3-reading-time",
+      "youtubeId": "atfzMDFgGZQ",
+      "url": "https://www.youtube.com/watch?v=atfzMDFgGZQ",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "قراءة الزمن"
+      ],
+      "activityIds": [
+        "bank-g3-math-3"
+      ],
+      "resourceIds": [
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "قراءة الزمن"
+      ],
+      "scope": "lesson",
+      "note": "راجع قراءة الساعة وتحديد الساعات والدقائق من تمثيلاتها المختلفة. يساعدك الدرس على فهم الأوقات المعروضة وبناء أساس لحل المواقف الزمنية اليومية.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-29"
+      ],
+      "title": "الزمن قراءة الساعة - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/atfzMDFgGZQ/hqdefault.jpg",
+      "durationSeconds": 1482
+    },
+    {
+      "id": "math-g3-money-review",
+      "youtubeId": "F7Phy2MC-ts",
+      "url": "https://www.youtube.com/watch?v=F7Phy2MC-ts",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "عد النقود",
+        "حساب المبالغ"
+      ],
+      "activityIds": [
+        "bank-g3-math-3"
+      ],
+      "resourceIds": [
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "النقود"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من الصف الثاني لعد النقود وتمييز قيمها. استخدم الدرس لفهم المبالغ وتمثيلها، والاستعداد لحل مواقف الشراء والحساب البسيطة اليومية.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-30"
+      ],
+      "title": "عد النقود - الرياضيات - ثاني ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/F7Phy2MC-ts/hqdefault.jpg",
+      "durationSeconds": 1420
+    },
+    {
+      "id": "math-g3-metric-length",
+      "youtubeId": "-jA-yNJOl3I",
+      "url": "https://www.youtube.com/watch?v=-jA-yNJOl3I",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "القياس"
+      ],
+      "activityIds": [
+        "bank-g3-math-3"
+      ],
+      "resourceIds": [
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "القياس"
+      ],
+      "scope": "lesson",
+      "note": "تعرّف وحدات الطول المترية واستخداماتها، واختر الوحدة الملائمة للأشياء المختلفة. يساعدك الشرح على تقدير الأطوال وفهم معنى القياس في مواقف مألوفة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-31"
+      ],
+      "title": "وحدات الطول المترية - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/-jA-yNJOl3I/hqdefault.jpg",
+      "durationSeconds": 1719
+    },
+    {
+      "id": "math-g3-plane-shapes",
+      "youtubeId": "BBr7C8QSDMc",
+      "url": "https://www.youtube.com/watch?v=BBr7C8QSDMc",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "الهندسة"
+      ],
+      "activityIds": [
+        "bank-g3-math-3",
+        "match-g3-math"
+      ],
+      "resourceIds": [
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "الهندسة"
+      ],
+      "scope": "lesson",
+      "note": "استكشف الأشكال المستوية وخصائصها من حيث الأضلاع والزوايا. استخدم الملاحظات للمقارنة بين الأشكال وتصنيفها وربط اسم كل شكل بصفاته الأساسية المميزة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-32"
+      ],
+      "title": "الأشكال المستوية - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/BBr7C8QSDMc/hqdefault.jpg",
+      "durationSeconds": 1458
+    },
+    {
+      "id": "math-perimeter-review",
+      "youtubeId": "AW3zWgUh1fU",
+      "url": "https://www.youtube.com/watch?v=AW3zWgUh1fU",
+      "grades": [
+        "g3",
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "المحيط",
+        "محيط المستطيل"
+      ],
+      "activityIds": [
+        "bank-g3-math-3",
+        "bank-g6-math-4",
+        "error-g6-math"
+      ],
+      "resourceIds": [
+        "test-g3-math",
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "المحيط"
+      ],
+      "scope": "skill",
+      "note": "شرح للمحيط من مقرر الثالث، ومراجعة تأسيسية للسادس. تدرّب على حساب طول الحدود الخارجية، وتمييز المطلوب في مسائل المحيط عن المساحة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-39",
+        "test-g6-math-37"
+      ],
+      "title": "المحيط - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/AW3zWgUh1fU/hqdefault.jpg",
+      "durationSeconds": 1791
+    },
+    {
+      "id": "math-g3-bar-charts",
+      "youtubeId": "YcH6oo4i5mg",
+      "url": "https://www.youtube.com/watch?v=YcH6oo4i5mg",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "قراءة البيانات"
+      ],
+      "activityIds": [
+        "bank-g3-math-4"
+      ],
+      "resourceIds": [
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "قراءة البيانات"
+      ],
+      "scope": "lesson",
+      "note": "تعلّم قراءة التمثيل بالأعمدة ومقارنة القيم المعروضة فيه. استخدم البيانات لتحديد الفروق والإجابة عن الأسئلة، مع الانتباه للعناوين ووحدات القياس الموضحة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-33"
+      ],
+      "title": "التمثيل بالأعمدة - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/YcH6oo4i5mg/hqdefault.jpg",
+      "durationSeconds": 1276
+    },
+    {
+      "id": "math-g3-number-patterns",
+      "youtubeId": "WFM6vyF5POI",
+      "url": "https://www.youtube.com/watch?v=WFM6vyF5POI",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "الأنماط"
+      ],
+      "activityIds": [
+        "bank-g3-math-4"
+      ],
+      "resourceIds": [
+        "train-1",
+        "train-5",
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "الأنماط"
+      ],
+      "scope": "lesson",
+      "note": "ابحث عن القاعدة التي تربط الأعداد في النمط، ثم استخدمها لاستكماله. يساعدك الدرس على تفسير التغير ومراجعة اتساق الأعداد مع القاعدة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-34"
+      ],
+      "title": "(1-1) الأنماط العددية 1 - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/WFM6vyF5POI/hqdefault.jpg",
+      "durationSeconds": 1735
+    },
+    {
+      "id": "math-g3-associative-multiplication",
+      "youtubeId": "K6oY1T4HZKg",
+      "url": "https://www.youtube.com/watch?v=K6oY1T4HZKg",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "الخاصية التجميعية",
+        "خصائص الضرب"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-4",
+        "train-5",
+        "train-6"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "تعرّف الخاصية التجميعية في الضرب، وكيف تساعد طريقة تجميع العوامل على تسهيل الحساب. استخدم الفكرة لمقارنة العبارات واختيار خطوات ذهنية مناسبة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "الجبر: الخاصية التجميعية - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/K6oY1T4HZKg/hqdefault.jpg",
+      "durationSeconds": 1764
+    },
+    {
+      "id": "math-g3-zero-one-multiplication",
+      "youtubeId": "fTbbbxUBLiM",
+      "url": "https://www.youtube.com/watch?v=fTbbbxUBLiM",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "الضرب في الصفر",
+        "الضرب في الواحد"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-4",
+        "train-5"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "راجع خصائص الضرب في الصفر والواحد، واربطها بمواقف وصور بسيطة. يساعدك الدرس على فهم النتائج وتفسيرها بدل الاكتفاء بحفظ الحقائق العددية.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "الضرب في الصفر وفي الواحد  - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/fTbbbxUBLiM/hqdefault.jpg",
+      "durationSeconds": 1737
+    },
+    {
+      "id": "math-g3-division-multiplication-link",
+      "youtubeId": "-qWJbq9o7OU",
+      "url": "https://www.youtube.com/watch?v=-qWJbq9o7OU",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "الحقائق المترابطة",
+        "علاقة القسمة بالضرب"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-4",
+        "train-6"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "اكتشف العلاقة بين الضرب والقسمة، وكيف ترتبط الحقائق العددية بعضها ببعض. استخدم هذه العلاقة لفهم المجهول والتحقق من نتائج العمليات الحسابية.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "تابع علاقة القسمة بالضرب - الرياضيات - ثالث ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/-qWJbq9o7OU/hqdefault.jpg",
+      "durationSeconds": 1675
+    },
+    {
+      "id": "math-g6-billions-place-value",
+      "youtubeId": "LGj6JKz7Noo",
+      "url": "https://www.youtube.com/watch?v=LGj6JKz7Noo",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "القيمة المنزلية ضمن البلايين"
+      ],
+      "activityIds": [
+        "bank-g6-math-1"
+      ],
+      "resourceIds": [
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "القيمة المنزلية"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من الصف الخامس للقيمة المنزلية ضمن البلايين. تدرّب على قراءة الأعداد الكبيرة وتحديد قيمة الأرقام بحسب مواقعها ومنازلها المختلفة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-25"
+      ],
+      "title": "القيمة المنزلية ضمن البلايين 1 - الرياضيات - خامس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/LGj6JKz7Noo/hqdefault.jpg",
+      "durationSeconds": 1450
+    },
+    {
+      "id": "math-g6-two-digit-multiplication",
+      "youtubeId": "wZjwjDZAQlQ",
+      "url": "https://www.youtube.com/watch?v=wZjwjDZAQlQ",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "الضرب في عدد من رقمين"
+      ],
+      "activityIds": [
+        "bank-g6-math-1"
+      ],
+      "resourceIds": [
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "الضرب"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من الصف الخامس للضرب في عدد من رقمين. تابع تنظيم خطوات الحساب وإعادة التجميع، واستخدم التقدير لمراجعة معقولية الناتج.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-32"
+      ],
+      "title": "الضرب في عدد من رقمين 1 - الرياضيات - خامس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/wZjwjDZAQlQ/hqdefault.jpg",
+      "durationSeconds": 1592
+    },
+    {
+      "id": "math-g6-two-digit-division",
+      "youtubeId": "CKESPRQPqNM",
+      "url": "https://www.youtube.com/watch?v=CKESPRQPqNM",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "القسمة على عدد من رقمين"
+      ],
+      "activityIds": [
+        "bank-g6-math-1"
+      ],
+      "resourceIds": [
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "القسمة"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من الصف الخامس للقسمة على عدد من رقمين. تدرّب على تنظيم خطوات القسمة ومتابعة المنازل والتحقق من الحساب بعناية.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-33"
+      ],
+      "title": "القسمة على عدد من رقمين 1 - الرياضيات - خامس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/CKESPRQPqNM/hqdefault.jpg",
+      "durationSeconds": 1708
+    },
+    {
+      "id": "math-g6-equivalent-fractions",
+      "youtubeId": "Ogr05HOhLv0",
+      "url": "https://www.youtube.com/watch?v=Ogr05HOhLv0",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "الكسور المكافئة"
+      ],
+      "activityIds": [
+        "bank-g6-math-2",
+        "number-g6"
+      ],
+      "resourceIds": [
+        "train-13",
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "الكسور المكافئة"
+      ],
+      "scope": "lesson",
+      "note": "استكشف تكافؤ الكسور باستخدام تمثيلات تساعدك على مقارنة المقادير. استخدم الفكرة في تلوين النماذج وكتابة كسور مختلفة تعبّر عن المقدار نفسه.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-27"
+      ],
+      "title": "استكشاف : الكسور المتكافئة - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/Ogr05HOhLv0/hqdefault.jpg",
+      "durationSeconds": 1303
+    },
+    {
+      "id": "math-g6-improper-fractions",
+      "youtubeId": "FEPzJnoIb68",
+      "url": "https://www.youtube.com/watch?v=FEPzJnoIb68",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "الكسور غير الفعلية"
+      ],
+      "activityIds": [
+        "bank-g6-math-2"
+      ],
+      "resourceIds": [
+        "train-13",
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "الكسور غير الفعلية"
+      ],
+      "scope": "lesson",
+      "note": "تعلّم الانتقال بين الكسور غير الفعلية والأعداد الكسرية، وفهم الجزء الصحيح والجزء الكسري. يساعدك الشرح على قراءة التمثيلات ومقارنة طرق الكتابة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-28"
+      ],
+      "title": "الأعداد الكسرية والكسور غير الفعلية (1) - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/FEPzJnoIb68/hqdefault.jpg",
+      "durationSeconds": 1407
+    },
+    {
+      "id": "math-g6-decimal-comparison",
+      "youtubeId": "41s-0MTQ_Mw",
+      "url": "https://www.youtube.com/watch?v=41s-0MTQ_Mw",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "مقارنة الكسور العشرية"
+      ],
+      "activityIds": [
+        "bank-g6-math-2"
+      ],
+      "resourceIds": [
+        "train-12",
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "مقارنة الكسور العشرية"
+      ],
+      "scope": "lesson",
+      "note": "تدرّب على مقارنة الكسور العشرية وترتيبها باستخدام القيم المنزلية. انتبه إلى منازل الأرقام لتفسير المقارنة واختيار الترتيب المناسب دون تسرع حسابي.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-29"
+      ],
+      "title": "مقارنة الكسور العشرية وترتيبها (٢) - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/41s-0MTQ_Mw/hqdefault.jpg",
+      "durationSeconds": 1594
+    },
+    {
+      "id": "math-g6-decimal-addition-subtraction",
+      "youtubeId": "CbG9QO5f_R0",
+      "url": "https://www.youtube.com/watch?v=CbG9QO5f_R0",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "جمع الكسور العشرية",
+        "طرح الكسور العشرية"
+      ],
+      "activityIds": [
+        "bank-g6-math-2"
+      ],
+      "resourceIds": [
+        "train-12",
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "جمع الكسور العشرية"
+      ],
+      "scope": "lesson",
+      "note": "تعلّم جمع الكسور العشرية وطرحها مع تنظيم المنازل ومحاذاة الفواصل. يساعدك الدرس على متابعة خطوات الحساب ومراجعة النتائج في المواقف التطبيقية.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-30"
+      ],
+      "title": "جمع الكسور العشرية وطرحها",
+      "channel": "iEN",
+      "thumbnail": "https://i.ytimg.com/vi/CbG9QO5f_R0/hqdefault.jpg",
+      "durationSeconds": 265
+    },
+    {
+      "id": "math-g6-decimal-multiplication",
+      "youtubeId": "mUwzHyp-sJM",
+      "url": "https://www.youtube.com/watch?v=mUwzHyp-sJM",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "ضرب الكسور العشرية"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-12"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "تدرّب على ضرب الكسور العشرية وتحديد موضع الفاصلة في الناتج. اربط خطوات الحساب بتقدير المقدار المتوقع لتتحقق من معقولية إجابتك النهائية.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "ضرب الكسور العشرية (1) - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/mUwzHyp-sJM/hqdefault.jpg",
+      "durationSeconds": 1610
+    },
+    {
+      "id": "math-g6-decimal-division",
+      "youtubeId": "shtqzgWARWc",
+      "url": "https://www.youtube.com/watch?v=shtqzgWARWc",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "قسمة الكسور العشرية على أعداد كلية"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-12"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "تعلّم قسمة كسر عشري على عدد كلي مع تتبع المنازل والفاصلة. استخدم الشرح لتنظيم خطوات الحل ومراجعة معنى الناتج بعد الحساب.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "قسمة الكسور العشرية على اعداد كلية (1) - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/shtqzgWARWc/hqdefault.jpg",
+      "durationSeconds": 1553
+    },
+    {
+      "id": "math-g6-like-fraction-addition",
+      "youtubeId": "tJ54p_JZN2I",
+      "url": "https://www.youtube.com/watch?v=tJ54p_JZN2I",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "جمع الكسور"
+      ],
+      "activityIds": [
+        "bank-g6-math-2"
+      ],
+      "resourceIds": [
+        "train-15",
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "جمع الكسور"
+      ],
+      "scope": "lesson",
+      "note": "راجع جمع الكسور المتشابهة وطرحها، وافهم دور المقام في تمثيل الأجزاء. تدرّب على تنظيم الحساب وكتابة الناتج في صورة واضحة ومبسطة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-31"
+      ],
+      "title": "جمع الكسور المتشابهة وطرحها 1 - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/tJ54p_JZN2I/hqdefault.jpg",
+      "durationSeconds": 1554
+    },
+    {
+      "id": "math-g6-unlike-fraction-addition",
+      "youtubeId": "1w2FgKOgWJ8",
+      "url": "https://www.youtube.com/watch?v=1w2FgKOgWJ8",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "جمع الكسور"
+      ],
+      "activityIds": [
+        "order-g6-math"
+      ],
+      "resourceIds": [
+        "train-15"
+      ],
+      "skillTags": [
+        "جمع الكسور"
+      ],
+      "scope": "lesson",
+      "note": "تعلّم توحيد المقامات قبل جمع الكسور غير المتشابهة أو طرحها. تابع ترتيب الخطوات واستخدم الكسور المكافئة لفهم انتقالك بين التمثيلات المختلفة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "جمع الكسور غير المتشابهة وطرحها (1) - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/1w2FgKOgWJ8/hqdefault.jpg",
+      "durationSeconds": 1541
+    },
+    {
+      "id": "math-g6-fraction-multiplication",
+      "youtubeId": "DNsPU7m6mhQ",
+      "url": "https://www.youtube.com/watch?v=DNsPU7m6mhQ",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "ضرب الكسور"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-15"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "استكشف ضرب الكسور ومعنى العملية في مواقف متنوعة. يساعدك الشرح على إجراء الحساب وتبسيط النتائج، مع الانتباه إلى مقدار الإجابة المتوقع.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "ضرب الكسور (1) - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/DNsPU7m6mhQ/hqdefault.jpg",
+      "durationSeconds": 1239
+    },
+    {
+      "id": "math-g6-fraction-to-decimal",
+      "youtubeId": "WcLnQ6Yau34",
+      "url": "https://www.youtube.com/watch?v=WcLnQ6Yau34",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "كتابة الكسور الاعتيادية في صورة كسور عشرية"
+      ],
+      "activityIds": [
+        "match-g6-math",
+        "error-g6-math"
+      ],
+      "resourceIds": [
+        "train-13",
+        "test-g6-math"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "تعلّم كتابة الكسور الاعتيادية في صورة عشرية، ومقارنة تمثيلات المقدار نفسه. استخدم الدرس لفهم العلاقة بين صور الأعداد ومراجعة صحة التحويلات.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "كتابة الكسور الاعتيادية في صورة كسور عشرية (1) - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/WcLnQ6Yau34/hqdefault.jpg",
+      "durationSeconds": 1230
+    },
+    {
+      "id": "math-g6-percent-fraction-conversion",
+      "youtubeId": "aAOQTgWYUT4",
+      "url": "https://www.youtube.com/watch?v=aAOQTgWYUT4",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "النسب المئوية والكسور الاعتيادية"
+      ],
+      "activityIds": [
+        "match-g6-math"
+      ],
+      "resourceIds": [
+        "test-g6-math"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "تعرّف العلاقة بين النسب المئوية والكسور الاعتيادية، وتدرّب على التحويل بينهما. يساعدك الشرح على مقارنة المقادير والتعامل مع تمثيلات متعددة للقيمة نفسها.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "النسب المئوية والكسور الاعتيادية - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/aAOQTgWYUT4/hqdefault.jpg",
+      "durationSeconds": 1422
+    },
+    {
+      "id": "math-ratio-rate-review",
+      "youtubeId": "UknR8e9WeF0",
+      "url": "https://www.youtube.com/watch?v=UknR8e9WeF0",
+      "grades": [
+        "g6",
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "النسبة",
+        "المعدل"
+      ],
+      "activityIds": [
+        "bank-g6-math-2",
+        "bank-g9-math-1"
+      ],
+      "resourceIds": [
+        "train-31",
+        "test-g6-math",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "المعدل"
+      ],
+      "scope": "skill",
+      "note": "شرح للنسبة والمعدل للصف السادس، ومراجعة تأسيسية للثالث المتوسط. تدرّب على مقارنة الكميات وتفسير المعدلات في مواقف مرتبطة بالمسافة والزمن وغيرها.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-46",
+        "test-g9-math-46"
+      ],
+      "title": "النسبة والمعدل  1 - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/UknR8e9WeF0/hqdefault.jpg",
+      "durationSeconds": 1065
+    },
+    {
+      "id": "math-g6-proportion-solving",
+      "youtubeId": "SyGiWZB98Ng",
+      "url": "https://www.youtube.com/watch?v=SyGiWZB98Ng",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "النسبة والتناسب",
+        "التناسب"
+      ],
+      "activityIds": [
+        "bank-g6-math-2"
+      ],
+      "resourceIds": [
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "النسبة والتناسب",
+        "التناسب"
+      ],
+      "scope": "lesson",
+      "note": "تعلّم كتابة التناسب وحلّه عندما ترتبط كميتان بالنسبة نفسها. استخدم الفكرة في تكبير المقادير أو تصغيرها، مع تفسير معنى الحل والتحقق منه.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-34",
+        "test-g6-math-47"
+      ],
+      "title": "الجبر : حل التناسب - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/SyGiWZB98Ng/hqdefault.jpg",
+      "durationSeconds": 943
+    },
+    {
+      "id": "math-percent-change-review",
+      "youtubeId": "64L0UhTwrz0",
+      "url": "https://www.youtube.com/watch?v=64L0UhTwrz0",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "التغير المئوي",
+        "الزيادة والنقصان"
+      ],
+      "activityIds": [
+        "bank-g9-math-1"
+      ],
+      "resourceIds": [
+        "train-31",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "تطبيق النسبة المئوية",
+        "النسبة المئوية",
+        "النسبة والتغير"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من الصف الثاني المتوسط لفهم الزيادة والنقصان بالنسبة المئوية. راجع تغير القيم والخصومات، ثم استخدم المهارة في مسائل النشاط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-44",
+        "test-g9-math-45"
+      ],
+      "title": "التغير المئوي  1 - الرياضيات - ثاني متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/64L0UhTwrz0/hqdefault.jpg",
+      "durationSeconds": 1764
+    },
+    {
+      "id": "math-mean-review",
+      "youtubeId": "Vyje6PgGYvY",
+      "url": "https://www.youtube.com/watch?v=Vyje6PgGYvY",
+      "grades": [
+        "g6",
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "المتوسط الحسابي"
+      ],
+      "activityIds": [
+        "bank-g6-math-3",
+        "bank-g9-math-4"
+      ],
+      "resourceIds": [
+        "train-11",
+        "test-g6-math",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "المتوسط الحسابي",
+        "المتوسط"
+      ],
+      "scope": "skill",
+      "note": "شرح للمتوسط الحسابي للصف السادس، ومراجعة تأسيسية للثالث المتوسط. تدرّب على تلخيص مجموعة قيم وفهم ما يمثله المتوسط في سياق البيانات.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-36",
+        "test-g9-math-39"
+      ],
+      "title": "المتوسط الحسابي (١) - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/Vyje6PgGYvY/hqdefault.jpg",
+      "durationSeconds": 1721
+    },
+    {
+      "id": "math-median-mode-range-review",
+      "youtubeId": "ZE9vgADDPFM",
+      "url": "https://www.youtube.com/watch?v=ZE9vgADDPFM",
+      "grades": [
+        "g6",
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "الوسيط",
+        "المنوال",
+        "المدى"
+      ],
+      "activityIds": [
+        "bank-g6-math-3",
+        "bank-g9-math-4"
+      ],
+      "resourceIds": [
+        "train-11",
+        "test-g6-math",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "تحليل البيانات",
+        "الوسيط",
+        "المدى"
+      ],
+      "scope": "skill",
+      "note": "شرح للوسيط والمنوال والمدى للصف السادس، ومراجعة تأسيسية للثالث المتوسط. قارن بين هذه المقاييس واختر خطوات الحساب المناسبة لكل نوع منها.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-42",
+        "test-g9-math-40",
+        "test-g9-math-43"
+      ],
+      "title": "الوسيط والمنوال والمدى (١) - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/ZE9vgADDPFM/hqdefault.jpg",
+      "durationSeconds": 1579
+    },
+    {
+      "id": "math-g6-bar-line-charts",
+      "youtubeId": "m_QbtCxxMQo",
+      "url": "https://www.youtube.com/watch?v=m_QbtCxxMQo",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "التمثيل بالأعمدة",
+        "التمثيل بالخطوط"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-11"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "تعلّم قراءة التمثيلات بالأعمدة والخطوط واستخدامها لعرض البيانات ومقارنتها. انتبه للمحاور والعناوين، واستخرج المعلومات التي تساعدك على تفسير النتائج المعروضة بوضوح.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "التمثيل بالاعمدة وبالخطوط (2) - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/m_QbtCxxMQo/hqdefault.jpg",
+      "durationSeconds": 1654
+    },
+    {
+      "id": "math-simple-probability-review",
+      "youtubeId": "kvG9EfTePoc",
+      "url": "https://www.youtube.com/watch?v=kvG9EfTePoc",
+      "grades": [
+        "g6",
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "الاحتمال البسيط"
+      ],
+      "activityIds": [
+        "bank-g6-math-3",
+        "bank-g9-math-4"
+      ],
+      "resourceIds": [
+        "test-g6-math",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "الاحتمال"
+      ],
+      "scope": "skill",
+      "note": "شرح للاحتمال من مقرر السادس، ومراجعة تأسيسية للثالث المتوسط. تدرّب على تحديد النتائج الممكنة وتقدير فرصة وقوع الحدث في تجارب بسيطة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-43",
+        "test-g9-math-42"
+      ],
+      "title": "الاحتمال - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/kvG9EfTePoc/hqdefault.jpg",
+      "durationSeconds": 1546
+    },
+    {
+      "id": "math-rectangle-area-review",
+      "youtubeId": "AitmAG3zs70",
+      "url": "https://www.youtube.com/watch?v=AitmAG3zs70",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "مساحة المستطيل",
+        "مساحة المربع"
+      ],
+      "activityIds": [
+        "bank-g6-math-4",
+        "match-g6-math",
+        "error-g6-math"
+      ],
+      "resourceIds": [
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "المساحة"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من الصف الخامس لمساحة المستطيل والمربع. تعرّف معنى المساحة ووحداتها، وميّز المعلومات اللازمة لحسابها عن المعلومات المستخدمة في المحيط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-38"
+      ],
+      "title": "مساحة المستطيل والمربع 1 - الرياضيات - خامس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/AitmAG3zs70/hqdefault.jpg",
+      "durationSeconds": 1224
+    },
+    {
+      "id": "math-g6-prism-volume",
+      "youtubeId": "gBPeNaDwbrI",
+      "url": "https://www.youtube.com/watch?v=gBPeNaDwbrI",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "الحجم"
+      ],
+      "activityIds": [
+        "bank-g6-math-4"
+      ],
+      "resourceIds": [
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "الحجم"
+      ],
+      "scope": "lesson",
+      "note": "تعرّف حجم المنشور الرباعي وعلاقته بأبعاده ووحدات القياس المكعبة. استخدم الدرس لفهم مقدار الحيز الذي يشغله المجسم وتنظيم خطوات الحساب المطلوبة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-39"
+      ],
+      "title": "حجم المنشور الرباعي - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/gBPeNaDwbrI/hqdefault.jpg",
+      "durationSeconds": 1315
+    },
+    {
+      "id": "math-complementary-supplementary-angles",
+      "youtubeId": "IiUQ1x4Nyb4",
+      "url": "https://www.youtube.com/watch?v=IiUQ1x4Nyb4",
+      "grades": [
+        "g6",
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "الزوايا المتتامة",
+        "الزوايا المتكاملة"
+      ],
+      "activityIds": [
+        "bank-g6-math-4",
+        "bank-g9-math-3"
+      ],
+      "resourceIds": [
+        "test-g6-math",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "الزوايا"
+      ],
+      "scope": "skill",
+      "note": "راجع الزوايا المتتامة والمتكاملة والعلاقة بين قياساتها. يساعدك الشرح على تمييز نوع العلاقة واستخدامها لإيجاد قياس مجهول مع تفسير خطواتك بوضوح.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-40",
+        "test-g9-math-35"
+      ],
+      "title": "نشرح - الزوايا المتتامة والمتكاملة",
+      "channel": "iEN",
+      "thumbnail": "https://i.ytimg.com/vi/IiUQ1x4Nyb4/hqdefault.jpg",
+      "durationSeconds": 237
+    },
+    {
+      "id": "math-g6-quadrilaterals",
+      "youtubeId": "DXbvqiAqzVw",
+      "url": "https://www.youtube.com/watch?v=DXbvqiAqzVw",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "تصنيف الأشكال"
+      ],
+      "activityIds": [
+        "bank-g6-math-4"
+      ],
+      "resourceIds": [
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "تصنيف الأشكال"
+      ],
+      "scope": "lesson",
+      "note": "استكشف خصائص الأشكال الرباعية وعلاقات الأضلاع والزوايا فيها. استخدم هذه الخصائص للمقارنة والتصنيف، وتعرّف السمات التي تميز كل شكل عن غيره.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-41"
+      ],
+      "title": "الأشكال الرباعية - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/DXbvqiAqzVw/hqdefault.jpg",
+      "durationSeconds": 1447
+    },
+    {
+      "id": "math-g6-variables-expressions",
+      "youtubeId": "FqGiLRNu9ac",
+      "url": "https://www.youtube.com/watch?v=FqGiLRNu9ac",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "التعبيرات الجبرية"
+      ],
+      "activityIds": [
+        "bank-g6-math-5"
+      ],
+      "resourceIds": [
+        "train-10",
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "التعبيرات الجبرية"
+      ],
+      "scope": "lesson",
+      "note": "تعلّم قراءة العبارات الجبرية وكتابة العلاقات باستخدام المتغيرات. تدرّب على التعويض بقيم معلومة، مع مراعاة ترتيب العمليات لفهم قيمة العبارة الناتجة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-44"
+      ],
+      "title": "الجبر : المتغيرات والعبارات 1 - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/FqGiLRNu9ac/hqdefault.jpg",
+      "durationSeconds": 1261
+    },
+    {
+      "id": "math-g6-functions-equations",
+      "youtubeId": "jq6JCyZ-1aU",
+      "url": "https://www.youtube.com/watch?v=jq6JCyZ-1aU",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "الدوال",
+        "المعادلات"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-10"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "اربط بين المدخلات والمخرجات وقواعد الدوال، وراجع معنى المعادلة. يساعدك الشرح على فهم الجداول والعلاقات وتنظيم الحل عند البحث عن مجهول.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "السادس الإبتدائي | الفصل الدراسي الأول | رياضيات | الجبر: الدوال - الجبر: المعادلات",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/jq6JCyZ-1aU/hqdefault.jpg",
+      "durationSeconds": 1726
+    },
+    {
+      "id": "math-g6-metric-length",
+      "youtubeId": "t9AfWp0p-rk",
+      "url": "https://www.youtube.com/watch?v=t9AfWp0p-rk",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "الطول في النظام المتري"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-14"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "راجع وحدات الطول في النظام المتري والعلاقات بينها. استخدم الدرس لاختيار وحدة مناسبة، وفهم التحويلات وتقدير المسافات في المواقف المختلفة اليومية.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "الطول في النظام المتري (1) - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/t9AfWp0p-rk/hqdefault.jpg",
+      "durationSeconds": 1278
+    },
+    {
+      "id": "math-g6-metric-mass-capacity",
+      "youtubeId": "KN3O9LH0Sow",
+      "url": "https://www.youtube.com/watch?v=KN3O9LH0Sow",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "الكتلة",
+        "السعة",
+        "النظام المتري"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-14"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "تعرّف وحدات الكتلة والسعة في النظام المتري واستخداماتها. يساعدك الشرح على اختيار الوحدة المناسبة وفهم العلاقات بين الوحدات عند مقارنة القياسات.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "الكتلة و السعة في النظام المتري (1) - الرياضيات - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/KN3O9LH0Sow/hqdefault.jpg",
+      "durationSeconds": 1418
+    },
+    {
+      "id": "math-g9-integer-addition-review",
+      "youtubeId": "qln6IxmZ5Po",
+      "url": "https://www.youtube.com/watch?v=qln6IxmZ5Po",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "جمع الأعداد الصحيحة"
+      ],
+      "activityIds": [
+        "bank-g9-math-1"
+      ],
+      "resourceIds": [
+        "train-31",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "الأعداد الصحيحة"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من الأول المتوسط لجمع الأعداد الصحيحة. تدرّب على التعامل مع الإشارات وفهم أثرها، ثم راجع معقولية الناتج في سياق المسألة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-25"
+      ],
+      "title": "جمع الاعداد الصحيحة (١) - الرياضيات - أول متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/qln6IxmZ5Po/hqdefault.jpg",
+      "durationSeconds": 1363
+    },
+    {
+      "id": "math-g9-rational-number-order",
+      "youtubeId": "rvks7JGqcHI",
+      "url": "https://www.youtube.com/watch?v=rvks7JGqcHI",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "مقارنة الأعداد النسبية",
+        "ترتيب الأعداد النسبية"
+      ],
+      "activityIds": [
+        "bank-g9-math-1"
+      ],
+      "resourceIds": [
+        "train-31",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "الأعداد النسبية"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من الثاني المتوسط لمقارنة الأعداد النسبية وترتيبها. استخدم صور الأعداد المختلفة لفهم مواقعها وتحديد العلاقات بينها على خط الأعداد.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-26"
+      ],
+      "title": "(2-1) مقارنة الأعداد النسبية وترتيبها 1 - الرياضيات - ثاني متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/rvks7JGqcHI/hqdefault.jpg",
+      "durationSeconds": 931
+    },
+    {
+      "id": "math-g9-polynomial-addition",
+      "youtubeId": "Qwo1pHb6WNs",
+      "url": "https://www.youtube.com/watch?v=Qwo1pHb6WNs",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "جمع كثيرات الحدود وطرحها",
+        "الحدود المتشابهة"
+      ],
+      "activityIds": [
+        "bank-g9-math-2"
+      ],
+      "resourceIds": [
+        "train-33",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "تبسيط العبارات"
+      ],
+      "scope": "lesson",
+      "note": "تدرّب على جمع كثيرات الحدود وطرحها بتحديد الحدود المتشابهة وتنظيمها. يساعدك الدرس على تبسيط العبارات الجبرية ومتابعة أثر الإشارات بدقة وعناية.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-27"
+      ],
+      "title": "جمع كثيرات الحدود وطرحها (2) - الرياضيات - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/Qwo1pHb6WNs/hqdefault.jpg",
+      "durationSeconds": 1555
+    },
+    {
+      "id": "math-g9-multistep-equations",
+      "youtubeId": "0a2GAyPPgUY",
+      "url": "https://www.youtube.com/watch?v=0a2GAyPPgUY",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "المعادلات الخطية"
+      ],
+      "activityIds": [
+        "bank-g9-math-2",
+        "match-g9-math",
+        "order-g9-math",
+        "error-g9-math",
+        "number-g9"
+      ],
+      "resourceIds": [
+        "train-28",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "المعادلات الخطية"
+      ],
+      "scope": "lesson",
+      "note": "تعلّم حل المعادلات التي تحتاج إلى عدة خطوات، مع المحافظة على تساوي الطرفين. استخدم العمليات العكسية ثم تحقّق من حلك بالتعويض.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-28"
+      ],
+      "title": "حل المعادلات المتعدده الخطوات (2) - الرياضيات - ثالث متوسط - الفصل الدراسي الأول",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/0a2GAyPPgUY/hqdefault.jpg",
+      "durationSeconds": 1593
+    },
+    {
+      "id": "math-g9-functions",
+      "youtubeId": "Upx9WW54Y00",
+      "url": "https://www.youtube.com/watch?v=Upx9WW54Y00",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "الدوال الخطية"
+      ],
+      "activityIds": [
+        "bank-g9-math-2"
+      ],
+      "resourceIds": [
+        "train-29",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "الدوال الخطية"
+      ],
+      "scope": "lesson",
+      "note": "استكشف معنى الدالة والعلاقة بين مدخلاتها ومخرجاتها. تدرّب على قراءة قواعد الدوال واستخدام القيم المعطاة، مع تفسير ما تمثله النتائج المطلوبة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-29"
+      ],
+      "title": "الدوال (1) - الرياضيات - ثالث متوسط - الفصل الدراسي الأول",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/Upx9WW54Y00/hqdefault.jpg",
+      "durationSeconds": 1382
+    },
+    {
+      "id": "math-g9-rate-of-change-slope",
+      "youtubeId": "UwdXHQJlrGU",
+      "url": "https://www.youtube.com/watch?v=UwdXHQJlrGU",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "الميل"
+      ],
+      "activityIds": [
+        "bank-g9-math-2"
+      ],
+      "resourceIds": [
+        "train-29",
+        "train-30",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "الميل"
+      ],
+      "scope": "lesson",
+      "note": "تعرّف معدل التغير والميل، واربط بينهما وبين التمثيلات والجداول. يساعدك الدرس على وصف تغير الكميات وحساب الميل وتفسير معناه في العلاقة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-30"
+      ],
+      "title": "معدل التغير والميل 1 - الرياضيات - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/UwdXHQJlrGU/hqdefault.jpg",
+      "durationSeconds": 1525
+    },
+    {
+      "id": "math-g9-slope-intercept",
+      "youtubeId": "bXaD0IOFEbw",
+      "url": "https://www.youtube.com/watch?v=bXaD0IOFEbw",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "الدوال الخطية",
+        "العلاقات الخطية"
+      ],
+      "activityIds": [
+        "bank-g9-math-2",
+        "match-g9-math",
+        "error-g9-math"
+      ],
+      "resourceIds": [
+        "train-29",
+        "train-30",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "الدوال الخطية",
+        "العلاقات الخطية"
+      ],
+      "scope": "lesson",
+      "note": "تعلّم قراءة معادلة المستقيم بصيغة الميل والمقطع وتمثيلها بيانيًا. ميّز دور كل جزء من المعادلة واربطه بخصائص الرسم لفهم العلاقة الخطية.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-29",
+        "test-g9-math-31"
+      ],
+      "title": "- تمثيل المعادلات المكتوبة بصيغة الميل والمقطع بيانيًّا (1) - الرياضيات - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/bXaD0IOFEbw/hqdefault.jpg",
+      "durationSeconds": 1626
+    },
+    {
+      "id": "math-g9-elimination",
+      "youtubeId": "RIpcWFXXeGs",
+      "url": "https://www.youtube.com/watch?v=RIpcWFXXeGs",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "الأنظمة الخطية"
+      ],
+      "activityIds": [
+        "bank-g9-math-2"
+      ],
+      "resourceIds": [
+        "train-32",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "الأنظمة الخطية"
+      ],
+      "scope": "lesson",
+      "note": "تدرّب على حل نظام معادلتين خطيتين بالحذف باستعمال الجمع أو الطرح. تابع تنظيم الحدود واختيار العملية المناسبة، ثم تحقّق من الحل.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-32"
+      ],
+      "title": "حل نظام معادلتين خطيتين بالحذف بالجمع أو الطرح (1) - الرياضيات - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/RIpcWFXXeGs/hqdefault.jpg",
+      "durationSeconds": 1600
+    },
+    {
+      "id": "math-g9-multistep-inequalities",
+      "youtubeId": "Xq24vhg2EqU",
+      "url": "https://www.youtube.com/watch?v=Xq24vhg2EqU",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "المتباينات"
+      ],
+      "activityIds": [
+        "bank-g9-math-2"
+      ],
+      "resourceIds": [
+        "train-30",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "المتباينات"
+      ],
+      "scope": "lesson",
+      "note": "تعلّم حل المتباينات متعددة الخطوات وتنظيم العمليات على طرفيها. انتبه إلى العلاقة بين القيم، واستخدم التحقق لفهم مجموعة الحلول الناتجة بدقة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-47"
+      ],
+      "title": "حل المتباينات المتعددة الخطوات 1 - الرياضيات - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/Xq24vhg2EqU/hqdefault.jpg",
+      "durationSeconds": 1487
+    },
+    {
+      "id": "math-g9-polynomial-multiplication",
+      "youtubeId": "thEolCdCzcM",
+      "url": "https://www.youtube.com/watch?v=thEolCdCzcM",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "ضرب كثيرات الحدود",
+        "فك الأقواس"
+      ],
+      "activityIds": [
+        "match-g9-math"
+      ],
+      "resourceIds": [
+        "train-33"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "تعلّم ضرب كثيرات الحدود وتوزيع العوامل على الحدود، ثم تبسيط الناتج. يساعدك الشرح على فك الأقواس ومراجعة الإشارات والحدود المتشابهة بعناية.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "ضرب كثيرات الحدود  (3) - الرياضيات - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/thEolCdCzcM/hqdefault.jpg",
+      "durationSeconds": 1719
+    },
+    {
+      "id": "math-g9-monomial-factoring",
+      "youtubeId": "dZrTwAMbzP4",
+      "url": "https://www.youtube.com/watch?v=dZrTwAMbzP4",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "تحليل وحيدات الحد"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-33"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "استكشف تحليل وحيدات الحد إلى عواملها، وتعرّف دور العوامل العددية والجبرية. استخدم الشرح لتنظيم التحليل والاستعداد للتعامل مع عبارات جبرية أوسع.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "تحليل وحيدات الحد (1) - الرياضيات - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/dZrTwAMbzP4/hqdefault.jpg",
+      "durationSeconds": 1361
+    },
+    {
+      "id": "math-g9-distributive-factoring",
+      "youtubeId": "4nC9as_kdxI",
+      "url": "https://www.youtube.com/watch?v=4nC9as_kdxI",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "استعمال خاصية التوزيع",
+        "التحليل"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-33"
+      ],
+      "skillTags": [],
+      "scope": "lesson",
+      "note": "استخدم خاصية التوزيع لفهم التحليل وإعادة كتابة العبارات الجبرية بصور مكافئة. تدرّب على ملاحظة العوامل المشتركة ومراجعة صحة التحليل بإعادة الضرب.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [],
+      "title": "استعمال خاصية التوزيع (1) - الرياضيات - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/4nC9as_kdxI/hqdefault.jpg",
+      "durationSeconds": 1455
+    },
+    {
+      "id": "math-g9-pythagorean-theorem",
+      "youtubeId": "C9gYi8l84Fw",
+      "url": "https://www.youtube.com/watch?v=C9gYi8l84Fw",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "نظرية فيثاغورس"
+      ],
+      "activityIds": [
+        "bank-g9-math-3"
+      ],
+      "resourceIds": [
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "نظرية فيثاغورس"
+      ],
+      "scope": "lesson",
+      "note": "تعلّم استخدام نظرية فيثاغورس في المثلث القائم، مع تمييز الوتر والضلعين القائمين. نظّم المعطيات واستخدم العلاقة المناسبة لإيجاد الطول المجهول والتحقق منه.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-33"
+      ],
+      "title": "نظرية فيثاغورس(1) - الرياضيات - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/C9gYi8l84Fw/hqdefault.jpg",
+      "durationSeconds": 1394
+    },
+    {
+      "id": "math-g9-triangles-review",
+      "youtubeId": "oluA2eulrog",
+      "url": "https://www.youtube.com/watch?v=oluA2eulrog",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "المثلثات",
+        "زوايا المثلث"
+      ],
+      "activityIds": [
+        "bank-g9-math-3"
+      ],
+      "resourceIds": [
+        "train-34",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "هندسة المثلث"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من الأول المتوسط لخصائص المثلثات وزواياها. استخدم الدرس في فهم العلاقات الهندسية، وتصنيف المثلثات، والاستعداد لإيجاد القياسات المجهولة فيها.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-34"
+      ],
+      "title": "المثلثات 2 - الرياضيات - أول متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/oluA2eulrog/hqdefault.jpg",
+      "durationSeconds": 1185
+    },
+    {
+      "id": "math-g9-circle-area",
+      "youtubeId": "TceIY2XbhSQ",
+      "url": "https://www.youtube.com/watch?v=TceIY2XbhSQ",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "مساحة الدائرة"
+      ],
+      "activityIds": [
+        "bank-g9-math-3"
+      ],
+      "resourceIds": [
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "مساحة الدائرة"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من الثاني الإعدادي لمساحة الدائرة. تعرّف دور نصف القطر ووحدة المساحة، واستخدم المعطيات لتنظيم الحساب ومراجعة الناتج بصورة صحيحة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-36"
+      ],
+      "title": "رياضيات ثاني اعدادي  -  مساحة الدائرة الجزء الأول",
+      "channel": "رياضيات مع أحمد السنوسي",
+      "thumbnail": "https://i.ytimg.com/vi/TceIY2XbhSQ/hqdefault.jpg",
+      "durationSeconds": 936
+    },
+    {
+      "id": "math-g9-polygon-similarity",
+      "youtubeId": "dm52cqBX86E",
+      "url": "https://www.youtube.com/watch?v=dm52cqBX86E",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "تشابه المضلعات",
+        "الأضلاع المناظرة"
+      ],
+      "activityIds": [
+        "bank-g9-math-3"
+      ],
+      "resourceIds": [
+        "train-34",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "التشابه"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من الثاني المتوسط لتشابه المضلعات. تدرّب على تحديد الأضلاع المناظرة وربط أطوالها بالنسب، لفهم التكبير والتصغير وإيجاد القياسات المجهولة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-37"
+      ],
+      "title": "تشابه المضلعات (1) - الرياضيات - ثاني متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/dm52cqBX86E/hqdefault.jpg",
+      "durationSeconds": 1898
+    },
+    {
+      "id": "math-g9-reflection-review",
+      "youtubeId": "JMI29TCGRs8",
+      "url": "https://www.youtube.com/watch?v=JMI29TCGRs8",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "الانعكاس"
+      ],
+      "activityIds": [
+        "bank-g9-math-3"
+      ],
+      "resourceIds": [
+        "train-34",
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "التحويلات الهندسية"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من الثاني المتوسط للانعكاس الهندسي. تعرّف العلاقة بين الشكل وصورته، وتدرّب على تتبع النقاط بالنسبة إلى محور الانعكاس المحدد.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-38"
+      ],
+      "title": "الانعكاس 1 - الرياضيات - ثاني متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/JMI29TCGRs8/hqdefault.jpg",
+      "durationSeconds": 1227
+    },
+    {
+      "id": "math-g3-even-odd",
+      "youtubeId": "1UYgC0lI2p0",
+      "url": "https://www.youtube.com/watch?v=1UYgC0lI2p0",
+      "grades": [
+        "g3"
+      ],
+      "subject": "math",
+      "topics": [
+        "الأعداد الزوجية والفردية"
+      ],
+      "activityIds": [
+        "bank-g3-math-1"
+      ],
+      "resourceIds": [
+        "test-g3-math"
+      ],
+      "skillTags": [
+        "الخصائص العددية"
+      ],
+      "scope": "skill",
+      "note": "تعرّف الفرق بين الأعداد الزوجية والفردية من خلال تمثيلاتها وخصائصها. استخدم الشرح لتصنيف الأعداد وشرح سبب اختيارك في أنشطة التدريب المختلفة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g3-math-38"
+      ],
+      "title": "مقدمة إلى الأعداد الزوجية والفردية |الرياضيات | الضرب والقسمة",
+      "channel": "Madrasa",
+      "thumbnail": "https://i.ytimg.com/vi/1UYgC0lI2p0/hqdefault.jpg",
+      "durationSeconds": 458
+    },
+    {
+      "id": "math-g6-distributive-property-review",
+      "youtubeId": "5Vsc8f2rRLg",
+      "url": "https://www.youtube.com/watch?v=5Vsc8f2rRLg",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "توزيع الضرب على الجمع"
+      ],
+      "activityIds": [
+        "bank-g6-math-5"
+      ],
+      "resourceIds": [
+        "train-10",
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "خاصية التوزيع"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من الصف الخامس لخاصية توزيع الضرب على الجمع. تدرّب على إعادة كتابة العبارات وتفسير العلاقة بين العوامل والحدود داخل الأقواس.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-45"
+      ],
+      "title": "خاصية التوزيع للصف الخامس الابتدائي💸 💵",
+      "channel": "دروس رياضيات أونلاين",
+      "thumbnail": "https://i.ytimg.com/vi/5Vsc8f2rRLg/hqdefault.jpg",
+      "durationSeconds": 612
+    },
+    {
+      "id": "math-g9-scatter-plot",
+      "youtubeId": "o4jDSnlgKIA",
+      "url": "https://www.youtube.com/watch?v=o4jDSnlgKIA",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "مخطط الانتشار",
+        "تمثيل بيانات متغيرين"
+      ],
+      "activityIds": [
+        "bank-g9-math-4"
+      ],
+      "resourceIds": [
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "تمثيل البيانات"
+      ],
+      "scope": "skill",
+      "note": "تعلّم رسم مخطط الانتشار واستخدامه لعرض بيانات متغيرين. يساعدك الدرس على قراءة النقاط وملاحظة نمط العلاقة بين الكميات المعروضة في البيانات.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-48"
+      ],
+      "title": "رسم مخطط الانتشار | الرياضيات | البيانات والنماذج",
+      "channel": "Madrasa",
+      "thumbnail": "https://i.ytimg.com/vi/o4jDSnlgKIA/hqdefault.jpg",
+      "durationSeconds": 189
+    },
+    {
+      "id": "math-g9-complement-probability",
+      "youtubeId": "awzCO1h6nsw",
+      "url": "https://www.youtube.com/watch?v=awzCO1h6nsw",
+      "grades": [
+        "g9"
+      ],
+      "subject": "math",
+      "topics": [
+        "احتمال الحادثة المتممة"
+      ],
+      "activityIds": [
+        "bank-g9-math-4"
+      ],
+      "resourceIds": [
+        "test-g9-math"
+      ],
+      "skillTags": [
+        "الاحتمال المتمم"
+      ],
+      "scope": "skill",
+      "note": "تعرّف الحادثة المتممة وعلاقتها بالحدث الأصلي في تجربة احتمالية. استخدم الفكرة للانتقال بين احتمال وقوع الحدث واحتمال عدم وقوعه بصورة منظمة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g9-math-41"
+      ],
+      "title": "احتمال الحادثة المتممة",
+      "channel": "وائل السيد والرياضيات",
+      "thumbnail": "https://i.ytimg.com/vi/awzCO1h6nsw/hqdefault.jpg",
+      "durationSeconds": 264
+    },
+    {
+      "id": "math-g6-percent-applications",
+      "youtubeId": "4EdXNti05jU",
+      "url": "https://www.youtube.com/watch?v=4EdXNti05jU",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "تطبيقات النسبة المئوية"
+      ],
+      "activityIds": [
+        "bank-g6-math-2",
+        "error-g6-math"
+      ],
+      "resourceIds": [
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "النسبة المئوية"
+      ],
+      "scope": "skill",
+      "note": "شرح داعم للصف السادس من قناة مدرستنا المصرية لتطبيقات النسبة المئوية. تدرّب على تفسير المقادير وتنظيم العلاقة بين النسبة والكمية في المسائل.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-35"
+      ],
+      "title": "تطبيقات على النسبة على المئوية | الصف السادس الإبتدائي | رياضيات",
+      "channel": "قناة مدرستنا",
+      "thumbnail": "https://i.ytimg.com/vi/4EdXNti05jU/hqdefault.jpg",
+      "durationSeconds": 1639
+    },
+    {
+      "id": "math-g6-percent-increase-decrease",
+      "youtubeId": "cONZvBfFL1U",
+      "url": "https://www.youtube.com/watch?v=cONZvBfFL1U",
+      "grades": [
+        "g6"
+      ],
+      "subject": "math",
+      "topics": [
+        "الزيادة المئوية",
+        "النقصان المئوي"
+      ],
+      "activityIds": [
+        "bank-g6-math-2"
+      ],
+      "resourceIds": [
+        "test-g6-math"
+      ],
+      "skillTags": [
+        "تطبيق النسبة المئوية"
+      ],
+      "scope": "skill",
+      "note": "شرح داعم للصف السادس من المنهج السوداني عن الزيادة والنقصان المئويين. تدرّب على تحديد الكمية الأصلية وتتبع أثر التغير المئوي عليها.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "questionIds": [
+        "test-g6-math-48"
+      ],
+      "title": "رياضيات سادس: النسبة المئوية - الزيادة والنقصان في المئة",
+      "channel": "فتح الرحمن الأمين التعليمية",
+      "thumbnail": "https://i.ytimg.com/vi/cONZvBfFL1U/hqdefault.jpg",
+      "durationSeconds": 718
+    },
+    {
+      "id": "science-g6-cell-theory",
+      "youtubeId": "qFvxa4WFNRk",
+      "url": "https://www.youtube.com/watch?v=qFvxa4WFNRk",
+      "grades": [
+        "g6"
+      ],
+      "subject": "science",
+      "topics": [
+        "نظرية الخلية",
+        "الخلية وحدة البناء"
+      ],
+      "activityIds": [
+        "bank-g6-science-1"
+      ],
+      "resourceIds": [
+        "train-16",
+        "test-g6-science"
+      ],
+      "skillTags": [
+        "التركيب والوظيفة"
+      ],
+      "scope": "lesson",
+      "note": "شرح للصف السادس يقدّم نظرية الخلية ومفاهيمها الأساسية. استخدمه لمراجعة هذا الجزء من علوم الحياة، ثم طبّق فهمك على أسئلة النشاط بنفسك.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "السادس الإبتدائي | الفصل الدراسي الأول | علوم | نظرية الخلية",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/qFvxa4WFNRk/hqdefault.jpg",
+      "durationSeconds": 1215,
+      "questionIds": [
+        "test-g6-science-49"
+      ]
+    },
+    {
+      "id": "science-g6-cell-comparison",
+      "youtubeId": "4WM_8eao6lk",
+      "url": "https://www.youtube.com/watch?v=4WM_8eao6lk",
+      "grades": [
+        "g6"
+      ],
+      "subject": "science",
+      "topics": [
+        "الخلية النباتية",
+        "الخلية الحيوانية",
+        "التركيب والوظيفة"
+      ],
+      "activityIds": [
+        "bank-g6-science-1",
+        "match-g6-science",
+        "error-g6-science"
+      ],
+      "resourceIds": [
+        "train-16",
+        "test-g6-science"
+      ],
+      "skillTags": [
+        "الخلية النباتية",
+        "التركيب والوظيفة"
+      ],
+      "scope": "lesson",
+      "note": "تدرّب مع شرح الصف السادس على المقارنة بين الخلايا النباتية والحيوانية ومكوناتها. يساعدك هذا الجزء على تنظيم الملاحظات وربط التركيب بالوظيفة في نشاط علوم الحياة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "كيف اقارن بين الخلايا النباتية والخلايا الحيوانيه؟ - العلوم - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/4WM_8eao6lk/hqdefault.jpg",
+      "durationSeconds": 1759,
+      "questionIds": [
+        "test-g6-science-49",
+        "test-g6-science-50"
+      ]
+    },
+    {
+      "id": "science-g6-plant-life",
+      "youtubeId": "SC00XYhv5Ks",
+      "url": "https://www.youtube.com/watch?v=SC00XYhv5Ks",
+      "grades": [
+        "g6"
+      ],
+      "subject": "science",
+      "topics": [
+        "عمليات الحياة في النباتات",
+        "تركيب النبات ووظيفته"
+      ],
+      "activityIds": [
+        "bank-g6-science-1",
+        "match-g6-science"
+      ],
+      "resourceIds": [
+        "train-17",
+        "test-g6-science"
+      ],
+      "skillTags": [
+        "تركيب النبات ووظيفته"
+      ],
+      "scope": "lesson",
+      "note": "الجزء الأول من عمليات الحياة في النباتات للصف السادس. راجع أفكار الدرس واستعد لقراءة أسئلة تركيب النبات ووظيفته، ضمن موضوعات علوم الحياة في النشاط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "السادس الابتدائي | الفصل الدراسي الأول 1438 | علوم | عمليات الحياة في النباتات 1",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/SC00XYhv5Ks/hqdefault.jpg",
+      "durationSeconds": 1674,
+      "questionIds": [
+        "test-g6-science-52"
+      ]
+    },
+    {
+      "id": "science-g6-animal-life",
+      "youtubeId": "95jh_wRB9uw",
+      "url": "https://www.youtube.com/watch?v=95jh_wRB9uw",
+      "grades": [
+        "g6"
+      ],
+      "subject": "science",
+      "topics": [
+        "عمليات الحياة",
+        "أجهزة الجسم"
+      ],
+      "activityIds": [
+        "bank-g6-science-1"
+      ],
+      "resourceIds": [
+        "train-17",
+        "test-g6-science"
+      ],
+      "skillTags": [
+        "أجهزة الجسم"
+      ],
+      "scope": "lesson",
+      "note": "شرح عمليات الحياة في الإنسان والحيوان للصف السادس. يساعدك على مراجعة موضوع أجهزة الجسم ووظائفها قبل التدريب على هذا الجزء من نشاط علوم الحياة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "عمليات الحياة في الإنسان والحيوان - العلوم - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/95jh_wRB9uw/hqdefault.jpg",
+      "durationSeconds": 1662,
+      "questionIds": [
+        "test-g6-science-51"
+      ]
+    },
+    {
+      "id": "science-g6-food-chains",
+      "youtubeId": "WUMStFBqbEk",
+      "url": "https://www.youtube.com/watch?v=WUMStFBqbEk",
+      "grades": [
+        "g6"
+      ],
+      "subject": "science",
+      "topics": [
+        "السلاسل الغذائية",
+        "المنتجات والمستهلكات"
+      ],
+      "activityIds": [
+        "bank-g6-science-1",
+        "error-g6-science"
+      ],
+      "resourceIds": [
+        "test-g6-science",
+        "train-18"
+      ],
+      "skillTags": [
+        "السلاسل الغذائية"
+      ],
+      "scope": "lesson",
+      "note": "شرح السلاسل الغذائية للصف السادس، يساند مراجعة العلاقات الغذائية والمصطلحات المرتبطة بها. بعد المشاهدة، طبّق فهمك على أسئلة علوم الحياة وراجع تبرير اختياراتك.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "ما السلاسل الغذائية؟ - العلوم - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/WUMStFBqbEk/hqdefault.jpg",
+      "durationSeconds": 1750,
+      "questionIds": [
+        "test-g6-science-54"
+      ]
+    },
+    {
+      "id": "science-g6-forces-motion",
+      "youtubeId": "xY73hAZNC9k",
+      "url": "https://www.youtube.com/watch?v=xY73hAZNC9k",
+      "grades": [
+        "g6"
+      ],
+      "subject": "science",
+      "topics": [
+        "القوى والحركة"
+      ],
+      "activityIds": [
+        "bank-g6-science-2",
+        "error-g6-science"
+      ],
+      "resourceIds": [
+        "test-g6-science"
+      ],
+      "skillTags": [
+        "القوى والحركة",
+        "القوة والتسارع"
+      ],
+      "scope": "lesson",
+      "note": "شرح للصف السادس عن القوى والحركة، مرتبط بهذا الجزء من محور المادة والطاقة. استخدمه لمراجعة المفاهيم، ثم فسّر المواقف الواردة في النشاط بأسلوبك.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "القوى والحركة - العلوم - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/xY73hAZNC9k/hqdefault.jpg",
+      "durationSeconds": 1436,
+      "questionIds": [
+        "test-g6-science-58",
+        "test-g6-science-59"
+      ]
+    },
+    {
+      "id": "science-g6-chemical-changes",
+      "youtubeId": "T7kQ3hTS05U",
+      "url": "https://www.youtube.com/watch?v=T7kQ3hTS05U",
+      "grades": [
+        "g6"
+      ],
+      "subject": "science",
+      "topics": [
+        "التغيرات الكيميائية",
+        "تغيرات المادة"
+      ],
+      "activityIds": [
+        "bank-g6-science-2"
+      ],
+      "resourceIds": [
+        "test-g6-science"
+      ],
+      "skillTags": [
+        "تغيرات المادة"
+      ],
+      "scope": "lesson",
+      "note": "شرح التغيرات الكيميائية للصف السادس، يساعدك على مراجعة خصائص هذا النوع من التغيرات ومقارنته بما تعلمته سابقًا، استعدادًا لأسئلة تغيرات المادة في النشاط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "التغيرات الكيميائية - العلوم - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/T7kQ3hTS05U/hqdefault.jpg",
+      "durationSeconds": 1224,
+      "questionIds": [
+        "test-g6-science-55"
+      ]
+    },
+    {
+      "id": "science-g6-physical-changes-review",
+      "youtubeId": "H92g3af8MXU",
+      "url": "https://www.youtube.com/watch?v=H92g3af8MXU",
+      "grades": [
+        "g6"
+      ],
+      "subject": "science",
+      "topics": [
+        "التغيرات الفيزيائية"
+      ],
+      "activityIds": [
+        "bank-g6-science-2"
+      ],
+      "resourceIds": [
+        "test-g6-science"
+      ],
+      "skillTags": [
+        "تغيرات المادة"
+      ],
+      "scope": "skill",
+      "note": "مراجعة تأسيسية من درس الصف الرابع عن التغيرات الفيزيائية، مخصصة هنا لدعم تعلم السادس. راجع المفهوم ثم استخدمه في تحليل أمثلة تغيرات المادة داخل النشاط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "مالتغيرات الفيزيائية ؟  - العلوم - رابع ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/H92g3af8MXU/hqdefault.jpg",
+      "durationSeconds": 1215,
+      "questionIds": [
+        "test-g6-science-55"
+      ]
+    },
+    {
+      "id": "science-g6-states-review",
+      "youtubeId": "14-ecKrJeo4",
+      "url": "https://www.youtube.com/watch?v=14-ecKrJeo4",
+      "grades": [
+        "g6"
+      ],
+      "subject": "science",
+      "topics": [
+        "حالات المادة",
+        "تغير حالة المادة"
+      ],
+      "activityIds": [
+        "bank-g6-science-2"
+      ],
+      "resourceIds": [
+        "test-g6-science"
+      ],
+      "skillTags": [
+        "حالات المادة"
+      ],
+      "scope": "skill",
+      "note": "مراجعة من درس الصف الرابع عن تغير حالة المادة، لدعم أساسيات العلوم في السادس. تساعدك على تذكّر المصطلحات وتحليل أسئلة حالات المادة بعد المشاهدة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "كيف تتغير حالة المادة؟ - العلوم - رابع ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/14-ecKrJeo4/hqdefault.jpg",
+      "durationSeconds": 1327,
+      "questionIds": [
+        "test-g6-science-56"
+      ]
+    },
+    {
+      "id": "science-g6-solar-system",
+      "youtubeId": "QwxIkPrAzOc",
+      "url": "https://www.youtube.com/watch?v=QwxIkPrAzOc",
+      "grades": [
+        "g6"
+      ],
+      "subject": "science",
+      "topics": [
+        "النظام الشمسي",
+        "الكواكب"
+      ],
+      "activityIds": [
+        "bank-g6-science-3"
+      ],
+      "resourceIds": [
+        "test-g6-science",
+        "train-21"
+      ],
+      "skillTags": [
+        "النظام الشمسي"
+      ],
+      "scope": "lesson",
+      "note": "شرح النظام الشمسي للصف السادس، يركّز على موضوع الكواكب داخل محور الأرض والفضاء. راجع المفاهيم الواردة فيه، ثم انتقل إلى أسئلة هذا الجزء من النشاط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "النظام الشمسي - العلوم - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/QwxIkPrAzOc/hqdefault.jpg",
+      "durationSeconds": 1739,
+      "questionIds": [
+        "test-g6-science-64"
+      ]
+    },
+    {
+      "id": "science-g6-scientific-method",
+      "youtubeId": "Hj4SpaoCK_A",
+      "url": "https://www.youtube.com/watch?v=Hj4SpaoCK_A",
+      "grades": [
+        "g6"
+      ],
+      "subject": "science",
+      "topics": [
+        "الطريقة العلمية",
+        "المهارات العلمية",
+        "الاستقصاء"
+      ],
+      "activityIds": [
+        "bank-g6-science-4",
+        "order-g6-science"
+      ],
+      "resourceIds": [
+        "train-16",
+        "test-g6-science"
+      ],
+      "skillTags": [
+        "تصميم التجربة",
+        "المتغيرات",
+        "تفسير النتائج"
+      ],
+      "scope": "lesson",
+      "note": "شرح الطريقة العلمية والمهارات العلمية للصف السادس. يساند فهم الاستقصاء والاستعداد لتحليل التجارب وترتيب خطواتها، ثم تطبّق ما تعلمته على تجربة النشاط بصورة مستقلة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "السادس الابتدائي | الفصل الدراسي الأول | علوم | الطريقة العلمية والمهارات العلمية",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/Hj4SpaoCK_A/hqdefault.jpg",
+      "durationSeconds": 1682,
+      "questionIds": [
+        "test-g6-science-65",
+        "test-g6-science-66",
+        "test-g6-science-67"
+      ]
+    },
+    {
+      "id": "science-g9-genes",
+      "youtubeId": "X5x1hkrfups",
+      "url": "https://www.youtube.com/watch?v=X5x1hkrfups",
+      "grades": [
+        "g9"
+      ],
+      "subject": "science",
+      "topics": [
+        "الجينات",
+        "الوراثة"
+      ],
+      "activityIds": [
+        "bank-g9-science-1"
+      ],
+      "resourceIds": [
+        "train-36",
+        "test-g9-science"
+      ],
+      "skillTags": [
+        "الوراثة"
+      ],
+      "scope": "lesson",
+      "note": "شرح الجينات للصف الثالث المتوسط، مرتبط بموضوع الوراثة ضمن علوم الحياة. راجع المصطلحات والأفكار الأساسية ثم استخدم فهمك للإجابة عن أسئلة هذا الجزء.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "الوراثة (الجينات) - العلوم - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/X5x1hkrfups/hqdefault.jpg",
+      "durationSeconds": 1826,
+      "questionIds": [
+        "test-g9-science-49"
+      ]
+    },
+    {
+      "id": "science-g9-heredity-principles",
+      "youtubeId": "CrCoAs6zSis",
+      "url": "https://www.youtube.com/watch?v=CrCoAs6zSis",
+      "grades": [
+        "g9"
+      ],
+      "subject": "science",
+      "topics": [
+        "مبادئ علم الوراثة"
+      ],
+      "activityIds": [
+        "bank-g9-science-1"
+      ],
+      "resourceIds": [
+        "train-36",
+        "test-g9-science"
+      ],
+      "skillTags": [
+        "الوراثة",
+        "الوراثة المندلية"
+      ],
+      "scope": "lesson",
+      "note": "شرح مبادئ علم الوراثة للصف الثالث المتوسط. يساعدك على مراجعة مفاهيم الوراثة ومتابعة أمثلتها، ثم تطبيق المهارة على أسئلة الوحدة مع تبرير اختيارك.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "مبادئ علم الوراثة - العلوم - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/CrCoAs6zSis/hqdefault.jpg",
+      "durationSeconds": 1640,
+      "questionIds": [
+        "test-g9-science-49",
+        "test-g9-science-51"
+      ]
+    },
+    {
+      "id": "science-g9-natural-selection",
+      "youtubeId": "gC8UPaBe-OY",
+      "url": "https://www.youtube.com/watch?v=gC8UPaBe-OY",
+      "grades": [
+        "g9"
+      ],
+      "subject": "science",
+      "topics": [
+        "الانتخاب الطبيعي",
+        "التكيف عبر الأجيال"
+      ],
+      "activityIds": [
+        "bank-g9-science-1",
+        "error-g9-science"
+      ],
+      "resourceIds": [
+        "test-g9-science"
+      ],
+      "skillTags": [
+        "التكيف والانتخاب الطبيعي"
+      ],
+      "scope": "skill",
+      "note": "تدريب عربي من منصة مدرسة على مفهوم الانتخاب الطبيعي، بمثال من عالم الفراشات. المصدر لا يحدد صفًا، ويُستخدم هنا لإثراء فهم المفهوم في الثالث المتوسط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "الانتخاب الطبيعي وفراشة البومة | الأحياء | التطور وشجرة الحياة",
+      "channel": "Madrasa",
+      "thumbnail": "https://i.ytimg.com/vi/gC8UPaBe-OY/hqdefault.jpg",
+      "durationSeconds": 853,
+      "questionIds": [
+        "test-g9-science-52"
+      ]
+    },
+    {
+      "id": "science-g9-plates",
+      "youtubeId": "zmcTQWj5P-8",
+      "url": "https://www.youtube.com/watch?v=zmcTQWj5P-8",
+      "grades": [
+        "g9"
+      ],
+      "subject": "science",
+      "topics": [
+        "الصفائح الأرضية",
+        "الزلازل والبراكين"
+      ],
+      "activityIds": [
+        "bank-g9-science-2"
+      ],
+      "resourceIds": [
+        "train-35",
+        "test-g9-science"
+      ],
+      "skillTags": [
+        "الصفائح التكتونية",
+        "الأدلة الجيولوجية"
+      ],
+      "scope": "lesson",
+      "note": "الجزء الأول من الصفائح الأرضية وعلاقتها بالزلازل والبراكين للثالث المتوسط. يساند مراجعة هذا الموضوع داخل محور الأرض والفضاء، قبل تحليل أسئلة النشاط المرتبطة به.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "الصفائح الأرضية وعلاقتها بالزلازل والبراكين (١) - العلوم - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/zmcTQWj5P-8/hqdefault.jpg",
+      "durationSeconds": 1789,
+      "questionIds": [
+        "test-g9-science-65",
+        "test-g9-science-66"
+      ]
+    },
+    {
+      "id": "science-g9-newton-second-law",
+      "youtubeId": "Gwor-Mj2hLE",
+      "url": "https://www.youtube.com/watch?v=Gwor-Mj2hLE",
+      "grades": [
+        "g9"
+      ],
+      "subject": "science",
+      "topics": [
+        "قانون نيوتن الثاني",
+        "القوة والتسارع"
+      ],
+      "activityIds": [
+        "bank-g9-science-3",
+        "match-g9-science",
+        "error-g9-science"
+      ],
+      "resourceIds": [
+        "test-g9-science"
+      ],
+      "skillTags": [
+        "قوانين نيوتن"
+      ],
+      "scope": "skill",
+      "note": "مراجعة عربية من منصة مدرسة لقانون نيوتن الثاني، مرتبطة بالقوة والكتلة والتسارع. المصدر لا يحدد صفًا، ويُستخدم هنا لتثبيت المفهوم استعدادًا لتدريبات الثالث المتوسط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "قانون نيوتن الثاني للحركة | العلوم العامة | القوى وقوانين نيوتن للحركة",
+      "channel": "Madrasa",
+      "thumbnail": "https://i.ytimg.com/vi/Gwor-Mj2hLE/hqdefault.jpg",
+      "durationSeconds": 201,
+      "questionIds": [
+        "test-g9-science-61"
+      ]
+    },
+    {
+      "id": "science-g9-circuits",
+      "youtubeId": "L0Vqm-MTYd0",
+      "url": "https://www.youtube.com/watch?v=L0Vqm-MTYd0",
+      "grades": [
+        "g9"
+      ],
+      "subject": "science",
+      "topics": [
+        "الدوائر الكهربائية"
+      ],
+      "activityIds": [
+        "bank-g9-science-3"
+      ],
+      "resourceIds": [
+        "test-g9-science"
+      ],
+      "skillTags": [
+        "الدوائر الكهربائية"
+      ],
+      "scope": "lesson",
+      "note": "الجزء الأول من شرح الدوائر الكهربائية للصف الثالث المتوسط. راجع أفكاره ومصطلحاته، ثم حلّل مسائل الدوائر المرتبطة بهذا الجزء من محور المادة والطاقة في النشاط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "الثالث متوسط | الفصل الدراسي الثاني 1438 |العلوم | الدوائر الكهربائية-1",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/L0Vqm-MTYd0/hqdefault.jpg",
+      "durationSeconds": 1708,
+      "questionIds": [
+        "test-g9-science-63"
+      ]
+    },
+    {
+      "id": "science-g9-science-work",
+      "youtubeId": "7dgAU3nMbX0",
+      "url": "https://www.youtube.com/watch?v=7dgAU3nMbX0",
+      "grades": [
+        "g9"
+      ],
+      "subject": "science",
+      "topics": [
+        "عمل العلم",
+        "التجربة العلمية"
+      ],
+      "activityIds": [
+        "bank-g9-science-4",
+        "order-g9-science",
+        "match-g9-science",
+        "error-g9-science"
+      ],
+      "resourceIds": [
+        "train-35",
+        "test-g9-science"
+      ],
+      "skillTags": [
+        "تصميم التجربة",
+        "الموثوقية",
+        "تفسير البيانات"
+      ],
+      "scope": "lesson",
+      "note": "الجزء الأول من درس عمل العلم للثالث المتوسط. يساعدك على مراجعة مهارات الاستقصاء والتجربة، والاستعداد لتحليل المواقف العلمية وتنظيم أفكارك قبل الإجابة عن النشاط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "عمل العلم 1 - العلوم - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/7dgAU3nMbX0/hqdefault.jpg",
+      "durationSeconds": 1441,
+      "questionIds": [
+        "test-g9-science-68",
+        "test-g9-science-69",
+        "test-g9-science-70"
+      ]
+    },
+    {
+      "id": "science-g9-waves-review",
+      "youtubeId": "_tSZarD1LyQ",
+      "url": "https://www.youtube.com/watch?v=_tSZarD1LyQ",
+      "grades": [
+        "g9"
+      ],
+      "subject": "science",
+      "topics": [
+        "الموجات",
+        "الصوت والضوء"
+      ],
+      "activityIds": [
+        "bank-g9-science-3"
+      ],
+      "resourceIds": [
+        "test-g9-science"
+      ],
+      "skillTags": [
+        "الموجات"
+      ],
+      "scope": "skill",
+      "note": "مراجعة من عين عن الموجات والصوت والضوء للمرحلة المتوسطة، دون تحديد صف بعينه. تُستخدم هنا لدعم مفاهيم الموجات المرتبطة بمحور المادة والطاقة في الثالث المتوسط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "مراجعات عين-الموجات والصوت والضوء ١-الموجات والصوت والضوء",
+      "channel": "iEN",
+      "thumbnail": "https://i.ytimg.com/vi/_tSZarD1LyQ/hqdefault.jpg",
+      "durationSeconds": 305,
+      "questionIds": [
+        "test-g9-science-64"
+      ]
+    },
+    {
+      "id": "reading-main-idea-general",
+      "youtubeId": "aU_kFS4MJfs",
+      "url": "https://www.youtube.com/watch?v=aU_kFS4MJfs",
+      "grades": [
+        "g6",
+        "g9"
+      ],
+      "subject": "reading",
+      "topics": [
+        "الفكرة الرئيسة",
+        "الغرض من النص"
+      ],
+      "activityIds": [
+        "bank-g6-reading-1",
+        "bank-g6-reading-2",
+        "bank-g6-reading-3",
+        "bank-g9-reading-1",
+        "bank-g9-reading-2"
+      ],
+      "resourceIds": [
+        "test-g6-reading",
+        "test-g9-reading",
+        "train-23",
+        "train-26",
+        "train-27",
+        "train-41",
+        "train-42",
+        "train-43",
+        "train-44",
+        "train-45"
+      ],
+      "skillTags": [
+        "الفكرة الرئيسة",
+        "تحديد الحجة الرئيسة",
+        "اختيار عنوان",
+        "اقتراح عنوان"
+      ],
+      "scope": "skill",
+      "note": "تدريب عام على تحديد الفكرة الرئيسة والغرض من النص، دون صف محدد في المصدر. يستخدم نصوصًا أخرى؛ طبّق الطريقة بعد المشاهدة على نص نشاطك.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "مهارة تحديد الفكرة الرئيسة أو الغرض العام أو الهدف الرئيس من النص للطلبة",
+      "channel": "مدرستي",
+      "thumbnail": "https://i.ytimg.com/vi/aU_kFS4MJfs/hqdefault.jpg",
+      "durationSeconds": 80,
+      "questionIds": [
+        "test-g6-reading-1",
+        "test-g6-reading-7",
+        "test-g6-reading-9",
+        "test-g6-reading-17",
+        "test-g6-reading-23",
+        "test-g9-reading-1",
+        "test-g9-reading-8",
+        "test-g9-reading-9"
+      ]
+    },
+    {
+      "id": "reading-g3-main-idea-foundation",
+      "youtubeId": "jhuaaQjiZIs",
+      "url": "https://www.youtube.com/watch?v=jhuaaQjiZIs",
+      "grades": [
+        "g3"
+      ],
+      "subject": "reading",
+      "topics": [
+        "الفكرة الرئيسة",
+        "التفاصيل الداعمة"
+      ],
+      "activityIds": [
+        "bank-g3-reading-1",
+        "bank-g3-reading-2",
+        "match-g3-reading"
+      ],
+      "resourceIds": [
+        "test-g3-reading",
+        "train-7",
+        "train-8",
+        "train-9"
+      ],
+      "skillTags": [
+        "تحديد الفكرة الرئيسة",
+        "اقتراح عنوان",
+        "استنتاج الغرض"
+      ],
+      "scope": "skill",
+      "note": "تدريب تأسيسي من الصف الأول على استخلاص الفكرة الرئيسة، يُستخدم للمراجعة في الثالث. أمثلته مختلفة عن نصوص الموقع؛ جرّب المهارة بعد المشاهدة على نصك.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "استخلاص الفكرة الرئيسة | الصف الأول | قراءة النصوص المعلوماتية",
+      "channel": "Madrasa",
+      "thumbnail": "https://i.ytimg.com/vi/jhuaaQjiZIs/hqdefault.jpg",
+      "durationSeconds": 218,
+      "questionIds": [
+        "test-g3-reading-1",
+        "test-g3-reading-8",
+        "test-g3-reading-16"
+      ]
+    },
+    {
+      "id": "reading-g3-cause-effect",
+      "youtubeId": "SJIjuvFiw2M",
+      "url": "https://www.youtube.com/watch?v=SJIjuvFiw2M",
+      "grades": [
+        "g3",
+        "g6"
+      ],
+      "subject": "reading",
+      "topics": [
+        "السبب والنتيجة",
+        "العلاقات بين الأحداث"
+      ],
+      "activityIds": [
+        "bank-g3-reading-1",
+        "bank-g3-reading-4",
+        "match-g3-reading",
+        "bank-g6-reading-1",
+        "bank-g6-reading-2",
+        "bank-g6-reading-3"
+      ],
+      "resourceIds": [
+        "test-g3-reading",
+        "test-g6-reading",
+        "train-24"
+      ],
+      "skillTags": [
+        "استنتاج السبب والنتيجة",
+        "العلاقة بين السبب والنتيجة",
+        "السبب والنتيجة",
+        "العلاقات النصية",
+        "استنتاج علاقة"
+      ],
+      "scope": "skill",
+      "note": "تدريب للصف الثالث على السبب والنتيجة، يصلح أيضًا مراجعة تأسيسية للسادس. يستخدم قصة أخرى؛ تعلّم طريقة تتبّع العلاقات ثم طبّقها على نص النشاط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "الاستيعاب/تحديد السبب والنتيجة في أحداث قصة | الصف الثالث | قراءة النصوص الأدبية",
+      "channel": "Madrasa",
+      "thumbnail": "https://i.ytimg.com/vi/SJIjuvFiw2M/hqdefault.jpg",
+      "durationSeconds": 290,
+      "questionIds": [
+        "test-g3-reading-2",
+        "test-g3-reading-20",
+        "test-g6-reading-8",
+        "test-g6-reading-10",
+        "test-g6-reading-22"
+      ]
+    },
+    {
+      "id": "reading-g3-story-sequence",
+      "youtubeId": "LS2X2FzhkGw",
+      "url": "https://www.youtube.com/watch?v=LS2X2FzhkGw",
+      "grades": [
+        "g3"
+      ],
+      "subject": "reading",
+      "topics": [
+        "تسلسل الأحداث",
+        "البداية والوسط والنهاية"
+      ],
+      "activityIds": [
+        "bank-g3-reading-1",
+        "order-g3-reading"
+      ],
+      "resourceIds": [
+        "test-g3-reading",
+        "train-7",
+        "train-8",
+        "train-9"
+      ],
+      "skillTags": [
+        "ترتيب الأحداث"
+      ],
+      "scope": "skill",
+      "note": "تدريب للصف الثالث على متابعة تطور الأحداث في القصة وتحديد بدايتها ووسطها ونهايتها. يستخدم قصة أخرى؛ طبّق المهارة بعد المشاهدة على أحداث نص الموقع.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "الاستيعاب/ تحديد تطور الأحداث بداية وسط نهاية | الصف الثالث | قراءة النصوص الأدبية",
+      "channel": "Madrasa",
+      "thumbnail": "https://i.ytimg.com/vi/LS2X2FzhkGw/hqdefault.jpg",
+      "durationSeconds": 371,
+      "questionIds": [
+        "test-g3-reading-6"
+      ]
+    },
+    {
+      "id": "reading-g3-singular-dual-plural",
+      "youtubeId": "fAdCP1qmLR0",
+      "url": "https://www.youtube.com/watch?v=fAdCP1qmLR0",
+      "grades": [
+        "g3"
+      ],
+      "subject": "reading",
+      "topics": [
+        "المفرد والمثنى والجمع"
+      ],
+      "activityIds": [
+        "bank-g3-reading-3"
+      ],
+      "resourceIds": [
+        "test-g3-reading",
+        "train-7",
+        "train-8",
+        "train-9"
+      ],
+      "skillTags": [
+        "تصنيف المفردات"
+      ],
+      "scope": "skill",
+      "note": "مراجعة من الصف الثاني للمفرد والمثنى والجمع، لدعم مهارات المفردات في الثالث. الأمثلة مختلفة عن نصوص الموقع؛ راجع التصنيف ثم جرّبه على كلمات النشاط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "مفرد ومثنى وجمع | الصف الثاني | النحو",
+      "channel": "Madrasa",
+      "thumbnail": "https://i.ytimg.com/vi/fAdCP1qmLR0/hqdefault.jpg",
+      "durationSeconds": 247,
+      "questionIds": [
+        "test-g3-reading-18",
+        "test-g3-reading-19"
+      ]
+    },
+    {
+      "id": "reading-g3-gender",
+      "youtubeId": "ufdUobvMz-E",
+      "url": "https://www.youtube.com/watch?v=ufdUobvMz-E",
+      "grades": [
+        "g3"
+      ],
+      "subject": "reading",
+      "topics": [
+        "المذكر والمؤنث"
+      ],
+      "activityIds": [
+        "bank-g3-reading-3"
+      ],
+      "resourceIds": [
+        "test-g3-reading",
+        "train-7",
+        "train-8",
+        "train-9"
+      ],
+      "skillTags": [
+        "تصنيف المفردات"
+      ],
+      "scope": "skill",
+      "note": "مراجعة من الصف الثاني لتمييز المذكر والمؤنث، لدعم مفردات الصف الثالث. الأمثلة مختلفة عن نصوص الموقع؛ استخدمها لفهم المهارة ثم طبّقها على كلمات نشاطك.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "المذكر والمؤنث | الصف الثاني | النحو",
+      "channel": "Madrasa",
+      "thumbnail": "https://i.ytimg.com/vi/ufdUobvMz-E/hqdefault.jpg",
+      "durationSeconds": 366,
+      "questionIds": [
+        "test-g3-reading-18",
+        "test-g3-reading-19"
+      ]
+    },
+    {
+      "id": "reading-fact-opinion",
+      "youtubeId": "J1d7xoZ18AQ",
+      "url": "https://www.youtube.com/watch?v=J1d7xoZ18AQ",
+      "grades": [
+        "g6",
+        "g9"
+      ],
+      "subject": "reading",
+      "topics": [
+        "الحقيقة والرأي",
+        "الحجج والبراهين"
+      ],
+      "activityIds": [
+        "bank-g6-reading-1",
+        "bank-g6-reading-2",
+        "match-g9-reading"
+      ],
+      "resourceIds": [
+        "test-g6-reading",
+        "test-g9-reading",
+        "train-27",
+        "train-43",
+        "train-44",
+        "train-45"
+      ],
+      "skillTags": [
+        "تمييز النصيحة من الحقيقة",
+        "تمييز حقيقة"
+      ],
+      "scope": "skill",
+      "note": "تدريب عام على التمييز بين الحقيقة والرأي، دون صف محدد في المصدر. يستخدم نصوصًا أخرى؛ راجع طريقة فحص العبارة ثم طبّقها على نص النشاط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "التمييز بين الحقائق التي تعتمد الحجج والبراهين وبين الأراء",
+      "channel": "Madrasa",
+      "thumbnail": "https://i.ytimg.com/vi/J1d7xoZ18AQ/hqdefault.jpg",
+      "durationSeconds": 178,
+      "questionIds": [
+        "test-g6-reading-6",
+        "test-g6-reading-14"
+      ]
+    },
+    {
+      "id": "reading-g9-evidence-claims",
+      "youtubeId": "a3znkbAmYZI",
+      "url": "https://www.youtube.com/watch?v=a3znkbAmYZI",
+      "grades": [
+        "g9"
+      ],
+      "subject": "reading",
+      "topics": [
+        "تقييم الأدلة",
+        "الادعاء والدليل",
+        "النص المعلوماتي"
+      ],
+      "activityIds": [
+        "bank-g9-reading-1",
+        "bank-g9-reading-2",
+        "bank-g9-reading-3",
+        "match-g9-reading",
+        "error-g9-reading",
+        "evidence-test-g9-reading-p1",
+        "evidence-test-g9-reading-p2",
+        "evidence-test-g9-reading-p3"
+      ],
+      "resourceIds": [
+        "test-g9-reading",
+        "train-41",
+        "train-44"
+      ],
+      "skillTags": [
+        "تقييم الأدلة",
+        "تحليل الحجة",
+        "تحليل منهج حل المشكلة",
+        "تقويم واقتراح"
+      ],
+      "scope": "skill",
+      "note": "تدريب على تقييم الأدلة والادعاءات في النص المعلوماتي، يدعم مهارات قراءة التاسع. يستخدم نصوصًا أخرى؛ تعلّم طريقة فحص الدليل ثم طبّقها على نصك.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "تقييم الأدلة والادعاءات المقدمة في النص المعلوماتي",
+      "channel": "Madrasa",
+      "thumbnail": "https://i.ytimg.com/vi/a3znkbAmYZI/hqdefault.jpg",
+      "durationSeconds": 404,
+      "questionIds": [
+        "test-g9-reading-3",
+        "test-g9-reading-7",
+        "test-g9-reading-18",
+        "test-g9-reading-23"
+      ]
+    },
+    {
+      "id": "reading-g9-identify-information",
+      "youtubeId": "Dg5SMOkZ9vk",
+      "url": "https://www.youtube.com/watch?v=Dg5SMOkZ9vk",
+      "grades": [
+        "g9"
+      ],
+      "subject": "reading",
+      "topics": [
+        "تحديد المعلومة",
+        "النص المعلوماتي"
+      ],
+      "activityIds": [
+        "bank-g9-reading-1",
+        "bank-g9-reading-2",
+        "bank-g9-reading-3"
+      ],
+      "resourceIds": [
+        "test-g9-reading",
+        "train-40",
+        "train-41",
+        "train-43"
+      ],
+      "skillTags": [
+        "معلومة صريحة",
+        "تمييز التفاصيل",
+        "استخلاص التفاصيل"
+      ],
+      "scope": "skill",
+      "note": "تدريب مصنف للصف الثامن على تحديد المعلومة، يُستخدم مراجعةً في التاسع. أمثلته مختلفة عن نصوص الموقع؛ جرّب الطريقة عند البحث عن التفاصيل في نصك.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "استراتيجية تحديد المعلومة",
+      "channel": "Madrasa",
+      "thumbnail": "https://i.ytimg.com/vi/Dg5SMOkZ9vk/hqdefault.jpg",
+      "durationSeconds": 523,
+      "questionIds": [
+        "test-g9-reading-4",
+        "test-g9-reading-15",
+        "test-g9-reading-19"
+      ]
+    },
+    {
+      "id": "reading-sequence-general",
+      "youtubeId": "Fo5O8ktCf5c",
+      "url": "https://www.youtube.com/watch?v=Fo5O8ktCf5c",
+      "grades": [
+        "g6",
+        "g9"
+      ],
+      "subject": "reading",
+      "topics": [
+        "ترتيب المعلومات",
+        "تسلسل النص"
+      ],
+      "activityIds": [
+        "bank-g6-reading-2",
+        "order-g6-reading",
+        "bank-g9-reading-3",
+        "order-g9-reading"
+      ],
+      "resourceIds": [
+        "test-g6-reading",
+        "test-g9-reading",
+        "train-26"
+      ],
+      "skillTags": [
+        "بنية النص",
+        "تحليل البنية"
+      ],
+      "scope": "skill",
+      "note": "تدريب عام على ترتيب المعلومات حسب ورودها في النص، دون صف محدد في المصدر. يستخدم نصوصًا أخرى؛ طبّق المهارة على تسلسل أحداث نشاطك بعد المشاهدة.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "مهارة ترتيب المعلومات حسب ورودها في النص للطلبة",
+      "channel": "مدرستي",
+      "thumbnail": "https://i.ytimg.com/vi/Fo5O8ktCf5c/hqdefault.jpg",
+      "durationSeconds": 76,
+      "questionIds": [
+        "test-g6-reading-16",
+        "test-g9-reading-21"
+      ]
+    },
+    {
+      "id": "reading-g9-critical-reading",
+      "youtubeId": "5jbL2NbDEuY",
+      "url": "https://www.youtube.com/watch?v=5jbL2NbDEuY",
+      "grades": [
+        "g9"
+      ],
+      "subject": "reading",
+      "topics": [
+        "التفكير الناقد",
+        "مهارات القراءة"
+      ],
+      "activityIds": [
+        "bank-g9-reading-1",
+        "bank-g9-reading-2",
+        "bank-g9-reading-3",
+        "match-g9-reading",
+        "error-g9-reading"
+      ],
+      "resourceIds": [
+        "test-g9-reading"
+      ],
+      "skillTags": [
+        "تقويم موقف الكاتب",
+        "تحليل الحجة",
+        "تحليل تمثيل البيانات",
+        "تقويم واقتراح"
+      ],
+      "scope": "skill",
+      "note": "درس التفكير الناقد للثالث المتوسط يساند مهارات القراءة وفحص الأفكار. يستخدم أمثلة ونصوصًا أخرى؛ طبّق ما تعلمته على قراءة النص الأصلي في الموقع وتقييمه.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "التفكير الناقد ومهارات القراءة ( 1 ) - التفكير الناقد - ثالث متوسط",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/5jbL2NbDEuY/hqdefault.jpg",
+      "durationSeconds": 1422,
+      "questionIds": [
+        "test-g9-reading-3",
+        "test-g9-reading-6",
+        "test-g9-reading-10",
+        "test-g9-reading-23"
+      ]
+    },
+    {
+      "id": "reading-context-clues",
+      "youtubeId": "MolsPWf53gk",
+      "url": "https://www.youtube.com/watch?v=MolsPWf53gk",
+      "grades": [
+        "g3",
+        "g6",
+        "g9"
+      ],
+      "subject": "reading",
+      "topics": [
+        "مفاتيح السياق",
+        "معنى المفردة"
+      ],
+      "activityIds": [
+        "bank-g3-reading-1",
+        "bank-g3-reading-2",
+        "bank-g3-reading-3",
+        "bank-g6-reading-1",
+        "bank-g6-reading-2",
+        "bank-g6-reading-3",
+        "bank-g9-reading-1",
+        "bank-g9-reading-2",
+        "bank-g9-reading-3"
+      ],
+      "resourceIds": [
+        "test-g3-reading",
+        "test-g6-reading",
+        "test-g9-reading",
+        "train-7",
+        "train-8",
+        "train-9",
+        "train-22",
+        "train-23",
+        "train-24",
+        "train-25",
+        "train-27",
+        "train-42",
+        "train-44",
+        "train-45"
+      ],
+      "skillTags": [
+        "معنى المفردة من السياق",
+        "معنى من السياق",
+        "توظيف المفردات",
+        "دلالة المفردة",
+        "تفسير عبارة",
+        "المفردات"
+      ],
+      "scope": "skill",
+      "note": "تدريب تأسيسي قصير على استخدام مفاتيح السياق لفهم المفردات، دون صف محدد في المصدر. الأمثلة مختلفة عن نصوص الموقع؛ جرّب المهارة داخل نص نشاطك.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "القرائية السحرية فى اللغة - العربية - مفاتيح السياق  - ذاكرلي عربي",
+      "channel": "Zakrly Araby | ذاكرلى عربى",
+      "thumbnail": "https://i.ytimg.com/vi/MolsPWf53gk/hqdefault.jpg",
+      "durationSeconds": 82,
+      "questionIds": [
+        "test-g3-reading-3",
+        "test-g3-reading-12",
+        "test-g3-reading-17",
+        "test-g6-reading-4",
+        "test-g6-reading-13",
+        "test-g6-reading-20",
+        "test-g9-reading-5",
+        "test-g9-reading-14",
+        "test-g9-reading-22"
+      ]
+    },
+    {
+      "id": "reading-g6-scanning-for-information",
+      "youtubeId": "hWSmElTspx8",
+      "url": "https://www.youtube.com/watch?v=hWSmElTspx8",
+      "grades": [
+        "g6"
+      ],
+      "subject": "reading",
+      "topics": [
+        "قراءة التمشيط",
+        "العثور على المعلومة",
+        "الدليل من النص"
+      ],
+      "activityIds": [
+        "bank-g6-reading-1",
+        "bank-g6-reading-2",
+        "bank-g6-reading-3",
+        "match-g6-reading",
+        "error-g6-reading",
+        "evidence-test-g6-reading-p1",
+        "evidence-test-g6-reading-p2",
+        "evidence-test-g6-reading-p3"
+      ],
+      "resourceIds": [
+        "test-g6-reading"
+      ],
+      "skillTags": [
+        "معلومة صريحة",
+        "استخلاص التفاصيل",
+        "الفكرة الرئيسة"
+      ],
+      "scope": "skill",
+      "note": "تدريب من عين للصف السادس على قراءة التمشيط والعثور على موضع المعلومة. يستخدم نصوصًا أخرى؛ طبّق المهارة على نص نشاطك ثم اقرأ المعلومة في سياقها.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "الإستراتيجية القرائية (قراة التمشيط) 1 - لغتي الجميلة - سادس ابتدائي",
+      "channel": "عين دروس",
+      "thumbnail": "https://i.ytimg.com/vi/hWSmElTspx8/hqdefault.jpg",
+      "durationSeconds": 1292,
+      "questionIds": [
+        "test-g6-reading-1",
+        "test-g6-reading-9",
+        "test-g6-reading-11",
+        "test-g6-reading-17",
+        "test-g6-reading-18"
+      ]
+    },
+    {
+      "id": "reading-summary-general",
+      "youtubeId": "EI9A0GRHlZU",
+      "url": "https://www.youtube.com/watch?v=EI9A0GRHlZU",
+      "grades": [
+        "g6"
+      ],
+      "subject": "reading",
+      "topics": [
+        "التلخيص",
+        "ترتيب الفقرات"
+      ],
+      "activityIds": [
+        "match-g6-reading"
+      ],
+      "resourceIds": [
+        "test-g6-reading",
+        "train-26"
+      ],
+      "skillTags": [
+        "التلخيص"
+      ],
+      "scope": "skill",
+      "note": "تذكير عام بمهارة التلخيص وترتيب الفقرات، دون صف محدد في المصدر. يستخدم نصوصًا أخرى؛ راجع الطريقة ثم جرّب تلخيص الفكرة من نص نشاطك بنفسك.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "مهارة تلخيص تريب الفقرات للطلبة",
+      "channel": "مدرستي",
+      "thumbnail": "https://i.ytimg.com/vi/EI9A0GRHlZU/hqdefault.jpg",
+      "durationSeconds": 98,
+      "questionIds": []
+    },
+    {
+      "id": "reading-exclude-unsupported-answer",
+      "youtubeId": "15o_5P-z598",
+      "url": "https://www.youtube.com/watch?v=15o_5P-z598",
+      "grades": [
+        "g6",
+        "g9"
+      ],
+      "subject": "reading",
+      "topics": [
+        "استبعاد الإجابة غير المدعومة",
+        "مراجعة الاستنتاج"
+      ],
+      "activityIds": [
+        "error-g6-reading",
+        "error-g9-reading"
+      ],
+      "resourceIds": [
+        "test-g6-reading",
+        "test-g9-reading"
+      ],
+      "skillTags": [
+        "استنتاج",
+        "تقييم الأدلة"
+      ],
+      "scope": "skill",
+      "note": "تدريب عام على الاستبعاد بعد قراءة النص، دون صف محدد في المصدر. يستخدم نصوصًا أخرى؛ طبّق الطريقة عند مراجعة اختياراتك وتبريرها بعبارات من نص النشاط.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "توضيح مهارة الاستبعاد بعد قراءة النص للطلبة",
+      "channel": "مدرستي",
+      "thumbnail": "https://i.ytimg.com/vi/15o_5P-z598/hqdefault.jpg",
+      "durationSeconds": 101,
+      "questionIds": [
+        "test-g6-reading-12",
+        "test-g9-reading-7",
+        "test-g9-reading-20"
+      ]
+    },
+    {
+      "id": "reading-extract-textual-clue",
+      "youtubeId": "RVblHJIc5pI",
+      "url": "https://www.youtube.com/watch?v=RVblHJIc5pI",
+      "grades": [
+        "g3",
+        "g6"
+      ],
+      "subject": "reading",
+      "topics": [
+        "استخراج قرينة",
+        "اختيار دليل من النص"
+      ],
+      "activityIds": [
+        "bank-g3-reading-1",
+        "bank-g3-reading-2",
+        "match-g3-reading",
+        "error-g3-reading",
+        "evidence-test-g3-reading-p1",
+        "evidence-test-g3-reading-p2",
+        "evidence-test-g6-reading-p1",
+        "evidence-test-g6-reading-p2",
+        "evidence-test-g6-reading-p3"
+      ],
+      "resourceIds": [
+        "test-g3-reading",
+        "test-g6-reading",
+        "train-22",
+        "train-23",
+        "train-25",
+        "train-26"
+      ],
+      "skillTags": [
+        "الاستدلال من النص",
+        "استرجاع معلومة صريحة",
+        "استخلاص التفاصيل"
+      ],
+      "scope": "skill",
+      "note": "تدريب عام على استخراج قرينة من النص، من قناة تعليمية مستقلة دون صف محدد. يستخدم نصوصًا أخرى؛ طبّق المهارة على نص الموقع عند اختيار الدليل.",
+      "checkedAt": "2026-10-26",
+      "verification": "metadata",
+      "title": "استخراج قرينة من النص",
+      "channel": "Profy Academy",
+      "thumbnail": "https://i.ytimg.com/vi/RVblHJIc5pI/hqdefault.jpg",
+      "durationSeconds": 158,
+      "questionIds": [
+        "test-g3-reading-4",
+        "test-g3-reading-9",
+        "test-g3-reading-11",
+        "test-g3-reading-13",
+        "test-g6-reading-18"
+      ]
+    },
+    {
+      "id": "science-g9-nagwa-metallic-ionic-bonds",
+      "provider": "nagwa",
+      "url": "https://scorm.ekb.eg/scorm-rte/92/a4/d6/75/916d41b5a546e7bf6292b346/contents/playlist/740167954925/740167954925.html",
+      "title": "وصف الروابط التي تكونها ذرات الصوديوم",
+      "channel": "نجوى",
+      "grades": [
+        "g9"
+      ],
+      "subject": "science",
+      "topics": [
+        "الروابط الفلزية والأيونية"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-38"
+      ],
+      "skillTags": [
+        "الروابط الكيميائية",
+        "الرابطة الفلزية",
+        "الرابطة الأيونية",
+        "إلكترونات التكافؤ"
+      ],
+      "questionIds": [],
+      "scope": "skill",
+      "note": "إثراء من شرح نجوى للثاني الثانوي في مصر. يدعم مقارنة الروابط الفلزية والأيونية ضمن هذا المورد؛ عد بعده إلى أمثلة الدرس.",
+      "checkedAt": "2026-10-26",
+      "durationSeconds": 199,
+      "verification": "publisher-page"
+    },
+    {
+      "id": "science-g9-nagwa-lewis-valence",
+      "provider": "nagwa",
+      "url": "https://scorm.ekb.eg/scorm-rte/92/a4/d6/75/916d41b5a546e7bf6292b346/contents/playlist/964176361538/964176361538.html",
+      "title": "تحديد بنية لويس لذرة النيتروجين",
+      "channel": "نجوى",
+      "grades": [
+        "g9"
+      ],
+      "subject": "science",
+      "topics": [
+        "إلكترونات التكافؤ وبنى لويس"
+      ],
+      "activityIds": [],
+      "resourceIds": [
+        "train-38"
+      ],
+      "skillTags": [
+        "إلكترونات التكافؤ",
+        "التمثيل النقطي للإلكترونات",
+        "بنى لويس"
+      ],
+      "questionIds": [],
+      "scope": "skill",
+      "note": "مثال من شرح نجوى للثاني الثانوي في مصر، اختير لمهارة تمثيل إلكترونات التكافؤ بالنقاط. طبّق الطريقة على عناصر المورد.",
+      "checkedAt": "2026-10-26",
+      "durationSeconds": 141,
+      "verification": "publisher-page"
+    },
+    {
+      "id": "science-g9-nagwa-periodic-groups",
+      "provider": "nagwa",
+      "url": "https://scorm.ekb.eg/scorm-rte/4e/ea/84/95/0b8f49f783849f2f53ed6b82/contents/playlist/174196237985/174196237985.html",
+      "title": "تذكر معنى مجموعة في الجدول الدوري",
+      "channel": "نجوى",
+      "grades": [
+        "g9"
+      ],
+      "subject": "science",
+      "topics": [
+        "مجموعات الجدول الدوري",
+        "إلكترونات التكافؤ"
+      ],
+      "activityIds": [
+        "bank-g9-science-3"
+      ],
+      "resourceIds": [
+        "train-37",
+        "test-g9-science"
+      ],
+      "skillTags": [
+        "بنية الذرة",
+        "الجدول الدوري",
+        "مجموعات الجدول الدوري"
+      ],
+      "questionIds": [
+        "test-g9-science-55"
+      ],
+      "scope": "skill",
+      "note": "إثراء من شرح نجوى للصف الثاني الثانوي، يدعم قراءة مجموعات الجدول الدوري وربط مواقع العناصر بإلكترونات التكافؤ. مصدر تعليمي مصري لدعم المهارة.",
+      "checkedAt": "2026-10-26",
+      "durationSeconds": 291,
+      "verification": "publisher-page"
+    }
+  ]
+}

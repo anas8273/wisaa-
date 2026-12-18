@@ -1,0 +1,2 @@
+'use strict';
+document.addEventListener('input',event=>{if(!event.target.matches('[data-private-skill-search]'))return;const panel=event.target.closest('.skill-picker'),normalize=s=>String(s).normalize('NFKC').replace(/[\u064b-\u065f\u0670]/g,'').replace(/[أإآ]/g,'ا').trim();const query=normalize(event.target.value);let shown=0;panel.querySelectorAll('[data-private-skill]').forEach(link=>{link.hidden=!normalize(link.dataset.privateSkill).includes(query);if(!link.hidden)shown++;});panel.querySelector('[data-private-skill-empty]').hidden=shown>0;});

@@ -1,0 +1,2589 @@
+{
+  "version": "practice-extension-2026-10-31-v1",
+  "questions": [
+    {
+      "id": "practice-g3-reading-001",
+      "resource": "test-g3-reading",
+      "grade": "g3",
+      "subject": "reading",
+      "number": 1,
+      "question": "ما الفكرة الرئيسة للنص؟",
+      "options": [
+        "اختيار أجمل الألوان لحصة الرسم",
+        "تزيين لوحة الصف بالنجوم",
+        "إعادة شيء مفقود إلى صاحبته بطريقة أمينة",
+        "شراء علبة ألوان جديدة"
+      ],
+      "correct": 2,
+      "skill": "تحديد الفكرة الرئيسة",
+      "group": "الفهم والاستنتاج",
+      "skillId": "skill-test-g3-reading-1",
+      "officialOutcomeIds": [
+        "3-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g3-reading-1",
+      "explanation": "تدور الأحداث حول عثور مريم على العلبة، والمحافظة عليها، ثم إعادتها إلى هدى بعد التحقق من وصفها.",
+      "hint": "ابحث عن الفكرة التي تجمع بداية القصة ونهايتها.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "easy",
+      "passage": "practice-g3-reading-p1"
+    },
+    {
+      "id": "practice-g3-reading-002",
+      "resource": "test-g3-reading",
+      "grade": "g3",
+      "subject": "reading",
+      "number": 2,
+      "question": "لماذا لم تكتب مريم لون العلبة في الإعلان؟",
+      "options": [
+        "لأن مريم لا تعرف أسماء الألوان",
+        "لأن العلبة لم يكن لها لون",
+        "حتى تختار هدى لونًا جديدًا للعلبة",
+        "حتى تساعد صاحبتها على إثبات أنها تعرف وصفها"
+      ],
+      "correct": 3,
+      "skill": "استنتاج السبب والنتيجة",
+      "group": "الفهم والاستنتاج",
+      "skillId": "skill-test-g3-reading-2",
+      "officialOutcomeIds": [
+        "3-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g3-reading-2",
+      "explanation": "إخفاء بعض صفات العلبة يتيح التحقق من صاحبتها؛ فقد وصفت هدى اللون والنجمة دون أن تجدهما في الإعلان.",
+      "hint": "فكّر في فائدة أن تقول هدى لون العلبة من معرفتها هي.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g3-reading-p1"
+    },
+    {
+      "id": "practice-g3-reading-003",
+      "resource": "test-g3-reading",
+      "grade": "g3",
+      "subject": "reading",
+      "number": 3,
+      "question": "أي حدث وقع مباشرة بعد تسليم العلبة إلى المعلمة؟",
+      "options": [
+        "وجدت مريم العلبة تحت الطاولة",
+        "كتبت مريم إعلانًا على لوحة الصف",
+        "وصفت هدى النجمة الصغيرة",
+        "عادت العلبة إلى هدى"
+      ],
+      "correct": 1,
+      "skill": "ترتيب الأحداث",
+      "group": "الفهم المباشر",
+      "skillId": "skill-test-g3-reading-6",
+      "officialOutcomeIds": [
+        "3-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g3-reading-6",
+      "explanation": "تسلسل النص هو العثور على العلبة، ثم السؤال عنها، ثم تسليمها إلى المعلمة وكتابة الإعلان.",
+      "hint": "عد إلى الجملة التي تبدأ بـ «سلّمت العلبة».",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "easy",
+      "passage": "practice-g3-reading-p1"
+    },
+    {
+      "id": "practice-g3-reading-004",
+      "resource": "test-g3-reading",
+      "grade": "g3",
+      "subject": "reading",
+      "number": 4,
+      "question": "ما الدليل الأقوى في النص على أن العلبة تخص هدى؟",
+      "options": [
+        "قرأت الإعلان في وقت الفسحة",
+        "كانت مريم تبتسم عند نهاية القصة",
+        "وصفت لونها والنجمة الموجودة عليها وصفًا صحيحًا",
+        "كانت العلبة تحت طاولة في الصف"
+      ],
+      "correct": 2,
+      "skill": "الاستدلال من النص",
+      "group": "الفهم والاستنتاج",
+      "skillId": "skill-test-g3-reading-13",
+      "officialOutcomeIds": [
+        "3-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g3-reading-13",
+      "explanation": "معرفة هدى بصفات لم يذكرها الإعلان تدعم أن العلبة لها، أما وقت القراءة ومكان العثور فلا يثبتان ذلك وحدهما.",
+      "hint": "أي معلومة عرفتْها هدى ولم تكن مكتوبة في الإعلان؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g3-reading-p1"
+    },
+    {
+      "id": "practice-g3-reading-005",
+      "resource": "supplemental-g3-reading",
+      "grade": "g3",
+      "subject": "reading",
+      "number": 5,
+      "question": "أي تقويم لتصرف مريم تؤيده القصة؟",
+      "options": [
+        "تصرف غير مناسب؛ لأنها كان يجب أن تحتفظ بالعلبة لنفسها",
+        "تصرف متسرع؛ لأنها أعادت العلبة دون معرفة أي وصف لها",
+        "تصرف غير مفيد؛ لأن الإعلان لم يساعد أحدًا",
+        "تصرف أمين؛ لأنها حافظت على العلبة وساعدت في إعادتها"
+      ],
+      "correct": 3,
+      "skill": "تقويم سلوك مع التعليل",
+      "group": "النقد والتقويم",
+      "skillId": "skill-supp-g3-reading-002",
+      "officialOutcomeIds": [
+        "3-2-1-1-3"
+      ],
+      "referenceQuestionId": "supp-g3-reading-002",
+      "explanation": "مريم سلّمت العلبة إلى المعلمة، ثم ساعد إعلانها على عودتها إلى صاحبتها؛ لذلك يرتبط الحكم بسبب ظاهر في القصة.",
+      "hint": "اختر حكمًا يوافق ما فعلته مريم وما انتهت إليه القصة.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g3-reading-p1"
+    },
+    {
+      "id": "practice-g3-reading-006",
+      "resource": "test-g3-reading",
+      "grade": "g3",
+      "subject": "reading",
+      "number": 6,
+      "question": "ما معنى «تُرشدنا» في بداية النص؟",
+      "options": [
+        "تُبعدنا",
+        "تُخفي عنا",
+        "تؤخرنا",
+        "تدلّنا"
+      ],
+      "correct": 3,
+      "skill": "معنى المفردة من السياق",
+      "group": "المفردات",
+      "skillId": "skill-test-g3-reading-3",
+      "officialOutcomeIds": [
+        "3-2-1-1-1"
+      ],
+      "referenceQuestionId": "test-g3-reading-3",
+      "explanation": "العلامات تساعدنا على معرفة طريق المكان؛ لذا فمعنى «تُرشدنا» هنا «تدلّنا».",
+      "hint": "اسأل: ماذا تفعل العلامة لمن يبحث عن المكتبة؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "easy",
+      "passage": "practice-g3-reading-p2"
+    },
+    {
+      "id": "practice-g3-reading-007",
+      "resource": "test-g3-reading",
+      "grade": "g3",
+      "subject": "reading",
+      "number": 7,
+      "question": "ما ضد كلمة «واضح» في وصف العلامة؟",
+      "options": [
+        "ظاهر",
+        "غامض",
+        "مفهوم",
+        "بيّن"
+      ],
+      "correct": 1,
+      "skill": "الأضداد",
+      "group": "المفردات",
+      "skillId": "skill-test-g3-reading-7",
+      "officialOutcomeIds": [
+        "3-2-1-1-1"
+      ],
+      "referenceQuestionId": "test-g3-reading-7",
+      "explanation": "الواضح يسهل فهمه، وضده الغامض الذي لا يتضح معناه. أما ظاهر ومفهوم وبيّن فتقارب معنى واضح.",
+      "hint": "نريد كلمة تدل على صعوبة فهم العلامة.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "easy",
+      "passage": "practice-g3-reading-p2"
+    },
+    {
+      "id": "practice-g3-reading-008",
+      "resource": "test-g3-reading",
+      "grade": "g3",
+      "subject": "reading",
+      "number": 8,
+      "question": "أي عنوان آخر يناسب النص عن علامات المدرسة؟",
+      "options": [
+        "طريقة استعارة كتاب",
+        "رموز تقودنا إلى الأماكن",
+        "أكواب متنوعة الأشكال",
+        "حصة رسم الأسهم فقط"
+      ],
+      "correct": 1,
+      "skill": "اقتراح عنوان",
+      "group": "الفهم والاستنتاج",
+      "skillId": "skill-test-g3-reading-8",
+      "officialOutcomeIds": [
+        "3-2-1-1-3"
+      ],
+      "referenceQuestionId": "test-g3-reading-8",
+      "explanation": "النص يشرح كيف تساعد رموز مختلفة وأسهم على الوصول إلى الأماكن، ولا يقتصر على كتاب أو كوب أو حصة رسم.",
+      "hint": "اختر عنوانًا يشمل أمثلة النص جميعها.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g3-reading-p2"
+    },
+    {
+      "id": "practice-g3-reading-009",
+      "resource": "test-g3-reading",
+      "grade": "g3",
+      "subject": "reading",
+      "number": 9,
+      "question": "لماذا ذكر الكاتب صورة الكتاب وصورة الكوب؟",
+      "options": [
+        "ليعطي مثالين على علامات نفهم بها المكان",
+        "ليقارن أسعار الكتب والأكواب",
+        "ليعدد الأدوات التي يحملها الطلاب",
+        "ليصف لون المكتبة ومكان الماء"
+      ],
+      "correct": 0,
+      "skill": "فهم وظيفة معلومة",
+      "group": "الفهم والاستنتاج",
+      "skillId": "skill-test-g3-reading-10",
+      "officialOutcomeIds": [
+        "3-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g3-reading-10",
+      "explanation": "الصورتان مثالان يوضحان الفكرة العامة: يستطيع الرمز أن يدل على مكان دون جملة طويلة.",
+      "hint": "اربط المثالين بالجملة الأولى من النص.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g3-reading-p2"
+    },
+    {
+      "id": "practice-g3-reading-010",
+      "resource": "test-g3-reading",
+      "grade": "g3",
+      "subject": "reading",
+      "number": 10,
+      "question": "أي جملة تستعمل «يرشد» بالمعنى الذي ورد في النص؟",
+      "options": [
+        "يرشد الطفل الصفحة بقلمه ليلونها",
+        "يرشد الطاهي الخبز في الفرن لينضج",
+        "يرشد الدليل الزوار إلى باب القاعة",
+        "يرشد النجار الخشب إلى قطع صغيرة"
+      ],
+      "correct": 2,
+      "skill": "توظيف المفردات",
+      "group": "المفردات",
+      "skillId": "skill-test-g3-reading-17",
+      "officialOutcomeIds": [
+        "3-2-1-1-1"
+      ],
+      "referenceQuestionId": "test-g3-reading-17",
+      "explanation": "الجملة الصحيحة تعني أن الدليل يدل الزوار على الطريق. أما الجمل الأخرى فتحتاج أفعالًا مثل يلوّن ويخبز ويقطع.",
+      "hint": "استبدل «يرشد» بـ «يدل على الطريق» وانظر أي جملة يستقيم معناها.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g3-reading-p2"
+    },
+    {
+      "id": "practice-g3-math-001",
+      "resource": "test-g3-math",
+      "grade": "g3",
+      "subject": "math",
+      "number": 1,
+      "question": "أي عدد فيه الرقم 6 في منزلة المئات؟",
+      "options": [
+        "1,264",
+        "6,124",
+        "1,246",
+        "1,624"
+      ],
+      "correct": 3,
+      "skill": "القيمة المنزلية",
+      "group": "الأعداد والعمليات",
+      "skillId": "skill-test-g3-math-21",
+      "officialOutcomeIds": [
+        "3-4-1-1-1"
+      ],
+      "referenceQuestionId": "test-g3-math-21",
+      "explanation": "في 1,624 يأتي 6 ثالث رقم من اليمين، أي في منزلة المئات، وقيمته 600.",
+      "hint": "ابدأ من اليمين: آحاد، عشرات، مئات.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "easy"
+    },
+    {
+      "id": "practice-g3-math-002",
+      "resource": "test-g3-math",
+      "grade": "g3",
+      "subject": "math",
+      "number": 2,
+      "question": "قُرّب عدد الزوار إلى أقرب مئة فكان الناتج 500. أي عدد يمكن أن يكون عدد الزوار قبل التقريب؟",
+      "options": [
+        "439",
+        "551",
+        "604",
+        "482"
+      ],
+      "correct": 3,
+      "skill": "التقريب",
+      "group": "الأعداد والعمليات",
+      "skillId": "skill-test-g3-math-23",
+      "officialOutcomeIds": [
+        "3-4-1-1-1"
+      ],
+      "referenceQuestionId": "test-g3-math-23",
+      "explanation": "482 يقع بين 450 و549 فيُقرّب إلى 500. أما 439 فيُقرّب إلى 400، و551 و604 إلى 600.",
+      "hint": "قرّب كل عدد إلى أقرب مئة ثم قارن بالناتج المطلوب.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g3-math-003",
+      "resource": "test-g3-math",
+      "grade": "g3",
+      "subject": "math",
+      "number": 3,
+      "question": "كان في ركن القراءة 168 كتابًا، ثم أضيف إليه 157 كتابًا. كم كتابًا أصبح فيه؟",
+      "options": [
+        "215 كتابًا",
+        "315 كتابًا",
+        "325 كتابًا",
+        "335 كتابًا"
+      ],
+      "correct": 2,
+      "skill": "الجمع",
+      "group": "الأعداد والعمليات",
+      "skillId": "skill-test-g3-math-24",
+      "officialOutcomeIds": [
+        "3-4-1-2-1"
+      ],
+      "referenceQuestionId": "test-g3-math-24",
+      "explanation": "نجمع 168 + 157 = 325، مع إعادة التجميع في الآحاد والعشرات.",
+      "hint": "رتب الآحاد تحت الآحاد والعشرات تحت العشرات قبل الجمع.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g3-math-004",
+      "resource": "test-g3-math",
+      "grade": "g3",
+      "subject": "math",
+      "number": 4,
+      "question": "مع ريم 32 ملصقًا. أعطت كل زميلة 4 ملصقات حتى نفدت الملصقات. كم زميلة أخذت منها؟",
+      "options": [
+        "4 زميلات",
+        "28 زميلة",
+        "36 زميلة",
+        "8 زميلات"
+      ],
+      "correct": 3,
+      "skill": "القسمة",
+      "group": "الأعداد والعمليات",
+      "skillId": "skill-test-g3-math-27",
+      "officialOutcomeIds": [
+        "3-4-1-2-2"
+      ],
+      "referenceQuestionId": "test-g3-math-27",
+      "explanation": "نبحث عن عدد المجموعات المتساوية: 32 ÷ 4 = 8. وبالتحقق: 8 × 4 = 32.",
+      "hint": "كم مجموعة من أربعة يمكن تكوينها من 32؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g3-math-005",
+      "resource": "test-g3-math",
+      "grade": "g3",
+      "subject": "math",
+      "number": 5,
+      "question": "قُسمت شطيرة إلى 6 أجزاء متساوية، فأكل سالم جزأين. ما الكسر الذي يمثل الجزء الذي أكله من الشطيرة؟",
+      "options": [
+        "2/6",
+        "4/6",
+        "6/2",
+        "2/4"
+      ],
+      "correct": 0,
+      "skill": "الكسور",
+      "group": "الكسور",
+      "skillId": "skill-test-g3-math-28",
+      "officialOutcomeIds": [
+        "3-4-1-1-2"
+      ],
+      "referenceQuestionId": "test-g3-math-28",
+      "explanation": "المقام 6 هو عدد الأجزاء المتساوية كلها، والبسط 2 هو عدد الأجزاء المأكولة؛ إذن الكسر 2/6.",
+      "hint": "ضع عدد الأجزاء المأكولة فوق عدد الأجزاء كلها.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "easy"
+    },
+    {
+      "id": "practice-g3-math-006",
+      "resource": "test-g3-math",
+      "grade": "g3",
+      "subject": "math",
+      "number": 6,
+      "question": "بدأت زيارة المعرض الساعة 9:20 صباحًا، واستمرت 15 دقيقة. متى انتهت؟",
+      "options": [
+        "9:25 صباحًا",
+        "9:45 صباحًا",
+        "9:35 صباحًا",
+        "10:05 صباحًا"
+      ],
+      "correct": 2,
+      "skill": "قراءة الزمن",
+      "group": "القياس والهندسة",
+      "skillId": "skill-test-g3-math-29",
+      "officialOutcomeIds": [
+        "3-4-3-2-4"
+      ],
+      "referenceQuestionId": "test-g3-math-29",
+      "explanation": "نضيف 15 دقيقة إلى 20 دقيقة: 20 + 15 = 35؛ فتكون الساعة 9:35 صباحًا.",
+      "hint": "أضف أولًا 10 دقائق ثم 5 دقائق أخرى.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g3-math-007",
+      "resource": "test-g3-math",
+      "grade": "g3",
+      "subject": "math",
+      "number": 7,
+      "question": "أحتاج إلى بطاقة لها 4 أضلاع متساوية و4 زوايا قائمة. أي شكل أختار؟",
+      "options": [
+        "مربع",
+        "مثلث",
+        "دائرة",
+        "خماسي الأضلاع"
+      ],
+      "correct": 0,
+      "skill": "الهندسة",
+      "group": "القياس والهندسة",
+      "skillId": "skill-test-g3-math-32",
+      "officialOutcomeIds": [
+        "3-4-3-1-1"
+      ],
+      "referenceQuestionId": "test-g3-math-32",
+      "explanation": "المربع له أربعة أضلاع متساوية وأربع زوايا قائمة، وهي الصفات المطلوبة معًا.",
+      "hint": "ابحث عن شكل يحقق عدد الأضلاع ونوع الزوايا معًا.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "easy"
+    },
+    {
+      "id": "practice-g3-math-008",
+      "resource": "test-g3-math",
+      "grade": "g3",
+      "subject": "math",
+      "number": 8,
+      "question": "كم يزيد عدد كتب القصص المستعارة على عدد كتب الشعر في الجدول؟",
+      "options": [
+        "3 كتب",
+        "8 كتب",
+        "11 كتابًا",
+        "5 كتب"
+      ],
+      "correct": 3,
+      "skill": "قراءة البيانات",
+      "group": "البيانات والأنماط",
+      "skillId": "skill-test-g3-math-33",
+      "officialOutcomeIds": [
+        "3-4-4-1-1"
+      ],
+      "referenceQuestionId": "test-g3-math-33",
+      "explanation": "عدد القصص 8 وعدد كتب الشعر 3؛ والفرق 8 − 3 = 5 كتب.",
+      "hint": "اقرأ صفّي القصص والشعر ثم اطرح الأصغر من الأكبر.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate",
+      "stimulus": {
+        "type": "table",
+        "caption": "كتب مستعارة في يوم واحد — بيانات تدريبية",
+        "columns": [
+          "نوع الكتاب",
+          "عدد الكتب"
+        ],
+        "rows": [
+          [
+            "قصص",
+            "8"
+          ],
+          [
+            "علوم",
+            "5"
+          ],
+          [
+            "شعر",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "practice-g3-math-009",
+      "resource": "test-g3-math",
+      "grade": "g3",
+      "subject": "math",
+      "number": 9,
+      "question": "في النمط 7، 12، 17، …، 27، ما العدد الذي يحل محل الفراغ؟",
+      "options": [
+        "18",
+        "20",
+        "22",
+        "24"
+      ],
+      "correct": 2,
+      "skill": "الأنماط",
+      "group": "البيانات والأنماط",
+      "skillId": "skill-test-g3-math-34",
+      "officialOutcomeIds": [
+        "3-4-2-1-1"
+      ],
+      "referenceQuestionId": "test-g3-math-34",
+      "explanation": "يزداد كل عدد بمقدار 5، لذلك 17 + 5 = 22، ثم 22 + 5 = 27.",
+      "hint": "قارن بين كل عدد والعدد الذي يليه.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g3-math-010",
+      "resource": "test-g3-math",
+      "grade": "g3",
+      "subject": "math",
+      "number": 10,
+      "question": "أحاط راشد بطاقة مربعة بشريط طوله 24 سم دون تداخل أو زيادة. ما طول ضلع البطاقة؟",
+      "options": [
+        "4 سم",
+        "12 سم",
+        "20 سم",
+        "6 سم"
+      ],
+      "correct": 3,
+      "skill": "المحيط",
+      "group": "القياس والهندسة",
+      "skillId": "skill-test-g3-math-39",
+      "officialOutcomeIds": [
+        "3-4-3-2-1"
+      ],
+      "referenceQuestionId": "test-g3-math-39",
+      "explanation": "الشريط يمثل محيط المربع. وللمربع أربعة أضلاع متساوية، فطول الضلع 24 ÷ 4 = 6 سم.",
+      "hint": "وزع طول الشريط بالتساوي على أضلاع المربع الأربعة.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-reading-001",
+      "resource": "test-g6-reading",
+      "grade": "g6",
+      "subject": "reading",
+      "number": 1,
+      "question": "ما الذي يمكن استنتاجه من بحث هناء عن رمز الباب على اللوحة؟",
+      "options": [
+        "أن توافق الرموز بين الخريطة والأبواب يساعدها على تحديد الطريق",
+        "أن زيادة الألوان وحدها تكفي لتوضيح أي خريطة",
+        "أن هناء لم تكن تريد الوصول إلى ركن الفضاء",
+        "أن أسماء الأركان لا يمكن كتابتها على الخريطة"
+      ],
+      "correct": 0,
+      "skill": "الاستنتاج من السياق",
+      "group": "الفهم والاستنتاج",
+      "skillId": "skill-test-g6-reading-2",
+      "officialOutcomeIds": [
+        "6-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g6-reading-2",
+      "explanation": "بحث هناء عن الرمز نفسه يبيّن أنها تستخدمه لربط المكان بالخريطة، وقد نجحت بعد توحيد الرموز وتوضيح الأسماء.",
+      "hint": "اربط ما بحثت عنه هناء بالتعديل الذي أجراه الفريق.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g6-reading-p1"
+    },
+    {
+      "id": "practice-g6-reading-002",
+      "resource": "test-g6-reading",
+      "grade": "g6",
+      "subject": "reading",
+      "number": 2,
+      "question": "إذا صممت خريطة لمكتبة، فأي إجراء يطبق فكرة الفريق؟",
+      "options": [
+        "استخدام رمز مختلف للقسم على كل رف",
+        "تصغير أسماء الأقسام لإضافة زينة أكثر",
+        "استخدام رمز القسم نفسه على الخريطة وعلى رفوف ذلك القسم",
+        "وضع ألوان عديدة دون مفتاح أو تسميات"
+      ],
+      "correct": 2,
+      "skill": "تطبيق الفكرة",
+      "group": "الفهم والاستنتاج",
+      "skillId": "skill-test-g6-reading-3",
+      "officialOutcomeIds": [
+        "6-2-1-1-3"
+      ],
+      "referenceQuestionId": "test-g6-reading-3",
+      "explanation": "تطابق الرمز بين الخريطة والمكان يساعد المستخدم على الربط بينهما، وهو ما فعله فريق المعرض.",
+      "hint": "فكر في العلاقة بين الرمز المرسوم وما يراه الزائر أمامه.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g6-reading-p1"
+    },
+    {
+      "id": "practice-g6-reading-003",
+      "resource": "test-g6-reading",
+      "grade": "g6",
+      "subject": "reading",
+      "number": 3,
+      "question": "ما وظيفة تفصيل «وصلت هناء إلى ركن الفضاء دون أن تسأل أحدًا»؟",
+      "options": [
+        "إثبات أن جميع الزوار نجحوا في استخدام الخريطة",
+        "تفسير سبب إلغاء ركن الفضاء",
+        "تقديم دليل أولي على فائدة تعديل الخريطة",
+        "وصف الألوان المستخدمة في النسخة الأولى"
+      ],
+      "correct": 2,
+      "skill": "غرض تفصيل داعم",
+      "group": "الفهم والاستنتاج",
+      "skillId": "skill-test-g6-reading-5",
+      "officialOutcomeIds": [
+        "6-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g6-reading-5",
+      "explanation": "التفصيل يصف نتيجة تجربة هناء بعد التعديل، فيدعم فائدته مبدئيًا، لكنه لا يثبت نجاحه مع جميع الزوار.",
+      "hint": "من الشخص الذي جُرّبت عليه الخريطة في هذه الجملة؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g6-reading-p1"
+    },
+    {
+      "id": "practice-g6-reading-004",
+      "resource": "test-g6-reading",
+      "grade": "g6",
+      "subject": "reading",
+      "number": 4,
+      "question": "أي عبارة تعبّر عن النصيحة التي قدمها الفريق؟",
+      "options": [
+        "كانت أسماء الأركان مكتوبة بخط صغير",
+        "ينبغي أن تُراجع الرموز قبل طباعة النسخ النهائية",
+        "توقفت هناء عند مفترق الممرات",
+        "وصلت هناء في التجربة الثانية دون سؤال"
+      ],
+      "correct": 1,
+      "skill": "تمييز النصيحة من الحقيقة",
+      "group": "التحليل والتقويم",
+      "skillId": "skill-test-g6-reading-6",
+      "officialOutcomeIds": [
+        "6-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g6-reading-6",
+      "explanation": "مراجعة الرموز قبل الطباعة توصية بما يُستحسن فعله، أما العبارات الأخرى فتصف أحداثًا وردت في القصة.",
+      "hint": "فرّق بين وصف ما وقع والتوصية بما ينبغي فعله.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g6-reading-p1"
+    },
+    {
+      "id": "practice-g6-reading-005",
+      "resource": "test-g6-reading",
+      "grade": "g6",
+      "subject": "reading",
+      "number": 5,
+      "question": "ما العلاقة بين «لن نحكم من تجربة واحدة» و«سنطلب من زوار آخرين استخدام الخريطة»؟",
+      "options": [
+        "الثانية تنقض الحاجة إلى تجربة الخريطة",
+        "الثانية تبيّن خطوةً لتحقيق الحذر المذكور في الأولى",
+        "الأولى نتيجة نهائية تثبت نجاح جميع الزوار",
+        "الجملتان تصفان تجربتين انتهتا بالفعل"
+      ],
+      "correct": 1,
+      "skill": "العلاقات النصية",
+      "group": "الفهم والاستنتاج",
+      "skillId": "skill-test-g6-reading-8",
+      "officialOutcomeIds": [
+        "6-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g6-reading-8",
+      "explanation": "لأن تجربة واحدة لا تكفي للحكم، خطط الفريق لتجارب إضافية. فالخطوة الثانية تتفق مع سبب التريث في الأولى.",
+      "hint": "اسأل: لماذا أراد الفريق الاستعانة بزوار آخرين؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g6-reading-p1"
+    },
+    {
+      "id": "practice-g6-reading-006",
+      "resource": "test-g6-reading",
+      "grade": "g6",
+      "subject": "reading",
+      "number": 6,
+      "question": "ما معنى «اقتُطعت» في وصف النسخة المتداولة؟",
+      "options": [
+        "رُسمت جميع تفاصيل الصورة من جديد",
+        "زادت ألوان الصورة وضوحًا",
+        "تغير وقت بدء النشاط في المدرسة",
+        "أُخذ جزء من الصورة وحُذفت بقية أجزائها"
+      ],
+      "correct": 3,
+      "skill": "معنى من السياق",
+      "group": "الفهم والاستنتاج",
+      "skillId": "skill-test-g6-reading-13",
+      "officialOutcomeIds": [
+        "6-2-1-1-1"
+      ],
+      "referenceQuestionId": "test-g6-reading-13",
+      "explanation": "النص يوضح أن النسخة لم تُظهر الطلاب في الطرف الآخر، أي إنها أخذت جزءًا من المشهد وتركت أجزاء خارجه.",
+      "hint": "قارن بين النسخة المتداولة والإطار الكامل.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g6-reading-p2"
+    },
+    {
+      "id": "practice-g6-reading-007",
+      "resource": "test-g6-reading",
+      "grade": "g6",
+      "subject": "reading",
+      "number": 7,
+      "question": "أي تصرف أفضل لتقويم العبارة قبل نشرها؟",
+      "options": [
+        "الرجوع إلى الصورة الكاملة ووقت التقاطها",
+        "الاكتفاء بعدد المرات التي أُرسلت فيها الصورة",
+        "إضافة علامة تعجب إلى العبارة المرفقة",
+        "سؤال شخص لم يشاهد الصورة عن جمال ألوانها"
+      ],
+      "correct": 0,
+      "skill": "تقويم واقتراح بديل",
+      "group": "التحليل والتقويم",
+      "skillId": "skill-test-g6-reading-15",
+      "officialOutcomeIds": [
+        "6-2-1-1-3"
+      ],
+      "referenceQuestionId": "test-g6-reading-15",
+      "explanation": "الصورة الكاملة والوقت معلومات مرتبطة مباشرة بادعاء عدم المشاركة، وقد كشفتا ما أغفلته النسخة المتداولة.",
+      "hint": "اختر إجراءً يفحص الدليل نفسه والسياق الذي أُخذ منه.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g6-reading-p2"
+    },
+    {
+      "id": "practice-g6-reading-008",
+      "resource": "test-g6-reading",
+      "grade": "g6",
+      "subject": "reading",
+      "number": 8,
+      "question": "كيف بُني النص؟",
+      "options": [
+        "عرض حكمًا أوليًا، ثم خطوات تحقق، ثم نتيجة وتعلمًا",
+        "سرد تعليمات تشغيل كاميرا خطوة خطوة",
+        "قارن بين أسعار أنواع من الكاميرات",
+        "بدأ بنتيجة نشاط ثم ذكر أسماء الفائزين فقط"
+      ],
+      "correct": 0,
+      "skill": "بنية النص",
+      "group": "التحليل والتقويم",
+      "skillId": "skill-test-g6-reading-16",
+      "officialOutcomeIds": [
+        "6-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g6-reading-16",
+      "explanation": "بدأ النص بصورة وعبارة توحيان بحكم، ثم عرض سؤال خالد والرجوع إلى الأصل، وانتهى بما استنتجه وتعلمه.",
+      "hint": "لاحظ دور بداية النص ووسطه وخاتمته.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g6-reading-p2"
+    },
+    {
+      "id": "practice-g6-reading-009",
+      "resource": "test-g6-reading",
+      "grade": "g6",
+      "subject": "reading",
+      "number": 9,
+      "question": "ما وقت التصوير المكتوب في زاوية الصورة الأصلية؟",
+      "options": [
+        "السابعة صباحًا",
+        "السادسة والنصف صباحًا",
+        "السابعة والنصف صباحًا",
+        "الثامنة والنصف صباحًا"
+      ],
+      "correct": 0,
+      "skill": "استخلاص التفاصيل",
+      "group": "الفهم المباشر",
+      "skillId": "skill-test-g6-reading-18",
+      "officialOutcomeIds": [
+        "6-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g6-reading-18",
+      "explanation": "ذكر النص صراحة أن وقت التصوير الظاهر في زاوية الصورة الأصلية هو السابعة صباحًا.",
+      "hint": "ارجع إلى الجملة التي تذكر إرسال المعلمة الصورة الأصلية.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g6-reading-p2"
+    },
+    {
+      "id": "practice-g6-reading-010",
+      "resource": "supplemental-g6-reading",
+      "grade": "g6",
+      "subject": "reading",
+      "number": 10,
+      "question": "أراد ولي أمر معرفة وقت خروج ابنه بعد الورشة. ما المعلومة الناقصة التي يحتاجها؟",
+      "options": [
+        "مكان إقامة الورشة",
+        "وقت انتهاء الورشة",
+        "موضوع ما سيتعلمه المشاركون",
+        "آخر يوم لتسجيل الاسم"
+      ],
+      "correct": 1,
+      "skill": "تقويم اكتمال المعلومات",
+      "group": "النقد والتقويم",
+      "skillId": "skill-supp-g6-reading-002",
+      "officialOutcomeIds": [
+        "6-2-1-1-3"
+      ],
+      "referenceQuestionId": "supp-g6-reading-002",
+      "explanation": "الإعلان يحدد المكان والموضوع وآخر موعد للتسجيل، ويذكر بداية الورشة بالنسبة إلى الحصة الرابعة، لكنه لا يذكر وقت انتهائها.",
+      "hint": "ابحث عن معلومة تتصل بنهاية المشاركة، لا بدايتها.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g6-reading-p3"
+    },
+    {
+      "id": "practice-g6-math-001",
+      "resource": "test-g6-math",
+      "grade": "g6",
+      "subject": "math",
+      "number": 1,
+      "question": "تحتاج بطاقة إلى شريط طوله 3/4 متر. إذا قُسّم المتر إلى 8 أجزاء متساوية، فما الكسر المكافئ لطول الشريط؟",
+      "options": [
+        "6/8 متر",
+        "3/8 متر",
+        "4/8 متر",
+        "7/8 متر"
+      ],
+      "correct": 0,
+      "skill": "الكسور المكافئة",
+      "group": "الكسور والنسب",
+      "skillId": "skill-test-g6-math-27",
+      "officialOutcomeIds": [
+        "6-4-1-1-2"
+      ],
+      "referenceQuestionId": "test-g6-math-27",
+      "explanation": "نضرب البسط والمقام في 2: 3/4 = 6/8. يتغير عدد الأجزاء وحجمها، ولا يتغير الطول.",
+      "hint": "بأي عدد نضرب 4 حتى تصبح 8؟ افعل الشيء نفسه في البسط.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-math-002",
+      "resource": "test-g6-math",
+      "grade": "g6",
+      "subject": "math",
+      "number": 2,
+      "question": "سعة وعاء 2 و1/3 لتر. كيف تُكتب هذه السعة ككسر غير فعلي؟",
+      "options": [
+        "7/3 لتر",
+        "5/3 لتر",
+        "3/7 لتر",
+        "2/3 لتر"
+      ],
+      "correct": 0,
+      "skill": "الكسور غير الفعلية",
+      "group": "الكسور والنسب",
+      "skillId": "skill-test-g6-math-28",
+      "officialOutcomeIds": [
+        "6-4-1-1-2"
+      ],
+      "referenceQuestionId": "test-g6-math-28",
+      "explanation": "كل لتر فيه ثلاثة أثلاث، فلتران يساويان 6/3. نضيف 1/3 فنحصل على 7/3 لتر.",
+      "hint": "حوّل العدد الصحيح أولًا إلى أثلاث.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-math-003",
+      "resource": "test-g6-math",
+      "grade": "g6",
+      "subject": "math",
+      "number": 3,
+      "question": "كانت أطوال أربع قفزات 3.45 و3.5 و3.405 و3.54 متر. ما طول القفزة التي تأتي ثانية عند الترتيب من الأطول إلى الأقصر؟",
+      "options": [
+        "3.45 متر",
+        "3.405 متر",
+        "3.54 متر",
+        "3.5 متر"
+      ],
+      "correct": 3,
+      "skill": "مقارنة الكسور العشرية",
+      "group": "الكسور والنسب",
+      "skillId": "skill-test-g6-math-29",
+      "officialOutcomeIds": [
+        "6-4-1-1-3"
+      ],
+      "referenceQuestionId": "test-g6-math-29",
+      "explanation": "بمساواة المنازل: 3.540 > 3.500 > 3.450 > 3.405. إذن الطول الثاني هو 3.5 متر.",
+      "hint": "اكتب الأعداد بثلاث منازل عشرية، ثم رتبها.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-math-004",
+      "resource": "test-g6-math",
+      "grade": "g6",
+      "subject": "math",
+      "number": 4,
+      "question": "استغرق تجهيز نموذج نصف ساعة، وتزيينه ثلث ساعة. ما مجموع الوقت؟",
+      "options": [
+        "2/5 ساعة",
+        "5/6 ساعة",
+        "1/6 ساعة",
+        "2/3 ساعة"
+      ],
+      "correct": 1,
+      "skill": "جمع الكسور",
+      "group": "الكسور والنسب",
+      "skillId": "skill-test-g6-math-31",
+      "officialOutcomeIds": [
+        "6-4-1-2-5"
+      ],
+      "referenceQuestionId": "test-g6-math-31",
+      "explanation": "نوحد المقامين: 1/2 = 3/6 و1/3 = 2/6؛ فالمجموع 5/6 ساعة.",
+      "hint": "ابحث عن مقام مشترك للعددين 2 و3.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-math-005",
+      "resource": "test-g6-math",
+      "grade": "g6",
+      "subject": "math",
+      "number": 5,
+      "question": "تُخلط كأسان من مركز العصير مع كل 5 كؤوس ماء. كم كأسًا من المركز يلزم مع 15 كأس ماء للمحافظة على النسبة نفسها؟",
+      "options": [
+        "3 كؤوس",
+        "6 كؤوس",
+        "10 كؤوس",
+        "12 كأسًا"
+      ],
+      "correct": 1,
+      "skill": "النسبة والتناسب",
+      "group": "الكسور والنسب",
+      "skillId": "skill-test-g6-math-34",
+      "officialOutcomeIds": [
+        "6-4-1-2-4"
+      ],
+      "referenceQuestionId": "test-g6-math-34",
+      "explanation": "15 يساوي ثلاثة أمثال 5؛ لذلك نستخدم ثلاثة أمثال كأسي المركز: 2 × 3 = 6 كؤوس.",
+      "hint": "حدد كم مرة تضاعفت كمية الماء، ثم طبّق العامل نفسه على المركز.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-math-006",
+      "resource": "test-g6-math",
+      "grade": "g6",
+      "subject": "math",
+      "number": 6,
+      "question": "قرأ فريق 4 كتب في الأسبوع الأول و7 في الثاني و9 في الثالث. إذا كان متوسط الكتب في أربعة أسابيع 8، فكم كتابًا قرأ في الأسبوع الرابع؟",
+      "options": [
+        "8 كتب",
+        "20 كتابًا",
+        "12 كتابًا",
+        "32 كتابًا"
+      ],
+      "correct": 2,
+      "skill": "المتوسط الحسابي",
+      "group": "البيانات والاحتمال",
+      "skillId": "skill-test-g6-math-36",
+      "officialOutcomeIds": [
+        "6-4-4-2-1"
+      ],
+      "referenceQuestionId": "test-g6-math-36",
+      "explanation": "المجموع اللازم للمتوسط 8 خلال 4 أسابيع هو 8 × 4 = 32. مجموع الأسابيع الثلاثة 20، فيبقى 32 − 20 = 12.",
+      "hint": "استخرج المجموع من المتوسط أولًا، ثم اطرح ما عُرف.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-math-007",
+      "resource": "test-g6-math",
+      "grade": "g6",
+      "subject": "math",
+      "number": 7,
+      "question": "مساحة لوحة مستطيلة 48 سم²، وطولها 8 سم. ما عرضها؟",
+      "options": [
+        "40 سم",
+        "12 سم",
+        "6 سم",
+        "384 سم"
+      ],
+      "correct": 2,
+      "skill": "المساحة",
+      "group": "القياس والهندسة",
+      "skillId": "skill-test-g6-math-38",
+      "officialOutcomeIds": [
+        "6-4-3-3-2"
+      ],
+      "referenceQuestionId": "test-g6-math-38",
+      "explanation": "المساحة = الطول × العرض؛ لذا العرض = 48 ÷ 8 = 6 سم.",
+      "hint": "ما العدد الذي نضربه في 8 فنحصل على 48؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-math-008",
+      "resource": "test-g6-math",
+      "grade": "g6",
+      "subject": "math",
+      "number": 8,
+      "question": "زاويتان متجاورتان تكوّنان زاوية مستقيمة. إذا كان قياس إحداهما 125°، فما قياس الأخرى؟",
+      "options": [
+        "35°",
+        "65°",
+        "125°",
+        "55°"
+      ],
+      "correct": 3,
+      "skill": "الزوايا",
+      "group": "القياس والهندسة",
+      "skillId": "skill-test-g6-math-40",
+      "officialOutcomeIds": [
+        "6-4-3-1-1"
+      ],
+      "referenceQuestionId": "test-g6-math-40",
+      "explanation": "قياس الزاوية المستقيمة 180°؛ إذن قياس الزاوية الأخرى 180° − 125° = 55°.",
+      "hint": "ما مجموع قياسي زاويتين تكوّنان خطًا مستقيمًا؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-math-009",
+      "resource": "test-g6-math",
+      "grade": "g6",
+      "subject": "math",
+      "number": 9,
+      "question": "يأخذ محل طباعة 5 ريالات رسم تجهيز، و3 ريالات عن كل صفحة. أي عبارة تمثل تكلفة طباعة ن صفحة؟",
+      "options": [
+        "5ن + 3",
+        "3ن + 5",
+        "3 × (ن + 5)",
+        "ن + 8"
+      ],
+      "correct": 1,
+      "skill": "التعبيرات الجبرية",
+      "group": "الجبر",
+      "skillId": "skill-test-g6-math-44",
+      "officialOutcomeIds": [
+        "6-4-2-2-1"
+      ],
+      "referenceQuestionId": "test-g6-math-44",
+      "explanation": "تكلفة الصفحات 3ن، ونضيف إليها رسم التجهيز الثابت 5، فتكون التكلفة 3ن + 5.",
+      "hint": "افصل المبلغ الثابت عن المبلغ الذي يتكرر مع كل صفحة.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-math-010",
+      "resource": "supplemental-g6-math",
+      "grade": "g6",
+      "subject": "math",
+      "number": 10,
+      "question": "تريد ندى إعداد بطاقات يمكن تعبئتها في أظرف تسع 6 بطاقات أو أظرف تسع 10 بطاقات، بحيث يمتلئ كل ظرف تمامًا دون باقٍ في الحالتين. ما أقل عدد من البطاقات تحتاجه؟",
+      "options": [
+        "30 بطاقة",
+        "16 بطاقة",
+        "20 بطاقة",
+        "60 بطاقة"
+      ],
+      "correct": 0,
+      "skill": "تطبيق المضاعف المشترك الأصغر",
+      "group": "الأعداد والعمليات",
+      "skillId": "skill-supp-g6-math-002",
+      "officialOutcomeIds": [
+        "6-4-1-2-2"
+      ],
+      "referenceQuestionId": "supp-g6-math-002",
+      "explanation": "يجب أن يقبل العدد القسمة على 6 وعلى 10 معًا. أصغر مضاعف مشترك لهما هو 30؛ فيملأ خمسة أظرف من النوع الأول أو ثلاثة من الثاني. العدد 60 يصلح أيضًا لكنه ليس الأقل.",
+      "hint": "نريد أصغر عدد من البطاقات ينقسم إلى مجموعات من 6 أو مجموعات من 10.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-science-001",
+      "resource": "test-g6-science",
+      "grade": "g6",
+      "subject": "science",
+      "number": 1,
+      "question": "شاهدت طالبة في خلية نباتية جدارًا وبلاستيدات خضراء ونواة. أي تركيب يرتبط مباشرة بصنع الغذاء بوجود الضوء؟",
+      "options": [
+        "الجدار الخلوي",
+        "البلاستيدات الخضراء",
+        "النواة",
+        "الغشاء الخلوي"
+      ],
+      "correct": 1,
+      "skill": "الخلية النباتية",
+      "group": "علوم الحياة",
+      "skillId": "skill-test-g6-science-50",
+      "officialOutcomeIds": [
+        "6-5-1-1-2"
+      ],
+      "referenceQuestionId": "test-g6-science-50",
+      "explanation": "تحدث عملية البناء الضوئي في البلاستيدات الخضراء. أما الجدار فيدعم الخلية، والنواة تنظّم أنشطتها، والغشاء ينظم مرور المواد.",
+      "hint": "أي تركيب يحتوي على الصبغة التي تساعد على امتصاص الضوء؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-science-002",
+      "resource": "test-g6-science",
+      "grade": "g6",
+      "subject": "science",
+      "number": 2,
+      "question": "تحتاج عضلات العداء إلى الأكسجين. أي جهاز ينقل الأكسجين بالدم من الرئتين إلى العضلات؟",
+      "options": [
+        "الجهاز الهضمي",
+        "الجهاز الهيكلي",
+        "الجهاز الدوري",
+        "الجهاز الإخراجي"
+      ],
+      "correct": 2,
+      "skill": "أجهزة الجسم",
+      "group": "علوم الحياة",
+      "skillId": "skill-test-g6-science-51",
+      "officialOutcomeIds": [
+        "6-5-1-1-3"
+      ],
+      "referenceQuestionId": "test-g6-science-51",
+      "explanation": "ينقل الجهاز الدوري الدم المحمل بالأكسجين من الرئتين إلى خلايا الجسم ومنها خلايا العضلات.",
+      "hint": "ابحث عن الجهاز الذي يضم القلب والأوعية الدموية.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-science-003",
+      "resource": "test-g6-science",
+      "grade": "g6",
+      "subject": "science",
+      "number": 3,
+      "question": "في بيئة تتغذى الأرانب على العشب والثعالب على الأرانب. إذا قل العشب وبقيت العوامل الأخرى ثابتة، فما السبب المباشر لاحتمال تناقص الأرانب؟",
+      "options": [
+        "تحول جميع الأرانب إلى منتِجات للغذاء",
+        "انخفاض الغذاء المتاح لها",
+        "زيادة الطاقة التي تحصل عليها من العشب القليل",
+        "توقف حاجة الأرانب إلى الغذاء"
+      ],
+      "correct": 1,
+      "skill": "السلاسل الغذائية",
+      "group": "علوم الحياة",
+      "skillId": "skill-test-g6-science-54",
+      "officialOutcomeIds": [
+        "6-5-1-3-3"
+      ],
+      "referenceQuestionId": "test-g6-science-54",
+      "explanation": "العشب مصدر غذاء للأرانب؛ انخفاضه يقلل الطاقة والغذاء المتاحين لها، وقد يؤدي إلى تناقص أعدادها.",
+      "hint": "ابدأ بالكائن الذي يأكل العشب مباشرة.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-science-004",
+      "resource": "test-g6-science",
+      "grade": "g6",
+      "subject": "science",
+      "number": 4,
+      "question": "ذاب السكر في الماء، ثم استُرجع السكر بعد تبخر الماء دون احتراقه. كيف يصنّف ذوبان السكر في هذا المثال؟",
+      "options": [
+        "تغير فيزيائي؛ لأن السكر لم يتحول إلى مادة جديدة",
+        "تغير كيميائي؛ لأن كل مادة تختفي عن النظر تتغير هويتها",
+        "احتراق؛ لأن السكر اختلط بالماء",
+        "تجمد؛ لأن الماء صار محلولًا"
+      ],
+      "correct": 0,
+      "skill": "تغيرات المادة",
+      "group": "المادة والطاقة",
+      "skillId": "skill-test-g6-science-55",
+      "officialOutcomeIds": [
+        "6-5-2-1-1"
+      ],
+      "referenceQuestionId": "test-g6-science-55",
+      "explanation": "توزع السكر في الماء مع بقاء هويته، ويمكن استرجاعه بالتبخير؛ لذا يعد هذا الذوبان تغيرًا فيزيائيًا.",
+      "hint": "هل نتجت مادة جديدة، أم أمكن استرجاع السكر نفسه؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-science-005",
+      "resource": "test-g6-science",
+      "grade": "g6",
+      "subject": "science",
+      "number": 5,
+      "question": "حُبس هواء في حقنة مغلقة، فصغر حجمه عند ضغط المكبس. أي تفسير يوافق نموذج جسيمات الغاز؟",
+      "options": [
+        "تتحول جسيمات الهواء إلى ماء بمجرد الضغط الخفيف",
+        "يختفي بعض الهواء من الحقنة المغلقة بلا سبب",
+        "تقل المسافات بين جسيمات الهواء عند الضغط",
+        "تصبح جسيمات الهواء نفسها أصغر حجمًا"
+      ],
+      "correct": 2,
+      "skill": "حالات المادة",
+      "group": "المادة والطاقة",
+      "skillId": "skill-test-g6-science-56",
+      "officialOutcomeIds": [
+        "6-5-2-1-1"
+      ],
+      "referenceQuestionId": "test-g6-science-56",
+      "explanation": "بين جسيمات الغاز فراغات كبيرة نسبيًا؛ ضغط الغاز يقلل المسافات بينها، ولا يعني أن الجسيمات نفسها تصغر.",
+      "hint": "ميز بين حجم الجسيم والمسافات الموجودة بين الجسيمات.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-science-006",
+      "resource": "test-g6-science",
+      "grade": "g6",
+      "subject": "science",
+      "number": 6,
+      "question": "دُفعت عربة بقوة 8 نيوتن إلى اليمين وقوة 5 نيوتن إلى اليسار في الوقت نفسه. ما القوة المحصلة لهاتين القوتين؟",
+      "options": [
+        "3 نيوتن إلى اليسار",
+        "13 نيوتن إلى اليمين",
+        "صفر نيوتن",
+        "3 نيوتن إلى اليمين"
+      ],
+      "correct": 3,
+      "skill": "القوى والحركة",
+      "group": "المادة والطاقة",
+      "skillId": "skill-test-g6-science-58",
+      "officialOutcomeIds": [
+        "6-5-2-2-1"
+      ],
+      "referenceQuestionId": "test-g6-science-58",
+      "explanation": "لأن القوتين متعاكستان نطرح المقدارين: 8 − 5 = 3 نيوتن، ويكون الاتجاه مع القوة الأكبر إلى اليمين.",
+      "hint": "القوتان متعاكستان؛ قارن مقداريهما قبل تحديد الاتجاه.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-science-007",
+      "resource": "test-g6-science",
+      "grade": "g6",
+      "subject": "science",
+      "number": 7,
+      "question": "انصهرت مادة صخرية، ثم بردت وتصلبت. إلى أي نوع تنتمي الصخور المتكونة بهذه الطريقة؟",
+      "options": [
+        "صخور رسوبية فتاتية",
+        "صخور نارية",
+        "صخور رسوبية عضوية",
+        "صخور متحولة دون انصهار"
+      ],
+      "correct": 1,
+      "skill": "دورة الصخور",
+      "group": "الأرض والفضاء",
+      "skillId": "skill-test-g6-science-61",
+      "officialOutcomeIds": [
+        "6-5-3-2-4"
+      ],
+      "referenceQuestionId": "test-g6-science-61",
+      "explanation": "تتكون الصخور النارية من تبرد المادة الصخرية المنصهرة وتصلبها. أما التحول فيحدث دون انصهار الصخر.",
+      "hint": "الكلمتان الحاسمتان هما «انصهرت» و«تصلبت».",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-science-008",
+      "resource": "test-g6-science",
+      "grade": "g6",
+      "subject": "science",
+      "number": 8,
+      "question": "أي وصف للطقس تدعمه البيانات في الجدول؟",
+      "options": [
+        "المدينة أ أبرد وأكثر مطرًا من المدينة ب",
+        "المدينة ب أبرد وأكثر مطرًا من المدينة أ في ذلك اليوم",
+        "درجة الحرارة متساوية في المدينتين",
+        "لم يسقط مطر في أي من المدينتين"
+      ],
+      "correct": 1,
+      "skill": "الطقس",
+      "group": "الأرض والفضاء",
+      "skillId": "skill-test-g6-science-62",
+      "officialOutcomeIds": [
+        "6-5-3-2-1"
+      ],
+      "referenceQuestionId": "test-g6-science-62",
+      "explanation": "درجة الحرارة في ب هي 18°م مقابل 26°م في أ، والهطول 8 ملم في ب مقابل صفر في أ؛ لذلك ب أبرد وأكثر مطرًا في اليوم المسجل.",
+      "hint": "قارن الحرارة والهطول كلًّا على حدة.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate",
+      "stimulus": {
+        "type": "table",
+        "caption": "طقس مدينتين في يوم واحد — بيانات تدريبية",
+        "columns": [
+          "المدينة",
+          "درجة الحرارة (°م)",
+          "الهطول (ملم)"
+        ],
+        "rows": [
+          [
+            "أ",
+            "26",
+            "0"
+          ],
+          [
+            "ب",
+            "18",
+            "8"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "practice-g6-science-009",
+      "resource": "test-g6-science",
+      "grade": "g6",
+      "subject": "science",
+      "number": 9,
+      "question": "كان بخار الماء يتكاثف على مرآة باردة. عند تدفئة سطحها مع بقاء رطوبة الهواء ثابتة، ما المتوقع لفرصة تكوّن قطرات جديدة عليها؟",
+      "options": [
+        "تزداد؛ لأن السطح الأدفأ يسحب من بخار الماء حرارة أكثر",
+        "لا تتأثر؛ لأن التكاثف لا يرتبط بدرجة حرارة السطح",
+        "تقل؛ لأن بخار الماء يبرد بدرجة أقل عند ملامسة سطحها",
+        "تتحول القطرات الجديدة إلى جليد بسبب تدفئة السطح"
+      ],
+      "correct": 2,
+      "skill": "دورة الماء",
+      "group": "الأرض والفضاء",
+      "skillId": "skill-test-g6-science-63",
+      "officialOutcomeIds": [
+        "6-5-3-2-1"
+      ],
+      "referenceQuestionId": "test-g6-science-63",
+      "explanation": "التكاثف يرتبط بتبريد بخار الماء. تدفئة المرآة تقلل تبريد الهواء الملامس لها، فتقل فرصة تكوّن قطرات جديدة مع ثبات الرطوبة.",
+      "hint": "التغيير هنا في حرارة المرآة، وليس في كمية بخار الماء.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g6-science-010",
+      "resource": "test-g6-science",
+      "grade": "g6",
+      "subject": "science",
+      "number": 10,
+      "question": "في نموذج مضاء بمصباح ثابت يمثل الشمس، دارت كرة تمثل الأرض حول نفسها. أي ظاهرة يوضحها تناوب إضاءة جانب من الكرة وظلمة الجانب الآخر؟",
+      "options": [
+        "اكتمال سنة أرضية في كل دورة حول نفسها",
+        "تغير حجم الشمس خلال اليوم",
+        "تعاقب الليل والنهار",
+        "انتقال القمر إلى مدار كوكب آخر"
+      ],
+      "correct": 2,
+      "skill": "النظام الشمسي",
+      "group": "الأرض والفضاء",
+      "skillId": "skill-test-g6-science-64",
+      "officialOutcomeIds": [
+        "6-5-3-1-4"
+      ],
+      "referenceQuestionId": "test-g6-science-64",
+      "explanation": "دوران الأرض حول نفسها يجعل المكان الواحد يواجه الشمس ثم يبتعد عن اتجاهها، فيتعاقب فيه النهار والليل.",
+      "hint": "لاحظ حركة الكرة حول محورها، لا حول المصباح.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-reading-001",
+      "resource": "test-g9-reading",
+      "grade": "g9",
+      "subject": "reading",
+      "number": 1,
+      "question": "ما الحجة الرئيسة التي تدافع عنها سارة؟",
+      "options": [
+        "عدد الزوار لا يحمل أي معلومة مفيدة عن المعرض",
+        "كل من يجيب عن سؤال واحد يفهم جميع أفكار المعرض",
+        "ازدحام القاعة يثبت وحده تحقق جميع أهداف المعرض",
+        "تقويم نجاح المعرض يحتاج إلى دليل على التعلم إلى جانب الحضور"
+      ],
+      "correct": 3,
+      "skill": "تحديد الحجة الرئيسة",
+      "group": "التحليل والتقويم",
+      "skillId": "skill-test-g9-reading-1",
+      "officialOutcomeIds": [
+        "9-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g9-reading-1",
+      "explanation": "تقر سارة بأهمية الحضور، لكنها تربط النجاح بهدف الفهم، فتطلب دليلًا إضافيًا على ما تعلمه الزوار.",
+      "hint": "حدد ما تقبله سارة وما تطلب إضافته إلى التقويم.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g9-reading-p1"
+    },
+    {
+      "id": "practice-g9-reading-002",
+      "resource": "test-g9-reading",
+      "grade": "g9",
+      "subject": "reading",
+      "number": 2,
+      "question": "أي زوج من الشروط يوافق طريقة الاختيار التي اقترحتها سارة؟",
+      "options": [
+        "اختيار المتطوعين من ركن الروبوت وحده",
+        "اختيار من تبدو عليه السعادة وتغيير الطريقة كل مرة",
+        "اختيار زوار من أركان مختلفة وفق طريقة محددة مسبقًا",
+        "سؤال المنظمين بدل الزوار عن توقعاتهم"
+      ],
+      "correct": 2,
+      "skill": "استخلاص الشروط",
+      "group": "الفهم والاستنتاج",
+      "skillId": "skill-test-g9-reading-2",
+      "officialOutcomeIds": [
+        "9-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g9-reading-2",
+      "explanation": "ورد في النص شرطان متلازمان: تنوع الأركان وتحديد طريقة الاختيار قبل البدء، لتجنب الاقتصار على المتطوعين في ركن واحد.",
+      "hint": "عد إلى الجملة التي تبدأ بـ «واقترحت».",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g9-reading-p1"
+    },
+    {
+      "id": "practice-g9-reading-003",
+      "resource": "test-g9-reading",
+      "grade": "g9",
+      "subject": "reading",
+      "number": 3,
+      "question": "ما دور كلمة «لكن» في عبارة «حضور الزوار خطوة مهمة، لكن هدف المعرض أن يفهموا الأفكار المعروضة»؟",
+      "options": [
+        "تقييد كفاية الحضور وحده مع الاعتراف بأهميته",
+        "نفي حضور أي زائر إلى المعرض",
+        "إعلان أن الفهم والحضور لفظان مترادفان",
+        "إثبات أن قياس التعلم غير مطلوب"
+      ],
+      "correct": 0,
+      "skill": "تحليل الحجة",
+      "group": "التحليل والتقويم",
+      "skillId": "skill-test-g9-reading-3",
+      "officialOutcomeIds": [
+        "9-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g9-reading-3",
+      "explanation": "الاستدراك ينقل الحجة من قبول قيمة الحضور إلى بيان أنه لا يكفي وحده للحكم على تحقيق هدف التعلم.",
+      "hint": "لاحظ أن سارة لم تنف أهمية الحضور قبل الاستدراك.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g9-reading-p1"
+    },
+    {
+      "id": "practice-g9-reading-004",
+      "resource": "test-g9-reading",
+      "grade": "g9",
+      "subject": "reading",
+      "number": 4,
+      "question": "لماذا لا تكفي إجابات المتطوعين الاثني عشر لتعميم النتيجة على جميع الزوار؟",
+      "options": [
+        "لأنهم اختاروا المشاركة بأنفسهم وكانوا من ركن واحد",
+        "لأن أي إجابة صحيحة لا تصلح دليلًا على أي تعلم",
+        "لأن عدد المتطوعين أكبر من مجموع الزوار",
+        "لأن الفريق سأل جميع الزوار في كل الأركان"
+      ],
+      "correct": 0,
+      "skill": "تقييم الأدلة",
+      "group": "التحليل والتقويم",
+      "skillId": "skill-test-g9-reading-7",
+      "officialOutcomeIds": [
+        "9-2-1-1-3"
+      ],
+      "referenceQuestionId": "test-g9-reading-7",
+      "explanation": "طريقة اختيار المشاركين ومكانهم قد يجعلانهم مختلفين عن بقية الزوار؛ لذلك يجب الحذر من التعميم، مع بقاء إجاباتهم معلومة مفيدة عنهم.",
+      "hint": "افحص كيف اختير المشاركون، لا نسبة الإجابات الصحيحة وحدها.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "challenging",
+      "passage": "practice-g9-reading-p1"
+    },
+    {
+      "id": "practice-g9-reading-005",
+      "resource": "test-g9-reading",
+      "grade": "g9",
+      "subject": "reading",
+      "number": 5,
+      "question": "ما المقصود بقول سارة إن النتيجة «مشجعة»؟",
+      "options": [
+        "تثبت نجاح المعرض لكل زائر دون استثناء",
+        "توجب إلغاء الأسئلة والاعتماد على الازدحام",
+        "تدل على أن جميع إجابات المتطوعين خاطئة",
+        "تدعو إلى التفاؤل بإمكان نجاح الفكرة مع الحاجة إلى تحقق أوسع"
+      ],
+      "correct": 3,
+      "skill": "دلالة المفردة",
+      "group": "المفردات",
+      "skillId": "skill-test-g9-reading-5",
+      "officialOutcomeIds": [
+        "9-2-1-1-1"
+      ],
+      "referenceQuestionId": "test-g9-reading-5",
+      "explanation": "وصفت سارة النتيجة بإيجابية ثم ذكرت حدودها؛ فالتشجيع هنا تفاؤل مبدئي، وليس يقينًا عامًا.",
+      "hint": "اقرأ الكلمة مع الجملة التي تليها، لا منفصلة عنها.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g9-reading-p1"
+    },
+    {
+      "id": "practice-g9-reading-006",
+      "resource": "test-g9-reading",
+      "grade": "g9",
+      "subject": "reading",
+      "number": 6,
+      "question": "أي عنوان يعبر عن مسار الفكرة في النص؟",
+      "options": [
+        "دليل أسعار المتاجر القديمة",
+        "طريقة إصلاح إطار صورة",
+        "صورة لا تقول كل الحكاية",
+        "الأسواق تخلو من الناس دائمًا"
+      ],
+      "correct": 2,
+      "skill": "اقتراح عنوان",
+      "group": "الفهم والاستنتاج",
+      "skillId": "skill-test-g9-reading-8",
+      "officialOutcomeIds": [
+        "9-2-1-1-3"
+      ],
+      "referenceQuestionId": "test-g9-reading-8",
+      "explanation": "اكتشف ناصر أن الصورة تمثل لحظة محددة وأن الرسالة تضيف منظورًا آخر؛ فالعنوان المختار يجمع الفكرة دون إلغاء قيمة الصورة.",
+      "hint": "ما الذي تغير في فهم ناصر بين البداية والنهاية؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g9-reading-p2"
+    },
+    {
+      "id": "practice-g9-reading-007",
+      "resource": "test-g9-reading",
+      "grade": "g9",
+      "subject": "reading",
+      "number": 7,
+      "question": "أي وصف أقرب إلى نبرة نهاية النص؟",
+      "options": [
+        "سخرية من كل ما يقوله الكبار",
+        "غضب لأن الصور القديمة بلا فائدة",
+        "فضول وانفتاح على معرفة أوسع",
+        "يقين بأن جميع قصص الحي قد عُرفت"
+      ],
+      "correct": 2,
+      "skill": "استنتاج النبرة",
+      "group": "التحليل والتقويم",
+      "skillId": "skill-test-g9-reading-16",
+      "officialOutcomeIds": [
+        "9-2-1-1-3"
+      ],
+      "referenceQuestionId": "test-g9-reading-16",
+      "explanation": "قرار ناصر سؤال أصحاب المتاجر وشعوره بوجود قصص لم يسمعها يدلان على الفضول والرغبة في توسيع المعرفة.",
+      "hint": "استدل من القرار والشعور في آخر جملتين.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g9-reading-p2"
+    },
+    {
+      "id": "practice-g9-reading-008",
+      "resource": "test-g9-reading",
+      "grade": "g9",
+      "subject": "reading",
+      "number": 8,
+      "question": "كيف تطورت بنية النص؟",
+      "options": [
+        "سؤال عن الأسعار، ثم قائمة مشتريات، ثم عملية بيع",
+        "حكم أولي، ثم دليل يوسع النظر، ثم خطة لبحث إضافي",
+        "وصف أدوات التصوير ثم تعليمات استعمالها",
+        "خلاصة نهائية ثم تكرارها دون معلومة جديدة"
+      ],
+      "correct": 1,
+      "skill": "تحليل البنية",
+      "group": "التحليل والتقويم",
+      "skillId": "skill-test-g9-reading-21",
+      "officialOutcomeIds": [
+        "9-2-1-1-2"
+      ],
+      "referenceQuestionId": "test-g9-reading-21",
+      "explanation": "حكم ناصر من الصورة أولًا، ثم وسعت الرسالة نظرته، ثم قرر جمع ذكريات أخرى بدل الاكتفاء بالمصدرين.",
+      "hint": "تتبع وظيفة الصورة ثم الرسالة ثم قرار ناصر.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g9-reading-p2"
+    },
+    {
+      "id": "practice-g9-reading-009",
+      "resource": "test-g9-reading",
+      "grade": "g9",
+      "subject": "reading",
+      "number": 9,
+      "question": "ما معنى «الرسالة تفتح نافذة أخرى عليها» في السياق؟",
+      "options": [
+        "تجعل نافذة متجر حقيقية تفتح تلقائيًا",
+        "تثبت أن الصورة لم تُلتقط في السوق",
+        "تضيف منظورًا يساعد على فهم الماضي من جانب آخر",
+        "تستبدل الصورة فلا تبقى لها أي قيمة"
+      ],
+      "correct": 2,
+      "skill": "معنى من السياق",
+      "group": "الفهم والاستنتاج",
+      "skillId": "skill-test-g9-reading-22",
+      "officialOutcomeIds": [
+        "9-2-1-1-1"
+      ],
+      "referenceQuestionId": "test-g9-reading-22",
+      "explanation": "النافذة تعبير مجازي عن منفذ للفهم. الرسالة تضيف سياقًا مختلفًا دون أن تجعل الصورة عديمة القيمة.",
+      "hint": "اربط التعبير بما فعله ناصر عندما وضع المصدرين معًا.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g9-reading-p2"
+    },
+    {
+      "id": "practice-g9-reading-010",
+      "resource": "supplemental-g9-reading",
+      "grade": "g9",
+      "subject": "reading",
+      "number": 10,
+      "question": "ما الفرق بين أساس القول في النصين؟",
+      "options": [
+        "كلاهما يستند إلى تجربة تقيس تعلم جميع الطلاب",
+        "الأول تفضيل شخصي والثاني إحصاء لجميع المكتبات",
+        "الثاني ينفي صحة أعداد الاستعارة الواردة في الأول",
+        "الأول يستند إلى سجل عددي محدد، والثاني إلى تفضيل شخصي"
+      ],
+      "correct": 3,
+      "skill": "المقارنة بين أدلة نصين",
+      "group": "الفهم والتحليل",
+      "skillId": "skill-supp-g9-reading-001",
+      "officialOutcomeIds": [
+        "9-2-1-1-2"
+      ],
+      "referenceQuestionId": "supp-g9-reading-001",
+      "explanation": "أمينة المكتبة تستند إلى مرات استعارة مسجلة خلال شهر، بينما يصف الطالب ذوقه. ولا يلزم من تفضيله أن تكون أعداد الاستعارة خاطئة.",
+      "hint": "ميّز بين قياس ما حدث ووصف ما يحبه شخص.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate",
+      "passage": "practice-g9-reading-p3"
+    },
+    {
+      "id": "practice-g9-math-001",
+      "resource": "test-g9-math",
+      "grade": "g9",
+      "subject": "math",
+      "number": 1,
+      "question": "تتقاضى خدمة نقل 18 ريالًا اشتراكًا ثابتًا و4 ريالات لكل رحلة. إذا دفع طالب 50 ريالًا، فكم رحلة قام بها؟",
+      "options": [
+        "12 رحلة",
+        "8 رحلات",
+        "17 رحلة",
+        "32 رحلة"
+      ],
+      "correct": 1,
+      "skill": "المعادلات الخطية",
+      "group": "الجبر والدوال",
+      "skillId": "skill-test-g9-math-28",
+      "officialOutcomeIds": [
+        "9-4-2-2-3"
+      ],
+      "referenceQuestionId": "test-g9-math-28",
+      "explanation": "نكتب 18 + 4ن = 50. نطرح 18 فنحصل على 4ن = 32، ثم نقسم على 4، إذن ن = 8.",
+      "hint": "احذف الرسم الثابت من المجموع قبل حساب عدد الرحلات.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-math-002",
+      "resource": "test-g9-math",
+      "grade": "g9",
+      "subject": "math",
+      "number": 2,
+      "question": "يمر خط مستقيم في تمثيل المسافة بدلالة الزمن بالنقطتين (2, 7) و(5, 19)، حيث الزمن بالدقائق والمسافة بالأمتار. ما ميله؟",
+      "options": [
+        "4 أمتار لكل دقيقة",
+        "3 أمتار لكل دقيقة",
+        "12 مترًا لكل دقيقة",
+        "6 أمتار لكل دقيقة"
+      ],
+      "correct": 0,
+      "skill": "الميل",
+      "group": "الجبر والدوال",
+      "skillId": "skill-test-g9-math-30",
+      "officialOutcomeIds": [
+        "9-4-3-2-1"
+      ],
+      "referenceQuestionId": "test-g9-math-30",
+      "explanation": "الميل = التغير في المسافة ÷ التغير في الزمن = (19 − 7) ÷ (5 − 2) = 12 ÷ 3 = 4 أمتار لكل دقيقة.",
+      "hint": "احسب فرق المسافتين وفرق الزمنين، ثم اقسم الأول على الثاني.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-math-003",
+      "resource": "test-g9-math",
+      "grade": "g9",
+      "subject": "math",
+      "number": 3,
+      "question": "ثمن ثلاثة دفاتر وقلم واحد 19 ريالًا، وثمن دفتر واحد وقلم من النوع نفسه 9 ريالات. ما ثمن الدفتر الواحد؟",
+      "options": [
+        "4 ريالات",
+        "5 ريالات",
+        "10 ريالات",
+        "14 ريالًا"
+      ],
+      "correct": 1,
+      "skill": "الأنظمة الخطية",
+      "group": "الجبر والدوال",
+      "skillId": "skill-test-g9-math-32",
+      "officialOutcomeIds": [
+        "9-4-2-2-4"
+      ],
+      "referenceQuestionId": "test-g9-math-32",
+      "explanation": "بطرح ثمن المجموعة الثانية من الأولى يُحذف القلم، ويبقى ثمن دفترين 19 − 9 = 10؛ فيكون ثمن الدفتر 5 ريالات.",
+      "hint": "قارن المجموعتين: ما الأشياء المشتركة التي يمكن حذفها؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-math-004",
+      "resource": "test-g9-math",
+      "grade": "g9",
+      "subject": "math",
+      "number": 4,
+      "question": "سلم طوله 13 مترًا يستند إلى جدار رأسي، وتبعد قاعدته 5 أمتار عن الجدار على أرض أفقية. إلى أي ارتفاع يصل السلم؟",
+      "options": [
+        "12 مترًا",
+        "8 أمتار",
+        "18 مترًا",
+        "14 مترًا"
+      ],
+      "correct": 0,
+      "skill": "نظرية فيثاغورس",
+      "group": "الهندسة",
+      "skillId": "skill-test-g9-math-33",
+      "officialOutcomeIds": [
+        "9-4-3-1-3"
+      ],
+      "referenceQuestionId": "test-g9-math-33",
+      "explanation": "يتكون مثلث قائم؛ السلم وتره. مربع الارتفاع = 13² − 5² = 169 − 25 = 144، فالارتفاع 12 مترًا.",
+      "hint": "حدد الوتر أولًا، ثم استخدم نظرية فيثاغورس.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-math-005",
+      "resource": "test-g9-math",
+      "grade": "g9",
+      "subject": "math",
+      "number": 5,
+      "question": "ما صورة النقطة (-3, 2) بالانعكاس حول محور الصادات؟",
+      "options": [
+        "(-3, -2)",
+        "(2, -3)",
+        "(3, -2)",
+        "(3, 2)"
+      ],
+      "correct": 3,
+      "skill": "التحويلات الهندسية",
+      "group": "الهندسة",
+      "skillId": "skill-test-g9-math-38",
+      "officialOutcomeIds": [
+        "9-4-3-2-2"
+      ],
+      "referenceQuestionId": "test-g9-math-38",
+      "explanation": "الانعكاس حول محور الصادات يغير إشارة الإحداثي السيني فقط، ويبقي الإحداثي الصادي؛ فتكون الصورة (3, 2).",
+      "hint": "أي إحداثي يصف البعد الأفقي عن محور الصادات؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-math-006",
+      "resource": "test-g9-math",
+      "grade": "g9",
+      "subject": "math",
+      "number": 6,
+      "question": "أزمنة الانتظار بالدقائق هي 2، 3، 3، 4، 5، 6، 40. صُححت القيمة الأخيرة إلى 70. ما وسيط البيانات بعد التصحيح؟",
+      "options": [
+        "5 دقائق",
+        "4 دقائق",
+        "6 دقائق",
+        "70 دقيقة"
+      ],
+      "correct": 1,
+      "skill": "الوسيط",
+      "group": "البيانات والاحتمال",
+      "skillId": "skill-test-g9-math-40",
+      "officialOutcomeIds": [
+        "9-4-4-2-1"
+      ],
+      "referenceQuestionId": "test-g9-math-40",
+      "explanation": "بعد التصحيح تبقى البيانات مرتبة: 2، 3، 3، 4، 5، 6، 70. لسبع قيم يكون الوسيط هو القيمة الرابعة، وهي 4.",
+      "hint": "الوسيط يعتمد على موضع القيمة الوسطى بعد الترتيب.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-math-007",
+      "resource": "test-g9-math",
+      "grade": "g9",
+      "subject": "math",
+      "number": 7,
+      "question": "عند سحب قرص واحد عشوائيًا من كيس، احتمال أن يكون أزرق هو 3/8. ما احتمال ألا يكون أزرق؟",
+      "options": [
+        "3/8",
+        "5/8",
+        "1/8",
+        "8/3"
+      ],
+      "correct": 1,
+      "skill": "الاحتمال المتمم",
+      "group": "البيانات والاحتمال",
+      "skillId": "skill-test-g9-math-41",
+      "officialOutcomeIds": [
+        "9-4-4-3-1"
+      ],
+      "referenceQuestionId": "test-g9-math-41",
+      "explanation": "حدث «ليس أزرق» متمم لحدث «أزرق»، ومجموع احتماليهما 1؛ لذلك 1 − 3/8 = 5/8.",
+      "hint": "كل قرص مسحوب إما أزرق أو غير أزرق.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-math-008",
+      "resource": "test-g9-math",
+      "grade": "g9",
+      "subject": "math",
+      "number": 8,
+      "question": "أصبح سعر تذكرة 64 ريالًا بعد خصم 20% من السعر الأصلي. ما سعرها قبل الخصم؟",
+      "options": [
+        "76.8 ريالًا",
+        "84 ريالًا",
+        "51.2 ريالًا",
+        "80 ريالًا"
+      ],
+      "correct": 3,
+      "skill": "النسبة المئوية",
+      "group": "الأعداد والنسب",
+      "skillId": "skill-test-g9-math-44",
+      "officialOutcomeIds": [
+        "9-4-1-2-3"
+      ],
+      "referenceQuestionId": "test-g9-math-44",
+      "explanation": "بعد خصم 20% يبقى 80% من السعر، إذن 0.8 × السعر الأصلي = 64؛ وبالقسمة يكون السعر الأصلي 80 ريالًا.",
+      "hint": "64 تمثل النسبة المتبقية بعد الخصم، لا مقدار الخصم.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-math-009",
+      "resource": "supplemental-g9-math",
+      "grade": "g9",
+      "subject": "math",
+      "number": 9,
+      "question": "أي تحليل صحيح للعبارة x² − 5x + 6؟",
+      "options": [
+        "(x + 2)(x + 3)",
+        "(x − 1)(x − 6)",
+        "(x − 2)(x − 3)",
+        "(x − 2)(x + 3)"
+      ],
+      "correct": 2,
+      "skill": "تحليل ثلاثي الحدود",
+      "group": "الجبر والتحليل",
+      "skillId": "skill-supp-g9-math-004",
+      "officialOutcomeIds": [
+        "9-4-2-2-2"
+      ],
+      "referenceQuestionId": "supp-g9-math-004",
+      "explanation": "نبحث عن عددين حاصل ضربهما 6 ومجموعهما −5، وهما −2 و−3. وبالتوزيع نحصل على x² − 5x + 6.",
+      "hint": "تحقق من مجموع العددين وحاصل ضربهما معًا.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-math-010",
+      "resource": "supplemental-g9-math",
+      "grade": "g9",
+      "subject": "math",
+      "number": 10,
+      "question": "علبة أسطوانية قطر قاعدتها 10 سم وارتفاعها 8 سم. ما حجمها بدلالة π؟",
+      "options": [
+        "800π سم³",
+        "200π سم³",
+        "80π سم³",
+        "400π سم³"
+      ],
+      "correct": 1,
+      "skill": "حساب حجم أسطوانة",
+      "group": "الهندسة والقياس",
+      "skillId": "skill-supp-g9-math-007",
+      "officialOutcomeIds": [
+        "9-4-3-3-3"
+      ],
+      "referenceQuestionId": "supp-g9-math-007",
+      "explanation": "نصف القطر 10 ÷ 2 = 5 سم. حجم الأسطوانة = π × نق² × الارتفاع = π × 25 × 8 = 200π سم³.",
+      "hint": "القانون يحتاج نصف القطر، بينما المعطى هو القطر.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-science-001",
+      "resource": "test-g9-science",
+      "grade": "g9",
+      "subject": "science",
+      "number": 1,
+      "question": "تتضاعف المادة الوراثية قبل انقسام خلية جسمية انقسامًا متساويًا. ما الذي يتيحه هذا التضاعف عند توزيع النسخ توزيعًا سليمًا؟",
+      "options": [
+        "حصول كل خلية بنت على نصف المعلومات الوراثية فقط",
+        "اختفاء المادة الوراثية من الخليتين بعد الانقسام",
+        "تحول الخليتين الناتجتين إلى أمشاج بالضرورة",
+        "حصول كل خلية بنت على نسخة كاملة من المادة الوراثية"
+      ],
+      "correct": 3,
+      "skill": "الانقسام الخلوي",
+      "group": "علوم الحياة",
+      "skillId": "skill-test-g9-science-50",
+      "officialOutcomeIds": [
+        "9-5-1-1-2"
+      ],
+      "referenceQuestionId": "test-g9-science-50",
+      "explanation": "يهيئ التضاعف نسختين من المادة الوراثية، ثم يوزعهما الانقسام المتساوي توزيعًا منظمًا، فتحصل كل خلية بنت على نسخة كاملة.",
+      "hint": "تحتاج كل خلية بنت إلى المعلومات الوراثية اللازمة لوظائفها.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-science-002",
+      "resource": "test-g9-science",
+      "grade": "g9",
+      "subject": "science",
+      "number": 2,
+      "question": "في مثال وراثي تكون صفة البذور الصفراء Y سائدة على الخضراء y. عند التزاوج Yy × yy، ما احتمال ظهور بذور خضراء؟",
+      "options": [
+        "1/4",
+        "3/4",
+        "1",
+        "1/2"
+      ],
+      "correct": 3,
+      "skill": "الوراثة المندلية",
+      "group": "علوم الحياة",
+      "skillId": "skill-test-g9-science-51",
+      "officialOutcomeIds": [
+        "9-5-1-4-1"
+      ],
+      "referenceQuestionId": "test-g9-science-51",
+      "explanation": "الطرف الأول يعطي Y أو y، والثاني يعطي y فقط. نصف النواتج Yy صفراء، والنصف الآخر yy خضراء؛ فالاحتمال 1/2.",
+      "hint": "اكتب نوعي الأمشاج من كل طرف ثم كوّن الاحتمالات.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-science-003",
+      "resource": "test-g9-science",
+      "grade": "g9",
+      "subject": "science",
+      "number": 3,
+      "question": "تعيش حشرات فاتحة وداكنة على جذوع داكنة، ولونها صفة وراثية. تلتقط الطيور الحشرات الفاتحة بسهولة أكبر، وتتكاثر الحشرات الناجية. ما التفسير المتوقع لزيادة نسبة الداكنة عبر الأجيال؟",
+      "options": [
+        "نجاة الداكنة وتكاثرها أكثر في هذه البيئة",
+        "تغير كل حشرة فاتحة لونها لأنها قررت الاختباء",
+        "توقف وراثة الصفات تمامًا عند وجود الطيور",
+        "تكوّن صفات جديدة دائمًا بحسب رغبة الحشرات"
+      ],
+      "correct": 0,
+      "skill": "التكيف والانتخاب الطبيعي",
+      "group": "علوم الحياة",
+      "skillId": "skill-test-g9-science-52",
+      "officialOutcomeIds": [
+        "9-5-1-3-1"
+      ],
+      "referenceQuestionId": "test-g9-science-52",
+      "explanation": "كان اختلاف اللون موجودًا أصلًا؛ وفي هذه البيئة تتمتع الداكنة بفرصة نجاة وتكاثر أعلى، فيمكن أن تزيد نسبتها عبر الأجيال.",
+      "hint": "اربط الاختلاف الموجود من البداية بفرص النجاة والتكاثر.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-science-004",
+      "resource": "test-g9-science",
+      "grade": "g9",
+      "subject": "science",
+      "number": 4,
+      "question": "تحتوي نواة ذرة على 11 بروتونًا و12 نيوترونًا. ما عددها الكتلي؟",
+      "options": [
+        "23",
+        "11",
+        "12",
+        "1"
+      ],
+      "correct": 0,
+      "skill": "بنية الذرة",
+      "group": "المادة والطاقة",
+      "skillId": "skill-test-g9-science-55",
+      "officialOutcomeIds": [
+        "9-5-2-1-1"
+      ],
+      "referenceQuestionId": "test-g9-science-55",
+      "explanation": "العدد الكتلي هو مجموع البروتونات والنيوترونات في النواة: 11 + 12 = 23.",
+      "hint": "العدد الكتلي يختلف عن العدد الذري الذي يساوي عدد البروتونات.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-science-005",
+      "resource": "test-g9-science",
+      "grade": "g9",
+      "subject": "science",
+      "number": 5,
+      "question": "كتلة وعاء مغلق مع المواد بداخله 80 غرامًا. حدث تفاعل وأنتج غازًا بقي داخل الوعاء. ما الكتلة الكلية المتوقعة بعد التفاعل؟",
+      "options": [
+        "80 غرامًا",
+        "65 غرامًا",
+        "95 غرامًا",
+        "صفر غرام"
+      ],
+      "correct": 0,
+      "skill": "حفظ الكتلة",
+      "group": "المادة والطاقة",
+      "skillId": "skill-test-g9-science-58",
+      "officialOutcomeIds": [
+        "9-5-2-1-8"
+      ],
+      "referenceQuestionId": "test-g9-science-58",
+      "explanation": "في النظام المغلق لا تغادر المواد ولا تدخل إليه، فتبقى الكتلة الكلية محفوظة عند 80 غرامًا، والغاز جزء من المواد المحسوبة.",
+      "hint": "هل خرج الغاز من الوعاء أم بقي ضمن النظام؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-science-006",
+      "resource": "test-g9-science",
+      "grade": "g9",
+      "subject": "science",
+      "number": 6,
+      "question": "خُفّف محلول حمضي رقمه الهيدروجيني 2 بالماء، فأصبح أقل حموضة لكنه بقي حمضيًا. أي قيمة يمكن أن تكون رقمه الهيدروجيني الجديد؟",
+      "options": [
+        "4",
+        "1",
+        "7",
+        "10"
+      ],
+      "correct": 0,
+      "skill": "الأحماض والقواعد",
+      "group": "المادة والطاقة",
+      "skillId": "skill-test-g9-science-59",
+      "officialOutcomeIds": [
+        "9-5-2-1-6"
+      ],
+      "referenceQuestionId": "test-g9-science-59",
+      "explanation": "انخفاض الحموضة يرفع الرقم الهيدروجيني، وبقاء المحلول حمضيًا يعني أنه أقل من 7. لذلك 4 يحقق الشرطين.",
+      "hint": "ابحث عن عدد أكبر من 2 وأقل من 7.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-science-007",
+      "resource": "test-g9-science",
+      "grade": "g9",
+      "subject": "science",
+      "number": 7,
+      "question": "ثلاثة مصابيح موصلة على التوالي ببطارية. انقطع سلك داخل أحدها فأصبح مسار الدائرة مفتوحًا. ماذا يحدث للمصباحين الآخرين؟",
+      "options": [
+        "يبقيان مضيئين بالسطوع نفسه لأن لكل منهما فرعًا مستقلًا",
+        "يزداد سطوعهما لأن انقطاع المسار يزيد التيار",
+        "يضيء أحدهما فقط لأن موضعه أقرب إلى البطارية",
+        "ينطفئان لأن التيار لا يجد مسارًا مغلقًا"
+      ],
+      "correct": 3,
+      "skill": "الدوائر الكهربائية",
+      "group": "المادة والطاقة",
+      "skillId": "skill-test-g9-science-63",
+      "officialOutcomeIds": [
+        "9-5-2-3-1"
+      ],
+      "referenceQuestionId": "test-g9-science-63",
+      "explanation": "لدائرة التوالي مسار واحد؛ فتحه في أي نقطة يوقف التيار في جميع عناصره، فتنطفئ المصابيح كلها.",
+      "hint": "كم مسارًا متصلًا للتيار يوجد في توصيل التوالي؟",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-science-008",
+      "resource": "test-g9-science",
+      "grade": "g9",
+      "subject": "science",
+      "number": 8,
+      "question": "تبتعد صفيحتان، وتصعد بينهما مادة منصهرة تبرد مكوّنة قشرة جديدة. ما نوع الحد الفاصل بينهما؟",
+      "options": [
+        "حد تقاربي مع اندساس",
+        "حد تقاربي مع تصادم",
+        "حد متباعد",
+        "حد انزلاقي تتحرك فيه الصفيحتان بمحاذاة بعضهما"
+      ],
+      "correct": 2,
+      "skill": "الصفائح التكتونية",
+      "group": "الأرض والفضاء",
+      "skillId": "skill-test-g9-science-65",
+      "officialOutcomeIds": [
+        "9-5-3-2-7"
+      ],
+      "referenceQuestionId": "test-g9-science-65",
+      "explanation": "ابتعاد الصفيحتين وصعود الصهارة لتكوين قشرة جديدة من خصائص الحدود المتباعدة.",
+      "hint": "اجعل اتجاه حركة الصفيحتين أساس اختيارك.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "understanding",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-science-009",
+      "resource": "supplemental-g9-science",
+      "grade": "g9",
+      "subject": "science",
+      "number": 9,
+      "question": "وُصلت مقاومة مقدارها 4 أوم بفرق جهد 12 فولت. استُبدلت بمقاومة 8 أوم مع ثبات فرق الجهد. ما شدة التيار الجديدة؟",
+      "options": [
+        "3 أمبير",
+        "1.5 أمبير",
+        "6 أمبير",
+        "8 أمبير"
+      ],
+      "correct": 1,
+      "skill": "تطبيق العلاقة بين الجهد والتيار والمقاومة",
+      "group": "العلوم الفيزيائية",
+      "skillId": "skill-supp-g9-science-003",
+      "officialOutcomeIds": [
+        "9-5-2-3-1"
+      ],
+      "referenceQuestionId": "supp-g9-science-003",
+      "explanation": "وفق قانون أوم: التيار = الجهد ÷ المقاومة. بعد الاستبدال يصبح التيار 12 ÷ 8 = 1.5 أمبير، وهو نصف قيمته الأولى 3 أمبير.",
+      "hint": "استخدم قيمة المقاومة الجديدة مع فرق الجهد نفسه.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "application",
+      "difficultyEstimate": "moderate"
+    },
+    {
+      "id": "practice-g9-science-010",
+      "resource": "supplemental-g9-science-life",
+      "grade": "g9",
+      "subject": "science",
+      "number": 10,
+      "question": "ازداد نمو الطحالب في بحيرة مع وصول أسمدة من المزارع. اقترحت خطة أ جمع الطحالب فقط، وخطة ب تقليل جريان الأسمدة ومتابعة المغذيات والأكسجين في الماء. أي تقويم أدق؟",
+      "options": [
+        "الخطة ب تعالج مصدرًا للمشكلة وتتيح متابعة استجابة البحيرة",
+        "الخطة أ تمنع وصول الأسمدة بمجرد جمع الطحالب",
+        "الخطتان تقللان مصدر الأسمدة بالطريقة نفسها",
+        "متابعة الأكسجين وحدها تُغني عن أي إجراء لتقليل الأسمدة"
+      ],
+      "correct": 0,
+      "skill": "تقويم تدخل لاستعادة اتزان بيئي",
+      "group": "علوم الحياة",
+      "skillId": "skill-supp-g9-science-010",
+      "officialOutcomeIds": [
+        "9-5-1-3-5"
+      ],
+      "referenceQuestionId": "supp-g9-science-010",
+      "explanation": "تقليل دخول المغذيات يواجه سببًا لزيادة الطحالب، ومراقبة المغذيات والأكسجين تساعد في تقويم الأثر. جمع الطحالب وحده لا يوقف وصول الأسمدة.",
+      "hint": "فرّق بين إزالة أثر ظاهر وتقليل المصدر مع قياس الاستجابة.",
+      "enrichment": false,
+      "sourcePage": null,
+      "reviewedPdf": false,
+      "origin": "platform-original",
+      "cognitiveDemandEstimate": "reasoning",
+      "difficultyEstimate": "challenging"
+    }
+  ],
+  "passages": {
+    "practice-g3-reading-p1": {
+      "id": "practice-g3-reading-p1",
+      "title": "رسالة على اللوحة",
+      "body": "عند انتهاء حصة الرسم، وجدت مريم علبة ألوان تحت الطاولة. سألت زميلاتها عن صاحبتها، فلم تعرفها إحداهن. سلّمت العلبة إلى المعلمة، وكتبت على لوحة الصف: «عُثر على علبة ألوان؛ من فقدتها فلتصفها للمعلمة». لم تكتب لون العلبة في الإعلان. في الفسحة قرأت هدى الإعلان، وقالت للمعلمة إن علبتها خضراء وعليها نجمة صغيرة. كان وصفها صحيحًا، فعادت إليها العلبة. ابتسمت مريم وقالت: «حفظ حقوق الآخرين يُفرح الجميع».",
+      "page": null,
+      "original": true,
+      "origin": "platform-original"
+    },
+    "practice-g3-reading-p2": {
+      "id": "practice-g3-reading-p2",
+      "title": "علامات تساعدنا",
+      "body": "تُرشدنا العلامات في المدرسة إلى المكان الذي نريده. فصورة الكتاب تدل على المكتبة، وصورة الكوب تدل على مكان ماء الشرب. تُرسم العلامة بشكل واضح، وتوضع في مكان يراه الطلاب بسهولة. لا نحتاج إلى قراءة جملة طويلة كي نفهم معناها. وعند تنظيم يوم الزيارة، وضع الطلاب سهمًا عند كل مفترق في الممر، فوجد الزوار قاعة العرض دون أن يسألوا كل مرة. العلامة الصغيرة قد توفر علينا وقتًا وجهدًا.",
+      "page": null,
+      "original": true,
+      "origin": "platform-original"
+    },
+    "practice-g6-reading-p1": {
+      "id": "practice-g6-reading-p1",
+      "title": "خريطة المعرض",
+      "body": "كانت لوحة معرض العلوم تضم أسماء الأركان بخط صغير وألوان كثيرة. جرّبت هناء أن تتبعها للوصول إلى ركن الفضاء، فتوقفت عند مفترق الممرات. لاحظ فريق التنظيم أنها تبحث عن رمز يشبه الرمز المرسوم على الباب، ولم تجد مثله على اللوحة. أعاد الفريق رسم الخريطة، واستعمل رمزًا واحدًا لكل ركن في الخريطة وعلى بابه، وكبّر أسماء الأركان. في التجربة الثانية وصلت هناء إلى ركن الفضاء دون أن تسأل أحدًا. قال الفريق: «لن نحكم من تجربة واحدة؛ سنطلب من زوار آخرين استخدام الخريطة». وأوصى بأن تُراجع الرموز قبل طباعة النسخ النهائية.",
+      "page": null,
+      "original": true,
+      "origin": "platform-original"
+    },
+    "practice-g6-reading-p2": {
+      "id": "practice-g6-reading-p2",
+      "title": "قبل أن تحكم على صورة",
+      "body": "شاهد خالد في مجموعة الصف صورة لساحة المدرسة خالية من الطلاب، وتحتها عبارة: «لا أحد يشارك في النشاط». كاد يصدق العبارة، لكنه سأل عن وقت التقاط الصورة. أرسلت له المعلمة الصورة الأصلية؛ فظهر في زاويتها وقت التصوير: السابعة صباحًا، قبل بدء النشاط بنصف ساعة. وكانت النسخة المتداولة قد اقتُطعت من مشهد أوسع، فلم يظهر فيها طلاب يعدّون الطاولات عند الطرف الآخر من الساحة. كتب خالد لزملائه أن الصورة لا تكفي وحدها لتأييد العبارة، وأن معرفة وقتها ورؤية إطارها الكامل تساعدان على فهمها. تعلّم ألا يجعل الحكم أسرع من التحقق.",
+      "page": null,
+      "original": true,
+      "origin": "platform-original"
+    },
+    "practice-g6-reading-p3": {
+      "id": "practice-g6-reading-p3",
+      "title": "إعلان ورشة الرسم",
+      "body": "تعلن المدرسة عن ورشة لصيانة أدوات الرسم يوم الأربعاء القادم بعد الحصة الرابعة، في غرفة الفنون. يتعلم المشاركون تنظيف الفُرَش وترتيب الألوان. يُسجَّل الاسم لدى معلم الفنون قبل يوم الثلاثاء. يُرجى إحضار فرشاة مستخدمة ومنديل قماشي.",
+      "page": null,
+      "original": true,
+      "origin": "platform-original"
+    },
+    "practice-g9-reading-p1": {
+      "id": "practice-g9-reading-p1",
+      "title": "هل يكفي عدد الزوار؟",
+      "body": "بعد إقامة معرض المدرسة، رأى أحد المنظمين أن ازدحام القاعة يثبت نجاحه. أما سارة فكتبت: «حضور الزوار خطوة مهمة، لكن هدف المعرض أن يفهموا الأفكار المعروضة؛ لذلك ينبغي أن نقيس ما تعلموه أيضًا». في هذا المثال التدريبي سجّل الفريق دخول 120 زائرًا، ثم سأل 12 متطوعًا عند ركن الروبوت عن فكرة جديدة اكتسبوها؛ فأجاب 10 منهم بإجابة صحيحة. قالت سارة إن هذه النتيجة مشجعة، لكنها لا تمثل جميع الزوار بالضرورة، لأن المشاركين تطوعوا ومن ركن واحد. واقترحت اختيار عدد من الزوار من أركان مختلفة وفق طريقة محددة قبل البدء، وسؤالهم بأسئلة واضحة عن أفكار المعرض. وأضافت: «قد يكون الازدحام علامة اهتمام، لكنه وحده لا يخبرنا عما بقي في أذهان الزوار».",
+      "page": null,
+      "original": true,
+      "origin": "platform-original"
+    },
+    "practice-g9-reading-p2": {
+      "id": "practice-g9-reading-p2",
+      "title": "بين الصورة والرسالة",
+      "body": "وقف ناصر أمام صورة قديمة للسوق، فرأى ممرًا ضيقًا ومتاجر قليلة. قال: «كان الحي هادئًا حتمًا». ابتسمت جدته وأخرجت رسالة تصف أصوات الباعة وكثرة المتسوقين في يوم العيد. عاد ناصر يتأمل الصورة؛ كانت قد التُقطت صباح يوم عادي. كتب في دفتره: «الصورة تحفظ لحظة، والرسالة تفتح نافذة أخرى عليها». لم يلقِ الصورة جانبًا، بل وضعها بجوار الرسالة، وقرر أن يسأل أصحاب المتاجر عن ذكرياتهم. شعر أن الحي الذي يعرف شوارعه ما زال يحمل قصصًا لم يسمعها.",
+      "page": null,
+      "original": true,
+      "origin": "platform-original"
+    },
+    "practice-g9-reading-p3": {
+      "id": "practice-g9-reading-p3",
+      "title": "رأيان في القراءة",
+      "body": "النص الأول: رصدت أمينة المكتبة في سجل الاستعارة أن القصص العلمية استُعيرت 36 مرة والقصص التاريخية 18 مرة خلال شهر. قالت: «القصص العلمية أكثر استعارة في هذا الشهر».\nالنص الثاني: قال طالب: «أرى القصص التاريخية أجمل؛ أحب شخصياتها وأنتظر وقت قراءتها».",
+      "page": null,
+      "original": true,
+      "origin": "platform-original"
+    }
+  },
+  "review": {
+    "status": "independent-model-reviewed",
+    "authorship": "original-content-authored-for-platform",
+    "humanExpertReviewed": false,
+    "scope": "80 general-practice questions, 10 per existing grade-subject path; 80 existing skills with one core practice item before this extension",
+    "officialOutcomeMappingSource": "docs/nafs-curriculum-audit-v12.json",
+    "skillMappingSource": "public/reassessment.json skillGroups plus existing supplemental skillId",
+    "officialOutcomeCoverage": "inherited partial item alignment; does not establish complete coverage of an official outcome",
+    "difficulty": "author estimates only; not empirically calibrated",
+    "assessmentUse": "practice only; not an official NAFS test or a standardized/equated scale",
+    "provenance": "referenceQuestionId identifies the existing skill anchor; it does not indicate copied or rewritten question content",
+    "resourceLink": "resource points to the existing path training resource; these original items do not appear in the linked PDF",
+    "counts": {
+      "questions": 80,
+      "originalPassages": 8,
+      "paths": {
+        "g3-reading": 10,
+        "g3-math": 10,
+        "g6-reading": 10,
+        "g6-math": 10,
+        "g6-science": 10,
+        "g9-reading": 10,
+        "g9-math": 10,
+        "g9-science": 10
+      }
+    },
+    "reviewedAt": "2026-10-31",
+    "independentReview": {
+      "mode": "separate-assistant-agent",
+      "questionsRead": 80,
+      "originalPassagesRead": 8,
+      "tablesRead": 2,
+      "answerKeysCheckedAfterOptionReordering": 80,
+      "blockingFindingsRemaining": 0,
+      "automatedChecker": "scripts/check-practice-extension.mjs",
+      "numericalAndRelationalAnswerChecks": 36,
+      "reviewedFileSha256BeforeMetadataUpdate": "77e66445a3c67c0857c5aa586aae3a559c99451f4d8456aff47507b6f0c92957",
+      "changesFollowingReview": [
+        "Replaced three overly similar items with different applications.",
+        "Made heredity and fully filled packaging conditions explicit.",
+        "Corrected reading wording and used balanced nonperiodic answer positions."
+      ],
+      "limits": "Independent model review only; no human expert approval, item-response calibration, standardized score equivalence, or complete official-outcome coverage is claimed."
+    }
+  }
+}

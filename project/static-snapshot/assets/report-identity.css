@@ -1,0 +1,14 @@
+/* Ministry of Education visual identity, third edition, October 2025.
+   Official font files are not redistributed. A licensed local installation is
+   used when available; the bundled, licensed Arabic fallback remains explicit. */
+@font-face{font-family:MOEReport;src:local('HelveticaNeueW23forSKY-Reg'),local('Helvetica Neue W23 for SKY');font-style:normal;font-weight:400;font-display:block}
+@font-face{font-family:MOEReport;src:local('HelveticaNeueW23foSKY-Bd'),local('HelveticaNeueW23forSKY-Bold'),local('Helvetica Neue W23 for SKY Bold');font-style:normal;font-weight:700;font-display:block}
+:root{--moe-green:#07a869;--moe-blue:#3d7eb9;--moe-teal:#0da9a6;--moe-ink:#15445a;--moe-sand:#c1b489;--moe-grey:#c2c1c1}
+.report-summary-page,.operations-report,.nafs-pdf-content,.nafs-pdf-topline,.nafs-pdf-footer{font-family:MOEReport,Nafs,Arial,sans-serif!important;color:var(--moe-ink)}
+.report-summary-page .summary-completion text,.operations-report svg text{font-family:MOEReport,Nafs,Arial,sans-serif}
+.report-summary-page .summary-footer,.operations-report .operations-footer{border-top:0;padding-top:14px;background-image:linear-gradient(to right,var(--moe-blue),var(--moe-teal),var(--moe-green));background-size:100% 3px;background-position:top;background-repeat:no-repeat}
+.report-summary-page .chart-track i.warm{background:var(--moe-sand)}
+.report-summary-page .chart-track i.medium{background:var(--moe-blue)}
+.report-font-note{font-size:12px;color:#506b78;line-height:1.8;margin:12px 0}.report-font-note a{color:#15445a;text-decoration:underline;text-underline-offset:3px}
+@media screen and (min-width:701px),print{.report-summary-page{padding:58px 58px 30px;gap:10px}.operations-report{padding-top:58px}.operations-report .operations-identity{padding-top:0}}
+@media print{.report-font-note{display:none}.report-summary-page,.report-summary-page *,.operations-report,.operations-report *{print-color-adjust:exact;-webkit-print-color-adjust:exact}.operations-report{padding:0}}

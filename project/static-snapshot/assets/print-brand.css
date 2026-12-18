@@ -1,0 +1,99 @@
+.nafs-print-brand { display:none !important; }
+.print-credit { display:none; }
+@media print {
+  .nafs-print-brand {
+    display:block !important;
+    position:fixed;
+    inset:0;
+    z-index:2147483000;
+    pointer-events:none;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .nafs-print-brand .nafs-print-brand-tile {
+    position:absolute;
+    left:var(--brand-x);
+    top:var(--brand-y);
+    width:55mm;
+    direction:ltr;
+    transform:translateX(-50%);
+    display:block;
+    border:0;
+    margin:-17.05mm 0 0;
+    padding:0;
+    text-decoration:none;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  .nafs-print-brand .nafs-print-brand-tile img {
+    display:block;
+    width:100%;
+    height:auto;
+    max-width:none;
+    margin:0;
+    border:0;
+    opacity:.075;
+  }
+  .nafs-print-brand .nafs-print-brand-number {
+    display:block;
+    width:20mm;
+    margin:0 17.5mm;
+    padding:0;
+    border:0;
+    color:#315d4b;
+    opacity:.24;
+    font:7.5pt/10pt Arial,sans-serif;
+    direction:ltr;
+    unicode-bidi:isolate;
+    text-align:center;
+    white-space:nowrap;
+    text-decoration:none;
+  }
+  /* Keep real educational links above the small number hit areas. The logo
+     itself has no oversized transparent hyperlink rectangle. */
+  body a[href]:not(.nafs-print-brand-number) {
+    position:relative;
+    z-index:2147483001;
+  }
+  .print-credit { display:inline; }
+  .nafs-print-brand .nafs-print-brand-contact {
+    position:absolute;
+    bottom:-12mm;
+    left:50%;
+    transform:translateX(-50%);
+    display:block;
+    width:130mm;
+    height:10mm;
+    line-height:10mm;
+    text-align:center;
+    white-space:nowrap;
+    color:#315d4b;
+    text-decoration:none;
+    font:8pt/10mm Tahoma,sans-serif;
+  }
+  .nafs-print-brand .nafs-print-brand-contact img {
+    display:inline-block;
+    width:16mm;
+    height:auto;
+    vertical-align:middle;
+    margin:0 3mm;
+    opacity:.8;
+  }
+  .nafs-print-brand .nafs-print-brand-contact .nafs-print-brand-number {
+    display:inline-block;
+    vertical-align:middle;
+    margin:0 3mm;
+    opacity:1;
+    font-size:8pt;
+    line-height:10mm;
+  }
+  .sheet-footer { display:block; }
+  .sheet-footer>* { margin-inline-end:10px; }
+  .sheet-footer>a {
+    display:block;
+    width:fit-content;
+    margin-inline-start:0;
+    margin-inline-end:auto;
+    text-align:start;
+  }
+}
