@@ -1,57 +1,48 @@
-# نافس — مستودع التطوير الرئيسي
+# منصة «وِساع» (`v5.0`) — المستودع المستقل
 
-المستودع الخاص للمالك: **anas8273/upgrade-nafes**.
-موقع نافس منشور عبر Cloudflare. [فتح الموقع العام](https://upgrade-nafes.top/)
+المستودع الرسمي لمنصة **«وِساع»** التعليمية السعودية (اختبارات، جدول مواصفات، طباعة A4 وتصدير Word `.docx`، تصحيح ضوئي OMR، شهادات، خطط علاجية، مبادرات صوتية، وتقارير مدرسية وأسرية) مبنية على **Cloudflare Workers + D1 + Static Assets**.
 
-## ابدأ من هنا
+- **الفرع الرئيسي:** `main`
+- **توثيق التسليم والحالة الكاملة (`v5.0`):** [WISAA_HANDOFF_V5_AR.md](WISAA_HANDOFF_V5_AR.md)
+- **تعليمات الوكلاء والمطورين:** [AGENTS.md](AGENTS.md) · [project/AGENTS.md](project/AGENTS.md)
+- **توثيق التشغيل والتصميم:** [project/docs/wisaa/OPERATIONS_AR.md](project/docs/wisaa/OPERATIONS_AR.md) · [project/docs/wisaa/BRAND_GUIDELINES_AR.md](project/docs/wisaa/BRAND_GUIDELINES_AR.md)
 
-تابع التطوير داخل `project/` على الفرع المحلي `review/nafes-post-v26`. يعرض [تقرير مطابقة GitHub وتحكيم بدائل إعادة القياس](project/docs/nafes-audit/remeasure-77/README-AR.md) ما دُمج، وما اختُبر، وشروط الانتقال إلى تجربة مدرسية. توجد [أوامر التشغيل والتحقق](project/README.md) بجانب الشيفرة.
+## البدء السريع (Node.js `>= 22.13.0`)
 
-| المسار | المحتوى |
-|---|---|
-| `project/` | شيفرة التطوير الجارية. بدأ استردادها في الإصدار ١٥، ثم دُمجت التحديثات الموثقة في تقرير المراجعة أعلاه. |
-| `handoff/pending-journey/` | فرق Journey التاريخي للتحقق من منشأ التعديلات؛ التنفيذ الجاري داخل `project/` |
-| `handoff/candidate-history/` | تاريخ إصلاحات أُدمجت بصيغ مطوّرة؛ لا تعِد تطبيقها آليًا |
-| `SOURCE_PROVENANCE.json` | إثبات مصادر الملفات وحدود الاسترجاع |
-| `FILES_SHA256.json` | بصمات ملفات حزمة الاسترجاع الأصلية قبل تعديلات GitHub اللاحقة |
-
-## التشغيل المحلي
-
-من داخل `project/`، استخدم Node.js بإصدار لا يقل عن 22.13.0:
-
-```sh
+```bash
+cd project
 npm ci
-npm run dev -- --host 127.0.0.1 --port 8787
-```
-
-للبناء الأصلي المستقل فقط:
-
-```sh
 node scripts/build-public81-draft.mjs --static-snapshot static-snapshot
+node scripts/dev-public81-draft.mjs --no-build --host 127.0.0.1 --port 8787 --teacher-qa --plan-qa
 ```
 
-أمر `npm run build` يبني غلاف مراجعة Sites، ويُستخدم عند احتياج اختبارات ذلك الغلاف. **لا يُنشر هذا الغلاف إلى الدومين العام.**
+افتح `http://127.0.0.1:8787/wisaa` (وللدخول بحسابات اختبار محلية: `http://127.0.0.1:8787/qa-teacher.html`).
 
-## متابعة المراجعة
+## بنية المستودع
 
-ابدأ من شروط القبول المفتوحة في `project/docs/quality/acceptance.json`. احتُفظ بمواد الاستيراد والتسليمات السابقة في Git لتتبّع القرارات. تعليمات الاستعادة في `HANDOFF_AR.md` تخص تاريخ الاستيراد.
+| المسار | الوصف |
+|---|---|
+| `project/cloudflare/published81/wisaa/` | شيفرة منصة وِساع (API، واجهات، محرك بحث عربي، DOCX/OMR/شهادات، أصول صوتية وبصرية) |
+| `project/cloudflare/published81/modules/` | 14 وحدة أساسية مجمّدة لـ «نافس» محفوظة بالبايت (لا تُعدّل) |
+| `project/cloudflare/migrations/` | ترحيلات قاعدة D1 (`0001..0014`) |
+| `project/static-snapshot/` | لقطة الأصول الثابتة الموثّقة بالبصمات ومناهج PDF |
+| `project/scripts/` | سكربتات البناء وبوابات الاختبار والتحقق |
+| `project/docs/wisaa/` | المراجع المعمارية والتجارية وإيصالات التحقق (`.json`) |
 
-بوابة `check:quality` تتحقق من صحة سجل القبول. بوابة `check:launch` تظل غير ناجحة ما دامت شروط الإطلاق المطلوبة مفتوحة. نجاح استيراد المصدر أو البناء لا يعني اكتمال المنصة.
+## التحقق السريع
 
-## المصدر والنشر
+من داخل `project/` بعد البناء:
 
-GitHub هو مكان متابعة المصدر ابتداءً من هذا النقل. الإشارات داخل مستندات الاسترجاع إلى أن المصدر كان في Sites تصف منشأ الملفات وقت الاسترجاع.
-
-يعرّف سجل المشروع عامل الإنتاج باسم `upgrade-nafes-preview` وعامل القبول الخاص باسم `upgrade-nafes-acceptance`. في ٢٧ نوفمبر ٢٠٢٦ بتوقيت الرياض استجاب الموقع العام بـ٢٠٠ ونطاق القبول الخاص بـ٤٠١ للزائر. تخص شروط القبول ترقية تعديلات الفرع المحلي إلى الإنتاج القائم. [فحص النطاقين](project/docs/nafes-audit/remeasure-77/evidence/cloudflare-site-status.json)
-
-## نسخة الاسترجاع
-
-النسخة الأصلية المرفقة في إصدار `source-handoff-2026-11-10` اسمها بالتحديد `Nafes_Source_Handoff_2026-11-10.zip` وبصمتها:
-
-```text
-3b91ae1ec117ede1f861f72ef12d6c1ec781715ce612a31662b45f020649fbc6
+```bash
+node scripts/check-wisaa-platform.mjs
+node scripts/check-wisaa-question-types.mjs
+node scripts/check-wisaa-initiatives-audio.mjs
+node scripts/check-wisaa-omr.mjs
+node scripts/check-wisaa-complete.mjs
+node scripts/check-wisaa-phase4.mjs
+node scripts/check-wisaa-rc-ops.mjs
+node scripts/check-wisaa-integration.mjs
+node scripts/rehearse-wisaa-release-recovery.mjs
 ```
 
-وسم إصدار الاسترجاع الأول يشير إلى تهيئة المستودع؛ مرفق ZIP المسمى أعلاه هو الحزمة الأصلية الكاملة. لتنزيل المصدر الجاري استخدم فرع `main`.
-
-مهمة الاستيراد داخل `.github/` مخصصة للنقل مرة واحدة، وتتحقق من كل الملفات ومن Git index، وترفض الكتابة فوق العمل الموجود. لا تشغّل المنصة ولا تنشر إلى Cloudflare.
+للتفاصيل الكاملة حول الثوابت التقنية وقائمة الإطلاق التجاري (`EB-01..EB-07`) راجع [WISAA_HANDOFF_V5_AR.md](WISAA_HANDOFF_V5_AR.md).

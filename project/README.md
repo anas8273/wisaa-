@@ -1,38 +1,33 @@
-# تشغيل نافس ومواصلة التطوير
+# تشغيل وتطوير منصة «وِساع» (`v5.0`)
 
-هذا المجلد هو مصدر التطبيق على فرع المراجعة المحلي `review/nafes-post-v26`. يضم رحلة الطالب، ومنشئ الاختبار والفصل للمعلم، ولوحة المدرسة والأسرة، والطباعة والتصدير. يحدد [تقرير المراجعة الحالي](docs/nafes-audit/remeasure-77/README-AR.md) الأعمال المدمجة وحدود النسخة المختبرة. شروط النشر محفوظة في [سجل القبول](docs/quality/acceptance.json).
+هذا المجلد (`project/`) هو المصدر الفعلي لمنصة **«وِساع» v5.0** على Cloudflare Workers + D1 + Static Assets. راجع [دليل التسليم الشامل](../WISAA_HANDOFF_V5_AR.md) و[تعليمات الوكلاء](AGENTS.md) و[دليل التشغيل](docs/wisaa/OPERATIONS_AR.md).
 
-يعمل موقع نافس العام عبر Cloudflare، وللمشروع نطاق قبول خاص يطلب المصادقة. تعديلات ما بعد الإصدار ٢٦ متاحة محليًا، وتخصها شروط الترقية العشرة. الرقم ٢٥ المذكور في سجل مختبر Sites يخص تاريخ ذلك المختبر. [الموقع العام](https://upgrade-nafes.top/) · [نطاق القبول الخاص](https://acceptance.upgrade-nafes.top/) · [التحقق المباشر](docs/nafes-audit/remeasure-77/evidence/cloudflare-site-status.json)
+## التثبيت والبناء والتشغيل المحلي
 
-## معاينة بدائل إعادة القياس
+يتطلب **Node.js `>= 22.13.0`**:
 
-افتح [استمارة تحكيم المهارات الـ٧٧](docs/nafes-audit/remeasure-77/تحكيم-المهارات-77.html) محليًا لحل البنود وتسجيل القرارات. لتجربتها داخل رحلة نافس من مجلد المشروع بعد تثبيت الحزم، شغّل الأمر التالي.
-
-```sh
-npm run review:remeasure
-```
-
-تفتح [المعاينة المحلية](http://127.0.0.1:8788) بنكًا من ٢٦٤١ سؤالًا يشمل ٧٩ سؤالًا جديدًا محجوزًا لإعادة القياس ومعلقًا للتحكيم. يحتفظ التطبيق الاعتيادي ببنكه ذي ٢٥٦٢ سؤالًا. يوقف Ctrl+C جلسة المعاينة. [التغيرات وأدلتها](docs/nafes-audit/remeasure-77/README-AR.md)
-
-## معاينة محلية
-
-من هذا المجلد وباستخدام Node.js ابتداءً من 22.13 وشجرة الحزم المثبتة في `package-lock.json`، شغّل الأوامر التالية. يلزم `npm ci` عند إعداد نسخة جديدة.
-
-```sh
+```bash
 npm ci
-npm run dev -- --host 127.0.0.1 --port 8787
+node scripts/build-public81-draft.mjs --static-snapshot static-snapshot
+node scripts/dev-public81-draft.mjs --no-build --host 127.0.0.1 --port 8787 --teacher-qa --plan-qa
 ```
 
-افتح [المعاينة المحلية](http://127.0.0.1:8787). يبني هذا الأمر التطبيق من لقطة الأصول المحفوظة ويستخدم قاعدة مؤقتة. يمكن إضافة `--teacher-qa` إلى أمر التطوير لتجربة حسابات محلية اصطناعية.
+- الواجهة الرئيسية: `http://127.0.0.1:8787/wisaa`
+- حسابات التجربة المحلية: `http://127.0.0.1:8787/qa-teacher.html`
 
-## البناء والتحقق
+## أوامر البناء والتحقق
 
-| الغرض | الأمر | الناتج |
-|---|---|---|
-| بناء التطبيق بهوية Google الأصلية | `node scripts/build-public81-draft.mjs --static-snapshot static-snapshot` | `dist/public-draft/worker.js` وأصوله |
-| تشغيل البناء الأصلي الموجود | `npm start -- --host 127.0.0.1 --port 8787` | معاينة محلية من `dist/public-draft` |
-| بناء غلاف المراجعة الخاص وتشغيل فحوص البرمجيات | `npm run check:release` | `dist/server/index.js` و`dist/client` وتقارير داخل `.sites-runtime/release-checks` |
-| فحص سجل القبول وبصمات أدلته | `npm run check:quality` | `valid` لسلامة السجل و`ready` لاكتمال الشروط |
-| حسم قرار النشر | `npm run check:launch` | رمز 2 مع سجل صالح وشروط لازالت مفتوحة |
+| الغرض | الأمر |
+|---|---|
+| بناء حزمة Cloudflare Workers الإنتاجية | `node scripts/build-public81-draft.mjs --static-snapshot static-snapshot` |
+| تشغيل البناء الجاهز محليًا | `npm start -- --host 127.0.0.1 --port 8787` |
+| فحوص المنصة والأنواع والصوتيات وOMR | `node scripts/check-wisaa-platform.mjs` · `check-wisaa-question-types.mjs` · `check-wisaa-initiatives-audio.mjs` · `check-wisaa-omr.mjs` |
+| فحوص التكامل والمرحلة 4 والعمليات | `node scripts/check-wisaa-complete.mjs` · `check-wisaa-phase4.mjs` · `check-wisaa-rc-ops.mjs` · `check-wisaa-integration.mjs` |
+| تمرين الترقية والتراجع والاستعادة | `node scripts/rehearse-wisaa-release-recovery.mjs` |
+| فحوص المتصفح والمرئيات (Chrome CDP) | `node scripts/check-wisaa-browser-e2e.mjs` · `node scripts/capture-wisaa-visual.mjs <URL> --strict` |
+| فحص مستندات Word/PDF (Windows + Word 16) | `node scripts/check-wisaa-documents.mjs` |
 
-يعيد بناء المراجعة إنشاء `dist` ويحفظ نسخة العامل الأصلي لفحوص الانحدار في `.sites-runtime/public81-draft-build/canonical-worker.js`. لتشغيل المعاينة بعده استخدم `npm run dev`. ضع التغييرات في `cloudflare/published81` أو خدمة المنتج المعنية، واترك الأصول الأصلية المثبتة بالبصمات في `modules` مصدرًا تاريخيًا. راجع [تعليمات العمل](AGENTS.md) و[طريقة مراجعة كل محور](docs/quality/NAFES_WORKFLOW_AR.md).
+## ضوابط أساسية
+- الإبقاء على حجم `dist/public-draft/worker.js` المضغوط (`gz9`) `<= 2.75 MiB`.
+- عدم تعديل وحدات `cloudflare/published81/modules/` الـ 14 المجمّدة.
+- عدم كتابة أي مفاتيح API أو أسرار في الملفات المتتبّعة.
