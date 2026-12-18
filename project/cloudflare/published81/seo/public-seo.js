@@ -247,6 +247,9 @@ export function withPublicSeo(worker) {
           || (url.protocol === 'https:' && (url.hostname === 'wisaa.sa' || url.hostname === 'www.wisaa.sa'))
         )
       );
+      if (isWisaaPublicHost && ['GET', 'HEAD'].includes(request.method) && path === '/') {
+        return Response.redirect(url.origin + '/wisaa' + url.search, 302);
+      }
       if (isWisaaPublicHost && ['GET', 'HEAD'].includes(request.method) && path === '/robots.txt') {
         return new Response(request.method === 'HEAD' ? null : buildWisaaDomainRobots(url.origin), {
           headers: {

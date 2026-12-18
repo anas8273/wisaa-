@@ -12,6 +12,12 @@
   "compatibility_date": "2026-12-18",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "wisaa.upgrade-nafes.top",
+      "custom_domain": true
+    }
+  ],
   "observability": {
     "enabled": true,
     "logs": {
@@ -39,8 +45,8 @@
     "binding": "AI"
   },
   "vars": {
-    "CLASSROOM_ORIGIN": "https://wisaa-preview.upgrade-sa-academic.workers.dev",
-    "WISAA_PUBLIC_ORIGIN": "https://wisaa-preview.upgrade-sa-academic.workers.dev",
+    "CLASSROOM_ORIGIN": "https://wisaa.upgrade-nafes.top",
+    "WISAA_PUBLIC_ORIGIN": "https://wisaa.upgrade-nafes.top",
     "CLASSROOM_ENABLED": "1",
     "CLASSROOM_PLANS_ENABLED": "1",
     "CLASSROOM_SCHOOL_ENABLED": "1",
