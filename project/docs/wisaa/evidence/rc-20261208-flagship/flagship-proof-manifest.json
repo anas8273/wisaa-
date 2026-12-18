@@ -1,0 +1,1804 @@
+{
+  "generatedAt": "2026-12-08T16:04:26.837Z",
+  "origin": "http://127.0.0.1:8791",
+  "shots": [
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-landing-1280-light.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-landing-1280-light-full.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-landing-1280-stage02.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-landing-1280-stage04.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-landing-1280-dark.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-landing-390-light.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-home-1280-light.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-home-1280-light-full.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-home-1280-dark.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-home-390-light.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-create-1280-light.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-create-1280-dark.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-create-390-light.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-language-lab-1280-light.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-language-lab-1280-dark.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-language-lab-390-light.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-model-play-1280-light.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-model-play-1280-dark.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-model-play-390-light.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-pro-1280-light.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-pro-1280-light-full.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-pro-1280-dark.png",
+    "docs/wisaa/evidence/rc-20261208-flagship/wisaa-pro-390-light.png"
+  ],
+  "checks": {
+    "landing": {
+      "light": {
+        "cw": 1280,
+        "sw": 1280,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "light",
+        "h1": "من جدول المواصفات إلى الاختبار والتقرير الموثق",
+        "brokenImgs": [],
+        "headerH": 57,
+        "totalControls": 51,
+        "undersizedCount": 42,
+        "undersized": [
+          {
+            "tag": "a",
+            "cls": "wisaa-brand-link ws-brand",
+            "text": "وِساع",
+            "w": 91,
+            "h": 40
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "المنتج",
+            "w": 35,
+            "h": 37
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "الدورة التعليمية",
+            "w": 88,
+            "h": 37
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "المناهج وقياس",
+            "w": 87,
+            "h": 37
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "للمدارس",
+            "w": 51,
+            "h": 37
+          },
+          {
+            "tag": "button",
+            "cls": "ws-icon-btn",
+            "text": "المظهر: تلقائي حسب الجهاز — اضغط للت",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "tag": "a",
+            "cls": "ws-login-link",
+            "text": "دخول المعلم",
+            "w": 98,
+            "h": 36
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-btn-primary ws-cta-pill",
+            "text": "ابدأ مجانًا",
+            "w": 84,
+            "h": 36
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-tab is-active",
+            "text": "٠١ جدول المواصفات",
+            "w": 129,
+            "h": 34
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-tab",
+            "text": "٠٢ ورقة الاختبار (A4)",
+            "w": 131,
+            "h": 34
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-tab",
+            "text": "٠٣ تصحيح OMR والحي",
+            "w": 147,
+            "h": 34
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-tab",
+            "text": "٠٤ التحليل والعلاج",
+            "w": 118,
+            "h": 34
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-chip is-on",
+            "text": "متوازن (٢٠)",
+            "w": 78,
+            "h": 32
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-chip",
+            "text": "تحليل عالٍ (٣٠)",
+            "w": 99,
+            "h": 32
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-chip",
+            "text": "نهائي (٦٠)",
+            "w": 69,
+            "h": 32
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "افتح جدول المواصفات الكامل ←",
+            "w": 166,
+            "h": 22
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "جدول المواصفات ←",
+            "w": 142,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "معالج الإنشاء ←",
+            "w": 115,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "التصحيح و OMR ←",
+            "w": 135,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "النتائج والخطط ←",
+            "w": 125,
+            "h": 38
+          }
+        ],
+        "zeroOpacitySections": []
+      },
+      "dark": {
+        "cw": 1280,
+        "sw": 1280,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "dark",
+        "h1": "من جدول المواصفات إلى الاختبار والتقرير الموثق",
+        "brokenImgs": [],
+        "headerH": 57,
+        "totalControls": 51,
+        "undersizedCount": 42,
+        "undersized": [
+          {
+            "tag": "a",
+            "cls": "wisaa-brand-link ws-brand",
+            "text": "وِساع",
+            "w": 91,
+            "h": 40
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "المنتج",
+            "w": 35,
+            "h": 36
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "الدورة التعليمية",
+            "w": 88,
+            "h": 36
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "المناهج وقياس",
+            "w": 87,
+            "h": 36
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "للمدارس",
+            "w": 51,
+            "h": 36
+          },
+          {
+            "tag": "button",
+            "cls": "ws-icon-btn",
+            "text": "المظهر: داكن — اضغط للتبديل إلى: فات",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "tag": "a",
+            "cls": "ws-login-link",
+            "text": "دخول المعلم",
+            "w": 98,
+            "h": 36
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-btn-primary ws-cta-pill",
+            "text": "ابدأ مجانًا",
+            "w": 84,
+            "h": 36
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-tab is-active",
+            "text": "٠١ جدول المواصفات",
+            "w": 129,
+            "h": 34
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-tab",
+            "text": "٠٢ ورقة الاختبار (A4)",
+            "w": 131,
+            "h": 34
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-tab",
+            "text": "٠٣ تصحيح OMR والحي",
+            "w": 147,
+            "h": 34
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-tab",
+            "text": "٠٤ التحليل والعلاج",
+            "w": 118,
+            "h": 34
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-chip is-on",
+            "text": "متوازن (٢٠)",
+            "w": 78,
+            "h": 32
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-chip",
+            "text": "تحليل عالٍ (٣٠)",
+            "w": 99,
+            "h": 32
+          },
+          {
+            "tag": "button",
+            "cls": "ws-cv-chip",
+            "text": "نهائي (٦٠)",
+            "w": 69,
+            "h": 32
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "افتح جدول المواصفات الكامل ←",
+            "w": 166,
+            "h": 21
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "جدول المواصفات ←",
+            "w": 142,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "معالج الإنشاء ←",
+            "w": 115,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "التصحيح و OMR ←",
+            "w": 135,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "",
+            "text": "النتائج والخطط ←",
+            "w": 125,
+            "h": 38
+          }
+        ],
+        "zeroOpacitySections": []
+      },
+      "mobile": {
+        "cw": 390,
+        "sw": 390,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "light",
+        "h1": "من جدول المواصفات إلى الاختبار والتقرير الموثق",
+        "brokenImgs": [],
+        "headerH": 57,
+        "totalControls": 47,
+        "undersizedCount": 0,
+        "undersized": [],
+        "zeroOpacitySections": []
+      },
+      "stageCheck": {
+        "tabCount": 4,
+        "stages": [
+          {
+            "label": "٠١ جدول المواصفات",
+            "stageAttr": "",
+            "selected": "true",
+            "panelText": "مصفوفة جدول المواصفات وتوزيع بلوم٢٠ سؤالًا · ٢٠ درجة · توزيع متوازن على ٣ وحدات متوازن (٢٠"
+          },
+          {
+            "label": "٠٢ ورقة الاختبار (A4)",
+            "stageAttr": "",
+            "selected": "true",
+            "panelText": "ورقة الاختبار السعودية (A4) — ٤ نماذج بمفاتيح مستقلةالنموذج أ — ترتيب أسئلة وخيارات مستقل "
+          },
+          {
+            "label": "٠٣ تصحيح OMR والحي",
+            "stageAttr": "",
+            "selected": "true",
+            "panelText": "تصحيح OMR (حتى ٦٠ خانة) + استجابات الجلسة الحيةموضع واحد ملتبس ينتظر قرار المعلم ولا يُصفّ"
+          },
+          {
+            "label": "٠٤ التحليل والعلاج",
+            "stageAttr": "",
+            "selected": "true",
+            "panelText": "تحليل المهارات ← خطة علاجية وكراسة طالب وتقرير موثّقاضغط على أي مهارة لمعاينة حزمة التدخل "
+          }
+        ]
+      }
+    },
+    "home": {
+      "light": {
+        "cw": 1280,
+        "sw": 1280,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "light",
+        "h1": "مقصورة التقويم والاختبارات",
+        "brokenImgs": [],
+        "headerH": 57,
+        "totalControls": 88,
+        "undersizedCount": 71,
+        "undersized": [
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-brand",
+            "text": "وِساع",
+            "w": 227,
+            "h": 28
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-btn-primary wisaa-sb-create",
+            "text": "أنشئ اختبارًا جديدًا",
+            "w": 227,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link is-active",
+            "text": "الرئيسية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مكتبتي",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مساحة الطالب",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "المنهج",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "اختبارات قياس",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "تدريب نافس",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "نماذج المعلمين",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "جدول المواصفات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مُجمّع الاختبارات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الجلسة الحية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "النتائج والخطط",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "التقارير والشواهد",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "كل الأدوات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مختبر الكلمات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "المبادرات التفاعلية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "إدارة المدرسة",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الباقات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-acct-signin",
+            "text": "دخول المعلم",
+            "w": 231,
+            "h": 34
+          }
+        ],
+        "zeroOpacitySections": []
+      },
+      "dark": {
+        "cw": 1280,
+        "sw": 1280,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "dark",
+        "h1": "مقصورة التقويم والاختبارات",
+        "brokenImgs": [],
+        "headerH": 57,
+        "totalControls": 88,
+        "undersizedCount": 71,
+        "undersized": [
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-brand",
+            "text": "وِساع",
+            "w": 227,
+            "h": 28
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-btn-primary wisaa-sb-create",
+            "text": "أنشئ اختبارًا جديدًا",
+            "w": 227,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link is-active",
+            "text": "الرئيسية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مكتبتي",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مساحة الطالب",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "المنهج",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "اختبارات قياس",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "تدريب نافس",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "نماذج المعلمين",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "جدول المواصفات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مُجمّع الاختبارات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الجلسة الحية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "النتائج والخطط",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "التقارير والشواهد",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "كل الأدوات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مختبر الكلمات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "المبادرات التفاعلية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "إدارة المدرسة",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الباقات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-acct-signin",
+            "text": "دخول المعلم",
+            "w": 231,
+            "h": 34
+          }
+        ],
+        "zeroOpacitySections": []
+      },
+      "mobile": {
+        "cw": 390,
+        "sw": 390,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "light",
+        "h1": "مقصورة التقويم والاختبارات",
+        "brokenImgs": [],
+        "headerH": 57,
+        "totalControls": 73,
+        "undersizedCount": 0,
+        "undersized": [],
+        "zeroOpacitySections": []
+      },
+      "homeDetails": {
+        "hasSidebar": true,
+        "sidebarRect": {
+          "x": 0,
+          "w": 1280,
+          "h": 2508
+        },
+        "headerH": 57,
+        "pipelineCount": 5
+      }
+    },
+    "create": {
+      "light": {
+        "cw": 1280,
+        "sw": 1280,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "light",
+        "h1": "ماذا تريد أن تنشئ؟",
+        "brokenImgs": [],
+        "headerH": 76,
+        "totalControls": 9,
+        "undersizedCount": 4,
+        "undersized": [
+          {
+            "tag": "button",
+            "cls": "cw-round cw-back-btn",
+            "text": "رجوع",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "cw-round",
+            "text": "ابدأ من جديد",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "cw-round",
+            "text": "المظهر: فاتح — اضغط للتبديل إلى: تلق",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "cw-round",
+            "text": "إغلاق",
+            "w": 38,
+            "h": 38
+          }
+        ],
+        "zeroOpacitySections": []
+      },
+      "dark": {
+        "cw": 1280,
+        "sw": 1280,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "dark",
+        "h1": "ماذا تريد أن تنشئ؟",
+        "brokenImgs": [],
+        "headerH": 76,
+        "totalControls": 9,
+        "undersizedCount": 4,
+        "undersized": [
+          {
+            "tag": "button",
+            "cls": "cw-round cw-back-btn",
+            "text": "رجوع",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "cw-round",
+            "text": "ابدأ من جديد",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "cw-round",
+            "text": "المظهر: داكن — اضغط للتبديل إلى: فات",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "cw-round",
+            "text": "إغلاق",
+            "w": 38,
+            "h": 38
+          }
+        ],
+        "zeroOpacitySections": []
+      },
+      "mobile": {
+        "cw": 390,
+        "sw": 390,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "light",
+        "h1": "ماذا تريد أن تنشئ؟",
+        "brokenImgs": [],
+        "headerH": 71,
+        "totalControls": 9,
+        "undersizedCount": 0,
+        "undersized": [],
+        "zeroOpacitySections": []
+      },
+      "createDetails": {
+        "sheetSelector": "cw-live-desk",
+        "sheetVisibleStep1": true,
+        "sheetRect": {
+          "x": 20,
+          "y": 93,
+          "w": 650,
+          "h": 523
+        },
+        "formRect": {
+          "x": 690,
+          "y": 93,
+          "w": 570,
+          "h": 423
+        }
+      }
+    },
+    "languageLab": {
+      "light": {
+        "cw": 1280,
+        "sw": 1280,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "light",
+        "h1": "مختبر الكلمات والنطق الإنجليزي",
+        "brokenImgs": [],
+        "headerH": 57,
+        "totalControls": 221,
+        "undersizedCount": 182,
+        "undersized": [
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-brand",
+            "text": "وِساع",
+            "w": 227,
+            "h": 28
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-btn-primary wisaa-sb-create",
+            "text": "أنشئ اختبارًا جديدًا",
+            "w": 227,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الرئيسية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مكتبتي",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مساحة الطالب",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "المنهج",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "اختبارات قياس",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "تدريب نافس",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "نماذج المعلمين",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "جدول المواصفات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مُجمّع الاختبارات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الجلسة الحية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "النتائج والخطط",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "التقارير والشواهد",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "كل الأدوات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link is-active",
+            "text": "مختبر الكلمات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "المبادرات التفاعلية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "إدارة المدرسة",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الباقات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-acct-signin",
+            "text": "دخول المعلم",
+            "w": 231,
+            "h": 34
+          }
+        ],
+        "zeroOpacitySections": []
+      },
+      "dark": {
+        "cw": 1280,
+        "sw": 1280,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "dark",
+        "h1": "مختبر الكلمات والنطق الإنجليزي",
+        "brokenImgs": [],
+        "headerH": 57,
+        "totalControls": 221,
+        "undersizedCount": 182,
+        "undersized": [
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-brand",
+            "text": "وِساع",
+            "w": 227,
+            "h": 28
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-btn-primary wisaa-sb-create",
+            "text": "أنشئ اختبارًا جديدًا",
+            "w": 227,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الرئيسية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مكتبتي",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مساحة الطالب",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "المنهج",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "اختبارات قياس",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "تدريب نافس",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "نماذج المعلمين",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "جدول المواصفات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مُجمّع الاختبارات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الجلسة الحية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "النتائج والخطط",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "التقارير والشواهد",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "كل الأدوات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link is-active",
+            "text": "مختبر الكلمات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "المبادرات التفاعلية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "إدارة المدرسة",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الباقات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-acct-signin",
+            "text": "دخول المعلم",
+            "w": 231,
+            "h": 34
+          }
+        ],
+        "zeroOpacitySections": []
+      },
+      "mobile": {
+        "cw": 390,
+        "sw": 390,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "light",
+        "h1": "مختبر الكلمات والنطق الإنجليزي",
+        "brokenImgs": [],
+        "headerH": 57,
+        "totalControls": 206,
+        "undersizedCount": 0,
+        "undersized": [],
+        "zeroOpacitySections": []
+      },
+      "labDetails": {
+        "bottomLeftFixed": [],
+        "lettersDir": "ltr",
+        "activeTileBg": "rgb(12, 43, 36)",
+        "activeStrongFg": "rgb(255, 255, 255)",
+        "activeTileContrast": 15.14,
+        "activeTileBgDark": "rgb(224, 176, 92)",
+        "activeStrongFgDark": "rgb(10, 20, 18)",
+        "activeTileContrastDark": 9.39
+      }
+    },
+    "modelPlay": {
+      "light": {
+        "cw": 1280,
+        "sw": 1280,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "light",
+        "h1": "ما ناتج 3.25 − 1.8؟",
+        "brokenImgs": [],
+        "headerH": 68,
+        "totalControls": 14,
+        "undersizedCount": 8,
+        "undersized": [
+          {
+            "tag": "a",
+            "cls": "wisaa-icon-btn",
+            "text": "خروج إلى صفحة النموذج",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "wisaa-icon-btn",
+            "text": "وضع العرض على السبورة (ملء الشاشة)",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "wisaa-icon-btn",
+            "text": "كتم الصوت",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "wisaa-icon-btn",
+            "text": "الانتقال السريع بين الأسئلة",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "wc-mode-btn is-on",
+            "text": "تدريب فوري (شرح وتلميح)",
+            "w": 179,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "wc-mode-btn",
+            "text": "محاكاة بالوقت (٢٠ د)",
+            "w": 148,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "wc-flag-btn",
+            "text": "علّم للمراجعة",
+            "w": 115,
+            "h": 34
+          },
+          {
+            "tag": "summary",
+            "cls": "",
+            "text": "تلميح",
+            "w": 910,
+            "h": 28
+          }
+        ],
+        "zeroOpacitySections": []
+      },
+      "dark": {
+        "cw": 1280,
+        "sw": 1280,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "dark",
+        "h1": "ما ناتج 3.25 − 1.8؟",
+        "brokenImgs": [],
+        "headerH": 68,
+        "totalControls": 14,
+        "undersizedCount": 8,
+        "undersized": [
+          {
+            "tag": "a",
+            "cls": "wisaa-icon-btn",
+            "text": "خروج إلى صفحة النموذج",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "wisaa-icon-btn",
+            "text": "وضع العرض على السبورة (ملء الشاشة)",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "wisaa-icon-btn",
+            "text": "كتم الصوت",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "wisaa-icon-btn",
+            "text": "الانتقال السريع بين الأسئلة",
+            "w": 38,
+            "h": 38
+          },
+          {
+            "tag": "button",
+            "cls": "wc-mode-btn is-on",
+            "text": "تدريب فوري (شرح وتلميح)",
+            "w": 179,
+            "h": 37
+          },
+          {
+            "tag": "button",
+            "cls": "wc-mode-btn",
+            "text": "محاكاة بالوقت (٢٠ د)",
+            "w": 148,
+            "h": 37
+          },
+          {
+            "tag": "button",
+            "cls": "wc-flag-btn",
+            "text": "علّم للمراجعة",
+            "w": 115,
+            "h": 33
+          },
+          {
+            "tag": "summary",
+            "cls": "",
+            "text": "تلميح",
+            "w": 910,
+            "h": 26
+          }
+        ],
+        "zeroOpacitySections": []
+      },
+      "mobile": {
+        "cw": 390,
+        "sw": 390,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "light",
+        "h1": "ما ناتج 3.25 − 1.8؟",
+        "brokenImgs": [],
+        "headerH": 119,
+        "totalControls": 14,
+        "undersizedCount": 0,
+        "undersized": [],
+        "zeroOpacitySections": []
+      },
+      "playDetails": {
+        "optionCount": 4,
+        "options": [
+          {
+            "cls": "wc-opt",
+            "bg": "rgb(255, 255, 255)",
+            "border": "rgba(13, 36, 31, 0.16)",
+            "text": "أ2.45"
+          },
+          {
+            "cls": "wc-opt",
+            "bg": "rgb(255, 255, 255)",
+            "border": "rgba(13, 36, 31, 0.16)",
+            "text": "ب1.55"
+          },
+          {
+            "cls": "wc-opt",
+            "bg": "rgb(255, 255, 255)",
+            "border": "rgba(13, 36, 31, 0.16)",
+            "text": "ج2.55"
+          },
+          {
+            "cls": "wc-opt",
+            "bg": "rgb(255, 255, 255)",
+            "border": "rgba(13, 36, 31, 0.16)",
+            "text": "د1.45"
+          }
+        ]
+      }
+    },
+    "pro": {
+      "light": {
+        "cw": 1280,
+        "sw": 1280,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "light",
+        "h1": "باقات وِساع للمعلم والمدرسة",
+        "brokenImgs": [],
+        "headerH": 57,
+        "totalControls": 46,
+        "undersizedCount": 43,
+        "undersized": [
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-brand",
+            "text": "وِساع",
+            "w": 227,
+            "h": 28
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-btn-primary wisaa-sb-create",
+            "text": "أنشئ اختبارًا جديدًا",
+            "w": 227,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الرئيسية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مكتبتي",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مساحة الطالب",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "المنهج",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "اختبارات قياس",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "تدريب نافس",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "نماذج المعلمين",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "جدول المواصفات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مُجمّع الاختبارات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الجلسة الحية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "النتائج والخطط",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "التقارير والشواهد",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "كل الأدوات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مختبر الكلمات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "المبادرات التفاعلية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "إدارة المدرسة",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link is-active",
+            "text": "الباقات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-acct-signin",
+            "text": "دخول المعلم",
+            "w": 231,
+            "h": 34
+          }
+        ],
+        "zeroOpacitySections": []
+      },
+      "dark": {
+        "cw": 1280,
+        "sw": 1280,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "dark",
+        "h1": "باقات وِساع للمعلم والمدرسة",
+        "brokenImgs": [],
+        "headerH": 57,
+        "totalControls": 46,
+        "undersizedCount": 43,
+        "undersized": [
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-brand",
+            "text": "وِساع",
+            "w": 227,
+            "h": 28
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-btn-primary wisaa-sb-create",
+            "text": "أنشئ اختبارًا جديدًا",
+            "w": 227,
+            "h": 38
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الرئيسية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مكتبتي",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مساحة الطالب",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "المنهج",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "اختبارات قياس",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "تدريب نافس",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "نماذج المعلمين",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "جدول المواصفات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مُجمّع الاختبارات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "الجلسة الحية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "النتائج والخطط",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "التقارير والشواهد",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "كل الأدوات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "مختبر الكلمات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "المبادرات التفاعلية",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link",
+            "text": "إدارة المدرسة",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-sb-link is-active",
+            "text": "الباقات",
+            "w": 235,
+            "h": 27
+          },
+          {
+            "tag": "a",
+            "cls": "wisaa-acct-signin",
+            "text": "دخول المعلم",
+            "w": 231,
+            "h": 34
+          }
+        ],
+        "zeroOpacitySections": []
+      },
+      "mobile": {
+        "cw": 390,
+        "sw": 390,
+        "overflowPx": 0,
+        "dir": "rtl",
+        "theme": "light",
+        "h1": "باقات وِساع للمعلم والمدرسة",
+        "brokenImgs": [],
+        "headerH": 57,
+        "totalControls": 31,
+        "undersizedCount": 0,
+        "undersized": [],
+        "zeroOpacitySections": []
+      },
+      "proDetails": {
+        "cardCount": 18,
+        "cards": [
+          {
+            "cls": "sp-tier",
+            "opacity": "1",
+            "h": 591,
+            "title": "المجاني الآن"
+          },
+          {
+            "cls": "sp-tier-top",
+            "opacity": "1",
+            "h": 99,
+            "title": "المجاني الآن"
+          },
+          {
+            "cls": "sp-tier-idx",
+            "opacity": "1",
+            "h": 20,
+            "title": ""
+          },
+          {
+            "cls": "sp-tier-sub",
+            "opacity": "1",
+            "h": 41,
+            "title": ""
+          },
+          {
+            "cls": "sp-tier-meta",
+            "opacity": "1",
+            "h": 69,
+            "title": ""
+          },
+          {
+            "cls": "sp-tier-limits",
+            "opacity": "1",
+            "h": 69,
+            "title": ""
+          },
+          {
+            "cls": "sp-tier sp-tier--featured",
+            "opacity": "1",
+            "h": 591,
+            "title": "باقة المعلم"
+          },
+          {
+            "cls": "sp-tier-top",
+            "opacity": "1",
+            "h": 153,
+            "title": "باقة المعلم"
+          },
+          {
+            "cls": "sp-tier-head-row",
+            "opacity": "1",
+            "h": 34,
+            "title": ""
+          },
+          {
+            "cls": "sp-tier-sub",
+            "opacity": "1",
+            "h": 41,
+            "title": ""
+          },
+          {
+            "cls": "sp-tier-meta",
+            "opacity": "1",
+            "h": 86,
+            "title": ""
+          },
+          {
+            "cls": "sp-tier-limits",
+            "opacity": "1",
+            "h": 69,
+            "title": ""
+          },
+          {
+            "cls": "sp-tier",
+            "opacity": "1",
+            "h": 591,
+            "title": "باقة المدرسة"
+          },
+          {
+            "cls": "sp-tier-top",
+            "opacity": "1",
+            "h": 99,
+            "title": "باقة المدرسة"
+          },
+          {
+            "cls": "sp-tier-idx",
+            "opacity": "1",
+            "h": 20,
+            "title": ""
+          },
+          {
+            "cls": "sp-tier-sub",
+            "opacity": "1",
+            "h": 41,
+            "title": ""
+          },
+          {
+            "cls": "sp-tier-meta",
+            "opacity": "1",
+            "h": 69,
+            "title": ""
+          },
+          {
+            "cls": "sp-tier-limits",
+            "opacity": "1",
+            "h": 69,
+            "title": ""
+          }
+        ],
+        "tbdMatches": 0
+      }
+    }
+  },
+  "errors": []
+}

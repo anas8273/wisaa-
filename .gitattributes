@@ -1,0 +1,2 @@
+# Preserve the hash-pinned recovered source and assets byte-for-byte on Windows too.
+* -text

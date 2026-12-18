@@ -1,0 +1,107 @@
+[
+  {
+    "group": "math-primary",
+    "url": "/figures/fresh28-gap-primary-fraction.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-primary-fraction.png"
+  },
+  {
+    "group": "math-primary",
+    "url": "/figures/fresh28-gap-primary-area.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-primary-area.png"
+  },
+  {
+    "group": "math-primary",
+    "url": "/figures/fresh28-gap-primary-books.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-primary-books.png"
+  },
+  {
+    "group": "math-primary",
+    "url": "/figures/fresh28-gap-primary-water.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-primary-water.png"
+  },
+  {
+    "group": "math-primary",
+    "url": "/figures/fresh28-gap-primary-point.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-primary-point.png"
+  },
+  {
+    "group": "math-primary",
+    "url": "/figures/fresh28-gap-primary-pentagon.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-primary-pentagon.png"
+  },
+  {
+    "group": "math-middle",
+    "url": "/figures/gap-g9-math-cube-net.svg",
+    "png": "docs/visual-review/gap-figures/gap-g9-math-cube-net.png"
+  },
+  {
+    "group": "math-middle",
+    "url": "/figures/gap-g9-math-parallels.svg",
+    "png": "docs/visual-review/gap-figures/gap-g9-math-parallels.png"
+  },
+  {
+    "group": "math-middle",
+    "url": "/figures/gap-g9-math-bars.svg",
+    "png": "docs/visual-review/gap-figures/gap-g9-math-bars.png"
+  },
+  {
+    "group": "science-primary",
+    "url": "/figures/fresh28-gap-g6-science-cell.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-g6-science-cell.png"
+  },
+  {
+    "group": "science-primary",
+    "url": "/figures/fresh28-gap-g6-science-waves.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-g6-science-waves.png"
+  },
+  {
+    "group": "science-primary",
+    "url": "/figures/fresh28-gap-g6-science-reflection.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-g6-science-reflection.png"
+  },
+  {
+    "group": "science-primary",
+    "url": "/figures/fresh28-gap-g6-science-circuit.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-g6-science-circuit.png"
+  },
+  {
+    "group": "science-primary",
+    "url": "/figures/fresh28-gap-g6-science-life.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-g6-science-life.png"
+  },
+  {
+    "group": "science-primary",
+    "url": "/figures/fresh28-gap-g6-science-magnets.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-g6-science-magnets.png"
+  },
+  {
+    "group": "science-middle",
+    "url": "/figures/fresh28-gap-g9-atom.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-g9-atom.png"
+  },
+  {
+    "group": "science-middle",
+    "url": "/figures/fresh28-gap-g9-lattice.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-g9-lattice.png"
+  },
+  {
+    "group": "science-middle",
+    "url": "/figures/fresh28-gap-g9-fault.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-g9-fault.png"
+  },
+  {
+    "group": "science-middle",
+    "url": "/figures/fresh28-gap-g9-refraction.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-g9-refraction.png"
+  },
+  {
+    "group": "science-middle",
+    "url": "/figures/fresh28-gap-g9-parallel.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-g9-parallel.png"
+  },
+  {
+    "group": "science-middle",
+    "url": "/figures/fresh28-gap-g9-carbon.svg",
+    "png": "docs/visual-review/gap-figures/fresh28-gap-g9-carbon.png"
+  }
+]

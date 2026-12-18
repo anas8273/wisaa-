@@ -1,0 +1,292 @@
+{
+  "recordedAt": "2026-11-08T18:21:37.226Z",
+  "passed": true,
+  "totalQuestions": 2295,
+  "newComputedQuestions": 512,
+  "newSvgDiagrams": 89,
+  "checks": [
+    {
+      "name": "full-final-client-through-immutable-growth-patch-and-variety-runtime",
+      "pass": true,
+      "questions": 2295,
+      "newComputedQuestions": 512
+    },
+    {
+      "path": "g3-math",
+      "layout": "classic",
+      "questions": 388,
+      "newComputedQuestions": 0,
+      "diagrams": 9,
+      "dataTables": 3,
+      "studentPages": 66,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g3-math",
+      "layout": "sidebar",
+      "questions": 388,
+      "newComputedQuestions": 0,
+      "diagrams": 9,
+      "dataTables": 3,
+      "studentPages": 66,
+      "matchingBubbles": true,
+      "pass": true
+    },
+    {
+      "path": "g3-math",
+      "layout": "mono",
+      "questions": 388,
+      "newComputedQuestions": 0,
+      "diagrams": 9,
+      "dataTables": 3,
+      "studentPages": 66,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g3-reading",
+      "layout": "classic",
+      "questions": 121,
+      "newComputedQuestions": 0,
+      "diagrams": 0,
+      "dataTables": 0,
+      "studentPages": 57,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g3-reading",
+      "layout": "sidebar",
+      "questions": 121,
+      "newComputedQuestions": 0,
+      "diagrams": 0,
+      "dataTables": 0,
+      "studentPages": 57,
+      "matchingBubbles": true,
+      "pass": true
+    },
+    {
+      "path": "g3-reading",
+      "layout": "mono",
+      "questions": 121,
+      "newComputedQuestions": 0,
+      "diagrams": 0,
+      "dataTables": 0,
+      "studentPages": 57,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g6-math",
+      "layout": "classic",
+      "questions": 427,
+      "newComputedQuestions": 256,
+      "diagrams": 39,
+      "dataTables": 36,
+      "studentPages": 82,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g6-math",
+      "layout": "sidebar",
+      "questions": 427,
+      "newComputedQuestions": 256,
+      "diagrams": 39,
+      "dataTables": 36,
+      "studentPages": 82,
+      "matchingBubbles": true,
+      "pass": true
+    },
+    {
+      "path": "g6-math",
+      "layout": "mono",
+      "questions": 427,
+      "newComputedQuestions": 256,
+      "diagrams": 39,
+      "dataTables": 36,
+      "studentPages": 82,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g6-reading",
+      "layout": "classic",
+      "questions": 143,
+      "newComputedQuestions": 0,
+      "diagrams": 0,
+      "dataTables": 0,
+      "studentPages": 69,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g6-reading",
+      "layout": "sidebar",
+      "questions": 143,
+      "newComputedQuestions": 0,
+      "diagrams": 0,
+      "dataTables": 0,
+      "studentPages": 69,
+      "matchingBubbles": true,
+      "pass": true
+    },
+    {
+      "path": "g6-reading",
+      "layout": "mono",
+      "questions": 143,
+      "newComputedQuestions": 0,
+      "diagrams": 0,
+      "dataTables": 0,
+      "studentPages": 69,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g6-science",
+      "layout": "classic",
+      "questions": 267,
+      "newComputedQuestions": 0,
+      "diagrams": 11,
+      "dataTables": 8,
+      "studentPages": 47,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g6-science",
+      "layout": "sidebar",
+      "questions": 267,
+      "newComputedQuestions": 0,
+      "diagrams": 11,
+      "dataTables": 8,
+      "studentPages": 47,
+      "matchingBubbles": true,
+      "pass": true
+    },
+    {
+      "path": "g6-science",
+      "layout": "mono",
+      "questions": 267,
+      "newComputedQuestions": 0,
+      "diagrams": 11,
+      "dataTables": 8,
+      "studentPages": 47,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g9-math",
+      "layout": "classic",
+      "questions": 448,
+      "newComputedQuestions": 256,
+      "diagrams": 37,
+      "dataTables": 3,
+      "studentPages": 80,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g9-math",
+      "layout": "sidebar",
+      "questions": 448,
+      "newComputedQuestions": 256,
+      "diagrams": 37,
+      "dataTables": 3,
+      "studentPages": 80,
+      "matchingBubbles": true,
+      "pass": true
+    },
+    {
+      "path": "g9-math",
+      "layout": "mono",
+      "questions": 448,
+      "newComputedQuestions": 256,
+      "diagrams": 37,
+      "dataTables": 3,
+      "studentPages": 80,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g9-reading",
+      "layout": "classic",
+      "questions": 163,
+      "newComputedQuestions": 0,
+      "diagrams": 0,
+      "dataTables": 1,
+      "studentPages": 83,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g9-reading",
+      "layout": "sidebar",
+      "questions": 163,
+      "newComputedQuestions": 0,
+      "diagrams": 0,
+      "dataTables": 1,
+      "studentPages": 83,
+      "matchingBubbles": true,
+      "pass": true
+    },
+    {
+      "path": "g9-reading",
+      "layout": "mono",
+      "questions": 163,
+      "newComputedQuestions": 0,
+      "diagrams": 0,
+      "dataTables": 1,
+      "studentPages": 83,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g9-science",
+      "layout": "classic",
+      "questions": 338,
+      "newComputedQuestions": 0,
+      "diagrams": 11,
+      "dataTables": 24,
+      "studentPages": 61,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "path": "g9-science",
+      "layout": "sidebar",
+      "questions": 338,
+      "newComputedQuestions": 0,
+      "diagrams": 11,
+      "dataTables": 24,
+      "studentPages": 61,
+      "matchingBubbles": true,
+      "pass": true
+    },
+    {
+      "path": "g9-science",
+      "layout": "mono",
+      "questions": 338,
+      "newComputedQuestions": 0,
+      "diagrams": 11,
+      "dataTables": 24,
+      "studentPages": 61,
+      "matchingBubbles": false,
+      "pass": true
+    },
+    {
+      "name": "reject-duplicates-invalid-key-missing-passage-empty",
+      "pass": true
+    },
+    {
+      "name": "same-export-markup-print-pdf-preview-and-original-interactive",
+      "pass": true
+    }
+  ],
+  "limits": [
+    "Structural checks do not prove browser page geometry, raster quality, or physical mobile downloads.",
+    "All actual page splits must be verified by the exporter measured-pagination checks.",
+    "The real growth and variety client patches execute in Workers with the composed PDF, layout, and teacher patches; no hosted account or physical-device action is simulated by that check."
+  ]
+}

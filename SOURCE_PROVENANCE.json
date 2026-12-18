@@ -1,0 +1,44 @@
+{
+  "export_date_riyadh": "2026-11-10",
+  "main": {
+    "project_id": "appgprj_6aefdd7b0f2c819197e8f709306bc48e",
+    "version": 15,
+    "commit": "807d01eaa2d54802ae97d062d2e669fd342d5388",
+    "commit_date_utc": "2026-11-09T20:54:20Z",
+    "provider": "ChatGPT Sites managed source repository",
+    "directory": "project",
+    "tracked_file_count_at_source": 1813,
+    "source_tree_unchanged_during_export": true
+  },
+  "pending_journey": {
+    "project_id": "appgprj_6af22d7238348191ac08b527d24ca9d2",
+    "version": 1,
+    "commit": "9eb3c04313ba24f0a678ff0d9ae67e67345b0be1",
+    "base_commit": "c66590167facb1c281c8463ed567507efe5ce8cf",
+    "core_changed_file_count": 12,
+    "status": "NOT_MERGED",
+    "directory": "handoff/pending-journey"
+  },
+  "source_product_fingerprint": "0bc5ff6f60ee3bb768cebe94058951019b6579bff7fe4d4292d0e8bd1ce3a555",
+  "product_source_modified_by_export": false,
+  "only_tracked_text_file_modified_in_main_export": "docs/quality/acceptance.json",
+  "export_change_reason": "Omitted two historical screenshot references only; original ledger preserved.",
+  "omitted_doc_image_count": 35,
+  "public_domain": "upgrade-nafes.top",
+  "public_cloudflare_target": {
+    "worker_name_from_prior_notes": "upgrade-nafes-preview",
+    "verified_in_this_export": false
+  },
+  "site_access_observed": {
+    "lab": "public",
+    "journey": "custom",
+    "changed_by_export": false
+  },
+  "secrets_or_database_exported": false,
+  "published_or_remote_source_modified": false,
+  "unavailable_claims": [
+    "original precompiled TypeScript",
+    "uncommitted changes from inaccessible prior sessions",
+    "current production secrets or database contents"
+  ]
+}

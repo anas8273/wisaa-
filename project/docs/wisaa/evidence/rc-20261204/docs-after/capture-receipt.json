@@ -1,0 +1,103 @@
+{
+  "generatedAt": "2026-12-05T16:38:04.736Z",
+  "serverOrigin": "http://127.0.0.1:8798",
+  "cases": {
+    "schoolNameParamFix": {
+      "keyHtmlHasSchoolName": true,
+      "status": 200
+    },
+    "pairedVariantB": {
+      "sheetHasPairTag": true,
+      "keyHasPairTag": true,
+      "sheetHasOmrStrip": true
+    },
+    "multiFormPreservation": {
+      "formCount": 4,
+      "mediaPreservedAllForms": true,
+      "explanationPreservedAllForms": true
+    },
+    "rosterAlternation": {
+      "htmlSections": 3
+    },
+    "case1dCreatePrintDom": {
+      "papers": 4,
+      "imgs": 2,
+      "fracs": 28,
+      "mats": 4,
+      "omrStrips": 2,
+      "brandSvgs": 4,
+      "mediaNotes": 0
+    }
+  },
+  "chromePdfs": [
+    {
+      "file": "case1a-math-matrix-sheet-chrome.pdf",
+      "bytes": 183998
+    },
+    {
+      "file": "case1a-paired-variantB-omr-sheet-chrome.pdf",
+      "bytes": 157494
+    },
+    {
+      "file": "case1b-math-diagram-sheet-chrome.pdf",
+      "bytes": 135733
+    },
+    {
+      "file": "case1c-math-fractions-sheet-chrome.pdf",
+      "bytes": 107951
+    },
+    {
+      "file": "case2a-step-reading-sheet-chrome.pdf",
+      "bytes": 213160
+    },
+    {
+      "file": "case2b-s3-english-sheet-chrome.pdf",
+      "bytes": 112315
+    },
+    {
+      "file": "tpl-worksheet-chrome.pdf",
+      "bytes": 118898
+    },
+    {
+      "file": "tpl-booklet-chrome.pdf",
+      "bytes": 130872
+    },
+    {
+      "file": "tpl-roster-batch-sheet-chrome.pdf",
+      "bytes": 246038
+    },
+    {
+      "file": "case1a-math-matrix-key-chrome.pdf",
+      "bytes": 197460
+    },
+    {
+      "file": "case1a-paired-variantB-key-chrome.pdf",
+      "bytes": 152641
+    },
+    {
+      "file": "case2a-step-reading-key-chrome.pdf",
+      "bytes": 201128
+    },
+    {
+      "file": "case3-remedial-report-chrome.pdf",
+      "bytes": 96408
+    },
+    {
+      "file": "tpl-certificates-chrome.pdf",
+      "bytes": 96277
+    },
+    {
+      "file": "tpl-omr-sheet-chrome.pdf",
+      "bytes": 155734
+    },
+    {
+      "file": "tpl-classroom-cards-chrome.pdf",
+      "bytes": 60105
+    },
+    {
+      "file": "case1d-dense-math-create-print-chrome.pdf",
+      "bytes": 224820
+    }
+  ],
+  "errors": []
+}

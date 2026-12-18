@@ -1,0 +1,58 @@
+{
+  "passed": true,
+  "total": 10,
+  "passedCount": 10,
+  "failedCount": 0,
+  "results": [
+    {
+      "name": "S22-01: Cohort 7 enrolled (5 graded, 1 absent, 1 unrecorded)",
+      "passed": true,
+      "ms": 4
+    },
+    {
+      "name": "S22-02: Equal-weight 65% vs Total-points ratio 60% (18/30)",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "name": "S22-03: Pre/Post matched cohort +15 percentage points",
+      "passed": true,
+      "ms": 2
+    },
+    {
+      "name": "S22-04: Noor Arabic table with Arabic digits, absent, headers & totals",
+      "passed": true,
+      "ms": 3
+    },
+    {
+      "name": "S22-05: Negative, >max, and missing values routed to reviewQueue",
+      "passed": true,
+      "ms": 11
+    },
+    {
+      "name": "S22-06/07: Multi-skill weight splitting, partial credit separation, and data boundaries",
+      "passed": true,
+      "ms": 4
+    },
+    {
+      "name": "S22-08: OMR 60-answer strip, key guard, idempotency, mixed grading & rubric audit",
+      "passed": true,
+      "ms": 76
+    },
+    {
+      "name": "S22-10: Pure-JS Arabic RTL OOXML .docx generation & ZIP structure verification",
+      "passed": true,
+      "ms": 65
+    },
+    {
+      "name": "Parity-Content: 10 Tracks, 25 Question Types, 4-Form Builder & Prompt Parser",
+      "passed": true,
+      "ms": 8
+    },
+    {
+      "name": "Parity-Forms-Brand-Lab: Forms matcher, Wisa brand SVGs, Language Lab & partial grading",
+      "passed": true,
+      "ms": 4
+    }
+  ]
+}

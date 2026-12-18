@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "missing enable flag: fail closed with retry guidance before product/database use; anonymous identity rejected",
+    "missing DB binding: fail closed with retry guidance before product/database use; anonymous identity rejected"
+  ],
+  "limits": [
+    "Hosted runtime values must separately be verified with native Sites environment tools."
+  ]
+}

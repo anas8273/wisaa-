@@ -1,0 +1,71 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "phase": "font",
+      "boundedMilliseconds": 20000,
+      "frameRemoved": true,
+      "exportUnlocked": true,
+      "lateResultIgnored": true,
+      "retrySucceeded": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "image",
+      "boundedMilliseconds": 20000,
+      "frameRemoved": true,
+      "exportUnlocked": true,
+      "lateResultIgnored": true,
+      "retrySucceeded": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "logo",
+      "boundedMilliseconds": 20000,
+      "frameRemoved": true,
+      "exportUnlocked": true,
+      "lateResultIgnored": true,
+      "retrySucceeded": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "resource-rejection",
+      "originalErrorPreserved": true,
+      "frameRemoved": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "page-render-timeout",
+      "boundedMilliseconds": 20000,
+      "cloneRemoved": true,
+      "lateCanvasDisposed": true,
+      "retryClonePreserved": true,
+      "realRasterQueueRetried": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "page-render-document-cancelled",
+      "cloneRemoved": true,
+      "lateFailureHandled": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "page-render-generation-cancelled",
+      "cloneRemoved": true,
+      "lateFailureHandled": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "page-render-synchronous-failure",
+      "cloneRemoved": true,
+      "originalErrorPreserved": true,
+      "pendingTimers": 0
+    }
+  ],
+  "originalGenericPaginationPreserved": true,
+  "measuredWorksheetPagination": true,
+  "originalModulesVerified": 14,
+  "limits": [
+    "Actual patched functions with controlled resources and virtual deadlines; browser rasterization and native download receipt are separate acceptance."
+  ]
+}

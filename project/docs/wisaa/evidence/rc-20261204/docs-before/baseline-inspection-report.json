@@ -1,0 +1,2321 @@
+{
+  "pdfs": [
+    {
+      "file": "case1a-math-matrix-key-chrome.pdf",
+      "pages": 2,
+      "pageSizesMm": [
+        [
+          209.9,
+          297.0
+        ],
+        [
+          209.9,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case1a-math-matrix-key-chrome-p1.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 4.15,
+          "darkInkPct": 1.14,
+          "midGrayPct": 2.11,
+          "grayPng": "case1a-math-matrix-key-chrome-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case1a-math-matrix-key-chrome-p2.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 4.17,
+          "darkInkPct": 1.14,
+          "midGrayPct": 2.11
+        }
+      ],
+      "textChecks": {
+        "charCount": 2726,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case1a-math-matrix-key-word.pdf",
+      "pages": 2,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ],
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case1a-math-matrix-key-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 6.67,
+          "darkInkPct": 3.76,
+          "midGrayPct": 1.32,
+          "grayPng": "case1a-math-matrix-key-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case1a-math-matrix-key-word-p2.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 6.21,
+          "darkInkPct": 3.58,
+          "midGrayPct": 1.03
+        }
+      ],
+      "textChecks": {
+        "charCount": 3423,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case1a-math-matrix-sheet-chrome.pdf",
+      "pages": 4,
+      "pageSizesMm": [
+        [
+          209.9,
+          297.0
+        ],
+        [
+          209.9,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case1a-math-matrix-sheet-chrome-p1.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 6.7,
+          "darkInkPct": 0.49,
+          "midGrayPct": 3.27,
+          "grayPng": "case1a-math-matrix-sheet-chrome-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case1a-math-matrix-sheet-chrome-p2.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 2.27,
+          "darkInkPct": 0.08,
+          "midGrayPct": 1.79
+        },
+        {
+          "page": 3,
+          "colorPng": "case1a-math-matrix-sheet-chrome-p3.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 6.48,
+          "darkInkPct": 0.46,
+          "midGrayPct": 3.11
+        },
+        {
+          "page": 4,
+          "colorPng": "case1a-math-matrix-sheet-chrome-p4.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 2.45,
+          "darkInkPct": 0.12,
+          "midGrayPct": 1.94
+        }
+      ],
+      "textChecks": {
+        "charCount": 3041,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case1a-math-matrix-sheet-word.pdf",
+      "pages": 4,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ],
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case1a-math-matrix-sheet-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 2.37,
+          "darkInkPct": 0.74,
+          "midGrayPct": 1.13,
+          "grayPng": "case1a-math-matrix-sheet-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case1a-math-matrix-sheet-word-p2.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 0.82,
+          "darkInkPct": 0.24,
+          "midGrayPct": 0.37
+        },
+        {
+          "page": 3,
+          "colorPng": "case1a-math-matrix-sheet-word-p3.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 2.13,
+          "darkInkPct": 0.62,
+          "midGrayPct": 1.03
+        },
+        {
+          "page": 4,
+          "colorPng": "case1a-math-matrix-sheet-word-p4.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 0.73,
+          "darkInkPct": 0.21,
+          "midGrayPct": 0.33
+        }
+      ],
+      "textChecks": {
+        "charCount": 4512,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case1b-math-diagram-sheet-chrome.pdf",
+      "pages": 3,
+      "pageSizesMm": [
+        [
+          209.9,
+          297.0
+        ],
+        [
+          209.9,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case1b-math-diagram-sheet-chrome-p1.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 6.12,
+          "darkInkPct": 0.48,
+          "midGrayPct": 2.8,
+          "grayPng": "case1b-math-diagram-sheet-chrome-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case1b-math-diagram-sheet-chrome-p2.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 2.24,
+          "darkInkPct": 0.12,
+          "midGrayPct": 1.85
+        },
+        {
+          "page": 3,
+          "colorPng": "case1b-math-diagram-sheet-chrome-p3.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 1.81,
+          "darkInkPct": 0.25,
+          "midGrayPct": 1.2
+        }
+      ],
+      "textChecks": {
+        "charCount": 1677,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": true,
+        "hasEqualWeight65": true,
+        "hasPooled60": true,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case1b-math-diagram-sheet-word.pdf",
+      "pages": 2,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ],
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case1b-math-diagram-sheet-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 1.91,
+          "darkInkPct": 0.59,
+          "midGrayPct": 0.9,
+          "grayPng": "case1b-math-diagram-sheet-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case1b-math-diagram-sheet-word-p2.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 1.44,
+          "darkInkPct": 0.47,
+          "midGrayPct": 0.65
+        }
+      ],
+      "textChecks": {
+        "charCount": 2465,
+        "hasPlaceholderDiagramNote": true,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": true,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case1c-math-fractions-sheet-chrome.pdf",
+      "pages": 2,
+      "pageSizesMm": [
+        [
+          209.9,
+          297.0
+        ],
+        [
+          209.9,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case1c-math-fractions-sheet-chrome-p1.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 5.53,
+          "darkInkPct": 0.52,
+          "midGrayPct": 2.23,
+          "grayPng": "case1c-math-fractions-sheet-chrome-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case1c-math-fractions-sheet-chrome-p2.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 1.56,
+          "darkInkPct": 0.17,
+          "midGrayPct": 1.08
+        }
+      ],
+      "textChecks": {
+        "charCount": 1012,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": true,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case1c-math-fractions-sheet-word.pdf",
+      "pages": 2,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ],
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case1c-math-fractions-sheet-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 1.5,
+          "darkInkPct": 0.45,
+          "midGrayPct": 0.71,
+          "grayPng": "case1c-math-fractions-sheet-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case1c-math-fractions-sheet-word-p2.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 0.51,
+          "darkInkPct": 0.14,
+          "midGrayPct": 0.23
+        }
+      ],
+      "textChecks": {
+        "charCount": 1863,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case1d-dense-math-create-print-chrome.pdf",
+      "pages": 4,
+      "pageSizesMm": [
+        [
+          209.9,
+          297.0
+        ],
+        [
+          209.9,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case1d-dense-math-create-print-chrome-p1.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 7.56,
+          "darkInkPct": 1.42,
+          "midGrayPct": 2.4,
+          "grayPng": "case1d-dense-math-create-print-chrome-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case1d-dense-math-create-print-chrome-p2.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 2.17,
+          "darkInkPct": 0.1,
+          "midGrayPct": 1.04
+        },
+        {
+          "page": 3,
+          "colorPng": "case1d-dense-math-create-print-chrome-p3.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 7.52,
+          "darkInkPct": 1.42,
+          "midGrayPct": 2.41
+        },
+        {
+          "page": 4,
+          "colorPng": "case1d-dense-math-create-print-chrome-p4.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 2.17,
+          "darkInkPct": 0.1,
+          "midGrayPct": 1.04
+        }
+      ],
+      "textChecks": {
+        "charCount": 2001,
+        "hasPlaceholderDiagramNote": true,
+        "hasRawMatrixBrackets": true,
+        "hasSlashFraction": true,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case1d-dense-math-custom-4forms-word.pdf",
+      "pages": 4,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ],
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case1d-dense-math-custom-4forms-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 3.44,
+          "darkInkPct": 1.97,
+          "midGrayPct": 0.91,
+          "grayPng": "case1d-dense-math-custom-4forms-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case1d-dense-math-custom-4forms-word-p2.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 1.13,
+          "darkInkPct": 0.34,
+          "midGrayPct": 0.54
+        },
+        {
+          "page": 3,
+          "colorPng": "case1d-dense-math-custom-4forms-word-p3.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 1.13,
+          "darkInkPct": 0.34,
+          "midGrayPct": 0.54
+        },
+        {
+          "page": 4,
+          "colorPng": "case1d-dense-math-custom-4forms-word-p4.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 1.13,
+          "darkInkPct": 0.34,
+          "midGrayPct": 0.54
+        }
+      ],
+      "textChecks": {
+        "charCount": 3749,
+        "hasPlaceholderDiagramNote": true,
+        "hasRawMatrixBrackets": true,
+        "hasSlashFraction": true,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case2a-step-reading-key-chrome.pdf",
+      "pages": 4,
+      "pageSizesMm": [
+        [
+          209.9,
+          297.0
+        ],
+        [
+          209.9,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case2a-step-reading-key-chrome-p1.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 7.78,
+          "darkInkPct": 2.73,
+          "midGrayPct": 3.58,
+          "grayPng": "case2a-step-reading-key-chrome-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case2a-step-reading-key-chrome-p2.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 1.26,
+          "darkInkPct": 0.45,
+          "midGrayPct": 0.48
+        },
+        {
+          "page": 3,
+          "colorPng": "case2a-step-reading-key-chrome-p3.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 7.76,
+          "darkInkPct": 2.72,
+          "midGrayPct": 3.57
+        },
+        {
+          "page": 4,
+          "colorPng": "case2a-step-reading-key-chrome-p4.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 1.28,
+          "darkInkPct": 0.45,
+          "midGrayPct": 0.48
+        }
+      ],
+      "textChecks": {
+        "charCount": 5777,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case2a-step-reading-key-word.pdf",
+      "pages": 3,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ],
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case2a-step-reading-key-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 8.19,
+          "darkInkPct": 4.51,
+          "midGrayPct": 1.93,
+          "grayPng": "case2a-step-reading-key-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case2a-step-reading-key-word-p2.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 8.02,
+          "darkInkPct": 4.39,
+          "midGrayPct": 1.78
+        },
+        {
+          "page": 3,
+          "colorPng": "case2a-step-reading-key-word-p3.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 6.74,
+          "darkInkPct": 3.05,
+          "midGrayPct": 1.83
+        }
+      ],
+      "textChecks": {
+        "charCount": 6720,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case2a-step-reading-sheet-chrome.pdf",
+      "pages": 8,
+      "pageSizesMm": [
+        [
+          209.9,
+          297.0
+        ],
+        [
+          209.9,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case2a-step-reading-sheet-chrome-p1.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 11.43,
+          "darkInkPct": 1.04,
+          "midGrayPct": 6.16,
+          "grayPng": "case2a-step-reading-sheet-chrome-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case2a-step-reading-sheet-chrome-p2.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 5.22,
+          "darkInkPct": 1.42,
+          "midGrayPct": 2.92
+        },
+        {
+          "page": 3,
+          "colorPng": "case2a-step-reading-sheet-chrome-p3.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 8.18,
+          "darkInkPct": 0.95,
+          "midGrayPct": 5.38
+        },
+        {
+          "page": 8,
+          "colorPng": "case2a-step-reading-sheet-chrome-p8.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 2.63,
+          "darkInkPct": 0.65,
+          "midGrayPct": 1.43
+        }
+      ],
+      "textChecks": {
+        "charCount": 12977,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case2a-step-reading-sheet-word.pdf",
+      "pages": 6,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ],
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case2a-step-reading-sheet-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 9.52,
+          "darkInkPct": 4.14,
+          "midGrayPct": 3.68,
+          "grayPng": "case2a-step-reading-sheet-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case2a-step-reading-sheet-word-p2.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 9.43,
+          "darkInkPct": 4.3,
+          "midGrayPct": 3.41
+        },
+        {
+          "page": 3,
+          "colorPng": "case2a-step-reading-sheet-word-p3.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 2.28,
+          "darkInkPct": 0.97,
+          "midGrayPct": 0.86
+        },
+        {
+          "page": 6,
+          "colorPng": "case2a-step-reading-sheet-word-p6.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 1.82,
+          "darkInkPct": 0.74,
+          "midGrayPct": 0.71
+        }
+      ],
+      "textChecks": {
+        "charCount": 15021,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case2b-s3-english-sheet-chrome.pdf",
+      "pages": 3,
+      "pageSizesMm": [
+        [
+          209.9,
+          297.0
+        ],
+        [
+          209.9,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case2b-s3-english-sheet-chrome-p1.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 8.26,
+          "darkInkPct": 0.67,
+          "midGrayPct": 4.43,
+          "grayPng": "case2b-s3-english-sheet-chrome-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case2b-s3-english-sheet-chrome-p2.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 4.68,
+          "darkInkPct": 0.3,
+          "midGrayPct": 3.69
+        },
+        {
+          "page": 3,
+          "colorPng": "case2b-s3-english-sheet-chrome-p3.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 3.18,
+          "darkInkPct": 0.43,
+          "midGrayPct": 2.2
+        }
+      ],
+      "textChecks": {
+        "charCount": 2927,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case2b-s3-english-sheet-word.pdf",
+      "pages": 2,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ],
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case2b-s3-english-sheet-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 4.96,
+          "darkInkPct": 2.03,
+          "midGrayPct": 2.0,
+          "grayPng": "case2b-s3-english-sheet-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case2b-s3-english-sheet-word-p2.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 4.42,
+          "darkInkPct": 1.96,
+          "midGrayPct": 1.62
+        }
+      ],
+      "textChecks": {
+        "charCount": 3773,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case3-remedial-report-chrome.pdf",
+      "pages": 2,
+      "pageSizesMm": [
+        [
+          209.9,
+          297.0
+        ],
+        [
+          209.9,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case3-remedial-report-chrome-p1.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 8.35,
+          "darkInkPct": 0.94,
+          "midGrayPct": 2.78,
+          "grayPng": "case3-remedial-report-chrome-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case3-remedial-report-chrome-p2.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 2.17,
+          "darkInkPct": 0.1,
+          "midGrayPct": 1.58
+        }
+      ],
+      "textChecks": {
+        "charCount": 2218,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": true,
+        "hasAbsentDistinct": true,
+        "hasUngradedDistinct": true,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case3-remedial-report-word.pdf",
+      "pages": 2,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ],
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case3-remedial-report-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 6.29,
+          "darkInkPct": 2.77,
+          "midGrayPct": 2.3,
+          "grayPng": "case3-remedial-report-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case3-remedial-report-word-p2.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 0.4,
+          "darkInkPct": 0.04,
+          "midGrayPct": 0.22
+        }
+      ],
+      "textChecks": {
+        "charCount": 2718,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": true,
+        "hasAbsentDistinct": true,
+        "hasUngradedDistinct": true,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "case3-remedial-workbook-word.pdf",
+      "pages": 3,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ],
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "case3-remedial-workbook-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 5.38,
+          "darkInkPct": 2.48,
+          "midGrayPct": 1.9,
+          "grayPng": "case3-remedial-workbook-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "case3-remedial-workbook-word-p2.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 1.63,
+          "darkInkPct": 0.46,
+          "midGrayPct": 0.79
+        },
+        {
+          "page": 3,
+          "colorPng": "case3-remedial-workbook-word-p3.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 3.58,
+          "darkInkPct": 1.89,
+          "midGrayPct": 0.99
+        }
+      ],
+      "textChecks": {
+        "charCount": 5111,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "tpl-blueprint-specs-word.pdf",
+      "pages": 1,
+      "pageSizesMm": [
+        [
+          297.0,
+          210.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "tpl-blueprint-specs-word-p1.png",
+          "width": 1754,
+          "height": 1241,
+          "nonWhitePct": 4.6,
+          "darkInkPct": 2.61,
+          "midGrayPct": 0.96,
+          "grayPng": "tpl-blueprint-specs-word-p1-gray.png"
+        }
+      ],
+      "textChecks": {
+        "charCount": 996,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "tpl-certificates-chrome.pdf",
+      "pages": 6,
+      "pageSizesMm": [
+        [
+          297.0,
+          209.9
+        ],
+        [
+          297.0,
+          209.9
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "tpl-certificates-chrome-p1.png",
+          "width": 1754,
+          "height": 1240,
+          "nonWhitePct": 4.02,
+          "darkInkPct": 0.83,
+          "midGrayPct": 2.02,
+          "grayPng": "tpl-certificates-chrome-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "tpl-certificates-chrome-p2.png",
+          "width": 1754,
+          "height": 1240,
+          "nonWhitePct": 4.45,
+          "darkInkPct": 1.15,
+          "midGrayPct": 2.12
+        },
+        {
+          "page": 3,
+          "colorPng": "tpl-certificates-chrome-p3.png",
+          "width": 1754,
+          "height": 1240,
+          "nonWhitePct": 3.89,
+          "darkInkPct": 0.71,
+          "midGrayPct": 2.01
+        },
+        {
+          "page": 6,
+          "colorPng": "tpl-certificates-chrome-p6.png",
+          "width": 1754,
+          "height": 1240,
+          "nonWhitePct": 3.9,
+          "darkInkPct": 0.73,
+          "midGrayPct": 2.01
+        }
+      ],
+      "textChecks": {
+        "charCount": 2554,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "tpl-certificates-combined-word.pdf",
+      "pages": 6,
+      "pageSizesMm": [
+        [
+          297.0,
+          210.0
+        ],
+        [
+          297.0,
+          210.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "tpl-certificates-combined-word-p1.png",
+          "width": 1754,
+          "height": 1241,
+          "nonWhitePct": 3.35,
+          "darkInkPct": 0.51,
+          "midGrayPct": 2.39,
+          "grayPng": "tpl-certificates-combined-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "tpl-certificates-combined-word-p2.png",
+          "width": 1754,
+          "height": 1241,
+          "nonWhitePct": 3.64,
+          "darkInkPct": 0.71,
+          "midGrayPct": 2.45
+        },
+        {
+          "page": 3,
+          "colorPng": "tpl-certificates-combined-word-p3.png",
+          "width": 1754,
+          "height": 1241,
+          "nonWhitePct": 3.26,
+          "darkInkPct": 0.43,
+          "midGrayPct": 2.38
+        },
+        {
+          "page": 6,
+          "colorPng": "tpl-certificates-combined-word-p6.png",
+          "width": 1754,
+          "height": 1241,
+          "nonWhitePct": 3.26,
+          "darkInkPct": 0.43,
+          "midGrayPct": 2.37
+        }
+      ],
+      "textChecks": {
+        "charCount": 3060,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "tpl-classroom-cards-chrome.pdf",
+      "pages": 1,
+      "pageSizesMm": [
+        [
+          215.9,
+          279.4
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "tpl-classroom-cards-chrome-p1.png",
+          "width": 1275,
+          "height": 1650,
+          "nonWhitePct": 13.15,
+          "darkInkPct": 11.76,
+          "midGrayPct": 1.0,
+          "grayPng": "tpl-classroom-cards-chrome-p1-gray.png"
+        }
+      ],
+      "textChecks": {
+        "charCount": 236,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "tpl-evidence-portfolio-word.pdf",
+      "pages": 4,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ],
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "tpl-evidence-portfolio-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 4.68,
+          "darkInkPct": 3.23,
+          "midGrayPct": 0.68,
+          "grayPng": "tpl-evidence-portfolio-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "tpl-evidence-portfolio-word-p2.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 2.87,
+          "darkInkPct": 1.5,
+          "midGrayPct": 0.74
+        },
+        {
+          "page": 3,
+          "colorPng": "tpl-evidence-portfolio-word-p3.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 3.07,
+          "darkInkPct": 1.71,
+          "midGrayPct": 0.79
+        },
+        {
+          "page": 4,
+          "colorPng": "tpl-evidence-portfolio-word-p4.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 3.1,
+          "darkInkPct": 1.71,
+          "midGrayPct": 0.82
+        }
+      ],
+      "textChecks": {
+        "charCount": 3027,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": true
+      }
+    },
+    {
+      "file": "tpl-evidence-single-word.pdf",
+      "pages": 1,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "tpl-evidence-single-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 6.27,
+          "darkInkPct": 3.66,
+          "midGrayPct": 1.59,
+          "grayPng": "tpl-evidence-single-word-p1-gray.png"
+        }
+      ],
+      "textChecks": {
+        "charCount": 1587,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": true
+      }
+    },
+    {
+      "file": "tpl-ms-forms-extracted-word.pdf",
+      "pages": 2,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ],
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "tpl-ms-forms-extracted-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 2.22,
+          "darkInkPct": 0.56,
+          "midGrayPct": 1.19,
+          "grayPng": "tpl-ms-forms-extracted-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "tpl-ms-forms-extracted-word-p2.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 0.68,
+          "darkInkPct": 0.16,
+          "midGrayPct": 0.34
+        }
+      ],
+      "textChecks": {
+        "charCount": 1785,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "tpl-omr-sheet-chrome.pdf",
+      "pages": 2,
+      "pageSizesMm": [
+        [
+          215.9,
+          279.4
+        ],
+        [
+          215.9,
+          279.4
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "tpl-omr-sheet-chrome-p1.png",
+          "width": 1275,
+          "height": 1650,
+          "nonWhitePct": 3.76,
+          "darkInkPct": 1.72,
+          "midGrayPct": 1.35,
+          "grayPng": "tpl-omr-sheet-chrome-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "tpl-omr-sheet-chrome-p2.png",
+          "width": 1275,
+          "height": 1650,
+          "nonWhitePct": 0.31,
+          "darkInkPct": 0.19,
+          "midGrayPct": 0.08
+        }
+      ],
+      "textChecks": {
+        "charCount": 532,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "tpl-roster-batch-sheet-chrome.pdf",
+      "pages": 12,
+      "pageSizesMm": [
+        [
+          209.9,
+          297.0
+        ],
+        [
+          209.9,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "tpl-roster-batch-sheet-chrome-p1.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 6.68,
+          "darkInkPct": 0.48,
+          "midGrayPct": 3.26,
+          "grayPng": "tpl-roster-batch-sheet-chrome-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "tpl-roster-batch-sheet-chrome-p2.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 2.29,
+          "darkInkPct": 0.08,
+          "midGrayPct": 1.8
+        },
+        {
+          "page": 3,
+          "colorPng": "tpl-roster-batch-sheet-chrome-p3.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 6.45,
+          "darkInkPct": 0.44,
+          "midGrayPct": 3.1
+        },
+        {
+          "page": 12,
+          "colorPng": "tpl-roster-batch-sheet-chrome-p12.png",
+          "width": 1240,
+          "height": 1754,
+          "nonWhitePct": 2.47,
+          "darkInkPct": 0.12,
+          "midGrayPct": 1.96
+        }
+      ],
+      "textChecks": {
+        "charCount": 9089,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    },
+    {
+      "file": "tpl-roster-batch-sheet-word.pdf",
+      "pages": 12,
+      "pageSizesMm": [
+        [
+          210.0,
+          297.0
+        ],
+        [
+          210.0,
+          297.0
+        ]
+      ],
+      "qrDetected": [],
+      "renders": [
+        {
+          "page": 1,
+          "colorPng": "tpl-roster-batch-sheet-word-p1.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 2.4,
+          "darkInkPct": 0.73,
+          "midGrayPct": 1.16,
+          "grayPng": "tpl-roster-batch-sheet-word-p1-gray.png"
+        },
+        {
+          "page": 2,
+          "colorPng": "tpl-roster-batch-sheet-word-p2.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 0.82,
+          "darkInkPct": 0.24,
+          "midGrayPct": 0.37
+        },
+        {
+          "page": 3,
+          "colorPng": "tpl-roster-batch-sheet-word-p3.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 2.16,
+          "darkInkPct": 0.62,
+          "midGrayPct": 1.06
+        },
+        {
+          "page": 12,
+          "colorPng": "tpl-roster-batch-sheet-word-p12.png",
+          "width": 1241,
+          "height": 1754,
+          "nonWhitePct": 0.73,
+          "darkInkPct": 0.21,
+          "midGrayPct": 0.33
+        }
+      ],
+      "textChecks": {
+        "charCount": 13314,
+        "hasPlaceholderDiagramNote": false,
+        "hasRawMatrixBrackets": false,
+        "hasSlashFraction": false,
+        "hasEqualWeight65": false,
+        "hasPooled60": false,
+        "hasAbsentDistinct": false,
+        "hasUngradedDistinct": false,
+        "hasQrUrlText": false
+      }
+    }
+  ],
+  "qrScanSummary": [
+    {
+      "file": "case1a-math-matrix-key-chrome.pdf",
+      "pagesScanned": 2,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    },
+    {
+      "file": "case1a-math-matrix-key-word.pdf",
+      "pagesScanned": 2,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    },
+    {
+      "file": "case1a-math-matrix-sheet-chrome.pdf",
+      "pagesScanned": 4,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    },
+    {
+      "file": "case1a-math-matrix-sheet-word.pdf",
+      "pagesScanned": 4,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    },
+    {
+      "file": "case1b-math-diagram-sheet-chrome.pdf",
+      "pagesScanned": 3,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    },
+    {
+      "file": "case1b-math-diagram-sheet-word.pdf",
+      "pagesScanned": 2,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    },
+    {
+      "file": "case1c-math-fractions-sheet-chrome.pdf",
+      "pagesScanned": 2,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    },
+    {
+      "file": "case1c-math-fractions-sheet-word.pdf",
+      "pagesScanned": 2,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    },
+    {
+      "file": "case1d-dense-math-create-print-chrome.pdf",
+      "pagesScanned": 4,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    },
+    {
+      "file": "case1d-dense-math-custom-4forms-word.pdf",
+      "pagesScanned": 4,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    },
+    {
+      "file": "case3-remedial-report-chrome.pdf",
+      "pagesScanned": 2,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    },
+    {
+      "file": "case3-remedial-report-word.pdf",
+      "pagesScanned": 2,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    },
+    {
+      "file": "case3-remedial-workbook-word.pdf",
+      "pagesScanned": 3,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    },
+    {
+      "file": "tpl-evidence-portfolio-word.pdf",
+      "pagesScanned": 4,
+      "qrCount": 0,
+      "hasQrUrlText": true
+    },
+    {
+      "file": "tpl-evidence-single-word.pdf",
+      "pagesScanned": 1,
+      "qrCount": 0,
+      "hasQrUrlText": true
+    },
+    {
+      "file": "tpl-omr-sheet-chrome.pdf",
+      "pagesScanned": 2,
+      "qrCount": 0,
+      "hasQrUrlText": false
+    }
+  ],
+  "ooxmlAudit": [
+    {
+      "file": "case1a-math-matrix-key.docx",
+      "paragraphs": 120,
+      "bidiParagraphs": 120,
+      "ltrParagraphs": 0,
+      "rtlRuns": 120,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [
+        {
+          "cols": 5,
+          "equalWidths": true,
+          "gridWidths": [
+            1927,
+            1927,
+            1927,
+            1927,
+            1927
+          ],
+          "repeatHeader": true
+        },
+        {
+          "cols": 5,
+          "equalWidths": true,
+          "gridWidths": [
+            1927,
+            1927,
+            1927,
+            1927,
+            1927
+          ],
+          "repeatHeader": true
+        },
+        {
+          "cols": 5,
+          "equalWidths": true,
+          "gridWidths": [
+            1927,
+            1927,
+            1927,
+            1927,
+            1927
+          ],
+          "repeatHeader": true
+        }
+      ],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": false,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "case1a-math-matrix-sheet.docx",
+      "paragraphs": 104,
+      "bidiParagraphs": 104,
+      "ltrParagraphs": 0,
+      "rtlRuns": 104,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": true,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "case1b-math-diagram-sheet.docx",
+      "paragraphs": 58,
+      "bidiParagraphs": 58,
+      "ltrParagraphs": 0,
+      "rtlRuns": 58,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": true,
+      "hasDotsAnswerLines": true,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "case1c-math-fractions-sheet.docx",
+      "paragraphs": 58,
+      "bidiParagraphs": 58,
+      "ltrParagraphs": 0,
+      "rtlRuns": 58,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": true,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "case1d-dense-math-custom-4forms.docx",
+      "paragraphs": 57,
+      "bidiParagraphs": 57,
+      "ltrParagraphs": 0,
+      "rtlRuns": 57,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [
+        {
+          "cols": 5,
+          "equalWidths": true,
+          "gridWidths": [
+            1927,
+            1927,
+            1927,
+            1927,
+            1927
+          ],
+          "repeatHeader": true
+        }
+      ],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": true,
+      "hasDotsAnswerLines": true,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "case2a-step-reading-key.docx",
+      "paragraphs": 130,
+      "bidiParagraphs": 130,
+      "ltrParagraphs": 0,
+      "rtlRuns": 130,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [
+        {
+          "cols": 5,
+          "equalWidths": true,
+          "gridWidths": [
+            1927,
+            1927,
+            1927,
+            1927,
+            1927
+          ],
+          "repeatHeader": true
+        },
+        {
+          "cols": 5,
+          "equalWidths": true,
+          "gridWidths": [
+            1927,
+            1927,
+            1927,
+            1927,
+            1927
+          ],
+          "repeatHeader": true
+        },
+        {
+          "cols": 5,
+          "equalWidths": true,
+          "gridWidths": [
+            1927,
+            1927,
+            1927,
+            1927,
+            1927
+          ],
+          "repeatHeader": true
+        }
+      ],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": false,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "case2a-step-reading-sheet.docx",
+      "paragraphs": 130,
+      "bidiParagraphs": 130,
+      "ltrParagraphs": 0,
+      "rtlRuns": 130,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": true,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "case2b-s3-english-sheet.docx",
+      "paragraphs": 53,
+      "bidiParagraphs": 53,
+      "ltrParagraphs": 0,
+      "rtlRuns": 53,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": true,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "case3-remedial-report.docx",
+      "paragraphs": 44,
+      "bidiParagraphs": 44,
+      "ltrParagraphs": 0,
+      "rtlRuns": 44,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [
+        {
+          "cols": 5,
+          "equalWidths": true,
+          "gridWidths": [
+            1927,
+            1927,
+            1927,
+            1927,
+            1927
+          ],
+          "repeatHeader": true
+        }
+      ],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": false,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "case3-remedial-workbook.docx",
+      "paragraphs": 77,
+      "bidiParagraphs": 77,
+      "ltrParagraphs": 0,
+      "rtlRuns": 77,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [
+        {
+          "cols": 5,
+          "equalWidths": true,
+          "gridWidths": [
+            1927,
+            1927,
+            1927,
+            1927,
+            1927
+          ],
+          "repeatHeader": true
+        },
+        {
+          "cols": 4,
+          "equalWidths": true,
+          "gridWidths": [
+            2409,
+            2409,
+            2409,
+            2409
+          ],
+          "repeatHeader": true
+        }
+      ],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": true,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "tpl-blueprint-specs.docx",
+      "paragraphs": 62,
+      "bidiParagraphs": 62,
+      "ltrParagraphs": 0,
+      "rtlRuns": 62,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [
+        {
+          "cols": 9,
+          "equalWidths": true,
+          "gridWidths": [
+            1618,
+            1618,
+            1618,
+            1618,
+            1618,
+            1618,
+            1618,
+            1618,
+            1618
+          ],
+          "repeatHeader": true
+        }
+      ],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": false,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "tpl-certificates-combined.docx",
+      "paragraphs": 90,
+      "bidiParagraphs": 84,
+      "ltrParagraphs": 6,
+      "rtlRuns": 90,
+      "ltrRuns": 6,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [
+        {
+          "cols": 2,
+          "equalWidths": true,
+          "gridWidths": [
+            6419,
+            6419
+          ],
+          "repeatHeader": false
+        },
+        {
+          "cols": 2,
+          "equalWidths": true,
+          "gridWidths": [
+            6419,
+            6419
+          ],
+          "repeatHeader": false
+        },
+        {
+          "cols": 2,
+          "equalWidths": true,
+          "gridWidths": [
+            6419,
+            6419
+          ],
+          "repeatHeader": false
+        },
+        {
+          "cols": 2,
+          "equalWidths": true,
+          "gridWidths": [
+            6419,
+            6419
+          ],
+          "repeatHeader": false
+        },
+        {
+          "cols": 2,
+          "equalWidths": true,
+          "gridWidths": [
+            6419,
+            6419
+          ],
+          "repeatHeader": false
+        },
+        {
+          "cols": 2,
+          "equalWidths": true,
+          "gridWidths": [
+            6419,
+            6419
+          ],
+          "repeatHeader": false
+        }
+      ],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": true,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "tpl-evidence-portfolio.docx",
+      "paragraphs": 80,
+      "bidiParagraphs": 80,
+      "ltrParagraphs": 0,
+      "rtlRuns": 80,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [
+        {
+          "cols": 4,
+          "equalWidths": true,
+          "gridWidths": [
+            2409,
+            2409,
+            2409,
+            2409
+          ],
+          "repeatHeader": true
+        },
+        {
+          "cols": 5,
+          "equalWidths": true,
+          "gridWidths": [
+            1927,
+            1927,
+            1927,
+            1927,
+            1927
+          ],
+          "repeatHeader": true
+        },
+        {
+          "cols": 6,
+          "equalWidths": true,
+          "gridWidths": [
+            1606,
+            1606,
+            1606,
+            1606,
+            1606,
+            1606
+          ],
+          "repeatHeader": true
+        },
+        {
+          "cols": 4,
+          "equalWidths": true,
+          "gridWidths": [
+            2409,
+            2409,
+            2409,
+            2409
+          ],
+          "repeatHeader": true
+        },
+        {
+          "cols": 4,
+          "equalWidths": true,
+          "gridWidths": [
+            2409,
+            2409,
+            2409,
+            2409
+          ],
+          "repeatHeader": true
+        }
+      ],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": false,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "tpl-evidence-single.docx",
+      "paragraphs": 37,
+      "bidiParagraphs": 37,
+      "ltrParagraphs": 0,
+      "rtlRuns": 37,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [
+        {
+          "cols": 5,
+          "equalWidths": true,
+          "gridWidths": [
+            1927,
+            1927,
+            1927,
+            1927,
+            1927
+          ],
+          "repeatHeader": true
+        },
+        {
+          "cols": 5,
+          "equalWidths": true,
+          "gridWidths": [
+            1927,
+            1927,
+            1927,
+            1927,
+            1927
+          ],
+          "repeatHeader": true
+        }
+      ],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": false,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "tpl-ms-forms-extracted.docx",
+      "paragraphs": 49,
+      "bidiParagraphs": 49,
+      "ltrParagraphs": 0,
+      "rtlRuns": 49,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": false,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    },
+    {
+      "file": "tpl-roster-batch-sheet.docx",
+      "paragraphs": 308,
+      "bidiParagraphs": 308,
+      "ltrParagraphs": 0,
+      "rtlRuns": 308,
+      "ltrRuns": 0,
+      "oMathCount": 0,
+      "drawingCount": 0,
+      "mediaFiles": [],
+      "tables": [],
+      "hasCellTopBottomPadding": false,
+      "hasDiagramPlaceholder": false,
+      "hasDotsAnswerLines": true,
+      "hasOwnerColumn": false,
+      "hasReassessmentDate": false
+    }
+  ],
+  "batchReconciliation": {
+    "certificates": {
+      "manifestCount": 6,
+      "zipEntryCount": 9,
+      "mismatches": [],
+      "arabicFallbackNumericFilenames": 5,
+      "files": [
+        {
+          "index": 0,
+          "fileName": "cert-001-001.docx",
+          "name": "محمد عبدالرحمن العتيبي",
+          "serial": "WSA-2026-001",
+          "inZip": true,
+          "foundNameInDocx": true,
+          "foundSerialInDocx": true,
+          "arabicSlugLost": true,
+          "ok": true
+        },
+        {
+          "index": 1,
+          "fileName": "cert-002-002.docx",
+          "name": "عبدالعزيز بن عبدالرحمن بن محمد آل سعود القحطاني الزهراني الدوسري الحربي",
+          "serial": "WSA-2026-002",
+          "inZip": true,
+          "foundNameInDocx": true,
+          "foundSerialInDocx": true,
+          "arabicSlugLost": true,
+          "ok": true
+        },
+        {
+          "index": 2,
+          "fileName": "cert-003-003.docx",
+          "name": "سارة علي الحربي",
+          "serial": "WSA-2026-003",
+          "inZip": true,
+          "foundNameInDocx": true,
+          "foundSerialInDocx": true,
+          "arabicSlugLost": true,
+          "ok": true
+        },
+        {
+          "index": 3,
+          "fileName": "cert-004-sara-al-harbi.docx",
+          "name": "Sara Al-Harbi / سارة الحربي",
+          "serial": "WSA-2026-004",
+          "inZip": true,
+          "foundNameInDocx": true,
+          "foundSerialInDocx": true,
+          "arabicSlugLost": false,
+          "ok": true
+        },
+        {
+          "index": 4,
+          "fileName": "cert-005-005.docx",
+          "name": "محمد عبدالرحمن العتيبي",
+          "serial": "WSA-2026-005",
+          "inZip": true,
+          "foundNameInDocx": true,
+          "foundSerialInDocx": true,
+          "arabicSlugLost": true,
+          "ok": true
+        },
+        {
+          "index": 5,
+          "fileName": "cert-006-006.docx",
+          "name": "نورة فهد الشمري",
+          "serial": "WSA-2026-006",
+          "inZip": true,
+          "foundNameInDocx": true,
+          "foundSerialInDocx": true,
+          "arabicSlugLost": true,
+          "ok": true
+        }
+      ]
+    },
+    "rosterSheetDocx": {
+      "expectedStudents": [
+        "أحمد العلي",
+        "سارة الحربي",
+        "خالد العتيبي"
+      ],
+      "countsPerStudent": {
+        "أحمد العلي": 4,
+        "سارة الحربي": 4,
+        "خالد العتيبي": 4
+      },
+      "pageBreakCount": 5
+    }
+  }
+}

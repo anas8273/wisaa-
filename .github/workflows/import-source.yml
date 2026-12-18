@@ -1,0 +1,47 @@
+name: Import verified Nafes source once
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_main_sha:
+        description: Exact bootstrap commit on main; import refuses subsequent source changes
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nafes-source-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.repository == 'anas8273/upgrade-nafes' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Download the pinned recovery archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/nafes-handoff-download"
+          gh release download source-handoff-2026-11-10 --repo anas8273/upgrade-nafes --pattern Nafes_Source_Handoff_2026-11-10.zip --dir "$RUNNER_TEMP/nafes-handoff-download"
+      - name: Verify archive, import files, and verify the Git index
+        env:
+          EXPECTED_MAIN_SHA: ${{ inputs.expected_main_sha }}
+        run: python3 .github/scripts/import_source.py "$RUNNER_TEMP/nafes-handoff-download/Nafes_Source_Handoff_2026-11-10.zip"
+      - name: Commit and push without replacing concurrent changes
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Import verified Nafes Lab v15 source and pending Journey handoff'
+          git push origin HEAD:refs/heads/main
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"

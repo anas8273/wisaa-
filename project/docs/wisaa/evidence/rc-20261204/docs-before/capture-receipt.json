@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-12-04T21:37:39.192Z",
+  "serverOrigin": "http://127.0.0.1:8798",
+  "cases": {
+    "keySchoolParamCollisionBug": {
+      "keyHtmlWithSchoolParamStatus": 401,
+      "keyDocxWithSchoolParamStatus": 401,
+      "keyDocxWithSchoolParamBody": "{\"error\":\"teacher_sign_in_required\",\"messageAr\":\"مفتاح الإجابة متاح للمعلم بعد تسجيل الدخول فقط. سجّل الدخول ثم أعد المحاولة.\"}"
+    },
+    "case1dCreatePrintDom": {
+      "papers": 4,
+      "imgs": 0,
+      "mediaNotes": [],
+      "textSample": "معاينة الطباعة\nاختر «حفظ بتنسيق PDF» من نافذة الطباعة لتحصل على ملف PDF.\nاطبع / احفظ PDF\nإغلاق\nمدرسة الأفق الثانوية (بيانات اصطناعية)\nترويسة قابلة للتعديل — منصة وِساع\nالفصل الأول\nاختبار الرياضيات الشامل — الكسور والمصفوفات والهندسة\nالنموذج (FORM-أ)\nالمادة:\nالرياضيات\nالصف:\nالثاني الثانوي\nالمعلم/ة:\nأ. سارة العتيبي\nالتاريخ:\n2026-12-04\nاسم الطالب/ة:\nالفصل:\nالدرجة الكلية\tالدرجة المستحقة\tاسم المصحح\tالتوقيع\n١٠\t\t\t\n\nأجب عن الأسئلة التالية:\n\n١\n\nأوجد ناتج جمع الكسرين: 3/4 + 5/8 في أبسط صورة.\n\n(٢)\nأ\n11/8\nب\n8/12\nج\n13/8\nد\n7/8\n٢\n\nاحسب قيمة محددة المصفوفة A = [[4, 3], [2, 5]] :\n\n(٢)\nأ\n14\nب\n26\nج\n20\nد\n-14\n٣\n\nم"
+    }
+  },
+  "wordJobs": [],
+  "chromePdfs": [
+    {
+      "file": "case1a-math-matrix-sheet-chrome.pdf",
+      "bytes": 159644,
+      "url": "http://127.0.0.1:8798/wisaa/model/ws-s2-math-midterm-1/sheet?forms=2&hdr=full&school=%D9%85%D8%AF%D8%B1%D8%B3%D8%A9%20%D8%A7%D9%84%D8%A3%D9%81%D9%82%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9%20(%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A%D8%A9)&teacher=%D8%A3.%20%D8%B3%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D8%A8%D9%8A&grades=1&student=1&explain=1"
+    },
+    {
+      "file": "case1b-math-diagram-sheet-chrome.pdf",
+      "bytes": 115492,
+      "url": "http://127.0.0.1:8798/wisaa/model/nf-m3-math-27-6/sheet?hdr=full&school=%D9%85%D8%AF%D8%B1%D8%B3%D8%A9%20%D8%A7%D9%84%D8%A3%D9%81%D9%82%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9%20(%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A%D8%A9)&teacher=%D8%A3.%20%D8%B3%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D8%A8%D9%8A&grades=1&student=1"
+    },
+    {
+      "file": "case1c-math-fractions-sheet-chrome.pdf",
+      "bytes": 86187,
+      "url": "http://127.0.0.1:8798/wisaa/model/nf-p6-math-13-10/sheet?hdr=full&school=%D9%85%D8%AF%D8%B1%D8%B3%D8%A9%20%D8%A7%D9%84%D8%A3%D9%81%D9%82%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9%20(%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A%D8%A9)&teacher=%D8%A3.%20%D8%B3%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D8%A8%D9%8A&grades=1&student=1"
+    },
+    {
+      "file": "case2a-step-reading-sheet-chrome.pdf",
+      "bytes": 194327,
+      "url": "http://127.0.0.1:8798/wisaa/model/ws-step-read-1/sheet?forms=2&hdr=full&school=%D9%85%D8%AF%D8%B1%D8%B3%D8%A9%20%D8%A7%D9%84%D8%A3%D9%81%D9%82%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9%20(%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A%D8%A9)&teacher=%D8%A3.%20%D8%B3%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D8%A8%D9%8A&grades=1&student=1&explain=1"
+    },
+    {
+      "file": "case2b-s3-english-sheet-chrome.pdf",
+      "bytes": 96934,
+      "url": "http://127.0.0.1:8798/wisaa/model/ws-s3-english-final-1/sheet?hdr=full&school=%D9%85%D8%AF%D8%B1%D8%B3%D8%A9%20%D8%A7%D9%84%D8%A3%D9%81%D9%82%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9%20(%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A%D8%A9)&teacher=%D8%A3.%20%D8%B3%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D8%A8%D9%8A&grades=1&student=1"
+    },
+    {
+      "file": "tpl-roster-batch-sheet-chrome.pdf",
+      "bytes": 421887,
+      "url": "http://127.0.0.1:8798/wisaa/model/ws-s2-math-midterm-1/sheet?forms=2&names=%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A%2C%D8%B3%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AD%D8%B1%D8%A8%D9%8A%2C%D8%AE%D8%A7%D9%84%D8%AF%20%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D8%A8%D9%8A&hdr=full&school=%D9%85%D8%AF%D8%B1%D8%B3%D8%A9%20%D8%A7%D9%84%D8%A3%D9%81%D9%82%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9%20(%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A%D8%A9)"
+    },
+    {
+      "file": "case1a-math-matrix-key-chrome.pdf",
+      "bytes": 123652,
+      "url": "file:///C:/Users/ANAS/AppData/Local/Temp/base-case1a-math-matrix-key.html"
+    },
+    {
+      "file": "case2a-step-reading-key-chrome.pdf",
+      "bytes": 134582,
+      "url": "file:///C:/Users/ANAS/AppData/Local/Temp/base-case2a-step-reading-key.html"
+    },
+    {
+      "file": "case3-remedial-report-chrome.pdf",
+      "bytes": 69058,
+      "url": "file:///C:/Users/ANAS/AppData/Local/Temp/base-case3-remedial-report.html"
+    },
+    {
+      "file": "tpl-certificates-chrome.pdf",
+      "bytes": 98788,
+      "url": "file:///c:/Users/ANAS/Downloads/NAFES/wisaa-wip/project/docs/wisaa/evidence/rc-20261204/docs-before/tpl-certificates.html"
+    },
+    {
+      "file": "tpl-omr-sheet-chrome.pdf",
+      "bytes": 160846,
+      "url": "file:///c:/Users/ANAS/Downloads/NAFES/wisaa-wip/project/docs/wisaa/evidence/rc-20261204/docs-before/tpl-omr-sheet.svg"
+    },
+    {
+      "file": "tpl-classroom-cards-chrome.pdf",
+      "bytes": 60105,
+      "url": "file:///c:/Users/ANAS/Downloads/NAFES/wisaa-wip/project/docs/wisaa/evidence/rc-20261204/docs-before/tpl-classroom-cards.svg"
+    },
+    {
+      "file": "case1d-dense-math-create-print-chrome.pdf",
+      "bytes": 125176,
+      "url": "http://127.0.0.1:8798/wisaa/create/print?key=1"
+    }
+  ],
+  "batchReconciliation": {},
+  "errors": []
+}

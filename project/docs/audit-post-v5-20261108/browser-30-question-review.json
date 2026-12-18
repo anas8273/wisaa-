@@ -1,0 +1,195 @@
+{
+  "recordedAt": "2026-11-08",
+  "environment": "Local managed Chrome preview with 360/390 px iframe comparison; not physical Android",
+  "layout": "sidebar",
+  "models": [
+    {
+      "subject": "science",
+      "grade": 9,
+      "type": "practice test",
+      "questions": 30,
+      "viewport": 360,
+      "documentWidth": 345,
+      "overflowPx": 0,
+      "pages": [
+        {
+          "alt": "صفحة ١ من ١٢ — اختبار تدريبي في العلوم — الثالث المتوسط",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٢ من ١٢ — اختبار تدريبي في العلوم — الثالث المتوسط",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٣ من ١٢ — اختبار تدريبي في العلوم — الثالث المتوسط",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٤ من ١٢ — اختبار تدريبي في العلوم — الثالث المتوسط",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٥ من ١٢ — اختبار تدريبي في العلوم — الثالث المتوسط",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٦ من ١٢ — اختبار تدريبي في العلوم — الثالث المتوسط",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٧ من ١٢ — اختبار تدريبي في العلوم — الثالث المتوسط",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٨ من ١٢ — اختبار تدريبي في العلوم — الثالث المتوسط",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٩ من ١٢ — اختبار تدريبي في العلوم — الثالث المتوسط",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ١٠ من ١٢ — اختبار تدريبي في العلوم — الثالث المتوسط",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ١١ من ١٢ — اختبار تدريبي في العلوم — الثالث المتوسط",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ١٢ من ١٢ — اختبار تدريبي في العلوم — الثالث المتوسط",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        }
+      ]
+    },
+    {
+      "subject": "reading",
+      "grade": 6,
+      "type": "worksheet",
+      "questions": 30,
+      "viewport": 390,
+      "documentWidth": 375,
+      "overflowPx": 0,
+      "pages": [
+        {
+          "alt": "صفحة ١ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٢ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٣ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٤ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٥ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٦ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٧ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٨ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ٩ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ١٠ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ١١ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ١٢ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ١٣ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        },
+        {
+          "alt": "صفحة ١٤ من ١٤ — ورقة عمل في القراءة — السادس الابتدائي",
+          "height": 2246,
+          "loaded": true,
+          "width": 1588
+        }
+      ]
+    }
+  ],
+  "visualReview": [
+    "First and last pages inspected; question 30 and its blank bubble row present in each model",
+    "Science final-page charged-particle diagram visible",
+    "Long reading passages kept with associated questions"
+  ],
+  "limits": [
+    "No physical printer receipt or Android download confirmation",
+    "Hosted browser sign-in not completed",
+    "This preview precedes only the final page-count wording change; functionality is the tested code"
+  ]
+}

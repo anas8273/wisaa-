@@ -1,0 +1,152 @@
+[
+  {
+    "id": "R3-01",
+    "severity": "BLOCKER",
+    "file": "cloudflare/published81/wisaa/content-engine.mjs",
+    "line": 304,
+    "title": "Silent answer-key corruption for numeric/single-character MCQs in parseExternalAiResponse (corrupts /wisaa/studio default example)",
+    "repro": "POST /api/wisaa/content/parse with the exact default text pre-filled in /wisaa/studio (wisaa-pages.mjs:138-144): '1. ما حل المعادلة 2س + 3 = 11؟\\nأ) 3\\nب) 4\\nج) 5\\nد) 7\\nالإجابة: 4\\nالشرح: ...'. Because parseExternalAiResponse() lines 304-307 call optionLetterToIndex(answerKey) BEFORE checking whether answerKey already matches an option text, '4' maps via OPTION_LETTER_INDEX ('4' -> 3) to options[3] = '7'. Resulting parsed item has answerKey: '7' and buildMultiFormAssessment() grades opt_4 ('7' / 'د') as correct instead of '4' ('ب').",
+    "impact": "Silent grading and content corruption on any structured-text MCQ whose answer text is '1'..'6' or matches a single option letter (e.g., math answers 1–6 or Arabic letter questions). Clicking 'افحص الأسئلة' then 'ابنِ النماذج' / 'احفظ كاختبار' on the Studio page's own built-in sample emits wrong student/OMR/Word answer keys.",
+    "fixRecommendation": "In parseExternalAiResponse() (content-engine.mjs:304-307), only run optionLetterToIndex(answerKey) when answerKey does NOT already match any option text (after trimming). Additionally, avoid mapping bare digits '1'..'6' as option indices when options themselves are numeric values, or require an explicit letter/delimiter."
+  },
+  {
+    "id": "R3-02",
+    "severity": "BLOCKER",
+    "file": "cloudflare/published81/wisaa/wisaa-forms-bridge.mjs",
+    "line": 754,
+    "title": "Unauthenticated quadratic CPU DoS in POST /api/wisaa/forms/drift-check and unbounded DOCX expansion in POST /api/wisaa/forms/export-package",
+    "repro": "1) Send an unauthenticated POST /api/wisaa/forms/drift-check with 90 KB JSON (< 128 KB limit) containing 1,200 questionMap entries ({formsIndex: i+1, formsHeader: 'question alpha ' + i}) and 1,200 unmatched headers ('different beta ' + i). Pass 2 (lines 754-762) runs 1,440,000 tokenSimilarity() calls with regex/Set allocations, empirically blocking V8 for 32,212 ms (32.2 seconds) of synchronous CPU. 2) Send an unauthenticated POST /api/wisaa/forms/export-package with 199 KB JSON (< 512 KB limit) containing 4,000 minimal MCQ questions: because buildFormsInterchangePackage() accumulates all questions into a single docxSections entry (bypassing docx-export.mjs's 100-section cap), it expands to a 3.9 MB DOCX (~5.2 MB base64 JSON; ~10+ MB at 512 KB input).",
+    "impact": "Trivial unauthenticated remote CPU/memory exhaustion (503/timeout DoS) against Cloudflare Workers via a single HTTP POST.",
+    "fixRecommendation": "Enforce strict array caps at entry: cap questionMap and headers to <= 200 items each in detectFormsMapDrift() (and pre-normalize/tokenize each header once outside the nested loop instead of inside tokenSimilarity()); cap questions to <= 200 and total emitted Forms items (including subQuestions) to <= 300 in buildFormsInterchangePackage(); and add a total paragraph/byte budget in buildArabicDocx()."
+  },
+  {
+    "id": "R3-03",
+    "severity": "HIGH",
+    "file": "cloudflare/published81/wisaa/wisaa-teacher-tools-service.mjs",
+    "line": 415,
+    "title": "Cross-teacher horizontal data leak and incident hijacking in school scope via GET/POST /api/wisaa/teacher/records",
+    "repro": "In a shared school scope (school:sch_X), Teacher 1 creates a performance_evidence record (with private qrUrl) and a behavior_incident record (with studentRef). Teacher 2 (role='teacher', not director) calls GET /api/wisaa/teacher/records with X-Wisaa-School: sch_X -> receives 200 with Teacher 1's performance_evidence and behavior_incident in full (even though GET /api/wisaa/teacher/portfolio.docx?recordId=<T1_id> returns 404 for Teacher 2). Teacher 2 then posts a behavior_referral referencing Teacher 1's incidentId -> returns 201 and links to Teacher 1's incident.",
+    "impact": "Breaks horizontal teacher privacy inside school workspaces: any teacher can enumerate all colleagues' performance portfolio evidence, QR links, lesson preps, attendance, and sensitive student behavior incidents/referrals, and attach referrals to another teacher's incident.",
+    "fixRecommendation": "In listTeacherRecords() (lines 415-439), append `AND owner_id=?` whenever `actor.role !== 'director'` (matching exportPerformancePortfolioDocx lines 519-522). In createTeacherRecord() for `behavior_referral` (lines 208-211), also verify `owner_id=?` on the linked `behavior_incident` unless `actor.role === 'director'`."
+  },
+  {
+    "id": "R3-04",
+    "severity": "HIGH",
+    "file": "cloudflare/published81/wisaa/wisaa-forms-bridge.mjs",
+    "line": 514,
+    "title": "Unmoderated global community publishing and missing PII checks in POST /api/wisaa/forms/templates",
+    "repro": "Any authenticated teacher (even in personal scope with no school membership and non-admin) sends POST /api/wisaa/forms/templates with {title: 'قالب مجتمعي', duplicateUrl: 'https://forms.office.com/Pages/ResponsePage.aspx?id=ANY_FORM', visibility: 'community', questionMap: [{formsIndex: 1, formsHeader: '...', answerKey: '...'}]}. Server returns 201 immediately; an unrelated teacher in a different school calls GET /api/wisaa/forms/templates and immediately sees the unreviewed template.",
+    "impact": "Bypasses all community moderation, admin review, and student-PII sanitization controls enforced in wisaa-library.mjs. Any low-privilege account can inject arbitrary forms.office.com links (including credential/student-data phishing forms hosted on free Microsoft accounts) and raw questionMap payloads globally into every tenant's template feed.",
+    "fixRecommendation": "Add a `review_status` column (`draft | pending_review | published | flagged`) to `wisaa_forms_templates`, require `actor.admin` to publish `visibility='community'` templates (setting non-admin requests to `pending_review`), reject `visibility='school'` when `!actor.schoolId`, filter `listFormsTemplates` to `visibility='community' AND review_status='published'`, and strip/validate against student PII."
+  },
+  {
+    "id": "R3-05",
+    "severity": "HIGH",
+    "file": "cloudflare/published81/wisaa/wisaa-lang-writing.mjs",
+    "line": 227,
+    "title": "100% deterministic answer-key leak across all 3 activities in GET /api/wisaa/language/round",
+    "repro": "GET /api/wisaa/language/round?bookId=we-can&unitId=wc-u1 returns all three activities for the same words in one JSON payload: activities.wordToArabic exposes unmasked `wordEn` + `example` ('Hello, my name is Sami.'), while activities.reverseFlashcard and activities.spellingScramble expose `meaningAr` ('مرحبًا') + `maskedExample` ('____, my name is Sami.') + `scrambledLetters`. Matching `example.replace(wordEn, '____') === maskedExample` (or sorting letters of `wordEn` vs `scrambledLetters`) deterministically recovers 16/16 answers across all 4 books (we-can, top-goal, super-goal, mega-goal).",
+    "impact": "Directly violates the module's invariant ('Curriculum rounds never leak answers in question payloads'), enabling trivial extraction of all answers and unearned `independent_mastery` records.",
+    "fixRecommendation": "Return only one requested activity per round endpoint call (e.g. `?activity=word_to_arabic|reverse_flashcard|spelling_scramble`), or omit `example` from `wordToArabic` and `maskedExample` from `reverseFlashcard`/`spellingScramble` when bundled together, and never pair `wordEn` with `meaningAr`+`scrambledLetters` of the same word set in a single response."
+  },
+  {
+    "id": "R3-06",
+    "severity": "HIGH",
+    "file": "cloudflare/published81/wisaa/wisaa-api.js",
+    "line": 517,
+    "title": "Broken client-server response contracts disable Writing Coach evaluation, Saved Drafts listing, and Differentiation disclaimers/steps on /wisaa/learn",
+    "repro": "1) POST /api/wisaa/writing/drafts then GET /api/wisaa/writing/drafts: wisaa-api.js:517 returns `{drafts: {learnerId, count, drafts: [...]}}` (double-wrapped), while wisaa-client.js:839 checks `r.data.drafts.length` (`undefined`), so clicking 'مسوداتي المحفوظة' always prints 'لا توجد مسودات محفوظة بعد.' and saved drafts can never be reopened. 2) Click 'افحص المسودة' -> POST /api/wisaa/writing/evaluate: wisaa-client.js:820 reads `c.labelAr || c.criterion` and `c.noteAr || c.suggestionAr`, while evaluateWritingRubric() returns `c.nameAr` and `c.feedbackAr`, rendering '• undefined: ' for all 5 rubric criteria. 3) Click 'قارن النسخ الثلاث' -> POST /api/wisaa/differentiate: wisaa-client.js:848,852 reads `d.policyNoteAr` (undefined; backend returns `d.disclaimerAr`) and `v.scaffolds?.length` (`v.scaffolds` is a plain object; steps are in `v.steps`), hiding the mandatory psychometric/readability disclaimer and all scaffolding steps.",
+    "impact": "Three core Phase-2 learner UI features on /wisaa/learn are visibly broken or silently drop mandatory honesty disclaimers in the browser.",
+    "fixRecommendation": "1) In wisaa-api.js:517 return `jsonRes(await langWriting.listWritingDrafts(db, lrn.id))` directly (so `r.data.drafts` is the array). 2) In wisaa-client.js:820 read `c.nameAr || c.nameEn || c.id` and `c.feedbackAr || c.feedbackEn || ''`. 3) In wisaa-client.js:848,852 render `d.disclaimerAr` (plus `d.readabilityFormulaPolicy?.noteAr`) and iterate `v.steps` (and `v.hint` / `v.vocabulary`)."
+  },
+  {
+    "id": "R3-07",
+    "severity": "HIGH",
+    "file": "cloudflare/published81/wisaa/wisaa-library.mjs",
+    "line": 555,
+    "title": "Single-user global community library takedown (DoS), reporter teacherId leak via _reviewFlags, and director forced publishing of colleagues' private drafts",
+    "repro": "1) Admin publishes a community library item. An unrelated personal-scope teacher calls POST /api/wisaa/library/:id/flag once with {reason: '...'} -> review_status immediately changes to 'flagged', hiding the item from GET /api/wisaa/library?visibility=community and causing 404 on /copy for all teachers globally. 2) When an admin re-publishes the item (or while flagged inside a school scope), rowToLibraryItem() returns payload._reviewFlags containing the reporter's `by: teacherId` and flag reason. 3) Teacher 1 creates a `visibility: 'private'` draft in school scope (invisible to Director in GET /api/wisaa/library), yet Director can call POST /api/wisaa/library/:id/publish {visibility: 'school'} (line 349) -> succeeds with 200 and exposes Teacher 1's private draft to the school.",
+    "impact": "Any authenticated account can wipe the entire published community library in seconds; reporter identities leak to authors/users; school directors can bypass privacy of colleagues' private drafts.",
+    "fixRecommendation": "1) Keep published community items listed until a moderator acts (or threshold of distinct reporters is reached) instead of allowing a single non-admin flag to delist globally; deduplicate flags per `(item_id, teacher_id)`. 2) Store moderation flags in a separate table or strip `_reviewFlags` in rowToLibraryItem() for non-admins and on publishLibraryItem(). 3) In publishLibraryItem() (line 349) and compareUpstreamUpdate() (line 446), forbid non-owners (including directors) from publishing or inspecting another teacher's `visibility === 'private'` draft."
+  },
+  {
+    "id": "R3-08",
+    "severity": "HIGH",
+    "file": "cloudflare/published81/wisaa/wisaa-assessments.mjs",
+    "line": 649,
+    "title": "Unpublished draft assessments are publicly joinable/submittable and restricted exams expose a per-question answer-key oracle",
+    "repro": "1) Teacher creates an assessment with status: 'draft' and policy: {restricted: true} (default revealScoreOnSubmit is true at line 386). 2) Unauthenticated GET /api/wisaa/assessments/join/:code returns 200 with ALL 4 forms (forms[]), despite status === 'draft'. 3) Unauthenticated POST /api/wisaa/assessments/join/:code/submit with dummy studentName='probe1' returns 201 with items[0].isCorrect=false, and a second submit with studentName='probe2' returns items[0].isCorrect=true — revealing the exact correct option per question on a restricted exam without limit.",
+    "impact": "Unfinished draft exams leak publicly via shareCode/id; any student can brute-force 100% of answers across all forms of a `restricted: true` assessment via unlimited dummy submissions before submitting under their real name, and spam `wisaa_assessment_submissions`.",
+    "fixRecommendation": "1) Reject `row.status !== 'assigned'` in getAssessmentByShareCode() and submitAssessmentAttempt() (do not expose `draft` assessments). 2) In getAssessmentByShareCode(), return only `selectedForm` (not all forms in `forms[]`). 3) Force `hideScore = true` (or hide per-item `isCorrect`/`earnedPoints`) whenever `policy.restricted === true`, require a learner/student session cookie or per-student submission lock, and reject lookup by internal `id` in the public join/submit route."
+  },
+  {
+    "id": "R3-09",
+    "severity": "MEDIUM",
+    "file": "cloudflare/published81/wisaa/wisaa-lang-writing.mjs",
+    "line": 644,
+    "title": "Language Lab cross-book independent_mastery spoofing via arbitrary itemKey, plus client itemKey mismatch and first-click cookie race",
+    "repro": "1) POST /api/wisaa/language/progress with {bookId: 'we-can', unitId: 'wc-u1', itemKey: 'round:mega-goal:mg-u1', event: 'round_completed', answers: [<4 we-can answers>]}. Server grades against we-can but saves `item_key='round:mega-goal:mg-u1'`. GET /api/wisaa/language/progress then reports `byBook['mega-goal'].masteredUnits === 1` (`independent_mastery`). 2) In wisaa-client.js:595-599, clicking phonics pairs or book vocabulary sends `itemKey='word:' + word` (without `phonics:<id>` or `word:<bookId>:<unitId>:<word>`), so phonicsSummary and per-book word counts stay 0, and unawaited `viewed` races with `listened` on first click creating two guest learner cookies.",
+    "impact": "Learners can forge independent mastery on higher-grade curriculum books using elementary answers; legitimate phonics and vocabulary clicks in the UI fail to register under their book/phonics summaries.",
+    "fixRecommendation": "In recordLanguageProgress() for `round_completed` (line 644), always derive `itemKey = 'round:' + book.id + ':' + unit.id` server-side instead of accepting client `payload.itemKey`. In wisaa-client.js:595-599, pass canonical `phonics:<id>` and `word:<bookId>:<unitId>:<word>` data attributes and `await` the initial `viewed` POST before firing `listened`."
+  },
+  {
+    "id": "R3-10",
+    "severity": "MEDIUM",
+    "file": "cloudflare/published81/wisaa/wisaa-offline-sync.mjs",
+    "line": 79,
+    "title": "Offline-synced writing_draft items are orphaned under actor.teacherId and concurrent sync retries can create duplicate entities",
+    "repro": "1) Authenticated teacher posts {items: [{clientSyncId: 'off_wdr_001', scopeId: 'personal:'+T1.id, ownerId: T1.id, kind: 'writing_draft', payload: {lang: 'ar', promptTitle: '...', stage: 'draft', currentText: '...'}}]} to POST /api/wisaa/offline/sync -> 200 creates wdr_... with learner_id = T1.id. Even after claiming a learner cookie via /api/wisaa/learn/claim, GET /api/wisaa/writing/drafts does not return it and PATCH /api/wisaa/writing/drafts/<id> returns 404 draft_not_found because wisaa-api.js:516,531 query by lrn.id (`lrn_...`). 2) Sending two concurrent POST /api/wisaa/offline/sync requests with the same clientSyncId races past the SELECT at line 48 before INSERT at line 87, creating duplicate reports/teacher records.",
+    "impact": "Writing drafts synced offline are permanently unreachable in the Writing Coach UI/API; flaky-network concurrent retries can duplicate synced reports or teacher records.",
+    "fixRecommendation": "For `writing_draft`, resolve or associate the teacher's claimed learner ID (or allow authenticated teachers to read/update `wisaa_writing_drafts` where `learner_id = actor.teacherId` or owned by their claimed `wisaa_learners`). For idempotency, reserve `(scope_id, owner_id, client_sync_id)` via `INSERT ... ON CONFLICT DO NOTHING` BEFORE executing side effects (matching wisaa-workflow.mjs)."
+  },
+  {
+    "id": "R3-11",
+    "severity": "MEDIUM",
+    "file": "cloudflare/published81/wisaa/wisaa-entitlements.mjs",
+    "line": 114,
+    "title": "Private-review 'free' mode (classroom_access.expires_at = 0) is misclassified as 'expired' (aiDailyLimit = 0)",
+    "repro": "In private-review-adapter.js:149-150, switching review mode to 'free' sets `classroom_access.expires_at = 0`. In wisaa-entitlements.mjs:114, `exp = 0` evaluates `Number.isFinite(0)` as true and `0 <= now` as `expired: true`, so resolveEntitlements() returns `{tier: 'expired', aiDailyLimit: 0}` instead of `{tier: 'free', aiDailyLimit: 3}`, causing POST /api/wisaa/assistant/workflow to return 403 `plan_expired_generation_locked`.",
+    "impact": "Owners/reviewers testing the free tier in private review (and any account with sentinel `expires_at = 0`) are erroneously locked out of the free-tier allowance and shown an expired-plan badge.",
+    "fixRecommendation": "In readPersonalAccess() (wisaa-entitlements.mjs:113-115), treat `exp > 0 && exp <= now` as `expired: true` and ignore `exp <= 0` (sentinel for no prior paid subscription / free mode) so the resolver falls through to `tier: 'free'`."
+  },
+  {
+    "id": "R3-12",
+    "severity": "MEDIUM",
+    "file": "cloudflare/published81/private-review-adapter.js",
+    "line": 179,
+    "title": "Private-review Wisaa learner and live cookies are not bound to Sites user_key and logout does not revoke server tokens",
+    "repro": "In private-review-adapter.js:179-180, `__Host-review81_wisaa_learner` and `__Host-review81_wisaa_live` are forwarded unconditionally to `actual.fetch`, unlike `__Host-review81_student_v2` which is verified against `review81_native_student_owners(user_key)` via `assertStudent()`. On `/api/classroom/logout` (private-review-adapter.js:168-169 and review-entry.js:416-421), tokens in `wisaa_learners` and `wisaa_live_participants` are not revoked server-side, and private-review-adapter only emits Set-Cookie clearing when the cookie happens to be sent on the logout request.",
+    "impact": "On a shared browser context in native private review (or if a cookie is replayed after logout), a subsequent Sites user inherits the previous user's Wisaa learner drafts, language progress, error notebook, live session identity, and can claim an unclaimed learner via `/api/wisaa/learn/claim`.",
+    "fixRecommendation": "Always emit the clearing Set-Cookie headers unconditionally on logout, delete or rotate the matching `wisaa_learners` / `wisaa_live_participants` token hash server-side on logout when present, and bind `review81_wisaa_learner` / `review81_wisaa_live` tokens to `account.user_key` (parallel to `review81_native_student_owners`)."
+  },
+  {
+    "id": "R3-13",
+    "severity": "MEDIUM",
+    "file": "cloudflare/published81/wisaa/question-samples.mjs",
+    "line": 156,
+    "title": "Answer keys verbatim embedded in media.alt of 3 interactive /api/wisaa/learn/start items",
+    "repro": "POST /api/wisaa/learn/start returns items via publicItem() (wisaa-learning.mjs:40,47) which passes `media` verbatim: `smp-word-image` exposes item alts ending in '(شمس)', '(شجرة)', '(سمكة)'; `smp-image-labeling` exposes `media.alt: 'نبتة: الحرف A عند الزهرة الوردية في الأعلى، B عند الساق الخضراء، C عند الجذور تحت التربة'`; `smp-counting` exposes `media.alt: 'سبع دوائر خضراء: أربع في الصف العلوي وثلاث في الصف السفلي'`.",
+    "impact": "Anyone viewing the API response, DOM `<img alt>`, or using a screen reader receives the exact answer to 3 of the 21 live interactive items directly in the question payload.",
+    "fixRecommendation": "Rewrite `media.alt` on assessment/practice images to describe only non-spoiler visual context (e.g., 'رسم توضيحي لنبتة عليها الأحرف A وB وC', 'مجموعة دوائر خضراء للعدّ', 'صورة توضيحية 1') without naming the answer."
+  },
+  {
+    "id": "R3-14",
+    "severity": "MEDIUM",
+    "file": "cloudflare/published81/wisaa/wisaa-client.js",
+    "line": 251,
+    "title": "Studio saved-bank list renders raw IDs instead of stems, and Teacher Tools UI hardcodes fake attendance entry and lacks referral incidentId input",
+    "repro": "1) On /wisaa/studio click 'اعرض بنكي الدائم' (GET /api/wisaa/bank/questions): wisaa-client.js:251 reads `q.payload?.stem || q.id`, but rowToBankQuestion() spreads `stem` at top level (`q.stem`), so every item displays `[mcq] bq_...` instead of the question stem. 2) On /wisaa/teacher-tools select 'كشف حضور صريح' and click 'حفظ السجل': wisaa-client.js:517 hardcodes `payload: {entries: [{studentRef: 'طالب 1', state: 'present'}]}` regardless of user input. 3) Selecting 'إحالة سلوكية للموجه' has no `incidentId` field in wisaa-pages.mjs:318-341, so non-director teachers always fail with 403 `referral_requires_incident_or_director`.",
+    "impact": "Teachers cannot read their saved bank questions in Studio, attendance saving silently fabricates a hardcoded 'طالب 1: present' record (contradicting explicit-attendance honesty), and non-director teachers cannot create linked behavior referrals from the UI.",
+    "fixRecommendation": "1) Change wisaa-client.js:251 to `q.stem || q.payload?.stem || q.id`. 2) Add explicit student/state inputs for `attendance` (rejecting empty entries rather than fabricating `'طالب 1'`) and an optional/linked `incidentId` selector for `behavior_referral` in wisaa-pages.mjs and wisaa-client.js."
+  },
+  {
+    "id": "R3-15",
+    "severity": "LOW",
+    "file": "cloudflare/published81/wisaa/wisaa-lang-writing.mjs",
+    "line": 1796,
+    "title": "Unbounded SQL queries in language/writing listings, incomplete student-PII key denylist in library, and unnormalized Arabic clinical-diagnosis regex",
+    "repro": "1) listWritingDrafts() (wisaa-lang-writing.mjs:1796) and getLanguageProgress() (line 738) run SELECT without LIMIT (with up to 150 KB revisions_json per writing draft). 2) wisaa-library.mjs:22-49 omits keys like `student`, `learner`, `learners`, `score`, `marks`, `nationalId`, `email`, `phone`, `attempts`, `responses` from FORBIDDEN_NORM_KEYS. 3) wisaa-teacher-tools-service.mjs:106 tests CLINICAL_DIAGNOSIS_AR_RE on raw text without Arabic diacritic/hamza/kashida normalization, so 'إكتئاب' or 'توحّد' or 'فَصام' passes.",
+    "impact": "Large response bloat for prolific learners; residual student-PII key variants can pass library sanitization; common Arabic spelling variants with hamza/diacritics bypass the clinical-diagnosis guardrail.",
+    "fixRecommendation": "Add `LIMIT 50` / `LIMIT 500` (and omit full `revisions_json` in list endpoints if unnecessary); expand FORBIDDEN_NORM_KEYS to include singular/contact/attempt variants; normalize Arabic text (strip tashkeel/tatweel and unify alef/taa/yaa) before running `CLINICAL_DIAGNOSIS_AR_RE`."
+  }
+]

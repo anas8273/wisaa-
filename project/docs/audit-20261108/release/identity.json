@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "target": "Preserved actual public81 kernel + native Sites private-review adapter + isolated real D1",
+  "productionWrites": false,
+  "publicDeployment": false,
+  "checks": [
+    "Actual 32-table/20-index/4-trigger metadata plus content-quality and native-only tables create a separate review81_ namespace; SQL literals and comments stay intact",
+    "Missing gateway identity fails closed for assets and APIs; parallel fresh status/me/context requests share stable per-account CSRF and never expose original Google cookies or compatibility markers",
+    "Native identities get isolated teacher workspaces; owner is pinned once to UID, same-email UID takeover is denied, original OAuth is blocked, and cross-account CSRF/origin writes fail",
+    "Real original-kernel name entry runs with native-scoped attempts: cookie A cannot be read or logged out by B, the same browser attempt under B creates a different student, A resumes its own record, and legacy/public student cookies are ignored",
+    "Code claim is atomic and UID-bound; a second account cannot inherit a claimed code. The original teacher reset atomically clears both original sessions and the native ownership claim, allowing the newly issued code to be claimed safely",
+    "Original submission, scoring and statistics execute. withEnv also scopes the compiled kernel’s imported global DB; existing private23 business sentinels stay byte-for-byte unchanged",
+    "Review student cookies use Secure, HttpOnly, host-only SameSite=None and Partitioned for embedded contexts; legacy cookie names cannot shadow them, matching clears reach student/teacher logout and identity rejection, and logout preserves another account’s student session",
+    "Owner-only review mode changes preserve the verified teacher identity and trial ledger, exercise paid/free/expired/admin gates in the original kernel, keep expired access expired across page requests, save activation requests, and reject wrong-CSRF, cross-origin and non-owner changes",
+    "The exact served native client executes in VM: student/report A→B focus reloads under a privacy mask, storage remains under A, unknown network preserves unsent work and blocks writes, same-account retry restores view, hidden/bfcache and 401 are masked, and changed-scope API responses cannot reach old renderers",
+    "Concurrent real-client requests survive focus when the latest verification confirms the same UID; switched UID, 401 and offline never deliver the waiting response. A visibility-invalidated pending check cannot deadlock, unmask, or overwrite a newer check",
+    "Logout rotates the native server secret and revokes prior CSRF. The preserved Arabic UI receives early per-UID storage/lifecycle guard and explicit private-data banner; all fourteen recovered production modules remain unchanged"
+  ]
+}

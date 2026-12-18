@@ -1,0 +1,34 @@
+{
+  "name": "nafes-owner-review-20261107",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-review-site.mjs",
+    "review:remeasure": "node docs/nafes-audit/remeasure-77/build-preview.mjs --serve",
+    "dev": "node scripts/dev-public81-draft.mjs",
+    "start": "node scripts/dev-public81-draft.mjs --no-build",
+    "check:review": "node scripts/check-public81-private.mjs docs/review-identity-checks.json && node scripts/check-public81-integration.mjs docs/review-integration-checks.json",
+    "check:release": "npm run build && node scripts/check-release.mjs",
+    "check:suites": "node scripts/check-release.mjs",
+    "check:quality": "node scripts/check-quality-gate.mjs",
+    "check:launch": "node scripts/check-quality-gate.mjs --require-accepted",
+    "test:quality-gate": "node scripts/test-quality-gate.mjs"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "acorn": "8.16.0",
+    "esbuild": "0.28.2",
+    "miniflare": "4.20260515.0",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

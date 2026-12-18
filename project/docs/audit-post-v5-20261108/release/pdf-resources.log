@@ -1,0 +1,182 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "phase": "font",
+      "boundedMilliseconds": 20000,
+      "frameRemoved": true,
+      "exportUnlocked": true,
+      "lateResultIgnored": true,
+      "retrySucceeded": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "image",
+      "boundedMilliseconds": 20000,
+      "frameRemoved": true,
+      "exportUnlocked": true,
+      "lateResultIgnored": true,
+      "retrySucceeded": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "logo",
+      "boundedMilliseconds": 20000,
+      "frameRemoved": true,
+      "exportUnlocked": true,
+      "lateResultIgnored": true,
+      "retrySucceeded": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "resource-rejection",
+      "originalErrorPreserved": true,
+      "frameRemoved": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "font-document-cancelled",
+      "pollMilliseconds": 200,
+      "exportUnlocked": true,
+      "oldFrameRemoved": true,
+      "retrySucceeded": true,
+      "lateResultCannotReplaceRetry": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "font-generation-cancelled",
+      "pollMilliseconds": 200,
+      "exportUnlocked": true,
+      "oldFrameRemoved": true,
+      "retrySucceeded": true,
+      "lateResultCannotReplaceRetry": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "image-document-cancelled",
+      "pollMilliseconds": 200,
+      "exportUnlocked": true,
+      "oldFrameRemoved": true,
+      "retrySucceeded": true,
+      "lateResultCannotReplaceRetry": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "image-generation-cancelled",
+      "pollMilliseconds": 200,
+      "exportUnlocked": true,
+      "oldFrameRemoved": true,
+      "retrySucceeded": true,
+      "lateResultCannotReplaceRetry": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "logo-document-cancelled",
+      "pollMilliseconds": 200,
+      "exportUnlocked": true,
+      "oldFrameRemoved": true,
+      "retrySucceeded": true,
+      "lateResultCannotReplaceRetry": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "logo-generation-cancelled",
+      "pollMilliseconds": 200,
+      "exportUnlocked": true,
+      "oldFrameRemoved": true,
+      "retrySucceeded": true,
+      "lateResultCannotReplaceRetry": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "frame-load-cancelled",
+      "pollMilliseconds": 200,
+      "frameRemoved": true,
+      "loadHandlerReleased": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "frame-font-cancelled",
+      "pollMilliseconds": 200,
+      "frameRemoved": true,
+      "loadHandlerReleased": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "frame-image-cancelled",
+      "pollMilliseconds": 200,
+      "frameRemoved": true,
+      "loadHandlerReleased": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "print-load-document-cancelled",
+      "pollMilliseconds": 200,
+      "frameRemoved": true,
+      "exportUnlocked": true,
+      "loadHandlerReleased": true,
+      "retrySucceeded": true,
+      "lateOldLoadPreservesNewBusyLock": true
+    },
+    {
+      "phase": "print-load-item-cancelled",
+      "pollMilliseconds": 200,
+      "frameRemoved": true,
+      "exportUnlocked": true,
+      "loadHandlerReleased": true,
+      "retrySucceeded": true,
+      "lateOldLoadPreservesNewBusyLock": true
+    },
+    {
+      "phase": "print-image-document-cancelled",
+      "pollMilliseconds": 200,
+      "frameRemoved": true,
+      "exportUnlocked": true,
+      "loadHandlerReleased": true,
+      "retrySucceeded": true,
+      "lateOldLoadPreservesNewBusyLock": true
+    },
+    {
+      "phase": "print-image-item-cancelled",
+      "pollMilliseconds": 200,
+      "frameRemoved": true,
+      "exportUnlocked": true,
+      "loadHandlerReleased": true,
+      "retrySucceeded": true,
+      "lateOldLoadPreservesNewBusyLock": true
+    },
+    {
+      "phase": "page-render-timeout",
+      "boundedMilliseconds": 20000,
+      "cloneRemoved": true,
+      "lateCanvasDisposed": true,
+      "retryClonePreserved": true,
+      "realRasterQueueRetried": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "page-render-document-cancelled",
+      "cloneRemoved": true,
+      "lateFailureHandled": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "page-render-generation-cancelled",
+      "cloneRemoved": true,
+      "lateFailureHandled": true,
+      "pendingTimers": 0
+    },
+    {
+      "phase": "page-render-synchronous-failure",
+      "cloneRemoved": true,
+      "originalErrorPreserved": true,
+      "pendingTimers": 0
+    }
+  ],
+  "originalGenericPaginationPreserved": true,
+  "measuredWorksheetPagination": true,
+  "originalModulesVerified": 14,
+  "limits": [
+    "Actual patched functions with controlled resources and virtual deadlines; browser rasterization and native download receipt are separate acceptance."
+  ]
+}

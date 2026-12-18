@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "wisaa-release-recovery-rehearsal-v1",
+  "generatedAtUtc": "2026-12-18T00:33:14.250Z",
+  "environment": "Isolated local Miniflare + SQLite D1 against real built dist/public-draft/worker.js",
+  "passed": true,
+  "totalChecks": 7,
+  "passedChecks": 7,
+  "buildIdentity": {
+    "workerRawBytes": 11301888,
+    "workerRawMiB": 10.7783,
+    "workerGzipDefaultBytes": 2867070,
+    "workerGzipDefaultMiB": 2.7343,
+    "workerGzipMaxMiB": 2.7196,
+    "workerSha256": "b761cc93c86018d6946e9c02415d14b9488592e1a64d0aec5a54e2c1e4366792",
+    "frozenModulesPreserved": 14,
+    "staticAudioMp3Count": 12
+  },
+  "checks": [
+    {
+      "id": "REL-00",
+      "title": "Build identity, gzip budget (<3.00 MiB), 14 frozen modules & 12 static MP3s",
+      "ok": true,
+      "workerRawBytes": 11301888,
+      "workerRawMiB": 10.7783,
+      "workerGzipDefaultBytes": 2867070,
+      "workerGzipDefaultMiB": 2.7343,
+      "workerGzipMaxMiB": 2.7196,
+      "workerSha256": "b761cc93c86018d6946e9c02415d14b9488592e1a64d0aec5a54e2c1e4366792",
+      "frozenModulesPreserved": 14,
+      "staticAudioMp3Count": 12
+    },
+    {
+      "id": "REL-01",
+      "title": "Fresh install of all 14 production + 10 review81 migrations (idempotent)",
+      "ok": true,
+      "durationMs": 65,
+      "productionMigrations": 14,
+      "productionTableCount": 72,
+      "review81Migrations": 10,
+      "review81TableCount": 74,
+      "latestProdMigration": "0014_wisaa_lifecycle.sql",
+      "latestReview81Migration": "0009_review81_wisaa_lifecycle.sql"
+    },
+    {
+      "id": "REL-02",
+      "title": "Populated upgrade preserves legacy data, reopens attempt/approved report/DOCX & 200 audio/mpeg",
+      "ok": true,
+      "durationMs": 10258,
+      "legacyCountsBefore": {
+        "teachers": 2,
+        "schools": 1,
+        "members": 2,
+        "assignments": 1
+      },
+      "legacyCountsAfter": {
+        "teachers": 2,
+        "schools": 1,
+        "members": 2,
+        "assignments": 1
+      },
+      "assessmentId": "asm_94a99ea46f138d8c14bcb49d4c259157",
+      "submissionScore": 4,
+      "approvedReportId": "rep_5a4bbe17974d0b2817857e013aaf0b86",
+      "approvedDocxBytes": 29868,
+      "approvedDocxSha256": "3a3d517c5b9b0a00d6bef6e0291090ce4084d48ca6600ae885ff43868e822443",
+      "audioClipInitRmOpenBytes": 85101,
+      "audioClipStepListen1Status": 200
+    },
+    {
+      "id": "REL-03A",
+      "title": "Application rollback rehearsal (additive schema stays dormant; legacy Nafes intact)",
+      "ok": true,
+      "rtoMs": 121,
+      "legacyAssignmentsReadable": 1,
+      "wisaaReportsDormantPreserved": 1,
+      "dataLoss": 0
+    },
+    {
+      "id": "REL-03B",
+      "title": "D1 backup/restore recovery from simulated corruption (0 data loss, exact RTO)",
+      "ok": true,
+      "rtoMs": 4526,
+      "dataLoss": 0,
+      "countsBeforeCorruption": {
+        "classroom_teachers": 2,
+        "classroom_assignments": 1,
+        "wisaa_reports": 1,
+        "wisaa_assessment_submissions": 1,
+        "wisaa_report_versions": 1
+      },
+      "countsAfterRestore": {
+        "classroom_teachers": 2,
+        "classroom_assignments": 1,
+        "wisaa_reports": 1,
+        "wisaa_assessment_submissions": 1,
+        "wisaa_report_versions": 1
+      },
+      "reopenedApprovedDocxBytes": 29868,
+      "hostedNote": "Local SQLite binary VACUUM/restore verified; hosted Cloudflare D1 Time Travel (--bookmark/--timestamp) remains external hosted verification."
+    },
+    {
+      "id": "REL-04",
+      "title": "Controlled failure visible in ops log -> recovery retry -> exactly 1 valid output + honest 503 outage",
+      "ok": true,
+      "durationMs": 9904,
+      "firstAttemptStatus": "partial",
+      "loggedSupportError": "simulated_provider_timeout_504",
+      "retryStatus": "completed",
+      "linkedEntitiesCount": 4,
+      "entitiesAfterIdempotentReplay": 4,
+      "recoveredDocxBytes": 29070,
+      "storageOutageStatus": 503
+    },
+    {
+      "id": "REL-05",
+      "title": "Performance (SSR + 200-cert DOCX/ZIP), quota 429, provider-down fallback & full entitlement lifecycle",
+      "ok": true,
+      "durationMs": 1883,
+      "ssrLatencyMs": {
+        "/wisaa": 66,
+        "/wisaa/home": 113,
+        "/wisaa/initiatives": 10,
+        "/wisaa/review": 72
+      },
+      "certs200DocxMs": 193,
+      "certs200DocxBytes": 697604,
+      "certs200ZipMs": 487,
+      "certs200ZipBytes": 562582,
+      "providerDownFallback": "template",
+      "quotaExhaustedStatus": 429,
+      "entitlementTransitions": [
+        "free(2)",
+        "teacher(5)",
+        "renewed(90d)",
+        "school_overlap(10)",
+        "expired(0, read=200, docx=200)"
+      ],
+      "livePaymentGatewayStatus": "external_not_implemented_honestly_disclosed"
+    }
+  ],
+  "externalHostedActionsRequired": [
+    "Run `npx wrangler d1 time-travel info <DB>` to capture pre-migration bookmark on hosted Cloudflare D1.",
+    "Run `npx wrangler d1 migrations apply <DB>` followed by `npx wrangler versions upload` & gradual `versions deploy` canary.",
+    "Verify live Cloudflare Workers rollback (`npx wrangler rollback <VERSION_ID>`) and `wrangler d1 time-travel restore` in staging.",
+    "Wire live Google OAuth, hosted Workers AI binding, production error monitoring, and authorized live payment gateway before public commercial billing."
+  ]
+}

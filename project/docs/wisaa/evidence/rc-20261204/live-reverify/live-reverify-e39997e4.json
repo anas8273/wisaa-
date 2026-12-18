@@ -1,0 +1,144 @@
+{
+  "timestamp": "2026-12-05T18:14:40.072Z",
+  "origin": "http://127.0.0.1:8791",
+  "checks": {
+    "printStudioShuffleFixed": true,
+    "previewMatchesSheetFormB": true,
+    "formA": {
+      "selCount": "اختر الأسئلة التي تريد تضمينها (١٠ من ١٠)",
+      "checklistMathSpans": 10,
+      "previewMathSpans": 40,
+      "q1": "١ما ناتج (-10) + 3؟",
+      "q1Opts": [
+        "أ-7",
+        "ب7",
+        "ج-13",
+        "د-6"
+      ]
+    },
+    "formB": {
+      "prevInfo": "النموذج (ب) مطابق لمفتاحه · ١٠ أسئلة · الدرجة ١٠",
+      "pairCodeText": "nf-m3-math-25-1-ب",
+      "pairCodeDir": "ltr",
+      "previewMathSpans": 40,
+      "q1": "١ما ناتج (-13) + 6؟",
+      "q1Opts": [
+        "أ-19",
+        "ب7",
+        "ج-7",
+        "د-6"
+      ],
+      "sheetHref": "/wisaa/model/nf-m3-math-25-1/sheet?forms=2&hdr=simple&variant=1&digits=auto&color=teal&grades=1&explain=1&student=1",
+      "keyHref": "/wisaa/model/nf-m3-math-25-1/key?forms=2&hdr=simple&variant=1&digits=auto&color=teal&grades=1&explain=1&student=1"
+    },
+    "sheetB": {
+      "h1": "الأعداد والنسب — نموذج 1 — النموذج (ب)",
+      "pairCodeText": "nf-m3-math-25-1-ب",
+      "pairCodeSpans": [
+        "nf-m3-math-25-1",
+        "-",
+        "ب"
+      ],
+      "mathSpans": 40,
+      "q1": "ما ناتج (-13) + 6؟",
+      "q1Opts": [
+        "أ-19",
+        "ب7",
+        "ج-7",
+        "د-6"
+      ]
+    },
+    "keyB": {
+      "h1": "الأعداد والنسب — نموذج 1 — مفتاح الإجابة (النموذج ب)",
+      "pairCodeText": "nf-m3-math-25-1-ب",
+      "pairCodeSpans": [
+        "nf-m3-math-25-1",
+        "-",
+        "ب"
+      ],
+      "keyStrip": "١-ج٢-د٣-ج٤-ب٥-ب٦-أ٧-أ٨-ج٩-ج١٠-ج",
+      "rowCount": 10,
+      "mathSpans": 20
+    },
+    "readingAfterStart": {
+      "badge": true,
+      "hasAudioBtn": true,
+      "clickedChoice": null
+    },
+    "readingAfterChoice": {
+      "resumeCodeMatch": "RES-6DCM-Q583",
+      "hasFeedback": true
+    },
+    "water": {
+      "tankBefore": "٣٨٪",
+      "tankMatches": [
+        "٣٨%"
+      ],
+      "resumeCodeMatch": "RES-DMUY-ANU7",
+      "hasSvg": 5,
+      "hasConsequence": true
+    },
+    "stepListening": {
+      "audioEls": 0,
+      "audioSrcs": [],
+      "hasTimer": true,
+      "bodyLen": 784
+    },
+    "review": {
+      "hasRubric": true,
+      "zeroApprovedText": true,
+      "apiCheck": null,
+      "apiStatus": 200,
+      "humanApprovedItems": 0,
+      "totalItems": 3086
+    },
+    "analyticsOk": true,
+    "reportsOk": true,
+    "mobileChecks": [
+      {
+        "slug": "landing",
+        "route": "/wisaa",
+        "overflowPx": 0,
+        "scrollW": 390,
+        "clientW": 390,
+        "fabLeft": null,
+        "fabRight": null,
+        "fabOnLeftSideInRtl": true
+      },
+      {
+        "slug": "print",
+        "route": "/wisaa/model/nf-m3-math-25-1/print",
+        "overflowPx": 0,
+        "scrollW": 390,
+        "clientW": 390,
+        "fabLeft": 12,
+        "fabRight": 88,
+        "fabOnLeftSideInRtl": true
+      },
+      {
+        "slug": "water",
+        "route": "/wisaa/initiative/init-water-conservation",
+        "overflowPx": 0,
+        "scrollW": 390,
+        "clientW": 390,
+        "fabLeft": 12,
+        "fabRight": 85,
+        "fabOnLeftSideInRtl": true
+      }
+    ],
+    "audioResponses": [
+      {
+        "url": "http://127.0.0.1:8791/api/wisaa/audio/clip/init-rm-clue.mp3",
+        "status": 200,
+        "mime": "audio/mpeg"
+      },
+      {
+        "url": "http://127.0.0.1:8791/api/wisaa/audio/clip/init-wc-step1.mp3",
+        "status": 200,
+        "mime": "audio/mpeg"
+      }
+    ],
+    "consoleErrors": [],
+    "netErrors": []
+  }
+}

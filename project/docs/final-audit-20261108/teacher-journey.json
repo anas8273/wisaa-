@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "groups": 13,
+  "checks": [
+    "Actual routed classroom asset composes after protected PDF and student progression patches and rejects duplicate application",
+    "Switching between equal-role teachers blocks the old report/export action, clears its report state and replaces the visible private surface",
+    "Focus/visibility recheck detects account changes and session rotation; an unchanged teacher still completes the intended action",
+    "An expired teacher session clears cached teacher state and cannot execute the pending export",
+    "A stuck teacher request aborts with a recoverable message and never automatically repeats a mutation",
+    "Teacher profile saves validate the intended owner and ignore late completions after an account change",
+    "Changing the selected student or report layout invalidates the pending PDF; a canceled export never announces success",
+    "The advanced teacher builder restores fields, matching questions and activity mode, autosaves edits, and isolates drafts by teacher",
+    "Reviewed question order survives draft reload, preserving the request payload and answer-sheet numbering",
+    "A response lost after commit survives reload with the same request ID, restores the same assignment and clears its completed draft",
+    "Editing a payload after an ambiguous save generates a different request identity and cannot recover the older committed assignment as the new one",
+    "An altered form or changed teacher during account verification requires a new deliberate create action",
+    "A late creation response preserves edits made while saving and provides access to the completed older assignment"
+  ],
+  "limits": [
+    "Controlled DOM/network handlers are not a real hosted sign-in, mobile OS download receipt or print acceptance."
+  ]
+}

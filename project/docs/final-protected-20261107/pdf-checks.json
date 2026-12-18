@@ -1,0 +1,117 @@
+{
+  "recordedAt": "2026-11-07T14:01:30.095Z",
+  "passed": true,
+  "checks": [
+    {
+      "name": "all-three-effective-protected-pdf-integrations-have-authorization-callbacks",
+      "pass": true,
+      "evidence": [
+        {
+          "route": "/classroom.js",
+          "originalSha256": "4dd8e97018182e4092d4d0300eaaf128e5edab923c354a4ec9ed107b9d84ccfa",
+          "patchedSha256": "7da88174c4bd2bec0fdca69a0fa4a1fec8aa8a94584143d6c374efceb03fda28",
+          "pdfCalls": 1
+        },
+        {
+          "route": "/easy-remediation.js",
+          "originalSha256": "be4dbc36776d66182473c7d310b48f6b2c6a4463f92e93dd25d785a49ecb4104",
+          "patchedSha256": "04e38bcf00b2c72c4649c2d1501d45035dd6aae985c0284b92c36bf805af6a85",
+          "pdfCalls": 1
+        },
+        {
+          "route": "/easy-overview-v3.js",
+          "originalSha256": "5d667902912b9584757a1e8861bb52c8e6dc9128aa30c6093ba5a54c3737d378",
+          "patchedSha256": "f25320222c4827972f6c11cd4f347c2a375e66d51702e81db861deaacf5213c1",
+          "pdfCalls": 1
+        }
+      ]
+    },
+    {
+      "name": "shared-export-style-and-baseline-integrity",
+      "pass": true,
+      "evidence": {
+        "originalModulesVerified": 14,
+        "generatedTextPx": 17,
+        "tableTextPx": 15.5,
+        "sourceWorksheetsRestyled": false,
+        "visualPaginationVerified": false
+      }
+    },
+    {
+      "name": "unauthenticated-protected-api-and-source-availability",
+      "pass": true,
+      "evidence": [
+        {
+          "route": "/api/classroom/me",
+          "status": 401
+        },
+        {
+          "route": "/api/classroom/assignments",
+          "status": 401
+        },
+        {
+          "route": "/api/classroom/assignments/00000000000000000000000000000001",
+          "status": 401
+        },
+        {
+          "route": "/api/classroom/assignments/00000000000000000000000000000001/remediation",
+          "status": 401
+        }
+      ]
+    },
+    {
+      "name": "actual-pdf-loop-writes-parseable-A4-with-real-pdf-lib",
+      "pass": true,
+      "evidence": {
+        "file": "/workspace/sites/nafes-review-20261107/.sites-checkout/docs/final-protected-20261107/engine-smoke-only.pdf",
+        "bytes": 1077,
+        "pages": 1,
+        "A4Points": [
+          595.28,
+          841.89
+        ],
+        "scope": "actual pdf() and real PDF library; deterministic raster, not visual/layout acceptance"
+      }
+    },
+    {
+      "name": "session-denied-at-start-never-renders-or-delivers",
+      "pass": true,
+      "evidence": {
+        "rendered": false,
+        "delivered": false
+      }
+    },
+    {
+      "name": "session-revoked-after-render-never-delivers",
+      "pass": true,
+      "evidence": {
+        "rendered": true,
+        "delivered": false
+      }
+    },
+    {
+      "name": "render-errors-are-reported-and-never-count-as-delivery",
+      "pass": true,
+      "evidence": {
+        "error": "render-check-failure",
+        "delivered": false
+      }
+    },
+    {
+      "name": "prepared-notice-rechecks-session-on-download-and-view",
+      "pass": true,
+      "evidence": {
+        "initialAutoClick": true,
+        "deniedReDownload": true,
+        "deniedViewer": true,
+        "blobUrlRevoked": true,
+        "nativeDownloadTested": false
+      }
+    }
+  ],
+  "limits": [
+    "No real Google session or teacher account was created or reused.",
+    "PDF smoke uses a deterministic one-pixel raster, so it does not certify visual page layout.",
+    "Browser/native phone download receipt, physical printing and all imported source worksheet typography remain unverified."
+  ]
+}

@@ -1,0 +1,1194 @@
+{
+  "recordedAt": "2026-11-07T14:10:52.884773+00:00",
+  "scope": "All registered grade-9 science questions in the loaded immutable release-81 bank snapshot; additive current-turn questions are outside this snapshot.",
+  "snapshotPath": ".sites-runtime/audit/bank.json",
+  "snapshotSha256": "7a09ebb485096cf614446ff75041388396eb77b5ad5db46eebaae3b0244245d8",
+  "method": "Read each complete stem, each of four alternatives, keyed answer, explanation, and every stimulus table/image descriptor. Independently reasoned the selected answer and numerical examples. Read the actual SVG geometry/labels for each of the three image questions. This is a substantive model-assisted semantic review, not just schema validation.",
+  "reviewedQuestions": 180,
+  "reviewedOptions": 720,
+  "reviewedExplanations": 180,
+  "reviewedTableStimuli": 17,
+  "reviewedImageStimuli": 3,
+  "incorrectKeyFindings": [],
+  "contradictoryExplanationFindings": [],
+  "equivalentCorrectAlternativesFindings": [],
+  "stimulusMismatchFindings": [],
+  "flags": [
+    {
+      "id": "expand-supp-g9-science-023-b",
+      "severity": "low",
+      "kind": "implicit-physical-model-assumptions",
+      "observation": "The heat-capacity comparison states equal masses and equal heating energy but does not explicitly exclude phase change or heat loss, unlike supp-g9-science-023 and expand-supp-g9-science-023-a. The keyed A answer is correct in the intended school model; specifying the model closes an avoidable ambiguity.",
+      "suggestedArabicAddition": "مع إهمال فقد الحرارة وعدم حدوث تغير حالة",
+      "keyChangeRequired": false
+    }
+  ],
+  "officialFactChecks": [
+    {
+      "questionIds": [
+        "supp-g9-science-029",
+        "expand-supp-g9-science-029-a",
+        "expand-supp-g9-science-029-b"
+      ],
+      "url": "https://www.nps.gov/articles/mohs-hardness-scale.htm",
+      "publisher": "US National Park Service",
+      "supports": "Mohs relative scratch hardness; quartz 7, calcite 3, orthoclase 6, glass plate about 5.5."
+    },
+    {
+      "questionIds": [
+        "supp-g9-science-029",
+        "expand-supp-g9-science-029-a"
+      ],
+      "url": "https://pubs.usgs.gov/gip/gemstones/mineral.html",
+      "publisher": "US Geological Survey",
+      "supports": "Listed mineral hardness values and resistance-to-scratching definition."
+    },
+    {
+      "questionIds": [
+        "supp-g9-science-031",
+        "expand-supp-g9-science-031-a",
+        "expand-supp-g9-science-031-b"
+      ],
+      "url": "https://www.usgs.gov/glossary/earthquake-hazards-program",
+      "publisher": "US Geological Survey",
+      "supports": "Hypocenter/focus is rupture starting point; epicenter is surface point vertically above it."
+    },
+    {
+      "questionIds": [
+        "supp-g9-science-026",
+        "expand-supp-g9-science-026-a",
+        "expand-supp-g9-science-026-b"
+      ],
+      "url": "https://science.nasa.gov/mission/hubble/overview/why-have-a-telescope-in-space/",
+      "publisher": "NASA",
+      "supports": "Atmospheric turbulence distorts images and absorption blocks certain wavelengths; space telescopes avoid those atmospheric effects."
+    }
+  ],
+  "independentNumericReasoningExamples": [
+    {
+      "id": "supp-g9-science-015",
+      "calculation": "(2*3+1*0)/(2+1)=2 m/s"
+    },
+    {
+      "id": "expand-supp-g9-science-015-b",
+      "calculation": "(2*5+2*1)/(2+2)=3 m/s"
+    },
+    {
+      "id": "practice-g9-science-002",
+      "calculation": "Yy x yy produces Yy, yy with equal probability; green=1/2"
+    },
+    {
+      "id": "practice-g9-science-009",
+      "calculation": "12/8=1.5 A"
+    },
+    {
+      "id": "retest-g9-science-2",
+      "calculation": "150/(30+10)=3.75 m/s"
+    },
+    {
+      "id": "expand-test-g9-science-61-a",
+      "calculation": "18/6=3 m/s^2"
+    },
+    {
+      "id": "expand-supp-g9-science-023-a",
+      "calculation": "cY/cX=deltaTX/deltaTY=6/2=3"
+    },
+    {
+      "id": "expand-supp-g9-science-033-b",
+      "calculation": "12-20=-8 before; 12-12=0 after; previous deficit remains"
+    },
+    {
+      "id": "expand-supp-g9-science-034-a",
+      "calculation": "max altitude55 at21:00; zenith angle90-55=35 degrees"
+    }
+  ],
+  "perQuestion": [
+    {
+      "id": "test-g9-science-49",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-50",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-51",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-52",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-53",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-54",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-55",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-56",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-57",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-58",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-59",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-60",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-61",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-62",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-63",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-64",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-65",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-66",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-67",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-68",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-69",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "test-g9-science-70",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-001",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-002",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-003",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-004",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-005",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-006",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-007",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-008",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-009",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-010",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-011",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-012",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-013",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-014",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-015",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-016",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-017",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-018",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-019",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-020",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-021",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-022",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-023",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-024",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-025",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-026",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-027",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-028",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-029",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-030",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-031",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-032",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-033",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "supp-g9-science-034",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "practice-g9-science-001",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "practice-g9-science-002",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "practice-g9-science-003",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "practice-g9-science-004",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "practice-g9-science-005",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "practice-g9-science-006",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "practice-g9-science-007",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "practice-g9-science-008",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "practice-g9-science-009",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "practice-g9-science-010",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "retest-g9-science-1",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "retest-g9-science-2",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-49-a",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-49-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-50-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-50-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-51-a",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-51-b",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-52-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-52-b",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-53-a",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-53-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-54-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-54-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-55-a",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-55-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-56-a",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-56-b",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-57-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-57-b",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-58-a",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-58-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-59-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-59-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-60-a",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-60-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-61-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-61-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-62-a",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-62-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-63-a",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-63-b",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-64-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-64-b",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-65-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-65-b",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-66-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-66-b",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-67-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-67-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-68-a",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-68-b",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-69-a",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-69-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-70-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-test-g9-science-70-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-001-a",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-001-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-002-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-002-b",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-003-a",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-003-b",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-004-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-004-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-005-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-005-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-006-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-006-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-007-a",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-007-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-008-a",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-008-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-009-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-009-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-010-a",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-010-b",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-011-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-011-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-012-a",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-012-b",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-013-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-013-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-014-a",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-014-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-015-a",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-015-b",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-016-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-016-b",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-017-a",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-017-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-018-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-018-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-019-a",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-019-b",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-020-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-020-b",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-021-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-021-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-022-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-022-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-023-a",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-023-b",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": true
+    },
+    {
+      "id": "expand-supp-g9-science-024-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-024-b",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-025-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-025-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-026-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-026-b",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-027-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-027-b",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-028-a",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-028-b",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-029-a",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-029-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-030-a",
+      "selectedOptionIndex": 2,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-030-b",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-031-a",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-031-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-032-a",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-032-b",
+      "selectedOptionIndex": 3,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-033-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-033-b",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-034-a",
+      "selectedOptionIndex": 0,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    },
+    {
+      "id": "expand-supp-g9-science-034-b",
+      "selectedOptionIndex": 1,
+      "status": "reviewed-no-key-or-explanation-error-found",
+      "wordingFlag": false
+    }
+  ],
+  "limits": [
+    "No claim of independent human subject-specialist certification.",
+    "Official Saudi grade-level alignment, psychometric difficulty, coverage of every NAFS indicator, novelty, and source provenance of every question were not established by this scientific-correctness pass.",
+    "The three image source geometries were inspected, but actual browser/PDF rendering was not part of this pass.",
+    "A bounded review can miss defects; no guarantee that the bank contains zero errors is made."
+  ],
+  "applicationFilesChanged": false
+}

@@ -1,0 +1,387 @@
+﻿{
+    "generatedAt":  "2026-12-05T19:39:30.7726264+03:00",
+    "wordVersion":  "16.0 build 16.0.20430",
+    "files":  [
+                  {
+                      "file":  "case1a-math-matrix-key.docx",
+                      "bytes":  99774,
+                      "xmlParts":  10,
+                      "mediaParts":  4,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  2,
+                      "tables":  5,
+                      "omaths":  38,
+                      "inlineShapes":  2,
+                      "orientation":  0,
+                      "headerRepeats":  true,
+                      "pdfSaved":  true,
+                      "pdfBytes":  236262,
+                      "error":  null
+                  },
+                  {
+                      "file":  "case1a-math-matrix-sheet.docx",
+                      "bytes":  130837,
+                      "xmlParts":  10,
+                      "mediaParts":  4,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  2,
+                      "tables":  26,
+                      "omaths":  60,
+                      "inlineShapes":  2,
+                      "orientation":  0,
+                      "headerRepeats":  false,
+                      "pdfSaved":  true,
+                      "pdfBytes":  235291,
+                      "error":  null
+                  },
+                  {
+                      "file":  "case1a-paired-variantB-key.docx",
+                      "bytes":  58216,
+                      "xmlParts":  10,
+                      "mediaParts":  2,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  1,
+                      "tables":  3,
+                      "omaths":  19,
+                      "inlineShapes":  1,
+                      "orientation":  0,
+                      "headerRepeats":  true,
+                      "pdfSaved":  true,
+                      "pdfBytes":  194573,
+                      "error":  null
+                  },
+                  {
+                      "file":  "case1a-paired-variantB-omr-sheet.docx",
+                      "bytes":  95598,
+                      "xmlParts":  10,
+                      "mediaParts":  2,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  2,
+                      "tables":  14,
+                      "omaths":  30,
+                      "inlineShapes":  1,
+                      "orientation":  0,
+                      "headerRepeats":  true,
+                      "pdfSaved":  true,
+                      "pdfBytes":  203145,
+                      "error":  null
+                  },
+                  {
+                      "file":  "case1b-math-diagram-sheet.docx",
+                      "bytes":  80199,
+                      "xmlParts":  10,
+                      "mediaParts":  4,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  2,
+                      "tables":  14,
+                      "omaths":  31,
+                      "inlineShapes":  2,
+                      "orientation":  0,
+                      "headerRepeats":  false,
+                      "pdfSaved":  true,
+                      "pdfBytes":  199796,
+                      "error":  null
+                  },
+                  {
+                      "file":  "case1c-math-fractions-sheet.docx",
+                      "bytes":  93823,
+                      "xmlParts":  10,
+                      "mediaParts":  2,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  3,
+                      "tables":  14,
+                      "omaths":  50,
+                      "inlineShapes":  1,
+                      "orientation":  0,
+                      "headerRepeats":  false,
+                      "pdfSaved":  true,
+                      "pdfBytes":  183953,
+                      "error":  null
+                  },
+                  {
+                      "file":  "case1d-variant-pack-B-key.docx",
+                      "bytes":  39480,
+                      "xmlParts":  10,
+                      "mediaParts":  0,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  1,
+                      "tables":  1,
+                      "omaths":  9,
+                      "inlineShapes":  0,
+                      "orientation":  0,
+                      "headerRepeats":  true,
+                      "pdfSaved":  true,
+                      "pdfBytes":  162346,
+                      "error":  null
+                  },
+                  {
+                      "file":  "case1d-variant-pack-B-student.docx",
+                      "bytes":  32950,
+                      "xmlParts":  10,
+                      "mediaParts":  0,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  1,
+                      "tables":  0,
+                      "omaths":  10,
+                      "inlineShapes":  0,
+                      "orientation":  0,
+                      "headerRepeats":  null,
+                      "pdfSaved":  true,
+                      "pdfBytes":  124676,
+                      "error":  null
+                  },
+                  {
+                      "file":  "case2a-step-reading-key.docx",
+                      "bytes":  101011,
+                      "xmlParts":  10,
+                      "mediaParts":  4,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  3,
+                      "tables":  5,
+                      "omaths":  0,
+                      "inlineShapes":  2,
+                      "orientation":  0,
+                      "headerRepeats":  true,
+                      "pdfSaved":  true,
+                      "pdfBytes":  231791,
+                      "error":  null
+                  },
+                  {
+                      "file":  "case2a-step-reading-sheet.docx",
+                      "bytes":  143459,
+                      "xmlParts":  10,
+                      "mediaParts":  4,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  6,
+                      "tables":  28,
+                      "omaths":  0,
+                      "inlineShapes":  2,
+                      "orientation":  0,
+                      "headerRepeats":  false,
+                      "pdfSaved":  true,
+                      "pdfBytes":  235540,
+                      "error":  null
+                  },
+                  {
+                      "file":  "case2b-s3-english-sheet.docx",
+                      "bytes":  64420,
+                      "xmlParts":  10,
+                      "mediaParts":  2,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  2,
+                      "tables":  13,
+                      "omaths":  0,
+                      "inlineShapes":  1,
+                      "orientation":  0,
+                      "headerRepeats":  false,
+                      "pdfSaved":  true,
+                      "pdfBytes":  202352,
+                      "error":  null
+                  },
+                  {
+                      "file":  "case3-remedial-report.docx",
+                      "bytes":  60911,
+                      "xmlParts":  10,
+                      "mediaParts":  0,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  2,
+                      "tables":  3,
+                      "omaths":  1,
+                      "inlineShapes":  0,
+                      "orientation":  0,
+                      "headerRepeats":  true,
+                      "pdfSaved":  true,
+                      "pdfBytes":  147207,
+                      "error":  null
+                  },
+                  {
+                      "file":  "case3-remedial-workbook.docx",
+                      "bytes":  48197,
+                      "xmlParts":  10,
+                      "mediaParts":  0,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  3,
+                      "tables":  2,
+                      "omaths":  0,
+                      "inlineShapes":  0,
+                      "orientation":  0,
+                      "headerRepeats":  true,
+                      "pdfSaved":  true,
+                      "pdfBytes":  105876,
+                      "error":  null
+                  },
+                  {
+                      "file":  "tpl-blueprint-specs.docx",
+                      "bytes":  46364,
+                      "xmlParts":  10,
+                      "mediaParts":  2,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  1,
+                      "tables":  2,
+                      "omaths":  0,
+                      "inlineShapes":  1,
+                      "orientation":  1,
+                      "headerRepeats":  true,
+                      "pdfSaved":  true,
+                      "pdfBytes":  100282,
+                      "error":  null
+                  },
+                  {
+                      "file":  "tpl-booklet.docx",
+                      "bytes":  82792,
+                      "xmlParts":  10,
+                      "mediaParts":  2,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  2,
+                      "tables":  13,
+                      "omaths":  30,
+                      "inlineShapes":  1,
+                      "orientation":  0,
+                      "headerRepeats":  false,
+                      "pdfSaved":  true,
+                      "pdfBytes":  198608,
+                      "error":  null
+                  },
+                  {
+                      "file":  "tpl-certificates-combined.docx",
+                      "bytes":  50948,
+                      "xmlParts":  8,
+                      "mediaParts":  0,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  6,
+                      "tables":  6,
+                      "omaths":  0,
+                      "inlineShapes":  0,
+                      "orientation":  1,
+                      "headerRepeats":  false,
+                      "pdfSaved":  true,
+                      "pdfBytes":  94838,
+                      "error":  null
+                  },
+                  {
+                      "file":  "tpl-evidence-portfolio.docx",
+                      "bytes":  84319,
+                      "xmlParts":  10,
+                      "mediaParts":  4,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  4,
+                      "tables":  5,
+                      "omaths":  0,
+                      "inlineShapes":  3,
+                      "orientation":  0,
+                      "headerRepeats":  true,
+                      "pdfSaved":  true,
+                      "pdfBytes":  172416,
+                      "error":  null
+                  },
+                  {
+                      "file":  "tpl-evidence-single.docx",
+                      "bytes":  50961,
+                      "xmlParts":  10,
+                      "mediaParts":  3,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  1,
+                      "tables":  4,
+                      "omaths":  0,
+                      "inlineShapes":  2,
+                      "orientation":  0,
+                      "headerRepeats":  true,
+                      "pdfSaved":  true,
+                      "pdfBytes":  152642,
+                      "error":  null
+                  },
+                  {
+                      "file":  "tpl-roster-batch-sheet.docx",
+                      "bytes":  190199,
+                      "xmlParts":  10,
+                      "mediaParts":  6,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  3,
+                      "tables":  39,
+                      "omaths":  90,
+                      "inlineShapes":  3,
+                      "orientation":  0,
+                      "headerRepeats":  false,
+                      "pdfSaved":  true,
+                      "pdfBytes":  277747,
+                      "error":  null
+                  },
+                  {
+                      "file":  "tpl-worksheet.docx",
+                      "bytes":  73685,
+                      "xmlParts":  10,
+                      "mediaParts":  2,
+                      "xmlErrors":  [
+
+                                    ],
+                      "opened":  true,
+                      "pages":  2,
+                      "tables":  12,
+                      "omaths":  30,
+                      "inlineShapes":  1,
+                      "orientation":  0,
+                      "headerRepeats":  false,
+                      "pdfSaved":  true,
+                      "pdfBytes":  186712,
+                      "error":  null
+                  }
+              ],
+    "fatal":  null
+}

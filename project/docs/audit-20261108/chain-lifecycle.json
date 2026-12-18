@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "checks": [
+    "Invalid answer payloads do not finalize; explicit partial submission stores unanswered items and original score, ignores test assistance claims, retries/resume cannot replace the result, and pending learners stay out of diagnosis",
+    "Follow-up APIs conceal other teachers’ sources, archived sources become unavailable, and archival between validation and transactional creation cannot produce a new child or orphan",
+    "Real recursive D1 query excludes archived ancestors, siblings and grandchildren, traverses only teacher-owned edges, and keeps unrelated account exposure out of the chain",
+    "Teacher catalog and newly recomputed support plans exclude withdrawals and linked variants; stale support issuance is rejected while existing saved snapshots remain unchanged",
+    "Fourteen recovered baseline modules remain byte-identical"
+  ],
+  "limits": [
+    "Synthetic identities used only in isolated tests.",
+    "Partial final submissions intentionally count unanswered questions as unanswered; no autosave or mastery claim is introduced.",
+    "Physical phones and live Google authentication are outside this test."
+  ]
+}

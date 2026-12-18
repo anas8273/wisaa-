@@ -1,0 +1,58 @@
+{
+  "suite": "public81-pdf-notification",
+  "mode": "patched-candidate",
+  "pass": true,
+  "scope": "AST-extracted actual pdf function; deterministic raster/delivery stubs, no browser, network, production data or module writes",
+  "manifest": {
+    "id": "public81-pdf-unified-document-v2",
+    "assetPath": "/easy-export.js",
+    "inputSha256": "20b48d3f3077796a14a8259eeb81b04c158ec588d7634682fb7b078f30e0d93b",
+    "outputSha256": "62f1d900bc2f9af3b8fd57f70da3d55ee1229454064b4159b7cacaec57ca7914",
+    "originalAssetSha256": "a94e8abb961b74ed21c974f4c3d35ac1f8784f1f30600006a861dc398f9565d5",
+    "patchedAssetSha256": "f4a6bed66830bef0bb8d20698c2843ee12aba05ee90a841128ec9dd593f3d60a",
+    "target": "FunctionDeclaration:pdf/post-delivery-notification",
+    "targetCount": 1,
+    "edits": [
+      "isolate-optional-notification-after-successful-delivery",
+      "unify-generated-document-typography",
+      "show-per-page-rendering-progress"
+    ],
+    "originalModulesModified": false,
+    "cryptoPolyfill": false,
+    "renderingAndDeliveryChanged": true,
+    "renderingChange": "shared A4 document typography; original pagination, rendering and download code preserved",
+    "mainTextPixels": 17,
+    "tableTextPixels": 15.5,
+    "metadataTextPixels": 14
+  },
+  "checks": [
+    {
+      "name": "strict-module-and-asset-hashes-preserve-other-recovery-assets",
+      "pass": true
+    },
+    {
+      "name": "delivered-pdf-survives-uuid-missing",
+      "pass": true
+    },
+    {
+      "name": "delivered-pdf-survives-uuid-no_crypto",
+      "pass": true
+    },
+    {
+      "name": "delivered-pdf-survives-uuid-throws",
+      "pass": true
+    },
+    {
+      "name": "delivered-pdf-survives-optional-event-dispatch-error",
+      "pass": true
+    },
+    {
+      "name": "supported-uuid-notifies-once-after-successful-delivery",
+      "pass": true
+    },
+    {
+      "name": "real-rendering-failure-still-rejects-and-never-delivers-or-notifies",
+      "pass": true
+    }
+  ]
+}

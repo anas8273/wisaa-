@@ -1,0 +1,113 @@
+{
+  "startedAt": "2026-12-05T23:24:37.163Z",
+  "checks": {
+    "teacherSignIn": {
+      "ok": true,
+      "cookieCount": 1
+    },
+    "v1PrintStudio": {
+      "studioCheck": {
+        "found": false,
+        "html": "انتقل إلى المحتوى\nوِساع\nمن\nUpgrade\nأنشئ نموذجك\nالرئيسية\nالمنهج\nاختبارات قياس\nتدريب نافس\nنماذج المعلمين\nمكتبتي\nأدوات المعلم\nمختبر الكلمات\nمرحبًا معلم الفحص المحلي أ ·\nمساحتي الشخصية\nباقة المعلم\n→\nالمنهج\n‹\nالثالث متوسط\n‹\nالأعداد والنسب\n‹\nالأعداد والنسب — نموذج 1\n‹\nالطباعة\nإعدادات الطباعة والتصدير\n\nالأعداد والنسب — نموذج 1 · الثالث متوسط · الرياضيات\n\nالأسئلة\nاختر الأسئلة التي تريد تضمينها (١٠ من ١٠)\n"
+      },
+      "studioDetails": {
+        "colorBefore": null,
+        "fEduDir": false,
+        "fEduOffice": false,
+        "fSchool": false,
+        "fDay": false,
+        "fPeriod": false,
+        "hasBasmala": false,
+        "hasMirrorCompact": false,
+        "hasMirrorDetailed": false,
+        "hasLogoInput": true
+      },
+      "previewAudit": {
+        "hasHeaderEl": false,
+        "headerHasWisaa": false,
+        "headerHasSvgMark": -1,
+        "headerHasDbCode": false,
+        "headerHasBasmala": false,
+        "headerHasEduOffice": false,
+        "headerHasFormBadge": false,
+        "headerHasDay": false,
+        "sheetUrl": "/wisaa/model/nf-m3-math-25-1/sheet?forms=1&hdr=simple&digits=auto&color=teal&grades=1&explain=1&student=1",
+        "docxUrl": "/api/wisaa/catalog/model/nf-m3-math-25-1/sheet.docx?forms=1&hdr=simple&digits=auto&color=teal&grades=1&explain=1&student=1",
+        "sheetUrlHasBadSchool": false,
+        "docxUrlHasBadSchool": false,
+        "fullTextLen": 591
+      }
+    },
+    "v1Sheet": {
+      "docxBytes": 120803,
+      "keyDocxBytes": 66771,
+      "v1HtmlAudit": {
+        "hasSaudiBlock": false,
+        "hdrHasWisaa": false,
+        "hdrSvgCount": -1,
+        "hdrHasDbCode": false,
+        "hdrHasFormBadge": false,
+        "hdrHasBasmala": false,
+        "hdrHasEduOffice": false,
+        "hdrHasDay": false,
+        "hdrHasPeriod": false,
+        "studentHasDate": false,
+        "studentText": "",
+        "bodyHasDbCodeInFooter": true
+      }
+    },
+    "v2Create": {
+      "crossOriginStatus": 403,
+      "tooManyItemsStatus": 422,
+      "v2SheetBytes": 104093,
+      "v2KeyBytes": 60476,
+      "v2ChromeAudit": {
+        "imgs": [
+          {
+            "w": 160,
+            "h": 160,
+            "ok": true,
+            "cls": "cp-sh-logo"
+          }
+        ],
+        "hasCustomLogoLoaded": true,
+        "hasDetailedRows": true,
+        "hasSecretLeak": false,
+        "hasAlg1": true,
+        "hasAlg2": true,
+        "hasFrac": true
+      }
+    },
+    "v3English": {
+      "v3HtmlAudit": {
+        "hdrDir": "",
+        "cols": [],
+        "hasKSA": false,
+        "hasMOE": false,
+        "hasStudentName": false,
+        "hasSeatNo": false,
+        "hasSubject": false,
+        "hdrHasWisaa": false,
+        "hdrHasDbCode": false,
+        "hdrHasArabicLeak": false
+      },
+      "v3DefaultHtmlAudit": {
+        "hdrText": "",
+        "arabicMatches": []
+      }
+    },
+    "v4LegacyHtml_simple": {
+      "status": 200,
+      "hasMinistry": false
+    },
+    "v4LegacyHtml_full": {
+      "status": 200,
+      "hasMinistry": false
+    }
+  },
+  "warnings": [],
+  "errors": [],
+  "cdpExceptions": [],
+  "cdpConsoleErrors": [],
+  "finishedAt": "2026-12-05T23:24:54.561Z"
+}

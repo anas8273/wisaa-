@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {renderNativePortfolio} from '../cloudflare/published81/portfolio-native-pdf.mjs';
+import {schoolPortfolioRoutes} from '../cloudflare/published81/portfolio-api.mjs';
+const fail=(status,code)=>{throw Object.assign(Error(code),{status,code});};
+const request=new Request('https://example.test/api/classroom/school/schools/'+'d'.repeat(32)+'/portfolio?view=print',{method:'POST'});
+const input={html:'<!doctype html><html lang="ar"><body>مدرسة التحقق</body></html>',pages:1};
+let calls=0,checks=[],allowed=true;
+const env={NAFES_PORTFOLIO_PDF:{fetch:async rendered=>{
+ calls++;assert.equal(rendered.headers.get('Cookie'),null);assert.equal(rendered.headers.get('Authorization'),null);assert.equal(rendered.headers.get('X-CSRF-Token'),null);
+ assert.equal(new URL(rendered.url).hostname,'portfolio-render.internal');assert.deepEqual(await rendered.json(),input);
+ return new Response('%PDF-test-only',{headers:{'Content-Type':'application/pdf','X-Nafes-Pdf-Pages':'1'}});
+}}};
+const authorize=async()=>{if(!allowed)fail(403,'school_membership_required');};
+const result=await renderNativePortfolio(request,env,{input,authorize,fail});assert.equal(result.status,200);assert.equal(result.headers.get('Cache-Control'),'private, no-store');assert.match(result.headers.get('X-Nafes-Document-Sha256'),/^[a-f0-9]{64}$/);checks.push('Renderer receives only bounded document payload; response is private and bound to HTML digest');
+allowed=false;await assert.rejects(renderNativePortfolio(request,env,{input,authorize,fail}),/school_membership_required/);checks.push('Authorization revoked during rendering prevents delivery');
+await assert.rejects(renderNativePortfolio(request,{}, {input,authorize,fail}),/portfolio_native_unavailable/);
+await assert.rejects(renderNativePortfolio(request,env,{input:{...input,pages:601},authorize,fail}),/invalid_portfolio_document/);
+await assert.rejects(renderNativePortfolio(request,{NAFES_PORTFOLIO_PDF:{fetch:async()=>new Response('invalid',{headers:{'Content-Type':'application/pdf','X-Nafes-Pdf-Pages':'1'}})}},{input,authorize:async()=>{},fail}),/portfolio_native_failed/);
+checks.push('Missing service, invalid page limits and non-PDF responses fail explicitly');
+let routes=schoolPortfolioRoutes({requireAccess:authorize,response:Response.json,fail});
+const before=calls;await assert.rejects(routes['POST portfolio']({}, {},env,'d'.repeat(32),null,new URL(request.url),request),/school_membership_required/);assert.equal(calls,before);checks.push('Director access is checked before reading or sending any document');
+const output=path.resolve(process.argv[2]||'.sites-runtime/native-portfolio-api.json');await fs.mkdir(path.dirname(output),{recursive:true});
+const report={passed:true,evidenceType:'isolated-route-contract-with-renderer-double',checks,limits:['Synthetic PDF header fixture verifies routing, not real PDF validity.','Parent school router retains session/origin/CSRF checks; built real-browser acceptance is separate.']};await fs.writeFile(output,JSON.stringify(report,null,2));console.log(JSON.stringify(report));

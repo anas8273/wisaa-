@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "groups": 7,
+  "checks": [
+    "Explicit skill routes reject invalid grade/subject combinations and Arabic search normalizes diacritics, spelling and digits",
+    "Mounted homepage uses visible g9/science instead of saved g3/math, carries the explicit path, removes the duplicate CTA and mounts only once",
+    "Activity navigation carries the selected course; teacher submission stays intact; Enter in student mode opens the skill path and invalid combinations do not navigate",
+    "Both onboarding tabs map to current student and teacher journeys, preserve course context and avoid the obsolete no-class-results claim",
+    "Skill catalog initially exposes 12 cards, reveals another page with focus, filters Arabic accurately, offers an empty/reset path and never duplicates controls",
+    "Global search ranks an exact title first, then the selected course, while preserving diversity within each relevance tier",
+    "Course changes persist before navigation, returning home restores the student course, teacher choices stay independent, and list guidance differs from a skill detail"
+  ],
+  "scope": "Actual mounted handlers in a controlled DOM and search logic; visual layout and hosted flows require browser verification."
+}

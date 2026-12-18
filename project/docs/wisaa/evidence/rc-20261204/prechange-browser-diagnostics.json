@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "wisaa-rc-browser-diag-v1",
+  "generatedAtUtc": "2026-12-04T21:55:00Z",
+  "owner": "release-eng",
+  "liveServerInspected": {
+    "pid": 21724,
+    "commandLine": "\"C:\\Program Files\\nodejs\\node.exe\" scripts/dev-public81-draft.mjs --port 8795 --teacher-qa --plan-qa",
+    "listeningSocket": "0.0.0.0:8795",
+    "computedClassroomOrigin": "http://localhost:8795",
+    "browserVisitedOrigin": "http://127.0.0.1:8795"
+  },
+  "findings": [
+    {
+      "id": "DIAG-01",
+      "symptom": "/wisaa/home and /wisaa/category/central timed out waiting for domcontentloaded (30s) in /browser while waitUntil:'commit' rendered fine.",
+      "appCodeVerifiedClean": {
+        "externalLinksOrFonts": 0,
+        "fonts": "Self-hosted /fonts/arabic-{400,500,600,700}.woff2 with font-display: swap (wisaa-ui.css:9-36)",
+        "scripts": "All 3 scripts defer (wisaa-client.js, wisaa-shell.js, catalog-app.js)",
+        "csp": "Strict script-src 'self' (no external origins allowed)",
+        "streamingHang": false,
+        "exactContentLengthSent": true
+      },
+      "liveChromeCdpProof": {
+        "wisaaHome": { "dclMs": 1084, "loadMs": 1140, "status": 200, "bytes": 39952, "consoleErrors": 0 },
+        "wisaaCategoryCentral": { "dclMs": 1117, "loadMs": 1157, "status": 200, "bytes": 90025, "consoleErrors": 0 },
+        "wisaaLogin": { "dclMs": 464, "loadMs": 512, "status": 200, "bytes": 31787, "consoleErrors": 0 }
+      },
+      "rootCauses": [
+        {
+          "kind": "host-antivirus-injection",
+          "detail": "Windows Kaspersky Web Anti-Virus intercepts plain HTTP traffic on 127.0.0.1:8795 inside Chrome and injects a synchronous parser-blocking script (http://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js) plus /init and /to/abn.statInfo beacons (raw server HTML verified contains kaspersky: false). When a headless browser proxy/subagent stalls or filters external requests to gc.kis.v2.scr.kaspersky-labs.com, DOMContentLoaded blocks until timeout while waitUntil:'commit' succeeds immediately."
+        },
+        {
+          "kind": "secondary-local-dev-contention",
+          "files": [
+            "cloudflare/published81/wisaa/wisaa-app-router.mjs:29-32",
+            "cloudflare/published81/wisaa/wisaa-api.js:116-118",
+            "cloudflare/published81/wisaa/wisaa-client.js:312-336"
+          ],
+          "detail": "/wisaa/home triggers 15 concurrent requests (360 KB uncompressed CSS+JS without ETag/304 + 4 woff2 fonts + /api/wisaa/catalog/session + immediate auto-search to /api/wisaa/search and /api/wisaa/catalog/search) against single-process Miniflare dev server, pushing wisaa-client.js alone to ~924 ms under cold contention."
+        }
+      ],
+      "recommendedPhase3Fix": "Keep self-hosted zero-external assets; add weak ETag + 304 on static Wisaa CSS/JS in wisaa-app-router.mjs / wisaa-api.js and ensure browser harnesses note Kaspersky HTTP injection on loopback."
+    },
+    {
+      "id": "DIAG-02",
+      "symptom": "Clicking 'تبديل الدور والدخول التجريبي السريع ←' navigated to /qa-teacher.html -> 404 Not Found.",
+      "exactFileLines": [
+        "scripts/dev-public81-draft.mjs:46 (default host='0.0.0.0')",
+        "scripts/dev-public81-draft.mjs:146-150 (maps '0.0.0.0' -> origin='http://localhost:8795')",
+        "scripts/dev-public81-draft.mjs:239-246 (injects <a href=\"/qa-teacher.html\">تبديل الدور والدخول التجريبي السريع ←</a> on /classroom even when visited via 127.0.0.1)",
+        "scripts/local-teacher-qa.mjs:45,47,97,100 (local(url) strictly requires parsed.origin === 'http://localhost:8795'; rejects 127.0.0.1:8795/qa-teacher.html with 404 and lets /api/classroom/auth/start fall through on 127.0.0.1)",
+        "cloudflare/published81/wisaa/wisaa-client.js:364-368 (links /classroom when auth/start returns origin_rejected on 127.0.0.1, leading user to the injected /qa-teacher.html link)"
+      ],
+      "liveHttpProof": {
+        "http://localhost:8795/qa-teacher.html": { "status": 200, "contentType": "text/html; charset=utf-8", "bytes": 3941 },
+        "http://127.0.0.1:8795/qa-teacher.html": { "status": 404, "contentType": "text/plain; charset=utf-8", "body": "Not found" }
+      },
+      "recommendedPhase3Fix": "1) Always launch local QA servers with `--host 127.0.0.1` when testing via 127.0.0.1 (or visit http://localhost:<port>). 2) In scripts/dev-public81-draft.mjs:245, use `${origin}/qa-teacher.html` in the injected local QA banner AND/OR when host is wildcard '0.0.0.0' redirect loopback alias GET /qa-teacher.html from 127.0.0.1:<port> -> ${origin}/qa-teacher.html (302) without weakening non-loopback origin rejection (preserving check-local-teacher-qa.mjs 8/8!)."
+    },
+    {
+      "id": "DIAG-03",
+      "symptom": "/classroom.html logged MIME error for family.js ('application/json').",
+      "exactFileLines": [
+        "scripts/dev-public81-draft.mjs:161 (--plan-qa sets CLASSROOM_FAMILY_ENABLED='1')",
+        "cloudflare/published81/review-entry.js:623 (appends <script defer src=\"/family.js?v=2\"></script> into /classroom.html)",
+        "cloudflare/published81/family-api.js:229 (requireClassroomOrigin(request, env) rejects 127.0.0.1:8795 when CLASSROOM_ORIGIN='http://localhost:8795' with HTTP 403 Content-Type: application/json {\"error\":\"origin_rejected\"})"
+      ],
+      "liveHttpProof": {
+        "http://localhost:8795/family.js?v=2": { "status": 200, "contentType": "application/javascript; charset=utf-8", "bytes": 18924 },
+        "http://127.0.0.1:8795/family.js?v=2": { "status": 403, "contentType": "application/json", "body": "{\"error\":\"origin_rejected\"}" }
+      },
+      "recommendedPhase3Fix": "Resolved automatically when browser origin matches CLASSROOM_ORIGIN (passing `--host 127.0.0.1` to dev-public81-draft.mjs when testing on 127.0.0.1, or visiting http://localhost:8795). Keep requireClassroomOrigin intact for security (no weakening of cross-origin protection)."
+    }
+  ]
+}

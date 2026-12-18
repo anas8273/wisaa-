@@ -1,0 +1,8 @@
+{
+  "workerSha256": "6e73e31d435ae6d1b42b3949dfe064d13c75232059ba9e9853399f7c4c7c027d",
+  "canonicalWorkerSha256": "31328216f1ce10b09dea10c93b3c78e42783ea4b9f68a262e80e8619ece8af39",
+  "checks": "35/35",
+  "builtRoutes": 103,
+  "deploymentTarget": "same existing owner-private review",
+  "publicReleaseAccepted": false
+}

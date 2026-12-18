@@ -1,0 +1,107 @@
+{
+  "timestamp": "2026-12-07T23:38:05.037Z",
+  "workerSha256": "078d8becf986372850d510a6eecc103a9922032f34f9ee48f4be7cbe7ce8f8f8",
+  "passed": 9,
+  "total": 9,
+  "allPassed": true,
+  "checks": [
+    {
+      "name": "pro-mobile-390-table-opaque",
+      "ok": true,
+      "detail": {
+        "found": true,
+        "minOpacity": 1,
+        "anyPending": false,
+        "overflow": 0
+      }
+    },
+    {
+      "name": "play-q1-bidi-ltr",
+      "ok": true,
+      "detail": {
+        "hasSpec": true,
+        "stemClass": "wc-qstem",
+        "stemText": "ما ناتج 3.25 − 1.8؟",
+        "dir": "ltr",
+        "x325": 932,
+        "x18": 998,
+        "ltrOk": true
+      }
+    },
+    {
+      "name": "model-fractions-and-bidi",
+      "ok": true,
+      "detail": {
+        "fracs": 6,
+        "visibleFrac": true,
+        "x325": 1041,
+        "x18": 1098,
+        "ltrOk": true
+      }
+    },
+    {
+      "name": "wordlab-words-localization-grammar",
+      "ok": true,
+      "detail": {
+        "chipText": "١٬٧٢٨ كلمة",
+        "chipDir": "rtl",
+        "hasStrayEnglishWords": false,
+        "hasArabicPill": true,
+        "hasBadAwsima": false
+      }
+    },
+    {
+      "name": "create-e2e-phase3-grammar-and-ar-indic-bidi",
+      "ok": true,
+      "detail": {
+        "hasPhase3Grammar": true,
+        "summaryBar": "سؤالان من أصل سؤالين · الدرجة ٢٠",
+        "anCount": 6,
+        "x325": 628,
+        "x18": 676,
+        "arIndicLtrOk": true
+      }
+    },
+    {
+      "name": "create-print-ar-indic-bidi",
+      "ok": true,
+      "detail": {
+        "url": "/wisaa/create/print",
+        "hasSpec": true,
+        "anCount": 6,
+        "x325": 809,
+        "x18": 858,
+        "ltrOk": true
+      }
+    },
+    {
+      "name": "live-host-authed-and-math-bidi",
+      "ok": true,
+      "detail": {
+        "authed": true,
+        "selVal": "model:nf-p6-math-12-1",
+        "launched": true,
+        "x325": 307,
+        "x18": 373,
+        "ltrOk": true
+      }
+    },
+    {
+      "name": "zero-console-and-page-errors",
+      "ok": true,
+      "detail": {
+        "consoleErrors": [],
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "all-15-proof-screenshots-present",
+      "ok": true,
+      "detail": {
+        "total": 15,
+        "missing": []
+      }
+    }
+  ],
+  "note": "9/9 functional/visual/BiDi checks passed on final worker build 078d8becf9863728; zero JS console or app runtime errors (only Chrome native ViewTransition opt-out abort on cross-document nav to standalone /wisaa/create/print)."
+}

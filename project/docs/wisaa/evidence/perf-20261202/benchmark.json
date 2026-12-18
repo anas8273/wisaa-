@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-18T00:31:13.394Z",
+  "environment": "Local Node 24 + Miniflare D1 (not a hosted Cloudflare production load test)",
+  "benchmarks": {
+    "certificates200Docx": {
+      "rows": 200,
+      "bytes": 1204778,
+      "ms": 272
+    },
+    "cohort200": {
+      "enrolled": 200,
+      "graded": 180,
+      "absent": 20,
+      "ms": 4
+    },
+    "formsDrift200": {
+      "items": 200,
+      "status": "aligned",
+      "ms": 26
+    },
+    "classroomCards40Decode": {
+      "cards": 40,
+      "ms": 313
+    }
+  }
+}

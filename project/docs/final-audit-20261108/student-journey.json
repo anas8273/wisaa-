@@ -1,0 +1,79 @@
+{
+  "recordedAt": "2026-11-08T18:22:01.192Z",
+  "passed": true,
+  "mode": "actual-built-routes",
+  "questionCount": 2295,
+  "skillPlans": 259,
+  "authoredFollowupSkills": 187,
+  "paths": [
+    {
+      "grade": "g3",
+      "subject": "math",
+      "bank": 336,
+      "test": 30,
+      "groups": 7
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "bank": 81,
+      "test": 30,
+      "groups": 4
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "bank": 361,
+      "test": 30,
+      "groups": 8
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "bank": 97,
+      "test": 30,
+      "groups": 6
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "bank": 177,
+      "test": 30,
+      "groups": 5
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "bank": 376,
+      "test": 30,
+      "groups": 7
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "bank": 109,
+      "test": 30,
+      "groups": 6
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "bank": 224,
+      "test": 30,
+      "groups": 5
+    }
+  ],
+  "checks": [
+    "All eight subject paths start a bounded, domain-balanced test, survive normalization and reserve their questions; a later round includes new available items.",
+    "Incomplete tests return to the first missing answer without a grade; completed tests record once; damaged finished flags are repaired; exposure survives abandoned rounds and cross-tab merges.",
+    "Actual question callbacks enforce answer-before-next, allow backtracking and editing before submission, restore a 30-question round after 12 answers, record the final 29/30 result exactly once, and complete corrective practice only after checking the answer.",
+    "Every skill plan distinguishes exhausted local alternatives; authored follow-up items are usable despite their transport lane; identical prompts and seen-but-unanswered alternatives are excluded; week9 is bounded on all eight paths.",
+    "Teacher-link students resume at the first unanswered item; required activities block finalization with a clear next action.",
+    "Actual result analysis/markup preserves and escapes reading context, renders question visuals, and avoids a fabricated score for activity-only submissions.",
+    "Activity and worksheet visits and worked-example opening reserve exposure through the same learning-state API."
+  ],
+  "limits": [
+    "Controlled execution tests real application functions and complete bank; it does not establish browser layout or physical phone delivery.",
+    "Exposure is local to stored progress, not a cross-device or printed-history guarantee."
+  ]
+}

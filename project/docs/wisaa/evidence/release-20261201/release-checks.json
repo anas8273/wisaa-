@@ -1,0 +1,1225 @@
+{
+  "recordedAt": "2026-11-30T23:34:27.029Z",
+  "sourceFingerprint": "453ffd494ddef72095ee895ecfb009c0a4594220927244bf522fc2c37e1f4e98",
+  "workerSha256": "bab8499f67539c0c7a2905547c6639bb7c0c0fa8b2018a03c684c8543b1e58eb",
+  "inputsUnchanged": true,
+  "passed": true,
+  "productAccepted": false,
+  "suites": 86,
+  "results": [
+    {
+      "name": "configuration",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-review-configuration.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\configuration.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 5375
+    },
+    {
+      "name": "migration-rehearsal",
+      "evidenceType": "isolated-database",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-migration-rehearsal.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\migration-rehearsal.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 819
+    },
+    {
+      "name": "identity",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-public81-private.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\identity.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 18199
+    },
+    {
+      "name": "canonical-google-oauth",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-canonical-google-oauth.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\canonical-google-oauth.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 14394
+    },
+    {
+      "name": "review-errors",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-private-review-errors.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\review-errors.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 9303
+    },
+    {
+      "name": "auth-navigation",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-private-review-auth-navigation.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\auth-navigation.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 908
+    },
+    {
+      "name": "ai-recovery",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-smart-assistant-recovery.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\ai-recovery.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 763
+    },
+    {
+      "name": "subscriber-assistant",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-subscriber-assistant.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\subscriber-assistant.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 14615
+    },
+    {
+      "name": "quick-trial-transfer",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-quick-trial-transfer.mjs",
+        "--built",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\quick-trial-transfer.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 58057
+    },
+    {
+      "name": "integration",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-public81-integration.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\integration.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 29034
+    },
+    {
+      "name": "teacher",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-public81-teacher.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\teacher.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 31830
+    },
+    {
+      "name": "chain",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-public81-chain-lifecycle.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\chain.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 12626
+    },
+    {
+      "name": "reassessment",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-independent-reassessment.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\reassessment.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 30636
+    },
+    {
+      "name": "reserved-reassessment",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-reserved-reassessment.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\reserved-reassessment.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 64812
+    },
+    {
+      "name": "fresh-transport",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-fresh-learning-transport.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\fresh-transport.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 9170
+    },
+    {
+      "name": "fresh-catalog",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-fresh-question-catalog.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\fresh-catalog.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 35084
+    },
+    {
+      "name": "gap-math-primary",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-gap-math-primary.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\gap-math-primary.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 2031
+    },
+    {
+      "name": "gap-math-middle",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-gap-math-middle.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\gap-math-middle.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 694
+    },
+    {
+      "name": "gap-reading-primary",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-gap-reading-primary.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\gap-reading-primary.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 953
+    },
+    {
+      "name": "gap-reading-middle",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-gap-reading-middle.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\gap-reading-middle.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 531
+    },
+    {
+      "name": "reading-option-balance",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-reading-option-balance.mjs"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1753
+    },
+    {
+      "name": "gap-science-primary",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-gap-science-primary.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\gap-science-primary.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 598
+    },
+    {
+      "name": "gap-science-middle",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-gap-science-middle.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\gap-science-middle.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 582
+    },
+    {
+      "name": "variety",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-question-variety.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\variety.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 43114
+    },
+    {
+      "name": "paper-layouts",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-paper-layouts.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\paper-layouts.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 10425
+    },
+    {
+      "name": "preview-lifecycle",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-paper-preview-lifecycle.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\preview-lifecycle.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 425
+    },
+    {
+      "name": "pagination",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-pdf-sheet-pagination.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\pagination.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 2653
+    },
+    {
+      "name": "pdf-handler",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-review-pdf.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\pdf-handler.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 7944
+    },
+    {
+      "name": "pdf-delivery",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-public81-pdf-delivery.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\pdf-delivery.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 2283
+    },
+    {
+      "name": "pdf-notification",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-public81-pdf-notification.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\pdf-notification.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1737
+    },
+    {
+      "name": "pdf-resources",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-public81-pdf-resources.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\pdf-resources.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1771
+    },
+    {
+      "name": "pdf-preparation",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-public81-pdf-preparation.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\pdf-preparation.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1530
+    },
+    {
+      "name": "pdf-protected",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-public81-pdf-protected.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\pdf-protected"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 18964
+    },
+    {
+      "name": "workspace",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-practice-workspace.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\workspace.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1493
+    },
+    {
+      "name": "teacher-actions",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-teacher-action-lifecycle.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\teacher-actions.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1088
+    },
+    {
+      "name": "teacher-controls",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-public81-teacher-controls.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\teacher-controls.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 2937
+    },
+    {
+      "name": "coach-search",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-coach-search.mjs",
+        "--built",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\coach-search.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 15406
+    },
+    {
+      "name": "teacher-workspace",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-teacher-workspace.mjs"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 587
+    },
+    {
+      "name": "teacher-role-api",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-public81-teacher-role-api.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\teacher-role-api.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 13675
+    },
+    {
+      "name": "mobile-harness",
+      "evidenceType": "harness-test",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/test-local-mobile-qa.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\mobile-harness.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 785
+    },
+    {
+      "name": "preview-snapshot",
+      "evidenceType": "harness-test",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/test-local-preview-snapshot.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\preview-snapshot.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 3072
+    },
+    {
+      "name": "local-teacher-qa",
+      "evidenceType": "harness-test",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-local-teacher-qa.mjs"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1124
+    },
+    {
+      "name": "student-journey",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-student-journey-complete.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\student-journey.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 19891
+    },
+    {
+      "name": "teacher-journey",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-teacher-journey-complete.mjs",
+        "--built",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\teacher-journey.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 12978
+    },
+    {
+      "name": "weekly-remediation-summary",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-weekly-remediation-summary.mjs"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 463
+    },
+    {
+      "name": "security-complete",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-security-complete.mjs",
+        "--built",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\security-complete.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 31264
+    },
+    {
+      "name": "content-review-security",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-content-review-security.mjs",
+        "--built",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\content-review-security.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 39391
+    },
+    {
+      "name": "content-complete",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-content-complete.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\content-complete.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 2626
+    },
+    {
+      "name": "journey-experience",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-journey-experience.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\journey-experience.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 655
+    },
+    {
+      "name": "product-routes",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-product-routes.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\product-routes.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 20024
+    },
+    {
+      "name": "assistance-provenance",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-assistance-provenance.mjs",
+        "--built",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\assistance-provenance.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 14329
+    },
+    {
+      "name": "connected-learning",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-connected-learning.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\connected-learning.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 48750
+    },
+    {
+      "name": "timed-student-practice",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-timed-student-practice.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\timed-student-practice.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 9063
+    },
+    {
+      "name": "sectioned-student-practice",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-sectioned-student-practice.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\sectioned-student-practice.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 9005
+    },
+    {
+      "name": "reviewed-distractors",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-reviewed-distractors.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\reviewed-distractors.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 78025
+    },
+    {
+      "name": "skill-enrichment",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-skill-enrichment.mjs",
+        "--built",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\skill-enrichment.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 9799
+    },
+    {
+      "name": "followup-recovery",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-followup-recovery.mjs",
+        "--built",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\followup-recovery.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 7648
+    },
+    {
+      "name": "teacher-connected",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-teacher-connected-final.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\teacher-connected.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 23569
+    },
+    {
+      "name": "plan-scopes",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-plan-scopes.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\plan-scopes.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 15967
+    },
+    {
+      "name": "teacher-bank",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-teacher-bank.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\teacher-bank.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 21903
+    },
+    {
+      "name": "teacher-activation",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-teacher-activation.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\teacher-activation.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 22327
+    },
+    {
+      "name": "report-assistant",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-report-assistant.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\report-assistant.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 21960
+    },
+    {
+      "name": "school-readiness",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-school-readiness.mjs",
+        "--built",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\school-readiness.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 20851
+    },
+    {
+      "name": "family-flow",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-family-flow.mjs",
+        "--built",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\family-flow.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 10182
+    },
+    {
+      "name": "math-reviewed",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/audit-math-content-final.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\math-reviewed.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 4078
+    },
+    {
+      "name": "science-reviewed",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/audit-science-content-final.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\science-reviewed.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 3732
+    },
+    {
+      "name": "reading-reviewed",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/audit-reading-content-final.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\reading-reviewed.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 3265
+    },
+    {
+      "name": "outcome-transport",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-outcome-coverage-transport.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\outcome-transport.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 29640
+    },
+    {
+      "name": "reading-outcomes",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-reading-outcome-coverage.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\reading-outcomes.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1779
+    },
+    {
+      "name": "math-outcomes",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-math-outcome-coverage.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\math-outcomes.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1656
+    },
+    {
+      "name": "school-plan",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-school-plan.mjs"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 303
+    },
+    {
+      "name": "result-card",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-result-card.mjs"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 296
+    },
+    {
+      "name": "unified-audit",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-unified-audit.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\unified-audit.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 16544
+    },
+    {
+      "name": "suggestions-and-polish",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-suggestions-and-polish.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\suggestions-and-polish.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 21721
+    },
+    {
+      "name": "acceptance-preview-gateway",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-acceptance-preview-gateway.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\acceptance-preview-gateway.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 605
+    },
+    {
+      "name": "app-catalog-flow",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-app-catalog-flow.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\app-catalog-flow.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 795
+    },
+    {
+      "name": "page-coverage",
+      "evidenceType": "isolated-server",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-page-coverage.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\page-coverage.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 30521
+    },
+    {
+      "name": "school-portfolio-export",
+      "evidenceType": "simulated-browser",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-school-portfolio-export.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\school-portfolio-export.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 404
+    },
+    {
+      "name": "native-portfolio-api",
+      "evidenceType": "harness-test",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-native-portfolio-api.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\native-portfolio-api.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 828
+    },
+    {
+      "name": "portfolio-card-activity",
+      "evidenceType": "harness-test",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-portfolio-card-activity.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\portfolio-card-activity.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1426
+    },
+    {
+      "name": "portfolio-materials-independence",
+      "evidenceType": "harness-test",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-portfolio-materials-independence.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\portfolio-materials-independence.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 5059
+    },
+    {
+      "name": "portfolio-raster",
+      "evidenceType": "harness-test",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-portfolio-raster.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\portfolio-raster.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 476
+    },
+    {
+      "name": "portfolio-png",
+      "evidenceType": "harness-test",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-portfolio-png.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\portfolio-png.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 322
+    },
+    {
+      "name": "portfolio-pdf-navigation",
+      "evidenceType": "harness-test",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-portfolio-pdf-navigation.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\portfolio-pdf-navigation.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 572
+    },
+    {
+      "name": "portfolio-pdf-integration",
+      "evidenceType": "harness-test",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-portfolio-pdf-integration.mjs",
+        "C:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\.sites-runtime\\release-checks-b3dcbe4\\portfolio-pdf-integration.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1827
+    },
+    {
+      "name": "content-enrichment",
+      "evidenceType": "static-content",
+      "realBrowser": false,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "scripts/check-content-enrichment.mjs"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 2845
+    }
+  ],
+  "limits": [
+    "Suite categories describe their dominant evidence; none of these suites drives a real browser. Harness tests do not verify a real mobile layout.",
+    "Local isolated checks do not establish real hosted sign-in, physical Android download or printer receipt.",
+    "Hosted runtime environment values must be verified with native Sites tools before private deployment.",
+    "Software success is separate from mandatory acceptance in docs/quality/acceptance.json."
+  ],
+  "canonicalWorkerSha256": "730584668b15adbab6ef1c43dc7746fa0d5a58c36a118534a491948db8f824a7"
+}

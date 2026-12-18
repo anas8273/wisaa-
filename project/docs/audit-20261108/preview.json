@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "checks": [
+    "new subject/model clears old visible pages",
+    "settings entry invalidates even unchanged document",
+    "late successful preview cannot mount or announce old pages",
+    "late failed preview cannot clear current pages or announce obsolete errors",
+    "fresh preview uses current purpose title and unlocks controls",
+    "layout and purpose updates clear pages and update conditional note",
+    "custom teacher title preserved",
+    "new model id invalidates identical question content",
+    "preview displays current preparation phase and page counts",
+    "stale or detached preview cannot write progress or mount pages"
+  ],
+  "limits": [
+    "Controlled DOM and exporter promises exercise real handlers; actual browser raster geometry is verified separately."
+  ]
+}

@@ -1,0 +1,403 @@
+{
+  "passed": true,
+  "generatedAt": "2026-12-07T23:47:17.537Z",
+  "scope": "private local verification — synthetic data only",
+  "environment": {
+    "node": "v24.14.1",
+    "platform": "win32 10.0.26200",
+    "startedAt": "2026-12-07T23:45:35.103Z",
+    "word": "16.0 build 16.0.20430"
+  },
+  "total": 11,
+  "passedCount": 11,
+  "failedCount": 0,
+  "checks": [
+    {
+      "name": "xlsx: Noor-style 2-sheet workbook (real deflate + sharedStrings + rich text + rels mapping)",
+      "passed": true,
+      "ms": 539,
+      "details": {
+        "sheets": [
+          {
+            "name": "الأول متوسط (أ)",
+            "rows": 7,
+            "dimension": "A1:H7"
+          },
+          {
+            "name": "الأول متوسط (ب)",
+            "rows": 6,
+            "dimension": "A1:H6"
+          }
+        ],
+        "warnings": [
+          {
+            "code": "error_cells",
+            "sheet": "الأول متوسط (ب)",
+            "count": 1
+          }
+        ],
+        "sampleRow": [
+          "٢",
+          "خالد سعد القحطاني",
+          "١٠٩٨٧٦٥٤٣٢",
+          "غائب",
+          8,
+          null,
+          12,
+          20
+        ]
+      }
+    },
+    {
+      "name": "xlsx: Microsoft Forms export layout (duplicate attempts + non-roster respondent)",
+      "passed": true,
+      "ms": 175,
+      "details": {
+        "rows": 6,
+        "duplicates": [
+          "stu001@school.example"
+        ],
+        "nonRoster": [
+          "visitor@other.example"
+        ]
+      }
+    },
+    {
+      "name": "xlsx: rejections (.xls OLE, encrypted OOXML, garbage, docx-as-xlsx, encrypted zip entry, truncation)",
+      "passed": true,
+      "ms": 170,
+      "details": {
+        "xls": {
+          "code": "xls_legacy_unsupported",
+          "messageAr": "صيغة Excel القديمة (.xls) غير مدعومة. افتح الملف في Excel واحفظه بصيغة .xlsx ثم أعد رفعه."
+        },
+        "enc": {
+          "code": "xlsx_encrypted",
+          "messageAr": "الملف محمي بكلمة مرور أو مشفّر. أزل الحماية من Excel ثم أعد رفعه."
+        },
+        "garb": {
+          "code": "xlsx_not_zip",
+          "messageAr": "الملف ليس ملف Excel صالحًا (.xlsx)."
+        },
+        "notWb": {
+          "code": "xlsx_no_workbook",
+          "messageAr": "لا يحتوي الملف على مصنف Excel (قد يكون ملف Word أو PowerPoint)."
+        },
+        "encEntry": {
+          "code": "xlsx_encrypted",
+          "messageAr": "الملف محمي بكلمة مرور أو مشفّر. أزل الحماية من Excel ثم أعد رفعه."
+        },
+        "truncationWarnings": [
+          {
+            "code": "rows_truncated",
+            "sheet": "الأول متوسط (أ)",
+            "limit": 3
+          },
+          {
+            "code": "cols_truncated",
+            "sheet": "الأول متوسط (أ)",
+            "limit": 4
+          },
+          {
+            "code": "rows_truncated",
+            "sheet": "الأول متوسط (ب)",
+            "limit": 3
+          },
+          {
+            "code": "cols_truncated",
+            "sheet": "الأول متوسط (ب)",
+            "limit": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "zip: store/deflate round trip, CRC, zip-bomb + entry-count + path-traversal guards",
+      "passed": true,
+      "ms": 1249,
+      "details": {
+        "stored": 22206,
+        "deflated": 280,
+        "bombFixtureBytes": 61271,
+        "bombErr": "zip_bomb",
+        "manyErr": "zip_too_many_entries",
+        "travErr": "zip_bad_name",
+        "corruptCode": "zip_corrupt"
+      }
+    },
+    {
+      "name": "docx: package parts, rels, content types, header/footer fields, schema-ordered RTL markup",
+      "passed": true,
+      "ms": 48,
+      "details": {
+        "parts": 10,
+        "bytes": 119112
+      }
+    },
+    {
+      "name": "certificates: validation (200 rows, long names, mixed scripts, duplicates flagged not dropped)",
+      "passed": true,
+      "ms": 2,
+      "details": {
+        "issuesByCode": {
+          "long_name": 2,
+          "duplicate_name": 2,
+          "name_has_digits": 2,
+          "mixed_scripts": 1
+        }
+      }
+    },
+    {
+      "name": "certificates: HTML + combined DOCX structure (escaping, no images, footer note, 200 pages)",
+      "passed": true,
+      "ms": 11,
+      "details": {
+        "htmlBytes": 202106,
+        "docxBytes": 1410451
+      }
+    },
+    {
+      "name": "certificates: bundle (200 individual docx + combined + html + manifest) and partial regeneration",
+      "passed": true,
+      "ms": 4973,
+      "details": {
+        "bytes": 627879,
+        "entries": 203,
+        "regenerated": [
+          {
+            "index": 5,
+            "fileName": "cert-006-006.docx",
+            "sha256": "78d32f659ab973f87b2e25906667407f75230f024dd848e6927bad4bc6d8769f"
+          },
+          {
+            "index": 150,
+            "fileName": "cert-151-151.docx",
+            "sha256": "35c42db80f34890334aa61897de70ea20f86489016ece31d8ece1a67443d2620"
+          }
+        ]
+      }
+    },
+    {
+      "name": "word: Microsoft Word 16 opens report + 200-certificate docx via COM, page counts, PDF export",
+      "passed": true,
+      "ms": 78813,
+      "details": {
+        "wordVersion": "16.0 build 16.0.20430",
+        "startedPid": [
+          24740
+        ],
+        "jobs": [
+          {
+            "label": "report",
+            "opened": true,
+            "error": null,
+            "pages": 3,
+            "tables": 3,
+            "headerRepeats": -1,
+            "orientation": 0,
+            "pdfSaved": true,
+            "xmlParts": 10,
+            "xmlErrors": [],
+            "textHasSerialFirst": false,
+            "textHasSerialLast": false,
+            "docName": "sample-report.docx"
+          },
+          {
+            "label": "certificates",
+            "opened": true,
+            "error": null,
+            "pages": 200,
+            "tables": 200,
+            "headerRepeats": 0,
+            "orientation": 1,
+            "pdfSaved": true,
+            "xmlParts": 8,
+            "xmlErrors": [],
+            "textHasSerialFirst": true,
+            "textHasSerialLast": true,
+            "docName": "certificates-combined.docx"
+          }
+        ],
+        "fatal": null,
+        "elapsedMs": 77723,
+        "killedLeftoverPids": []
+      }
+    },
+    {
+      "name": "chrome: headless print-to-pdf of certificates.html → 200 pages; pdfjs text on pages 1, 2, 200",
+      "passed": true,
+      "ms": 11939,
+      "details": {
+        "chromePages": 200,
+        "wordPdfPages": 200,
+        "pages": {
+          "1": {
+            "serialFound": true,
+            "arabicNameLogical": false,
+            "arabicNameReversed": true,
+            "footerNoteFound": false,
+            "sample": "( ﺔ ﻴ ﻋ ﺎ ﻨ ﻄ ﺻ ت ا ﺎ ﻧ ﺎ ﻴ ﺑ )   ﺔ ﻴ ﺒ ﻳ ﺮ ﺠ ﺘ ﻟ ا   ﻖ ﻓ الأ   ﺔ ﺳ ر ﺪ ﻣ  ﺮ ﻳ ﺪ ﻘ ﺗ و   ﺮ ﻜ ﺷ   دة ﺎ ﻬ ﺷ  ﺐ ﻟ ﺎ ﻄ ﻟ ا   ﻰ ﻟ دة إ ﺎ ﻬ ﺸ ﻟ ه ا ﺬ ﻫ   ﺢ ﻨ ﻤ ُ ﺗ  ﻲ"
+          },
+          "2": {
+            "serialFound": true,
+            "arabicNameLogical": false,
+            "arabicNameReversed": false,
+            "footerNoteFound": false,
+            "sample": "( ﺔ ﻴ ﻋ ﺎ ﻨ ﻄ ﺻ ت ا ﺎ ﻧ ﺎ ﻴ ﺑ )   ﺔ ﻴ ﺒ ﻳ ﺮ ﺠ ﺘ ﻟ ا   ﻖ ﻓ الأ   ﺔ ﺳ ر ﺪ ﻣ  ﺮ ﻳ ﺪ ﻘ ﺗ و   ﺮ ﻜ ﺷ   دة ﺎ ﻬ ﺷ  ﺔ ﺒ ﻟ ﺎ ﻄ ﻟ ا   ﻰ ﻟ دة إ ﺎ ﻬ ﺸ ﻟ ه ا ﺬ ﻫ   ﺢ ﻨ ﻤ ُ ﺗ "
+          },
+          "200": {
+            "serialFound": true,
+            "arabicNameLogical": false,
+            "arabicNameReversed": false,
+            "footerNoteFound": false,
+            "sample": "( ﺔ ﻴ ﻋ ﺎ ﻨ ﻄ ﺻ ت ا ﺎ ﻧ ﺎ ﻴ ﺑ )   ﺔ ﻴ ﺒ ﻳ ﺮ ﺠ ﺘ ﻟ ا   ﻖ ﻓ الأ   ﺔ ﺳ ر ﺪ ﻣ  ﺮ ﻳ ﺪ ﻘ ﺗ و   ﺮ ﻜ ﺷ   دة ﺎ ﻬ ﺷ  ﺔ ﺒ ﻟ ﺎ ﻄ ﻟ ا   ﻰ ﻟ دة إ ﺎ ﻬ ﺸ ﻟ ه ا ﺬ ﻫ   ﺢ ﻨ ﻤ ُ ﺗ "
+          },
+          "word2": {
+            "serialFound": true,
+            "logical": true,
+            "reversed": false
+          }
+        },
+        "arabicExtractionAllFound": false
+      }
+    },
+    {
+      "name": "render: PNG snapshots of Chrome PDF pages 1, 2 (long name), 200 (+ Word PDF pages 1-2)",
+      "passed": true,
+      "ms": 3069,
+      "details": {
+        "method": "pdfjs-dist + @napi-rs/canvas (rasterised from the real PDFs)",
+        "rendered": [
+          {
+            "file": "certificates-chrome-page-001.png",
+            "width": 1263,
+            "height": 893,
+            "bytes": 76961
+          },
+          {
+            "file": "certificates-chrome-page-002.png",
+            "width": 1263,
+            "height": 893,
+            "bytes": 91280
+          },
+          {
+            "file": "certificates-chrome-page-200.png",
+            "width": 1263,
+            "height": 893,
+            "bytes": 75131
+          },
+          {
+            "file": "certificates-word-page-001.png",
+            "width": 1263,
+            "height": 893,
+            "bytes": 67287
+          },
+          {
+            "file": "certificates-word-page-002.png",
+            "width": 1263,
+            "height": 893,
+            "bytes": 80871
+          },
+          {
+            "file": "sample-report-word-page-001.png",
+            "width": 893,
+            "height": 1263,
+            "bytes": 143595
+          },
+          {
+            "file": "sample-report-word-page-002.png",
+            "width": 893,
+            "height": 1263,
+            "bytes": 86391
+          }
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/fixtures/noor-two-classes.xlsx",
+      "bytes": 3916,
+      "sha256": "e6c49e2dd6f488fdacb9e5484875b850b8b601f07ea7dece42d8dd92fdbded3c"
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/fixtures/ms-forms-export.xlsx",
+      "bytes": 3136,
+      "sha256": "e41d3ac6bf11244ad75f7032c06e98367bad968b72f7f1d6d8306c3bbd3f8616"
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/sample-report.docx",
+      "bytes": 119112,
+      "sha256": "4f188bb72ff1795a987780ecb108537cc85f3445abb86bee253ae3c3bbf934bf"
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/certificates-combined.docx",
+      "bytes": 1410451,
+      "sha256": "580c913c78ef1ed020b68940d2b7910269df904a81324b33c268c79f228ee5d5"
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/certificates.html",
+      "bytes": 263004,
+      "sha256": "712a84a6775174e1b36e500571ba3ecfdda1fb37dbf5e84f0a742c88734b2387"
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/certificates-bundle.zip",
+      "bytes": 627879,
+      "sha256": "0a001dbd031afb73337e733c770baf5704c969a55b345f0ea9fbb4ce8933dc74"
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/sample-report-word.pdf",
+      "bytes": 185061
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/certificates-word.pdf",
+      "bytes": 716193
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/certificates-chrome.pdf",
+      "bytes": 1278502
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/certificates-chrome-page-001.png",
+      "bytes": 76961,
+      "sha256": "51eed68093089c61daa3cf8f93deb2fab322feeebdd874fa02e90ef6470c7258"
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/certificates-chrome-page-002.png",
+      "bytes": 91280,
+      "sha256": "2605963cac3e7ee8030830d867327a3614cbbe159ec902c36338b39d3bd9d07e"
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/certificates-chrome-page-200.png",
+      "bytes": 75131,
+      "sha256": "515e4f9a028f5665cc78ea4d1bf8931a5310026617dd03f6d60e7c6f868d17b0"
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/certificates-word-page-001.png",
+      "bytes": 67287,
+      "sha256": "65e350168a2077c44d8b83d2d879e2e7f8a233782a7f7210a1c44538096fbd40"
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/certificates-word-page-002.png",
+      "bytes": 80871,
+      "sha256": "cd079688cd63c052bd681758072e242112b3f9cff92858e7a5fdde131c1238bd"
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/sample-report-word-page-001.png",
+      "bytes": 143595,
+      "sha256": "153c9dfa62668fe3a4ff5ad30b1ce1413cab346a8755bbc29cfc92dbee68dd16"
+    },
+    {
+      "file": "docs/wisaa/evidence/documents-20261201/sample-report-word-page-002.png",
+      "bytes": 86391,
+      "sha256": "7378e13232649ebc3d6d62f552413b65f09afdcaeb2a65876bf2c9a8db949b05"
+    }
+  ],
+  "limitations": [
+    "pdfjs Arabic text extraction from the Chrome PDF did not reproduce every full name verbatim (shaping/ordering); page identity was asserted via the Latin serial token WSA-2026-NNN.",
+    "All names, schools and grades are synthetic; no real student or school data was used.",
+    "Word check proves Word 16 opened both files via COM (DisplayAlerts=0, read-only) without raising an error, paginated them and exported PDFs; it is not an OpenXML SDK schema validation and no human has inspected the Word layout visually.",
+    "PNG renders are machine rasterisations of the PDFs (pdfjs); fonts in the rasterisation may differ slightly from Acrobat/Word display.",
+    "xlsx-reader returns Excel date cells as serial numbers (no number-format based date conversion); fixtures are generated by this script, not saved by Microsoft Excel or exported by Noor/Microsoft Forms."
+  ]
+}

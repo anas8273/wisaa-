@@ -1,0 +1,265 @@
+{
+  "passed": true,
+  "items": 63,
+  "anchors": 21,
+  "figures": 3,
+  "tables": 2,
+  "checks": [
+    {
+      "id": "fresh28-gap-test-g9-math-31-rate-table",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-31-horizontal-intercept",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-31-equal-cost",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-32-sum-difference",
+      "kind": "independent-coordinate-rule"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-32-tickets",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-32-parallel-system",
+      "kind": "reviewed-concept-with-explicit-constraint"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-37-correspondence",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-37-area-ratio",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-37-shadow",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-38-reflection",
+      "kind": "independent-coordinate-rule"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-38-rotation",
+      "kind": "independent-coordinate-rule"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-38-translation",
+      "kind": "independent-coordinate-rule"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-39-missing-value",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-39-combined-groups",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-39-uniform-change",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-40-unordered-even",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-40-remove-extreme",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-40-frequency",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-41-complement-decimal",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-41-die-complement",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-41-bag-complement",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-45-increase-percent",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-45-successive-change",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-45-part-ratio",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-46-hours-rate",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-46-constant-flow",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-46-compare-rates",
+      "kind": "reviewed-concept-with-explicit-constraint"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-48-bar-change",
+      "kind": "reviewed-concept-with-explicit-constraint"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-48-sector",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-test-g9-math-48-truncated-axis",
+      "kind": "reviewed-concept-with-explicit-constraint"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-001-square-root-class",
+      "kind": "reviewed-concept-with-explicit-constraint"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-001-irrational-bound",
+      "kind": "reviewed-concept-with-explicit-constraint"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-001-repeating-rational",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-002-small-number",
+      "kind": "independent-scientific-notation"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-002-product",
+      "kind": "independent-scientific-notation"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-002-difference",
+      "kind": "independent-scientific-notation"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-003-common-factor",
+      "kind": "independent-coefficient-and-greatest-factor"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-003-rectangle-factor",
+      "kind": "independent-polynomial-expansion"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-003-greatest-factor",
+      "kind": "reviewed-concept-with-explicit-constraint"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-004-opposite-signs",
+      "kind": "independent-polynomial-expansion"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-004-leading-coefficient",
+      "kind": "independent-polynomial-expansion"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-004-perfect-square",
+      "kind": "independent-polynomial-expansion"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-005-two-roots",
+      "kind": "independent-quadratic-formula"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-005-zero-root",
+      "kind": "independent-quadratic-formula"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-005-positive-length",
+      "kind": "independent-positive-area-equation"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-006-sine-ratio",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-006-ladder",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-006-cosine-from-tangent",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-007-radius-volume",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-007-diameter-volume",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-007-volume-scale",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-008-nth-term",
+      "kind": "independent-sequence-substitution"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-008-decreasing-term",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-008-membership",
+      "kind": "reviewed-concept-with-explicit-constraint"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-009-cube-net",
+      "kind": "reviewed-concept-with-explicit-constraint"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-009-triangular-prism",
+      "kind": "reviewed-concept-with-explicit-constraint"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-009-net-error",
+      "kind": "reviewed-concept-with-explicit-constraint"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-010-kilometres-centimetres",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-010-mixed-units",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-010-map-scale",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-011-corresponding-diagram",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-011-solve-angle",
+      "kind": "independent-quantitative"
+    },
+    {
+      "id": "fresh28-gap-supp-g9-math-011-missing-condition",
+      "kind": "reviewed-concept-with-explicit-constraint"
+    }
+  ],
+  "limits": [
+    "Mathematical correctness and ambiguity checks do not establish psychometric equivalence or official curriculum coverage.",
+    "Conceptual tasks include explicit manual semantic review; their expected text alone is not claimed as independent quantitative proof."
+  ]
+}

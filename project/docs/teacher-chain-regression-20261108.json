@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "target": "Recovered published public v81 modules and schema; local isolated D1 with synthetic original Google-session records",
+  "productionWrites": false,
+  "publicDeployment": false,
+  "checks": [
+    "All recovered v81 module hashes match the preserved recovery manifest",
+    "Real recovered v81 Google-cookie session, catalogue, creation, student submission and shared-report contracts execute against isolated schema",
+    "Ownership, same-origin, CSRF and bounded-body enforcement; archived links stop while original grades, IDs and report snapshots survive restoration",
+    "Teacher APIs identify only submitted struggling students, issue code-bound support, then use new matching questions outside the initial/support/history set; original scoring compares the same learner from 0 to100 with scoped non-reuse evidence, external-exposure caveat and every original score preserved",
+    "One free trial remains permanently consumed after archive/restore; inactive accounts can operate only on their existing trial and gain no paid-test access",
+    "Actual v81 create cap at 99/100/101, archived-capacity recovery and atomic restore versus original creation never exceed 100 active tests",
+    "Archived pagination is stable, bounded and isolated by original teacher ownership; invalid filters and methods fail explicitly",
+    "Entitlement/session revocation between delegated authentication and the write is rechecked atomically and prevents mutation",
+    "Archive enhancement contains no Sites identity contract or test-creation operation; all 14 recovered modules remain unchanged"
+  ]
+}

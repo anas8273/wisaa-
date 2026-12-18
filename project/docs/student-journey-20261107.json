@@ -1,0 +1,218 @@
+{
+  "scope": "canonical public81 draft additive student journey; no publication",
+  "changedFiles": [
+    "cloudflare/published81/learning-followup.js",
+    "cloudflare/published81/learning-followup.css",
+    "cloudflare/published81/journey-search.js",
+    "cloudflare/published81/journey-search.css"
+  ],
+  "changes": [
+    "Readable Arabic control and body scale on narrow screens",
+    "Single stage navigation instead of repeated stage CTA",
+    "Continuous same-tab skill handoff with in-memory draft retained",
+    "One new-round button when primary action already starts another round; answer-review path retained otherwise"
+  ],
+  "verification": {
+    "learning": {
+      "suite": "public81-learning-followup",
+      "pass": true,
+      "baseline": {
+        "questions": 1137,
+        "units": 91,
+        "generatedQuestions": 256,
+        "generatedUnits": 8
+      },
+      "checks": [
+        {
+          "name": "actual-published81-baseline-and-entry-contracts",
+          "pass": true
+        },
+        {
+          "name": "actual-outcome-nine-of-ten-is-preserved",
+          "pass": true
+        },
+        {
+          "name": "skill-grouping-and-links-use-actual-catalog",
+          "pass": true
+        },
+        {
+          "name": "every-existing-path-and-generated-question-has-real-handoff",
+          "pass": true
+        },
+        {
+          "name": "meaningful-form-save-and-reload-persist-text-date-only",
+          "pass": true
+        },
+        {
+          "name": "later-attempt-and-solution-review-do-not-rewrite-past-results",
+          "pass": true
+        },
+        {
+          "name": "account-namespace-and-explicit-browser-fallback",
+          "pass": true
+        },
+        {
+          "name": "native-private-review-uses-real-account-scope-before-legacy-session",
+          "pass": true
+        },
+        {
+          "name": "unverified-or-invalid-native-context-never-falls-back-or-writes",
+          "pass": true
+        },
+        {
+          "name": "native-verification-loss-blocks-old-form-and-does-not-cross-account",
+          "pass": true
+        },
+        {
+          "name": "account-switch-disables-mounted-work-and-stops-writes",
+          "pass": true
+        },
+        {
+          "name": "due-review-uses-local-calendar-and-is-not-completion",
+          "pass": true
+        },
+        {
+          "name": "multiple-tabs-merge-other-skills-and-detect-stale-same-skill",
+          "pass": true
+        },
+        {
+          "name": "fallback-name-is-restored-and-migrated-only-on-explicit-save",
+          "pass": true
+        },
+        {
+          "name": "validation-bounds-and-corrupt-records-are-not-overwritten",
+          "pass": true
+        },
+        {
+          "name": "storage-failure-preserves-typed-work-and-original-grade",
+          "pass": true
+        },
+        {
+          "name": "catalog-failure-keeps-nine-of-ten-and-retry-preserves-draft",
+          "pass": true
+        },
+        {
+          "name": "switching-skills-preserves-unsaved-drafts-and-restores-explicitly",
+          "pass": true
+        },
+        {
+          "name": "switching-skills-retains-draft-revision-and-protects-newer-tab-work",
+          "pass": true
+        },
+        {
+          "name": "existing-plan-handoff-focuses-without-starting-or-changing-learning",
+          "pass": true
+        },
+        {
+          "name": "stale-async-outcome-cannot-mount-and-installer-is-idempotent",
+          "pass": true
+        },
+        {
+          "name": "scoped-mobile-and-print-css-contract",
+          "pass": true
+        },
+        {
+          "name": "same-tab-plan-handoff-captures-and-restores-draft",
+          "pass": true
+        }
+      ]
+    },
+    "ux": {
+      "passed": true,
+      "target": "actual published public81 modules; no private-v23 fixture",
+      "sourceQuestions": 1137,
+      "trainingQuestions": 603,
+      "generatedQuestions": 256,
+      "activities": 91,
+      "generatedActivities": 8,
+      "resources": 77,
+      "videos": 111,
+      "indexRows": 1141,
+      "paths": [
+        {
+          "grade": "g3",
+          "subject": "math",
+          "skill": "القيمة المنزلية",
+          "hits": 1
+        },
+        {
+          "grade": "g3",
+          "subject": "reading",
+          "skill": "تحديد الفكرة الرئيسة",
+          "hits": 1
+        },
+        {
+          "grade": "g6",
+          "subject": "math",
+          "skill": "القيمة المنزلية",
+          "hits": 1
+        },
+        {
+          "grade": "g6",
+          "subject": "reading",
+          "skill": "الفكرة الرئيسة",
+          "hits": 1
+        },
+        {
+          "grade": "g6",
+          "subject": "science",
+          "skill": "التركيب والوظيفة",
+          "hits": 1
+        },
+        {
+          "grade": "g9",
+          "subject": "math",
+          "skill": "الأعداد الصحيحة",
+          "hits": 1
+        },
+        {
+          "grade": "g9",
+          "subject": "reading",
+          "skill": "تحديد الحجة الرئيسة",
+          "hits": 1
+        },
+        {
+          "grade": "g9",
+          "subject": "science",
+          "skill": "الوراثة",
+          "hits": 2
+        }
+      ],
+      "verified": [
+        "generated ID and text mapping",
+        "all eight paths",
+        "reserved question exclusion",
+        "withdrawn IDs",
+        "escaping and safe publisher URLs",
+        "filters and reachable pagination",
+        "deduplicated loading",
+        "HTTP/HTML/timeout errors and retry",
+        "published page current/next targets",
+        "free preview semantics retained",
+        "student-route isolation",
+        "keyboard and IME"
+      ],
+      "limits": "VM/contract evidence; actual 360/390 browser layout and physical devices require separate verification"
+    },
+    "navigation": {
+      "pass": true,
+      "checks": [
+        "duplicate new-round hidden only for full-score primary",
+        "keyboard focus transferred before hiding",
+        "new-round preserved when main action is review",
+        "skill stages render without redundant next CTA",
+        "ordinary page next CTA retained"
+      ],
+      "limit": "local DOM contract; final layout needs browser acceptance"
+    }
+  },
+  "immutableModuleHashes": {
+    "passed": true,
+    "count": 14
+  },
+  "limits": [
+    "VM/DOM contracts are not a physical-device acceptance test",
+    "Google accounts and authenticated teacher-student flow require separate verification",
+    "No benchmark comparison or competitor superiority claim established"
+  ]
+}

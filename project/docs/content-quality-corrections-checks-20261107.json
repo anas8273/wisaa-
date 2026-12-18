@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "correctedItems": 6,
+  "checks": [
+    "Six corrections preserve IDs and scoring positions; original or already-corrected content accepted, changed upstream stems/keys rejected, repeated application is idempotent",
+    "Public question payload receives identical corrections while metadata projection remains answer-free",
+    "Actual recovered server snapshots all six corrected items across four grade/subject scopes, hides keys in student preview and records 6/6 using its original scorer",
+    "All fourteen original module hashes remain intact"
+  ],
+  "limits": [
+    "Local isolated original-kernel fixtures; no production writes or hosted sign-in.",
+    "This regression checks exact reviewed edits and scoring consistency; it does not measure pedagogical difficulty."
+  ]
+}

@@ -1,0 +1,3200 @@
+{
+  "passed": true,
+  "recordedAt": "2026-11-08T18:12:04.065Z",
+  "questions": 2295,
+  "activities": 337,
+  "scopeCounts": {
+    "g3/reading": 121,
+    "g3/math": 388,
+    "g6/reading": 143,
+    "g6/math": 427,
+    "g6/science": 267,
+    "g9/reading": 163,
+    "g9/math": 448,
+    "g9/science": 338
+  },
+  "distinctSkills": 259,
+  "passages": 35,
+  "stimulusCounts": {
+    "image": 107,
+    "table": 75
+  },
+  "uniqueImages": 102,
+  "numericChecks": {
+    "total": 781,
+    "allGeneratedPrintedStems": 768,
+    "methods": [
+      "printed-binary-operation",
+      "printed-perimeter",
+      "printed-coordinate-slope",
+      "printed-range",
+      "printed-place-value",
+      "printed-group-count",
+      "printed-card-sharing",
+      "printed-arithmetic-sequence",
+      "printed-clock-duration",
+      "printed-decimal-lengths",
+      "printed-percent-count",
+      "printed-rectangle-area",
+      "printed-cuboid-volume",
+      "printed-table-mean",
+      "printed-ratio",
+      "printed-paper-sharing",
+      "printed-linear-equation",
+      "printed-right-triangle",
+      "printed-supplementary-angles",
+      "printed-discount-price",
+      "printed-probability"
+    ],
+    "records": [
+      {
+        "id": "test-g3-math-24",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "test-g3-math-25",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "test-g3-math-39",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "test-g6-math-30",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "test-g6-math-31",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "test-g6-math-37",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "test-g9-math-25",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "test-g9-math-30",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "test-g9-math-43",
+        "method": "printed-range"
+      },
+      {
+        "id": "expand-test-g6-math-31-b",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "expand-test-g6-math-32-b",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-place-01",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-02",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-03",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-04",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-05",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-06",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-07",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-08",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-09",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-10",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-11",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-12",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-13",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-14",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-15",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-16",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-17",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-18",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-19",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-20",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-21",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-22",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-23",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-24",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-25",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-26",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-27",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-28",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-29",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-30",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-31",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-place-32",
+        "method": "printed-place-value"
+      },
+      {
+        "id": "gen26-g3-math-add-01",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-02",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-03",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-04",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-05",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-06",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-07",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-08",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-09",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-10",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-11",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-12",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-13",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-14",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-15",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-16",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-17",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-18",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-19",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-20",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-21",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-22",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-23",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-24",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-25",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-26",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-27",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-28",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-29",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-30",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-31",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-add-32",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-01",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-02",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-03",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-04",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-05",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-06",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-07",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-08",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-09",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-10",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-11",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-12",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-13",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-14",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-15",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-16",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-17",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-18",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-19",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-20",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-21",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-22",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-23",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-24",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-25",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-26",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-27",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-28",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-29",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-30",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-31",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-subtract-32",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen26-g3-math-multiply-01",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-02",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-03",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-04",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-05",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-06",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-07",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-08",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-09",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-10",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-11",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-12",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-13",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-14",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-15",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-16",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-17",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-18",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-19",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-20",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-21",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-22",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-23",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-24",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-25",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-26",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-27",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-28",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-29",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-30",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-31",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-multiply-32",
+        "method": "printed-group-count"
+      },
+      {
+        "id": "gen26-g3-math-divide-01",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-02",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-03",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-04",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-05",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-06",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-07",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-08",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-09",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-10",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-11",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-12",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-13",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-14",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-15",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-16",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-17",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-18",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-19",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-20",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-21",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-22",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-23",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-24",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-25",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-26",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-27",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-28",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-29",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-30",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-31",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-divide-32",
+        "method": "printed-card-sharing"
+      },
+      {
+        "id": "gen26-g3-math-pattern-01",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-02",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-03",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-04",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-05",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-06",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-07",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-08",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-09",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-10",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-11",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-12",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-13",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-14",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-15",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-16",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-17",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-18",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-19",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-20",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-21",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-22",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-23",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-24",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-25",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-26",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-27",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-28",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-29",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-30",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-31",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-pattern-32",
+        "method": "printed-arithmetic-sequence"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-01",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-02",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-03",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-04",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-05",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-06",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-07",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-08",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-09",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-10",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-11",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-12",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-13",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-14",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-15",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-16",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-17",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-18",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-19",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-20",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-21",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-22",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-23",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-24",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-25",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-26",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-27",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-28",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-29",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-30",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-31",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-32",
+        "method": "printed-perimeter"
+      },
+      {
+        "id": "gen26-g3-math-time-01",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-02",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-03",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-04",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-05",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-06",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-07",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-08",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-09",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-10",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-11",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-12",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-13",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-14",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-15",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-16",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-17",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-18",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-19",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-20",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-21",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-22",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-23",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-24",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-25",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-26",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-27",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-28",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-29",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-30",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-31",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen26-g3-math-time-32",
+        "method": "printed-clock-duration"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-01",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-02",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-03",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-04",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-05",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-06",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-07",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-08",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-09",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-10",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-11",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-12",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-13",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-14",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-15",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-16",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-17",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-18",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-19",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-20",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-21",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-22",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-23",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-24",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-25",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-26",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-27",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-28",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-29",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-30",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-31",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-decimal-add-32",
+        "method": "printed-decimal-lengths"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-01",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-02",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-03",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-04",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-05",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-06",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-07",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-08",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-09",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-10",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-11",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-12",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-13",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-14",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-15",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-16",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-17",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-18",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-19",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-20",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-21",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-22",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-23",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-24",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-25",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-26",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-27",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-28",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-29",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-30",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-31",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-fraction-add-32",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g6-math-percent-01",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-02",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-03",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-04",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-05",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-06",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-07",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-08",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-09",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-10",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-11",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-12",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-13",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-14",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-15",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-16",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-17",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-18",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-19",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-20",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-21",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-22",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-23",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-24",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-25",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-26",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-27",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-28",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-29",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-30",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-31",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-percent-32",
+        "method": "printed-percent-count"
+      },
+      {
+        "id": "gen27-g6-math-area-01",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-02",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-03",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-04",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-05",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-06",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-07",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-08",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-09",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-10",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-11",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-12",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-13",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-14",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-15",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-16",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-17",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-18",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-19",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-20",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-21",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-22",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-23",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-24",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-25",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-26",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-27",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-28",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-29",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-30",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-31",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-area-32",
+        "method": "printed-rectangle-area"
+      },
+      {
+        "id": "gen27-g6-math-volume-01",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-02",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-03",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-04",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-05",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-06",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-07",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-08",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-09",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-10",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-11",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-12",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-13",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-14",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-15",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-16",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-17",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-18",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-19",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-20",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-21",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-22",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-23",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-24",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-25",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-26",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-27",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-28",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-29",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-30",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-31",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-volume-32",
+        "method": "printed-cuboid-volume"
+      },
+      {
+        "id": "gen27-g6-math-mean-01",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-02",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-03",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-04",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-05",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-06",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-07",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-08",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-09",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-10",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-11",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-12",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-13",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-14",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-15",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-16",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-17",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-18",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-19",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-20",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-21",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-22",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-23",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-24",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-25",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-26",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-27",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-28",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-29",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-30",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-31",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-mean-32",
+        "method": "printed-table-mean"
+      },
+      {
+        "id": "gen27-g6-math-ratio-01",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-02",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-03",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-04",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-05",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-06",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-07",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-08",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-09",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-10",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-11",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-12",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-13",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-14",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-15",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-16",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-17",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-18",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-19",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-20",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-21",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-22",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-23",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-24",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-25",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-26",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-27",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-28",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-29",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-30",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-31",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-ratio-32",
+        "method": "printed-ratio"
+      },
+      {
+        "id": "gen27-g6-math-division-01",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-02",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-03",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-04",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-05",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-06",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-07",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-08",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-09",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-10",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-11",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-12",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-13",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-14",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-15",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-16",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-17",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-18",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-19",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-20",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-21",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-22",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-23",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-24",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-25",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-26",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-27",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-28",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-29",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-30",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-31",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g6-math-division-32",
+        "method": "printed-paper-sharing"
+      },
+      {
+        "id": "gen27-g9-math-equation-01",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-02",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-03",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-04",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-05",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-06",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-07",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-08",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-09",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-10",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-11",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-12",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-13",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-14",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-15",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-16",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-17",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-18",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-19",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-20",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-21",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-22",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-23",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-24",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-25",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-26",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-27",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-28",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-29",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-30",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-31",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-equation-32",
+        "method": "printed-linear-equation"
+      },
+      {
+        "id": "gen27-g9-math-slope-01",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-02",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-03",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-04",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-05",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-06",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-07",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-08",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-09",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-10",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-11",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-12",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-13",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-14",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-15",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-16",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-17",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-18",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-19",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-20",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-21",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-22",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-23",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-24",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-25",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-26",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-27",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-28",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-29",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-30",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-31",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-slope-32",
+        "method": "printed-coordinate-slope"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-01",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-02",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-03",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-04",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-05",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-06",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-07",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-08",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-09",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-10",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-11",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-12",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-13",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-14",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-15",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-16",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-17",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-18",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-19",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-20",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-21",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-22",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-23",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-24",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-25",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-26",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-27",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-28",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-29",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-30",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-31",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-pythagoras-32",
+        "method": "printed-right-triangle"
+      },
+      {
+        "id": "gen27-g9-math-angles-01",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-02",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-03",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-04",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-05",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-06",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-07",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-08",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-09",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-10",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-11",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-12",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-13",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-14",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-15",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-16",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-17",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-18",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-19",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-20",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-21",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-22",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-23",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-24",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-25",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-26",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-27",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-28",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-29",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-30",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-31",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-angles-32",
+        "method": "printed-supplementary-angles"
+      },
+      {
+        "id": "gen27-g9-math-discount-01",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-02",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-03",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-04",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-05",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-06",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-07",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-08",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-09",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-10",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-11",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-12",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-13",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-14",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-15",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-16",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-17",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-18",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-19",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-20",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-21",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-22",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-23",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-24",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-25",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-26",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-27",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-28",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-29",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-30",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-31",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-discount-32",
+        "method": "printed-discount-price"
+      },
+      {
+        "id": "gen27-g9-math-range-01",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-02",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-03",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-04",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-05",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-06",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-07",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-08",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-09",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-10",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-11",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-12",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-13",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-14",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-15",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-16",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-17",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-18",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-19",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-20",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-21",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-22",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-23",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-24",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-25",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-26",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-27",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-28",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-29",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-30",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-31",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-range-32",
+        "method": "printed-range"
+      },
+      {
+        "id": "gen27-g9-math-integers-01",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-02",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-03",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-04",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-05",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-06",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-07",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-08",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-09",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-10",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-11",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-12",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-13",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-14",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-15",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-16",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-17",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-18",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-19",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-20",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-21",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-22",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-23",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-24",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-25",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-26",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-27",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-28",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-29",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-30",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-31",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-integers-32",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "gen27-g9-math-probability-01",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-02",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-03",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-04",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-05",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-06",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-07",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-08",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-09",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-10",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-11",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-12",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-13",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-14",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-15",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-16",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-17",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-18",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-19",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-20",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-21",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-22",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-23",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-24",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-25",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-26",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-27",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-28",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-29",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-30",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-31",
+        "method": "printed-probability"
+      },
+      {
+        "id": "gen27-g9-math-probability-32",
+        "method": "printed-probability"
+      },
+      {
+        "id": "fresh28-g9-math-26-negative-fraction",
+        "method": "printed-binary-operation"
+      },
+      {
+        "id": "fresh28-g9-math-26-divide-fraction",
+        "method": "printed-binary-operation"
+      }
+    ]
+  },
+  "exactStemRepeatPairs": [
+    [
+      "test-g3-math-39",
+      "gen26-g3-math-perimeter-09"
+    ],
+    [
+      "test-g9-math-30",
+      "gen27-g9-math-slope-01"
+    ]
+  ],
+  "checks": [
+    "All assembled questions have complete four-choice records and valid keys.",
+    "All eight allowed grade-subject tracks checked; all activity and variant anchors resolve within grade, subject and skill.",
+    "No normalized duplicate option text or simple numeric-equivalent distractors.",
+    "Every referenced passage, visual and table schema resolves.",
+    "Every generated math item is independently solved from printed stem or displayed table, without generation parameters or proof.expected.",
+    "Mutation probes reject changed printed quantities and wrong keys."
+  ],
+  "limits": [
+    "Structural checks are exhaustive; semantic pedagogy, reading interpretation and scientific factual validation are not exhaustive.",
+    "Numeric parser covers only the recorded matched stem families; unmatched math items are not certified by this oracle.",
+    "Exact stem repeats are reported separately; independent selection removes repeat signatures.",
+    "Image source existence and schema checks alone do not establish visual legibility; the science figures received a separate visual review."
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "check": "wisaa-integration",
+  "generatedAt": "2026-12-07T23:45:33.619Z",
+  "evidenceClass": "isolated-server (Miniflare D1, built canonical worker, synthetic identities)",
+  "passed": true,
+  "total": 28,
+  "passedCount": 28,
+  "checks": [
+    {
+      "name": "ID-01 unauthenticated and spoofed identity headers are rejected",
+      "passed": true,
+      "ms": 313
+    },
+    {
+      "name": "ID-02 school selection must match an active membership; cross-school access denied",
+      "passed": true,
+      "ms": 347
+    },
+    {
+      "name": "RPT-01 role-checked review/approval, stale & concurrent approvals, immutable snapshot export",
+      "passed": true,
+      "ms": 980
+    },
+    {
+      "name": "RPT-02 concurrent edits: one wins, the other gets stale_version (no silent overwrite)",
+      "passed": true,
+      "ms": 113
+    },
+    {
+      "name": "RPT-03 self-approval blocked, incomplete content blocked, personal scope finalizes without school approval",
+      "passed": true,
+      "ms": 599
+    },
+    {
+      "name": "RPT-04 evidence: https-only links, proof types, linked to report",
+      "passed": true,
+      "ms": 166
+    },
+    {
+      "name": "ID-03 revoked membership loses access immediately; school keeps the work",
+      "passed": true,
+      "ms": 198
+    },
+    {
+      "name": "OPS-01 assistant workflow (no provider configured): honest template drafts, idempotent replay, conflict, intended copy, per-school id",
+      "passed": true,
+      "ms": 794
+    },
+    {
+      "name": "OPS-02 two concurrent identical requests produce one effect",
+      "passed": true,
+      "ms": 317
+    },
+    {
+      "name": "OPS-03 per-school daily quota: exhaustion in A does not block B, saved work intact",
+      "passed": true,
+      "ms": 1301
+    },
+    {
+      "name": "ID-04 test clock header is only honored under the test binding (documented seam)",
+      "passed": true,
+      "ms": 29
+    },
+    {
+      "name": "LIVE-01 teacher/display/student separation, late join, duplicates, closed questions, end",
+      "passed": true,
+      "ms": 802
+    },
+    {
+      "name": "LRN-01 guest learner: keys hidden, idempotent attempts, notebook, spaced review, independent after delay, history kept",
+      "passed": true,
+      "ms": 555
+    },
+    {
+      "name": "LRN-02 restricted session hides key, locks hints, blocks practice path; claim does not merge identities",
+      "passed": true,
+      "ms": 279
+    },
+    {
+      "name": "IMP-01 Noor XLSX: two classes, Arabic digits, absent/blank not zero, max-score confirmation, re-import without duplication",
+      "passed": true,
+      "ms": 361
+    },
+    {
+      "name": "IMP-02 Forms results XLSX matched to roster: duplicates, unmatched, ambiguous, not submitted",
+      "passed": true,
+      "ms": 26
+    },
+    {
+      "name": "IMP-03 roster refresh: transfer is an update, partial file never deletes, re-import is idempotent",
+      "passed": true,
+      "ms": 319
+    },
+    {
+      "name": "OMR-01 image upload read + grade + persisted idempotently; rescan of same student needs explicit supersede",
+      "passed": true,
+      "ms": 2945
+    },
+    {
+      "name": "CERT-01 200-name batch via API: bundle with 200 individual docx + combined + manifest",
+      "passed": true,
+      "ms": 5944
+    },
+    {
+      "name": "UI-01 all Wisaa pages: 200, strict script CSP, no inline scripts or inline handlers",
+      "passed": true,
+      "ms": 2140
+    },
+    {
+      "name": "R2-FIX-01 DoS caps: 500x500 DOCX table, >500 certs, and invalid .xls return 413/422 (never 200/500)",
+      "passed": true,
+      "ms": 464
+    },
+    {
+      "name": "R2-FIX-02 OMR SVG valid XML (no duplicate fill attrs) + strict SVG sandbox CSP",
+      "passed": true,
+      "ms": 81
+    },
+    {
+      "name": "R2-FIX-03 Restricted-exam replay oracle closed, publicItem clean, server-side hint persisted",
+      "passed": true,
+      "ms": 1949
+    },
+    {
+      "name": "R2-FIX-04 Report evidence RBAC/freeze, ad-hoc DOCX provenance lock, OMR blocked-sheet non-poisoning",
+      "passed": true,
+      "ms": 2020
+    },
+    {
+      "name": "R2-FIX-05 Private-review adapter preserves partitioned __Host-review81_wisaa_learner cookie end-to-end",
+      "passed": true,
+      "ms": 12744
+    },
+    {
+      "name": "DUR-01 records survive a full runtime restart (new isolate, new request context)",
+      "passed": true,
+      "ms": 13593
+    },
+    {
+      "name": "AI-01 provider connected: partial failure resumes without duplicates; injected instructions stay data",
+      "passed": true,
+      "ms": 17683
+    },
+    {
+      "name": "DUR-02 storage failure is reported honestly (503), nothing claimed as saved",
+      "passed": true,
+      "ms": 17069
+    }
+  ],
+  "limits": [
+    "Synthetic sessions inserted into an isolated D1; no live Google sign-in or hosted Cloudflare environment.",
+    "Fake AI binding injected by the test wrapper; no real model quality is measured.",
+    "OMR images are synthetic; no phone camera capture."
+  ]
+}

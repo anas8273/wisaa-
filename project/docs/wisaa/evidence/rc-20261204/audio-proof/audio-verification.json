@@ -1,0 +1,448 @@
+{
+  "schema": "wisaa.audio_assets_verification.v1",
+  "generatedAt": "2026-12-04T21:56:21.651Z",
+  "provenancePolicy": "All clips in this manifest are pre-rendered neural speech synthesis (studio_generated) — NOT recorded_human.",
+  "generator": "edge-tts 7.3.1 + ffmpeg 8.1.2 (loudnorm -16 LUFS, 32kbps mono 24kHz MP3)",
+  "asrVerifier": "faster-whisper tiny (CPU int8)",
+  "summary": {
+    "totalClips": 12,
+    "totalBytes": 935292,
+    "totalKiB": 913.4,
+    "workerBundleAddedBytes": 0,
+    "allAudible": true,
+    "asrVerifiedCount": 12
+  },
+  "clips": [
+    {
+      "clipId": "init-rm-open",
+      "category": "initiative",
+      "initiativeId": "init-reading-mystery",
+      "modelId": null,
+      "lang": "ar-SA",
+      "voice": "ar-SA-HamedNeural",
+      "provenanceTier": "studio_generated",
+      "provenanceLabelAr": "سرد صوتي مولّد مسبقًا (MP3 — غير بشري)",
+      "file": "cloudflare/published81/wisaa/audio-assets/init-rm-open.mp3",
+      "bytes": 85101,
+      "durationSec": 21.2,
+      "codec": "mp3",
+      "sampleRateHz": 24000,
+      "channels": 1,
+      "bitRateBps": 32162,
+      "meanVolumeDb": -17.7,
+      "maxVolumeDb": -1.2,
+      "sha256": "704ce33b6d5140fcb67fa6df46cb0186c43bd0425ad292815b19b436cc262260",
+      "scriptText": "مرحبًا بك في أرشيف مكتبة المدرسة. اختفت الصفحة الأخيرة من مخطوطة تاريخ المدرسة قبيل المعرض الثقافي. مهمتك أن تستمع إلى الدليل الصوتي، وتفحص البطاقات النصية بعناية، ثم تستدل بالجملة الصحيحة لكشف مكان المخطوطة.",
+      "expectedKeywords": [
+        "مكتبة",
+        "المخطوطة",
+        "البطاقات"
+      ],
+      "asr": {
+        "language": "ar",
+        "languageProbability": 1,
+        "transcript": "مرحباً بكفي عرشي في مكتبة المدرسة اختفت الصفحة الأخيرة من مخطة تتاري في المدرسة قوب إلى المعارد فقافي مهمتك أن تستمع إلى الدري للصوتي، وتفخص البضاقات المصية بعينية ثم تستدل بالجملة الصحيحة لكشف المكان المخطوطة",
+        "matchedKeywords": [
+          "مكتبة",
+          "المخطوطة"
+        ],
+        "intelligibilityPass": true
+      }
+    },
+    {
+      "clipId": "init-rm-clue",
+      "category": "initiative",
+      "initiativeId": "init-reading-mystery",
+      "modelId": null,
+      "lang": "ar-SA",
+      "voice": "ar-SA-HamedNeural",
+      "provenanceTier": "studio_generated",
+      "provenanceLabelAr": "سرد صوتي مولّد مسبقًا (MP3 — غير بشري)",
+      "file": "cloudflare/published81/wisaa/audio-assets/init-rm-clue.mp3",
+      "bytes": 100077,
+      "durationSec": 24.9,
+      "codec": "mp3",
+      "sampleRateHz": 24000,
+      "channels": 1,
+      "bitRateBps": 32137,
+      "meanVolumeDb": -17.4,
+      "maxVolumeDb": -1.1,
+      "sha256": "4840e932d37fdbb70120032453396324adc2df47cfbd1de422356502578e3bd1",
+      "scriptText": "يقول أمين المكتبة: قبل إغلاق القاعة مساء الثلاثاء، لاحظت رطوبة خفيفة قرب الرف الشرقي، فطلبت نقل كل السجلات الورقية القديمة إلى مكان جاف ومرتفع، وبقيت الكتب الحديثة في القاعة الرئيسة. افحص البطاقات الثلاث وحدّد أي جملة تثبت المكان الذي نُقلت إليه المخطوطة.",
+      "expectedKeywords": [
+        "المكتبة",
+        "رطوبة",
+        "القديمة"
+      ],
+      "asr": {
+        "language": "ar",
+        "languageProbability": 1,
+        "transcript": "يقول أمين المكتبا قبل أرلاق من القاعة مسئة ثلاثة لأخذ طور طوبة تنخفيفة قرب الرفش قيه فطالكت نقل كل السجلات الورقية القديمة إلى مكان جفن ومرتفة وبقية الكتب الحديثة في القاعة الرئيسة اثحص البطاقة ثلاثة وحدد أي جملة تنطفت المكان الذي نقلت إليه المقتوطة",
+        "matchedKeywords": [
+          "القديمة"
+        ],
+        "intelligibilityPass": true
+      }
+    },
+    {
+      "clipId": "init-rm-branch-opt",
+      "category": "initiative",
+      "initiativeId": "init-reading-mystery",
+      "modelId": null,
+      "lang": "ar-SA",
+      "voice": "ar-SA-HamedNeural",
+      "provenanceTier": "studio_generated",
+      "provenanceLabelAr": "سرد صوتي مولّد مسبقًا (MP3 — غير بشري)",
+      "file": "cloudflare/published81/wisaa/audio-assets/init-rm-branch-opt.mp3",
+      "bytes": 65229,
+      "durationSec": 16.2,
+      "codec": "mp3",
+      "sampleRateHz": 24000,
+      "channels": 1,
+      "bitRateBps": 32211,
+      "meanVolumeDb": -17.4,
+      "maxVolumeDb": -0.9,
+      "sha256": "807fa2941dfd375cb0427877a36b1df23fcab744fb9c53e0ae4f93dff7d2f556",
+      "scriptText": "استنتاج دقيق! لقد ربطتَ بين وجود الرطوبة قرب الرف الشرقي ومذكرة النقل إلى الخزانة العلوية الجافة. هذا هو الاستدلال القائم على دليل نصي مباشر وليس على التخمين.",
+      "expectedKeywords": [
+        "استنتاج",
+        "الرطوبة",
+        "دليل"
+      ],
+      "asr": {
+        "language": "ar",
+        "languageProbability": 1,
+        "transcript": "استنتاج دقيق لقد ربطبين وجود رطوبة كربر في شرقية ومذكرة النقلي إلى الفزانة العلوية الجفة هذا هو الستدلال القائم على دليل النصين مباشر وليس على التخنين",
+        "matchedKeywords": [
+          "استنتاج",
+          "دليل"
+        ],
+        "intelligibilityPass": true
+      }
+    },
+    {
+      "clipId": "init-rm-branch-retry",
+      "category": "initiative",
+      "initiativeId": "init-reading-mystery",
+      "modelId": null,
+      "lang": "ar-SA",
+      "voice": "ar-SA-HamedNeural",
+      "provenanceTier": "studio_generated",
+      "provenanceLabelAr": "سرد صوتي مولّد مسبقًا (MP3 — غير بشري)",
+      "file": "cloudflare/published81/wisaa/audio-assets/init-rm-branch-retry.mp3",
+      "bytes": 60141,
+      "durationSec": 14.9,
+      "codec": "mp3",
+      "sampleRateHz": 24000,
+      "channels": 1,
+      "bitRateBps": 32229,
+      "meanVolumeDb": -17.9,
+      "maxVolumeDb": -1.6,
+      "sha256": "14c7eb2583ed9a7817ca4fa95147ddef8cec22210425b18a22cef5506613bb62",
+      "scriptText": "توقف قليلًا وراجع الأدلة. الملاحظة التي اخترتها لا تفسّر سبب نقل المخطوطة القديمة. قارن بين مذكرة الخطّاط وسجل المكتبة للوصول إلى الدليل الحاسم.",
+      "expectedKeywords": [
+        "الأدلة",
+        "المخطوطة",
+        "المكتبة"
+      ],
+      "asr": {
+        "language": "ar",
+        "languageProbability": 1,
+        "transcript": "توقف قليلا وراجع الأدلا المرحظة التي اخترتها لا تفصر سبب نقل المخطوطة القدينة قاراً بين مذكرة الخطاط والسجل المكتبة للوصولة الادليل الحاسم",
+        "matchedKeywords": [
+          "المخطوطة",
+          "المكتبة"
+        ],
+        "intelligibilityPass": true
+      }
+    },
+    {
+      "clipId": "init-rm-transfer",
+      "category": "initiative",
+      "initiativeId": "init-reading-mystery",
+      "modelId": null,
+      "lang": "ar-SA",
+      "voice": "ar-SA-HamedNeural",
+      "provenanceTier": "studio_generated",
+      "provenanceLabelAr": "سرد صوتي مولّد مسبقًا (MP3 — غير بشري)",
+      "file": "cloudflare/published81/wisaa/audio-assets/init-rm-transfer.mp3",
+      "bytes": 70221,
+      "durationSec": 17.4,
+      "codec": "mp3",
+      "sampleRateHz": 24000,
+      "channels": 1,
+      "bitRateBps": 32196,
+      "meanVolumeDb": -18.1,
+      "maxVolumeDb": -0.8,
+      "sha256": "2c216e6ed6ae5942cb09cf253ace2e5cf060630589fe750d652327dc3ee3c26d",
+      "scriptText": "أحسنت في كشف لغز المخطوطة! الآن حان وقت اختبار مهارة الاستدلال بشكل مستقل تمامًا على نص جديد كليًا: لغز بئر الواحة القديمة. اقرأ النص وحدّد الدليل النصي الدقيق دون تلميحات.",
+      "expectedKeywords": [
+        "المخطوطة",
+        "الواحة",
+        "الدليل"
+      ],
+      "asr": {
+        "language": "ar",
+        "languageProbability": 1,
+        "transcript": "أحسن تفيكش في الوغز المختوبة الآن حانا وقت اختبار مهارة الستدلال بشكل مستقل انتمام على مصن جديد كلياً لغز بير الوافة القديمة تقرأ انصوا احدد الدليلا المصية ضقا دونت المحات",
+        "matchedKeywords": [
+          "الدليل"
+        ],
+        "intelligibilityPass": true
+      }
+    },
+    {
+      "clipId": "init-wc-open",
+      "category": "initiative",
+      "initiativeId": "init-water-conservation",
+      "modelId": null,
+      "lang": "ar-SA",
+      "voice": "ar-SA-ZariyahNeural",
+      "provenanceTier": "studio_generated",
+      "provenanceLabelAr": "سرد صوتي مولّد مسبقًا (MP3 — غير بشري)",
+      "file": "cloudflare/published81/wisaa/audio-assets/init-wc-open.mp3",
+      "bytes": 94221,
+      "durationSec": 23.4,
+      "codec": "mp3",
+      "sampleRateHz": 24000,
+      "channels": 1,
+      "bitRateBps": 32146,
+      "meanVolumeDb": -16.9,
+      "maxVolumeDb": -1,
+      "sha256": "f427e5f837fefb7ce14db4cafd4df72d17b2354dba7f02272bc39e2f5ddcfcb1",
+      "scriptText": "مرحبًا يا بطل الاستدامة! يستهلك مبنى مدرستنا ألفين وأربعمئة لتر من المياه يوميًا، وقد انخفض مستوى الخزان العلوي إلى ثمانية وثلاثين بالمئة، ولدينا ميزانية قدرها ألف ومئتا ريال فقط. قرارك اليوم سيغيّر قراءات الخزان والوفورات مباشرة.",
+      "expectedKeywords": [
+        "الاستدامة",
+        "المياه",
+        "الخزان"
+      ],
+      "asr": {
+        "language": "ar",
+        "languageProbability": 1,
+        "transcript": "مرحبني أبطل الستدامة يستحلك مدنا مدرسةنا الفين واربع مائة لترن من المياه يوميين وقد خفضا مستوى الخزان العلوي إلى فمن وثلاثين بالمائة وندين مزانية قدروها الفن ومائة اليالن فقبت خرار قليا ومسيغيير قرأات الخزان والفورات مباشرة",
+        "matchedKeywords": [
+          "المياه",
+          "الخزان"
+        ],
+        "intelligibilityPass": true
+      }
+    },
+    {
+      "clipId": "init-wc-step1",
+      "category": "initiative",
+      "initiativeId": "init-water-conservation",
+      "modelId": null,
+      "lang": "ar-SA",
+      "voice": "ar-SA-ZariyahNeural",
+      "provenanceTier": "studio_generated",
+      "provenanceLabelAr": "سرد صوتي مولّد مسبقًا (MP3 — غير بشري)",
+      "file": "cloudflare/published81/wisaa/audio-assets/init-wc-step1.mp3",
+      "bytes": 85101,
+      "durationSec": 21.2,
+      "codec": "mp3",
+      "sampleRateHz": 24000,
+      "channels": 1,
+      "bitRateBps": 32162,
+      "meanVolumeDb": -17,
+      "maxVolumeDb": -1.4,
+      "sha256": "a5362084c00652c165891bdc53a03bf503ed528d5c932c102adc65729ef92a7f",
+      "scriptText": "أمامك ثلاثة تدخلات ممكنة للأسبوع الأول: إصلاح التسرب مع تركيب مهويات ترشيد، أو الاكتفاء بحملة ملصقات توعوية، أو استبدال شبكة الحديقة بالكامل. قارن الأثر المائي بالتكلفة قبل اختيارك، وراقب تغير الخزان فورًا.",
+      "expectedKeywords": [
+        "التسرب",
+        "الحديقة",
+        "الخزان"
+      ],
+      "asr": {
+        "language": "ar",
+        "languageProbability": 1,
+        "transcript": "أمامك ثلاثة وتدخلات الممكنة للأصبوال أول اسلح التصر بما تركي بما هو يات طرشيد أو نكتفائي بحملة من سقط انتواعوية أو استبداني شبكة الحديث بتب الكامل خارل أثر المائية بتكليثة قبل اختيارك وراقبت غير الخزان فورم",
+        "matchedKeywords": [
+          "الخزان"
+        ],
+        "intelligibilityPass": true
+      }
+    },
+    {
+      "clipId": "init-wc-consequence",
+      "category": "initiative",
+      "initiativeId": "init-water-conservation",
+      "modelId": null,
+      "lang": "ar-SA",
+      "voice": "ar-SA-ZariyahNeural",
+      "provenanceTier": "studio_generated",
+      "provenanceLabelAr": "سرد صوتي مولّد مسبقًا (MP3 — غير بشري)",
+      "file": "cloudflare/published81/wisaa/audio-assets/init-wc-consequence.mp3",
+      "bytes": 75885,
+      "durationSec": 18.9,
+      "codec": "mp3",
+      "sampleRateHz": 24000,
+      "channels": 1,
+      "bitRateBps": 32181,
+      "meanVolumeDb": -17.2,
+      "maxVolumeDb": -1.2,
+      "sha256": "5c02cba1530ef934f514373e610de5075fe58b8f284a5c3e37a2e4320104b3fc",
+      "scriptText": "راقب لوحة القياس! كل قرار يترك أثرًا ملموسًا في الخزان والميزانية ومؤشر الاستدامة. الآن ننتقل إلى تحدي الأسبوع الحار لاختيار طريقة الري التي تقلّل التبخر وتحافظ على استمرارية الترشيد.",
+      "expectedKeywords": [
+        "الخزان",
+        "الاستدامة",
+        "التبخر"
+      ],
+      "asr": {
+        "language": "ar",
+        "languageProbability": 1,
+        "transcript": "راقب له حتى القياس كل طرار نية ركؤثر من الموسن في الخزان والمزانية ومؤشر الستدامة الآن ان تقلو إلى تحد الاسبوع الحر لختيار طريقة الرئيي التي تقل للتبخرة وتحافظ على استمرارية الترشيد",
+        "matchedKeywords": [
+          "الخزان"
+        ],
+        "intelligibilityPass": true
+      }
+    },
+    {
+      "clipId": "init-wc-transfer",
+      "category": "initiative",
+      "initiativeId": "init-water-conservation",
+      "modelId": null,
+      "lang": "ar-SA",
+      "voice": "ar-SA-ZariyahNeural",
+      "provenanceTier": "studio_generated",
+      "provenanceLabelAr": "سرد صوتي مولّد مسبقًا (MP3 — غير بشري)",
+      "file": "cloudflare/published81/wisaa/audio-assets/init-wc-transfer.mp3",
+      "bytes": 77613,
+      "durationSec": 19.3,
+      "codec": "mp3",
+      "sampleRateHz": 24000,
+      "channels": 1,
+      "bitRateBps": 32177,
+      "meanVolumeDb": -17.2,
+      "maxVolumeDb": -1.1,
+      "sha256": "2bcf3348df0b26fbb8f704fac5451dab2f04761978d4fd7675ed05642529f427",
+      "scriptText": "عمل رائع في إدارة موارد المدرسة! الآن طبّق المبدأ العلمي نفسه بمفردك في موقف منزلي جديد: خزان سعته ألف وخمسمئة لتر وميزانية أربعمئة ريال، فما التدخل الأعلى أثرًا لكل ريال ولماذا؟",
+      "expectedKeywords": [
+        "المدرسة",
+        "خزان",
+        "ريال"
+      ],
+      "asr": {
+        "language": "ar",
+        "languageProbability": 1,
+        "transcript": "عمل رائع في إدارة موالد المدرسة الان طبق المبدأ العلمي ينفسه بمفرد كثير موقف منزلي جديدة خزان سعاته الفن وخمسمئة لتري ومزانية عربائمئة ريال ثم تدخل العالم أثرًا لكل ريال ولماذا",
+        "matchedKeywords": [
+          "المدرسة",
+          "خزان",
+          "ريال"
+        ],
+        "intelligibilityPass": true
+      }
+    },
+    {
+      "clipId": "step-listen-1",
+      "category": "step",
+      "initiativeId": null,
+      "modelId": "ws-step-listening-1",
+      "lang": "en-US",
+      "voice": "en-US-AndrewNeural",
+      "provenanceTier": "studio_generated",
+      "provenanceLabelAr": "سرد صوتي مولّد مسبقًا (MP3 — غير بشري)",
+      "file": "cloudflare/published81/wisaa/audio-assets/step-listen-1.mp3",
+      "bytes": 65421,
+      "durationSec": 16.2,
+      "codec": "mp3",
+      "sampleRateHz": 24000,
+      "channels": 1,
+      "bitRateBps": 32211,
+      "meanVolumeDb": -16.7,
+      "maxVolumeDb": -1.7,
+      "sha256": "f56a91f6bc3e61465f12a9c0b5689cf22f69804a70600fd74c307b88dea1798b",
+      "scriptText": "Attention, students. The main science library closes early today at 4:30 PM for air-conditioning repairs on the second floor. Study rooms reopen tomorrow at 8:00 AM. Books due today may be placed in the east-entrance drop box with no late fee.",
+      "expectedKeywords": [
+        "library",
+        "repairs",
+        "box"
+      ],
+      "asr": {
+        "language": "en",
+        "languageProbability": 1,
+        "transcript": "Attention, students. The main science library closes early today at 430pm for air conditioning repairs on the second floor. Study rooms reopen tomorrow at 8am. Books do today may be placed in the East-Inchern Stropbox with no late fee.",
+        "matchedKeywords": [
+          "library",
+          "repairs",
+          "box"
+        ],
+        "intelligibilityPass": true
+      }
+    },
+    {
+      "clipId": "step-listen-2",
+      "category": "step",
+      "initiativeId": null,
+      "modelId": "ws-step-listening-1",
+      "lang": "en-US",
+      "voice": "en-US-AriaNeural",
+      "provenanceTier": "studio_generated",
+      "provenanceLabelAr": "سرد صوتي مولّد مسبقًا (MP3 — غير بشري)",
+      "file": "cloudflare/published81/wisaa/audio-assets/step-listen-2.mp3",
+      "bytes": 76077,
+      "durationSec": 18.9,
+      "codec": "mp3",
+      "sampleRateHz": 24000,
+      "channels": 1,
+      "bitRateBps": 32181,
+      "meanVolumeDb": -18,
+      "maxVolumeDb": -1.3,
+      "sha256": "60167dcd8b2d5308ee4fae0d562eb238a49687a712db8db33789c07d8b1faed9",
+      "scriptText": "Good morning. Due to high registration, Thursday's academic writing workshop has moved from Room 104 to the third-floor auditorium. Please bring a printed one-page draft of your introduction. Attendance is free, but seating is limited to sixty students.",
+      "expectedKeywords": [
+        "workshop",
+        "auditorium",
+        "sixty"
+      ],
+      "asr": {
+        "language": "en",
+        "languageProbability": 1,
+        "transcript": "Good morning. Due to high registration, Thursday's academic writing workshop has moved from room 104 to the 3rd floor auditorium. Please bring a printed one-page draft of your introduction. Attendances free, but seating is limited to 60 students.",
+        "matchedKeywords": [
+          "workshop",
+          "auditorium"
+        ],
+        "intelligibilityPass": true
+      }
+    },
+    {
+      "clipId": "step-listen-3",
+      "category": "step",
+      "initiativeId": null,
+      "modelId": "ws-step-listening-1",
+      "lang": "en-US",
+      "voice": "en-US-GuyNeural",
+      "provenanceTier": "studio_generated",
+      "provenanceLabelAr": "سرد صوتي مولّد مسبقًا (MP3 — غير بشري)",
+      "file": "cloudflare/published81/wisaa/audio-assets/step-listen-3.mp3",
+      "bytes": 80205,
+      "durationSec": 19.9,
+      "codec": "mp3",
+      "sampleRateHz": 24000,
+      "channels": 1,
+      "bitRateBps": 32172,
+      "meanVolumeDb": -17.5,
+      "maxVolumeDb": -1.7,
+      "sha256": "ea358cf06834ba2a31fa03597ff159d3ef47821c19fc5b714509dbdec70ac446",
+      "scriptText": "In arid coastal regions, engineers gather fresh water using vertical mesh nets called fog collectors. When cool ocean mist drifts inland at dawn, tiny droplets cling to the nylon fibers and trickle down into storage tanks. Because the system relies on gravity and wind, it requires almost no electricity.",
+      "expectedKeywords": [
+        "water",
+        "fog",
+        "electricity"
+      ],
+      "asr": {
+        "language": "en",
+        "languageProbability": 1,
+        "transcript": "In air-ed coastal regions, engineers gather freshwater using vertical mesh nets called fog collectors. When cool ocean mistrifts inland at dawn, tiny droplets cling to the nylon fibers and trickle down into storage tanks. Because the system relies on gravity and wind, it requires almost no electricity.",
+        "matchedKeywords": [
+          "water",
+          "fog",
+          "electricity"
+        ],
+        "intelligibilityPass": true
+      }
+    }
+  ]
+}

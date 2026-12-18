@@ -1,0 +1,95 @@
+{
+  "recordedAt": "2026-11-08T14:01:30.783Z",
+  "passed": true,
+  "checks": [
+    {
+      "name": "question-choice-and-worksheet-style-coverage",
+      "pass": true,
+      "questionPx": 22,
+      "choicePx": 17,
+      "notePx": 14
+    },
+    {
+      "name": "style-reaches-real-export-engine-and-pinned-modules-stay-exact",
+      "pass": true,
+      "modules": 14
+    },
+    {
+      "name": "actual-paper-markup-g3-math",
+      "pass": true,
+      "grade": "الثالث الابتدائي",
+      "questions": 30,
+      "choices": 120,
+      "answerRows": 30,
+      "distinctPassages": 0
+    },
+    {
+      "name": "actual-paper-markup-g3-reading",
+      "pass": true,
+      "grade": "الثالث الابتدائي",
+      "questions": 30,
+      "choices": 120,
+      "answerRows": 30,
+      "distinctPassages": 5
+    },
+    {
+      "name": "actual-paper-markup-g6-math",
+      "pass": true,
+      "grade": "السادس الابتدائي",
+      "questions": 30,
+      "choices": 120,
+      "answerRows": 30,
+      "distinctPassages": 0
+    },
+    {
+      "name": "actual-paper-markup-g6-reading",
+      "pass": true,
+      "grade": "السادس الابتدائي",
+      "questions": 30,
+      "choices": 120,
+      "answerRows": 30,
+      "distinctPassages": 5
+    },
+    {
+      "name": "actual-paper-markup-g6-science",
+      "pass": true,
+      "grade": "السادس الابتدائي",
+      "questions": 30,
+      "choices": 120,
+      "answerRows": 30,
+      "distinctPassages": 0
+    },
+    {
+      "name": "actual-paper-markup-g9-math",
+      "pass": true,
+      "grade": "الثالث المتوسط",
+      "questions": 30,
+      "choices": 120,
+      "answerRows": 30,
+      "distinctPassages": 0
+    },
+    {
+      "name": "actual-paper-markup-g9-reading",
+      "pass": true,
+      "grade": "الثالث المتوسط",
+      "questions": 30,
+      "choices": 120,
+      "answerRows": 30,
+      "distinctPassages": 5
+    },
+    {
+      "name": "actual-paper-markup-g9-science",
+      "pass": true,
+      "grade": "الثالث المتوسط",
+      "questions": 30,
+      "choices": 120,
+      "answerRows": 30,
+      "distinctPassages": 0
+    }
+  ],
+  "limits": [
+    "Source style and actual document-builder checks. Browser computed cascade and page geometry are separate acceptance checks.",
+    "Imported page artwork is outside the generated-document style system.",
+    "No native mobile download, account login or payment was performed by this script."
+  ]
+}

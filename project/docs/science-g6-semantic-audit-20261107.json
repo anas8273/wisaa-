@@ -1,0 +1,848 @@
+{
+  "recordedAt": "2026-11-07T14:11:10.087490+00:00",
+  "scope": "Immutable release81 question bank: all registered grade6 science questions. Current additive catalog adds math only and does not change these science questions.",
+  "method": "Read every stem, all four options, selected answer and explanation in four batches (1–40,41–80,81–120,121–145). Reasoned through each under stated school-model assumptions; independently checked arithmetic and diagram geometry where applicable. This is model-assisted semantic review, not structural testing or independent educator approval.",
+  "reviewedCount": 145,
+  "optionTextsRead": 580,
+  "byPrefix": {
+    "test": 22,
+    "supp": 23,
+    "practice": 10,
+    "retest": 2,
+    "expand": 88
+  },
+  "incorrectKeyFindings": [],
+  "falseFactFindings": [],
+  "multipleCorrectOptionFindings": [],
+  "semanticReadCoverage": "145/145",
+  "qualityFlags": [
+    {
+      "severity": "quality",
+      "id": "expand-test-g6-science-69-b",
+      "issue": "مشتتات بعيدة عن التفكير العلمي مثل تحول الأرانب إلى نباتات واختفاء حاجتها للموطن؛ تسهل التخمين دون فهم أثر فقد الموطن.",
+      "recommendation": "استبدالها بتوقعات بيئية محتملة ناتجة عن خلط الغذاء والمأوى والتنافس مع بقاء إجابة واحدة."
+    },
+    {
+      "severity": "quality",
+      "id": "expand-test-g6-science-70-a",
+      "issue": "مقارنة مخطط الأعمدة بلون يغطي الصفحة بلا مفتاح أو رسم بلا أعداد يجعل البديل الصحيح واضحًا من طبيعة صياغته.",
+      "recommendation": "استخدام تمثيلات فعلية كالمخطط الدائري والخطي والأعمدة ببيانات واحدة، مع صياغة تحدد هدف المقارنة."
+    },
+    {
+      "severity": "quality",
+      "id": "expand-supp-g6-science-022-a",
+      "issue": "ثلاثة مشتتات مستحيلة بوضوح: توقف الجاذبية وانطفاء الشمس وتحول الوشاح إلى هواء؛ لا تشخص مفاهيم الزلازل الخاطئة.",
+      "recommendation": "بناء مشتتات من أسباب متقاربة مثل بطء زحف الصدع أو انتقال الماء أو التمدد الحراري بدل المستحيلات."
+    },
+    {
+      "severity": "quality",
+      "id": "expand-supp-g6-science-023-b",
+      "issue": "مشتتات من نوع الشمس كوكب داخل الأرض ودرب التبانة قمر؛ الاختبار يقيس تمييز خطأ ظاهر أكثر من فهم مستويات البنية الكونية.",
+      "recommendation": "استخدام علاقات متقاربة بين نجم ومجموعة شمسية ومجرة مع بقاء وصف الشمس كنجم واحد صحيحًا."
+    }
+  ],
+  "stimulusChecks": [
+    {
+      "id": "supp-g6-science-011",
+      "type": "table",
+      "result": "C=10 basic; A=3 acidic and B=7 neutral under specified school convention."
+    },
+    {
+      "id": "practice-g6-science-008",
+      "type": "table",
+      "result": "B18C/8mm vs A26C/0mm correctly described."
+    },
+    {
+      "id": "supp-g6-science-015",
+      "type": "svg-source",
+      "result": "A two cycles over x80–480, B four cycles over same span; both amplitude35. A wavelength larger."
+    },
+    {
+      "id": "supp-g6-science-016",
+      "type": "svg-source",
+      "result": "Ray endpoint dx133.04 dy190 from incidence; angle from normal atan(133.04/190)=35 degrees, normal and arc labels consistent."
+    }
+  ],
+  "primarySourceSpotChecks": [
+    {
+      "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides06_variations.html",
+      "organization": "NOAA",
+      "claimChecked": "تعاضد الأثر المدي للشمس والقمر عند الاصطفاف وزيادة فرق المد والجزر.",
+      "questionIds": [
+        "supp-g6-science-019",
+        "expand-supp-g6-science-019-a",
+        "expand-supp-g6-science-019-b"
+      ]
+    },
+    {
+      "url": "https://pubs.usgs.gov/gip/interior/index.html",
+      "organization": "USGS",
+      "claimChecked": "الصفائح تشمل القشرة وجزءًا من أعلى الوشاح.",
+      "questionIds": [
+        "supp-g6-science-020",
+        "expand-supp-g6-science-020-a"
+      ]
+    },
+    {
+      "url": "https://pubs.usgs.gov/gip/dynamic/tectonic.html",
+      "organization": "USGS",
+      "claimChecked": "الصفيحة قد تشمل أجزاء قارية ومحيطية معًا.",
+      "questionIds": [
+        "expand-supp-g6-science-020-b"
+      ]
+    },
+    {
+      "url": "https://www.usgs.gov/faqs/are-tectonic-plates-floating-magma",
+      "organization": "USGS",
+      "claimChecked": "طبقة ما تحت الصفائح ليست محيطًا من الصهارة؛ الوشاح صلب على المدى القصير ويلدن على المقياس الجيولوجي.",
+      "questionIds": [
+        "supp-g6-science-020"
+      ]
+    },
+    {
+      "url": "https://science.nasa.gov/moon/moon-phases/",
+      "organization": "NASA",
+      "claimChecked": "أطوار القمر هي اختلاف الجزء المضاء المرئي، وليست تغير حجم القمر أو ضوء يصنعه القمر.",
+      "questionIds": [
+        "supp-g6-science-018",
+        "expand-supp-g6-science-018-a",
+        "expand-supp-g6-science-018-b"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "test-g6-science-49",
+      "key": "الخلية",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-50",
+      "key": "البلاستيدات الخضراء",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-51",
+      "key": "الدوري",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-52",
+      "key": "الجذر",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-53",
+      "key": "تطفل",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-54",
+      "key": "العشب",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-55",
+      "key": "انصهار الثلج",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-56",
+      "key": "سائلة",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-57",
+      "key": "تتحرك أسرع",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-58",
+      "key": "الاحتكاك",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-59",
+      "key": "يزداد",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-60",
+      "key": "الشمس",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-61",
+      "key": "تراكم الرواسب وتماسكها",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-62",
+      "key": "مقياس المطر",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-63",
+      "key": "تكاثف",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-64",
+      "key": "عطارد",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-65",
+      "key": "تثبيت العوامل الأخرى وتغيير عامل واحد",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-66",
+      "key": "المستقل",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-67",
+      "key": "مراجعة الفرضية وتفسير النتائج",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-68",
+      "key": "فراء سميك لحيوان في بيئة باردة",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-69",
+      "key": "زيادة بعض الفرائس",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "test-g6-science-70",
+      "key": "مخطط بالأعمدة",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-001",
+      "key": "القدرة على ركوب الدراجة بعد التدريب",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-002",
+      "key": "الترشيح بورق ترشيح مناسب",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-003",
+      "key": "مخلوطًا يمكن فصل مكوناته بخصائصها",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-004",
+      "key": "ينطفئ لانقطاع مسار التيار",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-005",
+      "key": "يبقى مضيئًا لأن فرعه لا يزال مغلقًا",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-006",
+      "key": "تمر الفراشة بمراحل تختلف أشكالها قبل البلوغ",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-007",
+      "key": "ثديي",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-008",
+      "key": "قد يقل النبات المتاح ويزداد التنافس على الماء والغذاء",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-009",
+      "key": "تحديد مسارات للمركبات بعيدًا عن مناطق النمو ومتابعة الالتزام بها",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-010",
+      "key": "حدث تغير كيميائي نتجت عنه مادة جديدة",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-011",
+      "key": "المحلول C",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-012",
+      "key": "يتنافران لأن القطبين متماثلان",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-013",
+      "key": "تقل القوة المطلوبة لكن يزداد طول المسار",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-014",
+      "key": "تتحول طاقة كيميائية إلى كهربائية ثم إلى ضوء وطاقة حرارية",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-015",
+      "key": "A لأن المسافة بين قمتين متتاليتين فيها أكبر",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-016",
+      "key": "35°",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-017",
+      "key": "ملف يمر فيه تيار حول قلب حديدي مناسب",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-018",
+      "key": "يتغير موضع القمر بالنسبة إلى الأرض والشمس، فنرى أجزاء مختلفة من نصفه المضاء",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-019",
+      "key": "تأثير جاذبية القمر، ومعه تأثير جاذبية الشمس",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-020",
+      "key": "القشرة والجزء العلوي الصلب من الوشاح",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-021",
+      "key": "تجوية ثم تعرية",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-022",
+      "key": "زلزال تنتشر طاقته في موجات",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "supp-g6-science-023",
+      "key": "المجموعة الشمسية جزء من درب التبانة، ودرب التبانة إحدى مجرات الكون",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "practice-g6-science-001",
+      "key": "البلاستيدات الخضراء",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "practice-g6-science-002",
+      "key": "الجهاز الدوري",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "practice-g6-science-003",
+      "key": "انخفاض الغذاء المتاح لها",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "practice-g6-science-004",
+      "key": "تغير فيزيائي؛ لأن السكر لم يتحول إلى مادة جديدة",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "practice-g6-science-005",
+      "key": "تقل المسافات بين جسيمات الهواء عند الضغط",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "practice-g6-science-006",
+      "key": "3 نيوتن إلى اليمين",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "practice-g6-science-007",
+      "key": "صخور نارية",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "practice-g6-science-008",
+      "key": "المدينة ب أبرد وأكثر مطرًا من المدينة أ في ذلك اليوم",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "practice-g6-science-009",
+      "key": "تقل؛ لأن بخار الماء يبرد بدرجة أقل عند ملامسة سطحها",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "practice-g6-science-010",
+      "key": "تعاقب الليل والنهار",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "retest-g6-science-1",
+      "key": "استخدام نباتين متماثلين وتربة وضوء متشابهين وتغيير كمية الماء فقط",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "retest-g6-science-2",
+      "key": "استخدام الكمية نفسها من الماء والسكر وطريقة التحريك نفسها في الوعاءين",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-49-a",
+      "key": "خلية، نسيج، عضو، جهاز",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-49-b",
+      "key": "خلايا تكوّن نسيجًا نباتيًا",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-50-a",
+      "key": "استخدام الضوء في صنع الغذاء",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-50-b",
+      "key": "تحتوي خلية الورقة بلاستيدات خضراء لا توجد في خلية الجلد",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-51-a",
+      "key": "ينقلها الدم عبر الجهاز الدوري",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-51-b",
+      "key": "التنفسي والدوري",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-52-a",
+      "key": "ينقل الماء إلى أجزاء أعلى من النبات",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-52-b",
+      "key": "الجذور",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-53-a",
+      "key": "تبادل منفعة",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-53-b",
+      "key": "تطفل",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-54-a",
+      "key": "أوراق الشجر",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-54-b",
+      "key": "الطحالب",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-55-a",
+      "key": "تغير شكل الورق وبقي نوع مادته",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-55-b",
+      "key": "تجمد الماء في قالب ثلج",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-56-a",
+      "key": "شكل الماء دون حجمه",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-56-b",
+      "key": "غازية",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-57-a",
+      "key": "تزداد سرعتها في المتوسط",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-57-b",
+      "key": "تقل سرعتها في المتوسط",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-58-a",
+      "key": "إلى اليسار",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-58-b",
+      "key": "الاحتكاك على السطح الخشن أكبر",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-59-a",
+      "key": "العربة الفارغة ذات الكتلة الأقل",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-59-b",
+      "key": "يتضاعف التسارع",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-60-a",
+      "key": "الشمس",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-60-b",
+      "key": "تسخّن الشمس سطح الأرض بصورة غير متساوية فتسهم في حركة الهواء",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-61-a",
+      "key": "نارية",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-61-b",
+      "key": "متحول",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-62-a",
+      "key": "البارومتر",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-62-b",
+      "key": "دوارة الرياح",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-63-a",
+      "key": "تبخر الماء إلى الهواء",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-63-b",
+      "key": "من بخار الماء في الهواء الذي تكاثف على السطح البارد",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-64-a",
+      "key": "عطارد، الزهرة، الأرض، المريخ",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-64-b",
+      "key": "الأرض كوكب يعكس ضوء الشمس",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-65-a",
+      "key": "نباتات من النوع والعمر نفسيهما، بماء وتربة متماثلين، وضوء مختلف",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-65-b",
+      "key": "كمية الماء وكمية السكر وطريقة التحريك",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-66-a",
+      "key": "طول النبات المقاس",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-66-b",
+      "key": "نوع السطح",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-67-a",
+      "key": "تسجيل النتائج ومراجعة التوقع في ضوئها",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-67-b",
+      "key": "مراجعة طريقة القياس وإعادة التجربة للتحقق من القيمة المختلفة",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-68-a",
+      "key": "توزيع وزن الجسم على مساحة أكبر فيقل غوصه",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-68-b",
+      "key": "قد يقلل احتمال ملاحظتها من المفترسات",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-69-a",
+      "key": "قد يزداد عدد بعض الحشرات",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-69-b",
+      "key": "نقص الغذاء والمأوى المتاحين للأرانب",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-70-a",
+      "key": "مخطط أعمدة بمحور للأنواع ومحور للأعداد",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-test-g6-science-70-b",
+      "key": "كمية المطر المقاسة يوم الثلاثاء",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-001-a",
+      "key": "مهارة مكتسبة بالتعلم والتدريب",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-001-b",
+      "key": "فصيلة دم الطفل",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-002-a",
+      "key": "مغناطيس",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-002-b",
+      "key": "تبخير الماء",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-003-a",
+      "key": "مخلوط تحتفظ مكوناته بخصائصها ويمكن فرزها",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-003-b",
+      "key": "للماء تركيب كيميائي محدد وخواص تختلف عن عنصريه",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-004-a",
+      "key": "يظل مضيئًا لأن له مسارًا مغلقًا مستقلًا",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-004-b",
+      "key": "للتوالي مسار واحد للتيار بين مكونات الدائرة",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-006-a",
+      "key": "العذراء",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-006-b",
+      "key": "قد تختلف هيئة المخلوق وحاجاته بين مراحل نموه",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-007-a",
+      "key": "حشرة",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-007-b",
+      "key": "إرضاع الصغار بالحليب",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-008-a",
+      "key": "يزداد التنافس على مواقع التعشيش",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-008-b",
+      "key": "قد يزداد الغذاء المتاح لها",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-009-a",
+      "key": "توفير حاويات مناسبة وجمع النفايات ومنع الاقتراب من الأعشاش",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-009-b",
+      "key": "إنشاء ممر محدد بعيد عن الشتلات ووضع حماية ومتابعتها",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-010-a",
+      "key": "تكوّن مواد جديدة تختلف عن الخشب",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-010-b",
+      "key": "تفاعل الحديد وتكونت مادة جديدة على سطحه",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-011-a",
+      "key": "س",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-011-b",
+      "key": "متعادل",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-012-a",
+      "key": "تجاذب القطبين",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-012-b",
+      "key": "جنوبي أيضًا",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-013-a",
+      "key": "تسهيل المهمة بتغيير مقدار القوة المطلوبة أو اتجاهها",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-013-b",
+      "key": "المنحدر الأطول والأقل انحدارًا",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-014-a",
+      "key": "من كهربائية إلى حركية",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-014-b",
+      "key": "من طاقة وضع جاذبية إلى طاقة حركية",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-015-a",
+      "key": "س؛ لأن المسافة بين قمتيها المتتاليتين أكبر",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-015-b",
+      "key": "طول موجة أ ضعف طول موجة ب",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-016-a",
+      "key": "20°",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-016-b",
+      "key": "30°",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-017-a",
+      "key": "مرور تيار كهربائي في الملف حول القلب الحديدي",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-017-b",
+      "key": "قطع التيار المار في ملفه",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-018-a",
+      "key": "مقدار النصف المضاء من القمر الظاهر لنا",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-018-b",
+      "key": "الأطوار المعتادة ناتجة عن تغير الجزء المضاء الذي نراه، أما ظل الأرض فيتعلق بالخسوف",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-019-a",
+      "key": "تأثير جاذبية القمر والشمس في مياه المحيطات",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-019-b",
+      "key": "تتعاضد فيزداد عادة الفرق بين مستوى المد والجزر",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-020-a",
+      "key": "إضافة الجزء العلوي الصلب من الوشاح إلى كل صفيحة",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-020-b",
+      "key": "جزء صلب من الغلاف الصخري قد يحمل قارة وقاع محيط معًا",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-021-a",
+      "key": "تجوية",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-021-b",
+      "key": "تعرية",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-022-a",
+      "key": "تتحرر طاقة تنتقل في موجات زلزالية",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-022-b",
+      "key": "تراكم إجهاد ثم انزلاق مفاجئ ثم انتشار موجات",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-023-a",
+      "key": "الأرض، المجموعة الشمسية، درب التبانة، الكون",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    },
+    {
+      "id": "expand-supp-g6-science-023-b",
+      "key": "الشمس نجم واحد في مجرة تضم عددًا هائلًا من النجوم",
+      "semanticFinding": "No answer-key, explanation, or multiple-correct defect identified in this review."
+    }
+  ],
+  "limits": [
+    "The review did not measure item difficulty or discrimination with students.",
+    "Easy/nonsensical distractors remain; question count is not equivalent to independent skill coverage.",
+    "No full grade-by-grade mapping to official Saudi outcomes was performed by this audit.",
+    "SVG source geometry was checked; browser/PDF visual rendering is a separate review.",
+    "Primary sources were used for the listed spot checks only; this is not 145 item-level citation verification.",
+    "No exhaustive absence-of-error guarantee and no claim these are historical official exam questions."
+  ]
+}

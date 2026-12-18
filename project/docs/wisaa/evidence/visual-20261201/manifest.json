@@ -1,0 +1,117 @@
+{
+  "generatedAt": "2026-12-01T00:29:07.501Z",
+  "beforeRevision": "05509b8",
+  "beforeMethod": "WIP pages rendered statically with WIP CSS (scripts removed)",
+  "afterOrigin": "http://127.0.0.1:8791",
+  "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "results": [
+    {
+      "page": "/wisaa",
+      "width": 360,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-hub-360.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-hub-360.png"
+    },
+    {
+      "page": "/wisaa",
+      "width": 390,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-hub-390.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-hub-390.png"
+    },
+    {
+      "page": "/wisaa",
+      "width": 1280,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-hub-1280.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-hub-1280.png"
+    },
+    {
+      "page": "/wisaa/learn",
+      "width": 360,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-learn-360.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-learn-360.png"
+    },
+    {
+      "page": "/wisaa/learn",
+      "width": 390,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-learn-390.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-learn-390.png"
+    },
+    {
+      "page": "/wisaa/learn",
+      "width": 1280,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-learn-1280.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-learn-1280.png"
+    },
+    {
+      "page": "/wisaa/analytics",
+      "width": 360,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-analytics-360.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-analytics-360.png"
+    },
+    {
+      "page": "/wisaa/analytics",
+      "width": 390,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-analytics-390.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-analytics-390.png"
+    },
+    {
+      "page": "/wisaa/analytics",
+      "width": 1280,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-analytics-1280.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-analytics-1280.png"
+    },
+    {
+      "page": "/wisaa/reports",
+      "width": 360,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-reports-360.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-reports-360.png"
+    },
+    {
+      "page": "/wisaa/reports",
+      "width": 390,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-reports-390.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-reports-390.png"
+    },
+    {
+      "page": "/wisaa/reports",
+      "width": 1280,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-reports-1280.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-reports-1280.png"
+    },
+    {
+      "page": "/wisaa/studio",
+      "width": 360,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-studio-360.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-studio-360.png"
+    },
+    {
+      "page": "/wisaa/studio",
+      "width": 390,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-studio-390.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-studio-390.png"
+    },
+    {
+      "page": "/wisaa/studio",
+      "width": 1280,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-studio-1280.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-studio-1280.png"
+    },
+    {
+      "page": "/wisaa/grading",
+      "width": 360,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-grading-360.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-grading-360.png"
+    },
+    {
+      "page": "/wisaa/grading",
+      "width": 390,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-grading-390.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-grading-390.png"
+    },
+    {
+      "page": "/wisaa/grading",
+      "width": 1280,
+      "before": "docs\\wisaa\\evidence\\visual-20261201\\before-grading-1280.png",
+      "after": "docs\\wisaa\\evidence\\visual-20261201\\after-grading-1280.png"
+    }
+  ]
+}

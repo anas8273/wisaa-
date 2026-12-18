@@ -1,0 +1,95 @@
+{
+  "passed": true,
+  "pureOnly": false,
+  "checks": [
+    "Deterministic selection uses two fresh questions per matching skill and reserves initial questions, printed support worksheet and saved follow-ups",
+    "Changing IDs, option order or distractors does not bypass exposure exclusion; genuinely different stimulus data remains distinguishable",
+    "Exhaustion names affected skills and suggests continued practice; a single available follow-up item is explicitly flagged as limited evidence",
+    "Missing one target skill, withdrawn content and exhausted alternatives block the whole check; different paths/skills and conflicting answer keys never fill a gap",
+    "Comparison validates stored proof against current source and follow-up snapshots; altered stems, wrong source, absent proof and assisted practice stay non-independent",
+    "Stored history is teacher/source scoped, hydrated before exclusion and bounded; malformed snapshots fail closed rather than fabricating fresh exposure",
+    "The built remediation client passes protected-PDF and reassessment patches together, loads successfully and remains syntactically valid",
+    "A fixture barrier forces two check creations to read identical history before insertion; the real transactional guard allows exactly one201 and rejects the other409 with no duplicate follow-up",
+    "Eight grade/subject paths execute real built teacher and student APIs; each either emits fresh matching questions or blocks explicit exhaustion, with original scores retained",
+    "All fourteen baseline module hashes remain unchanged"
+  ],
+  "paths": [
+    {
+      "grade": "g3",
+      "subject": "math",
+      "result": "fresh-check-created-submitted-scored",
+      "questions": 2,
+      "originalScore": 0,
+      "afterPercent": 100,
+      "nextFresh": true
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "result": "fresh-check-created-submitted-scored",
+      "questions": 2,
+      "originalScore": 0,
+      "afterPercent": 100,
+      "nextFresh": false
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "result": "fresh-check-created-submitted-scored",
+      "questions": 2,
+      "originalScore": 0,
+      "afterPercent": 100,
+      "nextFresh": true
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "result": "fresh-check-created-submitted-scored",
+      "questions": 2,
+      "originalScore": 0,
+      "afterPercent": 100,
+      "nextFresh": true
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "result": "fresh-check-created-submitted-scored",
+      "questions": 1,
+      "originalScore": 0,
+      "afterPercent": 100,
+      "nextFresh": false
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "result": "fresh-check-created-submitted-scored",
+      "questions": 2,
+      "originalScore": 0,
+      "afterPercent": 100,
+      "nextFresh": true
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "result": "fresh-check-created-submitted-scored",
+      "questions": 2,
+      "originalScore": 0,
+      "afterPercent": 100,
+      "nextFresh": false
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "result": "fresh-check-created-submitted-scored",
+      "questions": 1,
+      "originalScore": 0,
+      "afterPercent": 100,
+      "nextFresh": false
+    }
+  ],
+  "limits": [
+    "Exposure outside the linked assignment chain is unknown.",
+    "Distinct questions are not a psychometric equivalence or causal-effect guarantee.",
+    "No hosted Google login or physical-phone result is established by isolated API tests."
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "source": "canonical public81 draft; browser UI exercised through visible controls",
+  "student_activity": {
+    "path": "g3/math/bank-g3-math-4",
+    "questions": 2,
+    "correct": 1,
+    "feedback": true,
+    "targeted_plan": "test-g3-math-33"
+  },
+  "reassessment": {
+    "new_questions": 2,
+    "correct": 2,
+    "result": "100%",
+    "preserved_prior_error": true,
+    "no_fresh_variants_state_shown": true
+  },
+  "comprehensive_preview": {
+    "questions": 10,
+    "selected_first_option_each": true,
+    "expected_correct": 4,
+    "displayed_correct": 4,
+    "review_and_skill_plan_links": true
+  },
+  "narrow_layout": {
+    "nominal_widths": [
+      360,
+      390
+    ],
+    "actual_content_widths": [
+      345,
+      375
+    ],
+    "home_single_form": true,
+    "home_overflow": false,
+    "skill_plan_overflow": false,
+    "skill_stages": 4,
+    "duplicate_stage_CTA": false,
+    "form_note_font_px": 15
+  },
+  "pdf": {
+    "skill_plan_ready_notice": true,
+    "native_download_event_confirmed": false,
+    "blob_view_observation": "unavailable under browser URL policy; no workaround attempted"
+  },
+  "limits": [
+    "Original Google authentication not configured in local preview.",
+    "No physical phone or printer used.",
+    "Full teacher browser journey and visual inspection of every generated PDF remain open."
+  ],
+  "production_writes": false
+}

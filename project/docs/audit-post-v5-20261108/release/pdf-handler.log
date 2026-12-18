@@ -1,0 +1,11 @@
+{
+  "passed": 5,
+  "checks": [
+    "Native POST checks origin, account scope, session CSRF and current mode; GET and old stored links expose no PDF",
+    "Multipart parser rejects malformed, missing, duplicate and extra fields, incorrect media type, non-PDF content and incomplete PDF trailers/cross-reference offsets",
+    "Without any storage binding, response streams complete one-page PDF bytes with Arabic attachment filename and private no-store headers",
+    "Actual shipped pdf-lib output passes with xref tables and compressed xref streams; truncating either format fails",
+    "PDF limit and streamed multipart-body limit reject excessive bytes before an attachment is returned"
+  ],
+  "scope": "Isolated real Miniflare native multipart handler checks with no storage. Actual browser/mobile receipt remains separate acceptance."
+}

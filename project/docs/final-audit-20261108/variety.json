@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "generatedQuestions": 512,
+  "generatedActivities": 16,
+  "newDiagrams": 64,
+  "dataTables": 32,
+  "questionFamilies": 16,
+  "checks": [
+    "All512 original computed questions pass independent answer relations,512 wrong-key mutations,512 duplicate-option mutations,64SVG dimension checks and32table data checks",
+    "Answer positions are balanced; official/past-paper labels are false; default title does not claim comprehensive blueprint coverage; guarded patch rejects changed upstream code",
+    "720questionsrotatewithoutrepeatbeyondtheold360limit; persistedrestart, exhaustion, same-stemdifferentdistractors, conflictingkeys, distinctdiagrams, storagefailure and20skillskew all pass",
+    "Real recovered kernel accepts all512 newIDs in authenticated catalogs; shares16 boundarysamples pergrade plus correctedexistingfractionquestion, excludeskeysfromstudentpreview, preservesSVGsnapshots and scores33/33 responses using the originalserver scorer",
+    "All14publishedbaselinefilesretainexacthashes"
+  ],
+  "limits": [
+    "The full legacy catalog is not pedagogically certified by these checks.",
+    "All512computedanswerschecked;32boundaryquestionsper2gradesflowthroughrealshareandsubmitAPIs.",
+    "No live hosted sign-in or physical-phone test.",
+    "Reading/science generation and whole-curriculum coverage are not claimed.",
+    "Independent follow-up selection is tested separately by check-independent-reassessment.mjs."
+  ]
+}

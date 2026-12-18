@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "questions": 40,
+  "skills": 20,
+  "grades": {
+    "g6": 20,
+    "g9": 20
+  },
+  "svgFigures": 4,
+  "dataTables": 3,
+  "wrongKeyMutations": 40,
+  "duplicateOptionMutations": 40,
+  "independentNumericChecks": 8,
+  "editorialKeyOracleCount": 40,
+  "answerPositions": [
+    10,
+    10,
+    10,
+    10
+  ],
+  "scope": "Bounded authored alternatives for20 existing skills; no whole-curriculum coverage or psychometric equivalence claim",
+  "limits": [
+    "An editorial oracle and numerical recomputation do not replace independent teacher moderation.",
+    "Browser/PDF rendering and actual scorer integration are parent integration checks.",
+    "Framework links establish subject/grade provenance, not exact outcome mapping for each new item."
+  ]
+}

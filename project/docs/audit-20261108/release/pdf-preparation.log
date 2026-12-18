@@ -1,0 +1,76 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "source": [
+        4500,
+        4500
+      ],
+      "allocation": {
+        "width": 832,
+        "height": 832,
+        "bytes": 2768896
+      },
+      "finalLogo": [
+        256,
+        256
+      ],
+      "stages": [
+        "frame",
+        "pagination",
+        "resources",
+        "logo",
+        "layout"
+      ]
+    },
+    {
+      "source": [
+        10000,
+        2
+      ],
+      "allocation": {
+        "width": 832,
+        "height": 1,
+        "bytes": 3328
+      },
+      "finalLogo": [
+        416,
+        1
+      ],
+      "stages": [
+        "frame",
+        "pagination",
+        "resources",
+        "logo",
+        "layout"
+      ]
+    },
+    {
+      "source": [
+        200,
+        100
+      ],
+      "allocation": {
+        "width": 200,
+        "height": 100,
+        "bytes": 80000
+      },
+      "finalLogo": [
+        200,
+        100
+      ],
+      "stages": [
+        "frame",
+        "pagination",
+        "resources",
+        "logo",
+        "layout"
+      ]
+    }
+  ],
+  "changedSourceRejected": true,
+  "duplicatePatchRejected": true,
+  "limits": [
+    "Controlled DOM/canvas allocation test of actual prepare(). Native raster rendering and download receipt require browser QA."
+  ]
+}

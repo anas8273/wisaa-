@@ -1,0 +1,396 @@
+{
+  "sheets": [
+    {
+      "title": "اختبار الرياضيات الشامل — الكسور والمصفوفات والهندسة",
+      "subjectLabel": "الرياضيات",
+      "gradeLabel": "الثاني الثانوي",
+      "termLabel": "الفصل الأول",
+      "formLabel": "FORM-أ",
+      "items": [
+        {
+          "slot": 1,
+          "bubbleSlot": 1,
+          "questionId": "dm_q1",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "أوجد ناتج جمع الكسرين: 3/4 + 5/8 في أبسط صورة.",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_1",
+              "text": "11/8"
+            },
+            {
+              "id": "opt_2",
+              "text": "8/12"
+            },
+            {
+              "id": "opt_3",
+              "text": "13/8"
+            },
+            {
+              "id": "opt_4",
+              "text": "7/8"
+            }
+          ],
+          "optionBased": true,
+          "explanation": "بتوحيد المقامات: 6/8 + 5/8 = 11/8.",
+          "skillId": "جمع الكسور غير المتشابهة",
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "11/8"
+          ],
+          "correctSlotLetter": "أ",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 2,
+          "bubbleSlot": 2,
+          "questionId": "dm_q2",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "احسب قيمة محددة المصفوفة A = [[4, 3], [2, 5]] :",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_1",
+              "text": "14"
+            },
+            {
+              "id": "opt_2",
+              "text": "26"
+            },
+            {
+              "id": "opt_3",
+              "text": "20"
+            },
+            {
+              "id": "opt_4",
+              "text": "-14"
+            }
+          ],
+          "optionBased": true,
+          "explanation": "المحددة = (4 × 5) - (3 × 2) = 20 - 6 = 14.",
+          "skillId": "حساب محددة مصفوفة 2×2",
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "14"
+          ],
+          "correctSlotLetter": "أ",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 3,
+          "bubbleSlot": 3,
+          "questionId": "dm_q3",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "ما مجموع عناصر القطر الرئيس في المصفوفة B = [[2, -1, 0], [4, 5, 3], [1, 2, -3]] ؟",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_1",
+              "text": "4"
+            },
+            {
+              "id": "opt_2",
+              "text": "10"
+            },
+            {
+              "id": "opt_3",
+              "text": "7"
+            },
+            {
+              "id": "opt_4",
+              "text": "-4"
+            }
+          ],
+          "optionBased": true,
+          "explanation": "مجموع القطر الرئيس = 2 + 5 + (-3) = 4.",
+          "skillId": "مصفوفة 3×3 وأثرها",
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "4"
+          ],
+          "correctSlotLetter": "أ",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 4,
+          "bubbleSlot": 4,
+          "questionId": "dm_q4",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "انظر الشكل الهندسي المجاور لمثلث قائم الزاوية ضلعاه القائمان 6 سم و 8 سم. ما طول الوتر (س)؟",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_1",
+              "text": "10 سم"
+            },
+            {
+              "id": "opt_2",
+              "text": "12 سم"
+            },
+            {
+              "id": "opt_3",
+              "text": "14 سم"
+            },
+            {
+              "id": "opt_4",
+              "text": "9 سم"
+            }
+          ],
+          "optionBased": true,
+          "media": {
+            "type": "image",
+            "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNjAiIGhlaWdodD0iMTYwIiB2aWV3Qm94PSIwIDAgMjYwIDE2MCI+PHJlY3Qgd2lkdGg9IjI2MCIgaGVpZ2h0PSIxNjAiIGZpbGw9IiNmZmZmZmYiLz48cG9seWdvbiBwb2ludHM9IjQwLDEzMCAyMTAsMTMwIDQwLDMwIiBmaWxsPSIjZWVmNmY1IiBzdHJva2U9IiMxMzJiMzUiIHN0cm9rZS13aWR0aD0iMi41Ii8+PHJlY3QgeD0iNDAiIHk9IjExNCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiBmaWxsPSJub25lIiBzdHJva2U9IiMwZjc2NmUiIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9IjEyNSIgeT0iMTQ5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LWZhbWlseT0iQXJpYWwiPjgg2LPZhTwvdGV4dD48dGV4dCB4PSIxOCIgeT0iODQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtZmFtaWx5PSJBcmlhbCI+NiDYs9mFPC90ZXh0Pjx0ZXh0IHg9IjEzOCIgeT0iNzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMGY3NjZlIiBmb250LWZhbWlseT0iQXJpYWwiPtizID0g2J88L3RleHQ+PC9zdmc+",
+            "alt": "مثلث قائم الزاوية ضلعاه 6 سم و 8 سم والوتر س"
+          },
+          "explanation": "س = √(6² + 8²) = √(36 + 64) = √100 = 10 سم.",
+          "skillId": "نظرية فيثاغورس والهندسة",
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "10 سم"
+          ],
+          "correctSlotLetter": "أ",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 5,
+          "bubbleSlot": null,
+          "questionId": "dm_q5",
+          "questionVersion": "1.0",
+          "type": "short_answer",
+          "stem": "بسّط العبارة الكسرية التالية مع توضيح خطوات الحل: (2x + 4)/(x + 2) + 3/5",
+          "points": 2,
+          "options": [],
+          "optionBased": false,
+          "explanation": "تُختصر (2x+4)/(x+2) = 2 ثم 2 + 3/5 = 13/5.",
+          "skillId": "تبسيط العبارات الكسرية",
+          "correctOptionId": null,
+          "correctOptionIds": null,
+          "correctOptionText": null,
+          "correctSlotLetter": "13/5",
+          "answerKey": "13/5"
+        }
+      ]
+    },
+    {
+      "title": "اختبار الرياضيات الشامل — الكسور والمصفوفات والهندسة",
+      "subjectLabel": "الرياضيات",
+      "gradeLabel": "الثاني الثانوي",
+      "termLabel": "الفصل الأول",
+      "formLabel": "FORM-ب",
+      "items": [
+        {
+          "slot": 1,
+          "bubbleSlot": 1,
+          "questionId": "dm_q3",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "ما مجموع عناصر القطر الرئيس في المصفوفة B = [[2, -1, 0], [4, 5, 3], [1, 2, -3]] ؟",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_3",
+              "text": "7"
+            },
+            {
+              "id": "opt_2",
+              "text": "10"
+            },
+            {
+              "id": "opt_4",
+              "text": "-4"
+            },
+            {
+              "id": "opt_1",
+              "text": "4"
+            }
+          ],
+          "optionBased": true,
+          "explanation": "مجموع القطر الرئيس = 2 + 5 + (-3) = 4.",
+          "skillId": "مصفوفة 3×3 وأثرها",
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "4"
+          ],
+          "correctSlotLetter": "د",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 2,
+          "bubbleSlot": 2,
+          "questionId": "dm_q4",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "انظر الشكل الهندسي المجاور لمثلث قائم الزاوية ضلعاه القائمان 6 سم و 8 سم. ما طول الوتر (س)؟",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_3",
+              "text": "14 سم"
+            },
+            {
+              "id": "opt_2",
+              "text": "12 سم"
+            },
+            {
+              "id": "opt_4",
+              "text": "9 سم"
+            },
+            {
+              "id": "opt_1",
+              "text": "10 سم"
+            }
+          ],
+          "optionBased": true,
+          "media": {
+            "type": "image",
+            "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNjAiIGhlaWdodD0iMTYwIiB2aWV3Qm94PSIwIDAgMjYwIDE2MCI+PHJlY3Qgd2lkdGg9IjI2MCIgaGVpZ2h0PSIxNjAiIGZpbGw9IiNmZmZmZmYiLz48cG9seWdvbiBwb2ludHM9IjQwLDEzMCAyMTAsMTMwIDQwLDMwIiBmaWxsPSIjZWVmNmY1IiBzdHJva2U9IiMxMzJiMzUiIHN0cm9rZS13aWR0aD0iMi41Ii8+PHJlY3QgeD0iNDAiIHk9IjExNCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiBmaWxsPSJub25lIiBzdHJva2U9IiMwZjc2NmUiIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9IjEyNSIgeT0iMTQ5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LWZhbWlseT0iQXJpYWwiPjgg2LPZhTwvdGV4dD48dGV4dCB4PSIxOCIgeT0iODQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtZmFtaWx5PSJBcmlhbCI+NiDYs9mFPC90ZXh0Pjx0ZXh0IHg9IjEzOCIgeT0iNzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMGY3NjZlIiBmb250LWZhbWlseT0iQXJpYWwiPtizID0g2J88L3RleHQ+PC9zdmc+",
+            "alt": "مثلث قائم الزاوية ضلعاه 6 سم و 8 سم والوتر س"
+          },
+          "explanation": "س = √(6² + 8²) = √(36 + 64) = √100 = 10 سم.",
+          "skillId": "نظرية فيثاغورس والهندسة",
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "10 سم"
+          ],
+          "correctSlotLetter": "د",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 3,
+          "bubbleSlot": null,
+          "questionId": "dm_q5",
+          "questionVersion": "1.0",
+          "type": "short_answer",
+          "stem": "بسّط العبارة الكسرية التالية مع توضيح خطوات الحل: (2x + 4)/(x + 2) + 3/5",
+          "points": 2,
+          "options": [],
+          "optionBased": false,
+          "explanation": "تُختصر (2x+4)/(x+2) = 2 ثم 2 + 3/5 = 13/5.",
+          "skillId": "تبسيط العبارات الكسرية",
+          "correctOptionId": null,
+          "correctOptionIds": null,
+          "correctOptionText": null,
+          "correctSlotLetter": "13/5",
+          "answerKey": "13/5"
+        },
+        {
+          "slot": 4,
+          "bubbleSlot": 3,
+          "questionId": "dm_q2",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "احسب قيمة محددة المصفوفة A = [[4, 3], [2, 5]] :",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_2",
+              "text": "26"
+            },
+            {
+              "id": "opt_3",
+              "text": "20"
+            },
+            {
+              "id": "opt_4",
+              "text": "-14"
+            },
+            {
+              "id": "opt_1",
+              "text": "14"
+            }
+          ],
+          "optionBased": true,
+          "explanation": "المحددة = (4 × 5) - (3 × 2) = 20 - 6 = 14.",
+          "skillId": "حساب محددة مصفوفة 2×2",
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "14"
+          ],
+          "correctSlotLetter": "د",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 5,
+          "bubbleSlot": 4,
+          "questionId": "dm_q1",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "أوجد ناتج جمع الكسرين: 3/4 + 5/8 في أبسط صورة.",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_3",
+              "text": "13/8"
+            },
+            {
+              "id": "opt_2",
+              "text": "8/12"
+            },
+            {
+              "id": "opt_4",
+              "text": "7/8"
+            },
+            {
+              "id": "opt_1",
+              "text": "11/8"
+            }
+          ],
+          "optionBased": true,
+          "explanation": "بتوحيد المقامات: 6/8 + 5/8 = 11/8.",
+          "skillId": "جمع الكسور غير المتشابهة",
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "11/8"
+          ],
+          "correctSlotLetter": "د",
+          "answerKey": "opt_1"
+        }
+      ]
+    }
+  ],
+  "opts": {
+    "header": "full",
+    "school": "مدرسة الأفق الثانوية (بيانات اصطناعية)",
+    "teacher": "أ. سارة العتيبي",
+    "subject": "الرياضيات",
+    "date": "2026-12-04",
+    "digits": "auto",
+    "color": "teal",
+    "gradeTable": true,
+    "showExplain": true,
+    "studentInfo": true,
+    "omr": true,
+    "total": 10
+  },
+  "withKey": true,
+  "keyOnly": false
+}

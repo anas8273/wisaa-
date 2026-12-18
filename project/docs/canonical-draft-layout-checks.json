@@ -1,0 +1,39 @@
+{
+  "checkedAt": "2026-11-07T00:01:53.046902+00:00",
+  "target": "canonical public81 local draft; original Google kernel; no private Site adapter",
+  "deployment": false,
+  "homeBrowserFrames": [
+    {
+      "outerWidth": 360,
+      "contentWidth": 345,
+      "scrollWidth": 345,
+      "quickForms": 1,
+      "duplicateGuides": 0
+    },
+    {
+      "outerWidth": 390,
+      "contentWidth": 375,
+      "scrollWidth": 375,
+      "quickForms": 1,
+      "duplicateGuides": 0
+    }
+  ],
+  "directTestPage": {
+    "viewport": "desktop",
+    "forms": 1,
+    "questions": 10,
+    "originalStages": 3,
+    "duplicateGuides": 0,
+    "previewGenerated": true
+  },
+  "changes": [
+    "No added guide on home or create-test; existing test stages preserved",
+    "Phone header wrapping and 44px navigation targets",
+    "Preview title row with aligned edit/new-model controls"
+  ],
+  "limits": [
+    "Iframe widths include desktop scrollbar gutter; these are not physical phone measurements.",
+    "The protected create-test route refused iframe embedding. Its mobile layout was not accepted from that blocked comparison.",
+    "Google roles, protected downloads, physical phones and paper printing remain separate acceptance."
+  ]
+}

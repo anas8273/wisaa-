@@ -1,0 +1,57 @@
+name: Verify Nafes source
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'project/**'
+      - '.github/workflows/verify-source.yml'
+  pull_request:
+    paths:
+      - 'project/**'
+      - '.github/workflows/verify-source.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nafes-source-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: project
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: project/package-lock.json
+      - name: Install locked dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build the canonical and review bundles using pinned assets
+        run: |
+          node scripts/build-public81-draft.mjs --static-snapshot static-snapshot
+          npm run build
+      - name: Run core security, auth, suggestions, and content regression suites
+        run: |
+          node scripts/check-security-complete.mjs --built
+          node scripts/check-canonical-google-oauth.mjs
+          node scripts/check-teacher-activation.mjs
+          node scripts/check-teacher-bank.mjs
+          node scripts/check-plan-scopes.mjs
+          node scripts/check-family-flow.mjs --built
+          node scripts/check-school-readiness.mjs --built
+          node scripts/check-suggestions-and-polish.mjs
+          node scripts/check-acceptance-preview-gateway.mjs
+          node scripts/check-unified-audit.mjs
+          node scripts/check-content-complete.mjs
+      - name: Validate the acceptance ledger without claiming launch readiness
+        run: npm run check:quality

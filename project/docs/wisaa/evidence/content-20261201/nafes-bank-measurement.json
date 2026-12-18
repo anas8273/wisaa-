@@ -1,0 +1,170 @@
+{
+  "measuredAt": "2026-11-30T22:46:08.313Z",
+  "method": "worker-v46 nafsQuestionBank + registerAdditionalQuestions (in-memory esbuild bundle, no build output written); de-duplicated by id.",
+  "assembledBank": {
+    "rowsBeforeAdditional": 1137,
+    "rowsTotal": 2562,
+    "duplicateIdRows": 0,
+    "uniqueItems": 2562,
+    "training": 1954,
+    "reassessment": 608,
+    "skills": 481,
+    "perScope": {
+      "g3/reading": {
+        "items": 142,
+        "training": 96,
+        "reassessment": 46,
+        "skills": 38,
+        "withExplanation": 142
+      },
+      "g3/math": {
+        "items": 403,
+        "training": 348,
+        "reassessment": 55,
+        "skills": 48,
+        "withExplanation": 403
+      },
+      "g6/reading": {
+        "items": 149,
+        "training": 101,
+        "reassessment": 48,
+        "skills": 42,
+        "withExplanation": 149
+      },
+      "g6/math": {
+        "items": 496,
+        "training": 412,
+        "reassessment": 84,
+        "skills": 70,
+        "withExplanation": 496
+      },
+      "g6/science": {
+        "items": 303,
+        "training": 203,
+        "reassessment": 100,
+        "skills": 73,
+        "withExplanation": 303
+      },
+      "g9/reading": {
+        "items": 172,
+        "training": 116,
+        "reassessment": 56,
+        "skills": 51,
+        "withExplanation": 172
+      },
+      "g9/math": {
+        "items": 551,
+        "training": 448,
+        "reassessment": 103,
+        "skills": 79,
+        "withExplanation": 551
+      },
+      "g9/science": {
+        "items": 346,
+        "training": 230,
+        "reassessment": 116,
+        "skills": 80,
+        "withExplanation": 346
+      }
+    },
+    "withExplanation": 2562,
+    "withStimulusImage": 113,
+    "withStimulusTable": 85,
+    "withPassage": 240,
+    "origins": {
+      "platform-edited-question": 41,
+      "legacy-unlabelled": 139,
+      "platform-original": 701,
+      "verified-math-template": 256,
+      "authored-outcome-question": 130,
+      "computed-math-template": 512,
+      "authored-transfer-question": 646,
+      "authored-followup-question": 1,
+      "authored-round3-pending-sme-review": 108,
+      "authored-reassessment-question": 28
+    },
+    "reservedForReassessmentFlag": 28
+  },
+  "staticLayers": {
+    "static-snapshot/assets/questions.json": {
+      "questions": 180,
+      "uniqueIds": 180,
+      "inAssembledBank": 180
+    },
+    "static-snapshot/assets/practice-extension.json": {
+      "questions": 80,
+      "uniqueIds": 80,
+      "inAssembledBank": 80
+    },
+    "static-snapshot/assets/supplemental-questions.json": {
+      "questions": 87,
+      "uniqueIds": 87,
+      "inAssembledBank": 87
+    },
+    "static-snapshot/assets/reassessment.json": {
+      "questions": 534,
+      "uniqueIds": 534,
+      "inAssembledBank": 534
+    },
+    "static-snapshot/assets/question-expansion/math-primary.json": {
+      "questions": 114,
+      "uniqueIds": 114,
+      "inAssembledBank": 114
+    },
+    "static-snapshot/assets/question-expansion/math-secondary.json": {
+      "questions": 70,
+      "uniqueIds": 70,
+      "inAssembledBank": 70
+    },
+    "static-snapshot/assets/question-expansion/reading.json": {
+      "questions": 134,
+      "uniqueIds": 134,
+      "inAssembledBank": 134
+    },
+    "static-snapshot/assets/question-expansion/science-primary.json": {
+      "questions": 88,
+      "uniqueIds": 88,
+      "inAssembledBank": 88
+    },
+    "static-snapshot/assets/question-expansion/science-secondary.json": {
+      "questions": 112,
+      "uniqueIds": 112,
+      "inAssembledBank": 112
+    }
+  },
+  "staticUniqueIdsAcrossLayers": 881,
+  "reserved79": {
+    "count": 79,
+    "uniqueAnchors": 77,
+    "idsInStandardBank": 0,
+    "anchorsInStandardBank": 79,
+    "reviewStatus": {
+      "pending-subject-review": 79
+    },
+    "bySubject": {
+      "reading": 5,
+      "math": 45,
+      "science": 29
+    }
+  },
+  "workbook406": {
+    "count": 406,
+    "uniqueIds": 406,
+    "sets": {
+      "round3": 108,
+      "reserved": 28,
+      "reading": 277
+    },
+    "idsInStandardBank": 406,
+    "draftIdsResolvingInBank": 0,
+    "notResolvableInBank": 0,
+    "notResolvableExamples": [],
+    "overlapWithReserved79": 0,
+    "inBankBySet": {
+      "round3": 108,
+      "reserved": 28,
+      "readingEdited": 277
+    },
+    "humanApprovals": 0
+  }
+}

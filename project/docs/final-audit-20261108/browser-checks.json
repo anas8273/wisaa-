@@ -1,0 +1,22 @@
+{
+  "recordedAt": "2026-11-08",
+  "environment": "canonical local preview; original OAuth intentionally unconfigured; not the hosted native identity adapter",
+  "checks": [
+    "Homepage student/teacher modes",
+    "g9/science selection reaches matching skill list",
+    "Arabic skill search reduces 56 skills to matching periodic-table skill",
+    "Worked feedback after wrong answer; next gated until verified",
+    "Three-question skill practice restored at question 2 after reload; score 2/3; skill follow-up",
+    "Video catalog shows 111 entries and filters 11 g9/science entries",
+    "g6/reading course selection survives navigation and page reload",
+    "Teacher quick builder creates 10 reading questions and includes passage context",
+    "Side answer-sheet preview renders all 10 questions across 7 A4 pages",
+    "Home, practice, create-test and unauthenticated teacher landing at 360 and 390 widths report zero horizontal overflow"
+  ],
+  "limits": [
+    "No hosted teacher sign-in was simulated",
+    "No physical phone download receipt or physical print",
+    "No assertion of playback of all third-party videos",
+    "Screenshots are the local canonical interface, not a real hosted authenticated teacher session"
+  ]
+}

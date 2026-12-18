@@ -1,0 +1,365 @@
+{
+  "sheets": [
+    {
+      "title": "اختبار الرياضيات الشامل — الكسور والمصفوفات والهندسة",
+      "subjectLabel": "الرياضيات",
+      "gradeLabel": "الثاني الثانوي",
+      "termLabel": "الفصل الأول",
+      "formLabel": "النموذج (FORM-أ)",
+      "items": [
+        {
+          "slot": 1,
+          "bubbleSlot": 1,
+          "questionId": "dm_q1",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "أوجد ناتج جمع الكسرين: 3/4 + 5/8 في أبسط صورة.",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_1",
+              "text": "11/8"
+            },
+            {
+              "id": "opt_2",
+              "text": "8/12"
+            },
+            {
+              "id": "opt_3",
+              "text": "13/8"
+            },
+            {
+              "id": "opt_4",
+              "text": "7/8"
+            }
+          ],
+          "optionBased": true,
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "11/8"
+          ],
+          "correctSlotLetter": "أ",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 2,
+          "bubbleSlot": 2,
+          "questionId": "dm_q2",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "احسب قيمة محددة المصفوفة A = [[4, 3], [2, 5]] :",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_1",
+              "text": "14"
+            },
+            {
+              "id": "opt_2",
+              "text": "26"
+            },
+            {
+              "id": "opt_3",
+              "text": "20"
+            },
+            {
+              "id": "opt_4",
+              "text": "-14"
+            }
+          ],
+          "optionBased": true,
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "14"
+          ],
+          "correctSlotLetter": "أ",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 3,
+          "bubbleSlot": 3,
+          "questionId": "dm_q3",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "ما مجموع عناصر القطر الرئيس في المصفوفة B = [[2, -1, 0], [4, 5, 3], [1, 2, -3]] ؟",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_1",
+              "text": "4"
+            },
+            {
+              "id": "opt_2",
+              "text": "10"
+            },
+            {
+              "id": "opt_3",
+              "text": "7"
+            },
+            {
+              "id": "opt_4",
+              "text": "-4"
+            }
+          ],
+          "optionBased": true,
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "4"
+          ],
+          "correctSlotLetter": "أ",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 4,
+          "bubbleSlot": 4,
+          "questionId": "dm_q4",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "انظر الشكل الهندسي المجاور لمثلث قائم الزاوية ضلعاه القائمان 6 سم و 8 سم. ما طول الوتر (س)؟",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_1",
+              "text": "10 سم"
+            },
+            {
+              "id": "opt_2",
+              "text": "12 سم"
+            },
+            {
+              "id": "opt_3",
+              "text": "14 سم"
+            },
+            {
+              "id": "opt_4",
+              "text": "9 سم"
+            }
+          ],
+          "optionBased": true,
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "10 سم"
+          ],
+          "correctSlotLetter": "أ",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 5,
+          "bubbleSlot": null,
+          "questionId": "dm_q5",
+          "questionVersion": "1.0",
+          "type": "short_answer",
+          "stem": "بسّط العبارة الكسرية التالية مع توضيح خطوات الحل: (2x + 4)/(x + 2) + 3/5",
+          "points": 2,
+          "options": [],
+          "optionBased": false,
+          "correctOptionId": null,
+          "correctOptionIds": null,
+          "correctOptionText": null,
+          "correctSlotLetter": "13/5",
+          "answerKey": "13/5"
+        }
+      ]
+    },
+    {
+      "title": "اختبار الرياضيات الشامل — الكسور والمصفوفات والهندسة",
+      "subjectLabel": "الرياضيات",
+      "gradeLabel": "الثاني الثانوي",
+      "termLabel": "الفصل الأول",
+      "formLabel": "النموذج (FORM-ب)",
+      "items": [
+        {
+          "slot": 1,
+          "bubbleSlot": 1,
+          "questionId": "dm_q3",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "ما مجموع عناصر القطر الرئيس في المصفوفة B = [[2, -1, 0], [4, 5, 3], [1, 2, -3]] ؟",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_3",
+              "text": "7"
+            },
+            {
+              "id": "opt_2",
+              "text": "10"
+            },
+            {
+              "id": "opt_4",
+              "text": "-4"
+            },
+            {
+              "id": "opt_1",
+              "text": "4"
+            }
+          ],
+          "optionBased": true,
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "4"
+          ],
+          "correctSlotLetter": "د",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 2,
+          "bubbleSlot": 2,
+          "questionId": "dm_q4",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "انظر الشكل الهندسي المجاور لمثلث قائم الزاوية ضلعاه القائمان 6 سم و 8 سم. ما طول الوتر (س)؟",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_3",
+              "text": "14 سم"
+            },
+            {
+              "id": "opt_2",
+              "text": "12 سم"
+            },
+            {
+              "id": "opt_4",
+              "text": "9 سم"
+            },
+            {
+              "id": "opt_1",
+              "text": "10 سم"
+            }
+          ],
+          "optionBased": true,
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "10 سم"
+          ],
+          "correctSlotLetter": "د",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 3,
+          "bubbleSlot": null,
+          "questionId": "dm_q5",
+          "questionVersion": "1.0",
+          "type": "short_answer",
+          "stem": "بسّط العبارة الكسرية التالية مع توضيح خطوات الحل: (2x + 4)/(x + 2) + 3/5",
+          "points": 2,
+          "options": [],
+          "optionBased": false,
+          "correctOptionId": null,
+          "correctOptionIds": null,
+          "correctOptionText": null,
+          "correctSlotLetter": "13/5",
+          "answerKey": "13/5"
+        },
+        {
+          "slot": 4,
+          "bubbleSlot": 3,
+          "questionId": "dm_q2",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "احسب قيمة محددة المصفوفة A = [[4, 3], [2, 5]] :",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_2",
+              "text": "26"
+            },
+            {
+              "id": "opt_3",
+              "text": "20"
+            },
+            {
+              "id": "opt_4",
+              "text": "-14"
+            },
+            {
+              "id": "opt_1",
+              "text": "14"
+            }
+          ],
+          "optionBased": true,
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "14"
+          ],
+          "correctSlotLetter": "د",
+          "answerKey": "opt_1"
+        },
+        {
+          "slot": 5,
+          "bubbleSlot": 4,
+          "questionId": "dm_q1",
+          "questionVersion": "1.0",
+          "type": "mcq",
+          "stem": "أوجد ناتج جمع الكسرين: 3/4 + 5/8 في أبسط صورة.",
+          "points": 2,
+          "options": [
+            {
+              "id": "opt_3",
+              "text": "13/8"
+            },
+            {
+              "id": "opt_2",
+              "text": "8/12"
+            },
+            {
+              "id": "opt_4",
+              "text": "7/8"
+            },
+            {
+              "id": "opt_1",
+              "text": "11/8"
+            }
+          ],
+          "optionBased": true,
+          "correctOptionId": "opt_1",
+          "correctOptionIds": [
+            "opt_1"
+          ],
+          "correctOptionText": [
+            "11/8"
+          ],
+          "correctSlotLetter": "د",
+          "answerKey": "opt_1"
+        }
+      ]
+    }
+  ],
+  "opts": {
+    "header": "full",
+    "school": "مدرسة الأفق الثانوية (بيانات اصطناعية)",
+    "teacher": "أ. سارة العتيبي",
+    "subject": "الرياضيات",
+    "date": "2026-12-04",
+    "digits": "auto",
+    "color": "teal",
+    "gradeTable": true,
+    "showExplain": true,
+    "studentInfo": true,
+    "total": 10
+  },
+  "withKey": true,
+  "keyOnly": false
+}

@@ -1,0 +1,1910 @@
+{
+  "recordedAt": "2026-11-22T14:26:11.134Z",
+  "baseline": "Immutable release81 module graph including verifiedVariants",
+  "questions": 1137,
+  "passages": 35,
+  "scopeCounts": {
+    "g3/reading": 72,
+    "g3/math": 343,
+    "g6/reading": 82,
+    "g6/math": 108,
+    "g6/science": 145,
+    "g9/reading": 90,
+    "g9/math": 117,
+    "g9/science": 180
+  },
+  "stimulusCounts": {
+    "image": 13,
+    "table": 20
+  },
+  "structuralPass": true,
+  "errors": [],
+  "qualityFlags": [
+    {
+      "id": "test-g6-math-31",
+      "kind": "equivalent-numeric-options",
+      "indices": [
+        0,
+        3
+      ],
+      "options": [
+        "4/10",
+        "2/5"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "gen26-g3-math-perimeter-09",
+      "kind": "exact-semantic-repeat",
+      "otherId": "test-g3-math-39"
+    }
+  ],
+  "numericChecks": {
+    "count": 265,
+    "pass": true,
+    "generatedChecked": 256,
+    "results": [
+      {
+        "id": "test-g3-math-24",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 604,
+        "selected": "604"
+      },
+      {
+        "id": "test-g3-math-25",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 533,
+        "selected": "533"
+      },
+      {
+        "id": "test-g3-math-39",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 16,
+        "selected": "16"
+      },
+      {
+        "id": "test-g6-math-30",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 7.35,
+        "selected": "7.35"
+      },
+      {
+        "id": "test-g6-math-31",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 0.8,
+        "selected": "4/5"
+      },
+      {
+        "id": "test-g6-math-37",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 28,
+        "selected": "28"
+      },
+      {
+        "id": "test-g9-math-25",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 5,
+        "selected": "5"
+      },
+      {
+        "id": "expand-test-g6-math-31-b",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 0.75,
+        "selected": "3/4"
+      },
+      {
+        "id": "expand-test-g6-math-32-b",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 4284,
+        "selected": "4284"
+      },
+      {
+        "id": "gen26-g3-math-place-01",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 2000,
+        "selected": "2000"
+      },
+      {
+        "id": "gen26-g3-math-place-02",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 100,
+        "selected": "100"
+      },
+      {
+        "id": "gen26-g3-math-place-03",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 4000,
+        "selected": "4000"
+      },
+      {
+        "id": "gen26-g3-math-place-04",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 100,
+        "selected": "100"
+      },
+      {
+        "id": "gen26-g3-math-place-05",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 6000,
+        "selected": "6000"
+      },
+      {
+        "id": "gen26-g3-math-place-06",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 100,
+        "selected": "100"
+      },
+      {
+        "id": "gen26-g3-math-place-07",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 8000,
+        "selected": "8000"
+      },
+      {
+        "id": "gen26-g3-math-place-08",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 200,
+        "selected": "200"
+      },
+      {
+        "id": "gen26-g3-math-place-09",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 3000,
+        "selected": "3000"
+      },
+      {
+        "id": "gen26-g3-math-place-10",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 200,
+        "selected": "200"
+      },
+      {
+        "id": "gen26-g3-math-place-11",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 5000,
+        "selected": "5000"
+      },
+      {
+        "id": "gen26-g3-math-place-12",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 200,
+        "selected": "200"
+      },
+      {
+        "id": "gen26-g3-math-place-13",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 7000,
+        "selected": "7000"
+      },
+      {
+        "id": "gen26-g3-math-place-14",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 200,
+        "selected": "200"
+      },
+      {
+        "id": "gen26-g3-math-place-15",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 2000,
+        "selected": "2000"
+      },
+      {
+        "id": "gen26-g3-math-place-16",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 300,
+        "selected": "300"
+      },
+      {
+        "id": "gen26-g3-math-place-17",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 4000,
+        "selected": "4000"
+      },
+      {
+        "id": "gen26-g3-math-place-18",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 300,
+        "selected": "300"
+      },
+      {
+        "id": "gen26-g3-math-place-19",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 6000,
+        "selected": "6000"
+      },
+      {
+        "id": "gen26-g3-math-place-20",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 300,
+        "selected": "300"
+      },
+      {
+        "id": "gen26-g3-math-place-21",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 8000,
+        "selected": "8000"
+      },
+      {
+        "id": "gen26-g3-math-place-22",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 400,
+        "selected": "400"
+      },
+      {
+        "id": "gen26-g3-math-place-23",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 3000,
+        "selected": "3000"
+      },
+      {
+        "id": "gen26-g3-math-place-24",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 400,
+        "selected": "400"
+      },
+      {
+        "id": "gen26-g3-math-place-25",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 5000,
+        "selected": "5000"
+      },
+      {
+        "id": "gen26-g3-math-place-26",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 400,
+        "selected": "400"
+      },
+      {
+        "id": "gen26-g3-math-place-27",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 7000,
+        "selected": "7000"
+      },
+      {
+        "id": "gen26-g3-math-place-28",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 400,
+        "selected": "400"
+      },
+      {
+        "id": "gen26-g3-math-place-29",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 2000,
+        "selected": "2000"
+      },
+      {
+        "id": "gen26-g3-math-place-30",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 500,
+        "selected": "500"
+      },
+      {
+        "id": "gen26-g3-math-place-31",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 4000,
+        "selected": "4000"
+      },
+      {
+        "id": "gen26-g3-math-place-32",
+        "method": "printed-place-value",
+        "pass": true,
+        "expected": 500,
+        "selected": "500"
+      },
+      {
+        "id": "gen26-g3-math-add-01",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 200,
+        "selected": "200"
+      },
+      {
+        "id": "gen26-g3-math-add-02",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 266,
+        "selected": "266"
+      },
+      {
+        "id": "gen26-g3-math-add-03",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 332,
+        "selected": "332"
+      },
+      {
+        "id": "gen26-g3-math-add-04",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 398,
+        "selected": "398"
+      },
+      {
+        "id": "gen26-g3-math-add-05",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 464,
+        "selected": "464"
+      },
+      {
+        "id": "gen26-g3-math-add-06",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 530,
+        "selected": "530"
+      },
+      {
+        "id": "gen26-g3-math-add-07",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 596,
+        "selected": "596"
+      },
+      {
+        "id": "gen26-g3-math-add-08",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 662,
+        "selected": "662"
+      },
+      {
+        "id": "gen26-g3-math-add-09",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 728,
+        "selected": "728"
+      },
+      {
+        "id": "gen26-g3-math-add-10",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 794,
+        "selected": "794"
+      },
+      {
+        "id": "gen26-g3-math-add-11",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 860,
+        "selected": "860"
+      },
+      {
+        "id": "gen26-g3-math-add-12",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 226,
+        "selected": "226"
+      },
+      {
+        "id": "gen26-g3-math-add-13",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 292,
+        "selected": "292"
+      },
+      {
+        "id": "gen26-g3-math-add-14",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 358,
+        "selected": "358"
+      },
+      {
+        "id": "gen26-g3-math-add-15",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 424,
+        "selected": "424"
+      },
+      {
+        "id": "gen26-g3-math-add-16",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 490,
+        "selected": "490"
+      },
+      {
+        "id": "gen26-g3-math-add-17",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 556,
+        "selected": "556"
+      },
+      {
+        "id": "gen26-g3-math-add-18",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 622,
+        "selected": "622"
+      },
+      {
+        "id": "gen26-g3-math-add-19",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 688,
+        "selected": "688"
+      },
+      {
+        "id": "gen26-g3-math-add-20",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 754,
+        "selected": "754"
+      },
+      {
+        "id": "gen26-g3-math-add-21",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 820,
+        "selected": "820"
+      },
+      {
+        "id": "gen26-g3-math-add-22",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 586,
+        "selected": "586"
+      },
+      {
+        "id": "gen26-g3-math-add-23",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 252,
+        "selected": "252"
+      },
+      {
+        "id": "gen26-g3-math-add-24",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 318,
+        "selected": "318"
+      },
+      {
+        "id": "gen26-g3-math-add-25",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 384,
+        "selected": "384"
+      },
+      {
+        "id": "gen26-g3-math-add-26",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 450,
+        "selected": "450"
+      },
+      {
+        "id": "gen26-g3-math-add-27",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 516,
+        "selected": "516"
+      },
+      {
+        "id": "gen26-g3-math-add-28",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 582,
+        "selected": "582"
+      },
+      {
+        "id": "gen26-g3-math-add-29",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 648,
+        "selected": "648"
+      },
+      {
+        "id": "gen26-g3-math-add-30",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 714,
+        "selected": "714"
+      },
+      {
+        "id": "gen26-g3-math-add-31",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 780,
+        "selected": "780"
+      },
+      {
+        "id": "gen26-g3-math-add-32",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 846,
+        "selected": "846"
+      },
+      {
+        "id": "gen26-g3-math-subtract-01",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 400,
+        "selected": "400"
+      },
+      {
+        "id": "gen26-g3-math-subtract-02",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 406,
+        "selected": "406"
+      },
+      {
+        "id": "gen26-g3-math-subtract-03",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 412,
+        "selected": "412"
+      },
+      {
+        "id": "gen26-g3-math-subtract-04",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 418,
+        "selected": "418"
+      },
+      {
+        "id": "gen26-g3-math-subtract-05",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 424,
+        "selected": "424"
+      },
+      {
+        "id": "gen26-g3-math-subtract-06",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 430,
+        "selected": "430"
+      },
+      {
+        "id": "gen26-g3-math-subtract-07",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 436,
+        "selected": "436"
+      },
+      {
+        "id": "gen26-g3-math-subtract-08",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 442,
+        "selected": "442"
+      },
+      {
+        "id": "gen26-g3-math-subtract-09",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 448,
+        "selected": "448"
+      },
+      {
+        "id": "gen26-g3-math-subtract-10",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 454,
+        "selected": "454"
+      },
+      {
+        "id": "gen26-g3-math-subtract-11",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 460,
+        "selected": "460"
+      },
+      {
+        "id": "gen26-g3-math-subtract-12",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 466,
+        "selected": "466"
+      },
+      {
+        "id": "gen26-g3-math-subtract-13",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 472,
+        "selected": "472"
+      },
+      {
+        "id": "gen26-g3-math-subtract-14",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 478,
+        "selected": "478"
+      },
+      {
+        "id": "gen26-g3-math-subtract-15",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 484,
+        "selected": "484"
+      },
+      {
+        "id": "gen26-g3-math-subtract-16",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 490,
+        "selected": "490"
+      },
+      {
+        "id": "gen26-g3-math-subtract-17",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 496,
+        "selected": "496"
+      },
+      {
+        "id": "gen26-g3-math-subtract-18",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 502,
+        "selected": "502"
+      },
+      {
+        "id": "gen26-g3-math-subtract-19",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 508,
+        "selected": "508"
+      },
+      {
+        "id": "gen26-g3-math-subtract-20",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 514,
+        "selected": "514"
+      },
+      {
+        "id": "gen26-g3-math-subtract-21",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 520,
+        "selected": "520"
+      },
+      {
+        "id": "gen26-g3-math-subtract-22",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 526,
+        "selected": "526"
+      },
+      {
+        "id": "gen26-g3-math-subtract-23",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 132,
+        "selected": "132"
+      },
+      {
+        "id": "gen26-g3-math-subtract-24",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 138,
+        "selected": "138"
+      },
+      {
+        "id": "gen26-g3-math-subtract-25",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 444,
+        "selected": "444"
+      },
+      {
+        "id": "gen26-g3-math-subtract-26",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 450,
+        "selected": "450"
+      },
+      {
+        "id": "gen26-g3-math-subtract-27",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 456,
+        "selected": "456"
+      },
+      {
+        "id": "gen26-g3-math-subtract-28",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 462,
+        "selected": "462"
+      },
+      {
+        "id": "gen26-g3-math-subtract-29",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 468,
+        "selected": "468"
+      },
+      {
+        "id": "gen26-g3-math-subtract-30",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 474,
+        "selected": "474"
+      },
+      {
+        "id": "gen26-g3-math-subtract-31",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 480,
+        "selected": "480"
+      },
+      {
+        "id": "gen26-g3-math-subtract-32",
+        "method": "printed-binary-arithmetic",
+        "pass": true,
+        "expected": 486,
+        "selected": "486"
+      },
+      {
+        "id": "gen26-g3-math-multiply-01",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 4,
+        "selected": "4"
+      },
+      {
+        "id": "gen26-g3-math-multiply-02",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 6,
+        "selected": "6"
+      },
+      {
+        "id": "gen26-g3-math-multiply-03",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 8,
+        "selected": "8"
+      },
+      {
+        "id": "gen26-g3-math-multiply-04",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 10,
+        "selected": "10"
+      },
+      {
+        "id": "gen26-g3-math-multiply-05",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 12,
+        "selected": "12"
+      },
+      {
+        "id": "gen26-g3-math-multiply-06",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 14,
+        "selected": "14"
+      },
+      {
+        "id": "gen26-g3-math-multiply-07",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 16,
+        "selected": "16"
+      },
+      {
+        "id": "gen26-g3-math-multiply-08",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 18,
+        "selected": "18"
+      },
+      {
+        "id": "gen26-g3-math-multiply-09",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 6,
+        "selected": "6"
+      },
+      {
+        "id": "gen26-g3-math-multiply-10",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 9,
+        "selected": "9"
+      },
+      {
+        "id": "gen26-g3-math-multiply-11",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 12,
+        "selected": "12"
+      },
+      {
+        "id": "gen26-g3-math-multiply-12",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 15,
+        "selected": "15"
+      },
+      {
+        "id": "gen26-g3-math-multiply-13",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 18,
+        "selected": "18"
+      },
+      {
+        "id": "gen26-g3-math-multiply-14",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 21,
+        "selected": "21"
+      },
+      {
+        "id": "gen26-g3-math-multiply-15",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 24,
+        "selected": "24"
+      },
+      {
+        "id": "gen26-g3-math-multiply-16",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 27,
+        "selected": "27"
+      },
+      {
+        "id": "gen26-g3-math-multiply-17",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 8,
+        "selected": "8"
+      },
+      {
+        "id": "gen26-g3-math-multiply-18",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 12,
+        "selected": "12"
+      },
+      {
+        "id": "gen26-g3-math-multiply-19",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 16,
+        "selected": "16"
+      },
+      {
+        "id": "gen26-g3-math-multiply-20",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 20,
+        "selected": "20"
+      },
+      {
+        "id": "gen26-g3-math-multiply-21",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 24,
+        "selected": "24"
+      },
+      {
+        "id": "gen26-g3-math-multiply-22",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 28,
+        "selected": "28"
+      },
+      {
+        "id": "gen26-g3-math-multiply-23",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 32,
+        "selected": "32"
+      },
+      {
+        "id": "gen26-g3-math-multiply-24",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 36,
+        "selected": "36"
+      },
+      {
+        "id": "gen26-g3-math-multiply-25",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 10,
+        "selected": "10"
+      },
+      {
+        "id": "gen26-g3-math-multiply-26",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 15,
+        "selected": "15"
+      },
+      {
+        "id": "gen26-g3-math-multiply-27",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 20,
+        "selected": "20"
+      },
+      {
+        "id": "gen26-g3-math-multiply-28",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 25,
+        "selected": "25"
+      },
+      {
+        "id": "gen26-g3-math-multiply-29",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 30,
+        "selected": "30"
+      },
+      {
+        "id": "gen26-g3-math-multiply-30",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 35,
+        "selected": "35"
+      },
+      {
+        "id": "gen26-g3-math-multiply-31",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 40,
+        "selected": "40"
+      },
+      {
+        "id": "gen26-g3-math-multiply-32",
+        "method": "printed-equal-groups-product",
+        "pass": true,
+        "expected": 45,
+        "selected": "45"
+      },
+      {
+        "id": "gen26-g3-math-divide-01",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 2,
+        "selected": "2"
+      },
+      {
+        "id": "gen26-g3-math-divide-02",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 2,
+        "selected": "2"
+      },
+      {
+        "id": "gen26-g3-math-divide-03",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 2,
+        "selected": "2"
+      },
+      {
+        "id": "gen26-g3-math-divide-04",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 2,
+        "selected": "2"
+      },
+      {
+        "id": "gen26-g3-math-divide-05",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 2,
+        "selected": "2"
+      },
+      {
+        "id": "gen26-g3-math-divide-06",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 2,
+        "selected": "2"
+      },
+      {
+        "id": "gen26-g3-math-divide-07",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 2,
+        "selected": "2"
+      },
+      {
+        "id": "gen26-g3-math-divide-08",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 2,
+        "selected": "2"
+      },
+      {
+        "id": "gen26-g3-math-divide-09",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 3,
+        "selected": "3"
+      },
+      {
+        "id": "gen26-g3-math-divide-10",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 3,
+        "selected": "3"
+      },
+      {
+        "id": "gen26-g3-math-divide-11",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 3,
+        "selected": "3"
+      },
+      {
+        "id": "gen26-g3-math-divide-12",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 3,
+        "selected": "3"
+      },
+      {
+        "id": "gen26-g3-math-divide-13",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 3,
+        "selected": "3"
+      },
+      {
+        "id": "gen26-g3-math-divide-14",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 3,
+        "selected": "3"
+      },
+      {
+        "id": "gen26-g3-math-divide-15",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 3,
+        "selected": "3"
+      },
+      {
+        "id": "gen26-g3-math-divide-16",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 3,
+        "selected": "3"
+      },
+      {
+        "id": "gen26-g3-math-divide-17",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 4,
+        "selected": "4"
+      },
+      {
+        "id": "gen26-g3-math-divide-18",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 4,
+        "selected": "4"
+      },
+      {
+        "id": "gen26-g3-math-divide-19",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 4,
+        "selected": "4"
+      },
+      {
+        "id": "gen26-g3-math-divide-20",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 4,
+        "selected": "4"
+      },
+      {
+        "id": "gen26-g3-math-divide-21",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 4,
+        "selected": "4"
+      },
+      {
+        "id": "gen26-g3-math-divide-22",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 4,
+        "selected": "4"
+      },
+      {
+        "id": "gen26-g3-math-divide-23",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 4,
+        "selected": "4"
+      },
+      {
+        "id": "gen26-g3-math-divide-24",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 4,
+        "selected": "4"
+      },
+      {
+        "id": "gen26-g3-math-divide-25",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 5,
+        "selected": "5"
+      },
+      {
+        "id": "gen26-g3-math-divide-26",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 5,
+        "selected": "5"
+      },
+      {
+        "id": "gen26-g3-math-divide-27",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 5,
+        "selected": "5"
+      },
+      {
+        "id": "gen26-g3-math-divide-28",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 5,
+        "selected": "5"
+      },
+      {
+        "id": "gen26-g3-math-divide-29",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 5,
+        "selected": "5"
+      },
+      {
+        "id": "gen26-g3-math-divide-30",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 5,
+        "selected": "5"
+      },
+      {
+        "id": "gen26-g3-math-divide-31",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 5,
+        "selected": "5"
+      },
+      {
+        "id": "gen26-g3-math-divide-32",
+        "method": "printed-equal-groups-division",
+        "pass": true,
+        "expected": 5,
+        "selected": "5"
+      },
+      {
+        "id": "gen26-g3-math-pattern-01",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 7,
+        "selected": "7"
+      },
+      {
+        "id": "gen26-g3-math-pattern-02",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 11,
+        "selected": "11"
+      },
+      {
+        "id": "gen26-g3-math-pattern-03",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 15,
+        "selected": "15"
+      },
+      {
+        "id": "gen26-g3-math-pattern-04",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 19,
+        "selected": "19"
+      },
+      {
+        "id": "gen26-g3-math-pattern-05",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 23,
+        "selected": "23"
+      },
+      {
+        "id": "gen26-g3-math-pattern-06",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 27,
+        "selected": "27"
+      },
+      {
+        "id": "gen26-g3-math-pattern-07",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 31,
+        "selected": "31"
+      },
+      {
+        "id": "gen26-g3-math-pattern-08",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 35,
+        "selected": "35"
+      },
+      {
+        "id": "gen26-g3-math-pattern-09",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 15,
+        "selected": "15"
+      },
+      {
+        "id": "gen26-g3-math-pattern-10",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 19,
+        "selected": "19"
+      },
+      {
+        "id": "gen26-g3-math-pattern-11",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 23,
+        "selected": "23"
+      },
+      {
+        "id": "gen26-g3-math-pattern-12",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 27,
+        "selected": "27"
+      },
+      {
+        "id": "gen26-g3-math-pattern-13",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 31,
+        "selected": "31"
+      },
+      {
+        "id": "gen26-g3-math-pattern-14",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 35,
+        "selected": "35"
+      },
+      {
+        "id": "gen26-g3-math-pattern-15",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 39,
+        "selected": "39"
+      },
+      {
+        "id": "gen26-g3-math-pattern-16",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 43,
+        "selected": "43"
+      },
+      {
+        "id": "gen26-g3-math-pattern-17",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 23,
+        "selected": "23"
+      },
+      {
+        "id": "gen26-g3-math-pattern-18",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 27,
+        "selected": "27"
+      },
+      {
+        "id": "gen26-g3-math-pattern-19",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 31,
+        "selected": "31"
+      },
+      {
+        "id": "gen26-g3-math-pattern-20",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 35,
+        "selected": "35"
+      },
+      {
+        "id": "gen26-g3-math-pattern-21",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 39,
+        "selected": "39"
+      },
+      {
+        "id": "gen26-g3-math-pattern-22",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 43,
+        "selected": "43"
+      },
+      {
+        "id": "gen26-g3-math-pattern-23",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 47,
+        "selected": "47"
+      },
+      {
+        "id": "gen26-g3-math-pattern-24",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 51,
+        "selected": "51"
+      },
+      {
+        "id": "gen26-g3-math-pattern-25",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 31,
+        "selected": "31"
+      },
+      {
+        "id": "gen26-g3-math-pattern-26",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 35,
+        "selected": "35"
+      },
+      {
+        "id": "gen26-g3-math-pattern-27",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 39,
+        "selected": "39"
+      },
+      {
+        "id": "gen26-g3-math-pattern-28",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 43,
+        "selected": "43"
+      },
+      {
+        "id": "gen26-g3-math-pattern-29",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 47,
+        "selected": "47"
+      },
+      {
+        "id": "gen26-g3-math-pattern-30",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 51,
+        "selected": "51"
+      },
+      {
+        "id": "gen26-g3-math-pattern-31",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 55,
+        "selected": "55"
+      },
+      {
+        "id": "gen26-g3-math-pattern-32",
+        "method": "printed-arithmetic-sequence",
+        "pass": true,
+        "expected": 59,
+        "selected": "59"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-01",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 14,
+        "selected": "14"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-02",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 16,
+        "selected": "16"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-03",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 18,
+        "selected": "18"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-04",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 20,
+        "selected": "20"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-05",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 22,
+        "selected": "22"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-06",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 24,
+        "selected": "24"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-07",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 26,
+        "selected": "26"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-08",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 28,
+        "selected": "28"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-09",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 16,
+        "selected": "16"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-10",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 18,
+        "selected": "18"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-11",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 20,
+        "selected": "20"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-12",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 22,
+        "selected": "22"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-13",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 24,
+        "selected": "24"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-14",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 26,
+        "selected": "26"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-15",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 28,
+        "selected": "28"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-16",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 30,
+        "selected": "30"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-17",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 18,
+        "selected": "18"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-18",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 20,
+        "selected": "20"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-19",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 22,
+        "selected": "22"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-20",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 24,
+        "selected": "24"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-21",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 26,
+        "selected": "26"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-22",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 28,
+        "selected": "28"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-23",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 30,
+        "selected": "30"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-24",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 32,
+        "selected": "32"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-25",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 20,
+        "selected": "20"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-26",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 22,
+        "selected": "22"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-27",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 24,
+        "selected": "24"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-28",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 26,
+        "selected": "26"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-29",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 28,
+        "selected": "28"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-30",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 30,
+        "selected": "30"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-31",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 32,
+        "selected": "32"
+      },
+      {
+        "id": "gen26-g3-math-perimeter-32",
+        "method": "printed-rectangle-perimeter",
+        "pass": true,
+        "expected": 34,
+        "selected": "34"
+      },
+      {
+        "id": "gen26-g3-math-time-01",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "8:15",
+        "selected": "8:15"
+      },
+      {
+        "id": "gen26-g3-math-time-02",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "9:30",
+        "selected": "9:30"
+      },
+      {
+        "id": "gen26-g3-math-time-03",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "10:45",
+        "selected": "10:45"
+      },
+      {
+        "id": "gen26-g3-math-time-04",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "9:00",
+        "selected": "9:00"
+      },
+      {
+        "id": "gen26-g3-math-time-05",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "9:15",
+        "selected": "9:15"
+      },
+      {
+        "id": "gen26-g3-math-time-06",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "10:30",
+        "selected": "10:30"
+      },
+      {
+        "id": "gen26-g3-math-time-07",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "8:45",
+        "selected": "8:45"
+      },
+      {
+        "id": "gen26-g3-math-time-08",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "10:00",
+        "selected": "10:00"
+      },
+      {
+        "id": "gen26-g3-math-time-09",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "10:15",
+        "selected": "10:15"
+      },
+      {
+        "id": "gen26-g3-math-time-10",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "8:30",
+        "selected": "8:30"
+      },
+      {
+        "id": "gen26-g3-math-time-11",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "9:45",
+        "selected": "9:45"
+      },
+      {
+        "id": "gen26-g3-math-time-12",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "11:00",
+        "selected": "11:00"
+      },
+      {
+        "id": "gen26-g3-math-time-13",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "8:30",
+        "selected": "8:30"
+      },
+      {
+        "id": "gen26-g3-math-time-14",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "9:45",
+        "selected": "9:45"
+      },
+      {
+        "id": "gen26-g3-math-time-15",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "11:00",
+        "selected": "11:00"
+      },
+      {
+        "id": "gen26-g3-math-time-16",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "9:15",
+        "selected": "9:15"
+      },
+      {
+        "id": "gen26-g3-math-time-17",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "9:30",
+        "selected": "9:30"
+      },
+      {
+        "id": "gen26-g3-math-time-18",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "10:45",
+        "selected": "10:45"
+      },
+      {
+        "id": "gen26-g3-math-time-19",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "9:00",
+        "selected": "9:00"
+      },
+      {
+        "id": "gen26-g3-math-time-20",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "10:15",
+        "selected": "10:15"
+      },
+      {
+        "id": "gen26-g3-math-time-21",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "10:30",
+        "selected": "10:30"
+      },
+      {
+        "id": "gen26-g3-math-time-22",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "8:45",
+        "selected": "8:45"
+      },
+      {
+        "id": "gen26-g3-math-time-23",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "10:00",
+        "selected": "10:00"
+      },
+      {
+        "id": "gen26-g3-math-time-24",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "11:15",
+        "selected": "11:15"
+      },
+      {
+        "id": "gen26-g3-math-time-25",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "8:45",
+        "selected": "8:45"
+      },
+      {
+        "id": "gen26-g3-math-time-26",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "10:00",
+        "selected": "10:00"
+      },
+      {
+        "id": "gen26-g3-math-time-27",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "11:15",
+        "selected": "11:15"
+      },
+      {
+        "id": "gen26-g3-math-time-28",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "9:30",
+        "selected": "9:30"
+      },
+      {
+        "id": "gen26-g3-math-time-29",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "9:45",
+        "selected": "9:45"
+      },
+      {
+        "id": "gen26-g3-math-time-30",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "11:00",
+        "selected": "11:00"
+      },
+      {
+        "id": "gen26-g3-math-time-31",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "9:15",
+        "selected": "9:15"
+      },
+      {
+        "id": "gen26-g3-math-time-32",
+        "method": "printed-clock-addition",
+        "pass": true,
+        "expected": "10:30",
+        "selected": "10:30"
+      }
+    ]
+  },
+  "limits": [
+    "Full structural coverage is not a complete pedagogical or source-provenance approval.",
+    "Numeric solvers cover only explicitly recognized printed-stem families; unmatched questions are not scored as verified.",
+    "SVG existence/schema checks do not prove every visual label or rendering.",
+    "This audit reports the immutable baseline, before additive current-turn corrections."
+  ]
+}

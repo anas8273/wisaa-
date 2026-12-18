@@ -1,0 +1,145 @@
+{
+  "generatedAt": "2026-12-18T00:31:13.397Z",
+  "honestyPolicy": "Counts reflect verified local repository content only. Human SME sign-off is 0 across all tracks.",
+  "questionTypesSupported": 25,
+  "tracks": [
+    {
+      "id": "nafes",
+      "nameAr": "نافس (الاختبارات الوطنية)",
+      "status": "reviewed_local_bank",
+      "reportedItemCount": 2562,
+      "localSampleItems": 0,
+      "humanSmeApprovedCount": 0,
+      "publishableAsOfficial": false,
+      "coverageNote": "8 نطاقات (ثالث: رياضيات وقراءة؛ سادس وثالث متوسط: رياضيات وقراءة وعلوم): 2562 سؤالًا في البنك الاعتيادي (1954 تدريب + 608 إعادة قياس) على 481 مهارة. 79 بديل إعادة قياس إضافيًا موجودة فقط في بنك المعاينة (2641) وتنتظر تحكيم المختص. لا يوجد أي اعتماد بشري من مختص حتى الآن."
+    },
+    {
+      "id": "qudrat",
+      "nameAr": "القدرات العامة (كمي ولفظي)",
+      "status": "reviewed_local_bank",
+      "reportedItemCount": 60,
+      "localSampleItems": 0,
+      "humanSmeApprovedCount": 0,
+      "publishableAsOfficial": false,
+      "coverageNote": "6 نماذج محاكاة أصلية (60 سؤالًا: كمي حساب/جبر/هندسة وإحصاء + لفظي تناظر/إكمال/خطأ سياقي/مقروء) بمراجعة داخلية وتنتظر تحكيم مختص بشري."
+    },
+    {
+      "id": "tahsili",
+      "nameAr": "التحصيلي العلمي والأدبي",
+      "status": "reviewed_local_bank",
+      "reportedItemCount": 60,
+      "localSampleItems": 0,
+      "humanSmeApprovedCount": 0,
+      "publishableAsOfficial": false,
+      "coverageNote": "6 نماذج أصلية (60 سؤالًا تغطي الرياضيات والفيزياء والكيمياء والأحياء والتحصيلي الأدبي) بمراجعة داخلية وتنتظر تحكيم مختص بشري."
+    },
+    {
+      "id": "step",
+      "nameAr": "كفايات اللغة الإنجليزية (STEP)",
+      "status": "reviewed_local_bank",
+      "reportedItemCount": 50,
+      "localSampleItems": 0,
+      "humanSmeApprovedCount": 0,
+      "publishableAsOfficial": false,
+      "coverageNote": "5 نماذج أصلية (50 سؤالًا مع نصوص قراءة واستماع إنجليزية أصلية وقواعد وتحليل كتابي) بمراجعة داخلية وتنتظر تحكيم مختص لغة إنجليزية."
+    },
+    {
+      "id": "professional-license",
+      "nameAr": "الرخصة المهنية — التربوي العام",
+      "status": "reviewed_local_bank",
+      "reportedItemCount": 40,
+      "localSampleItems": 0,
+      "humanSmeApprovedCount": 0,
+      "publishableAsOfficial": false,
+      "coverageNote": "4 نماذج أصلية للتربوي العام (40 سؤالًا: القيم المهنية، نظريات التعلم، استراتيجيات التدريس، والقياس والتقويم) وتنتظر تحكيم مختص تربوي."
+    },
+    {
+      "id": "general-ed",
+      "nameAr": "التعليم العام (تشخيصي، قصير، وحدة، فترة، نهائي)",
+      "status": "reviewed_local_bank",
+      "reportedItemCount": 901,
+      "localSampleItems": 18,
+      "humanSmeApprovedCount": 0,
+      "publishableAsOfficial": false,
+      "coverageNote": "102 نموذج أصلي (901 سؤال) تغطي جميع الصفوف الـ12 (ابتدائي، متوسط، ثانوي مسارات) وأنواع الاختبارات (تشخيصي، قصير، وحدة، فتري، نهائي) مع جدول المواصفات."
+    },
+    {
+      "id": "central-exams",
+      "nameAr": "الاختبارات المركزية",
+      "status": "reviewed_local_bank",
+      "reportedItemCount": 133,
+      "localSampleItems": 0,
+      "humanSmeApprovedCount": 0,
+      "publishableAsOfficial": false,
+      "coverageNote": "14 نموذجًا تدريبيًا أصليًا (133 سؤالًا في الابتدائي والمتوسط والثانوي) للتدريب على نمط الاختبارات المركزية بوقت محدّد، وليست تعميمًا رسميًا."
+    },
+    {
+      "id": "mawhiba",
+      "nameAr": "مقياس موهبة للقدرات العقلية المتعددة",
+      "status": "reviewed_local_bank",
+      "reportedItemCount": 30,
+      "localSampleItems": 0,
+      "humanSmeApprovedCount": 0,
+      "publishableAsOfficial": false,
+      "coverageNote": "3 نماذج أصلية (30 سؤالًا في المرونة العقلية والاستدلال العلمي واللغوي) بمراجعة داخلية وتنتظر تحكيم مختص."
+    },
+    {
+      "id": "international-assessments",
+      "nameAr": "الدراسات الدولية (TIMSS / PIRLS / PISA)",
+      "status": "framework_only_needs_licensed_material",
+      "reportedItemCount": 0,
+      "localSampleItems": 0,
+      "humanSmeApprovedCount": 0,
+      "publishableAsOfficial": false,
+      "coverageNote": "0 أسئلة. تدريب متوافق مع الإطار العام والمواد المنشورة المصرح بها فقط بعد التحقق من شروط الاستخدام."
+    },
+    {
+      "id": "foundational",
+      "nameAr": "التأسيس اللغوي والعددي",
+      "status": "reviewed_local_bank",
+      "reportedItemCount": 30,
+      "localSampleItems": 7,
+      "humanSmeApprovedCount": 0,
+      "publishableAsOfficial": false,
+      "coverageNote": "3 نماذج تشخيصية وتأسيسية أصلية (30 سؤالًا في القراءة والإملاء والحساب وتأسيس الإنجليزية) بجانب دعم الأنواع التأسيسية الـ25."
+    }
+  ],
+  "languageLabBooks": [
+    {
+      "id": "we-can",
+      "title": "We Can",
+      "stageAr": "المرحلة الابتدائية (الصفوف الأولية)",
+      "unitsCount": 4,
+      "wordsCount": 28,
+      "licenseAndAlignmentStatus": "original_draft_requires_human_curriculum_and_rights_review",
+      "disclaimerAr": "مفردات «We Can» هنا أصلية من إعداد المنصة ومتوافقة مع موضوع الوحدة فقط، وليست منسوخة من الكتاب ولا تمثل قائمة مفرداته؛ تحتاج مراجعة مختص وتحققًا من الترخيص قبل ادعاء المواءمة مع المنهج."
+    },
+    {
+      "id": "top-goal",
+      "title": "Top Goal",
+      "stageAr": "المرحلة الابتدائية (الصفوف العليا)",
+      "unitsCount": 4,
+      "wordsCount": 28,
+      "licenseAndAlignmentStatus": "original_draft_requires_human_curriculum_and_rights_review",
+      "disclaimerAr": "مفردات «Top Goal» هنا أصلية من إعداد المنصة ومتوافقة مع موضوع الوحدة فقط، وليست منسوخة من الكتاب ولا تمثل قائمة مفرداته؛ تحتاج مراجعة مختص وتحققًا من الترخيص قبل ادعاء المواءمة مع المنهج."
+    },
+    {
+      "id": "super-goal",
+      "title": "Super Goal",
+      "stageAr": "المرحلة المتوسطة",
+      "unitsCount": 4,
+      "wordsCount": 28,
+      "licenseAndAlignmentStatus": "original_draft_requires_human_curriculum_and_rights_review",
+      "disclaimerAr": "مفردات «Super Goal» هنا أصلية من إعداد المنصة ومتوافقة مع موضوع الوحدة فقط، وليست منسوخة من الكتاب ولا تمثل قائمة مفرداته؛ تحتاج مراجعة مختص وتحققًا من الترخيص قبل ادعاء المواءمة مع المنهج."
+    },
+    {
+      "id": "mega-goal",
+      "title": "Mega Goal",
+      "stageAr": "المرحلة الثانوية",
+      "unitsCount": 4,
+      "wordsCount": 28,
+      "licenseAndAlignmentStatus": "original_draft_requires_human_curriculum_and_rights_review",
+      "disclaimerAr": "مفردات «Mega Goal» هنا أصلية من إعداد المنصة ومتوافقة مع موضوع الوحدة فقط، وليست منسوخة من الكتاب ولا تمثل قائمة مفرداته؛ تحتاج مراجعة مختص وتحققًا من الترخيص قبل ادعاء المواءمة مع المنهج."
+    }
+  ]
+}

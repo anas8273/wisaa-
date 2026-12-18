@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "baselineReproduction": false,
+  "builtArtifact": {
+    "path": ".sites-runtime/public81-draft-build/canonical-worker.js",
+    "sha256": "31328216f1ce10b09dea10c93b3c78e42783ea4b9f68a262e80e8619ece8af39",
+    "sourcePatchesAppliedByTest": false
+  },
+  "checks": [
+    "Mixed assignments require every assigned activity before finalization; retrying a recorded activity preserves its timestamp and assistance flag",
+    "Successful submission retries recover the exact receipt after closure, deadline or entitlement expiry; CSRF remains required and no second submission is stored",
+    "A pre-existing final submission with missing activities cannot acquire new activity evidence after finalization",
+    "Receipt recovery never admits a new incomplete, malformed or closed-assignment submission",
+    "Revoking a student session between initial authorization and either write prevents final submission and activity evidence atomically",
+    "Two simultaneous final-submit requests preserve one immutable receipt regardless of answer differences",
+    "Cross-teacher ownership stays concealed; archived-link access remains closed and restoration preserves the original receipt",
+    "School invitations require the addressed account and explicit consent; teachers cannot read principal aggregates or grant principal roles, unrelated accounts are concealed, and the last principal cannot orphan the school",
+    "School sharing includes only consented subsequent assignments; stopping auto-share, withdrawing one test, and revoking membership remove school visibility without deleting teacher records or exposing student names in aggregates"
+  ],
+  "limits": [
+    "Built canonical worker with isolated D1; synthetic local fixture sessions only.",
+    "No live Google, physical device, hosted identity or production data is used.",
+    "This is workflow integrity, not secrecy of the public self-study question bank."
+  ]
+}

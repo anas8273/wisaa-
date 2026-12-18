@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "questions": 138,
+  "anchors": 46,
+  "figures": 6,
+  "tables": 5,
+  "computedNumericRelations": 14,
+  "independentAnswerCalculations": 13,
+  "wrongKeyAndDuplicateOptionMutations": 276,
+  "limits": [
+    "Programmatic consistency and selected independent calculations do not replace educator review.",
+    "Original finite questions aligned to existing platform skill labels, not verified official outcome codes."
+  ]
+}

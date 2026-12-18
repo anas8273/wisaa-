@@ -1,0 +1,20 @@
+﻿{
+    "generatedAt":  "2026-12-05T19:41:14.4113147+03:00",
+    "wordVersion":  "16.0 build 16.0.20430",
+    "source":  "case1a-math-matrix-sheet.docx",
+    "editedFile":  "case1a-word-edited-roundtrip.docx",
+    "editedSchoolApplied":  true,
+    "editedQuestionApplied":  true,
+    "reopenedOk":  true,
+    "xmlPartsAfter":  16,
+    "xmlErrors":  [
+
+                  ],
+    "pagesAfter":  2,
+    "omathsAfter":  60,
+    "shapesAfter":  2,
+    "editedSchoolPersisted":  true,
+    "editedQuestionPersisted":  true,
+    "pdfSaved":  true,
+    "error":  null
+}

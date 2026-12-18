@@ -1,0 +1,3 @@
+{"event":"private-review-config-missing","privateEnabled":false,"databaseBound":true}
+{"event":"private-review-config-missing","privateEnabled":true,"databaseBound":false}
+{"passed":true,"checks":2,"output":"/workspace/sites/nafes-unified-audit-20261108/.sites-checkout/docs/audit-20261108/release/configuration.json"}

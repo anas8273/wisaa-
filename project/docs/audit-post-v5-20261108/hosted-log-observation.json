@@ -1,0 +1,12 @@
+{
+  "recordedOn": "2026-11-08",
+  "baselineVersion": 5,
+  "logWindowMinutes": 180,
+  "observedEvents": 12,
+  "outcomes": {
+    "canceled": 12
+  },
+  "sources": "Cloudflare browser rendering crawler invocations",
+  "interpretation": "No exception or explicit 5xx event in the returned filtered sample; cancellations alone do not establish an application failure or prove general health.",
+  "identity": "Service access does not supply visitor identity; no service credential used to impersonate a visitor."
+}

@@ -1,0 +1,883 @@
+{
+  "check": "wisaa-omr-image-pipeline",
+  "generatedAt": "2026-12-18T00:29:17.482Z",
+  "node": "v24.14.1",
+  "pass": true,
+  "failures": [],
+  "evidenceClass": "software_synthetic_only",
+  "modules": [
+    {
+      "path": "cloudflare/published81/wisaa/omr-sheet.mjs",
+      "sha256": "398bef9dc9c855486ebea63eb53b70443db203d11f18a6361408e8c8cbc7589c"
+    },
+    {
+      "path": "cloudflare/published81/wisaa/omr-image.mjs",
+      "sha256": "5d98da817776d5fba436738bfad32dd050a8a478e740aef3b91d8c6a97189185"
+    },
+    {
+      "path": "cloudflare/published81/wisaa/grading-engine.mjs",
+      "sha256": "73d04428d17600bfe552dbbd506fc1983fd344898982ef1c633b7dde021b0696"
+    },
+    {
+      "path": "scripts/check-wisaa-omr.mjs",
+      "sha256": "9c32b28f27e1517a18c17a88b1489fcfb23b9b879bcf16f046ae6d5c8c484852"
+    }
+  ],
+  "layout": {
+    "version": "OMR_LAYOUT_V1",
+    "questionCount": 60,
+    "writtenItems": [
+      {
+        "id": "w1",
+        "label": "س ٦١",
+        "maxPoints": 10
+      },
+      {
+        "id": "w2",
+        "label": "س ٦٢",
+        "maxPoints": 8
+      },
+      {
+        "id": "w3",
+        "label": "س ٦٣",
+        "maxPoints": 5
+      },
+      {
+        "id": "w4",
+        "label": "س ٦٤",
+        "maxPoints": 6
+      },
+      {
+        "id": "w5",
+        "label": "س ٦٥",
+        "maxPoints": 4
+      }
+    ],
+    "bubbleRadiusMm": 2.5
+  },
+  "thresholds": {
+    "filled": 0.42,
+    "blank": 0.18,
+    "confidentMin": 0.75,
+    "minContrast": 0.12
+  },
+  "groundTruth": {
+    "formCode": "ب",
+    "formId": "WISAA-QUIZ-7-B",
+    "studentNumber": "204517",
+    "objectiveExpected": 47,
+    "writtenExpected": 22,
+    "totalExpected": 69,
+    "totalPossible": 93,
+    "wrongSlots": [
+      4,
+      8,
+      11,
+      23,
+      29,
+      39,
+      41,
+      48,
+      50,
+      53,
+      54,
+      55,
+      56
+    ]
+  },
+  "rasterizer": {
+    "dpi": 150,
+    "size": "1240x1754",
+    "pencilGray": 92,
+    "printInkGray": 22,
+    "paperGray": 240,
+    "notes": "procedural page model in mm, analytic anti-aliasing, graphite texture, irregular mark edges; PNG rows cycle filter types 0..4"
+  },
+  "totals": {
+    "scenarios": 19,
+    "totalConfidentWrong": 0,
+    "decoderTests": "10/10",
+    "svgBubblesMatched": true,
+    "svgMaxErrMm": 0.013800000000003365
+  },
+  "scenarios": [
+    {
+      "scenario": "clean",
+      "renderMs": 611.3,
+      "decodeMs": 84.3,
+      "readMs": 303.7,
+      "pngBytes": 227628,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": 0,
+      "contrast": 0.91,
+      "noiseSigma": 0,
+      "questionAccuracy": 1,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 0,
+      "ambiguities": [],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "ready_for_approval",
+      "totalEarned": 69,
+      "needsReview": []
+    },
+    {
+      "scenario": "rotated_plus3",
+      "renderMs": 696,
+      "decodeMs": 63.8,
+      "readMs": 192,
+      "pngBytes": 254332,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": 2.999,
+      "contrast": 0.91,
+      "noiseSigma": 0,
+      "questionAccuracy": 1,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 0,
+      "ambiguities": [],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "ready_for_approval",
+      "totalEarned": 69,
+      "needsReview": []
+    },
+    {
+      "scenario": "rotated_minus4",
+      "renderMs": 645.9,
+      "decodeMs": 88.8,
+      "readMs": 253.2,
+      "pngBytes": 255246,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": -4.001,
+      "contrast": 0.91,
+      "noiseSigma": 0,
+      "questionAccuracy": 1,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 0,
+      "ambiguities": [],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "ready_for_approval",
+      "totalEarned": 69,
+      "needsReview": []
+    },
+    {
+      "scenario": "phone_perspective_scale",
+      "renderMs": 1115,
+      "decodeMs": 38.5,
+      "readMs": 163.4,
+      "pngBytes": 367255,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": 1.096,
+      "contrast": 0.91,
+      "noiseSigma": 0,
+      "questionAccuracy": 1,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 0,
+      "ambiguities": [],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "ready_for_approval",
+      "totalEarned": 69,
+      "needsReview": []
+    },
+    {
+      "scenario": "shadow_gradient_45pct",
+      "renderMs": 1087,
+      "decodeMs": 101.5,
+      "readMs": 278.9,
+      "pngBytes": 250616,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": 0,
+      "contrast": 0.875,
+      "noiseSigma": 0.006,
+      "questionAccuracy": 1,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 0,
+      "ambiguities": [],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "ready_for_approval",
+      "totalEarned": 69,
+      "needsReview": []
+    },
+    {
+      "scenario": "gaussian_noise_sigma12",
+      "renderMs": 1770.5,
+      "decodeMs": 118.4,
+      "readMs": 276.7,
+      "pngBytes": 1782927,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": -0.001,
+      "contrast": 0.843,
+      "noiseSigma": 0.006,
+      "questionAccuracy": 1,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 0,
+      "ambiguities": [],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "ready_for_approval",
+      "totalEarned": 69,
+      "needsReview": []
+    },
+    {
+      "scenario": "low_contrast",
+      "renderMs": 1732.1,
+      "decodeMs": 89.1,
+      "readMs": 244.4,
+      "pngBytes": 1406113,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": -0.002,
+      "contrast": 0.411,
+      "noiseSigma": 0.004,
+      "questionAccuracy": 1,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 0,
+      "ambiguities": [],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "ready_for_approval",
+      "totalEarned": 69,
+      "needsReview": []
+    },
+    {
+      "scenario": "rotated_plus3_shadow_noise",
+      "renderMs": 1952.5,
+      "decodeMs": 110.8,
+      "readMs": 239.3,
+      "pngBytes": 1757751,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": 3.002,
+      "contrast": 0.841,
+      "noiseSigma": 0.014,
+      "questionAccuracy": 1,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 0,
+      "ambiguities": [],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "ready_for_approval",
+      "totalEarned": 69,
+      "needsReview": []
+    },
+    {
+      "scenario": "upside_down_180",
+      "renderMs": 1120.3,
+      "decodeMs": 89.1,
+      "readMs": 241.7,
+      "pngBytes": 228249,
+      "readOk": true,
+      "rotationDeg": 180,
+      "skewDeg": 180,
+      "contrast": 0.91,
+      "noiseSigma": 0,
+      "questionAccuracy": 1,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 0,
+      "ambiguities": [],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "ready_for_approval",
+      "totalEarned": 69,
+      "needsReview": []
+    },
+    {
+      "scenario": "weak_light_mark",
+      "renderMs": 1884.6,
+      "decodeMs": 91.1,
+      "readMs": 230.2,
+      "pngBytes": 1522770,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": -0.001,
+      "contrast": 0.885,
+      "noiseSigma": 0.002,
+      "questionAccuracy": 0.9833,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 239,
+      "confidentWrong": 0,
+      "ambiguousCount": 1,
+      "ambiguities": [
+        {
+          "kind": "question",
+          "slot": 7,
+          "issue": "weak_mark",
+          "confidence": 0.164
+        }
+      ],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "pending_teacher_review",
+      "totalEarned": null,
+      "needsReview": [
+        {
+          "slot": 7,
+          "issue": "low_confidence"
+        }
+      ],
+      "targetSlot": {
+        "slot": 7,
+        "status": "weak",
+        "selected": [
+          "د"
+        ],
+        "confidence": 0.164,
+        "fill": [
+          -0.001,
+          0,
+          -0.003,
+          0.259
+        ]
+      }
+    },
+    {
+      "scenario": "eraser_residue_plus_new_mark",
+      "renderMs": 1977,
+      "decodeMs": 111.8,
+      "readMs": 223,
+      "pngBytes": 1522747,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": -0.001,
+      "contrast": 0.885,
+      "noiseSigma": 0.002,
+      "questionAccuracy": 0.9833,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 239,
+      "confidentWrong": 0,
+      "ambiguousCount": 1,
+      "ambiguities": [
+        {
+          "kind": "question",
+          "slot": 12,
+          "issue": "low_margin",
+          "confidence": 0.665
+        }
+      ],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "pending_teacher_review",
+      "totalEarned": null,
+      "needsReview": [
+        {
+          "slot": 12,
+          "issue": "low_confidence"
+        }
+      ],
+      "targetSlot": {
+        "slot": 12,
+        "status": "filled",
+        "selected": [
+          "ج"
+        ],
+        "confidence": 0.665,
+        "fill": [
+          0.121,
+          -0.004,
+          0.677,
+          0.004
+        ],
+        "newLetter": "ج",
+        "oldLetter": "أ",
+        "cleanConfidence": 1
+      },
+      "eraserOutcome": "new_mark_chosen_low_confidence_review"
+    },
+    {
+      "scenario": "double_mark",
+      "renderMs": 1157.9,
+      "decodeMs": 94.7,
+      "readMs": 282.3,
+      "pngBytes": 227923,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": 0,
+      "contrast": 0.91,
+      "noiseSigma": 0,
+      "questionAccuracy": 1,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 1,
+      "ambiguities": [
+        {
+          "kind": "question",
+          "slot": 20,
+          "issue": "multiple_marks",
+          "confidence": 1
+        }
+      ],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "pending_teacher_review",
+      "totalEarned": null,
+      "needsReview": [
+        {
+          "slot": 20,
+          "issue": "multiple_marks"
+        }
+      ],
+      "targetSlot": {
+        "slot": 20,
+        "status": "multiple",
+        "selected": [
+          "د",
+          "ج"
+        ],
+        "confidence": 1,
+        "fill": [
+          0,
+          0,
+          0.674,
+          0.676
+        ]
+      }
+    },
+    {
+      "scenario": "blank_question",
+      "renderMs": 1242,
+      "decodeMs": 46.6,
+      "readMs": 281.8,
+      "pngBytes": 227347,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": 0,
+      "contrast": 0.91,
+      "noiseSigma": 0,
+      "questionAccuracy": 0.9833,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 0,
+      "ambiguities": [],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "pending_teacher_review",
+      "totalEarned": null,
+      "needsReview": [
+        {
+          "slot": 33,
+          "issue": "blank_bubble"
+        }
+      ],
+      "targetSlot": {
+        "slot": 33,
+        "status": "blank",
+        "selected": [],
+        "confidence": 1,
+        "fill": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "scenario": "written_score_double_shaded",
+      "renderMs": 1770,
+      "decodeMs": 59.2,
+      "readMs": 180,
+      "pngBytes": 227939,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": 0,
+      "contrast": 0.91,
+      "noiseSigma": 0,
+      "questionAccuracy": 1,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 1,
+      "ambiguities": [
+        {
+          "kind": "written",
+          "id": "w3",
+          "issue": "written_score_unclear"
+        }
+      ],
+      "formCode": "ب",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "pending_teacher_review",
+      "totalEarned": null,
+      "needsReview": [
+        {
+          "writtenItemId": "w3",
+          "issue": "invalid_written_mark"
+        }
+      ]
+    },
+    {
+      "scenario": "answer_key_sheet",
+      "renderMs": 1062.1,
+      "decodeMs": 52.4,
+      "readMs": 183.5,
+      "pngBytes": 223098,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": 0,
+      "contrast": 0.91,
+      "noiseSigma": 0,
+      "questionAccuracy": 1,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 11,
+      "ambiguities": [
+        {
+          "kind": "student_number",
+          "column": 0,
+          "issue": "digit_blank",
+          "confidence": 1
+        },
+        {
+          "kind": "student_number",
+          "column": 1,
+          "issue": "digit_blank",
+          "confidence": 1
+        },
+        {
+          "kind": "student_number",
+          "column": 2,
+          "issue": "digit_blank",
+          "confidence": 1
+        },
+        {
+          "kind": "student_number",
+          "column": 3,
+          "issue": "digit_blank",
+          "confidence": 1
+        },
+        {
+          "kind": "student_number",
+          "column": 4,
+          "issue": "digit_blank",
+          "confidence": 1
+        },
+        {
+          "kind": "student_number",
+          "column": 5,
+          "issue": "digit_blank",
+          "confidence": 1
+        },
+        {
+          "kind": "written",
+          "id": "w1",
+          "issue": "written_score_unclear"
+        },
+        {
+          "kind": "written",
+          "id": "w2",
+          "issue": "written_score_unclear"
+        },
+        {
+          "kind": "written",
+          "id": "w3",
+          "issue": "written_score_unclear"
+        },
+        {
+          "kind": "written",
+          "id": "w4",
+          "issue": "written_score_unclear"
+        },
+        {
+          "kind": "written",
+          "id": "w5",
+          "issue": "written_score_unclear"
+        }
+      ],
+      "formCode": "ب",
+      "studentNumber": null,
+      "isAnswerKeySheet": true,
+      "processOmrStrip": "key_sheet_detected",
+      "totalEarned": null,
+      "needsReview": []
+    },
+    {
+      "scenario": "missing_fiducial_cut_corner",
+      "renderMs": 1359.2,
+      "decodeMs": 76.4,
+      "readMs": 187.7,
+      "pngBytes": 225928,
+      "readOk": false,
+      "error": "fiducials_not_found",
+      "detail": "missing_corner_blob",
+      "fiducials": [
+        {
+          "corner": "tl",
+          "x": 136.5,
+          "y": 162,
+          "areaPx": 1806,
+          "meanDark": 0.899
+        },
+        {
+          "corner": "tr",
+          "x": 1103.5,
+          "y": 162,
+          "areaPx": 1806,
+          "meanDark": 0.899
+        },
+        {
+          "corner": "br",
+          "x": 1103.5,
+          "y": 1592,
+          "areaPx": 1806,
+          "meanDark": 0.899
+        },
+        {
+          "corner": "bl",
+          "missing": true
+        }
+      ],
+      "confidentWrong": 0,
+      "ambiguousCount": null,
+      "questionAccuracy": null,
+      "bubbleAccuracy": null,
+      "processOmrStrip": "missing_strip_or_key"
+    },
+    {
+      "scenario": "mirrored_capture",
+      "renderMs": 1184.3,
+      "decodeMs": 60.3,
+      "readMs": 193.3,
+      "pngBytes": 227889,
+      "readOk": false,
+      "error": "fiducials_not_found",
+      "detail": "geometry_or_orientation_validation_failed",
+      "fiducials": [
+        {
+          "corner": "tl",
+          "x": 136.5,
+          "y": 162,
+          "areaPx": 1806,
+          "meanDark": 0.899
+        },
+        {
+          "corner": "tr",
+          "x": 1103.5,
+          "y": 162,
+          "areaPx": 1806,
+          "meanDark": 0.899
+        },
+        {
+          "corner": "br",
+          "x": 1103.5,
+          "y": 1592,
+          "areaPx": 1806,
+          "meanDark": 0.899
+        },
+        {
+          "corner": "bl",
+          "x": 136.5,
+          "y": 1592,
+          "areaPx": 1806,
+          "meanDark": 0.899
+        }
+      ],
+      "attempts": [
+        {
+          "rotation": 0,
+          "valid": false,
+          "fiducialInterior": "36/36",
+          "ringBad": 0,
+          "bar": 0,
+          "mirrorMax": 0.91
+        },
+        {
+          "rotation": 90,
+          "valid": false,
+          "fiducialInterior": "12/36",
+          "ringBad": 0,
+          "bar": 0,
+          "mirrorMax": 0.214
+        },
+        {
+          "rotation": 180,
+          "valid": false,
+          "fiducialInterior": "36/36",
+          "ringBad": 0,
+          "bar": 0,
+          "mirrorMax": 0.91
+        },
+        {
+          "rotation": 270,
+          "valid": false,
+          "fiducialInterior": "12/36",
+          "ringBad": 0,
+          "bar": 0,
+          "mirrorMax": 0.214
+        }
+      ],
+      "confidentWrong": 0,
+      "ambiguousCount": null,
+      "questionAccuracy": null,
+      "bubbleAccuracy": null,
+      "processOmrStrip": "missing_strip_or_key"
+    },
+    {
+      "scenario": "wrong_form_code_vs_key",
+      "renderMs": 1122.5,
+      "decodeMs": 74,
+      "readMs": 199.8,
+      "pngBytes": 227632,
+      "readOk": true,
+      "rotationDeg": 0,
+      "skewDeg": 0,
+      "contrast": 0.91,
+      "noiseSigma": 0,
+      "questionAccuracy": 1,
+      "bubbleAccuracy": 1,
+      "bubblesEvaluated": 240,
+      "confidentWrong": 0,
+      "ambiguousCount": 0,
+      "ambiguities": [],
+      "formCode": "ج",
+      "studentNumber": "204517",
+      "isAnswerKeySheet": false,
+      "processOmrStrip": "form_version_mismatch",
+      "totalEarned": null,
+      "needsReview": []
+    },
+    {
+      "scenario": "same_png_uploaded_twice",
+      "firstStatus": "ready_for_approval",
+      "firstFingerprint": "WISAA-QUIZ-7-B:204517",
+      "sameHash": true,
+      "secondIdempotentDuplicate": true,
+      "confidentWrong": 0
+    }
+  ],
+  "decoderTests": [
+    {
+      "name": "gray8_all_filters",
+      "pass": true
+    },
+    {
+      "name": "rgb8",
+      "pass": true
+    },
+    {
+      "name": "rgba8_alpha_over_white",
+      "pass": true
+    },
+    {
+      "name": "gray_alpha8",
+      "pass": true
+    },
+    {
+      "name": "reject_interlaced",
+      "pass": true
+    },
+    {
+      "name": "reject_16bit",
+      "pass": true
+    },
+    {
+      "name": "reject_palette",
+      "pass": true
+    },
+    {
+      "name": "reject_bad_signature",
+      "pass": true
+    },
+    {
+      "name": "reject_crc_corruption",
+      "pass": true
+    },
+    {
+      "name": "reject_truncated",
+      "pass": true
+    }
+  ],
+  "svg": {
+    "path": "docs/wisaa/evidence/omr-20261201/omr-sheet-v1-sample.svg",
+    "bubbles": 343,
+    "matchesLayoutPositions": true,
+    "textEscaped": true
+  },
+  "evidence": [
+    {
+      "scenario": "clean",
+      "path": "docs/wisaa/evidence/omr-20261201/sample-clean.png",
+      "bytes": 170174,
+      "width": 1240,
+      "height": 1754,
+      "sha256": "62a4c3fb99041398f0ca5c21fa14ed11a61972c5a73fdd67d4273c75fd6be753",
+      "note": "exact test image (re-encoded with adaptive filters)",
+      "rereadOk": true,
+      "rereadAmbiguities": 0
+    },
+    {
+      "scenario": "rotated_plus3_shadow_noise",
+      "path": "docs/wisaa/evidence/omr-20261201/sample-rotated-shadow.png",
+      "bytes": 341153,
+      "width": 620,
+      "height": 877,
+      "sha256": "6d493ebd333017283c72459d722be6cd9f9367797a0aa2aa7d3f8c26fcbbcdc4",
+      "note": "2× downscaled copy of the test image (size limit)",
+      "rereadOk": true,
+      "rereadAmbiguities": 0
+    },
+    {
+      "scenario": "weak_light_mark",
+      "path": "docs/wisaa/evidence/omr-20261201/sample-ambiguous-weak-mark.png",
+      "bytes": 315065,
+      "width": 620,
+      "height": 877,
+      "sha256": "4986f61c26e6a46ff8df08611e8852ee7305a5f16f28db41213f62c4daeac703",
+      "note": "2× downscaled copy of the test image (size limit)",
+      "rereadOk": true,
+      "rereadAmbiguities": 1
+    }
+  ],
+  "limitations": [
+    "Synthetic images only: every sheet was rasterized procedurally by this script. No real phone camera capture, scanner output or printed paper was used; real-world accuracy is NOT measured here.",
+    "Distortions are simulated (rotation, projective keystone/scale, 3x3 blur, multiplicative shadow gradient, gaussian noise, contrast compression, cut corner, mirror). Motion blur, glare/specular highlights, paper curl/folds, JPEG artefacts and real graphite reflectance are not simulated.",
+    "Arabic handwriting OCR is NOT in scope. OMR reads only shaded bubbles; written answers are graded by the teacher, who shades the score bubbles that the reader then records.",
+    "Only 8-bit non-interlaced PNG is decoded (no JPEG/HEIC); phone uploads must be converted to PNG client-side or by another component.",
+    "processOmrStrip does not see student-number ambiguities; toStripInput sets studentId null and exposes them under strip.omr.studentNumberIssues for the API layer to enforce.",
+    "processOmrStrip converts earnedPoints with Number(), so null would silently become 0; toStripInput therefore passes the string sentinel \"written_score_unclear\" for unreadable teacher scores (routes to invalid_written_mark review).",
+    "Thresholds were tuned on this synthetic set only and need calibration against authenticated school scans before use with real students."
+  ]
+}

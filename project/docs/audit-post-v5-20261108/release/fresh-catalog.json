@@ -1,0 +1,7727 @@
+{
+  "passed": true,
+  "recordedAt": "2026-11-08T14:04:03.611Z",
+  "newQuestions": 646,
+  "newSinceV4": 552,
+  "newSkills": 0,
+  "expandedSkillAnchors": 230,
+  "newDiagrams": 25,
+  "newTables": 23,
+  "embeddedNewReadingTexts": 183,
+  "bankBefore": 1649,
+  "bankAfter": 2295,
+  "scopeCounts": {
+    "g3/reading": {
+      "beforeQuestions": 72,
+      "afterQuestions": 121,
+      "skillIdentities": 19,
+      "availableBefore": 2,
+      "availableAfter": 19,
+      "blockedAfter": 0
+    },
+    "g3/math": {
+      "beforeQuestions": 343,
+      "afterQuestions": 388,
+      "skillIdentities": 25,
+      "availableBefore": 8,
+      "availableAfter": 25,
+      "blockedAfter": 0
+    },
+    "g6/reading": {
+      "beforeQuestions": 82,
+      "afterQuestions": 143,
+      "skillIdentities": 22,
+      "availableBefore": 1,
+      "availableAfter": 22,
+      "blockedAfter": 0
+    },
+    "g6/math": {
+      "beforeQuestions": 364,
+      "afterQuestions": 427,
+      "skillIdentities": 32,
+      "availableBefore": 9,
+      "availableAfter": 32,
+      "blockedAfter": 0
+    },
+    "g6/science": {
+      "beforeQuestions": 145,
+      "afterQuestions": 267,
+      "skillIdentities": 44,
+      "availableBefore": 1,
+      "availableAfter": 44,
+      "blockedAfter": 0
+    },
+    "g9/reading": {
+      "beforeQuestions": 90,
+      "afterQuestions": 163,
+      "skillIdentities": 26,
+      "availableBefore": 1,
+      "availableAfter": 26,
+      "blockedAfter": 0
+    },
+    "g9/math": {
+      "beforeQuestions": 373,
+      "afterQuestions": 448,
+      "skillIdentities": 35,
+      "availableBefore": 8,
+      "availableAfter": 35,
+      "blockedAfter": 0
+    },
+    "g9/science": {
+      "beforeQuestions": 180,
+      "afterQuestions": 338,
+      "skillIdentities": 56,
+      "availableBefore": 1,
+      "availableAfter": 56,
+      "blockedAfter": 0
+    }
+  },
+  "improvedPreviouslyBlockedSkills": 228,
+  "checks": [
+    "646 authored records/230 anchors pass strict metadata/provenance,646 wrong-key mutations,646 duplicate-option mutations; metadata index contains no keys,options or proof",
+    "Actual original support planner and current independent selector checked every existing grade/subject/group/skill identity; initial question and all3 support slots excluded before freshness evaluation",
+    "All646 authored questions accepted, shared with hidden keys, preserved in snapshots and scored646/646 through actual original classroom APIs across8 grade/subject paths",
+    "All14 pinned baseline module hashes unchanged"
+  ],
+  "apiPaths": [
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "batch": 0,
+      "questions": 49,
+      "score": 49
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "batch": 0,
+      "questions": 45,
+      "score": 45
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "batch": 0,
+      "questions": 50,
+      "score": 50
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "batch": 50,
+      "questions": 11,
+      "score": 11
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "batch": 0,
+      "questions": 50,
+      "score": 50
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "batch": 50,
+      "questions": 13,
+      "score": 13
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "batch": 0,
+      "questions": 50,
+      "score": 50
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "batch": 50,
+      "questions": 50,
+      "score": 50
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "batch": 100,
+      "questions": 22,
+      "score": 22
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "batch": 0,
+      "questions": 50,
+      "score": 50
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "batch": 50,
+      "questions": 23,
+      "score": 23
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "batch": 0,
+      "questions": 50,
+      "score": 50
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "batch": 50,
+      "questions": 25,
+      "score": 25
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "batch": 0,
+      "questions": 50,
+      "score": 50
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "batch": 50,
+      "questions": 50,
+      "score": 50
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "batch": 100,
+      "questions": 50,
+      "score": 50
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "batch": 150,
+      "questions": 8,
+      "score": 8
+    }
+  ],
+  "coverage": [
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "تحديد الفكرة الرئيسة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g3-reading-1",
+      "before": {
+        "total": 6,
+        "supportIds": [
+          "practice-g3-reading-001",
+          "retest-g3-reading-1",
+          "retest-g3-reading-2"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "practice-g3-reading-001",
+          "retest-g3-reading-1",
+          "retest-g3-reading-2"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "استنتاج السبب والنتيجة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g3-reading-2",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g3-reading-002",
+          "expand-test-g3-reading-2-a",
+          "expand-test-g3-reading-2-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g3-reading-002",
+          "expand-test-g3-reading-2-a",
+          "expand-test-g3-reading-2-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "معنى المفردة من السياق",
+      "group": "المفردات",
+      "anchor": "test-g3-reading-3",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g3-reading-006",
+          "expand-test-g3-reading-3-a",
+          "expand-test-g3-reading-3-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g3-reading-006",
+          "expand-test-g3-reading-3-a",
+          "expand-test-g3-reading-3-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "استرجاع معلومة صريحة",
+      "group": "الفهم المباشر",
+      "anchor": "test-g3-reading-4",
+      "before": {
+        "total": 5,
+        "supportIds": [
+          "test-g3-reading-9",
+          "test-g3-reading-11",
+          "expand-test-g3-reading-4-a"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "test-g3-reading-9",
+          "test-g3-reading-11",
+          "expand-test-g3-reading-4-a"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "استنتاج قيمة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g3-reading-5",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-reading-5-a",
+          "expand-test-g3-reading-5-b",
+          "test-g3-reading-5"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g3-reading-5-a",
+          "expand-test-g3-reading-5-b",
+          "fresh28-g3-reading-5-lost"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "ترتيب الأحداث",
+      "group": "الفهم المباشر",
+      "anchor": "test-g3-reading-6",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g3-reading-003",
+          "expand-test-g3-reading-6-a",
+          "expand-test-g3-reading-6-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g3-reading-003",
+          "expand-test-g3-reading-6-a",
+          "expand-test-g3-reading-6-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "الأضداد",
+      "group": "المفردات",
+      "anchor": "test-g3-reading-7",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g3-reading-007",
+          "expand-test-g3-reading-7-a",
+          "expand-test-g3-reading-7-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g3-reading-007",
+          "expand-test-g3-reading-7-a",
+          "expand-test-g3-reading-7-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "اقتراح عنوان",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g3-reading-8",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g3-reading-008",
+          "expand-test-g3-reading-8-a",
+          "expand-test-g3-reading-8-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g3-reading-008",
+          "expand-test-g3-reading-8-a",
+          "expand-test-g3-reading-8-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "فهم وظيفة معلومة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g3-reading-10",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g3-reading-009",
+          "expand-test-g3-reading-10-a",
+          "expand-test-g3-reading-10-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g3-reading-009",
+          "expand-test-g3-reading-10-a",
+          "expand-test-g3-reading-10-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "معنى من السياق",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g3-reading-12",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-reading-12-a",
+          "expand-test-g3-reading-12-b",
+          "test-g3-reading-12"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g3-reading-12-a",
+          "expand-test-g3-reading-12-b",
+          "fresh28-gap-test-g3-reading-12-gentle"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "الاستدلال من النص",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g3-reading-13",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g3-reading-004",
+          "expand-test-g3-reading-13-a",
+          "expand-test-g3-reading-13-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g3-reading-004",
+          "expand-test-g3-reading-13-a",
+          "expand-test-g3-reading-13-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "تحديد سلوك",
+      "group": "الفهم المباشر",
+      "anchor": "test-g3-reading-14",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-reading-14-a",
+          "expand-test-g3-reading-14-b",
+          "test-g3-reading-14"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g3-reading-14-a",
+          "expand-test-g3-reading-14-b",
+          "fresh28-gap-test-g3-reading-14-queue"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "المرادفات",
+      "group": "المفردات",
+      "anchor": "test-g3-reading-15",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-reading-15-a",
+          "expand-test-g3-reading-15-b",
+          "test-g3-reading-15"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g3-reading-15-a",
+          "expand-test-g3-reading-15-b",
+          "fresh28-gap-test-g3-reading-15-joy"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "استنتاج الغرض",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g3-reading-16",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-reading-16-a",
+          "expand-test-g3-reading-16-b",
+          "test-g3-reading-16"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g3-reading-16-a",
+          "expand-test-g3-reading-16-b",
+          "fresh28-g3-reading-16-notice"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "توظيف المفردات",
+      "group": "المفردات",
+      "anchor": "test-g3-reading-17",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g3-reading-010",
+          "expand-test-g3-reading-17-a",
+          "expand-test-g3-reading-17-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g3-reading-010",
+          "expand-test-g3-reading-17-a",
+          "expand-test-g3-reading-17-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "تصنيف المفردات",
+      "group": "المفردات",
+      "anchor": "test-g3-reading-18",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "test-g3-reading-19",
+          "expand-test-g3-reading-18-a",
+          "expand-test-g3-reading-18-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "test-g3-reading-19",
+          "expand-test-g3-reading-18-a",
+          "expand-test-g3-reading-18-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "العلاقة بين السبب والنتيجة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g3-reading-20",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-reading-20-a",
+          "expand-test-g3-reading-20-b",
+          "test-g3-reading-20"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g3-reading-20-a",
+          "expand-test-g3-reading-20-b",
+          "fresh28-gap-test-g3-reading-20-bell"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "القيمة المنزلية",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g3-math-21",
+      "before": {
+        "total": 38,
+        "supportIds": [
+          "practice-g3-math-001",
+          "retest-g3-math-1",
+          "retest-g3-math-2"
+        ],
+        "available": 34,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 38,
+        "supportIds": [
+          "practice-g3-math-001",
+          "retest-g3-math-1",
+          "retest-g3-math-2"
+        ],
+        "available": 34,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "قراءة وكتابة الأعداد",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g3-math-22",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-math-22-a",
+          "expand-test-g3-math-22-b",
+          "test-g3-math-22"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g3-math-22-a",
+          "expand-test-g3-math-22-b",
+          "fresh28-g3-math-22-expanded"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "التقريب",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g3-math-23",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g3-math-002",
+          "expand-test-g3-math-23-a",
+          "expand-test-g3-math-23-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g3-math-002",
+          "expand-test-g3-math-23-a",
+          "expand-test-g3-math-23-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "الجمع",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g3-math-24",
+      "before": {
+        "total": 36,
+        "supportIds": [
+          "practice-g3-math-003",
+          "expand-test-g3-math-24-a",
+          "expand-test-g3-math-24-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 36,
+        "supportIds": [
+          "practice-g3-math-003",
+          "expand-test-g3-math-24-a",
+          "expand-test-g3-math-24-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "الطرح",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g3-math-25",
+      "before": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g3-math-25-a",
+          "expand-test-g3-math-25-b",
+          "gen26-g3-math-subtract-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g3-math-25-a",
+          "expand-test-g3-math-25-b",
+          "gen26-g3-math-subtract-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "الضرب",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g3-math-26",
+      "before": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g3-math-26-a",
+          "expand-test-g3-math-26-b",
+          "gen26-g3-math-multiply-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g3-math-26-a",
+          "expand-test-g3-math-26-b",
+          "gen26-g3-math-multiply-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "القسمة",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g3-math-27",
+      "before": {
+        "total": 36,
+        "supportIds": [
+          "practice-g3-math-004",
+          "expand-test-g3-math-27-a",
+          "expand-test-g3-math-27-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 36,
+        "supportIds": [
+          "practice-g3-math-004",
+          "expand-test-g3-math-27-a",
+          "expand-test-g3-math-27-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "الكسور",
+      "group": "الكسور",
+      "anchor": "test-g3-math-28",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g3-math-005",
+          "expand-test-g3-math-28-a",
+          "expand-test-g3-math-28-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g3-math-005",
+          "expand-test-g3-math-28-a",
+          "expand-test-g3-math-28-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "قراءة الزمن",
+      "group": "القياس والهندسة",
+      "anchor": "test-g3-math-29",
+      "before": {
+        "total": 36,
+        "supportIds": [
+          "practice-g3-math-006",
+          "expand-test-g3-math-29-a",
+          "expand-test-g3-math-29-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 36,
+        "supportIds": [
+          "practice-g3-math-006",
+          "expand-test-g3-math-29-a",
+          "expand-test-g3-math-29-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "النقود",
+      "group": "القياس والهندسة",
+      "anchor": "test-g3-math-30",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-math-30-a",
+          "expand-test-g3-math-30-b",
+          "test-g3-math-30"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g3-math-30-a",
+          "expand-test-g3-math-30-b",
+          "fresh28-g3-math-30-change"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "القياس",
+      "group": "القياس والهندسة",
+      "anchor": "test-g3-math-31",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-math-31-a",
+          "expand-test-g3-math-31-b",
+          "test-g3-math-31"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g3-math-31-a",
+          "expand-test-g3-math-31-b",
+          "fresh28-g3-math-31-ruler"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "الهندسة",
+      "group": "القياس والهندسة",
+      "anchor": "test-g3-math-32",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g3-math-007",
+          "expand-test-g3-math-32-a",
+          "expand-test-g3-math-32-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g3-math-007",
+          "expand-test-g3-math-32-a",
+          "expand-test-g3-math-32-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "قراءة البيانات",
+      "group": "البيانات والأنماط",
+      "anchor": "test-g3-math-33",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g3-math-008",
+          "expand-test-g3-math-33-a",
+          "expand-test-g3-math-33-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g3-math-008",
+          "expand-test-g3-math-33-a",
+          "expand-test-g3-math-33-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "الأنماط",
+      "group": "البيانات والأنماط",
+      "anchor": "test-g3-math-34",
+      "before": {
+        "total": 36,
+        "supportIds": [
+          "practice-g3-math-009",
+          "expand-test-g3-math-34-a",
+          "expand-test-g3-math-34-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 36,
+        "supportIds": [
+          "practice-g3-math-009",
+          "expand-test-g3-math-34-a",
+          "expand-test-g3-math-34-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "مقارنة الأعداد",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g3-math-35",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-math-35-a",
+          "expand-test-g3-math-35-b",
+          "test-g3-math-35"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g3-math-35-a",
+          "expand-test-g3-math-35-b",
+          "fresh28-g3-math-35-order"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "مسألة لفظية",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g3-math-36",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-math-36-a",
+          "expand-test-g3-math-36-b",
+          "test-g3-math-36"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g3-math-36-a",
+          "expand-test-g3-math-36-b",
+          "fresh28-gap-test-g3-math-36-equal-sharing"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "مسألة متعددة الخطوات",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g3-math-37",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-math-37-a",
+          "expand-test-g3-math-37-b",
+          "test-g3-math-37"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g3-math-37-a",
+          "expand-test-g3-math-37-b",
+          "fresh28-g3-math-37-tickets"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "الخصائص العددية",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g3-math-38",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-math-38-a",
+          "expand-test-g3-math-38-b",
+          "test-g3-math-38"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g3-math-38-a",
+          "expand-test-g3-math-38-b",
+          "fresh28-gap-test-g3-math-38-additive-identity"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "المحيط",
+      "group": "القياس والهندسة",
+      "anchor": "test-g3-math-39",
+      "before": {
+        "total": 36,
+        "supportIds": [
+          "practice-g3-math-010",
+          "expand-test-g3-math-39-a",
+          "expand-test-g3-math-39-b"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 36,
+        "supportIds": [
+          "practice-g3-math-010",
+          "expand-test-g3-math-39-a",
+          "expand-test-g3-math-39-b"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "كسر من مجموعة",
+      "group": "الكسور",
+      "anchor": "test-g3-math-40",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g3-math-40-a",
+          "expand-test-g3-math-40-b",
+          "test-g3-math-40"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g3-math-40-a",
+          "expand-test-g3-math-40-b",
+          "fresh28-g3-math-40-half"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "الفكرة الرئيسة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g6-reading-1",
+      "before": {
+        "total": 7,
+        "supportIds": [
+          "test-g6-reading-9",
+          "test-g6-reading-17",
+          "retest-g6-reading-1"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "test-g6-reading-9",
+          "test-g6-reading-17",
+          "retest-g6-reading-1"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "الاستنتاج من السياق",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g6-reading-2",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-reading-001",
+          "expand-test-g6-reading-2-a",
+          "expand-test-g6-reading-2-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-reading-001",
+          "expand-test-g6-reading-2-a",
+          "expand-test-g6-reading-2-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "تطبيق الفكرة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g6-reading-3",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-reading-002",
+          "expand-test-g6-reading-3-a",
+          "expand-test-g6-reading-3-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-reading-002",
+          "expand-test-g6-reading-3-a",
+          "expand-test-g6-reading-3-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "دلالة المفردة",
+      "group": "المفردات",
+      "anchor": "test-g6-reading-4",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-reading-4-a",
+          "expand-test-g6-reading-4-b",
+          "test-g6-reading-4"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g6-reading-4-a",
+          "expand-test-g6-reading-4-b",
+          "fresh28-gap-test-g6-reading-4-fruit"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "غرض تفصيل داعم",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g6-reading-5",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-reading-003",
+          "expand-test-g6-reading-5-a",
+          "expand-test-g6-reading-5-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-reading-003",
+          "expand-test-g6-reading-5-a",
+          "expand-test-g6-reading-5-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "تمييز النصيحة من الحقيقة",
+      "group": "التحليل والتقويم",
+      "anchor": "test-g6-reading-6",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-reading-004",
+          "expand-test-g6-reading-6-a",
+          "expand-test-g6-reading-6-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-reading-004",
+          "expand-test-g6-reading-6-a",
+          "expand-test-g6-reading-6-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "اختيار عنوان",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g6-reading-7",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "test-g6-reading-23",
+          "expand-test-g6-reading-7-a",
+          "expand-test-g6-reading-7-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "test-g6-reading-23",
+          "expand-test-g6-reading-7-a",
+          "expand-test-g6-reading-7-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "العلاقات النصية",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g6-reading-8",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-reading-005",
+          "expand-test-g6-reading-8-a",
+          "expand-test-g6-reading-8-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-reading-005",
+          "expand-test-g6-reading-8-a",
+          "expand-test-g6-reading-8-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "السبب والنتيجة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g6-reading-10",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-reading-10-a",
+          "expand-test-g6-reading-10-b",
+          "test-g6-reading-10"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-reading-10-a",
+          "expand-test-g6-reading-10-b",
+          "fresh28-g6-reading-10-labels"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "معلومة صريحة",
+      "group": "الفهم المباشر",
+      "anchor": "test-g6-reading-11",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "test-g6-reading-14",
+          "expand-test-g6-reading-11-a",
+          "expand-test-g6-reading-11-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "test-g6-reading-14",
+          "expand-test-g6-reading-11-a",
+          "expand-test-g6-reading-11-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "استنتاج",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g6-reading-12",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-reading-12-a",
+          "expand-test-g6-reading-12-b",
+          "test-g6-reading-12"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-reading-12-a",
+          "expand-test-g6-reading-12-b",
+          "fresh28-g6-reading-12-record"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "معنى من السياق",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g6-reading-13",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-reading-006",
+          "expand-test-g6-reading-13-a",
+          "expand-test-g6-reading-13-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-reading-006",
+          "expand-test-g6-reading-13-a",
+          "expand-test-g6-reading-13-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "تقويم واقتراح بديل",
+      "group": "التحليل والتقويم",
+      "anchor": "test-g6-reading-15",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-reading-007",
+          "expand-test-g6-reading-15-a",
+          "expand-test-g6-reading-15-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-reading-007",
+          "expand-test-g6-reading-15-a",
+          "expand-test-g6-reading-15-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "بنية النص",
+      "group": "التحليل والتقويم",
+      "anchor": "test-g6-reading-16",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-reading-008",
+          "expand-test-g6-reading-16-a",
+          "expand-test-g6-reading-16-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-reading-008",
+          "expand-test-g6-reading-16-a",
+          "expand-test-g6-reading-16-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "استخلاص التفاصيل",
+      "group": "الفهم المباشر",
+      "anchor": "test-g6-reading-18",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-reading-009",
+          "expand-test-g6-reading-18-a",
+          "expand-test-g6-reading-18-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-reading-009",
+          "expand-test-g6-reading-18-a",
+          "expand-test-g6-reading-18-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "فهم وظيفة أداة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g6-reading-19",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-reading-19-a",
+          "expand-test-g6-reading-19-b",
+          "test-g6-reading-19"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g6-reading-19-a",
+          "expand-test-g6-reading-19-b",
+          "fresh28-gap-test-g6-reading-19-checklist"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "تفسير عبارة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g6-reading-20",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-reading-20-a",
+          "expand-test-g6-reading-20-b",
+          "test-g6-reading-20"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g6-reading-20-a",
+          "expand-test-g6-reading-20-b",
+          "fresh28-gap-test-g6-reading-20-steps"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "تطبيق",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g6-reading-21",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-reading-21-a",
+          "expand-test-g6-reading-21-b",
+          "test-g6-reading-21"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g6-reading-21-a",
+          "expand-test-g6-reading-21-b",
+          "fresh28-gap-test-g6-reading-21-compare"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "استنتاج علاقة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g6-reading-22",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-reading-22-a",
+          "expand-test-g6-reading-22-b",
+          "test-g6-reading-22"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g6-reading-22-a",
+          "expand-test-g6-reading-22-b",
+          "fresh28-gap-test-g6-reading-22-record"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "استنتاج موقف الكاتب",
+      "group": "التحليل والتقويم",
+      "anchor": "test-g6-reading-24",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-reading-24-a",
+          "expand-test-g6-reading-24-b",
+          "test-g6-reading-24"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g6-reading-24-a",
+          "expand-test-g6-reading-24-b",
+          "fresh28-gap-test-g6-reading-24-technology"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "القيمة المنزلية",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g6-math-25",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-math-25-a",
+          "expand-test-g6-math-25-b",
+          "test-g6-math-25"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "expand-test-g6-math-25-a",
+          "expand-test-g6-math-25-b",
+          "fresh28-g6-math-25-decimal"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "التقريب",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g6-math-26",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-math-26-a",
+          "expand-test-g6-math-26-b",
+          "test-g6-math-26"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-math-26-a",
+          "expand-test-g6-math-26-b",
+          "fresh28-g6-math-26-decimal"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "الكسور المكافئة",
+      "group": "الكسور والنسب",
+      "anchor": "test-g6-math-27",
+      "before": {
+        "total": 6,
+        "supportIds": [
+          "practice-g6-math-001",
+          "retest-g6-math-1",
+          "retest-g6-math-2"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "practice-g6-math-001",
+          "retest-g6-math-1",
+          "retest-g6-math-2"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "الكسور غير الفعلية",
+      "group": "الكسور والنسب",
+      "anchor": "test-g6-math-28",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-math-002",
+          "expand-test-g6-math-28-a",
+          "expand-test-g6-math-28-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-math-002",
+          "expand-test-g6-math-28-a",
+          "expand-test-g6-math-28-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "مقارنة الكسور العشرية",
+      "group": "الكسور والنسب",
+      "anchor": "test-g6-math-29",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-math-003",
+          "expand-test-g6-math-29-a",
+          "expand-test-g6-math-29-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-math-003",
+          "expand-test-g6-math-29-a",
+          "expand-test-g6-math-29-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "جمع الكسور العشرية",
+      "group": "الكسور والنسب",
+      "anchor": "test-g6-math-30",
+      "before": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g6-math-30-a",
+          "expand-test-g6-math-30-b",
+          "gen27-g6-math-decimal-add-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g6-math-30-a",
+          "expand-test-g6-math-30-b",
+          "gen27-g6-math-decimal-add-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "جمع الكسور",
+      "group": "الكسور والنسب",
+      "anchor": "test-g6-math-31",
+      "before": {
+        "total": 36,
+        "supportIds": [
+          "practice-g6-math-004",
+          "expand-test-g6-math-31-a",
+          "expand-test-g6-math-31-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 36,
+        "supportIds": [
+          "practice-g6-math-004",
+          "expand-test-g6-math-31-a",
+          "expand-test-g6-math-31-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "الضرب",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g6-math-32",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-math-32-a",
+          "expand-test-g6-math-32-b",
+          "test-g6-math-32"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-math-32-a",
+          "expand-test-g6-math-32-b",
+          "fresh28-g6-math-32-decimal"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "القسمة",
+      "group": "الأعداد والعمليات",
+      "anchor": "test-g6-math-33",
+      "before": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g6-math-33-a",
+          "expand-test-g6-math-33-b",
+          "gen27-g6-math-division-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g6-math-33-a",
+          "expand-test-g6-math-33-b",
+          "gen27-g6-math-division-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "النسبة والتناسب",
+      "group": "الكسور والنسب",
+      "anchor": "test-g6-math-34",
+      "before": {
+        "total": 36,
+        "supportIds": [
+          "practice-g6-math-005",
+          "expand-test-g6-math-34-a",
+          "expand-test-g6-math-34-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 36,
+        "supportIds": [
+          "practice-g6-math-005",
+          "expand-test-g6-math-34-a",
+          "expand-test-g6-math-34-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "النسبة المئوية",
+      "group": "الكسور والنسب",
+      "anchor": "test-g6-math-35",
+      "before": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g6-math-35-a",
+          "expand-test-g6-math-35-b",
+          "gen27-g6-math-percent-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g6-math-35-a",
+          "expand-test-g6-math-35-b",
+          "gen27-g6-math-percent-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "المتوسط الحسابي",
+      "group": "البيانات والاحتمال",
+      "anchor": "test-g6-math-36",
+      "before": {
+        "total": 36,
+        "supportIds": [
+          "practice-g6-math-006",
+          "expand-test-g6-math-36-a",
+          "expand-test-g6-math-36-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 36,
+        "supportIds": [
+          "practice-g6-math-006",
+          "expand-test-g6-math-36-a",
+          "expand-test-g6-math-36-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "المحيط",
+      "group": "القياس والهندسة",
+      "anchor": "test-g6-math-37",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-math-37-a",
+          "expand-test-g6-math-37-b",
+          "test-g6-math-37"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-math-37-a",
+          "expand-test-g6-math-37-b",
+          "fresh28-g6-math-37-unknown"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "المساحة",
+      "group": "القياس والهندسة",
+      "anchor": "test-g6-math-38",
+      "before": {
+        "total": 36,
+        "supportIds": [
+          "practice-g6-math-007",
+          "expand-test-g6-math-38-a",
+          "expand-test-g6-math-38-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 36,
+        "supportIds": [
+          "practice-g6-math-007",
+          "expand-test-g6-math-38-a",
+          "expand-test-g6-math-38-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "الحجم",
+      "group": "القياس والهندسة",
+      "anchor": "test-g6-math-39",
+      "before": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g6-math-39-a",
+          "expand-test-g6-math-39-b",
+          "gen27-g6-math-volume-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g6-math-39-a",
+          "expand-test-g6-math-39-b",
+          "gen27-g6-math-volume-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "الزوايا",
+      "group": "القياس والهندسة",
+      "anchor": "test-g6-math-40",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-math-008",
+          "expand-test-g6-math-40-a",
+          "expand-test-g6-math-40-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-math-008",
+          "expand-test-g6-math-40-a",
+          "expand-test-g6-math-40-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "تصنيف الأشكال",
+      "group": "القياس والهندسة",
+      "anchor": "test-g6-math-41",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-math-41-a",
+          "expand-test-g6-math-41-b",
+          "test-g6-math-41"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g6-math-41-a",
+          "expand-test-g6-math-41-b",
+          "fresh28-gap-test-g6-math-41-inclusive-square"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "تحليل البيانات",
+      "group": "البيانات والاحتمال",
+      "anchor": "test-g6-math-42",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-math-42-a",
+          "expand-test-g6-math-42-b",
+          "test-g6-math-42"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g6-math-42-a",
+          "expand-test-g6-math-42-b",
+          "fresh28-gap-test-g6-math-42-mean"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "الاحتمال",
+      "group": "البيانات والاحتمال",
+      "anchor": "test-g6-math-43",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-math-43-a",
+          "expand-test-g6-math-43-b",
+          "test-g6-math-43"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-math-43-a",
+          "expand-test-g6-math-43-b",
+          "fresh28-g6-math-43-certain"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "التعبيرات الجبرية",
+      "group": "الجبر",
+      "anchor": "test-g6-math-44",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-math-009",
+          "expand-test-g6-math-44-a",
+          "expand-test-g6-math-44-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-math-009",
+          "expand-test-g6-math-44-a",
+          "expand-test-g6-math-44-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "خاصية التوزيع",
+      "group": "الجبر",
+      "anchor": "test-g6-math-45",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-math-45-a",
+          "expand-test-g6-math-45-b",
+          "test-g6-math-45"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-math-45-a",
+          "expand-test-g6-math-45-b",
+          "fresh28-g6-math-45-expression"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "المعدل",
+      "group": "الكسور والنسب",
+      "anchor": "test-g6-math-46",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-math-46-a",
+          "expand-test-g6-math-46-b",
+          "test-g6-math-46"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-math-46-a",
+          "expand-test-g6-math-46-b",
+          "fresh28-g6-math-46-unit-rate"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "التناسب",
+      "group": "الكسور والنسب",
+      "anchor": "test-g6-math-47",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-math-47-a",
+          "expand-test-g6-math-47-b",
+          "test-g6-math-47"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-math-47-a",
+          "expand-test-g6-math-47-b",
+          "fresh28-g6-math-47-table"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "تطبيق النسبة المئوية",
+      "group": "الكسور والنسب",
+      "anchor": "test-g6-math-48",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-math-48-a",
+          "expand-test-g6-math-48-b",
+          "test-g6-math-48"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g6-math-48-a",
+          "expand-test-g6-math-48-b",
+          "fresh28-gap-test-g6-math-48-discount"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "التركيب والوظيفة",
+      "group": "علوم الحياة",
+      "anchor": "test-g6-science-49",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-science-49-a",
+          "expand-test-g6-science-49-b",
+          "test-g6-science-49"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-science-49-a",
+          "expand-test-g6-science-49-b",
+          "fresh28-g6-science-tissue-unit"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "الخلية النباتية",
+      "group": "علوم الحياة",
+      "anchor": "test-g6-science-50",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-science-001",
+          "expand-test-g6-science-50-a",
+          "expand-test-g6-science-50-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-science-001",
+          "expand-test-g6-science-50-a",
+          "expand-test-g6-science-50-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "أجهزة الجسم",
+      "group": "علوم الحياة",
+      "anchor": "test-g6-science-51",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-science-002",
+          "expand-test-g6-science-51-a",
+          "expand-test-g6-science-51-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-science-002",
+          "expand-test-g6-science-51-a",
+          "expand-test-g6-science-51-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تركيب النبات ووظيفته",
+      "group": "علوم الحياة",
+      "anchor": "test-g6-science-52",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-science-52-a",
+          "expand-test-g6-science-52-b",
+          "test-g6-science-52"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-science-52-a",
+          "expand-test-g6-science-52-b",
+          "fresh28-g6-science-stem-transport"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "العلاقات البيئية",
+      "group": "علوم الحياة",
+      "anchor": "test-g6-science-53",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-science-53-a",
+          "expand-test-g6-science-53-b",
+          "test-g6-science-53"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g6-science-53-a",
+          "expand-test-g6-science-53-b",
+          "fresh28-gap-test-g6-science-53-competition"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "السلاسل الغذائية",
+      "group": "علوم الحياة",
+      "anchor": "test-g6-science-54",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-science-003",
+          "expand-test-g6-science-54-a",
+          "expand-test-g6-science-54-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-science-003",
+          "expand-test-g6-science-54-a",
+          "expand-test-g6-science-54-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تغيرات المادة",
+      "group": "المادة والطاقة",
+      "anchor": "test-g6-science-55",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-science-004",
+          "expand-test-g6-science-55-a",
+          "expand-test-g6-science-55-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-science-004",
+          "expand-test-g6-science-55-a",
+          "expand-test-g6-science-55-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "حالات المادة",
+      "group": "المادة والطاقة",
+      "anchor": "test-g6-science-56",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-science-005",
+          "expand-test-g6-science-56-a",
+          "expand-test-g6-science-56-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-science-005",
+          "expand-test-g6-science-56-a",
+          "expand-test-g6-science-56-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "الطاقة الحرارية",
+      "group": "المادة والطاقة",
+      "anchor": "test-g6-science-57",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-science-57-a",
+          "expand-test-g6-science-57-b",
+          "test-g6-science-57"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-science-57-a",
+          "expand-test-g6-science-57-b",
+          "fresh28-g6-science-thermal-direction"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "القوى والحركة",
+      "group": "المادة والطاقة",
+      "anchor": "test-g6-science-58",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-science-006",
+          "expand-test-g6-science-58-a",
+          "expand-test-g6-science-58-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-science-006",
+          "expand-test-g6-science-58-a",
+          "expand-test-g6-science-58-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "القوة والتسارع",
+      "group": "المادة والطاقة",
+      "anchor": "test-g6-science-59",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-science-59-a",
+          "expand-test-g6-science-59-b",
+          "test-g6-science-59"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-science-59-a",
+          "expand-test-g6-science-59-b",
+          "fresh28-g6-science-equal-mass-force"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "مصادر الطاقة",
+      "group": "المادة والطاقة",
+      "anchor": "test-g6-science-60",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-science-60-a",
+          "expand-test-g6-science-60-b",
+          "test-g6-science-60"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-science-60-a",
+          "expand-test-g6-science-60-b",
+          "fresh28-g6-science-solar-food"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "دورة الصخور",
+      "group": "الأرض والفضاء",
+      "anchor": "test-g6-science-61",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-science-007",
+          "expand-test-g6-science-61-a",
+          "expand-test-g6-science-61-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-science-007",
+          "expand-test-g6-science-61-a",
+          "expand-test-g6-science-61-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "الطقس",
+      "group": "الأرض والفضاء",
+      "anchor": "test-g6-science-62",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-science-008",
+          "expand-test-g6-science-62-a",
+          "expand-test-g6-science-62-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-science-008",
+          "expand-test-g6-science-62-a",
+          "expand-test-g6-science-62-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "دورة الماء",
+      "group": "الأرض والفضاء",
+      "anchor": "test-g6-science-63",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-science-009",
+          "expand-test-g6-science-63-a",
+          "expand-test-g6-science-63-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-science-009",
+          "expand-test-g6-science-63-a",
+          "expand-test-g6-science-63-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "النظام الشمسي",
+      "group": "الأرض والفضاء",
+      "anchor": "test-g6-science-64",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-science-010",
+          "expand-test-g6-science-64-a",
+          "expand-test-g6-science-64-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-science-010",
+          "expand-test-g6-science-64-a",
+          "expand-test-g6-science-64-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تصميم التجربة",
+      "group": "الاستقصاء العلمي",
+      "anchor": "test-g6-science-65",
+      "before": {
+        "total": 5,
+        "supportIds": [
+          "retest-g6-science-1",
+          "retest-g6-science-2",
+          "expand-test-g6-science-65-a"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "retest-g6-science-1",
+          "retest-g6-science-2",
+          "expand-test-g6-science-65-a"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "المتغيرات",
+      "group": "الاستقصاء العلمي",
+      "anchor": "test-g6-science-66",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-science-66-a",
+          "expand-test-g6-science-66-b",
+          "test-g6-science-66"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-science-66-a",
+          "expand-test-g6-science-66-b",
+          "fresh28-g6-science-identify-independent"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تفسير النتائج",
+      "group": "الاستقصاء العلمي",
+      "anchor": "test-g6-science-67",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-science-67-a",
+          "expand-test-g6-science-67-b",
+          "test-g6-science-67"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-science-67-a",
+          "expand-test-g6-science-67-b",
+          "fresh28-g6-science-limited-conclusion"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "التكيف",
+      "group": "علوم الحياة",
+      "anchor": "test-g6-science-68",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-science-68-a",
+          "expand-test-g6-science-68-b",
+          "test-g6-science-68"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g6-science-68-a",
+          "expand-test-g6-science-68-b",
+          "fresh28-g6-science-webbed-feet"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تغيرات النظام البيئي",
+      "group": "علوم الحياة",
+      "anchor": "test-g6-science-69",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-science-69-a",
+          "expand-test-g6-science-69-b",
+          "test-g6-science-69"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g6-science-69-a",
+          "expand-test-g6-science-69-b",
+          "fresh28-gap-test-g6-science-69-habitat-loss"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تمثيل البيانات",
+      "group": "الاستقصاء العلمي",
+      "anchor": "test-g6-science-70",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g6-science-70-a",
+          "expand-test-g6-science-70-b",
+          "test-g6-science-70"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g6-science-70-a",
+          "expand-test-g6-science-70-b",
+          "fresh28-gap-test-g6-science-70-bar-choice"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "تحديد الحجة الرئيسة",
+      "group": "التحليل والتقويم",
+      "anchor": "test-g9-reading-1",
+      "before": {
+        "total": 6,
+        "supportIds": [
+          "practice-g9-reading-001",
+          "retest-g9-reading-1",
+          "retest-g9-reading-2"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "practice-g9-reading-001",
+          "retest-g9-reading-1",
+          "retest-g9-reading-2"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "استخلاص الشروط",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g9-reading-2",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-reading-002",
+          "expand-test-g9-reading-2-a",
+          "expand-test-g9-reading-2-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-reading-002",
+          "expand-test-g9-reading-2-a",
+          "expand-test-g9-reading-2-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "تحليل الحجة",
+      "group": "التحليل والتقويم",
+      "anchor": "test-g9-reading-3",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-reading-003",
+          "expand-test-g9-reading-3-a",
+          "expand-test-g9-reading-3-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "practice-g9-reading-003",
+          "expand-test-g9-reading-3-a",
+          "expand-test-g9-reading-3-b"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "معلومة صريحة",
+      "group": "الفهم المباشر",
+      "anchor": "test-g9-reading-4",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-4-a",
+          "expand-test-g9-reading-4-b",
+          "test-g9-reading-4"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-4-a",
+          "expand-test-g9-reading-4-b",
+          "fresh28-gap-test-g9-reading-4-observation-log"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "دلالة المفردة",
+      "group": "المفردات",
+      "anchor": "test-g9-reading-5",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-reading-005",
+          "expand-test-g9-reading-5-a",
+          "expand-test-g9-reading-5-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-reading-005",
+          "expand-test-g9-reading-5-a",
+          "expand-test-g9-reading-5-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "تقويم موقف الكاتب",
+      "group": "التحليل والتقويم",
+      "anchor": "test-g9-reading-6",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-6-a",
+          "expand-test-g9-reading-6-b",
+          "test-g9-reading-6"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-6-a",
+          "expand-test-g9-reading-6-b",
+          "fresh28-gap-test-g9-reading-6-open-book"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "تقييم الأدلة",
+      "group": "التحليل والتقويم",
+      "anchor": "test-g9-reading-7",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-reading-004",
+          "expand-test-g9-reading-7-a",
+          "expand-test-g9-reading-7-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "practice-g9-reading-004",
+          "expand-test-g9-reading-7-a",
+          "expand-test-g9-reading-7-b"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "اقتراح عنوان",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g9-reading-8",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-reading-006",
+          "expand-test-g9-reading-8-a",
+          "expand-test-g9-reading-8-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-reading-006",
+          "expand-test-g9-reading-8-a",
+          "expand-test-g9-reading-8-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "الفكرة الرئيسة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g9-reading-9",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-9-a",
+          "expand-test-g9-reading-9-b",
+          "test-g9-reading-9"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-9-a",
+          "expand-test-g9-reading-9-b",
+          "fresh28-gap-test-g9-reading-9-reader-feedback"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "تحليل تمثيل البيانات",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g9-reading-10",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-10-a",
+          "expand-test-g9-reading-10-b",
+          "test-g9-reading-10"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-10-a",
+          "expand-test-g9-reading-10-b",
+          "fresh28-gap-test-g9-reading-10-truncated-axis"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "غرض السؤال",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g9-reading-11",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-11-a",
+          "expand-test-g9-reading-11-b",
+          "test-g9-reading-11"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-11-a",
+          "expand-test-g9-reading-11-b",
+          "fresh28-gap-test-g9-reading-11-rhetorical-access"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "تطبيق",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g9-reading-12",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-12-a",
+          "expand-test-g9-reading-12-b",
+          "test-g9-reading-12"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-12-a",
+          "expand-test-g9-reading-12-b",
+          "fresh28-gap-test-g9-reading-12-observation-inference"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "العلاقات النصية",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g9-reading-13",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-13-a",
+          "expand-test-g9-reading-13-b",
+          "test-g9-reading-13"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-13-a",
+          "expand-test-g9-reading-13-b",
+          "fresh28-gap-test-g9-reading-13-concession"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "المفردات",
+      "group": "المفردات",
+      "anchor": "test-g9-reading-14",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-14-a",
+          "expand-test-g9-reading-14-b",
+          "test-g9-reading-14"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-14-a",
+          "expand-test-g9-reading-14-b",
+          "fresh28-gap-test-g9-reading-14-concise"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "تمييز التفاصيل",
+      "group": "الفهم المباشر",
+      "anchor": "test-g9-reading-15",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-15-a",
+          "expand-test-g9-reading-15-b",
+          "test-g9-reading-15"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-15-a",
+          "expand-test-g9-reading-15-b",
+          "fresh28-gap-test-g9-reading-15-observation-opinion"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "استنتاج النبرة",
+      "group": "التحليل والتقويم",
+      "anchor": "test-g9-reading-16",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-reading-007",
+          "expand-test-g9-reading-16-a",
+          "expand-test-g9-reading-16-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-reading-007",
+          "expand-test-g9-reading-16-a",
+          "expand-test-g9-reading-16-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "السبب والنتيجة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g9-reading-17",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-17-a",
+          "expand-test-g9-reading-17-b",
+          "test-g9-reading-17"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-17-a",
+          "expand-test-g9-reading-17-b",
+          "fresh28-gap-test-g9-reading-17-gate-delay"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "تحليل منهج حل المشكلة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g9-reading-18",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-18-a",
+          "expand-test-g9-reading-18-b",
+          "test-g9-reading-18"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-18-a",
+          "expand-test-g9-reading-18-b",
+          "fresh28-gap-test-g9-reading-18-missing-files"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "استخلاص التفاصيل",
+      "group": "الفهم المباشر",
+      "anchor": "test-g9-reading-19",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-19-a",
+          "expand-test-g9-reading-19-b",
+          "test-g9-reading-19"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-19-a",
+          "expand-test-g9-reading-19-b",
+          "fresh28-gap-test-g9-reading-19-workshop-schedule"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "استنتاج",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g9-reading-20",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-20-a",
+          "expand-test-g9-reading-20-b",
+          "test-g9-reading-20"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-20-a",
+          "expand-test-g9-reading-20-b",
+          "fresh28-gap-test-g9-reading-20-revision-notebook"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "تحليل البنية",
+      "group": "التحليل والتقويم",
+      "anchor": "test-g9-reading-21",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-reading-008",
+          "expand-test-g9-reading-21-a",
+          "expand-test-g9-reading-21-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-reading-008",
+          "expand-test-g9-reading-21-a",
+          "expand-test-g9-reading-21-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "معنى من السياق",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g9-reading-22",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-reading-009",
+          "expand-test-g9-reading-22-a",
+          "expand-test-g9-reading-22-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-reading-009",
+          "expand-test-g9-reading-22-a",
+          "expand-test-g9-reading-22-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "تقويم واقتراح",
+      "group": "التحليل والتقويم",
+      "anchor": "test-g9-reading-23",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-23-a",
+          "expand-test-g9-reading-23-b",
+          "test-g9-reading-23"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-23-a",
+          "expand-test-g9-reading-23-b",
+          "fresh28-gap-test-g9-reading-23-survey-inclusion"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "استنتاج قيمة",
+      "group": "الفهم والاستنتاج",
+      "anchor": "test-g9-reading-24",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-reading-24-a",
+          "expand-test-g9-reading-24-b",
+          "test-g9-reading-24"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-reading-24-a",
+          "expand-test-g9-reading-24-b",
+          "fresh28-gap-test-g9-reading-24-shared-credit"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "الأعداد الصحيحة",
+      "group": "الأعداد والنسب",
+      "anchor": "test-g9-math-25",
+      "before": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g9-math-25-a",
+          "expand-test-g9-math-25-b",
+          "gen27-g9-math-integers-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g9-math-25-a",
+          "expand-test-g9-math-25-b",
+          "gen27-g9-math-integers-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "الأعداد النسبية",
+      "group": "الأعداد والنسب",
+      "anchor": "test-g9-math-26",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-math-26-a",
+          "expand-test-g9-math-26-b",
+          "test-g9-math-26"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-math-26-a",
+          "expand-test-g9-math-26-b",
+          "fresh28-g9-math-26-negative-fraction"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "تبسيط العبارات",
+      "group": "الجبر والدوال",
+      "anchor": "test-g9-math-27",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-math-27-a",
+          "expand-test-g9-math-27-b",
+          "test-g9-math-27"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-math-27-a",
+          "expand-test-g9-math-27-b",
+          "fresh28-g9-math-27-like-terms"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "المعادلات الخطية",
+      "group": "الجبر والدوال",
+      "anchor": "test-g9-math-28",
+      "before": {
+        "total": 38,
+        "supportIds": [
+          "practice-g9-math-001",
+          "retest-g9-math-1",
+          "retest-g9-math-2"
+        ],
+        "available": 34,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 38,
+        "supportIds": [
+          "practice-g9-math-001",
+          "retest-g9-math-1",
+          "retest-g9-math-2"
+        ],
+        "available": 34,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "الدوال الخطية",
+      "group": "الجبر والدوال",
+      "anchor": "test-g9-math-29",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-math-29-a",
+          "expand-test-g9-math-29-b",
+          "test-g9-math-29"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-math-29-a",
+          "expand-test-g9-math-29-b",
+          "fresh28-g9-math-29-rule"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "الميل",
+      "group": "الجبر والدوال",
+      "anchor": "test-g9-math-30",
+      "before": {
+        "total": 36,
+        "supportIds": [
+          "practice-g9-math-002",
+          "expand-test-g9-math-30-a",
+          "expand-test-g9-math-30-b"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 36,
+        "supportIds": [
+          "practice-g9-math-002",
+          "expand-test-g9-math-30-a",
+          "expand-test-g9-math-30-b"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "العلاقات الخطية",
+      "group": "الجبر والدوال",
+      "anchor": "test-g9-math-31",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-math-31-a",
+          "expand-test-g9-math-31-b",
+          "test-g9-math-31"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-math-31-a",
+          "expand-test-g9-math-31-b",
+          "fresh28-gap-test-g9-math-31-rate-table"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "الأنظمة الخطية",
+      "group": "الجبر والدوال",
+      "anchor": "test-g9-math-32",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-math-003",
+          "expand-test-g9-math-32-a",
+          "expand-test-g9-math-32-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-math-003",
+          "expand-test-g9-math-32-a",
+          "expand-test-g9-math-32-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "نظرية فيثاغورس",
+      "group": "الهندسة",
+      "anchor": "test-g9-math-33",
+      "before": {
+        "total": 36,
+        "supportIds": [
+          "practice-g9-math-004",
+          "expand-test-g9-math-33-a",
+          "expand-test-g9-math-33-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 36,
+        "supportIds": [
+          "practice-g9-math-004",
+          "expand-test-g9-math-33-a",
+          "expand-test-g9-math-33-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "هندسة المثلث",
+      "group": "الهندسة",
+      "anchor": "test-g9-math-34",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-math-34-a",
+          "expand-test-g9-math-34-b",
+          "test-g9-math-34"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-math-34-a",
+          "expand-test-g9-math-34-b",
+          "fresh28-g9-math-34-angle"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "الزوايا",
+      "group": "الهندسة",
+      "anchor": "test-g9-math-35",
+      "before": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g9-math-35-a",
+          "expand-test-g9-math-35-b",
+          "gen27-g9-math-angles-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g9-math-35-a",
+          "expand-test-g9-math-35-b",
+          "gen27-g9-math-angles-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "مساحة الدائرة",
+      "group": "الهندسة",
+      "anchor": "test-g9-math-36",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-math-36-a",
+          "expand-test-g9-math-36-b",
+          "test-g9-math-36"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-math-36-a",
+          "expand-test-g9-math-36-b",
+          "fresh28-g9-math-36-diameter"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "التشابه",
+      "group": "الهندسة",
+      "anchor": "test-g9-math-37",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-math-37-a",
+          "expand-test-g9-math-37-b",
+          "test-g9-math-37"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-math-37-a",
+          "expand-test-g9-math-37-b",
+          "fresh28-gap-test-g9-math-37-correspondence"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "التحويلات الهندسية",
+      "group": "الهندسة",
+      "anchor": "test-g9-math-38",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-math-005",
+          "expand-test-g9-math-38-a",
+          "expand-test-g9-math-38-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-math-005",
+          "expand-test-g9-math-38-a",
+          "expand-test-g9-math-38-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "المتوسط",
+      "group": "البيانات والاحتمال",
+      "anchor": "test-g9-math-39",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-math-39-a",
+          "expand-test-g9-math-39-b",
+          "test-g9-math-39"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-math-39-a",
+          "expand-test-g9-math-39-b",
+          "fresh28-gap-test-g9-math-39-missing-value"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "الوسيط",
+      "group": "البيانات والاحتمال",
+      "anchor": "test-g9-math-40",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-math-006",
+          "expand-test-g9-math-40-a",
+          "expand-test-g9-math-40-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-math-006",
+          "expand-test-g9-math-40-a",
+          "expand-test-g9-math-40-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "الاحتمال المتمم",
+      "group": "البيانات والاحتمال",
+      "anchor": "test-g9-math-41",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-math-007",
+          "expand-test-g9-math-41-a",
+          "expand-test-g9-math-41-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-math-007",
+          "expand-test-g9-math-41-a",
+          "expand-test-g9-math-41-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "الاحتمال",
+      "group": "البيانات والاحتمال",
+      "anchor": "test-g9-math-42",
+      "before": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g9-math-42-a",
+          "expand-test-g9-math-42-b",
+          "gen27-g9-math-probability-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g9-math-42-a",
+          "expand-test-g9-math-42-b",
+          "gen27-g9-math-probability-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "المدى",
+      "group": "البيانات والاحتمال",
+      "anchor": "test-g9-math-43",
+      "before": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g9-math-43-a",
+          "expand-test-g9-math-43-b",
+          "gen27-g9-math-range-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 35,
+        "supportIds": [
+          "expand-test-g9-math-43-a",
+          "expand-test-g9-math-43-b",
+          "gen27-g9-math-range-01"
+        ],
+        "available": 31,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "النسبة المئوية",
+      "group": "الأعداد والنسب",
+      "anchor": "test-g9-math-44",
+      "before": {
+        "total": 36,
+        "supportIds": [
+          "practice-g9-math-008",
+          "expand-test-g9-math-44-a",
+          "expand-test-g9-math-44-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      },
+      "after": {
+        "total": 36,
+        "supportIds": [
+          "practice-g9-math-008",
+          "expand-test-g9-math-44-a",
+          "expand-test-g9-math-44-b"
+        ],
+        "available": 32,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "النسبة والتغير",
+      "group": "الأعداد والنسب",
+      "anchor": "test-g9-math-45",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-math-45-a",
+          "expand-test-g9-math-45-b",
+          "test-g9-math-45"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-math-45-a",
+          "expand-test-g9-math-45-b",
+          "fresh28-gap-test-g9-math-45-increase-percent"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "المعدل",
+      "group": "الأعداد والنسب",
+      "anchor": "test-g9-math-46",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-math-46-a",
+          "expand-test-g9-math-46-b",
+          "test-g9-math-46"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-math-46-a",
+          "expand-test-g9-math-46-b",
+          "fresh28-gap-test-g9-math-46-hours-rate"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "المتباينات",
+      "group": "الجبر والدوال",
+      "anchor": "test-g9-math-47",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-math-47-a",
+          "expand-test-g9-math-47-b",
+          "test-g9-math-47"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-math-47-a",
+          "expand-test-g9-math-47-b",
+          "fresh28-g9-math-47-negative"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "تمثيل البيانات",
+      "group": "البيانات والاحتمال",
+      "anchor": "test-g9-math-48",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-math-48-a",
+          "expand-test-g9-math-48-b",
+          "test-g9-math-48"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-math-48-a",
+          "expand-test-g9-math-48-b",
+          "fresh28-gap-test-g9-math-48-bar-change"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الوراثة",
+      "group": "علوم الحياة",
+      "anchor": "test-g9-science-49",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-science-49-a",
+          "expand-test-g9-science-49-b",
+          "test-g9-science-49"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-science-49-a",
+          "expand-test-g9-science-49-b",
+          "fresh28-g9-science-gene-dna"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الانقسام الخلوي",
+      "group": "علوم الحياة",
+      "anchor": "test-g9-science-50",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-science-001",
+          "expand-test-g9-science-50-a",
+          "expand-test-g9-science-50-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-science-001",
+          "expand-test-g9-science-50-a",
+          "expand-test-g9-science-50-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الوراثة المندلية",
+      "group": "علوم الحياة",
+      "anchor": "test-g9-science-51",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-science-002",
+          "expand-test-g9-science-51-a",
+          "expand-test-g9-science-51-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-science-002",
+          "expand-test-g9-science-51-a",
+          "expand-test-g9-science-51-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "التكيف والانتخاب الطبيعي",
+      "group": "علوم الحياة",
+      "anchor": "test-g9-science-52",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-science-003",
+          "expand-test-g9-science-52-a",
+          "expand-test-g9-science-52-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-science-003",
+          "expand-test-g9-science-52-a",
+          "expand-test-g9-science-52-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الأنظمة البيئية",
+      "group": "علوم الحياة",
+      "anchor": "test-g9-science-53",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-science-53-a",
+          "expand-test-g9-science-53-b",
+          "test-g9-science-53"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-science-53-a",
+          "expand-test-g9-science-53-b",
+          "fresh28-gap-test-g9-science-53-foodweb"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الأنظمة الأرضية",
+      "group": "الأرض والفضاء",
+      "anchor": "test-g9-science-54",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-science-54-a",
+          "expand-test-g9-science-54-b",
+          "test-g9-science-54"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-science-54-a",
+          "expand-test-g9-science-54-b",
+          "fresh28-gap-test-g9-science-54-rain-rock"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "بنية الذرة",
+      "group": "المادة والطاقة",
+      "anchor": "test-g9-science-55",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-science-004",
+          "expand-test-g9-science-55-a",
+          "expand-test-g9-science-55-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-science-004",
+          "expand-test-g9-science-55-a",
+          "expand-test-g9-science-55-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الشحنة الكهربائية",
+      "group": "المادة والطاقة",
+      "anchor": "test-g9-science-56",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-science-56-a",
+          "expand-test-g9-science-56-b",
+          "test-g9-science-56"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-science-56-a",
+          "expand-test-g9-science-56-b",
+          "fresh28-g9-science-charge-model"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "التغيرات الكيميائية",
+      "group": "المادة والطاقة",
+      "anchor": "test-g9-science-57",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-science-57-a",
+          "expand-test-g9-science-57-b",
+          "test-g9-science-57"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-science-57-a",
+          "expand-test-g9-science-57-b",
+          "fresh28-g9-science-chemical-comparison"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "حفظ الكتلة",
+      "group": "المادة والطاقة",
+      "anchor": "test-g9-science-58",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-science-005",
+          "expand-test-g9-science-58-a",
+          "expand-test-g9-science-58-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-science-005",
+          "expand-test-g9-science-58-a",
+          "expand-test-g9-science-58-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الأحماض والقواعد",
+      "group": "المادة والطاقة",
+      "anchor": "test-g9-science-59",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-science-006",
+          "expand-test-g9-science-59-a",
+          "expand-test-g9-science-59-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-science-006",
+          "expand-test-g9-science-59-a",
+          "expand-test-g9-science-59-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الحركة",
+      "group": "المادة والطاقة",
+      "anchor": "test-g9-science-60",
+      "before": {
+        "total": 5,
+        "supportIds": [
+          "retest-g9-science-1",
+          "retest-g9-science-2",
+          "expand-test-g9-science-60-a"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "retest-g9-science-1",
+          "retest-g9-science-2",
+          "expand-test-g9-science-60-a"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "قوانين نيوتن",
+      "group": "المادة والطاقة",
+      "anchor": "test-g9-science-61",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-science-61-a",
+          "expand-test-g9-science-61-b",
+          "test-g9-science-61"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-science-61-a",
+          "expand-test-g9-science-61-b",
+          "fresh28-gap-test-g9-science-61-acceleration"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الطاقة",
+      "group": "المادة والطاقة",
+      "anchor": "test-g9-science-62",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-science-62-a",
+          "expand-test-g9-science-62-b",
+          "test-g9-science-62"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-science-62-a",
+          "expand-test-g9-science-62-b",
+          "fresh28-g9-science-height-potential"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الدوائر الكهربائية",
+      "group": "المادة والطاقة",
+      "anchor": "test-g9-science-63",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-science-007",
+          "expand-test-g9-science-63-a",
+          "expand-test-g9-science-63-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-science-007",
+          "expand-test-g9-science-63-a",
+          "expand-test-g9-science-63-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الموجات",
+      "group": "المادة والطاقة",
+      "anchor": "test-g9-science-64",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-science-64-a",
+          "expand-test-g9-science-64-b",
+          "test-g9-science-64"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-science-64-a",
+          "expand-test-g9-science-64-b",
+          "fresh28-g9-science-vacuum-signals"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الصفائح التكتونية",
+      "group": "الأرض والفضاء",
+      "anchor": "test-g9-science-65",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-science-008",
+          "expand-test-g9-science-65-a",
+          "expand-test-g9-science-65-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-science-008",
+          "expand-test-g9-science-65-a",
+          "expand-test-g9-science-65-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الأدلة الجيولوجية",
+      "group": "الأرض والفضاء",
+      "anchor": "test-g9-science-66",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-science-66-a",
+          "expand-test-g9-science-66-b",
+          "test-g9-science-66"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-test-g9-science-66-a",
+          "expand-test-g9-science-66-b",
+          "fresh28-gap-test-g9-science-66-layers"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الأرض والفضاء",
+      "group": "الأرض والفضاء",
+      "anchor": "test-g9-science-67",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-science-67-a",
+          "expand-test-g9-science-67-b",
+          "test-g9-science-67"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-science-67-a",
+          "expand-test-g9-science-67-b",
+          "fresh28-g9-science-opposite-seasons"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تصميم التجربة",
+      "group": "الاستقصاء العلمي",
+      "anchor": "test-g9-science-68",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-science-68-a",
+          "expand-test-g9-science-68-b",
+          "test-g9-science-68"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-science-68-a",
+          "expand-test-g9-science-68-b",
+          "fresh28-g9-science-fertilizer-controls"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الموثوقية",
+      "group": "الاستقصاء العلمي",
+      "anchor": "test-g9-science-69",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-science-69-a",
+          "expand-test-g9-science-69-b",
+          "test-g9-science-69"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-science-69-a",
+          "expand-test-g9-science-69-b",
+          "fresh28-g9-science-repeatability-table"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تفسير البيانات",
+      "group": "الاستقصاء العلمي",
+      "anchor": "test-g9-science-70",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-test-g9-science-70-a",
+          "expand-test-g9-science-70-b",
+          "test-g9-science-70"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-test-g9-science-70-a",
+          "expand-test-g9-science-70-b",
+          "fresh28-g9-science-confound-weather"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "فهم التعبير الجميل",
+      "group": "النقد والتقويم",
+      "anchor": "supp-g3-reading-001",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g3-reading-001-a",
+          "expand-supp-g3-reading-001-b",
+          "supp-g3-reading-001"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g3-reading-001-a",
+          "expand-supp-g3-reading-001-b",
+          "fresh28-gap-supp-g3-reading-001-smile"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "تقويم سلوك مع التعليل",
+      "group": "النقد والتقويم",
+      "anchor": "supp-g3-reading-002",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g3-reading-005",
+          "expand-supp-g3-reading-002-a",
+          "expand-supp-g3-reading-002-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g3-reading-005",
+          "expand-supp-g3-reading-002-a",
+          "expand-supp-g3-reading-002-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "استخدام خاصية الإبدال",
+      "group": "الجبر والتحليل",
+      "anchor": "supp-g3-math-001",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g3-math-001-a",
+          "expand-supp-g3-math-001-b",
+          "supp-g3-math-001"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g3-math-001-a",
+          "expand-supp-g3-math-001-b",
+          "fresh28-gap-supp-g3-math-001-addition-swap"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "التحقق بالعلاقة بين الضرب والقسمة",
+      "group": "الجبر والتحليل",
+      "anchor": "supp-g3-math-002",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g3-math-002-a",
+          "expand-supp-g3-math-002-b",
+          "supp-g3-math-002"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g3-math-002-a",
+          "expand-supp-g3-math-002-b",
+          "fresh28-gap-supp-g3-math-002-inverse-check"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "مقارنة الكسور المتساوية المقام",
+      "group": "الأعداد والعمليات",
+      "anchor": "supp-g3-math-003",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g3-math-003-a",
+          "expand-supp-g3-math-003-b",
+          "supp-g3-math-003"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g3-math-003-a",
+          "expand-supp-g3-math-003-b",
+          "fresh28-gap-supp-g3-math-003-larger-numerator"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "إيجاد المساحة بعدّ المربعات",
+      "group": "الهندسة والقياس",
+      "anchor": "supp-g3-math-004",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g3-math-004-a",
+          "expand-supp-g3-math-004-b",
+          "supp-g3-math-004"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g3-math-004-a",
+          "expand-supp-g3-math-004-b",
+          "fresh28-gap-supp-g3-math-004-unit-count"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "تحديد نوع النص وغرضه",
+      "group": "الفهم والتحليل",
+      "anchor": "supp-g6-reading-001",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-reading-001-a",
+          "expand-supp-g6-reading-001-b",
+          "supp-g6-reading-001"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-reading-001-a",
+          "expand-supp-g6-reading-001-b",
+          "fresh28-gap-supp-g6-reading-001-instructions"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "تقويم اكتمال المعلومات",
+      "group": "النقد والتقويم",
+      "anchor": "supp-g6-reading-002",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-reading-010",
+          "expand-supp-g6-reading-002-a",
+          "expand-supp-g6-reading-002-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-reading-010",
+          "expand-supp-g6-reading-002-a",
+          "expand-supp-g6-reading-002-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "تطبيق القاسم المشترك الأكبر",
+      "group": "الأعداد والعمليات",
+      "anchor": "supp-g6-math-001",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-math-001-a",
+          "expand-supp-g6-math-001-b",
+          "supp-g6-math-001"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-math-001-a",
+          "expand-supp-g6-math-001-b",
+          "fresh28-gap-supp-g6-math-001-equal-bags"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "تطبيق المضاعف المشترك الأصغر",
+      "group": "الأعداد والعمليات",
+      "anchor": "supp-g6-math-002",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g6-math-010",
+          "expand-supp-g6-math-002-a",
+          "expand-supp-g6-math-002-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g6-math-010",
+          "expand-supp-g6-math-002-a",
+          "expand-supp-g6-math-002-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "ترتيب العمليات مع القوى",
+      "group": "الأعداد والعمليات",
+      "anchor": "supp-g6-math-003",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-math-003-a",
+          "expand-supp-g6-math-003-b",
+          "supp-g6-math-003"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-math-003-a",
+          "expand-supp-g6-math-003-b",
+          "fresh28-gap-supp-g6-math-003-exponent-first"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "تطبيق قاعدة جدول مدخلات ومخرجات",
+      "group": "الجبر والتحليل",
+      "anchor": "supp-g6-math-004",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-math-004-a",
+          "expand-supp-g6-math-004-b",
+          "supp-g6-math-004"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-math-004-a",
+          "expand-supp-g6-math-004-b",
+          "fresh28-gap-supp-g6-math-004-table-rule"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "تحديد الموقع بالإحداثيات",
+      "group": "الهندسة والقياس",
+      "anchor": "supp-g6-math-005",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-math-005-a",
+          "expand-supp-g6-math-005-b",
+          "supp-g6-math-005"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-math-005-a",
+          "expand-supp-g6-math-005-b",
+          "fresh28-gap-supp-g6-math-005-point-read"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "تحويل وحدات السعة",
+      "group": "الهندسة والقياس",
+      "anchor": "supp-g6-math-006",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-math-006-a",
+          "expand-supp-g6-math-006-b",
+          "supp-g6-math-006"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-math-006-a",
+          "expand-supp-g6-math-006-b",
+          "fresh28-gap-supp-g6-math-006-litres-to-ml"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "التمييز بين الصفة الموروثة والمكتسبة",
+      "group": "علوم الحياة",
+      "anchor": "supp-g6-science-001",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-001-a",
+          "expand-supp-g6-science-001-b",
+          "supp-g6-science-001"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-001-a",
+          "expand-supp-g6-science-001-b",
+          "fresh28-gap-supp-g6-science-001-inherited-trait"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "اختيار طريقة فصل مخلوط",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g6-science-002",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-002-a",
+          "expand-supp-g6-science-002-b",
+          "supp-g6-science-002"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-002-a",
+          "expand-supp-g6-science-002-b",
+          "fresh28-gap-supp-g6-science-002-sand-filtration"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "التمييز بين المخلوط والمركب",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g6-science-003",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-003-a",
+          "expand-supp-g6-science-003-b",
+          "supp-g6-science-003"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-003-a",
+          "expand-supp-g6-science-003-b",
+          "fresh28-gap-supp-g6-science-003-iron-sulfur"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "مقارنة دوائر التوالي والتوازي",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g6-science-004",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "supp-g6-science-005",
+          "expand-supp-g6-science-004-a",
+          "expand-supp-g6-science-004-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "supp-g6-science-005",
+          "expand-supp-g6-science-004-a",
+          "expand-supp-g6-science-004-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "المقارنة بين أدلة نصين",
+      "group": "الفهم والتحليل",
+      "anchor": "supp-g9-reading-001",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-reading-010",
+          "expand-supp-g9-reading-001-a",
+          "expand-supp-g9-reading-001-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-reading-010",
+          "expand-supp-g9-reading-001-a",
+          "expand-supp-g9-reading-001-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "اقتراح قياس يدعم تقويم الحجة",
+      "group": "النقد والتقويم",
+      "anchor": "supp-g9-reading-002",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-reading-002-a",
+          "expand-supp-g9-reading-002-b",
+          "supp-g9-reading-002"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-reading-002-a",
+          "expand-supp-g9-reading-002-b",
+          "fresh28-gap-supp-g9-reading-002-navigation-time"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "تصنيف الأعداد الحقيقية",
+      "group": "الأعداد والعمليات",
+      "anchor": "supp-g9-math-001",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-math-001-a",
+          "expand-supp-g9-math-001-b",
+          "supp-g9-math-001"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-math-001-a",
+          "expand-supp-g9-math-001-b",
+          "fresh28-gap-supp-g9-math-001-square-root-class"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "الكتابة بالصيغة العلمية",
+      "group": "الأعداد والعمليات",
+      "anchor": "supp-g9-math-002",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-math-002-a",
+          "expand-supp-g9-math-002-b",
+          "supp-g9-math-002"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-math-002-a",
+          "expand-supp-g9-math-002-b",
+          "fresh28-gap-supp-g9-math-002-small-number"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "تحليل العبارة بإخراج العامل المشترك",
+      "group": "الجبر والتحليل",
+      "anchor": "supp-g9-math-003",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-math-003-a",
+          "expand-supp-g9-math-003-b",
+          "supp-g9-math-003"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-math-003-a",
+          "expand-supp-g9-math-003-b",
+          "fresh28-gap-supp-g9-math-003-common-factor"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "تحليل ثلاثي الحدود",
+      "group": "الجبر والتحليل",
+      "anchor": "supp-g9-math-004",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-math-009",
+          "expand-supp-g9-math-004-a",
+          "expand-supp-g9-math-004-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-math-009",
+          "expand-supp-g9-math-004-a",
+          "expand-supp-g9-math-004-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "حل معادلة تربيعية بالتحليل",
+      "group": "الجبر والتحليل",
+      "anchor": "supp-g9-math-005",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-math-005-a",
+          "expand-supp-g9-math-005-b",
+          "supp-g9-math-005"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-math-005-a",
+          "expand-supp-g9-math-005-b",
+          "fresh28-gap-supp-g9-math-005-two-roots"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "إيجاد نسبة مثلثية في مثلث قائم",
+      "group": "الهندسة والقياس",
+      "anchor": "supp-g9-math-006",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-math-006-a",
+          "expand-supp-g9-math-006-b",
+          "supp-g9-math-006"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-math-006-a",
+          "expand-supp-g9-math-006-b",
+          "fresh28-gap-supp-g9-math-006-sine-ratio"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "حساب حجم أسطوانة",
+      "group": "الهندسة والقياس",
+      "anchor": "supp-g9-math-007",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-math-010",
+          "expand-supp-g9-math-007-a",
+          "expand-supp-g9-math-007-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-math-010",
+          "expand-supp-g9-math-007-a",
+          "expand-supp-g9-math-007-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "قراءة تنظيم الجدول الدوري",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-001",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-001-a",
+          "expand-supp-g9-science-001-b",
+          "supp-g9-science-001"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-001-a",
+          "expand-supp-g9-science-001-b",
+          "fresh28-gap-supp-g9-science-001-sequence"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تمييز نوع الرابطة الكيميائية",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-002",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-002-a",
+          "expand-supp-g9-science-002-b",
+          "supp-g9-science-002"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-002-a",
+          "expand-supp-g9-science-002-b",
+          "fresh28-gap-supp-g9-science-002-transfer"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تطبيق العلاقة بين الجهد والتيار والمقاومة",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-003",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-science-009",
+          "expand-supp-g9-science-003-a",
+          "expand-supp-g9-science-003-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-science-009",
+          "expand-supp-g9-science-003-a",
+          "expand-supp-g9-science-003-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تفسير انتقال الطاقة الحرارية",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-004",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-004-a",
+          "expand-supp-g9-science-004-b",
+          "supp-g9-science-004"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-004-a",
+          "expand-supp-g9-science-004-b",
+          "fresh28-gap-supp-g9-science-004-spoon"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "التحقق بالحساب الذهني",
+      "group": "الأعداد والعمليات",
+      "anchor": "supp-g6-math-007",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-math-007-a",
+          "expand-supp-g6-math-007-b",
+          "supp-g6-math-007"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-math-007-a",
+          "expand-supp-g6-math-007-b",
+          "fresh28-gap-supp-g6-math-007-compensation"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "قراءة بيانات ممثلة بالأعمدة",
+      "group": "الإحصاء والاحتمالات",
+      "anchor": "supp-g6-math-008",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-math-008-a",
+          "expand-supp-g6-math-008-b",
+          "supp-g6-math-008"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-math-008-a",
+          "expand-supp-g6-math-008-b",
+          "fresh28-gap-supp-g6-math-008-bars-combine"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "تعميم متتابعة حسابية",
+      "group": "الجبر والتحليل",
+      "anchor": "supp-g9-math-008",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-math-008-a",
+          "expand-supp-g9-math-008-b",
+          "supp-g9-math-008"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-math-008-a",
+          "expand-supp-g9-math-008-b",
+          "fresh28-gap-supp-g9-math-008-nth-term"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "تمييز مجسم من شبكته",
+      "group": "الهندسة والقياس",
+      "anchor": "supp-g9-math-009",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-math-009-a",
+          "expand-supp-g9-math-009-b",
+          "supp-g9-math-009"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-math-009-a",
+          "expand-supp-g9-math-009-b",
+          "fresh28-gap-supp-g9-math-009-cube-net"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "التحويل بين وحدات طول مختلفة",
+      "group": "الهندسة والقياس",
+      "anchor": "supp-g9-math-010",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-math-010-a",
+          "expand-supp-g9-math-010-b",
+          "supp-g9-math-010"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-math-010-a",
+          "expand-supp-g9-math-010-b",
+          "fresh28-gap-supp-g9-math-010-kilometres-centimetres"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "مقارنة مراحل دورة الحياة",
+      "group": "علوم الحياة",
+      "anchor": "supp-g6-science-006",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-006-a",
+          "expand-supp-g6-science-006-b",
+          "supp-g6-science-006"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-006-a",
+          "expand-supp-g6-science-006-b",
+          "fresh28-gap-supp-g6-science-006-butterfly-sequence"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تصنيف الحيوانات بصفات مشتركة",
+      "group": "علوم الحياة",
+      "anchor": "supp-g6-science-007",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-007-a",
+          "expand-supp-g6-science-007-b",
+          "supp-g6-science-007"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-007-a",
+          "expand-supp-g6-science-007-b",
+          "fresh28-gap-supp-g6-science-007-vertebrate-choice"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تفسير أثر توفر مورد في الموطن",
+      "group": "علوم الحياة",
+      "anchor": "supp-g6-science-008",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-008-a",
+          "expand-supp-g6-science-008-b",
+          "supp-g6-science-008"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-008-a",
+          "expand-supp-g6-science-008-b",
+          "fresh28-gap-supp-g6-science-008-water-availability"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "اختيار إجراء يحمي موطنًا طبيعيًا",
+      "group": "علوم الحياة",
+      "anchor": "supp-g6-science-009",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-009-a",
+          "expand-supp-g6-science-009-b",
+          "supp-g6-science-009"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-009-a",
+          "expand-supp-g6-science-009-b",
+          "fresh28-gap-supp-g6-science-009-protect-nesting"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تمييز دليل تفاعل كيميائي",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g6-science-010",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-010-a",
+          "expand-supp-g6-science-010-b",
+          "supp-g6-science-010"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-010-a",
+          "expand-supp-g6-science-010-b",
+          "fresh28-gap-supp-g6-science-010-rust-evidence"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تصنيف المحاليل بالرقم الهيدروجيني",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g6-science-011",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-011-a",
+          "expand-supp-g6-science-011-b",
+          "supp-g6-science-011"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-011-a",
+          "expand-supp-g6-science-011-b",
+          "fresh28-gap-supp-g6-science-011-ph-classify"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تفسير التجاذب والتنافر المغناطيسي",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g6-science-012",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-012-a",
+          "expand-supp-g6-science-012-b",
+          "supp-g6-science-012"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-012-a",
+          "expand-supp-g6-science-012-b",
+          "fresh28-gap-supp-g6-science-012-same-poles"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "اختيار آلة بسيطة لمهمة",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g6-science-013",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-013-a",
+          "expand-supp-g6-science-013-b",
+          "supp-g6-science-013"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-013-a",
+          "expand-supp-g6-science-013-b",
+          "fresh28-gap-supp-g6-science-013-ramp"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تتبع تحول الطاقة وحفظها",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g6-science-014",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-014-a",
+          "expand-supp-g6-science-014-b",
+          "supp-g6-science-014"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-014-a",
+          "expand-supp-g6-science-014-b",
+          "fresh28-gap-supp-g6-science-014-torch"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "مقارنة الأطوال الموجية من رسم",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g6-science-015",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-015-a",
+          "expand-supp-g6-science-015-b",
+          "supp-g6-science-015"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-015-a",
+          "expand-supp-g6-science-015-b",
+          "fresh28-gap-supp-g6-science-015-wave-compare"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "قياس زاوية انعكاس الضوء",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g6-science-016",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-016-a",
+          "expand-supp-g6-science-016-b",
+          "supp-g6-science-016"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-016-a",
+          "expand-supp-g6-science-016-b",
+          "fresh28-gap-supp-g6-science-016-reflection-normal"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تمييز المغناطيس الكهربائي من الدائم",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g6-science-017",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-017-a",
+          "expand-supp-g6-science-017-b",
+          "supp-g6-science-017"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-017-a",
+          "expand-supp-g6-science-017-b",
+          "fresh28-gap-supp-g6-science-017-electromagnet-switch"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تفسير تغير أطوار القمر",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g6-science-018",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-018-a",
+          "expand-supp-g6-science-018-b",
+          "supp-g6-science-018"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-018-a",
+          "expand-supp-g6-science-018-b",
+          "fresh28-gap-supp-g6-science-018-moon-light"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تفسير دور الجاذبية في المد والجزر",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g6-science-019",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-019-a",
+          "expand-supp-g6-science-019-b",
+          "supp-g6-science-019"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-019-a",
+          "expand-supp-g6-science-019-b",
+          "fresh28-gap-supp-g6-science-019-tide-gravity"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "ربط الصفائح الأرضية بطبقات الأرض",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g6-science-020",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-020-a",
+          "expand-supp-g6-science-020-b",
+          "supp-g6-science-020"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-020-a",
+          "expand-supp-g6-science-020-b",
+          "fresh28-gap-supp-g6-science-020-plate-components"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "التمييز بين التجوية والتعرية",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g6-science-021",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-021-a",
+          "expand-supp-g6-science-021-b",
+          "supp-g6-science-021"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 5,
+        "supportIds": [
+          "expand-supp-g6-science-021-a",
+          "expand-supp-g6-science-021-b",
+          "fresh28-g6-science-weathering-site"
+        ],
+        "available": 1,
+        "eligible": true,
+        "selected": 1
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تفسير سبب حدوث الزلزال",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g6-science-022",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-022-a",
+          "expand-supp-g6-science-022-b",
+          "supp-g6-science-022"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-022-a",
+          "expand-supp-g6-science-022-b",
+          "fresh28-gap-supp-g6-science-022-fault-slip"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "مقارنة المخلوق وحيد الخلية ومتعدد الخلايا",
+      "group": "علوم الحياة",
+      "anchor": "supp-g9-science-005",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-005-a",
+          "expand-supp-g9-science-005-b",
+          "supp-g9-science-005"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-005-a",
+          "expand-supp-g9-science-005-b",
+          "fresh28-gap-supp-g9-science-005-amoeba"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تفسير تكامل الجهازين التنفسي والدوري",
+      "group": "علوم الحياة",
+      "anchor": "supp-g9-science-006",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-006-a",
+          "expand-supp-g9-science-006-b",
+          "supp-g9-science-006"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-006-a",
+          "expand-supp-g9-science-006-b",
+          "fresh28-gap-supp-g9-science-006-oxygen"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تفسير التقارب في السلم التصنيفي",
+      "group": "علوم الحياة",
+      "anchor": "supp-g9-science-007",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-007-a",
+          "expand-supp-g9-science-007-b",
+          "supp-g9-science-007"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-007-a",
+          "expand-supp-g9-science-007-b",
+          "fresh28-gap-supp-g9-science-007-shared-genus"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الاستدلال المحدود من سجل أحفوري",
+      "group": "علوم الحياة",
+      "anchor": "supp-g9-science-008",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-008-a",
+          "expand-supp-g9-science-008-b",
+          "supp-g9-science-008"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-008-a",
+          "expand-supp-g9-science-008-b",
+          "fresh28-gap-supp-g9-science-008-absence"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تحديد علاقة تبادل منفعة",
+      "group": "علوم الحياة",
+      "anchor": "supp-g9-science-009",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-009-a",
+          "expand-supp-g9-science-009-b",
+          "supp-g9-science-009"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-009-a",
+          "expand-supp-g9-science-009-b",
+          "fresh28-gap-supp-g9-science-009-pollinator"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تقويم تدخل لاستعادة اتزان بيئي",
+      "group": "علوم الحياة",
+      "anchor": "supp-g9-science-010",
+      "before": {
+        "total": 4,
+        "supportIds": [
+          "practice-g9-science-010",
+          "expand-supp-g9-science-010-a",
+          "expand-supp-g9-science-010-b"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 7,
+        "supportIds": [
+          "practice-g9-science-010",
+          "expand-supp-g9-science-010-a",
+          "expand-supp-g9-science-010-b"
+        ],
+        "available": 3,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تحديد مصدر للكتلة الحيوية وحدود فائدته",
+      "group": "علوم الحياة",
+      "anchor": "supp-g9-science-011",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-011-a",
+          "expand-supp-g9-science-011-b",
+          "supp-g9-science-011"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-011-a",
+          "expand-supp-g9-science-011-b",
+          "fresh28-gap-supp-g9-science-011-source"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تمييز المحلول عن المركب",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-012",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-012-a",
+          "expand-supp-g9-science-012-b",
+          "supp-g9-science-012"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-012-a",
+          "expand-supp-g9-science-012-b",
+          "fresh28-gap-supp-g9-science-012-saltwater"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تحليل أثر حجم الحبيبات في معدل الذوبان",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-013",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-013-a",
+          "expand-supp-g9-science-013-b",
+          "supp-g9-science-013"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-013-a",
+          "expand-supp-g9-science-013-b",
+          "fresh28-gap-supp-g9-science-013-control"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تمييز انتظام البنية البلورية",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-014",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-014-a",
+          "expand-supp-g9-science-014-b",
+          "supp-g9-science-014"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-014-a",
+          "expand-supp-g9-science-014-b",
+          "fresh28-gap-supp-g9-science-014-diagram"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تطبيق حفظ الزخم في تصادم",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-015",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-015-a",
+          "expand-supp-g9-science-015-b",
+          "supp-g9-science-015"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-015-a",
+          "expand-supp-g9-science-015-b",
+          "fresh28-gap-supp-g9-science-015-stick"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تحديد اتجاه الاحتكاك السكوني",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-016",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-016-a",
+          "expand-supp-g9-science-016-b",
+          "supp-g9-science-016"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-016-a",
+          "expand-supp-g9-science-016-b",
+          "fresh28-gap-supp-g9-science-016-push"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تفسير القصور الذاتي عند التوقف",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-017",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-017-a",
+          "expand-supp-g9-science-017-b",
+          "supp-g9-science-017"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-017-a",
+          "expand-supp-g9-science-017-b",
+          "fresh28-gap-supp-g9-science-017-bus"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تمييز قوتي الفعل ورد الفعل",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-018",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-018-a",
+          "expand-supp-g9-science-018-b",
+          "supp-g9-science-018"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-018-a",
+          "expand-supp-g9-science-018-b",
+          "fresh28-gap-supp-g9-science-018-wall"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "ربط اتجاه القوة بإشارة الشحنة",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-019",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-019-a",
+          "expand-supp-g9-science-019-b",
+          "supp-g9-science-019"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-019-a",
+          "expand-supp-g9-science-019-b",
+          "fresh28-gap-supp-g9-science-019-field"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "اختيار موصل وعازل لوظيفة",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-020",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-020-a",
+          "expand-supp-g9-science-020-b",
+          "supp-g9-science-020"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-020-a",
+          "expand-supp-g9-science-020-b",
+          "fresh28-gap-supp-g9-science-020-wire"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تحديد تحول الطاقة في المولد",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-021",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-021-a",
+          "expand-supp-g9-science-021-b",
+          "supp-g9-science-021"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-021-a",
+          "expand-supp-g9-science-021-b",
+          "fresh28-gap-supp-g9-science-021-wind"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "التمييز بين درجة الحرارة والطاقة الحرارية",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-022",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-022-a",
+          "expand-supp-g9-science-022-b",
+          "supp-g9-science-022"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-022-a",
+          "expand-supp-g9-science-022-b",
+          "fresh28-gap-supp-g9-science-022-amount"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "استنتاج الحرارة النوعية من قياس مضبوط",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-023",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-023-a",
+          "expand-supp-g9-science-023-b",
+          "supp-g9-science-023"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-023-a",
+          "expand-supp-g9-science-023-b",
+          "fresh28-gap-supp-g9-science-023-compare"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "التحقق من حفظ الطاقة في تحويل",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-024",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-024-a",
+          "expand-supp-g9-science-024-b",
+          "supp-g9-science-024"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-024-a",
+          "expand-supp-g9-science-024-b",
+          "fresh28-gap-supp-g9-science-024-account"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تفسير الانكسار في موقف يومي",
+      "group": "العلوم الفيزيائية",
+      "anchor": "supp-g9-science-025",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-025-a",
+          "expand-supp-g9-science-025-b",
+          "supp-g9-science-025"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-025-a",
+          "expand-supp-g9-science-025-b",
+          "fresh28-gap-supp-g9-science-025-ray"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تفسير فائدة التلسكوب خارج الغلاف الجوي",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g9-science-026",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-026-a",
+          "expand-supp-g9-science-026-b",
+          "supp-g9-science-026"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-026-a",
+          "expand-supp-g9-science-026-b",
+          "fresh28-gap-supp-g9-science-026-sharp"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تتبع انتقال الكربون بين الأغلفة",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g9-science-027",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-027-a",
+          "expand-supp-g9-science-027-b",
+          "supp-g9-science-027"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-027-a",
+          "expand-supp-g9-science-027-b",
+          "fresh28-gap-supp-g9-science-027-diagram"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تحليل أثر نفاذية السطح في دورة الماء",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g9-science-028",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-028-a",
+          "expand-supp-g9-science-028-b",
+          "supp-g9-science-028"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-028-a",
+          "expand-supp-g9-science-028-b",
+          "fresh28-gap-supp-g9-science-028-paving"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "استخدام الصلادة في مقارنة المعادن",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g9-science-029",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-029-a",
+          "expand-supp-g9-science-029-b",
+          "supp-g9-science-029"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-029-a",
+          "expand-supp-g9-science-029-b",
+          "fresh28-gap-supp-g9-science-029-scratch"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تفسير تحول الصخور دون انصهار",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g9-science-030",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-030-a",
+          "expand-supp-g9-science-030-b",
+          "supp-g9-science-030"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-030-a",
+          "expand-supp-g9-science-030-b",
+          "fresh28-gap-supp-g9-science-030-heat"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تمييز بؤرة الزلزال ومركزه السطحي",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g9-science-031",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-031-a",
+          "expand-supp-g9-science-031-b",
+          "supp-g9-science-031"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-031-a",
+          "expand-supp-g9-science-031-b",
+          "fresh28-gap-supp-g9-science-031-diagram"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تقويم إجراء يخفف خطر السيول",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g9-science-032",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-032-a",
+          "expand-supp-g9-science-032-b",
+          "supp-g9-science-032"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-032-a",
+          "expand-supp-g9-science-032-b",
+          "fresh28-gap-supp-g9-science-032-drains"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تفسير موازنة السحب والتغذية للمياه الجوفية",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g9-science-033",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-033-a",
+          "expand-supp-g9-science-033-b",
+          "supp-g9-science-033"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-033-a",
+          "expand-supp-g9-science-033-b",
+          "fresh28-gap-supp-g9-science-033-budget"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "استخراج أكبر قيمة من أعمدة",
+      "group": "الإحصاء والاحتمالات",
+      "anchor": "supp-g3-math-005",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g3-math-005-a",
+          "expand-supp-g3-math-005-b",
+          "supp-g3-math-005"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g3-math-005-a",
+          "expand-supp-g3-math-005-b",
+          "fresh28-gap-supp-g3-math-005-largest-bar"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "تمييز العلاقة بين المجموعة الشمسية والمجرة والكون",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g6-science-023",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g6-science-023-a",
+          "expand-supp-g6-science-023-b",
+          "supp-g6-science-023"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g6-science-023-a",
+          "expand-supp-g6-science-023-b",
+          "fresh28-gap-supp-g6-science-023-cosmic-order"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "إيجاد زاوية متناظرة بين متوازيين",
+      "group": "الهندسة والقياس",
+      "anchor": "supp-g9-math-011",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-math-011-a",
+          "expand-supp-g9-math-011-b",
+          "supp-g9-math-011"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-math-011-a",
+          "expand-supp-g9-math-011-b",
+          "fresh28-gap-supp-g9-math-011-corresponding-diagram"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "تحليل تغير ارتفاع جرم سماوي ظاهريًا",
+      "group": "الأرض والفضاء",
+      "anchor": "supp-g9-science-034",
+      "before": {
+        "total": 3,
+        "supportIds": [
+          "expand-supp-g9-science-034-a",
+          "expand-supp-g9-science-034-b",
+          "supp-g9-science-034"
+        ],
+        "available": 0,
+        "eligible": false,
+        "selected": 0
+      },
+      "after": {
+        "total": 6,
+        "supportIds": [
+          "expand-supp-g9-science-034-a",
+          "expand-supp-g9-science-034-b",
+          "fresh28-gap-supp-g9-science-034-altitude"
+        ],
+        "available": 2,
+        "eligible": true,
+        "selected": 2
+      }
+    }
+  ],
+  "limits": [
+    "Availability is measured with one initial item, actual original support-plan slots and no previously saved follow-ups; real histories may exhaust pools earlier.",
+    "Freshness means distinct stem/passage/stimulus in the recorded chain, not externally verified exposure or psychometric equivalence.",
+    "Skill identities are existing platform group/skill pairs, not an official outcome-coverage denominator.",
+    "New questions are original finite authored content; no official past-paper, unlimited bank or educator certification claim.",
+    "This audit does not certify all2295 legacy+new items pedagogically."
+  ]
+}

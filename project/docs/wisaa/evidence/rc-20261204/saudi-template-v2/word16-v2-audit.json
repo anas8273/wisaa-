@@ -1,0 +1,311 @@
+﻿{
+    "wordVersion":  "16.0 build 16.0.20430",
+    "xmlFilesValidated":  10,
+    "xmlTotalPartsOk":  116,
+    "winwordLeft":  1,
+    "xmlAudit":  [
+                     {
+                         "file":  "v1b-math-saudi-teal-sheet.docx",
+                         "bytes":  120803,
+                         "xmlPartsOk":  12,
+                         "media":  [
+
+                                   ],
+                         "hasPgBorders":  true,
+                         "hasTitlePg":  true,
+                         "hasNumpages":  true,
+                         "firstTblHasDrawing":  false,
+                         "firstTblHasWisaa":  false,
+                         "firstTblHasDbCode":  false,
+                         "firstTblHasMinistry":  true,
+                         "firstTblHasBasmala":  true,
+                         "docHasMinistry":  true,
+                         "docHasSecretMarker":  false,
+                         "footerHasDbCode":  true
+                     },
+                     {
+                         "file":  "v1-math-saudi-key.docx",
+                         "bytes":  66771,
+                         "xmlPartsOk":  12,
+                         "media":  [
+
+                                   ],
+                         "hasPgBorders":  true,
+                         "hasTitlePg":  true,
+                         "hasNumpages":  true,
+                         "firstTblHasDrawing":  false,
+                         "firstTblHasWisaa":  false,
+                         "firstTblHasDbCode":  false,
+                         "firstTblHasMinistry":  true,
+                         "firstTblHasBasmala":  true,
+                         "docHasMinistry":  true,
+                         "docHasSecretMarker":  false,
+                         "footerHasDbCode":  true
+                     },
+                     {
+                         "file":  "v1-math-saudi-sheet.docx",
+                         "bytes":  120803,
+                         "xmlPartsOk":  12,
+                         "media":  [
+
+                                   ],
+                         "hasPgBorders":  true,
+                         "hasTitlePg":  true,
+                         "hasNumpages":  true,
+                         "firstTblHasDrawing":  false,
+                         "firstTblHasWisaa":  false,
+                         "firstTblHasDbCode":  false,
+                         "firstTblHasMinistry":  true,
+                         "firstTblHasBasmala":  true,
+                         "docHasMinistry":  true,
+                         "docHasSecretMarker":  false,
+                         "footerHasDbCode":  true
+                     },
+                     {
+                         "file":  "v2b-create-compact-multisec-sheet.docx",
+                         "bytes":  96755,
+                         "xmlPartsOk":  12,
+                         "media":  [
+                                       "word/media/img1.png (1370 B)"
+                                   ],
+                         "hasPgBorders":  true,
+                         "hasTitlePg":  true,
+                         "hasNumpages":  true,
+                         "firstTblHasDrawing":  true,
+                         "firstTblHasWisaa":  false,
+                         "firstTblHasDbCode":  false,
+                         "firstTblHasMinistry":  true,
+                         "firstTblHasBasmala":  true,
+                         "docHasMinistry":  true,
+                         "docHasSecretMarker":  false,
+                         "footerHasDbCode":  false
+                     },
+                     {
+                         "file":  "v2-create-detailed-logo-key.docx",
+                         "bytes":  60476,
+                         "xmlPartsOk":  12,
+                         "media":  [
+                                       "word/media/img1.png (1370 B)"
+                                   ],
+                         "hasPgBorders":  true,
+                         "hasTitlePg":  true,
+                         "hasNumpages":  true,
+                         "firstTblHasDrawing":  true,
+                         "firstTblHasWisaa":  false,
+                         "firstTblHasDbCode":  false,
+                         "firstTblHasMinistry":  true,
+                         "firstTblHasBasmala":  true,
+                         "docHasMinistry":  true,
+                         "docHasSecretMarker":  true,
+                         "footerHasDbCode":  false
+                     },
+                     {
+                         "file":  "v2-create-detailed-logo-sheet.docx",
+                         "bytes":  104093,
+                         "xmlPartsOk":  12,
+                         "media":  [
+                                       "word/media/img1.png (1370 B)"
+                                   ],
+                         "hasPgBorders":  true,
+                         "hasTitlePg":  true,
+                         "hasNumpages":  true,
+                         "firstTblHasDrawing":  true,
+                         "firstTblHasWisaa":  false,
+                         "firstTblHasDbCode":  false,
+                         "firstTblHasMinistry":  true,
+                         "firstTblHasBasmala":  true,
+                         "docHasMinistry":  true,
+                         "docHasSecretMarker":  false,
+                         "footerHasDbCode":  false
+                     },
+                     {
+                         "file":  "v3b-english-saudi-default-sheet.docx",
+                         "bytes":  122271,
+                         "xmlPartsOk":  12,
+                         "media":  [
+
+                                   ],
+                         "hasPgBorders":  true,
+                         "hasTitlePg":  true,
+                         "hasNumpages":  true,
+                         "firstTblHasDrawing":  false,
+                         "firstTblHasWisaa":  false,
+                         "firstTblHasDbCode":  false,
+                         "firstTblHasMinistry":  true,
+                         "firstTblHasBasmala":  false,
+                         "docHasMinistry":  true,
+                         "docHasSecretMarker":  false,
+                         "footerHasDbCode":  true
+                     },
+                     {
+                         "file":  "v3-english-saudi-sheet.docx",
+                         "bytes":  122629,
+                         "xmlPartsOk":  12,
+                         "media":  [
+
+                                   ],
+                         "hasPgBorders":  true,
+                         "hasTitlePg":  true,
+                         "hasNumpages":  true,
+                         "firstTblHasDrawing":  false,
+                         "firstTblHasWisaa":  false,
+                         "firstTblHasDbCode":  false,
+                         "firstTblHasMinistry":  true,
+                         "firstTblHasBasmala":  false,
+                         "docHasMinistry":  true,
+                         "docHasSecretMarker":  false,
+                         "footerHasDbCode":  true
+                     },
+                     {
+                         "file":  "v4-legacy-full-sheet.docx",
+                         "bytes":  72095,
+                         "xmlPartsOk":  10,
+                         "media":  [
+                                       "word/media/img1-fb.png (74 B)",
+                                       "word/media/img1.svg (2022 B)"
+                                   ],
+                         "hasPgBorders":  false,
+                         "hasTitlePg":  false,
+                         "hasNumpages":  true,
+                         "firstTblHasDrawing":  true,
+                         "firstTblHasWisaa":  false,
+                         "firstTblHasDbCode":  false,
+                         "firstTblHasMinistry":  false,
+                         "firstTblHasBasmala":  false,
+                         "docHasMinistry":  false,
+                         "docHasSecretMarker":  false,
+                         "footerHasDbCode":  true
+                     },
+                     {
+                         "file":  "v4-legacy-simple-sheet.docx",
+                         "bytes":  70081,
+                         "xmlPartsOk":  10,
+                         "media":  [
+                                       "word/media/img1-fb.png (74 B)",
+                                       "word/media/img1.svg (2022 B)"
+                                   ],
+                         "hasPgBorders":  false,
+                         "hasTitlePg":  false,
+                         "hasNumpages":  true,
+                         "firstTblHasDrawing":  true,
+                         "firstTblHasWisaa":  false,
+                         "firstTblHasDbCode":  false,
+                         "firstTblHasMinistry":  false,
+                         "firstTblHasBasmala":  false,
+                         "docHasMinistry":  false,
+                         "docHasSecretMarker":  false,
+                         "footerHasDbCode":  true
+                     }
+                 ],
+    "wordResults":  [
+                        {
+                            "file":  "v1b-math-saudi-teal-sheet.docx",
+                            "pdf":  "v1b-math-saudi-teal-sheet-word.pdf",
+                            "pages":  2,
+                            "tables":  23,
+                            "paragraphs":  188,
+                            "inlineShapes":  0,
+                            "pdfBytes":  200688,
+                            "ok":  true
+                        },
+                        {
+                            "file":  "v1-math-saudi-key.docx",
+                            "pdf":  "v1-math-saudi-key-word.pdf",
+                            "pages":  1,
+                            "tables":  3,
+                            "paragraphs":  95,
+                            "inlineShapes":  0,
+                            "pdfBytes":  152053,
+                            "ok":  true
+                        },
+                        {
+                            "file":  "v1-math-saudi-sheet.docx",
+                            "pdf":  "v1-math-saudi-sheet-word.pdf",
+                            "pages":  2,
+                            "tables":  23,
+                            "paragraphs":  188,
+                            "inlineShapes":  0,
+                            "pdfBytes":  200646,
+                            "ok":  true
+                        },
+                        {
+                            "file":  "v2b-create-compact-multisec-sheet.docx",
+                            "pdf":  "v2b-create-compact-multisec-sheet-word.pdf",
+                            "pages":  2,
+                            "tables":  15,
+                            "paragraphs":  134,
+                            "inlineShapes":  1,
+                            "pdfBytes":  172771,
+                            "ok":  true
+                        },
+                        {
+                            "file":  "v2-create-detailed-logo-key.docx",
+                            "pdf":  "v2-create-detailed-logo-key-word.pdf",
+                            "pages":  1,
+                            "tables":  3,
+                            "paragraphs":  77,
+                            "inlineShapes":  1,
+                            "pdfBytes":  176425,
+                            "ok":  true
+                        },
+                        {
+                            "file":  "v2-create-detailed-logo-sheet.docx",
+                            "pdf":  "v2-create-detailed-logo-sheet-word.pdf",
+                            "pages":  2,
+                            "tables":  15,
+                            "paragraphs":  161,
+                            "inlineShapes":  1,
+                            "pdfBytes":  174664,
+                            "ok":  true
+                        },
+                        {
+                            "file":  "v3b-english-saudi-default-sheet.docx",
+                            "pdf":  "v3b-english-saudi-default-sheet-word.pdf",
+                            "pages":  3,
+                            "tables":  23,
+                            "paragraphs":  220,
+                            "inlineShapes":  0,
+                            "pdfBytes":  191347,
+                            "ok":  true
+                        },
+                        {
+                            "file":  "v3-english-saudi-sheet.docx",
+                            "pdf":  "v3-english-saudi-sheet-word.pdf",
+                            "pages":  3,
+                            "tables":  23,
+                            "paragraphs":  221,
+                            "inlineShapes":  0,
+                            "pdfBytes":  191697,
+                            "ok":  true
+                        },
+                        {
+                            "file":  "v4-legacy-full-sheet.docx",
+                            "pdf":  "v4-legacy-full-sheet-word.pdf",
+                            "pages":  1,
+                            "tables":  14,
+                            "paragraphs":  87,
+                            "inlineShapes":  1,
+                            "pdfBytes":  172454,
+                            "ok":  true
+                        },
+                        {
+                            "file":  "v4-legacy-simple-sheet.docx",
+                            "pdf":  "v4-legacy-simple-sheet-word.pdf",
+                            "pages":  1,
+                            "tables":  13,
+                            "paragraphs":  83,
+                            "inlineShapes":  1,
+                            "pdfBytes":  171860,
+                            "ok":  true
+                        }
+                    ],
+    "roundTrip":  {
+                      "source":  "v1-math-saudi-sheet.docx",
+                      "savedAs":  "v4-roundtrip-edited.docx",
+                      "reopenedOk":  true,
+                      "markerPreserved":  true,
+                      "pages":  2,
+                      "tables":  23,
+                      "pdfBytes":  223137
+                  }
+}

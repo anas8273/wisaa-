@@ -1,0 +1,1 @@
+PASS: local delivery and authorization; private native multipart download form, PDF filename/bytes, same-frame target, no fetch upload, context deadline/retry, no unused native Blob URL, dismissal releases handlers/requests, oversized-file preflight, standalone fallback, stale submit and late context guards. Browser receipt is not inferred.

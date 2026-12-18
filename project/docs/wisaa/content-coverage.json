@@ -1,0 +1,427 @@
+{
+  "generatedAt": "2026-12-03T22:27:55.322Z",
+  "statusVocabulary": {
+    "reviewed_local_bank": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+    "metadata_only": "تعريف مسار فقط — 0 أسئلة في البنك",
+    "framework_only_needs_licensed_material": "إطار فقط — يتطلب مواد مرخصة"
+  },
+  "countingRule": "itemCount = عناصر بنك فعلية مقاسة ومزالة التكرار بالمعرّف. العينات المسودة (draftSampleCount) وعينات الأنواع الـ25 لا تُحتسب أبدًا.",
+  "nafesMeasurement": {
+    "source": "docs/wisaa/evidence/content-20261201/nafes-bank-measurement.json",
+    "method": "worker-v46 nafsQuestionBank + registerAdditionalQuestions (in-memory esbuild bundle, no build output written); de-duplicated by id.",
+    "standardBank": {
+      "items": 2562,
+      "duplicateIdRows": 0,
+      "training": 1954,
+      "reassessment": 608,
+      "skills": 481,
+      "origins": {
+        "platform-edited-question": 41,
+        "legacy-unlabelled": 139,
+        "platform-original": 701,
+        "verified-math-template": 256,
+        "authored-outcome-question": 130,
+        "computed-math-template": 512,
+        "authored-transfer-question": 646,
+        "authored-followup-question": 1,
+        "authored-round3-pending-sme-review": 108,
+        "authored-reassessment-question": 28
+      }
+    },
+    "staticLayers": {
+      "static-snapshot/assets/questions.json": {
+        "questions": 180,
+        "uniqueIds": 180,
+        "inAssembledBank": 180
+      },
+      "static-snapshot/assets/practice-extension.json": {
+        "questions": 80,
+        "uniqueIds": 80,
+        "inAssembledBank": 80
+      },
+      "static-snapshot/assets/supplemental-questions.json": {
+        "questions": 87,
+        "uniqueIds": 87,
+        "inAssembledBank": 87
+      },
+      "static-snapshot/assets/reassessment.json": {
+        "questions": 534,
+        "uniqueIds": 534,
+        "inAssembledBank": 534
+      },
+      "static-snapshot/assets/question-expansion/math-primary.json": {
+        "questions": 114,
+        "uniqueIds": 114,
+        "inAssembledBank": 114
+      },
+      "static-snapshot/assets/question-expansion/math-secondary.json": {
+        "questions": 70,
+        "uniqueIds": 70,
+        "inAssembledBank": 70
+      },
+      "static-snapshot/assets/question-expansion/reading.json": {
+        "questions": 134,
+        "uniqueIds": 134,
+        "inAssembledBank": 134
+      },
+      "static-snapshot/assets/question-expansion/science-primary.json": {
+        "questions": 88,
+        "uniqueIds": 88,
+        "inAssembledBank": 88
+      },
+      "static-snapshot/assets/question-expansion/science-secondary.json": {
+        "questions": 112,
+        "uniqueIds": 112,
+        "inAssembledBank": 112
+      }
+    },
+    "staticUniqueIdsAcrossLayers": 881,
+    "previewBank": {
+      "items": 2641,
+      "reservedAlternatives": {
+        "count": 79,
+        "uniqueAnchors": 77,
+        "idsInStandardBank": 0,
+        "anchorsInStandardBank": 79,
+        "reviewStatus": {
+          "pending-subject-review": 79
+        },
+        "bySubject": {
+          "reading": 5,
+          "math": 45,
+          "science": 29
+        }
+      }
+    },
+    "specialistWorkbook": {
+      "count": 406,
+      "uniqueIds": 406,
+      "sets": {
+        "round3": 108,
+        "reserved": 28,
+        "reading": 277
+      },
+      "idsInStandardBank": 406,
+      "draftIdsResolvingInBank": 0,
+      "notResolvableInBank": 0,
+      "notResolvableExamples": [],
+      "overlapWithReserved79": 0,
+      "inBankBySet": {
+        "round3": 108,
+        "reserved": 28,
+        "readingEdited": 277
+      },
+      "humanApprovals": 0
+    },
+    "relationship": {
+      "79": "بدائل إعادة قياس محجوزة لـ77 مهارة (45 رياضيات، 29 علوم، 5 قراءة) بحالة pending-subject-review؛ ليست في الـ2562 (0 تقاطع بالمعرّف) وتُضاف فقط في نسخة المعاينة المعزولة (npm run review:remeasure) فيصبح المجموع 2641 (reassessment.json: 608 → 687). كل بند مرتبط بسؤال مرساة موجود في الـ2562.",
+      "406": "مصنف التحكيم التخصصي (26 نوفمبر 2026): 108 الجولة الثالثة + 28 محجوزة لإعادة القياس + 277 قراءة محررة − 7 تقاطع = 406 معرّفًا فريدًا؛ كلها (406/406) موجودة داخل الـ2562، ولا تقاطع لها مع الـ79. قرارات المختصين المسجلة = 0.",
+      "2562": "البنك الاعتيادي الذي يجمعه الخادم (worker-v46 + registerAdditionalQuestions): 1954 تدريب + 608 إعادة قياس، 0 معرّف مكرر. يطابق مسارات العامل المقاسة سابقًا: 180 + 138 + 1636 + 608 = 2562 (docs/nafes-audit/remeasure-77/evidence/entry.json).",
+      "reviewedVsPending": "لا يوجد أي بند معتمد من مختص بشري. 406 من الـ2562 محالة صراحة للتحكيم وتنتظر قرارًا؛ الـ2156 الباقية خضعت لفحوص ذاتية/تقنية فقط (مفتاح، تعليل، فحوص بناء ورحلة) وليست «محكّمة». الـ79 خارج البنك وتنتظر التحكيم.",
+      "undetermined": "لا يمكن من المستودع تحديد أي من الـ2156 خارج المصنف سبق أن راجعه مختص خارج النظام؛ لا يوجد سجل لذلك. كما أن الرقم 15 (pendingAlignmentCandidates في NAFES-CURRENT.json) لم يُعَد قياسه هنا."
+    }
+  },
+  "questionTypes": {
+    "total": 25,
+    "samples": 25,
+    "samplesReviewStatus": "draft_needs_sme",
+    "formsExportSupported": 15
+  },
+  "tracks": [
+    {
+      "id": "nafes",
+      "nameAr": "نافس (الاختبارات الوطنية)",
+      "authority": "هيئة تقويم التعليم والتدريب (ETEC)",
+      "status": "reviewed_local_bank",
+      "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "itemCount": 2562,
+      "skillsCount": 481,
+      "draftSampleCount": 0,
+      "draftSampleIds": [],
+      "reviewState": "internal_review_only_0_human_sme_approvals",
+      "reviewStateAr": "مراجعة ذاتية/تقنية داخلية فقط؛ عدد اعتمادات المختصين البشريين = 0. من ضمن الـ2562 يوجد 406 بندًا في مصنف التحكيم التخصصي بلا أي قرار بشري (منها 108 بنود الجولة الثالثة و28 بندًا محجوزًا لإعادة القياس).",
+      "rightsNote": "أسئلة من إعداد المنصة أو مُحررة أو مولّدة بقوالب محسوبة، مع 180 سؤالًا من الملف الشامل المراجع؛ ليست أسئلة رسمية من هيئة تقويم التعليم.",
+      "coverageNote": "8 نطاقات (ثالث: رياضيات وقراءة؛ سادس وثالث متوسط: رياضيات وقراءة وعلوم): 2562 سؤالًا في البنك الاعتيادي (1954 تدريب + 608 إعادة قياس) على 481 مهارة. 79 بديل إعادة قياس إضافيًا موجودة فقط في بنك المعاينة (2641) وتنتظر تحكيم المختص. لا يوجد أي اعتماد بشري من مختص حتى الآن.",
+      "media": {
+        "imageStimulus": 113,
+        "tableStimulus": 85,
+        "passageLinked": 240
+      },
+      "explanations": {
+        "itemsWithExplanation": 2562,
+        "of": 2562
+      },
+      "scoringPolicy": "اختيار من متعدد بمفتاح واحد؛ تصحيح آلي حتمي؛ أسئلة إعادة القياس (608) منفصلة عن التدريب (1954).",
+      "gapAndNextAction": "تسجيل قرارات مختصين بشريين على مصنف الـ406 (0 قرار حاليًا) ثم على البدائل الـ79؛ ضم المعتمد فقط إلى البنك الاعتيادي.",
+      "scopes": {
+        "g3/reading": {
+          "items": 142,
+          "training": 96,
+          "reassessment": 46,
+          "skills": 38,
+          "withExplanation": 142
+        },
+        "g3/math": {
+          "items": 403,
+          "training": 348,
+          "reassessment": 55,
+          "skills": 48,
+          "withExplanation": 403
+        },
+        "g6/reading": {
+          "items": 149,
+          "training": 101,
+          "reassessment": 48,
+          "skills": 42,
+          "withExplanation": 149
+        },
+        "g6/math": {
+          "items": 496,
+          "training": 412,
+          "reassessment": 84,
+          "skills": 70,
+          "withExplanation": 496
+        },
+        "g6/science": {
+          "items": 303,
+          "training": 203,
+          "reassessment": 100,
+          "skills": 73,
+          "withExplanation": 303
+        },
+        "g9/reading": {
+          "items": 172,
+          "training": 116,
+          "reassessment": 56,
+          "skills": 51,
+          "withExplanation": 172
+        },
+        "g9/math": {
+          "items": 551,
+          "training": 448,
+          "reassessment": 103,
+          "skills": 79,
+          "withExplanation": 551
+        },
+        "g9/science": {
+          "items": 346,
+          "training": 230,
+          "reassessment": 116,
+          "skills": 80,
+          "withExplanation": 346
+        }
+      }
+    },
+    {
+      "id": "qudrat",
+      "nameAr": "القدرات العامة (كمي ولفظي)",
+      "authority": "هيئة تقويم التعليم والتدريب (قياس)",
+      "status": "reviewed_local_bank",
+      "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "itemCount": 60,
+      "skillsCount": 60,
+      "draftSampleCount": 3,
+      "draftSampleIds": [
+        "drf-qd-1",
+        "drf-qd-2",
+        "drf-qd-3"
+      ],
+      "reviewState": "internal_review_only_0_human_sme_approvals",
+      "reviewStateAr": "بنك تدريبي أصلي مراجع داخليًا (60 سؤالًا في 6 نماذج: كمي ولفظي واستيعاب مقروء)؛ عدد اعتمادات المختصين البشريين = 0.",
+      "rightsNote": "أسئلة تدريبية أصلية أعدّتها المنصة وفق مجالات القدرات؛ ليست أسئلة رسمية من قياس ولا تضمن درجة رسمية.",
+      "coverageNote": "6 نماذج محاكاة أصلية (60 سؤالًا: كمي حساب/جبر/هندسة وإحصاء + لفظي تناظر/إكمال/خطأ سياقي/مقروء) بمراجعة داخلية وتنتظر تحكيم مختص بشري.",
+      "media": null,
+      "explanations": {
+        "itemsWithExplanation": 60,
+        "of": 60
+      },
+      "scoringPolicy": "مؤقت، بلا تلميحات أثناء الاختبار",
+      "gapAndNextAction": "تتوفر 60 فقرة تدريبية أصلية بمراجعة داخلية (0 اعتماد مختص بشري): يلزم تحكيم مختص قياس بشري قبل أي ادعاء اعتماد رسمي."
+    },
+    {
+      "id": "tahsili",
+      "nameAr": "التحصيلي العلمي والأدبي",
+      "authority": "هيئة تقويم التعليم والتدريب (قياس)",
+      "status": "reviewed_local_bank",
+      "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "itemCount": 60,
+      "skillsCount": 60,
+      "draftSampleCount": 3,
+      "draftSampleIds": [
+        "drf-th-1",
+        "drf-th-2",
+        "drf-th-3"
+      ],
+      "reviewState": "internal_review_only_0_human_sme_approvals",
+      "reviewStateAr": "بنك تدريبي أصلي مراجع داخليًا (60 سؤالًا في 6 نماذج: رياضيات، فيزياء، كيمياء، أحياء، علمي شامل، وأدبي)؛ عدد اعتمادات المختصين = 0.",
+      "rightsNote": "أسئلة تدريبية أصلية أعدّتها المنصة وفق مقررات الثانوي؛ ليست أسئلة رسمية من قياس.",
+      "coverageNote": "6 نماذج أصلية (60 سؤالًا تغطي الرياضيات والفيزياء والكيمياء والأحياء والتحصيلي الأدبي) بمراجعة داخلية وتنتظر تحكيم مختص بشري.",
+      "media": null,
+      "explanations": {
+        "itemsWithExplanation": 60,
+        "of": 60
+      },
+      "scoringPolicy": "مؤقت، بلا تلميحات أثناء الاختبار",
+      "gapAndNextAction": "تتوفر 60 فقرة تدريبية أصلية بمراجعة داخلية (0 اعتماد مختص بشري): يلزم تحكيم مختصي المواد العلمية والأدبية قبل أي ادعاء اعتماد رسمي."
+    },
+    {
+      "id": "step",
+      "nameAr": "كفايات اللغة الإنجليزية (STEP)",
+      "authority": "هيئة تقويم التعليم والتدريب (قياس)",
+      "status": "reviewed_local_bank",
+      "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "itemCount": 50,
+      "skillsCount": 50,
+      "draftSampleCount": 3,
+      "draftSampleIds": [
+        "drf-step-1",
+        "drf-step-2",
+        "drf-step-3"
+      ],
+      "reviewState": "internal_review_only_0_human_sme_approvals",
+      "reviewStateAr": "بنك تدريبي أصلي مراجع داخليًا (50 سؤالًا في 5 نماذج: قراءة، قواعد، تحليل كتابي، استماع STEP، ومحاكاة شاملة)؛ عدد اعتمادات المختصين = 0.",
+      "rightsNote": "أسئلة STEP الرسمية مملوكة للهيئة؛ هذه الأسئلة والنصوص أصلية من إعداد المنصة وتعمل مقاطع الاستماع بسياسة صدق صوتي من 3 مستويات مع استوديو التسجيل البشري.",
+      "coverageNote": "5 نماذج أصلية (50 سؤالًا مع نصوص قراءة واستماع إنجليزية أصلية وقواعد وتحليل كتابي) بمراجعة داخلية وتنتظر تحكيم مختص لغة إنجليزية.",
+      "media": null,
+      "explanations": {
+        "itemsWithExplanation": 50,
+        "of": 50
+      },
+      "scoringPolicy": "مؤقت، بلا تلميحات أثناء الاختبار",
+      "gapAndNextAction": "تتوفر 50 فقرة إنجليزية أصلية (تشمل 10 فقرات استماع STEP) بمراجعة داخلية (0 اعتماد مختص بشري): يلزم تحكيم مختص لغة إنجليزية وتسجيل المقاطع الصوتية بشريًا عبر استوديو التسجيل أو R2."
+    },
+    {
+      "id": "professional-license",
+      "nameAr": "الرخصة المهنية — التربوي العام",
+      "authority": "هيئة تقويم التعليم والتدريب",
+      "status": "reviewed_local_bank",
+      "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "itemCount": 40,
+      "skillsCount": 40,
+      "draftSampleCount": 3,
+      "draftSampleIds": [
+        "drf-pl-1",
+        "drf-pl-2",
+        "drf-pl-3"
+      ],
+      "reviewState": "internal_review_only_0_human_sme_approvals",
+      "reviewStateAr": "بنك تدريبي أصلي للتربوي العام فقط (40 سؤالًا في 4 نماذج تغطي القيم والمعرفة والممارسة والقياس التربوي)؛ عدد اعتمادات المختصين = 0.",
+      "rightsNote": "أسئلة الرخصة الرسمية مملوكة للهيئة؛ هذه الأسئلة أصلية للتربوي العام فقط ولا تغطي التخصصات.",
+      "coverageNote": "4 نماذج أصلية للتربوي العام (40 سؤالًا: القيم المهنية، نظريات التعلم، استراتيجيات التدريس، والقياس والتقويم) وتنتظر تحكيم مختص تربوي.",
+      "media": null,
+      "explanations": {
+        "itemsWithExplanation": 40,
+        "of": 40
+      },
+      "scoringPolicy": "مؤقت، بلا تلميحات أثناء الاختبار",
+      "gapAndNextAction": "تتوفر 40 فقرة أصلية للتربوي العام بمراجعة داخلية (0 اعتماد مختص بشري): يلزم تحكيم مختص تربوي وتبقى التخصصات خارج النطاق الحالي."
+    },
+    {
+      "id": "general-ed",
+      "nameAr": "التعليم العام (تشخيصي، قصير، وحدة، فترة، نهائي)",
+      "authority": "وزارة التعليم — المنهج السعودي",
+      "status": "reviewed_local_bank",
+      "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "itemCount": 901,
+      "skillsCount": 890,
+      "draftSampleCount": 0,
+      "draftSampleIds": [],
+      "reviewState": "internal_review_only_0_human_sme_approvals",
+      "reviewStateAr": "بنك تدريبي أصلي مراجع داخليًا (901 سؤال في 102 نموذج عبر الصفوف الـ12 والمسارات وجميع المواد الأساسية)؛ عدد اعتمادات المختصين = 0.",
+      "rightsNote": "أسئلة تدريبية أصلية أعدّتها المنصة وفق نواتج التعلم؛ ليست منسوخة من الكتب المدرسية ولا تمثل اختبارات رسمية للوزارة.",
+      "coverageNote": "102 نموذج أصلي (901 سؤال) تغطي جميع الصفوف الـ12 (ابتدائي، متوسط، ثانوي مسارات) وأنواع الاختبارات (تشخيصي، قصير، وحدة، فتري، نهائي) مع جدول المواصفات.",
+      "media": null,
+      "explanations": {
+        "itemsWithExplanation": 901,
+        "of": 901
+      },
+      "scoringPolicy": "غير مؤقت، تلميحات مسموحة",
+      "gapAndNextAction": "تتوفر 901 فقرة تدريبية أصلية عبر الصفوف الـ12 بمراجعة داخلية (0 اعتماد مختص بشري): يلزم تحكيم معلمين ومشرفين تربويين قبل أي اعتماد مدرسي رسمي."
+    },
+    {
+      "id": "central-exams",
+      "nameAr": "الاختبارات المركزية",
+      "authority": "وزارة التعليم / إدارات التعليم",
+      "status": "reviewed_local_bank",
+      "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "itemCount": 133,
+      "skillsCount": 132,
+      "draftSampleCount": 0,
+      "draftSampleIds": [],
+      "reviewState": "internal_review_only_0_human_sme_approvals",
+      "reviewStateAr": "بنك تدريبي أصلي على نمط الاختبارات المركزية (133 سؤالًا في 14 نموذجًا)؛ ليس اختبارًا مركزيًا رسميًا وعدد اعتمادات المختصين = 0.",
+      "rightsNote": "المواد المركزية الرسمية للوزارة لا تُنسخ؛ هذه النماذج تدريبية أصلية لمحاكاة نمط الاختبارات المركزية فقط.",
+      "coverageNote": "14 نموذجًا تدريبيًا أصليًا (133 سؤالًا في الابتدائي والمتوسط والثانوي) للتدريب على نمط الاختبارات المركزية بوقت محدّد، وليست تعميمًا رسميًا.",
+      "media": null,
+      "explanations": {
+        "itemsWithExplanation": 133,
+        "of": 133
+      },
+      "scoringPolicy": "مؤقت، بلا تلميحات أثناء الاختبار",
+      "gapAndNextAction": "تتوفر 133 فقرة تدريبية أصلية على نمط المركزي بمراجعة داخلية (0 اعتماد مختص بشري): يلزم تحكيم مختص قبل الاعتماد وتبقى غير رسمية."
+    },
+    {
+      "id": "mawhiba",
+      "nameAr": "مقياس موهبة للقدرات العقلية المتعددة",
+      "authority": "مؤسسة الملك عبدالعزيز ورجاله للموهبة والإبداع",
+      "status": "reviewed_local_bank",
+      "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "itemCount": 30,
+      "skillsCount": 30,
+      "draftSampleCount": 0,
+      "draftSampleIds": [],
+      "reviewState": "internal_review_only_0_human_sme_approvals",
+      "reviewStateAr": "بنك تدريبي أصلي مراجع داخليًا (30 سؤالًا في 3 نماذج: مرونة عقلية، استدلال علمي، واستدلال لغوي)؛ عدد اعتمادات المختصين = 0.",
+      "rightsNote": "المقياس الرسمي مملوك لموهبة؛ هذه الأسئلة تدريبية أصلية وغير رسمية.",
+      "coverageNote": "3 نماذج أصلية (30 سؤالًا في المرونة العقلية والاستدلال العلمي واللغوي) بمراجعة داخلية وتنتظر تحكيم مختص.",
+      "media": null,
+      "explanations": {
+        "itemsWithExplanation": 30,
+        "of": 30
+      },
+      "scoringPolicy": "مؤقت، بلا تلميحات أثناء الاختبار",
+      "gapAndNextAction": "تتوفر 30 فقرة تدريبية أصلية بمراجعة داخلية (0 اعتماد مختص بشري): يلزم تحكيم مختص موهبة قبل أي ادعاء اعتماد."
+    },
+    {
+      "id": "international-assessments",
+      "nameAr": "الدراسات الدولية (TIMSS / PIRLS / PISA)",
+      "authority": "IEA / OECD (المواد المنشورة المصرح بها)",
+      "status": "framework_only_needs_licensed_material",
+      "statusLabelAr": "إطار فقط — يتطلب مواد مرخصة",
+      "itemCount": 0,
+      "skillsCount": 0,
+      "draftSampleCount": 0,
+      "draftSampleIds": [],
+      "reviewState": "not_applicable_no_items",
+      "reviewStateAr": "لا توجد مواد في المستودع.",
+      "rightsNote": "المواد المنشورة لـ IEA/OECD لها شروط استخدام؛ يلزم التحقق من الترخيص قبل أي إدراج.",
+      "coverageNote": "0 أسئلة. تدريب متوافق مع الإطار العام والمواد المنشورة المصرح بها فقط بعد التحقق من شروط الاستخدام.",
+      "media": null,
+      "explanations": null,
+      "scoringPolicy": "مؤقت، بلا تلميحات أثناء الاختبار",
+      "gapAndNextAction": "لا توجد أسئلة: يلزم تأليف أصلي محكّم أو مواد مرخصة قبل أي ادعاء تغطية."
+    },
+    {
+      "id": "foundational",
+      "nameAr": "التأسيس اللغوي والعددي",
+      "authority": "منصة وِساع — مسار التأسيس",
+      "status": "reviewed_local_bank",
+      "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "itemCount": 30,
+      "skillsCount": 30,
+      "draftSampleCount": 0,
+      "draftSampleIds": [],
+      "reviewState": "internal_review_only_0_human_sme_approvals",
+      "reviewStateAr": "بنك تأسيسي أصلي مراجع داخليًا (30 سؤالًا في 3 نماذج: القراءة والإملاء، الحساب الأساسي، وتأسيس الإنجليزية)؛ عدد اعتمادات المختصين = 0.",
+      "rightsNote": "محتوى تأسيسي أصلي أعدّته منصة وِساع لمعالجة الفاقد التعليمي.",
+      "coverageNote": "3 نماذج تشخيصية وتأسيسية أصلية (30 سؤالًا في القراءة والإملاء والحساب وتأسيس الإنجليزية) بجانب دعم الأنواع التأسيسية الـ25.",
+      "media": null,
+      "explanations": {
+        "itemsWithExplanation": 30,
+        "of": 30
+      },
+      "scoringPolicy": "غير مؤقت، تلميحات مسموحة",
+      "gapAndNextAction": "تتوفر 30 فقرة تأسيسية أصلية بمراجعة داخلية (0 اعتماد مختص بشري): يلزم تحكيم معلمي الصفوف الأولية قبل الاعتماد الرسمي."
+    }
+  ]
+}

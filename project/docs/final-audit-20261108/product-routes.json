@@ -1,0 +1,628 @@
+{
+  "passed": true,
+  "routes": 103,
+  "videoCatalogCount": 111,
+  "results": [
+    {
+      "route": "/",
+      "status": 200,
+      "bytes": 42137,
+      "type": "text/html"
+    },
+    {
+      "route": "/create-test",
+      "status": 200,
+      "bytes": 7274,
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "route": "/classroom",
+      "status": 200,
+      "bytes": 4194,
+      "type": "text/html"
+    },
+    {
+      "route": "/easy-school",
+      "status": 200,
+      "bytes": 2460,
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "route": "/easy-reports",
+      "status": 200,
+      "bytes": 1939,
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "route": "/easy-help",
+      "status": 200,
+      "bytes": 37603,
+      "type": "text/html"
+    },
+    {
+      "route": "/terms",
+      "status": 200,
+      "bytes": 9002,
+      "type": "text/html"
+    },
+    {
+      "route": "/classroom-privacy",
+      "status": 200,
+      "bytes": 10768,
+      "type": "text/html"
+    },
+    {
+      "route": "/api/public-metrics",
+      "status": 200,
+      "bytes": 323,
+      "type": "application/json"
+    },
+    {
+      "route": "/videos.json?v=2",
+      "status": 200,
+      "bytes": 105467,
+      "type": "application/json"
+    },
+    {
+      "route": "/video-core.js?v=2",
+      "status": 200,
+      "bytes": 5306,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/questions.json",
+      "status": 200,
+      "bytes": 144587,
+      "type": "application/json"
+    },
+    {
+      "route": "/reassessment.json",
+      "status": 200,
+      "bytes": 368045,
+      "type": "application/json"
+    },
+    {
+      "route": "/easy-practice-v2.json",
+      "status": 200,
+      "bytes": 2376165,
+      "type": "application/json"
+    },
+    {
+      "route": "/easy-supplemental-v2.json",
+      "status": 200,
+      "bytes": 268502,
+      "type": "application/json"
+    },
+    {
+      "route": "/journey-catalog.json",
+      "status": 200,
+      "bytes": 1680437,
+      "type": "application/json"
+    },
+    {
+      "route": "/easy-plan-resource-index.json",
+      "status": 200,
+      "bytes": 671927,
+      "type": "application/json"
+    },
+    {
+      "route": "/review81-native.js",
+      "status": 200,
+      "bytes": 10452,
+      "type": "application/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-selection.js",
+      "status": 200,
+      "bytes": 4453,
+      "type": "application/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-outcome.js?v=81r5",
+      "status": 200,
+      "bytes": 10605,
+      "type": "application/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-outcome.css",
+      "status": 200,
+      "bytes": 3355,
+      "type": "text/css; charset=utf-8"
+    },
+    {
+      "route": "/easy-text.js?v=3",
+      "status": 200,
+      "bytes": 1648,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/brand/nafs-symbol.svg",
+      "status": 200,
+      "bytes": 2858,
+      "type": "image/svg+xml"
+    },
+    {
+      "route": "/fonts/arabic-400.woff2",
+      "status": 200,
+      "bytes": 123530,
+      "type": "application/octet-stream"
+    },
+    {
+      "route": "/experience.css?v=12",
+      "status": 200,
+      "bytes": 84795,
+      "type": "text/css"
+    },
+    {
+      "route": "/redesign.css?v=20",
+      "status": 200,
+      "bytes": 60866,
+      "type": "text/css"
+    },
+    {
+      "route": "/studio.css?v=16",
+      "status": 200,
+      "bytes": 132212,
+      "type": "text/css"
+    },
+    {
+      "route": "/session.js?v=1",
+      "status": 200,
+      "bytes": 3450,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/print-brand.css?v=17",
+      "status": 200,
+      "bytes": 2363,
+      "type": "text/css"
+    },
+    {
+      "route": "/print-brand.js?v=18",
+      "status": 200,
+      "bytes": 5608,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/state-store.js?v=18",
+      "status": 200,
+      "bytes": 4788,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/app.js?v=21",
+      "status": 200,
+      "bytes": 53884,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/videos.js?v=2",
+      "status": 200,
+      "bytes": 16361,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/question-visuals.css?v=1",
+      "status": 200,
+      "bytes": 2070,
+      "type": "text/css"
+    },
+    {
+      "route": "/easy-visuals.js?v=1",
+      "status": 200,
+      "bytes": 2948,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-learning.js?v=81r5",
+      "status": 200,
+      "bytes": 64738,
+      "type": "application/javascript; charset=utf-8"
+    },
+    {
+      "route": "/skill-exports.css?v=1",
+      "status": 200,
+      "bytes": 7017,
+      "type": "text/css"
+    },
+    {
+      "route": "/easy-export.js?v=3",
+      "status": 200,
+      "bytes": 69508,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-skill-exports-v3.js",
+      "status": 200,
+      "bytes": 17151,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-improvement.js?v=81r5",
+      "status": 200,
+      "bytes": 40985,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/vendor/qrcode.js?v=2.0.4",
+      "status": 200,
+      "bytes": 56694,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/activity-core.js?v=11",
+      "status": 200,
+      "bytes": 1615,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/easy-activities-v3.js?v=81r5",
+      "status": 200,
+      "bytes": 86777,
+      "type": "application/javascript; charset=utf-8"
+    },
+    {
+      "route": "/coach.js?v=9",
+      "status": 200,
+      "bytes": 13982,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/sync.js?v=18",
+      "status": 200,
+      "bytes": 28285,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/studio.js?v=16",
+      "status": 200,
+      "bytes": 16043,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/experience-motion.js?v=2",
+      "status": 200,
+      "bytes": 10528,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/site-tools.js?v=15",
+      "status": 200,
+      "bytes": 12307,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/classroom-bridge.js?v=2",
+      "status": 200,
+      "bytes": 5570,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/easy.css",
+      "status": 200,
+      "bytes": 14518,
+      "type": "text/css; charset=utf-8"
+    },
+    {
+      "route": "/easy-plan-resources.js",
+      "status": 200,
+      "bytes": 6621,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-home.js",
+      "status": 200,
+      "bytes": 1873,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-school-nav.js",
+      "status": 200,
+      "bytes": 929,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-arabic-numerals.js",
+      "status": 200,
+      "bytes": 2227,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-document-ui.js",
+      "status": 200,
+      "bytes": 8374,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-interactive.css",
+      "status": 200,
+      "bytes": 3238,
+      "type": "text/css; charset=utf-8"
+    },
+    {
+      "route": "/easy-public-metrics.js",
+      "status": 200,
+      "bytes": 3614,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-growth-nav.js",
+      "status": 200,
+      "bytes": 1183,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/review-journey-search.css?v=81r1",
+      "status": 200,
+      "bytes": 7755,
+      "type": "text/css; charset=utf-8"
+    },
+    {
+      "route": "/review-learning-followup.css?v=81r1",
+      "status": 200,
+      "bytes": 3324,
+      "type": "text/css; charset=utf-8"
+    },
+    {
+      "route": "/review-teacher.css?v=81r1",
+      "status": 200,
+      "bytes": 7569,
+      "type": "text/css; charset=utf-8"
+    },
+    {
+      "route": "/review-readable.css?v=81r4",
+      "status": 200,
+      "bytes": 8565,
+      "type": "text/css; charset=utf-8"
+    },
+    {
+      "route": "/review-journey-search.js?v=81r1",
+      "status": 200,
+      "bytes": 27157,
+      "type": "application/javascript; charset=utf-8"
+    },
+    {
+      "route": "/review-learning-followup.js?v=81r1",
+      "status": 200,
+      "bytes": 26035,
+      "type": "application/javascript; charset=utf-8"
+    },
+    {
+      "route": "/review-teacher.js?v=81r1",
+      "status": 200,
+      "bytes": 15364,
+      "type": "application/javascript; charset=utf-8"
+    },
+    {
+      "route": "/review-journey-experience.css?v=81r8",
+      "status": 200,
+      "bytes": 4374,
+      "type": "text/css; charset=utf-8"
+    },
+    {
+      "route": "/review-journey-experience.js?v=81r8",
+      "status": 200,
+      "bytes": 15981,
+      "type": "application/javascript; charset=utf-8"
+    },
+    {
+      "route": "/brand/nafs-light.svg",
+      "status": 200,
+      "bytes": 7116,
+      "type": "image/svg+xml"
+    },
+    {
+      "route": "/brand/upgrade-original.png",
+      "status": 200,
+      "bytes": 821896,
+      "type": "application/octet-stream"
+    },
+    {
+      "route": "/question-visuals.css",
+      "status": 200,
+      "bytes": 2070,
+      "type": "text/css"
+    },
+    {
+      "route": "/easy-export.js?v=2",
+      "status": 200,
+      "bytes": 69508,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-client.js?v=81r5",
+      "status": 200,
+      "bytes": 68028,
+      "type": "application/javascript; charset=utf-8"
+    },
+    {
+      "route": "/classroom.css?v=7",
+      "status": 200,
+      "bytes": 15489,
+      "type": "text/css"
+    },
+    {
+      "route": "/classroom-report.css?v=8",
+      "status": 200,
+      "bytes": 17160,
+      "type": "text/css"
+    },
+    {
+      "route": "/classroom-sharing.css?v=7",
+      "status": 200,
+      "bytes": 4410,
+      "type": "text/css"
+    },
+    {
+      "route": "/classroom-remediation.css?v=7",
+      "status": 200,
+      "bytes": 12499,
+      "type": "text/css"
+    },
+    {
+      "route": "/vendor/qrcode.js",
+      "status": 200,
+      "bytes": 56694,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/classroom-visuals.css?v=1",
+      "status": 200,
+      "bytes": 1369,
+      "type": "text/css"
+    },
+    {
+      "route": "/classroom-visuals.js?v=1",
+      "status": 200,
+      "bytes": 340,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/easy-sharing-v3.js",
+      "status": 200,
+      "bytes": 7602,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-remediation.js?v=3",
+      "status": 200,
+      "bytes": 40655,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/classroom-game.js?v=7",
+      "status": 200,
+      "bytes": 2270,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/classroom-analytics.js?v=4",
+      "status": 200,
+      "bytes": 3532,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/classroom-report-sharing.js?v=1",
+      "status": 200,
+      "bytes": 8338,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/easy-report.js?v=1",
+      "status": 200,
+      "bytes": 26330,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-smart.js?v=1",
+      "status": 200,
+      "bytes": 11382,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/classroom-admin.js?v=2",
+      "status": 200,
+      "bytes": 10744,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/classroom-overview.css?v=1",
+      "status": 200,
+      "bytes": 4061,
+      "type": "text/css"
+    },
+    {
+      "route": "/report-identity.css?v=1",
+      "status": 200,
+      "bytes": 1991,
+      "type": "text/css"
+    },
+    {
+      "route": "/easy-overview-v3.js",
+      "status": 200,
+      "bytes": 14503,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/classroom.js?v=9",
+      "status": 200,
+      "bytes": 75511,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/brand/nafs-icon.svg",
+      "status": 200,
+      "bytes": 14471,
+      "type": "image/svg+xml"
+    },
+    {
+      "route": "/easy-school.css",
+      "status": 200,
+      "bytes": 5027,
+      "type": "text/css; charset=utf-8"
+    },
+    {
+      "route": "/easy-export.js",
+      "status": 200,
+      "bytes": 69508,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/easy-school.js",
+      "status": 200,
+      "bytes": 24319,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/brand/nafs.svg",
+      "status": 200,
+      "bytes": 14400,
+      "type": "image/svg+xml"
+    },
+    {
+      "route": "/easy-weekly-reports.css",
+      "status": 200,
+      "bytes": 2371,
+      "type": "text/css; charset=utf-8"
+    },
+    {
+      "route": "/easy-weekly-reports.js",
+      "status": 200,
+      "bytes": 12624,
+      "type": "text/javascript; charset=utf-8"
+    },
+    {
+      "route": "/help.css?v=1",
+      "status": 200,
+      "bytes": 17296,
+      "type": "text/css"
+    },
+    {
+      "route": "/help.js?v=1",
+      "status": 200,
+      "bytes": 5001,
+      "type": "application/javascript"
+    },
+    {
+      "route": "/classroom.css?v=1",
+      "status": 200,
+      "bytes": 15489,
+      "type": "text/css"
+    },
+    {
+      "route": "/legal.css?v=1",
+      "status": 200,
+      "bytes": 934,
+      "type": "text/css"
+    },
+    {
+      "route": "/classroom.js",
+      "status": 200,
+      "bytes": 75511,
+      "type": "text/javascript; charset=utf-8"
+    }
+  ],
+  "limits": [
+    "Checks local shipping routes and catalog compatibility; external video playback and hosted OAuth are separate."
+  ]
+}

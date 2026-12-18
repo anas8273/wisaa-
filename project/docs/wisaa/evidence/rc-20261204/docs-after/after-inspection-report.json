@@ -1,0 +1,585 @@
+{
+  "pdfs": [
+    {
+      "file": "case1a-math-matrix-key-chrome.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "case1a-math-matrix-key-chrome-p1.png",
+        "case1a-math-matrix-key-chrome-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1a-math-matrix-key-word.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case1a-math-matrix-key-word-p1.png",
+        "case1a-math-matrix-key-word-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1a-math-matrix-sheet-chrome.pdf",
+      "pages": 4,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "case1a-math-matrix-sheet-chrome-p1.png",
+        "case1a-math-matrix-sheet-chrome-p2.png",
+        "case1a-math-matrix-sheet-chrome-p3.png",
+        "case1a-math-matrix-sheet-chrome-p4.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1a-math-matrix-sheet-word.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case1a-math-matrix-sheet-word-p1.png",
+        "case1a-math-matrix-sheet-word-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1a-paired-variantB-key-chrome.pdf",
+      "pages": 1,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "case1a-paired-variantB-key-chrome-p1.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1a-paired-variantB-key-word.pdf",
+      "pages": 1,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case1a-paired-variantB-key-word-p1.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1a-paired-variantB-omr-sheet-chrome.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "case1a-paired-variantB-omr-sheet-chrome-p1.png",
+        "case1a-paired-variantB-omr-sheet-chrome-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1a-paired-variantB-omr-sheet-word.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case1a-paired-variantB-omr-sheet-word-p1.png",
+        "case1a-paired-variantB-omr-sheet-word-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1a-word-edited-roundtrip-word.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case1a-word-edited-roundtrip-word-p1.png",
+        "case1a-word-edited-roundtrip-word-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1b-math-diagram-sheet-chrome.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "case1b-math-diagram-sheet-chrome-p1.png",
+        "case1b-math-diagram-sheet-chrome-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1b-math-diagram-sheet-word.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case1b-math-diagram-sheet-word-p1.png",
+        "case1b-math-diagram-sheet-word-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1c-math-fractions-sheet-chrome.pdf",
+      "pages": 3,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "case1c-math-fractions-sheet-chrome-p1.png",
+        "case1c-math-fractions-sheet-chrome-p2.png",
+        "case1c-math-fractions-sheet-chrome-p3.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1c-math-fractions-sheet-word.pdf",
+      "pages": 3,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case1c-math-fractions-sheet-word-p1.png",
+        "case1c-math-fractions-sheet-word-p2.png",
+        "case1c-math-fractions-sheet-word-p3.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1d-dense-math-create-print-chrome.pdf",
+      "pages": 6,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "case1d-dense-math-create-print-chrome-p1.png",
+        "case1d-dense-math-create-print-chrome-p2.png",
+        "case1d-dense-math-create-print-chrome-p6.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1d-variant-pack-B-key-word.pdf",
+      "pages": 1,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case1d-variant-pack-B-key-word-p1.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case1d-variant-pack-B-student-word.pdf",
+      "pages": 1,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case1d-variant-pack-B-student-word-p1.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case2a-step-reading-key-chrome.pdf",
+      "pages": 4,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "case2a-step-reading-key-chrome-p1.png",
+        "case2a-step-reading-key-chrome-p2.png",
+        "case2a-step-reading-key-chrome-p3.png",
+        "case2a-step-reading-key-chrome-p4.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case2a-step-reading-key-word.pdf",
+      "pages": 3,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case2a-step-reading-key-word-p1.png",
+        "case2a-step-reading-key-word-p2.png",
+        "case2a-step-reading-key-word-p3.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case2a-step-reading-sheet-chrome.pdf",
+      "pages": 6,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "case2a-step-reading-sheet-chrome-p1.png",
+        "case2a-step-reading-sheet-chrome-p2.png",
+        "case2a-step-reading-sheet-chrome-p6.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case2a-step-reading-sheet-word.pdf",
+      "pages": 6,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case2a-step-reading-sheet-word-p1.png",
+        "case2a-step-reading-sheet-word-p2.png",
+        "case2a-step-reading-sheet-word-p6.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case2b-s3-english-sheet-chrome.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "case2b-s3-english-sheet-chrome-p1.png",
+        "case2b-s3-english-sheet-chrome-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case2b-s3-english-sheet-word.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case2b-s3-english-sheet-word-p1.png",
+        "case2b-s3-english-sheet-word-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case3-remedial-report-chrome.pdf",
+      "pages": 3,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "case3-remedial-report-chrome-p1.png",
+        "case3-remedial-report-chrome-p2.png",
+        "case3-remedial-report-chrome-p3.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case3-remedial-report-word.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case3-remedial-report-word-p1.png",
+        "case3-remedial-report-word-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "case3-remedial-workbook-word.pdf",
+      "pages": 3,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "case3-remedial-workbook-word-p1.png",
+        "case3-remedial-workbook-word-p2.png",
+        "case3-remedial-workbook-word-p3.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "tpl-blueprint-specs-word.pdf",
+      "pages": 1,
+      "firstPageSizeMm": [
+        297.0,
+        210.0
+      ],
+      "rendered": [
+        "tpl-blueprint-specs-word-p1.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "tpl-booklet-chrome.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "tpl-booklet-chrome-p1.png",
+        "tpl-booklet-chrome-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "tpl-booklet-word.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "tpl-booklet-word-p1.png",
+        "tpl-booklet-word-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "tpl-certificates-chrome.pdf",
+      "pages": 6,
+      "firstPageSizeMm": [
+        297.0,
+        209.9
+      ],
+      "rendered": [
+        "tpl-certificates-chrome-p1.png",
+        "tpl-certificates-chrome-p2.png",
+        "tpl-certificates-chrome-p3.png",
+        "tpl-certificates-chrome-p4.png",
+        "tpl-certificates-chrome-p5.png",
+        "tpl-certificates-chrome-p6.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "tpl-certificates-combined-word.pdf",
+      "pages": 6,
+      "firstPageSizeMm": [
+        297.0,
+        210.0
+      ],
+      "rendered": [
+        "tpl-certificates-combined-word-p1.png",
+        "tpl-certificates-combined-word-p2.png",
+        "tpl-certificates-combined-word-p3.png",
+        "tpl-certificates-combined-word-p4.png",
+        "tpl-certificates-combined-word-p5.png",
+        "tpl-certificates-combined-word-p6.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "tpl-classroom-cards-chrome.pdf",
+      "pages": 1,
+      "firstPageSizeMm": [
+        215.9,
+        279.4
+      ],
+      "rendered": [
+        "tpl-classroom-cards-chrome-p1.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "tpl-evidence-portfolio-word.pdf",
+      "pages": 4,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "tpl-evidence-portfolio-word-p1.png",
+        "tpl-evidence-portfolio-word-p2.png",
+        "tpl-evidence-portfolio-word-p3.png",
+        "tpl-evidence-portfolio-word-p4.png"
+      ],
+      "qrDecoded": [
+        "https://wisaa.example.test/evidence/ev-002",
+        "https://wisaa.example.test/evidence/ev-001"
+      ]
+    },
+    {
+      "file": "tpl-evidence-single-word.pdf",
+      "pages": 1,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "tpl-evidence-single-word-p1.png"
+      ],
+      "qrDecoded": [
+        "https://wisaa.example.test/evidence/ev-001"
+      ]
+    },
+    {
+      "file": "tpl-omr-sheet-chrome.pdf",
+      "pages": 1,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "tpl-omr-sheet-chrome-p1.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "tpl-roster-batch-sheet-chrome.pdf",
+      "pages": 6,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "tpl-roster-batch-sheet-chrome-p1.png",
+        "tpl-roster-batch-sheet-chrome-p2.png",
+        "tpl-roster-batch-sheet-chrome-p6.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "tpl-roster-batch-sheet-word.pdf",
+      "pages": 3,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "tpl-roster-batch-sheet-word-p1.png",
+        "tpl-roster-batch-sheet-word-p2.png",
+        "tpl-roster-batch-sheet-word-p3.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "tpl-worksheet-chrome.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        209.9,
+        297.0
+      ],
+      "rendered": [
+        "tpl-worksheet-chrome-p1.png",
+        "tpl-worksheet-chrome-p2.png"
+      ],
+      "qrDecoded": []
+    },
+    {
+      "file": "tpl-worksheet-word.pdf",
+      "pages": 2,
+      "firstPageSizeMm": [
+        210.0,
+        297.0
+      ],
+      "rendered": [
+        "tpl-worksheet-word-p1.png",
+        "tpl-worksheet-word-p2.png"
+      ],
+      "qrDecoded": []
+    }
+  ],
+  "qrScans": {
+    "tpl-evidence-portfolio-word.pdf": [
+      "https://wisaa.example.test/evidence/ev-002",
+      "https://wisaa.example.test/evidence/ev-001"
+    ],
+    "tpl-evidence-single-word.pdf": [
+      "https://wisaa.example.test/evidence/ev-001"
+    ]
+  },
+  "batchReconciliation": {
+    "certificates": {
+      "count": 6,
+      "allEntriesPresent": true,
+      "allHaveReadableFileName": true,
+      "start": {
+        "index": 0,
+        "name": "محمد عبدالرحمن العتيبي",
+        "fileName": "cert-001-001.docx",
+        "readableFileName": "cert-001-mhmd-abdal-rhmn-al-atyby.docx",
+        "serial": "WSA-2026-001",
+        "sha256": "51c0d7b519ca4883d1a750436991a6c64b4efdf0ad0dc643766c61b5548fb26d"
+      },
+      "middle": {
+        "index": 3,
+        "name": "Sara Al-Harbi / سارة الحربي",
+        "fileName": "cert-004-sara-al-harbi.docx",
+        "readableFileName": "cert-004-sara-al-harbi-sarh-al-hrby.docx",
+        "serial": "WSA-2026-004",
+        "sha256": "3a66812257e02801e2601e672a12c740824b639ae9f8d131030211f910f90b3b"
+      },
+      "end": {
+        "index": 5,
+        "name": "نورة فهد الشمري",
+        "fileName": "cert-006-006.docx",
+        "readableFileName": "cert-006-nwrh-fhd-al-shmry.docx",
+        "serial": "WSA-2026-006",
+        "sha256": "208144671a3e89ea530eb797911c389203417bf98b58210ac5d6354e36ac7c4f"
+      }
+    },
+    "roster": {
+      "studentCount": 3,
+      "students": [
+        "أحمد العلي",
+        "سارة الحربي",
+        "خالد العتيبي"
+      ],
+      "assignedPairTags": [
+        "ws-s2-math-midterm-1-أ",
+        "ws-s2-math-midterm-1-ب",
+        "ws-s2-math-midterm-1-أ"
+      ],
+      "alternatingOnePerStudent": true
+    }
+  },
+  "keyChecks": {
+    "omrSingleA4Page": true,
+    "case3WordPdfMetrics": {
+      "has65": true,
+      "has60": true,
+      "has18_30": true,
+      "hasAbsent": true,
+      "hasUnrecorded": false,
+      "hasRakan": true,
+      "hasNoura": true
+    }
+  }
+}

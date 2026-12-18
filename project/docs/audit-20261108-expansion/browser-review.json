@@ -1,0 +1,37 @@
+{
+  "recordedOn": "2026-11-08",
+  "environment": "managed local public81 preview; no fake identity",
+  "routes": [
+    "/",
+    "/create-test"
+  ],
+  "widths": [
+    360,
+    390
+  ],
+  "overflowPx": [
+    0,
+    0
+  ],
+  "science": {
+    "grade": "g9",
+    "questions": 10,
+    "pages": 4,
+    "layout": "bubble-sidebar"
+  },
+  "reading": {
+    "grade": "g6",
+    "questions": 10,
+    "pages": 6,
+    "layout": "bubble-sidebar",
+    "kind": "worksheet"
+  },
+  "screenshot": "../visual-review/nafes-expansion-paper-mobile-20261108.jpg",
+  "figuresReviewed": 21,
+  "limits": [
+    "Desktop iframe widths do not emulate physical mobile hardware.",
+    "Browser paper review preceded the final g9 science diagram localization/geometry changes; final SVGs were separately rasterized and visually reviewed.",
+    "No actual Android saved file or physical printer receipt verified.",
+    "Browser console entries observed were extension metadata errors; no claim of exhaustive browser-console audit."
+  ]
+}

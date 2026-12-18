@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "cases": [
+    "measured-overflow-preserves-order-and-matching-bubbles",
+    "reading-passage-repeats-with-remaining-questions",
+    "teacher-answer-table-splits-without-student-bubbles",
+    "oversized-single-question-rejected-without-cropping",
+    "duplicate-question-ids-rejected",
+    "ordinary-reports-use-legacy-paginator",
+    "monochrome-entire-page-raster-in-bounded-strips-preserves-alpha"
+  ],
+  "geometry": "controlled DOM fixture; actual browser layout still required"
+}

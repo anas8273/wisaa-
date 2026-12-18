@@ -1,0 +1,2512 @@
+{
+  "baselineVersion": 81,
+  "baselineVersionId": "6a7faef4-e4f4-4a40-8ecb-bb709a1c9d7f",
+  "entry": "cloudflare/published81/public-entry.js",
+  "identity": "original-google-session-kernel",
+  "privateSiteAdapterIncluded": true,
+  "databaseNamespace": "review81_",
+  "staticSource": {
+    "commit": "63d7f1f20f53a28cc9af38a8ea309da1f2d1be18",
+    "manifestSha256": "d14d2f683c38061f1330c8033662439a7bb777b225c77305e7f3a745e0717df9",
+    "staticOverrides": {
+      "sourceCommit": "0991d0ec8c8e30f9401edddb071ac8fa47a8ffe0",
+      "files": [
+        {
+          "name": "classroom.html",
+          "sha256": "2a638878fbba642b391a8e36cc40a594064e6afec8a1de055b1d32e4998d5b13"
+        },
+        {
+          "name": "help.html",
+          "sha256": "8578b115132f6c3d7ed49e180c16a606b7a093e366b43e5849f379c942b158ca"
+        },
+        {
+          "name": "classroom-sharing.js",
+          "sha256": "4fdb2bd3b44b7c5912959440d5ca2cf72b4fe261b4abdfb797930012454a7e65"
+        }
+      ]
+    },
+    "files": [
+      {
+        "path": "_headers",
+        "sha256": "ec1969266fa95b8bace6fe0e55c6eb860956750a9ba907875bae503ef7dafddd"
+      },
+      {
+        "path": "activities.js",
+        "sha256": "63c3e875b4aaf0e607f1cfc1e3a1545ec7882b3aef89dd0c90dc2d6aeb42ff26"
+      },
+      {
+        "path": "activities.json",
+        "sha256": "1e69812bbfb144718b5af93bce4ae4b38029fa49eb795a42cd044bc581bc1e1c"
+      },
+      {
+        "path": "activity-core.js",
+        "sha256": "0333c285c72fb460f288c2c189d3075bd75fc1720449089704fed865d303ec91"
+      },
+      {
+        "path": "activity-qr/bank-g3-math-1.svg",
+        "sha256": "a9f97df0bf81e67d6bc393c2151a0962b3bc1efe42e3afa54f6cce4941e77099"
+      },
+      {
+        "path": "activity-qr/bank-g3-math-2.svg",
+        "sha256": "65daa2a9f561c7abe8ac513e39b5a2eab2bed189e8d36f813418f945d6a15cea"
+      },
+      {
+        "path": "activity-qr/bank-g3-math-3.svg",
+        "sha256": "a87176da5f667964ca1bd4e148b87aee38bd5722e0062d8931178164ea23d2f8"
+      },
+      {
+        "path": "activity-qr/bank-g3-math-4.svg",
+        "sha256": "6332f39ff6a1a1f5e282f80e77807a24a189ec6cc0d3e21d1a89d2bbf6b3ed31"
+      },
+      {
+        "path": "activity-qr/bank-g3-reading-1.svg",
+        "sha256": "4b4d0edf9dc84f271d50b63c36627f3cea6c4612de436b8d5b2a1f3ab6bb512b"
+      },
+      {
+        "path": "activity-qr/bank-g3-reading-2.svg",
+        "sha256": "4296e5d14d613b652fc2dbcae9ed55b16699a6e1e9d144b4fbf706bee18e5792"
+      },
+      {
+        "path": "activity-qr/bank-g3-reading-3.svg",
+        "sha256": "0312d65756a221ef40ab83b952b48c8a8df62ee3b000bc70f2cd3e78f670d4ce"
+      },
+      {
+        "path": "activity-qr/bank-g3-reading-4.svg",
+        "sha256": "cbf21584ca3cb4d5ef737b4548e6a0bab59b8d74d7a479606dd7edb8eacf80b9"
+      },
+      {
+        "path": "activity-qr/bank-g6-math-1.svg",
+        "sha256": "76c68616378ea52fa81c93018c48c7d6043fe0bcaee08cbaff3ea3c83260f47a"
+      },
+      {
+        "path": "activity-qr/bank-g6-math-2.svg",
+        "sha256": "22e83f5ca8122cc0a2daa4fc40ffe2617180674b0708176eee41afc872b6501a"
+      },
+      {
+        "path": "activity-qr/bank-g6-math-3.svg",
+        "sha256": "d8ce9cb6dbf1b48d7a2f667174b5bca3fafe6e7e037cc095c1a0cbe6cd08209d"
+      },
+      {
+        "path": "activity-qr/bank-g6-math-4.svg",
+        "sha256": "6dce7c1c32f23949e6ff1b1ffbae04caf3ad2391ede132c324040c5a24d4bda9"
+      },
+      {
+        "path": "activity-qr/bank-g6-math-5.svg",
+        "sha256": "b15aa8020b40e0aac4caab7a4e5b459bf873c9c0a8361fb58d4c2cc5fbc1889e"
+      },
+      {
+        "path": "activity-qr/bank-g6-reading-1.svg",
+        "sha256": "7beaab95c436c3809ad4b7fb942b545eb9108c82e6ce3563582c385a96127d48"
+      },
+      {
+        "path": "activity-qr/bank-g6-reading-2.svg",
+        "sha256": "d7303abd71ca84ea9fd2f6c16cf658075aab301ced177e2e0fe630f5b67ea7a2"
+      },
+      {
+        "path": "activity-qr/bank-g6-reading-3.svg",
+        "sha256": "6e6ad7509c10663c84aebb9b445748d1d38b2dd3804cf7fd7651996f0e59cea3"
+      },
+      {
+        "path": "activity-qr/bank-g6-science-1.svg",
+        "sha256": "026eb366eec63ce8ab559844be49c5431cd8f475fb04cf02cd6684916dc98a78"
+      },
+      {
+        "path": "activity-qr/bank-g6-science-2.svg",
+        "sha256": "b45e44d1e1f982ec45c597c833719802f8c840c36d59d0b17ba8c3132ede5938"
+      },
+      {
+        "path": "activity-qr/bank-g6-science-3.svg",
+        "sha256": "d723c1ab964aa852fdfb4af8c15eb550dbd441ef77cf3dca3f277173c4808ee3"
+      },
+      {
+        "path": "activity-qr/bank-g6-science-4.svg",
+        "sha256": "9fe282f78531a4f6422b3d7f718c951960569c977e2b1b47e4b46b6629eabb8e"
+      },
+      {
+        "path": "activity-qr/bank-g9-math-1.svg",
+        "sha256": "af648399547da2e5a6dd9d3bea98ec1cdd5a76e37bf8527f336ea8da43b16227"
+      },
+      {
+        "path": "activity-qr/bank-g9-math-2.svg",
+        "sha256": "d875709c64de17884afa2a56fdbd6ee14b6cacb9535ae6aeb1d748cddc14ed83"
+      },
+      {
+        "path": "activity-qr/bank-g9-math-3.svg",
+        "sha256": "f199b991d7fc5085e59d5c7b65bb8a8bad6a57d0a0fbc78bec26fb7730d9ffa9"
+      },
+      {
+        "path": "activity-qr/bank-g9-math-4.svg",
+        "sha256": "ec461d5eac4e8f8658655be5b11c68efe2ae30fc7b55ac7137f5993270be49d7"
+      },
+      {
+        "path": "activity-qr/bank-g9-reading-1.svg",
+        "sha256": "f614f3b005949aa155a346297bf016d195ccdfa18903dc258c1dfb0b0719461f"
+      },
+      {
+        "path": "activity-qr/bank-g9-reading-2.svg",
+        "sha256": "dbfe32787a2f57c4e8e2127ef925b58f884a0ef50eaab2e43d7b2383646202c6"
+      },
+      {
+        "path": "activity-qr/bank-g9-reading-3.svg",
+        "sha256": "127e614d9def0e4b7f0d78d92981d5c8108ae9c3dfa62369ddfe741d01b2d8ae"
+      },
+      {
+        "path": "activity-qr/bank-g9-science-1.svg",
+        "sha256": "2e812542c8c746e40dd63431e59579581a4758089cdc6956e212c50caeb620f0"
+      },
+      {
+        "path": "activity-qr/bank-g9-science-2.svg",
+        "sha256": "2d0691973839b0f588f63698c48453fc724152339770ba8e13de47b01a363f9c"
+      },
+      {
+        "path": "activity-qr/bank-g9-science-3.svg",
+        "sha256": "0effba2bcb13b52e65669e7f6e6c86b054d5213db402249a148e2972065f9cc3"
+      },
+      {
+        "path": "activity-qr/bank-g9-science-4.svg",
+        "sha256": "0b2ed710bb35bbbc74300a6ae45ddc2eb161798fb1cb68873bec3c47f21ff17a"
+      },
+      {
+        "path": "activity-qr/error-g3-math.svg",
+        "sha256": "37738b2a79f0f43f27acf4f723241597d3c3407d5f8851fa4a9a70edfc1aeb6c"
+      },
+      {
+        "path": "activity-qr/error-g3-reading.svg",
+        "sha256": "e1cb0433a239bcaf30261ace0896be7a16ef7873e4a8a12f3a88d93adf13cf15"
+      },
+      {
+        "path": "activity-qr/error-g6-math.svg",
+        "sha256": "71f91fdb25c3b870f18f32822ff9237b32fbe6cb62aa3d0811e518ed03bdb0c3"
+      },
+      {
+        "path": "activity-qr/error-g6-reading.svg",
+        "sha256": "31b803255b29df55e995997f01a2259743b63220803b352a9f3c6445ecce35a8"
+      },
+      {
+        "path": "activity-qr/error-g6-science.svg",
+        "sha256": "7a810977eca28522ab908dcafcf58ab45402d7772acb4e91f8bd54a017fa7062"
+      },
+      {
+        "path": "activity-qr/error-g9-math.svg",
+        "sha256": "8c0a116add8735971c20127dd19ec5b57c87d3b42c2c46bab29c2f1e0adc9aa6"
+      },
+      {
+        "path": "activity-qr/error-g9-reading.svg",
+        "sha256": "c28415a754a504faedd6a203c5147d196b5023fa10912a6c8e7d819645625168"
+      },
+      {
+        "path": "activity-qr/error-g9-science.svg",
+        "sha256": "5ecfe6b1681a5f3f07474121582c23f29f02f7774f5842a7da6fe315f9e98fd1"
+      },
+      {
+        "path": "activity-qr/evidence-test-g3-reading-p1.svg",
+        "sha256": "f476d20bbe3cd438403401d2bf795b6c5a237942c142c5fb5446a13d227019d8"
+      },
+      {
+        "path": "activity-qr/evidence-test-g3-reading-p2.svg",
+        "sha256": "8e3855a728ee050f91e76a2d889fb1fe62758ca07cca2e1ae2cfa90f961ea5e0"
+      },
+      {
+        "path": "activity-qr/evidence-test-g6-reading-p1.svg",
+        "sha256": "bd36cbe85210c1f5efd3ed172eb7fc2afe9fd3ce61c68ced53b6a2b65e6b2c31"
+      },
+      {
+        "path": "activity-qr/evidence-test-g6-reading-p2.svg",
+        "sha256": "418b77fff637d00a4c2fe4ab3988a2398194521047e087c636cb0e1e49caabf5"
+      },
+      {
+        "path": "activity-qr/evidence-test-g6-reading-p3.svg",
+        "sha256": "2dc475eeba26848807737079044aff7f5111bd4443176b0ad35d08f9046bfd52"
+      },
+      {
+        "path": "activity-qr/evidence-test-g9-reading-p1.svg",
+        "sha256": "e8225a5bd0982d2aca7067c480414a2f2029b8d7f5bcd4e1711d1a14d01215ac"
+      },
+      {
+        "path": "activity-qr/evidence-test-g9-reading-p2.svg",
+        "sha256": "53f776812c4312f1c76bad24a984850f453564dfacdb89226918ab680a922cc9"
+      },
+      {
+        "path": "activity-qr/evidence-test-g9-reading-p3.svg",
+        "sha256": "2e03297d10fbc9a07a603d893310e79c0c0233f870cac4ae71aac73709fe6392"
+      },
+      {
+        "path": "activity-qr/match-g3-math.svg",
+        "sha256": "6a84dc8702cfd63c4a672e720b39baef1069f16d796d14f7337b807704858d16"
+      },
+      {
+        "path": "activity-qr/match-g3-reading.svg",
+        "sha256": "64ac924844130684aa42da47215964543e5664dd4b5679cdf8a56bc2a9a5f883"
+      },
+      {
+        "path": "activity-qr/match-g6-math.svg",
+        "sha256": "cc5c594d79d43669a1cf778fce27192d48d5d89a5243aa0dcdb4b9fd860e5a31"
+      },
+      {
+        "path": "activity-qr/match-g6-reading.svg",
+        "sha256": "e3c0597a089d87eaeaebd84d91d2347fa48fb7acebf3592c8df75d3455a434df"
+      },
+      {
+        "path": "activity-qr/match-g6-science.svg",
+        "sha256": "a0602fbfca6476fd008f69bb29c69ead237dc8c5c95cbbe59f2ea2a7f6070742"
+      },
+      {
+        "path": "activity-qr/match-g9-math.svg",
+        "sha256": "f07ad5b3185b891f42e1380653bc3521b1e7f6ac6a9626c11bd07133643051de"
+      },
+      {
+        "path": "activity-qr/match-g9-reading.svg",
+        "sha256": "488d116849c3f7b9eaf0e200d85d74d74426ae34f36cd204aff9c2d13d5cb271"
+      },
+      {
+        "path": "activity-qr/match-g9-science.svg",
+        "sha256": "aa94fdde484f3d27b3b9e724727e2a5a89412075bd3337a7d5ac28937948be11"
+      },
+      {
+        "path": "activity-qr/number-g3.svg",
+        "sha256": "a40cd5f8c5bedbff82af9e261e6c9fe59aacb364970b7bfcddd326dc105ce4b4"
+      },
+      {
+        "path": "activity-qr/number-g6.svg",
+        "sha256": "055000480552f251a97ebb1a1a925c7a18bc27e8131b60e8c04c701564da7f39"
+      },
+      {
+        "path": "activity-qr/number-g9.svg",
+        "sha256": "2a479dd570028be2230561dff04e2fbc28bfa7b437060051e4b2722b7606f28a"
+      },
+      {
+        "path": "activity-qr/order-g3-math.svg",
+        "sha256": "10a698ebc4b91dbe0ebedfa947bb4d1f22a672843fb089f974b0fd0f0e115983"
+      },
+      {
+        "path": "activity-qr/order-g3-reading.svg",
+        "sha256": "73dacda75b96a28545646eb92c43779c497b219ca03d55fb088a99cb667056f2"
+      },
+      {
+        "path": "activity-qr/order-g6-math.svg",
+        "sha256": "5bab0b5d0584d111e68ec4dde0f660be5f08f434ec1792d6b94bdf9d359134e3"
+      },
+      {
+        "path": "activity-qr/order-g6-reading.svg",
+        "sha256": "2607cdca62cd2cb6a7743fde0991fb7da673f80cc1ff96cb4bbd9a227810dfa9"
+      },
+      {
+        "path": "activity-qr/order-g6-science.svg",
+        "sha256": "e7a75641c8dc1cccf8292757634daeddf3ef2d69c80fe00b567f51e089a43a1e"
+      },
+      {
+        "path": "activity-qr/order-g9-math.svg",
+        "sha256": "3b9840e272b557c70132adec234b76f2c3cc76d0654ddcd883441d7af72a29e5"
+      },
+      {
+        "path": "activity-qr/order-g9-reading.svg",
+        "sha256": "2f78bde3fc1d5e692865b3aaa1ad7abdddaaa70ee0e3b8dcc684f679145b9623"
+      },
+      {
+        "path": "activity-qr/order-g9-science.svg",
+        "sha256": "84bd08e77cbe1f4fe6a96e367ef6204685a6cb5e4b26396dfee7a616423e4bc8"
+      },
+      {
+        "path": "app.js",
+        "sha256": "59a42a1fe0248cf9d208ec3a4b9666e0d42d2ce978a1cf5dd141138199b31752"
+      },
+      {
+        "path": "assets/g3.pdf",
+        "sha256": "27f8cec246f373d2a7eb2c409f9a7f93a183ac1ba6bed3d606ef10cf3af49be7"
+      },
+      {
+        "path": "assets/g6.pdf",
+        "sha256": "b3178b21d5dbfa5aab32676dd5a487bfabfdc12dc70a841632e6d9ff17e884a8"
+      },
+      {
+        "path": "assets/g9.pdf",
+        "sha256": "4903ad12394c9655c4fd3cd1e50a4bcf237c16edf2bf5d3e5e2d6074aa4e0e76"
+      },
+      {
+        "path": "assets/guide.pdf",
+        "sha256": "d61f242791e76538147be370a2f40b0ce1a67b77ce83748f891278430cdad969"
+      },
+      {
+        "path": "brand/nafs-icon.svg",
+        "sha256": "46a0d35f9bf4d128eac0549b42c428b9734f8df6ce4a4253554f3da927d2f880"
+      },
+      {
+        "path": "brand/nafs-light.svg",
+        "sha256": "6f87e16101466de01ea27992083a35dde7a000cd237653493c7c1764720c413d"
+      },
+      {
+        "path": "brand/nafs-symbol.svg",
+        "sha256": "991f28d430f8c22c2e933441963f93f437e0cfe022b2a37ccca39b5ca8fa752f"
+      },
+      {
+        "path": "brand/nafs.svg",
+        "sha256": "5c5ecf50695abd9cf8acf0da9e825fbcc73505ae1d5f0b34e9fd4e12516c0a0b"
+      },
+      {
+        "path": "brand/upgrade-original.png",
+        "sha256": "ba7827fae3fbe954ba58d28a1427ddee23649c0b7bcff777d4638eb42f971681"
+      },
+      {
+        "path": "classroom-admin.js",
+        "sha256": "3adba55f33253278de23c6ba00d22af6b1d480765089ce092e192b8ed26751d7"
+      },
+      {
+        "path": "classroom-analytics.js",
+        "sha256": "c0fa31fb7a8f1c5ad340f53688847075ca6c650c78fde097bffb2bbcefdca96a"
+      },
+      {
+        "path": "classroom-bridge.js",
+        "sha256": "c4d79b7ff887c12f617d8df39d0b2bbb0a3b81384223b928fbab7dd123d0d36a"
+      },
+      {
+        "path": "classroom-export.js",
+        "sha256": "4f29bc9d4ac0db00d08acd2bcb7340488777b36245bbb3cde81a225193484df2"
+      },
+      {
+        "path": "classroom-game.js",
+        "sha256": "5cd1aca5d7858baacdd277c0475f79c5af833222e52fc647b68010cad665d7a4"
+      },
+      {
+        "path": "classroom-overview.css",
+        "sha256": "03ee9591833c3ea7f1bf8f798e5b90cc84c81fba251f42fc990af7d91fc6e04e"
+      },
+      {
+        "path": "classroom-overview.js",
+        "sha256": "5660dc5ab39f3c2c0eac2215ac122300132de0f85ed78c23afc280ba1ec082ec"
+      },
+      {
+        "path": "classroom-privacy.html",
+        "sha256": "c811ed97eaf8fd301f08b045e93b8a4304d3cfb549268e3f22c489e99969a52c"
+      },
+      {
+        "path": "classroom-remediation.css",
+        "sha256": "8cc94f91562c4ab5445e2324390d41f9d7d8135dafa99d1cd2131239fc66e58a"
+      },
+      {
+        "path": "classroom-remediation.js",
+        "sha256": "4753647daf088a897b4cf0e8c50a715f32004d9af7d0619c421c1b8f06bc79a6"
+      },
+      {
+        "path": "classroom-report-sharing.js",
+        "sha256": "f6bf8fee38c3a049836e8ed7162a5459e06be1d93b692ee4d57c7c49a55729d1"
+      },
+      {
+        "path": "classroom-report.css",
+        "sha256": "769a592a51c617752b9816594f4df507776a64495d67402dbc6f9c5356014874"
+      },
+      {
+        "path": "classroom-report.js",
+        "sha256": "172a9738a31ccbf99528bfd0fe74793ce44948219bdf7ddfb8bcf1ababd5dc63"
+      },
+      {
+        "path": "classroom-sharing.css",
+        "sha256": "bacdb7c3fc568615f07f0c3ded8a098edabf4d5a9959a6d45ef48f0aaca3b22d"
+      },
+      {
+        "path": "classroom-sharing.js",
+        "sha256": "4fdb2bd3b44b7c5912959440d5ca2cf72b4fe261b4abdfb797930012454a7e65"
+      },
+      {
+        "path": "classroom-smart.js",
+        "sha256": "8da6d6b95074058e48f8b6471a18382deedfd7e4830068a596aac642ee23c4f6"
+      },
+      {
+        "path": "classroom-visuals.css",
+        "sha256": "89706bab22a21a0773fc1722d1b938e8e9f7ba836025b941f3296c17e3a6e6cd"
+      },
+      {
+        "path": "classroom-visuals.js",
+        "sha256": "bfc152ffb973b6a719a3a274f87526a06349dddb9f23f387ac929db9e7b3aa96"
+      },
+      {
+        "path": "classroom.css",
+        "sha256": "23bfa82b89f3ef4da1820eb1932393627794cc47ceb02d2f829b9f7e1e469f3f"
+      },
+      {
+        "path": "classroom.html",
+        "sha256": "2a638878fbba642b391a8e36cc40a594064e6afec8a1de055b1d32e4998d5b13"
+      },
+      {
+        "path": "classroom.js",
+        "sha256": "a4e54b66446d7efbb2f70d2b956b17c56673682d6342e639708ec1b2bbbb0c01"
+      },
+      {
+        "path": "coach.js",
+        "sha256": "e46e231ecf444ab9f444ff535ade8c04fdc10d276be3e216a170de74efe219b0"
+      },
+      {
+        "path": "content.json",
+        "sha256": "fd218e26c31e72b282d5ed87b3e6cdd9c0aa65218f38ebdc7a9678f067983942"
+      },
+      {
+        "path": "education-logo.png",
+        "sha256": "4e5258d319ee8eeed298d230862f94ed3e70b039742d3cac07427e6d68e97ce6"
+      },
+      {
+        "path": "experience-motion.js",
+        "sha256": "b8affd2cd88f300360b460c8feea9a6ee69851cd9afffec92072c58df707bf38"
+      },
+      {
+        "path": "experience.css",
+        "sha256": "32641c96edd7d231224c79238fcb433275ba99b8b36f9fe75c86120217b2c70f"
+      },
+      {
+        "path": "favicon.ico",
+        "sha256": "a881a7dc3605724cdb3dc02b26c55941337a27102e32fd509a4e217c2617daf0"
+      },
+      {
+        "path": "favicon.svg",
+        "sha256": "e6d2e59b7b5bbb0342e0fb496dfc262decbfe4426bbb7b047aec8d467d1dc6f7"
+      },
+      {
+        "path": "figures/books-bars-g3-v12.svg",
+        "sha256": "6316c61d356724bb6f4e97df2d64ca847f1d12dd4e75f0f74d68efd50f0d5220"
+      },
+      {
+        "path": "figures/books-bars-v12.svg",
+        "sha256": "0d8132c378ec9661303996bf5893db8fe9830b4a001b9649cd659a14fa8e620a"
+      },
+      {
+        "path": "figures/cube-net-v12.svg",
+        "sha256": "5035dfd4b6bd4f4b3c33936015008c40af3b58462d63516ba4b8bb5924e58a2e"
+      },
+      {
+        "path": "figures/earthquake-focus-v12.svg",
+        "sha256": "2848ce26d9037a3f2a988e7138fd56fc4bfe7e187914be638d05eb406dabfffd"
+      },
+      {
+        "path": "figures/expand-g3-books.svg",
+        "sha256": "6a5d189c43054bd15dfce6a6a0268f612753a14f9ced0a653c0379fe725900e2"
+      },
+      {
+        "path": "figures/expand-g3-seeds.svg",
+        "sha256": "f371f89001f1917139404f7e276865f7b00307560e8bfb857a0f61341a3ef73a"
+      },
+      {
+        "path": "figures/expand-g6-books.svg",
+        "sha256": "d2ac71c5918e9dca3d5b3ff214fd3fa5679324d59502cfeed1406b782de3646b"
+      },
+      {
+        "path": "figures/expand-g6-recycling.svg",
+        "sha256": "5ab6ca582127c3a28e647b6830cb5cda80fc309c8cd5df015c4b633597337830"
+      },
+      {
+        "path": "figures/negative-charge-field-v12.svg",
+        "sha256": "a34b67bd56c35de7d6e98878a8185731c6ceaa39b0c540f30da5ee86762d2416"
+      },
+      {
+        "path": "figures/parallel-angles-v12.svg",
+        "sha256": "2d827495dfcb532aa1f7cfb3d90acf7185d39312fae4decc8102ec5b619a3a96"
+      },
+      {
+        "path": "figures/particle-order-v12.svg",
+        "sha256": "f33276d80f829e23fdd1a85804944d7aa3056a6202f767e0a14a518e70ab550e"
+      },
+      {
+        "path": "figures/reflection-angle-v12.svg",
+        "sha256": "fa00ea825b65169c9412b60e6a4a8e779032276c769511e4f80a7e6daaa84e15"
+      },
+      {
+        "path": "figures/wave-length-v12.svg",
+        "sha256": "9666777789e225785472d514a8a565138104769d30405ae4e1dcfa8f2b1bb40a"
+      },
+      {
+        "path": "fonts/NotoSansArabic-OFL.txt",
+        "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96"
+      },
+      {
+        "path": "fonts/arabic-400.ttf",
+        "sha256": "02609c5ef845ef511676c8badb24d1fc8b4aed3dc3b9d8bbdab22c14431b7c16"
+      },
+      {
+        "path": "fonts/arabic-400.woff2",
+        "sha256": "6b9348b61ad426b9ded259d4a7b4d0e4f377f062de8dcb88f26f817d6ea5f3e5"
+      },
+      {
+        "path": "fonts/arabic-500.ttf",
+        "sha256": "1fe214ca7ff822ff8b73e5bb9584414bfc6c845e7ddab41f24ac4fce8e55a860"
+      },
+      {
+        "path": "fonts/arabic-500.woff2",
+        "sha256": "eea0ed0e9b8c70acd55440a808aeadb1bc74dd19e9168a2fbc14f9a68ee10957"
+      },
+      {
+        "path": "fonts/arabic-600.ttf",
+        "sha256": "9e8b030f3326946e481c874a2f751c1321cb0708cba81b79e6c3f9ffacc931df"
+      },
+      {
+        "path": "fonts/arabic-600.woff2",
+        "sha256": "08490bd58bb71158ac88756cab925ec7d2c993ad44baf4259c517e8eb06cba7a"
+      },
+      {
+        "path": "fonts/arabic-700.ttf",
+        "sha256": "05616a64c5dca137a327b30b1fe7f4fcd1e16892a332e1665b49d52038858044"
+      },
+      {
+        "path": "fonts/arabic-700.woff2",
+        "sha256": "576f23c3fadd88d0dcb377661e437d738103965398c4218d71b42d01d573627a"
+      },
+      {
+        "path": "fonts/noto-arabic-400.ttf",
+        "sha256": "d6efa4c9fac8ecefd2de19676acc3a396ba7aee99ba7a2d513950246841b6725"
+      },
+      {
+        "path": "fonts/noto-arabic-700.ttf",
+        "sha256": "457926cb001ac787dc7415c89e6f5b1c4ce3a0f2c91d0cabc1bc19a05638e7de"
+      },
+      {
+        "path": "games-data.json",
+        "sha256": "7cada62f2b7d0a6969e6e41b45974985cd3ad751f75a22ebfad758abc5f4854c"
+      },
+      {
+        "path": "games.js",
+        "sha256": "9f67254cc2a29ca1af2e6ed1261778c2f9c94de0c684b5b7cf2d2d57b039e981"
+      },
+      {
+        "path": "help.css",
+        "sha256": "a15f03d148baf9e8d713dca98ee538cfe7926a99fe6a463a4963406731725703"
+      },
+      {
+        "path": "help.html",
+        "sha256": "8578b115132f6c3d7ed49e180c16a606b7a093e366b43e5849f379c942b158ca"
+      },
+      {
+        "path": "help.js",
+        "sha256": "62191f9cf172301a2b3df3a22ca7ad48cd131193b3f63cf1719d08130da3b6f1"
+      },
+      {
+        "path": "home.js",
+        "sha256": "c030a0d939f8b9545d15e49de6fc7437d91807189f7c8c1bbdc3878cd169d2a1"
+      },
+      {
+        "path": "icon.svg",
+        "sha256": "8607ee98678d3f5e9ab1e0250e82adbded8e9854e6e3e5d2183f02be308d5c19"
+      },
+      {
+        "path": "improvement.js",
+        "sha256": "caab8a537563334a8eca3cb64b6a95b16d483a31d2f5562ab42ef7ed6af46bd8"
+      },
+      {
+        "path": "index.html",
+        "sha256": "aed2b3099937bc7fede5d89c91aa4b1cad54f5e183a3230d6742b85020540b19"
+      },
+      {
+        "path": "learning.js",
+        "sha256": "0d385eb7173d48d02ec4de7409a32a22ea576101a8cd85402206b2c46049794c"
+      },
+      {
+        "path": "legal.css",
+        "sha256": "8fb5eee777422e4e5b6cdc92b3fec3ecec8ad60262d7701806dbc58d3136bd32"
+      },
+      {
+        "path": "modern.css",
+        "sha256": "64f3e302efc2c627852fda79224173b0a530bd635ef611fa8cb076c0ff01dad7"
+      },
+      {
+        "path": "nafs-text.js",
+        "sha256": "f31c7bf19fc41a14de977e599802203d86ad66515d64690b292f2c74c761d236"
+      },
+      {
+        "path": "pages/g3/10.webp",
+        "sha256": "c902692aa07e9f587cf2238b44dc8d0e8530b0fb09f1039d101ab5c3cf67c548"
+      },
+      {
+        "path": "pages/g3/11.webp",
+        "sha256": "c47850101bd6cf60dd76ea0dab2a959ca9a5bb49861339f18cc9468410b28e90"
+      },
+      {
+        "path": "pages/g3/12.webp",
+        "sha256": "7b717ba72a9cf2a19f77a8307f802fa8db9e24230d1541b9f2022d872e9fa12e"
+      },
+      {
+        "path": "pages/g3/13.webp",
+        "sha256": "07601add9e6b8f0995ed76fb92b9019ca8ee34eff2771a4d6a53b87db3f5ba97"
+      },
+      {
+        "path": "pages/g3/14.webp",
+        "sha256": "93cc9257c8675219cc0930515d51652d6a128fe8041984fa11841e36ace67ae8"
+      },
+      {
+        "path": "pages/g3/15.webp",
+        "sha256": "6b045f8ace17e5e7c97a502628946c872458ddf5c7f1a5fd5f4ac9d45f5b8d84"
+      },
+      {
+        "path": "pages/g3/16.webp",
+        "sha256": "89d9ef6d01420d22f775d8da673ea26f5a7f4dc38ee3685e07c7c49a43f8039d"
+      },
+      {
+        "path": "pages/g3/17.webp",
+        "sha256": "56058f09cde6ce69c08f6d708d8f4b86c96c70fb28b0a1e0d0afe660be864407"
+      },
+      {
+        "path": "pages/g3/18.webp",
+        "sha256": "5591f3d2c1d3ee055f127bee5be6168826c79c52f50f0e4d5efdde1dcc0a88a3"
+      },
+      {
+        "path": "pages/g3/19.webp",
+        "sha256": "2ba7b3d46422d4bfbfd26a921e85fd8f0bd5fdcd289f40c04375631c2bf00500"
+      },
+      {
+        "path": "pages/g3/20.webp",
+        "sha256": "81a5f0657c064e7313568096f3b53c74b31ee907d0630aa09d3a690404e3db45"
+      },
+      {
+        "path": "pages/g3/21.webp",
+        "sha256": "5e0e168000bfc61dc847d9134cb467b6392298f1f8edc88d3b223a0dd1a6ba59"
+      },
+      {
+        "path": "pages/g3/22.webp",
+        "sha256": "4c21836d2f7892efc451b6007b819b50aef71d2ef82655a7f8058ee4f44edc8b"
+      },
+      {
+        "path": "pages/g3/23.webp",
+        "sha256": "9df3d1b7edcda1b79d415b03e08904c1f6a05ac379030fbb8f6b0586543a01e6"
+      },
+      {
+        "path": "pages/g3/24.webp",
+        "sha256": "beae4621d6eced47646abc4dc1e50742ea00112484833d91b6381710247881ff"
+      },
+      {
+        "path": "pages/g3/27.webp",
+        "sha256": "ee3dfe468032d8d91965a24c9a55342038db3e25e655613b04106c383a74d103"
+      },
+      {
+        "path": "pages/g3/28.webp",
+        "sha256": "4de35c413b384662fc92af9d362a3f416906a95923d165027d19592d74ebd416"
+      },
+      {
+        "path": "pages/g3/29.webp",
+        "sha256": "9cae01b1177500022eba031cb5d87aa9f6c6add835b76a8dc53fff9cf69a5759"
+      },
+      {
+        "path": "pages/g3/30.webp",
+        "sha256": "d0aeca7505265d9ef71a8baa3aab03d43ff7acb0bdfdd17c199f1a3b7317b016"
+      },
+      {
+        "path": "pages/g3/31.webp",
+        "sha256": "08f351141302e9b91b599e98615166d049831985d041a8034241ce73cfbfb722"
+      },
+      {
+        "path": "pages/g3/32.webp",
+        "sha256": "ad75ad965e6e71d57c7ffc0c2738915543b20d1f7ee9dc10148abc4b3b80d333"
+      },
+      {
+        "path": "pages/g3/33.webp",
+        "sha256": "fd4d06b24a1d66bd357ba268e156343670c711d7116d0d8136a61b55a0d62457"
+      },
+      {
+        "path": "pages/g3/34.webp",
+        "sha256": "fc4e54650f3472a1a8795b742bd26d4dcc0642834e6a3ecf7c0e7867b21114b4"
+      },
+      {
+        "path": "pages/g3/35.webp",
+        "sha256": "5c41ad63d7699f5c7f7e25b6157211cf0edae982a01396f75d942f4b2a941a94"
+      },
+      {
+        "path": "pages/g3/36.webp",
+        "sha256": "dd2dbcce494d56e5080c50c3b193270f1f8d48236d94c6e9a2ab7b97e8a0ae97"
+      },
+      {
+        "path": "pages/g3/37.webp",
+        "sha256": "a297e348467c23f378a3697814d0dbe2cbcfb689bff9baa56a1077d666cfcbd7"
+      },
+      {
+        "path": "pages/g3/38.webp",
+        "sha256": "f8f328ae5ba06a432b2d052047ae484c02508e79c533cc8283f9448a35efa29a"
+      },
+      {
+        "path": "pages/g3/39.webp",
+        "sha256": "bbc4ac173f5580085a36e377282e49b0b84232ce10ea56cfc4ea642e0adbb81c"
+      },
+      {
+        "path": "pages/g3/40.webp",
+        "sha256": "690727be51677316c188375a48d034e85e1c25b4d780e8ef58ea5e8c8cddb952"
+      },
+      {
+        "path": "pages/g3/41.webp",
+        "sha256": "9fea843ef235000f5fcda2ce20c02c4c92615464c0129e967143dbf6c317c9bd"
+      },
+      {
+        "path": "pages/g3/42.webp",
+        "sha256": "7b9204038ac89ac48bc51600c404b79037a67ec491ab3ce2b81d40b479a0f4c5"
+      },
+      {
+        "path": "pages/g3/43.webp",
+        "sha256": "f0c914b301931d7ccdd386f7026f18e929ed1332a13833a4d8970ea4cb9f5d4c"
+      },
+      {
+        "path": "pages/g3/44.webp",
+        "sha256": "d5d2e054935a90b7f93487d3738d746b2d40a9126e27f19853e5aaea677c0b21"
+      },
+      {
+        "path": "pages/g3/45.webp",
+        "sha256": "610db4e523428d37b9ac431a7d4c604d9ab73165555821e782812a7c62341061"
+      },
+      {
+        "path": "pages/g3/46.webp",
+        "sha256": "01dc77d36d132db04593dad770a0f2593023b52b30f8d58cdd48c5171bcbc90e"
+      },
+      {
+        "path": "pages/g3/47.webp",
+        "sha256": "b6f4ab9d5d4f40353d7488b0e13c41194c1cb7c426050eb83ca9b9fdd81ba166"
+      },
+      {
+        "path": "pages/g3/48.webp",
+        "sha256": "56c7eda9d45a8b170a5a6e1f269b6b47d989a534131cb53c2cdc6ed8a14cc05a"
+      },
+      {
+        "path": "pages/g3/51.webp",
+        "sha256": "1e6e0376017edac2880df786dd5b8b702db2e72f905ead04a81aba1d333926f8"
+      },
+      {
+        "path": "pages/g3/52.webp",
+        "sha256": "5706def600e279529d8d7eaf3ab30ca60ba3ebb9aa5a641cf124dcb59ab1fd5a"
+      },
+      {
+        "path": "pages/g3/53.webp",
+        "sha256": "58566012d6f94e4bce852239902a69716fd4b8463ae3f585746cb91dbbac9755"
+      },
+      {
+        "path": "pages/g3/54.webp",
+        "sha256": "00d75b9b644965c70033d9709510776ac3175edcc3cb6001249a4eea39a1880e"
+      },
+      {
+        "path": "pages/g3/55.webp",
+        "sha256": "00fe44f5cca1e583e89f30e2f69ae8d18a81750a99b7fa0dd7c4f4eb607a69ae"
+      },
+      {
+        "path": "pages/g3/56.webp",
+        "sha256": "c8f9da44f45a70f115541aa44b20441a7fb75deb7457436aa796643f82a946b2"
+      },
+      {
+        "path": "pages/g3/57.webp",
+        "sha256": "0a0921c7d089e86f825d82fae9fb7cee43b83980209e966139b8924a89f781e2"
+      },
+      {
+        "path": "pages/g3/58.webp",
+        "sha256": "3a9da31b84794aac95c40bba0d5e546380d66988d0225bf8fe628eada6819d98"
+      },
+      {
+        "path": "pages/g3/59.webp",
+        "sha256": "abb6ff3716ed6f3181f61ed3f89b3d16d895333dc40e6d453344e620adff8b25"
+      },
+      {
+        "path": "pages/g3/60.webp",
+        "sha256": "666df863ab832b3085e0b5bf603256059046f261669ccdbf96088cb2f4c3061d"
+      },
+      {
+        "path": "pages/g3/61.webp",
+        "sha256": "ef6f808e12b994665f9ce950ff8cca13e28220a34334373fd0ca8437af95e729"
+      },
+      {
+        "path": "pages/g3/62.webp",
+        "sha256": "7c343c290d4a7808adcb0ea34c572b5a4bdc5f76014e8696ca7a77e9f0e8ee3c"
+      },
+      {
+        "path": "pages/g3/63.webp",
+        "sha256": "a4943648e5b7d2fc27903b5e7766676ec8118e84be53fd2bf499fed360dc50a1"
+      },
+      {
+        "path": "pages/g3/64.webp",
+        "sha256": "729d0e6506a106040a639d61e72f461c045b7b05d78bb308ac1f0139c1daae77"
+      },
+      {
+        "path": "pages/g3/65.webp",
+        "sha256": "10bdb2194057990be03d1169eee0e82fe83ba05cea55dff80f8f23e641c0e2ad"
+      },
+      {
+        "path": "pages/g3/66.webp",
+        "sha256": "cc36461d4745ba04a867a8f964e744c61868abff19a37ff18ebdaf6faa1c63fa"
+      },
+      {
+        "path": "pages/g3/67.webp",
+        "sha256": "d1575e8afddf24b76dfe31ad0facfff38817e16f7b3c45f0d6661d15234038e0"
+      },
+      {
+        "path": "pages/g3/7.webp",
+        "sha256": "4a07d37aeb3d8c98d32dda427b93b6852f8235347a8c6881bcda7e5b71d7474a"
+      },
+      {
+        "path": "pages/g3/8.webp",
+        "sha256": "89e7f846a1300bdcf738ed5fbc0d0c7a40458ece79f5b2bb844c57f317d0f6db"
+      },
+      {
+        "path": "pages/g3/9.webp",
+        "sha256": "b0c35bf5b07d08808c5d96328c01f8046959409e9e611ad2821b5c15f2fa77d7"
+      },
+      {
+        "path": "pages/g6/10.webp",
+        "sha256": "e4baf8b7173354d2ab5589f7adf29c9613e50928c16dc0ced95ce7420b7e8529"
+      },
+      {
+        "path": "pages/g6/100.webp",
+        "sha256": "a027972bb092eca91c56f6f90fd349c2c0d91d6fcd963bf3cea134236968117d"
+      },
+      {
+        "path": "pages/g6/101.webp",
+        "sha256": "f062fe9be3017759acbfbc304d458b4eff6608fad0e25a4efe4abbe0120767b4"
+      },
+      {
+        "path": "pages/g6/102.webp",
+        "sha256": "e91a0138d9e8d5925ee775de4b45213866a3b5b4733577aa30055996df01c923"
+      },
+      {
+        "path": "pages/g6/103.webp",
+        "sha256": "e5c2de4fc7d19675fc6f1f23db6ea5bb2d6812735368abb24394e164afe4b9d9"
+      },
+      {
+        "path": "pages/g6/104.webp",
+        "sha256": "9940d9c1169073c929436a58200fe332cad91a35b16fc353202bda09a1c47313"
+      },
+      {
+        "path": "pages/g6/105.webp",
+        "sha256": "9a888bb8df0f0bcd4bb5c68d633152fa8aed8914c74efe9c0d93d03d03e3d826"
+      },
+      {
+        "path": "pages/g6/106.webp",
+        "sha256": "a956e51a7682a5506895ea3ca5f66a810fe49d9e8fd778f6f9b6dcf68c337826"
+      },
+      {
+        "path": "pages/g6/107.webp",
+        "sha256": "214b29770228254952822e5ecf320f42a9375616f5e6a901bd5431ebaa8fcabb"
+      },
+      {
+        "path": "pages/g6/108.webp",
+        "sha256": "68d31fbd99469f9c634d004b46c46ff623fd6d01ceb96c2caef0ebde53d11b07"
+      },
+      {
+        "path": "pages/g6/109.webp",
+        "sha256": "f852e34872d4da1e93ca5e6fdd4bad2d541afc93282ddc47eef44cb69233e027"
+      },
+      {
+        "path": "pages/g6/11.webp",
+        "sha256": "e5b1ec8c8e6edaa95958d3c8d1730bba8336d6f722949887a0a626cfaa9172ef"
+      },
+      {
+        "path": "pages/g6/110.webp",
+        "sha256": "c7ccadf3b006dc6c27d86bf3ff1d74a081476ca21e177a9ca2f3fc42295473c3"
+      },
+      {
+        "path": "pages/g6/113.webp",
+        "sha256": "3ab65f5da185844e06fedf38a01b358ae833f99aac5d086e59a0a88e8d540b9b"
+      },
+      {
+        "path": "pages/g6/114.webp",
+        "sha256": "79db7c7a8f44ed5f989429abba0ed304b00fdb709caf173d6a9a240add7c8d14"
+      },
+      {
+        "path": "pages/g6/115.webp",
+        "sha256": "afdef25168463075fab874afab2542ef18bd4cc0ace705f37ff0aa2823441e7f"
+      },
+      {
+        "path": "pages/g6/116.webp",
+        "sha256": "4b91abfb33b1cda34bff89f50cd8cc595148572dbff07b7d0392c4aa23fb0ecd"
+      },
+      {
+        "path": "pages/g6/117.webp",
+        "sha256": "33a29b4febe7771854cababcca13cad87e9af912ebba1a6fd6706affd0a4afb5"
+      },
+      {
+        "path": "pages/g6/118.webp",
+        "sha256": "fcaeb9e125f17cea21dad26cd2e5258b7d8eab81cb1d2a299f41e275baed6a2b"
+      },
+      {
+        "path": "pages/g6/119.webp",
+        "sha256": "bb22259631e27d92ba8b2ff7b42aa028b4e48699f05afd3f210a459e7d0104ce"
+      },
+      {
+        "path": "pages/g6/12.webp",
+        "sha256": "d7dcdc05347d6dbfbb84106da808fef940c6c08875ec24598ad5330f7b8b1545"
+      },
+      {
+        "path": "pages/g6/120.webp",
+        "sha256": "0febaa832657e67f6fe87e4caff803abd012ca5f877a76398617f7f050d581e9"
+      },
+      {
+        "path": "pages/g6/121.webp",
+        "sha256": "c5f5eca7b8112933a5b9dae0948f6d73b1754e459f22b0b671f0a8339986cfc7"
+      },
+      {
+        "path": "pages/g6/122.webp",
+        "sha256": "1cab409727215feebe96ea8cc3257ff8110ad85b25e36daf1927d5ac365a0213"
+      },
+      {
+        "path": "pages/g6/123.webp",
+        "sha256": "43f1ad5ce43951c08c5f7301c938fcf925d266f3de07dca4bff5bd9aa58b8eea"
+      },
+      {
+        "path": "pages/g6/124.webp",
+        "sha256": "40e8e5a9646ce7f63a9bc12eedd76e12681201f2e5bdf3a75bc79a4fcfb8cb16"
+      },
+      {
+        "path": "pages/g6/125.webp",
+        "sha256": "58cddfe99c3080edf3755cefcbfd1210ca4eb87cbda60630f7caa6834eb89743"
+      },
+      {
+        "path": "pages/g6/126.webp",
+        "sha256": "8eed91081727aef8bff6a9ed6082ebe6fe4103c7b54b4aa278b42461c27bc6ce"
+      },
+      {
+        "path": "pages/g6/127.webp",
+        "sha256": "87f21b997c4be47aea72fabe3acf14ae025d94e40485759626fca54c13e39fc2"
+      },
+      {
+        "path": "pages/g6/128.webp",
+        "sha256": "548c71151d13ccf14d8204cbf6c6306533315863f3ad678f07b2ef453a4e10e5"
+      },
+      {
+        "path": "pages/g6/13.webp",
+        "sha256": "5bcaa2bc78c494e4a511185ecc054fdd9d840d52bf5c7bf7d5e862c3c7a7a23b"
+      },
+      {
+        "path": "pages/g6/14.webp",
+        "sha256": "c3f6ddafc536ddc4bc229de3fa0ee6795556a35dd99c6dff607f624578b5fca3"
+      },
+      {
+        "path": "pages/g6/15.webp",
+        "sha256": "95c60116aece2fde313e76c8c4ecdf90975cae128e7b291211c0aead7a15d566"
+      },
+      {
+        "path": "pages/g6/16.webp",
+        "sha256": "d7913c81174235eb29a87e679054cd3bd2a86752a8432c6884204a0021c42f2d"
+      },
+      {
+        "path": "pages/g6/17.webp",
+        "sha256": "34488e5fc7596007dcdef643ad1f465802e1d0647c0476e041ee48b9dd2a4c2f"
+      },
+      {
+        "path": "pages/g6/18.webp",
+        "sha256": "967c5a081e1851a62bfee5d283e15e29d98cefb3641a860a2c8f32fc85c51572"
+      },
+      {
+        "path": "pages/g6/19.webp",
+        "sha256": "7e4c3a396e2b5d71b454ad94547611c170f163427b52e78d99175530c35d08b3"
+      },
+      {
+        "path": "pages/g6/20.webp",
+        "sha256": "b510d6b6dfaab31185299fa6f6fa0dd311270c93bec62e6ff76f72a8a8184d53"
+      },
+      {
+        "path": "pages/g6/21.webp",
+        "sha256": "6be52018efcd3a86d1216a40b361e8ddc9639496d0837f0e4d5c28decd49ef67"
+      },
+      {
+        "path": "pages/g6/22.webp",
+        "sha256": "d5c09c8c6ffa16b4a7fda458850f6fef87907241bf355a56f5014125ae017429"
+      },
+      {
+        "path": "pages/g6/23.webp",
+        "sha256": "9f5832e5baa9dc69823b99bcf70521d46c0682fa07dfe9e64bb797d4e88d6230"
+      },
+      {
+        "path": "pages/g6/24.webp",
+        "sha256": "fca3bbc742460656983d5d58ddd5be994c013d8bbd8ac1fff7055596cd4f58a1"
+      },
+      {
+        "path": "pages/g6/25.webp",
+        "sha256": "3bfa6f41ffc4e9a81301936fdcfddba08f83ab8c7cf55dee1ea6b85e21fbdf3a"
+      },
+      {
+        "path": "pages/g6/26.webp",
+        "sha256": "1299bb6d50edc6f23bffd8a05b89e05d8b0033e1b19f935fe0b17bdfd07b7815"
+      },
+      {
+        "path": "pages/g6/27.webp",
+        "sha256": "cc4d4b53bbedb4e30cbd822cc70f4a716da10a27ab43fd1168427035fd234b12"
+      },
+      {
+        "path": "pages/g6/32.webp",
+        "sha256": "f20c0408d2151e84c696e59fbac57c3ea88ed49daa966f33d4b8a4ebd75326a8"
+      },
+      {
+        "path": "pages/g6/33.webp",
+        "sha256": "176ccb9f42a470db53a4d997f20e00a0cb9007c8c64073a912154ff0a5a5c7d2"
+      },
+      {
+        "path": "pages/g6/34.webp",
+        "sha256": "02b31f671dba23207435a70ed122dda588969c037bb3ff743699c849e7b1722e"
+      },
+      {
+        "path": "pages/g6/35.webp",
+        "sha256": "faa130e01ce996fc8a72492f0a3d18846a7075fc8afa33c72e565e3dbacc4d27"
+      },
+      {
+        "path": "pages/g6/36.webp",
+        "sha256": "379299a86503760df3b01bca37d3aca437b35754bd65de9afe2d364948b18b57"
+      },
+      {
+        "path": "pages/g6/37.webp",
+        "sha256": "85c5c8a4c41c9a73e48db70ba7133a37ec7b2739f3af32a782b0089fbd22c042"
+      },
+      {
+        "path": "pages/g6/38.webp",
+        "sha256": "9ea88951a1b2202c7cef632e46dddf09946263475f0e733d1183e469bc89835d"
+      },
+      {
+        "path": "pages/g6/39.webp",
+        "sha256": "86e612ea0cd6187e3c46b4377eb1950ba0bcbda387caae9a935dff0c34545cda"
+      },
+      {
+        "path": "pages/g6/40.webp",
+        "sha256": "c1529e906a85b46379613b8e96f1a5a71a6101ea90ebc093b6146253547c8ffc"
+      },
+      {
+        "path": "pages/g6/41.webp",
+        "sha256": "dc59c67c35a89ebfe31671584640a1ddf03e9f21ab3f4f2d7bec5cc76e5328a3"
+      },
+      {
+        "path": "pages/g6/42.webp",
+        "sha256": "8328fd60c6fbf1e293da9d76bd7974007dd0f225e3a8eac2e440a380d84906e5"
+      },
+      {
+        "path": "pages/g6/43.webp",
+        "sha256": "d08c941a74cf305c30a468ec2cb8e64401c5bfd97d7d9102758041c3765b155e"
+      },
+      {
+        "path": "pages/g6/44.webp",
+        "sha256": "20b36c7ce635c3753f956873852a72982cf4f318748c5d78ad3165f93fe88784"
+      },
+      {
+        "path": "pages/g6/45.webp",
+        "sha256": "8e2c60e62cf4862368177539c899c9bdcf8bb9d4ecb279e68315fcc5828b4090"
+      },
+      {
+        "path": "pages/g6/46.webp",
+        "sha256": "c25c02d01846efdc48f49fbcbb6f61bfaa2edd8406424c43666322057d3f90bc"
+      },
+      {
+        "path": "pages/g6/47.webp",
+        "sha256": "543c823a0793d87052c54c8790f3b6e8dd6342595381db97a7477fb5538915a5"
+      },
+      {
+        "path": "pages/g6/48.webp",
+        "sha256": "ac671a091104860c2cd57213df6379067e7b36f6cda452d093c4d9078b3a40e6"
+      },
+      {
+        "path": "pages/g6/49.webp",
+        "sha256": "a48f9e79b4ff5174ec5d35bf2bc99846ab1636e1cf791549a5cd78ec14b08e0d"
+      },
+      {
+        "path": "pages/g6/50.webp",
+        "sha256": "5d457f6bb80b240f2513d9ab5eaab8c9581182e2578147fc2821b362dc1ae449"
+      },
+      {
+        "path": "pages/g6/51.webp",
+        "sha256": "4405cd2d9de4171dcf7e93b9387a24a37f3a2f2577cf22bea91dc9ba9a2cc4c1"
+      },
+      {
+        "path": "pages/g6/52.webp",
+        "sha256": "0dc5cb002b4b5716c3e4ba784f4dc46e08bda3302d7430ba913c5c030ddfef1f"
+      },
+      {
+        "path": "pages/g6/53.webp",
+        "sha256": "11f25988e113213bb2d8e03a671940308183c1814417e8f9fb22f28ffc499304"
+      },
+      {
+        "path": "pages/g6/57.webp",
+        "sha256": "eddb22f7d1c6e4925eb3f726fba987652b42b8c624eab2f3552f10b7fb440c40"
+      },
+      {
+        "path": "pages/g6/58.webp",
+        "sha256": "9699d3fca3b6fda546b1abbcb1b1a001ee241a6770787a04664d1bb5194f2e51"
+      },
+      {
+        "path": "pages/g6/59.webp",
+        "sha256": "39aeee4374b2006b9f6aee32943a27e8bb822ada73e21a930681ce006833ed8b"
+      },
+      {
+        "path": "pages/g6/60.webp",
+        "sha256": "a77482156888a4416f55cdfdf67899f5037ce26c48de19a651270a234518e358"
+      },
+      {
+        "path": "pages/g6/61.webp",
+        "sha256": "727b9fe748eb019345d88606b693a7f7f63e03a70216c5825a2ba1b10441697c"
+      },
+      {
+        "path": "pages/g6/62.webp",
+        "sha256": "8e603efc5ac3f91a7d864f490fcb96e4e3db2af2f5f36138a34da0d523baf872"
+      },
+      {
+        "path": "pages/g6/63.webp",
+        "sha256": "b23f05e30ce40ec02ce27fa60929b9bbd3a8b4c912b7202350c6a8ae080f16c3"
+      },
+      {
+        "path": "pages/g6/64.webp",
+        "sha256": "841afededdb03b388da877e77cb5e5d29757adc8e82c621223a597a20033c9c3"
+      },
+      {
+        "path": "pages/g6/65.webp",
+        "sha256": "8909b9753980fe568c92598494c9a6f84bbafd54879de6fd7af4c6df1979c20d"
+      },
+      {
+        "path": "pages/g6/7.webp",
+        "sha256": "36b8aeb4aa4aee7eb9c56a969f51acc9a74429eadb938169fdef154e508e1567"
+      },
+      {
+        "path": "pages/g6/70.webp",
+        "sha256": "3da1596299d93073ebab2556c9daf1c7b23c3aa21d93da18559f4fe1fdbf5929"
+      },
+      {
+        "path": "pages/g6/71.webp",
+        "sha256": "e06e93275a15672fbb1af4245c8c7a69944703e8952518074a108418a77ca2f6"
+      },
+      {
+        "path": "pages/g6/72.webp",
+        "sha256": "82908a09d0c04c0eac4f0e7b2fd07da4b76d067da2ca9e544c9ccefd237b09f9"
+      },
+      {
+        "path": "pages/g6/73.webp",
+        "sha256": "b7db236881ab134f4007eff624275e23787ee6d70c548676e7c108e4c4bf704f"
+      },
+      {
+        "path": "pages/g6/74.webp",
+        "sha256": "43b498ad9352ecc5e7c6ec8be84e7bab419fc1922832a8aa6e81cc7106db5c8b"
+      },
+      {
+        "path": "pages/g6/75.webp",
+        "sha256": "3c7a3994b74050c1eabda21efc9b05ef785ded05826ddf779466ad6d793699dd"
+      },
+      {
+        "path": "pages/g6/76.webp",
+        "sha256": "c919c89d37c655d0dc720205740a6fab47ed91b058cd2eb2a33a5119e726dc07"
+      },
+      {
+        "path": "pages/g6/77.webp",
+        "sha256": "0b3f821492a1db7d74f828ed01ea30dbbc4dfe8e03bf14a20ff07a3539fc4a93"
+      },
+      {
+        "path": "pages/g6/78.webp",
+        "sha256": "c3508a0a19c93417bc0a89659d75ac4ad388c6156de581d00e6c002b5515841e"
+      },
+      {
+        "path": "pages/g6/79.webp",
+        "sha256": "86ad737949ac080d640c6d53c5d51244bb15c524834e52b588f70dabdd51326f"
+      },
+      {
+        "path": "pages/g6/8.webp",
+        "sha256": "3866d286465664c803e18ea33b7fe0634a4809ed963becc98fdcbf70eb8d930b"
+      },
+      {
+        "path": "pages/g6/80.webp",
+        "sha256": "33703b5f626cea595258dc43e5792ed074a532b7d3ba755bf6dd8db12464a855"
+      },
+      {
+        "path": "pages/g6/81.webp",
+        "sha256": "8e2ac5e4e88171f4186e121fbc4cb8a89da330a53b87873b44a657db15ee26a2"
+      },
+      {
+        "path": "pages/g6/82.webp",
+        "sha256": "e0091145cd7893e9feab566ae25cfdaa6b46863a0439e345e00d8c290569294a"
+      },
+      {
+        "path": "pages/g6/83.webp",
+        "sha256": "6de6e6748fb6e05e5f9e5d892845bed22194a172f67ed77cbca95772d04858b7"
+      },
+      {
+        "path": "pages/g6/84.webp",
+        "sha256": "fde31eebe5b8ad007c7e8e246a9ffe517e28319879438ce990c38539b112db27"
+      },
+      {
+        "path": "pages/g6/85.webp",
+        "sha256": "c07131aced2a43bc2d82f1e8149cbec151fff6d9e3a77669f841679c4a5a6e34"
+      },
+      {
+        "path": "pages/g6/86.webp",
+        "sha256": "d2768c2cc9ee0626acde6b2e00093b2d514cea1f4964c2204699db0a1d332e59"
+      },
+      {
+        "path": "pages/g6/9.webp",
+        "sha256": "dc271f1b5db6fe68dd93406cf2fafdbbce5390155e0804ac464307202acedd2c"
+      },
+      {
+        "path": "pages/g6/90.webp",
+        "sha256": "98060130a32c2603f12dfd4d9ad0b314492bff0b1cdf93caadfa31f5bce02fa8"
+      },
+      {
+        "path": "pages/g6/91.webp",
+        "sha256": "0c7c30ae3b646934d04b1f20777c5d96bffdd4089c0c1745d92914a38c5adb12"
+      },
+      {
+        "path": "pages/g6/92.webp",
+        "sha256": "da73802f9dc78cd385207edb9b80287a74dcdffe840409a76368da74a3a0c1fd"
+      },
+      {
+        "path": "pages/g6/93.webp",
+        "sha256": "051919af595d0e35e50500c51c6bdd1f79611b3fa99c023a4345af7edd2fe0ad"
+      },
+      {
+        "path": "pages/g6/94.webp",
+        "sha256": "5944b410bb554fc7b079ca76a4880253aae4dac2770ab8791f0845194e7f9eab"
+      },
+      {
+        "path": "pages/g6/95.webp",
+        "sha256": "fb16e0575d7d3082bddfc1266977fb9d9e51fbe1b719c6b39ae3f5740c65ee4e"
+      },
+      {
+        "path": "pages/g6/96.webp",
+        "sha256": "26b11fd5c3cd91434d2b25db7ef67c956268d582281067606b8e6dacbd8c928b"
+      },
+      {
+        "path": "pages/g6/97.webp",
+        "sha256": "ca722ce1a7cc3f227def9f6c951275f2bf37246033b719e329f0cabe1412ef5b"
+      },
+      {
+        "path": "pages/g6/98.webp",
+        "sha256": "f43ab9c642ca4fc238435c026c988b305281e6c48a80ad092914a2e403812837"
+      },
+      {
+        "path": "pages/g6/99.webp",
+        "sha256": "5d7d0a4d97f2fd086b9376758c9252be7aeabb99a2a1e7123543bd58a25f4cb8"
+      },
+      {
+        "path": "pages/g9/10.webp",
+        "sha256": "89830b94c3e28a967ccbf97ea82410dea66d9257b27fea709fb795d46a2f68b9"
+      },
+      {
+        "path": "pages/g9/101.webp",
+        "sha256": "0afee89c6686d850d903461937bf8437c69cbe15fafd5abf88cfbcb7d90b15ca"
+      },
+      {
+        "path": "pages/g9/102.webp",
+        "sha256": "2a0fc0fb03f0a2ab193ce60e64f9980af7fe1422516a46f4ccb8040044ab779f"
+      },
+      {
+        "path": "pages/g9/103.webp",
+        "sha256": "9f839f6394a5ff0a2fc0dbbd7ab8349a004a42aac5af7a23dc0fa9f759a84ba0"
+      },
+      {
+        "path": "pages/g9/104.webp",
+        "sha256": "bf3387cf3a240e2bbe1bb5b84b79044a3d131ea64bea0162d755c15e86d4069c"
+      },
+      {
+        "path": "pages/g9/105.webp",
+        "sha256": "6d9ee6b415647c5ed10c0e84963c9631826869bcafb3c07f6f3b6c2edc8c940d"
+      },
+      {
+        "path": "pages/g9/106.webp",
+        "sha256": "16d9a8392df0f278b6bc501c36e44cb4331d5664464a7dc527f673a905740e2c"
+      },
+      {
+        "path": "pages/g9/107.webp",
+        "sha256": "3de69bf1d060a4ba11d4ec7187fbd401b35116e896871ff8203a62b1ce0543a4"
+      },
+      {
+        "path": "pages/g9/108.webp",
+        "sha256": "045635e762da5a35fc3e64cc993a37652991417cd1647848dcb84d76d2161642"
+      },
+      {
+        "path": "pages/g9/109.webp",
+        "sha256": "663ff58d9538972b28465b811621fc458287977cfc76ec04d476618e7854fbfc"
+      },
+      {
+        "path": "pages/g9/11.webp",
+        "sha256": "160a9960cbabc85f7874dc73be264ff8f1aff25a414f316e3466d20461dedba8"
+      },
+      {
+        "path": "pages/g9/110.webp",
+        "sha256": "cdbd33e164e78c8e9de347ce6ad431c7caaf75279ec942195b61bd5dc88124b7"
+      },
+      {
+        "path": "pages/g9/111.webp",
+        "sha256": "a66eeb6c55bc912cb25aff8a8f1e5f66b920a3032ac97b096982a5645b0fae69"
+      },
+      {
+        "path": "pages/g9/112.webp",
+        "sha256": "db60e5699e9296b613ea60f2d0810704809b3122013953b045721c3f590457c4"
+      },
+      {
+        "path": "pages/g9/113.webp",
+        "sha256": "9cf8ffac9e0edb5f4dfba13f4db6257278e842559fa6efd00f2ca4a24fe76b71"
+      },
+      {
+        "path": "pages/g9/114.webp",
+        "sha256": "9f56f15f022ca31713ae32a05541fd872cf2c6aa2a0de237ab7e5be529670968"
+      },
+      {
+        "path": "pages/g9/115.webp",
+        "sha256": "73c5fafd62f591340baafca9448fc3a4e946ed26d630463bcd4e25ee993a2169"
+      },
+      {
+        "path": "pages/g9/116.webp",
+        "sha256": "03a14393fd8162ea126d887b22af6e6186a45ea84233c07b74b98880190bff2a"
+      },
+      {
+        "path": "pages/g9/117.webp",
+        "sha256": "260dc7457e56f8244e666f1e40c637474dede9734539499897dfc390342e4eaf"
+      },
+      {
+        "path": "pages/g9/118.webp",
+        "sha256": "9271aeb5440489fe95d5409d3f59df8b0e4a73dcfcf8ee57ab1e59a7e72a23a5"
+      },
+      {
+        "path": "pages/g9/119.webp",
+        "sha256": "2788dda901da2209e0824c494eb87d24fc2fc48750693f808282e1b3496cf2bb"
+      },
+      {
+        "path": "pages/g9/12.webp",
+        "sha256": "5153808815b9528e59a526e498f53b846915f6d7b0f676df9b56a8d2ae722237"
+      },
+      {
+        "path": "pages/g9/120.webp",
+        "sha256": "8b0507d0f9da4363ec037a7f413a4cdbe8944718586f455e8343d57c8e4df3c3"
+      },
+      {
+        "path": "pages/g9/121.webp",
+        "sha256": "72492b27b47dc52763577f132537f12168e6eab1c2e56c8b82898f1d23785003"
+      },
+      {
+        "path": "pages/g9/122.webp",
+        "sha256": "7266993d6e010f354639a731cb98accc7e6f8ea3cd94975adad445ef4e7e24c0"
+      },
+      {
+        "path": "pages/g9/125.webp",
+        "sha256": "471af48e46d82ce5fe78411dc24b7fdd52b400f1c17222551165f5819e0ea61a"
+      },
+      {
+        "path": "pages/g9/126.webp",
+        "sha256": "4672d2ce3f255ca5fa2cca30c1d8af842dc767ca6ecc173f9d1036888f5a2c74"
+      },
+      {
+        "path": "pages/g9/127.webp",
+        "sha256": "08b8ccc332a7536a237f34c5376c8b82f51eb20676ee44fc296d1af5a10f4934"
+      },
+      {
+        "path": "pages/g9/128.webp",
+        "sha256": "61b17a34364eba6d52543b3932086556c0b01a908ce502d869d2b176c55b4309"
+      },
+      {
+        "path": "pages/g9/129.webp",
+        "sha256": "ee83fc2c6142a5893024ea0afa85be649a4739bfe229faf5ac324cef8f33bf24"
+      },
+      {
+        "path": "pages/g9/13.webp",
+        "sha256": "8c030b039bbfb50f31a74c95ba7798fb6fd013e4aebb4e3efa2ac063f372b50c"
+      },
+      {
+        "path": "pages/g9/130.webp",
+        "sha256": "610bc63ca7d8f0b7cf4cda2e0aac534dd88a69906f5d1f2a9b8af094a579b88a"
+      },
+      {
+        "path": "pages/g9/131.webp",
+        "sha256": "5a47ce9a729ffc9b083f243ba97e21469bcb05bf988c7fbc212c4df577659069"
+      },
+      {
+        "path": "pages/g9/132.webp",
+        "sha256": "656042cab9177edefcf81c18a984042f4ef1e0d6765d843be6cfbc7b5fac5bf6"
+      },
+      {
+        "path": "pages/g9/133.webp",
+        "sha256": "1337a4b72efc9bc542abcd5d92dee67b260aaa186329fd62e66d091995cc66f3"
+      },
+      {
+        "path": "pages/g9/134.webp",
+        "sha256": "b9e41e43578e0bfea201c2cefab759ed13a6491510122a3a0b576274e2605ff2"
+      },
+      {
+        "path": "pages/g9/135.webp",
+        "sha256": "cceb3717f74231f6ccac31486a3267b79e3da756e0423be5c836e56e6f8a6fff"
+      },
+      {
+        "path": "pages/g9/136.webp",
+        "sha256": "b3d07fe28fa188b514778e7f4428a6b4f5c13eb807eee651866f56622d6b020e"
+      },
+      {
+        "path": "pages/g9/137.webp",
+        "sha256": "eb5f42fc31bd99f9d1e5ed055b78ac62aca0f4ebfac25c9c5ad48be75c5d2dd9"
+      },
+      {
+        "path": "pages/g9/138.webp",
+        "sha256": "4833a812b2e351af850edf651e5432994d8231058df60231735a89a124f5e3da"
+      },
+      {
+        "path": "pages/g9/139.webp",
+        "sha256": "6f0aa6235eff4d2e449fc2774fa8a90a9d36a05a8e5210ddc9326052a5960a5a"
+      },
+      {
+        "path": "pages/g9/14.webp",
+        "sha256": "e3afc844eeaaadbefbd95500c4f19643f57c5d4ccb59e96edd5f6aa57260c7f3"
+      },
+      {
+        "path": "pages/g9/140.webp",
+        "sha256": "8d428c072c236afc3e01ccac23d0e04271a6704e0440674c8239aa98bb81b6f0"
+      },
+      {
+        "path": "pages/g9/15.webp",
+        "sha256": "331b4c2b6b22de159a31a7a01e08bc53505935e1ed3010ddcd9fce8a4ba9a14d"
+      },
+      {
+        "path": "pages/g9/16.webp",
+        "sha256": "5d3543ddc117c8626ada1a49e7d5cff5d40a70988787d63beb85318147dc0feb"
+      },
+      {
+        "path": "pages/g9/17.webp",
+        "sha256": "6dadf1306fc522f583df8a9cf6a319483422f68133a8661e38a5710b72e2adf2"
+      },
+      {
+        "path": "pages/g9/18.webp",
+        "sha256": "0642f553cf0a4de83b44610929e5fde2a4d741b95400708537133d282af69517"
+      },
+      {
+        "path": "pages/g9/19.webp",
+        "sha256": "3f29c16ce9e3fb7b9b7f3144c0c1e1f6a588956b3bf574983c9b80bcbf75467e"
+      },
+      {
+        "path": "pages/g9/20.webp",
+        "sha256": "42ad7deae7fd806fa8615fff6e75030884aed7ca5d4f05f120437d6985ed211b"
+      },
+      {
+        "path": "pages/g9/21.webp",
+        "sha256": "d3d7612da4a1394b1bc3f27b653b61bdfac196a5a22b6b5444c8c23b69c5ee37"
+      },
+      {
+        "path": "pages/g9/22.webp",
+        "sha256": "6bfe3072a8a95111da728ba6b5e21eef7d9f87d36f7c3698fd36abf7067758c8"
+      },
+      {
+        "path": "pages/g9/23.webp",
+        "sha256": "2734c3e81bb7fb07a64923fba9005539ac73a3bcd76d030d50b5f29938ad4ca5"
+      },
+      {
+        "path": "pages/g9/24.webp",
+        "sha256": "6a38736685d62eb9d2a05169e5ae28f2b1e1833fd77db27496d9a4dd49ea3276"
+      },
+      {
+        "path": "pages/g9/25.webp",
+        "sha256": "2633857c4e11faae9007589bd5295d45a489c9b3bcacb122fd71915bc4e3b2e8"
+      },
+      {
+        "path": "pages/g9/26.webp",
+        "sha256": "8216d34790e0a94a93c72773d895c8277b6ad0cc49a04c8a3b3ae5d64d10e1ff"
+      },
+      {
+        "path": "pages/g9/27.webp",
+        "sha256": "d38ef4742be1893053809f316ddba5c6604a7a97b7781cea30a8b258158280e7"
+      },
+      {
+        "path": "pages/g9/28.webp",
+        "sha256": "38e7e5cd5f71f0a1feebd4afb46fd2996487c59038c58eeed5551bf42354ecca"
+      },
+      {
+        "path": "pages/g9/33.webp",
+        "sha256": "d7f7f4b69aeb1b8c86f4408873b886a5bf2d9e86f3c5f8e77dd4029c5bf9882c"
+      },
+      {
+        "path": "pages/g9/34.webp",
+        "sha256": "257c25dfd317f378dea136e0f7638db4ae84ea9c2c42f28880fb2216aefcce1e"
+      },
+      {
+        "path": "pages/g9/35.webp",
+        "sha256": "d3e2d0d6a471dc1f540c5a533b504827816d5dae2f200e7177c118595403a7fe"
+      },
+      {
+        "path": "pages/g9/36.webp",
+        "sha256": "a6101a8524e398387b1f5452df2e7a31aaf5a0000c0867907068ccc73af5219f"
+      },
+      {
+        "path": "pages/g9/37.webp",
+        "sha256": "32f51a47be3fa20fa871c311e6a342584328f3841077157fb63fa5fa0deec97b"
+      },
+      {
+        "path": "pages/g9/38.webp",
+        "sha256": "6dadf8c72026757ae514b1b07415f55ddbdc6bb3871ec52e481eb3b16ab69ea1"
+      },
+      {
+        "path": "pages/g9/39.webp",
+        "sha256": "039ac37b5fdccd06173a779a4420a4ed7340b0c7a3102a252681d0e28d99ace4"
+      },
+      {
+        "path": "pages/g9/40.webp",
+        "sha256": "55f2893f74041e6b7c95674d15a80fe03c6d2678dc6f08542c65428f484d57ee"
+      },
+      {
+        "path": "pages/g9/41.webp",
+        "sha256": "01e1f6d30e033e4c4497a075fbca436e3dfdc355153ea4aaee5d177e4d1e168d"
+      },
+      {
+        "path": "pages/g9/42.webp",
+        "sha256": "4581ba14b60274afd2585277a69768383ec6d30cfa35f256704190f527f87aa7"
+      },
+      {
+        "path": "pages/g9/43.webp",
+        "sha256": "4375056cf85785376f117a8e279aae44718f4843762bb7fb99ee89e845e8b0f2"
+      },
+      {
+        "path": "pages/g9/44.webp",
+        "sha256": "8e85996894129f3fcbcfe33798f1ac639500ffc284d4bf5d2ff6361008f5d8b8"
+      },
+      {
+        "path": "pages/g9/45.webp",
+        "sha256": "2858bc3f4119a4ce69eccf1a1859c5a22a437ac37741af3fdb812e08e59b7341"
+      },
+      {
+        "path": "pages/g9/49.webp",
+        "sha256": "b79a7db3ec897a24b10b65ea953de71474c4e69dd06209847c01fad3a4a345f8"
+      },
+      {
+        "path": "pages/g9/50.webp",
+        "sha256": "c4b1fe76af8e094c99d3b4dfb811ae40b4428d3e79f22509812aa46f03748804"
+      },
+      {
+        "path": "pages/g9/51.webp",
+        "sha256": "4f14df19b634e04d0990536a57dbb28455822535eaca1dc70ff8e70d44a4c079"
+      },
+      {
+        "path": "pages/g9/52.webp",
+        "sha256": "537b27969057b27973cd79c3038b8c29320320f5517b42c6f814dc921d113602"
+      },
+      {
+        "path": "pages/g9/53.webp",
+        "sha256": "9716f87b1ccaf4bf45dd907cff78050ded3a54601344a2f14f72bc57b93fb98f"
+      },
+      {
+        "path": "pages/g9/54.webp",
+        "sha256": "c7c88dd611541280a1187c96bb8ec665b3eba6d3ba467eb49b7e133f9598f046"
+      },
+      {
+        "path": "pages/g9/55.webp",
+        "sha256": "a91baf966287a021786f1ef28ff82944e18383b2fd4cd0a72cdb6f5d70e8532b"
+      },
+      {
+        "path": "pages/g9/56.webp",
+        "sha256": "83c73a4e8cc853229f916c12bb1786b384cb192305929436c5b01eef9ead91b7"
+      },
+      {
+        "path": "pages/g9/57.webp",
+        "sha256": "60b65092e19723c5f90fdfaf3452a50fc5b4d0dce113946c18fef056a5f7a512"
+      },
+      {
+        "path": "pages/g9/58.webp",
+        "sha256": "0fadff33ba1939299a97a1c9beb2f666aa2f995dc5ece12e3320b9a24fa00863"
+      },
+      {
+        "path": "pages/g9/59.webp",
+        "sha256": "fa8fa79b1a9ed7d739299ba18f4f4a802d7b469c473789d7238603db16d68558"
+      },
+      {
+        "path": "pages/g9/6.webp",
+        "sha256": "18b52bc5339e210c45a5c833726d8840c9f41e7687da13d2f4860195b73fac2d"
+      },
+      {
+        "path": "pages/g9/64.webp",
+        "sha256": "414fc578917c3f8d2603211cc40ace0f7bf8e9ec50ac020d62fc16f840693448"
+      },
+      {
+        "path": "pages/g9/65.webp",
+        "sha256": "a98fa7d8829201d324f31cadaf6afa2d73ecbcae5d422f876c9cef79422113ad"
+      },
+      {
+        "path": "pages/g9/66.webp",
+        "sha256": "000f80c62ccca76a96c29016818f29d8c8e04c05e32de1b4f4165d97a2f8ce7a"
+      },
+      {
+        "path": "pages/g9/67.webp",
+        "sha256": "7fb670b0e15f19f945127bbe02aaca40f303ad1138d202f3c9bd6ba69fd18073"
+      },
+      {
+        "path": "pages/g9/68.webp",
+        "sha256": "0a37da040de61a41ec38e6bb12acbb55dbfc66c7fc47f5b60fb759bcab4eb0f6"
+      },
+      {
+        "path": "pages/g9/69.webp",
+        "sha256": "8b5e42b5e7210b096b95ab1939c4347817bfd08c298e110375c98c68f84dc8c8"
+      },
+      {
+        "path": "pages/g9/7.webp",
+        "sha256": "84a4fad22cf5029f8d34200dc998684aff00c9ec3683e3c515f9b9b8a930ab7d"
+      },
+      {
+        "path": "pages/g9/70.webp",
+        "sha256": "11aa59ffe2e69cd1ae8d2815906fcfaa21dfc6fb46044b42425297b9f7958564"
+      },
+      {
+        "path": "pages/g9/71.webp",
+        "sha256": "2757143da526252ad4ca3afb2dc365bc21ccc37fab41e017437835af3ba39450"
+      },
+      {
+        "path": "pages/g9/72.webp",
+        "sha256": "fe1b3d69780688c52450948b9821ef8fa99448171211bc5dc913cb89b2736786"
+      },
+      {
+        "path": "pages/g9/73.webp",
+        "sha256": "556ca3bc963722a29730ae0d753a679c8537e82ffd5ebd8f6c62c3753343d3d8"
+      },
+      {
+        "path": "pages/g9/74.webp",
+        "sha256": "2c7e65f6b038fd57686f228aa090ae4352156fb8ec3bc77600f3cd902867844f"
+      },
+      {
+        "path": "pages/g9/75.webp",
+        "sha256": "7b7101ab72494e560b8e9bcf6ff56fe4f6c0f15c1b3b82799342e1008817485f"
+      },
+      {
+        "path": "pages/g9/76.webp",
+        "sha256": "55c4c9df8695d951c5b3d5c118431eb2c440a78356115624eca01d151a9148e2"
+      },
+      {
+        "path": "pages/g9/77.webp",
+        "sha256": "de53456d8f970973803a93cdd8e26fd09d093c4d968480dddb2c4e0e12df848e"
+      },
+      {
+        "path": "pages/g9/78.webp",
+        "sha256": "c97c3ae33bc41577532580e2c93c614e47e2c471c1494b3047b7da9b87552b44"
+      },
+      {
+        "path": "pages/g9/79.webp",
+        "sha256": "c0270ee3149e24c9a49a15dcd893a8eca415647813ae652dd1782bea9d0b46a5"
+      },
+      {
+        "path": "pages/g9/8.webp",
+        "sha256": "973a9bfb3d3f7cb3cce01368f72e5f63e42a65a23dbe8435862b139c8625dca5"
+      },
+      {
+        "path": "pages/g9/80.webp",
+        "sha256": "e8b4a17d6f804c03340a20d4a29c2ff61e4903b48d83ce512a22e1d99db12e92"
+      },
+      {
+        "path": "pages/g9/81.webp",
+        "sha256": "1c9139ed048e2f46e573518aa0f0f32fdd05ddb04506a3060d42e6c3bfe20b98"
+      },
+      {
+        "path": "pages/g9/82.webp",
+        "sha256": "e569cd7196b27cfd40718c4dbf4b578582fd408e4055e916225ac16597ec5d07"
+      },
+      {
+        "path": "pages/g9/83.webp",
+        "sha256": "1803e4e168ed93897bb6f95c74a7c1d27345b43b3b7a5ec68dbe19f88e53e008"
+      },
+      {
+        "path": "pages/g9/84.webp",
+        "sha256": "b8aca9f7e8cd59aa9549248bb483b7c2e44a17f078cfed97b556d0cd8cb39e0a"
+      },
+      {
+        "path": "pages/g9/85.webp",
+        "sha256": "a5dcbf75f657ee1bbe2a276f25ea90707c2dd30a60ea628be60759d1f06b1a97"
+      },
+      {
+        "path": "pages/g9/86.webp",
+        "sha256": "f4ceec69a89c53bf9b28fdaea0e5394f0736f9eb018243f4da1d33e2f952fd25"
+      },
+      {
+        "path": "pages/g9/87.webp",
+        "sha256": "eba43528d87ff2b7ad275f00350464444861ceda98598b2b5fafa2c72f21e3c3"
+      },
+      {
+        "path": "pages/g9/88.webp",
+        "sha256": "b8cfaceac4d4ee47ecc5ade70edf88de6e9949a7e36178c024941bc4443ee1bb"
+      },
+      {
+        "path": "pages/g9/89.webp",
+        "sha256": "06e5ebf6d582ff59927db06b010785498e82b13641711c6a0377eacbe5e98a70"
+      },
+      {
+        "path": "pages/g9/9.webp",
+        "sha256": "4de9c55b234d145c6e1f0c3aa1f206498886d3563b4355b4bd9e7b1d071b0bab"
+      },
+      {
+        "path": "pages/g9/90.webp",
+        "sha256": "f64cfa198266a728029ad568ad525fc0dddd2cdb30f24428eb0a8b0536bfb1dc"
+      },
+      {
+        "path": "pages/g9/91.webp",
+        "sha256": "40c0e60834d4a67166b31c7a91ca39b61b5f7ec23e6b8668796bb960f58a9146"
+      },
+      {
+        "path": "pages/g9/92.webp",
+        "sha256": "84a2fe0eb27cb876c1779d467fcfd7b8bc945601e6991c2e4fe47ba0c1cd0570"
+      },
+      {
+        "path": "pages/g9/93.webp",
+        "sha256": "8da6bc6c735523b7d42f9dbfc106d1b5affb60dcffe6638794312ee0304d75b3"
+      },
+      {
+        "path": "pages/g9/94.webp",
+        "sha256": "d7d237d30245fbf6aad7b65036015245ed2827b7d84ea7895fe215cf1095575b"
+      },
+      {
+        "path": "pages/g9/95.webp",
+        "sha256": "207915d42ce07c36434f4da6f5dc393533c5ed2220d016ddaae76f0f33ccec37"
+      },
+      {
+        "path": "pages/g9/96.webp",
+        "sha256": "89239fda63d56165bdae32365eb2cfc04e9f88a05865d2855cb9e4ff5289ddda"
+      },
+      {
+        "path": "pages/g9/97.webp",
+        "sha256": "394b09a4f90952d02580305aa72d595233178cfc401f6f3abb0eb0dbc580e1cb"
+      },
+      {
+        "path": "pages/guide/10.webp",
+        "sha256": "7f03dc5bc464d8299ec3dce47f3b98543b16723efcdd9e4af43a81ec24aa67c6"
+      },
+      {
+        "path": "pages/guide/100.webp",
+        "sha256": "3b1ff7e42256c12bbc2696d6a4eaaea305d1b8adc44dfd965f65d2bebbe43f11"
+      },
+      {
+        "path": "pages/guide/101.webp",
+        "sha256": "8ec9dd819a225586e7de35ee7840480e95535aa77e6a911fa7859660584c3bb8"
+      },
+      {
+        "path": "pages/guide/102.webp",
+        "sha256": "7145ccec14c4202875ca29be3cee765c81029ddaec0a24a20ea39b70d1101ea5"
+      },
+      {
+        "path": "pages/guide/103.webp",
+        "sha256": "6ae69437e57b899e5cfcb139c175336217e42dec6c2a62107d4369debcdde5f9"
+      },
+      {
+        "path": "pages/guide/104.webp",
+        "sha256": "16b320628dd75608a623730b2c4ea98c7b6d343ebc7c71f9b7df8e5d3230b23a"
+      },
+      {
+        "path": "pages/guide/105.webp",
+        "sha256": "0249d2a21d4f7a0d3213a4696ad945a701bcadb87ece5989fb800c87d50d0ef2"
+      },
+      {
+        "path": "pages/guide/107.webp",
+        "sha256": "78cb31e8e2a8e96cd6d339b7c909a021d223ba09523e968be534fb83694051ae"
+      },
+      {
+        "path": "pages/guide/108.webp",
+        "sha256": "da6e273e5abb79625ef72e3489fe105991ea71ce4dbaaeafebf47058df2d2b7b"
+      },
+      {
+        "path": "pages/guide/109.webp",
+        "sha256": "31721eb15565c88a2f5723a16faa3b523c9e54240ab9aabcd4424e45f993f09c"
+      },
+      {
+        "path": "pages/guide/11.webp",
+        "sha256": "5673449e6d6517e54e9bf766647de83681aee7c291e2fb7b47607b1701b9adb8"
+      },
+      {
+        "path": "pages/guide/110.webp",
+        "sha256": "fc0862b5bccf7f42671047aceea84b08b265f506f69b84fb87ca243c1e5dcc4e"
+      },
+      {
+        "path": "pages/guide/111.webp",
+        "sha256": "61152560f35346957dc411904f817b00659a2433298fcad76edd6e7c998a0bee"
+      },
+      {
+        "path": "pages/guide/12.webp",
+        "sha256": "cb211bbec20aa65ae8746ee7dc1aa9e137a17027af06500a38727a9a41d38ef7"
+      },
+      {
+        "path": "pages/guide/13.webp",
+        "sha256": "0159453923dba814f9c484e70c846d0155596571ac006b8cdbac06154582a41d"
+      },
+      {
+        "path": "pages/guide/15.webp",
+        "sha256": "3a6a650f29cd216b09d330f51f876b371d57be26834258518600ab9976229614"
+      },
+      {
+        "path": "pages/guide/16.webp",
+        "sha256": "fdede0bacdc37e20cdf7e9711b9627836c7adf2c5bced0a388b7cbf5cfe08aab"
+      },
+      {
+        "path": "pages/guide/17.webp",
+        "sha256": "5c32e172b16c250d286c70fa27bdc655717af40e9c5e69deb7f3f2dd72573a5e"
+      },
+      {
+        "path": "pages/guide/18.webp",
+        "sha256": "94d9eb1c3484f3b48c9982aafb1c78ee4b45ec1a9014016df56ef225fec51414"
+      },
+      {
+        "path": "pages/guide/20.webp",
+        "sha256": "44fb43d16f34d7280d7ab04cc32dc63ccfd4c3daf991bbb333736bfa6bcba794"
+      },
+      {
+        "path": "pages/guide/21.webp",
+        "sha256": "740d4dfacb1d9d59bdc0c026e3d0714fe045c0e05f1a898ef1b36ef402a2cdba"
+      },
+      {
+        "path": "pages/guide/22.webp",
+        "sha256": "db423af91e26a7aaf89236b9d3e4d5daa8a25ae301a9f72c2e8d51e4c53dac62"
+      },
+      {
+        "path": "pages/guide/23.webp",
+        "sha256": "cefd4d1c3cf8e809097b8b8acd03c96923b97ba715de910331a2297bf4fbfe5d"
+      },
+      {
+        "path": "pages/guide/24.webp",
+        "sha256": "b662cadc438f810431814800f5ec178827a89fce65e3ae284c82741efc741c8e"
+      },
+      {
+        "path": "pages/guide/26.webp",
+        "sha256": "eda4e2c965457a0e8a3f8e6ed7465ec4b924d7c0ca3fad5b954006be9ae39862"
+      },
+      {
+        "path": "pages/guide/27.webp",
+        "sha256": "dc969aa1467d40d01a8274f0552b1c97d9ef1b10d05ad5a617b15bf918ac8ef6"
+      },
+      {
+        "path": "pages/guide/28.webp",
+        "sha256": "422ad317b935f672a46ac69b952fda20b07f1cce1ed9dbf53999a464765e8f4c"
+      },
+      {
+        "path": "pages/guide/29.webp",
+        "sha256": "b9b50d874dd62f60024cb724771d355875ebb9828ea0cf492ff97c68b0acb1ce"
+      },
+      {
+        "path": "pages/guide/31.webp",
+        "sha256": "674cd33d202ca7300c80d43288e4f4d2a21b6187df8b41a3861d88ed6ed270be"
+      },
+      {
+        "path": "pages/guide/32.webp",
+        "sha256": "000e32518d4464dec4a8cdb1253d4fa171d684e341e6b028045a559d6cf11bc9"
+      },
+      {
+        "path": "pages/guide/33.webp",
+        "sha256": "1d1aaf0b033fd905993e64f95ad1ab6682e223fb0672d1b16236848647b28772"
+      },
+      {
+        "path": "pages/guide/34.webp",
+        "sha256": "358acddde7e357dd24871580f6bda0f8d638689ddb9eaa5fa6d95fa24458aadb"
+      },
+      {
+        "path": "pages/guide/35.webp",
+        "sha256": "0dc010714a9e0745ea2f0c5167c75eff9ad47a5c04cd175dca065831fa6ef84d"
+      },
+      {
+        "path": "pages/guide/36.webp",
+        "sha256": "0c9e20e92fcc26c967c412d022005f084917df2a51713b9384b6d95a15578fd3"
+      },
+      {
+        "path": "pages/guide/37.webp",
+        "sha256": "27134c43bf8452801683e2eb289296d73b4d2c6b257713d82863d357e9177538"
+      },
+      {
+        "path": "pages/guide/38.webp",
+        "sha256": "25348c4746abd50776d6e4b542e15e43bf3f778c724b7e630de625a4af7419cf"
+      },
+      {
+        "path": "pages/guide/39.webp",
+        "sha256": "fa12378101ecda85e1727ea8ad94ae618399a5c273609d0faf1f155f2b5f67f9"
+      },
+      {
+        "path": "pages/guide/40.webp",
+        "sha256": "3f22724439088e500d9387eebf8cef90644b7107926912e5dbe3757938273e7d"
+      },
+      {
+        "path": "pages/guide/41.webp",
+        "sha256": "e6776b9d48c0f645f606cc116b1e1acdbb54d87373354630c76536374bf1da59"
+      },
+      {
+        "path": "pages/guide/42.webp",
+        "sha256": "eee8819aee68304549c041a2e15245d5b6fcfef4f40d7226fb31ec38bd7d0ffe"
+      },
+      {
+        "path": "pages/guide/43.webp",
+        "sha256": "0889bd6a8de6eca8a308d8cdd12a107b429138c4dc88145fdc9c708d2f7c2ec2"
+      },
+      {
+        "path": "pages/guide/44.webp",
+        "sha256": "0db4c9b716fff83997bb7267565d552ae97f6f938881e011665e361bcda9a1f9"
+      },
+      {
+        "path": "pages/guide/45.webp",
+        "sha256": "0d353cacd72425fea3b05d16b656d816a7f13e1a31a565bcb755ad60c1d78a8c"
+      },
+      {
+        "path": "pages/guide/46.webp",
+        "sha256": "3c79e77b7f69e183b6116a7f7c486d0867869d702a05bd73b0328b3c364d4e5d"
+      },
+      {
+        "path": "pages/guide/47.webp",
+        "sha256": "b48eb61cf39d276807d89e4a8944c26cb99f0f49127a22c655654afa8dd64f71"
+      },
+      {
+        "path": "pages/guide/49.webp",
+        "sha256": "22227e6d62b4f6fed53d42e978186fe00c2020e82295ae1af03078246fcc7aab"
+      },
+      {
+        "path": "pages/guide/50.webp",
+        "sha256": "2764584003362f7e09ea49bbb6b3b0e6a1f64b6b0b3ac4a859083d18f98c926b"
+      },
+      {
+        "path": "pages/guide/51.webp",
+        "sha256": "b0fc2ecbba00b0e08ceac63117303ff1847c200563df4e629225d8ab54f08835"
+      },
+      {
+        "path": "pages/guide/52.webp",
+        "sha256": "b6285e28f290e15976e46f9e9388a4915f39f8e945ebd6fa48855a92b823417d"
+      },
+      {
+        "path": "pages/guide/53.webp",
+        "sha256": "336be342ff7a5c49ed677835b259a999bd7dc9b45c5828cd9626e7ef445fee0a"
+      },
+      {
+        "path": "pages/guide/54.webp",
+        "sha256": "b766084ce32c8cb691f741c0dd163542948ef0c4fa9c25485577b12e054eeb72"
+      },
+      {
+        "path": "pages/guide/55.webp",
+        "sha256": "15f9c049609e66b019a1e97afee0e1c47d70dcd9563ae8bb4ac94402fa40aab8"
+      },
+      {
+        "path": "pages/guide/56.webp",
+        "sha256": "638626737b9530c173dba5d548275633d3069526d5e3a93d2e9cb77b00198861"
+      },
+      {
+        "path": "pages/guide/57.webp",
+        "sha256": "ea189c8f5473fd4895885abb8eb0c6a033dffa8832b298f75b78ce87bc3de118"
+      },
+      {
+        "path": "pages/guide/58.webp",
+        "sha256": "16204b352fa3343768a4216d230ef959746421a762512bf6098c1b6477c1c7db"
+      },
+      {
+        "path": "pages/guide/59.webp",
+        "sha256": "91c654f3c96ed7706e56aca4cbe5bc81b6bcf7247b810fe3362c08265a7d2fe1"
+      },
+      {
+        "path": "pages/guide/6.webp",
+        "sha256": "009d16a2260f9e2732f29d36eccb7a02d49ae07c56361bfbdcd42e7057310e31"
+      },
+      {
+        "path": "pages/guide/60.webp",
+        "sha256": "9fc107db607d93fdcff28e5edf803c8ebf41c688bd4a53ebfebc83e828a1c95c"
+      },
+      {
+        "path": "pages/guide/61.webp",
+        "sha256": "fe5bd38b26ad9c69e0785d4229ed89e49e6cc610c255fd8e00856487b051a9f6"
+      },
+      {
+        "path": "pages/guide/62.webp",
+        "sha256": "853423d86dcdc0c7139b6f8738534d8d3da01522d6bea6fdca2002e57238eac9"
+      },
+      {
+        "path": "pages/guide/63.webp",
+        "sha256": "4bee16bae1da6590f9ea561c85048f58181a4d23bba0fa1f5d831a4dc8ccec5c"
+      },
+      {
+        "path": "pages/guide/64.webp",
+        "sha256": "c124fa01f547be73dee2aaa856afc176a15963a66eec0c4ae9946aa7037d1d6e"
+      },
+      {
+        "path": "pages/guide/65.webp",
+        "sha256": "0844a0b9ee91db50e2a04b3f092373f638982842db39f113219261d6a2465815"
+      },
+      {
+        "path": "pages/guide/66.webp",
+        "sha256": "45153659570c551481beb049d59f48fe7558064b248c2a845d38b50628456063"
+      },
+      {
+        "path": "pages/guide/67.webp",
+        "sha256": "ac4ebd6542efb511010fdc7829029e0bb19c33e9f289a95e01f2d9137341cfee"
+      },
+      {
+        "path": "pages/guide/68.webp",
+        "sha256": "a6abd122b4097d3dcaf0e2748e020a804da9c586afc41531812fc885dbff864a"
+      },
+      {
+        "path": "pages/guide/69.webp",
+        "sha256": "c372b795ef8113a665b2a2598bfd4e357fe8b55f8e953dc8098e5f7d22b929fa"
+      },
+      {
+        "path": "pages/guide/7.webp",
+        "sha256": "a1c399d9f261a94ec6d72f62a74d4549c0aabba0a9d5fbf9939c4ac8a30da938"
+      },
+      {
+        "path": "pages/guide/70.webp",
+        "sha256": "f023155b333d9ca26ef148e60745e4f3d40712efd749f58f12c227a8ceb30f96"
+      },
+      {
+        "path": "pages/guide/71.webp",
+        "sha256": "d07b8b06944682530e33d8c34614269710b2cc8904b28ecbc2ec27425b66c051"
+      },
+      {
+        "path": "pages/guide/72.webp",
+        "sha256": "276378d345c3d0268561efa3637bf6b486a30ee051c69ed0dde0d4e4ac52219d"
+      },
+      {
+        "path": "pages/guide/73.webp",
+        "sha256": "901aecebcab5c61139c84eb017293c9fa39e8b04f329def6dad76e51c347df0c"
+      },
+      {
+        "path": "pages/guide/74.webp",
+        "sha256": "2092339d31f9d923de8d0ef6522ab2e8d02c72e22a7c15bbb102cccc428398a1"
+      },
+      {
+        "path": "pages/guide/75.webp",
+        "sha256": "5236df174461cdafbf0902594bb3774c9216beccc69ce52934ff7f3efa812ab3"
+      },
+      {
+        "path": "pages/guide/76.webp",
+        "sha256": "aa26ac64ebd134be7daed432e35bfa884bd92c6af11ea899cd20fe486cdf64b5"
+      },
+      {
+        "path": "pages/guide/78.webp",
+        "sha256": "88e6322f407671465c0a423d26625a0f3f9cf0e8819dc627107eb61d9e521956"
+      },
+      {
+        "path": "pages/guide/79.webp",
+        "sha256": "0c6306cd6d453b6b3a91e55e4ac2b173d2aa21a25419de2badea98842fd82902"
+      },
+      {
+        "path": "pages/guide/8.webp",
+        "sha256": "a20c71034eb7a285131eb25414c30edd981487d7eddc9262c48a2c7abb3b094e"
+      },
+      {
+        "path": "pages/guide/80.webp",
+        "sha256": "bef019dd92c30e5bab8ec437b1f639a4fc9e4b0108922a58740398a74d5434e6"
+      },
+      {
+        "path": "pages/guide/81.webp",
+        "sha256": "20ca2212007fe495f6308b3c3ddb5008c873763d1cbdfff3b09492300a7c0277"
+      },
+      {
+        "path": "pages/guide/82.webp",
+        "sha256": "77d25ac4220f803d76972f10b88739e8dae3ee024733abff5bd6dbd35abf8c6f"
+      },
+      {
+        "path": "pages/guide/83.webp",
+        "sha256": "bd17a9768f9da2713c73d9b8996548872c53b4457ca27db9cce2b7926cb02548"
+      },
+      {
+        "path": "pages/guide/84.webp",
+        "sha256": "cc2e6428648d5e85122e023e8e620f38226400220ddc35b4404ff683ebe6d1e9"
+      },
+      {
+        "path": "pages/guide/85.webp",
+        "sha256": "1b799d5591ce82d1fc559670f0675c04e61b499a38cd511a35a4178f9e17910a"
+      },
+      {
+        "path": "pages/guide/86.webp",
+        "sha256": "dcc17b474ae8d1d2364fde5a6e4a21a4c8214f63bd4cc3483b639e6e0b545120"
+      },
+      {
+        "path": "pages/guide/87.webp",
+        "sha256": "cd85ef354cac2cb0a54b294c6ab1df04aa3a4d83a60d1da4bfc3151009a94330"
+      },
+      {
+        "path": "pages/guide/88.webp",
+        "sha256": "1fc1df6df84ed6c61fb50526d510a729b41362bf1b11439b0583c019de0c784f"
+      },
+      {
+        "path": "pages/guide/89.webp",
+        "sha256": "83cd35cb106343907f2d353d8c363218bceaa81920df4062a73f6739e5cfa19d"
+      },
+      {
+        "path": "pages/guide/90.webp",
+        "sha256": "c222843c63fbec7ac43abaa3790a2ce272a639287357add63bff0a8ba607891b"
+      },
+      {
+        "path": "pages/guide/91.webp",
+        "sha256": "37c3630c4a8f0364f33ed855d06818c7104b90fb00ecc781e0d035472f929b71"
+      },
+      {
+        "path": "pages/guide/92.webp",
+        "sha256": "f7407bae5615ba91a09d2a49cab254afcfbd19dfc81ba74aa0f6fd5077151b9f"
+      },
+      {
+        "path": "pages/guide/93.webp",
+        "sha256": "db5ad101d943c4954a5bb0cbfbebce5d0bff13551204e1ddf275a29bca0c32be"
+      },
+      {
+        "path": "pages/guide/94.webp",
+        "sha256": "d0e9ba2cb59b2c0fc862d26fd99d7c4ae0a78ce2f40ccb121a480033bbbb3ca2"
+      },
+      {
+        "path": "pages/guide/95.webp",
+        "sha256": "228f9c022462f1e320f6277c8728be076b5f7cf8406c0c4de345dc11e6f9905b"
+      },
+      {
+        "path": "pages/guide/96.webp",
+        "sha256": "dea08412a43fcadfe513cb399f8b8f6951df0a317586c630f3cce554fdab107d"
+      },
+      {
+        "path": "pages/guide/97.webp",
+        "sha256": "b0851312758eedfd14cf24f9cfb39bb0d899db02d9d3c0d739eb14ba888159f6"
+      },
+      {
+        "path": "pages/guide/98.webp",
+        "sha256": "d627dc45a4e73cb7aacbcfbd19eb6a019e3126a7ae60bf58d8380a758e7dc988"
+      },
+      {
+        "path": "pages/guide/99.webp",
+        "sha256": "bcae776ac276497d375cd50131fdffffdab604b2f7ea03981a3543ebe6800316"
+      },
+      {
+        "path": "platform-metrics.js",
+        "sha256": "17f16fd33305bb9936ee208bd3895744292a7bd8e9a4fbc77460f33e58893f82"
+      },
+      {
+        "path": "practice-extension.json",
+        "sha256": "e608dd1c4ea69b3128953dc7a23bd0baf0f90d418835fd87fb0b11849d939b81"
+      },
+      {
+        "path": "print-brand.css",
+        "sha256": "3529b4bd1fd3717856582aeda137fca1d26bd70569c2a4e950809eadcc35fce3"
+      },
+      {
+        "path": "print-brand.js",
+        "sha256": "83698ac8ccfbcb1b27e6719d1042ae335862d2439d9b24d645af4a4088d00c99"
+      },
+      {
+        "path": "private/activities.js",
+        "sha256": "63c3e875b4aaf0e607f1cfc1e3a1545ec7882b3aef89dd0c90dc2d6aeb42ff26"
+      },
+      {
+        "path": "private/app.js",
+        "sha256": "59a42a1fe0248cf9d208ec3a4b9666e0d42d2ce978a1cf5dd141138199b31752"
+      },
+      {
+        "path": "private/improvement.js",
+        "sha256": "caab8a537563334a8eca3cb64b6a95b16d483a31d2f5562ab42ef7ed6af46bd8"
+      },
+      {
+        "path": "private/learning.js",
+        "sha256": "0d385eb7173d48d02ec4de7409a32a22ea576101a8cd85402206b2c46049794c"
+      },
+      {
+        "path": "private-journey.js",
+        "sha256": "944d2b8510e8edd440b413d4300b2a5987d2f42e6c748e52f320f31ad91dfa49"
+      },
+      {
+        "path": "private-release.css",
+        "sha256": "cb1dae0bfb095f9abdfdaacd5cfbffdd08eaa611a98e6d8e590dc214b9652e7e"
+      },
+      {
+        "path": "question-expansion/math-primary.json",
+        "sha256": "1a2acaac73812d1010a1abd12d57bb8b22feb60c6a14c5aba242e2f46e08ee8f"
+      },
+      {
+        "path": "question-expansion/math-secondary.json",
+        "sha256": "cab1378dd1de1d655fbd2e49ec6426ffd149d3f8e0cb3ed89e4c99a72cd4255d"
+      },
+      {
+        "path": "question-expansion/reading.json",
+        "sha256": "deeba7a119e0641745d6f76acd33cb70041df0550093db78c9fd36add3378314"
+      },
+      {
+        "path": "question-expansion/science-primary.json",
+        "sha256": "d99227e113c5a3f62a0cf84ca3d431a14dc7c969cb4899316086eaea8ada8c45"
+      },
+      {
+        "path": "question-expansion/science-secondary.json",
+        "sha256": "edabb9657b53283c1e04322d2b0f8b5c7f1fda5fbd2929a7640dd25aa979adc3"
+      },
+      {
+        "path": "question-visuals.css",
+        "sha256": "3a37eebbfe515f69d46f4ab2ff872af0705a4c1cd85e770c3d973e84703f7f8c"
+      },
+      {
+        "path": "question-visuals.js",
+        "sha256": "a62ca85fb345cc2ad5e3ae1e88c173af20e7594f675504882979720d0e016078"
+      },
+      {
+        "path": "questions.json",
+        "sha256": "29382890882b9082c26ebd41555a38eed5129d292d3fff4441cb59eeb7dda872"
+      },
+      {
+        "path": "reassessment.json",
+        "sha256": "10dae4ab29b4bbbcf836eab1a0a7c1ea028b2341d22cd5d0241e67938f4d3d72"
+      },
+      {
+        "path": "redesign.css",
+        "sha256": "84eac25c52ca4d08384fbb413ce10f85858f6a0deb4d05e506d395a50a46179b"
+      },
+      {
+        "path": "report-identity.css",
+        "sha256": "627b6c01d4386e66007b8653f381abcdd53520b56842079c35b6770af14f691c"
+      },
+      {
+        "path": "robots.txt",
+        "sha256": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1"
+      },
+      {
+        "path": "session.js",
+        "sha256": "cb5d60d2289a92cc6a9802c8b158b4a9eab72c7206e66b9bc5cd1f8f3e84f423"
+      },
+      {
+        "path": "site-tools.js",
+        "sha256": "17da3c7bafd0216f0c0bcd00716ba25c028a2b289b156c86ae81e0ac23710291"
+      },
+      {
+        "path": "skill-exports.css",
+        "sha256": "eef1e8d5c5c881bdbc0e4cbc1f8074fea1e0089942ee4f2dcf7a9de0b6489f0b"
+      },
+      {
+        "path": "skill-exports.js",
+        "sha256": "6a25d7946ef28348772b810046151e0fbe07e2f6aba458f6ff7cd6dea8978e61"
+      },
+      {
+        "path": "state-store.js",
+        "sha256": "0ce843ac4ca58fcf6cc095c21b541f44bbbf37088589e9e190bb393e41623069"
+      },
+      {
+        "path": "studio.css",
+        "sha256": "d5c56c4b8dff5558c513d2264d288c8717dee852c1d5da72cc96e74d666de600"
+      },
+      {
+        "path": "studio.js",
+        "sha256": "4ff2983457efffd2cf4446d50429196945eefbcb89b0ebf434fbc9a37e20b480"
+      },
+      {
+        "path": "styles.css",
+        "sha256": "3471df89461e06130533e65fbcd218646a6b3fd771531d2a8792af59a3a0f646"
+      },
+      {
+        "path": "supplemental-questions.json",
+        "sha256": "2c796ca36eee2860ff4b26a0a7f05266259a736c98b960d74742e7325f11923e"
+      },
+      {
+        "path": "sync.js",
+        "sha256": "21466fb7665a2ddda6e9b91bce4dd0480039103c5796efb8aff31e6b5dd08905"
+      },
+      {
+        "path": "terms.html",
+        "sha256": "68836411f130bf0b97cd20c2a9c97713d485387e82c8f040235a166b7cb22ff1"
+      },
+      {
+        "path": "vendor/html2canvas.LICENSE.txt",
+        "sha256": "86200ce4e92d9a22c41c8647a55f7a5fddff304ff89b4d36ecc699ed8c123d2c"
+      },
+      {
+        "path": "vendor/html2canvas.min.js",
+        "sha256": "e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb"
+      },
+      {
+        "path": "vendor/pdf-lib.min.js",
+        "sha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f"
+      },
+      {
+        "path": "vendor/qrcode.js",
+        "sha256": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c"
+      },
+      {
+        "path": "video-core.js",
+        "sha256": "4d8fbf8c7a1ed647e3b76845eafa86435e80778512fcc1f467f9ac230a2285f5"
+      },
+      {
+        "path": "videos.js",
+        "sha256": "e1fb59a5dfe42d5d9728d16dce4772697ccbe6ee014adad5d670c771a956337a"
+      },
+      {
+        "path": "videos.json",
+        "sha256": "f4906f862a2c407e8855f1375f978a257fd623289d1305bdc45b43feba25e57e"
+      }
+    ],
+    "assets": "D:\\مشاريع المنصة\\wisaa-wip\\project\\static-snapshot\\assets",
+    "snapshotVerified": true
+  },
+  "patch": {
+    "id": "public81-grounded-ai-successful-output-budget-v1",
+    "inputSha256": "eb2c8c39746ae17c7daa9d8a1d14f2332a8c2212e5c2db49a953060955c34927",
+    "target": "FunctionDeclaration:qt",
+    "targetCount": 1,
+    "functionSha256": "b38f6b87c67a768c50dad148fe964d70e13ffb2ea6a0622400f7a2d2c8125b43",
+    "edits": [
+      "provider-attempt-admission",
+      "exact-reservation-refund-on-failure",
+      "lease-linked-reservation-id",
+      "expired-working-lease-recovery",
+      "verify-completion-lease",
+      "subscriber-only-ai",
+      "current-structured-generation-model",
+      "exclude-withdrawn-questions"
+    ],
+    "outputSha256": "70d189093729d111376826a5a26fbc8da1f7b3799ec15699b48e6a25a7845838",
+    "originalModulesModified": false,
+    "dailySuccessfulOutputLimits": {
+      "personal": 6,
+      "shared": 40
+    },
+    "attemptLimitsPerMinute": {
+      "personal": 10,
+      "shared": 40
+    }
+  },
+  "independentPatch": {
+    "version": 1,
+    "inputSha256": "70d189093729d111376826a5a26fbc8da1f7b3799ec15699b48e6a25a7845838",
+    "outputSha256": "679ae6129522a2d886c0de517532348e1ebb6b3c01bd2426bc955e9f264a5e81",
+    "changes": [
+      "allow-filtered-bank-and-exact-report-skill",
+      "accept-optional-skill-and-approval-revision",
+      "recompute-scoped-plan-before-creation",
+      "reject-archived-followup-source",
+      "authenticated-scoped-remediation-preview",
+      "filter-withdrawn-remediation-insights",
+      "filter-withdrawn-and-reserved-teacher-catalog",
+      "filter-withdrawn-teacher-activities",
+      "revalidate-question-and-activity-availability-at-creation",
+      "reject-malformed-answer-values-before-finalization",
+      "retain-server-proof",
+      "keep-reserved-questions-out-of-ordinary-assignments",
+      "snapshot-server-proof",
+      "return-proof-to-comparison",
+      "report-scoped-follow-up-evidence",
+      "filter-exact-skill-before-follow-up-pagination",
+      "return-selected-skill-for-follow-up-history",
+      "atomic-chain-count-and-source-state-check",
+      "preserve-original-scoring-comparison"
+    ],
+    "originalScoringUnchanged": true,
+    "scope": "recorded-assignment-chain",
+    "sourceFilesImmutable": true
+  },
+  "serverReliabilityPatch": {
+    "version": "student-finalization-v2",
+    "inputSha256": "2ef949729840d3b4829c4d0edc338e27a5c61dfb03baee074f937f41de840a0f",
+    "outputSha256": "a0e7f0073a727ef6f3c39d3aa4726bf85dbbee1fc451fc3cdd6d1b4d23564ead",
+    "allAssignedActivitiesRequired": true,
+    "submissionRetryRestoresReceipt": true,
+    "finalizedActivityEvidenceImmutable": true,
+    "sessionRecheckedAtWrite": true,
+    "studentCsrfAtWrite": true,
+    "studentSessionDatabaseClockAtWrite": true,
+    "archivedLinkPolicyUnchanged": true
+  },
+  "weeklyPatch": {
+    "id": "public81-concrete-aggregate-actions-v1",
+    "inputSha256": "779d1e50db30dbc2f2ad03c59d75c0d7b0304d5fa069ffb9e9c47473a3c3d225",
+    "outputSha256": "9c36939f619175802161816d15fb4cbb204cb055d72ca6308e104352181eafa0",
+    "targets": [
+      "aiInput.task",
+      "actions.maxItems <= distinct input skill count",
+      "non-admin-ai-gate",
+      "forward-ai-error-codes"
+    ],
+    "edits": 4,
+    "calculationsChanged": false,
+    "validationChanged": false,
+    "productionRecordsUsed": false
+  },
+  "pdfPatch": {
+    "id": "public81-pdf-unified-document-v2",
+    "assetPath": "/easy-export.js",
+    "inputSha256": "20b48d3f3077796a14a8259eeb81b04c158ec588d7634682fb7b078f30e0d93b",
+    "outputSha256": "da3a4debb7d90fc2d719d37444058399ea52929b90dba911971ace1ccb50322d",
+    "originalAssetSha256": "a94e8abb961b74ed21c974f4c3d35ac1f8784f1f30600006a861dc398f9565d5",
+    "patchedAssetSha256": "5bf056eba6aa4bf60fdf6da520229c72f22cb434320e5afc95a3fc0a45e3c4bc",
+    "target": "FunctionDeclaration:pdf/post-delivery-notification",
+    "targetCount": 1,
+    "edits": [
+      "isolate-optional-notification-after-successful-delivery",
+      "unify-generated-document-typography",
+      "show-layout-and-per-page-rendering-progress",
+      "bound-logo-pixel-scan-to-832px",
+      "bound-font-image-and-print-waits-with-timer-cleanup",
+      "user-activated-local-pdf-delivery",
+      "open-exact-page-preview-without-print-dialog",
+      "convert-whole-monochrome-sheet-raster-in-128-row-strips",
+      "bound-native-context-wait-and-release-native-download-handlers",
+      "reject-native-files-above-24MiB-before-attachment-submission",
+      "bound-page-render-with-clone-ownership-cancellation-and-late-canvas-disposal",
+      "cancel-stale-frame-font-image-and-print-waits-without-blocking-retry",
+      "await-native-download-readiness-before-reporting-success"
+    ],
+    "originalModulesModified": false,
+    "cryptoPolyfill": false,
+    "renderingAndDeliveryChanged": true,
+    "renderingChange": "shared A4 document typography; measured worksheets; numbered school leaves with 2x lossless PNG text over cached JPEG template backgrounds; same layers for preview/print/PDF; internal PDF navigation; original generic PNG fallback; authenticated download controls",
+    "portfolioRaster": {
+      "scale": 2,
+      "foregroundMime": "image/png",
+      "cachedForegroundEncoding": "native deflate; exact RGBA; legacy PNG fallback",
+      "backgroundMime": "image/jpeg",
+      "backgroundQuality": 0.92,
+      "otherDocumentsMime": "image/png",
+      "cloneScope": "current school leaf",
+      "deduplicatedBackgrounds": true
+    },
+    "logoScanMaxDimensionPixels": 832,
+    "logoScanMaxBufferBytes": 2768896,
+    "monochromeAppliesTo": "whole shared preview/print/PDF page raster, including header, footer and diagrams",
+    "monochromeStripRows": 128,
+    "monochromeYieldBudgetMilliseconds": 8,
+    "resourceDeadlineMilliseconds": 20000,
+    "resourceCancellationPollMilliseconds": 200,
+    "mainTextPixels": 17,
+    "tableTextPixels": 15.5,
+    "metadataTextPixels": 14
+  },
+  "easyPatch": {
+    "id": "public81-paper-layouts-v1",
+    "assetPath": "/easy-client.js",
+    "inputSha256": "851f91d366a9f44f6e4683486f23c47df9a8fea8f5eb90ca27c603491b4b0219",
+    "outputSha256": "f7640a468b5d08692ef658dcd7d14d721a412acd11063f5896394f55093933a9",
+    "layouts": [
+      "classic",
+      "sidebar",
+      "mono"
+    ],
+    "sharedPrintAndPdfMarkup": true,
+    "studentBubblesBlank": true,
+    "teacherKeySeparate": true,
+    "originalModulesModified": false
+  },
+  "teacherControlsPatch": {
+    "version": "teacher-tools-v1",
+    "publicPractice": true,
+    "publicBlankPaper": true,
+    "keyRequiresTeacherSession": true,
+    "shareServerAuthPreserved": true,
+    "downloadSessionRechecked": true,
+    "publicAnswerBankNotConfidential": true
+  },
+  "originalModulesPreserved": 14,
+  "publicDeployment": false,
+  "productionMigrationsApplied": false,
+  "localRuntimeCompatibility": "2026-05-22",
+  "publishedCompatibility": "2026-10-27",
+  "remainingAcceptance": [
+    "production schema migration review",
+    "live Google account and role acceptance",
+    "full student journey and protected download acceptance",
+    "360/390 browser and physical phone acceptance",
+    "visual print and curriculum review"
+  ],
+  "teacherWritePatch": {
+    "version": "teacher-write-integrity-v4",
+    "inputSha256": "a0e7f0073a727ef6f3c39d3aa4726bf85dbbee1fc451fc3cdd6d1b4d23564ead",
+    "outputSha256": "3455382ccd95110274123e9af47025247066036badf64764792385f873841919",
+    "guarded": [
+      "profile",
+      "assignment-create",
+      "assignment-replay",
+      "assignment-close",
+      "student-code-rotation",
+      "report-share-create",
+      "report-share-revoke"
+    ],
+    "sessionAndCsrfAtWrite": true,
+    "databaseClockAtWrite": true,
+    "paidEntitlementAtWrite": true,
+    "codeRotationTransactionCompletes": true,
+    "trialPolicyPreserved": true,
+    "originalModulesUnchanged": true
+  },
+  "contentReviewWritePatch": {
+    "version": "content-review-write-integrity-v1",
+    "inputSha256": "57fa5361a40b0170f36c671b6f913807d0ebd3c2d2a60ca114f70edb356135ec",
+    "outputSha256": "0b27293ef1afc702bd41af2fd2ca6c3f45b1f518d28b7783e641226fc8d99b63",
+    "guarded": [
+      "content-issue-rate",
+      "content-issue-reuse",
+      "content-issue-create",
+      "content-issue-status",
+      "content-review-upsert"
+    ],
+    "sessionAndCsrfAtWrite": true,
+    "databaseClockAtWrite": true,
+    "adminIdentityAtWrite": true,
+    "originalModuleUnchanged": true
+  },
+  "packagedAssets": {
+    "files": 725,
+    "bytes": 97947271,
+    "verified": true,
+    "treeSha256": "166f2deef160009342c785d296b0d645d809bfa5a7091d9b44fc0fd485f09976"
+  },
+  "privateIdentity": "native Sites gateway only; staging adapter",
+  "originalGoogleAuthPreservedInCanonical": true,
+  "assetNamespace": "/__review81_static__",
+  "requiredHostedEnvironment": {
+    "NAFS_REVIEW81_PRIVATE": "1"
+  },
+  "hostedEnvironmentMustBeVerifiedViaSites": true,
+  "productionBindings": false,
+  "syntheticHostedSessions": false
+}

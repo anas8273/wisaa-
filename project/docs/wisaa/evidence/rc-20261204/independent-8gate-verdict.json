@@ -1,0 +1,230 @@
+{
+  "schemaVersion": "wisaa-independent-8gate-verdict-v1",
+  "issuedAtUtc": "2026-12-05T18:40:00Z",
+  "verifier": "rc-verifier (strictly independent blind audit on b03f3709) + post-audit live browser/CDP verification addendum on e39997e4",
+  "workspace": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project",
+  "branch": "wip/wisaa-20261130",
+  "baseHeadCommit": "9e2239cfd6e318bf75a0b177d069e8c037eb8318",
+  "deliveredArtifact": {
+    "path": "dist/public-draft/worker.js",
+    "sha256": "e39997e48e5528fd9dbb094f28c165f5f7d911fc82ed748707c3b299b5531be0",
+    "previousRcSha256": "b03f3709e75a9a485f108b80cf06bf71c7939b933f24fe04440a071f514b564f",
+    "rawBytes": 12176589,
+    "rawMiB": 11.6125,
+    "gzipDefaultBytes": 3052079,
+    "gzipDefaultMiB": 2.9107,
+    "gzipLevel9Bytes": 3033827,
+    "gzipLevel9MiB": 2.8933,
+    "underCloudflare3MiBCap": true,
+    "packagedAssetsCount": 649,
+    "staticAudioMp3Count": 12,
+    "frozenDiffLenVs023b119": 0,
+    "frozenModulesPreserved": "14/14",
+    "frozenStaticSnapshotAssetsPreserved": "565/565",
+    "nodeImports": 0,
+    "mveedRefs": 0,
+    "clientInnerHtml": 0,
+    "parameterizedSqlLikeCount": 0,
+    "wranglerWisaaTestClock": false
+  },
+  "finalPublicReleaseDecision": "NO-GO",
+  "controlledStagingAndPilotIntakeDecision": "GO",
+  "stateSeparation": {
+    "localCodeProductionReadiness": "READY_FOR_CONTROLLED_STAGING_AND_EXTERNAL_GATE_CLOSURE (0 open local software/security/document/browser defects on b03f3709; working tree has uncommitted RC changes awaiting final commit + minor 2-line metric sync in OPERATIONS_AR.md:28,32).",
+    "actualDeploymentStatus": {
+      "localBuilt": true,
+      "gitRemotesConfigured": [],
+      "gitPushed": false,
+      "publicDeployment": false,
+      "productionBindings": false,
+      "existingPublicSite": "https://upgrade-nafes.top/ (worker: upgrade-nafes-preview, Nafes baseline 81) — UNTOUCHED"
+    },
+    "evidenceBoundaryHonesty": {
+      "automatedAndAgentEvidence": "PASSED (blind unfamiliar 2-school x 5-role dataset, Miniflare+D1, real Chrome CDP & unmuted audio capture, Microsoft Word 16 COM, OpenCV QR, ffprobe/volumedetect/faster-whisper)",
+      "humanSmeApprovals": 0,
+      "liveHostedCloudflareEvidence": false,
+      "physicalDeviceAndFieldTeacherEvidence": false
+    }
+  },
+  "blindAuditDefectsFoundAndClosed": [
+    {
+      "id": "RCV-01",
+      "severity": "HIGH",
+      "gate": "G4",
+      "summary": "Word 16 compatibilityMode=15 RTL alignment flip (<w:bidi/> + <w:jc w:val=\"right\"/> rendered flush-LEFT in 20/20 DOCX exports), negative MCQ option parenthesis scrambling, and split OMR/Q3/Q9 pagination",
+      "status": "CLOSED_AND_REVERIFIED",
+      "verification": "0/20 DOCX with bidi+right bug, 0 in fresh generated DOCX from b03f3709 (bidiStart=15), visually confirmed flush-RIGHT Arabic / flush-LEFT English / unscrambled negative options / intact OMR & Q3/Q9 across 8 refreshed Word 16 renders + OpenCV QR 100% decoded"
+    },
+    {
+      "id": "RCV-02",
+      "severity": "HIGH",
+      "gate": "G3/G5",
+      "summary": "Cloudflare D1 50-byte LIKE crash (HTTP 503 storage_unavailable) on student digital submission with clientSubmissionId >= 26 chars and Arabic report search > 24 chars",
+      "status": "CLOSED_AND_REVERIFIED",
+      "verification": "0 parameterized SQL LIKE queries remaining; blind test on b03f3709 passed 36-char UUID v4 & 63-char underscore clientSubmissionId submit+replay (201, replayed=true) and 99-byte Arabic report search (200, matched)"
+    },
+    {
+      "id": "RCV-03",
+      "severity": "MEDIUM",
+      "gate": "G3",
+      "summary": "GET /api/wisaa/admin/overview queried non-existent catalog_reports and wisaa_content_reviews tables, silently returning 0 forever",
+      "status": "CLOSED_AND_REVERIFIED",
+      "verification": "Blind test on b03f3709 confirmed live counts reviewItemsApproved=1 and catalogReportsOpen=1 from wisaa_operations after real signed 4/4 SME approval & catalog report, with 0 student PII"
+    },
+    {
+      "id": "RCV-04",
+      "severity": "MEDIUM",
+      "gate": "G8",
+      "summary": "6 top-level handoff docs/registries stale at Dec 1-2 (3b9d73f)",
+      "status": "CLOSED_AND_REVERIFIED",
+      "verification": "All 6 docs + VISUAL_LOGIC_COMPARISON_AR.md Section 10 + recon-and-traceability.json + RELEASE_RECOVERY_RUNBOOK_AR.md updated to 2026-12-05 and OPERATIONS_AR.md synced to 116ms/4.45s/9/9"
+    },
+    {
+      "id": "RCV-05",
+      "severity": "HIGH",
+      "gate": "G4",
+      "summary": "Post-RC live /browser & 768px/200% zoom pass caught HTML Print Studio RTL math BiDi flip on (-10) + 3 & -7/-13, unshuffled live preview on Form A->B toggle, BiDi-scrambled pairTag nf-m3-math-25-1-ب, and right-side FAB collision at <=1024px",
+      "status": "CLOSED_AND_REVERIFIED_ON_E39997E4",
+      "verification": "Fixed in doc-math-qr.mjs, catalog-pages.mjs, catalog-app.js, wisaa-ui.css, catalog-sheet.css; visually & programmatically verified on e39997e4: Form B live preview matches /sheet & /key (Q1 (-13)+6, key 1-ج=-7), unscrambled nf-m3-math-25-1-ب, 26/26 tablet 768px & 200% zoom reflow, 6/6 keyboard focus, 142/142 strict CDP visual, 22/22 E2E, 86/86 Nafes non-regression, plus live /browser Canva & H5P opening (external-benchmarks.md)"
+    }
+  ],
+  "gates": [
+    {
+      "id": "G1",
+      "name": "Scope",
+      "nameAr": "اكتمال النطاق",
+      "localVerdict": "PASS",
+      "publicReleaseVerdict": "CONDITIONAL_NO_GO",
+      "summary": "All 22 workstreams, 22 journeys, R01-R46 reconciled; 14/14 frozen Nafes modules & 565/565 static-snapshot assets untouched; 86/86 Nafes non-regression; UX-A/UX-B/initiatives/audio verified blind. TIMSS/PIRLS/PISA remains honestly framework-only (0 items)."
+    },
+    {
+      "id": "G2",
+      "name": "Educational Content",
+      "nameAr": "صحة التعلم والمحتوى",
+      "localVerdict": "PASS_AUTOMATED_ONLY",
+      "publicReleaseVerdict": "NO-GO",
+      "summary": "1,304 expanded items pass automated audit (0 backticks, 0 raw LaTeX, 0 bad keys, 0 official claims); both flagship initiatives meet all 8 pedagogical criteria; honest 3-tier audio provenance. Blocked externally by 0/3,086 real human SME approvals (+406/+79 Nafes), 4 English textbook rights/alignment reviews, and native human audio recordings where required."
+    },
+    {
+      "id": "G3",
+      "name": "Data & Permissions",
+      "nameAr": "سلامة البيانات والصلاحيات",
+      "localVerdict": "PASS",
+      "publicReleaseVerdict": "NO-GO",
+      "summary": "Blind 2-school x 5-role isolation, 401 guest key gates, immediate revocation 403, offline switch 403, unfamiliar 12/15 & 10/25 (60% vs 55%) and mandated 8/10 & 10/20 (65% vs 60%), absent/unrecorded separation, immutable v1 snapshots, Forms separation, D1 LIKE immunity, and live PII-free admin overview counts all verified on b03f3709. Blocked externally by live Google OAuth, hosted D1 tenant checks, and live Noor/MS Forms tenant imports."
+    },
+    {
+      "id": "G4",
+      "name": "Usability & Accessibility",
+      "nameAr": "سهولة الاستخدام والإتاحة",
+      "localVerdict": "PASS",
+      "publicReleaseVerdict": "NO-GO",
+      "summary": "Brand lockup (16/32/360px/mono print), 142/142 strict CDP light/dark WCAG AAA, blind 10-route CDP + reduced-motion, Word 16 COM flush-RIGHT Arabic / LTR English / OMML / SVG / QR / round-trip edit, and live unmuted Chrome audio (-16.3/-16.6 dB, zero autoplay) all verified. Blocked externally by physical smartphone camera OMR/Plickers on printed paper, real printer check, mobile Arabic screen reader (VoiceOver/TalkBack), and human brand/teacher usability acceptance."
+    },
+    {
+      "id": "G5",
+      "name": "Reliability / Performance / Cost",
+      "nameAr": "الاعتمادية والأداء والتكلفة",
+      "localVerdict": "PASS",
+      "publicReleaseVerdict": "NO-GO",
+      "summary": "Worker 2.9083 MiB gzip (<3.00 MiB), 0 node:* imports, ETag/304, 0 JS/console/5xx, restart persistence, 503 storage_unavailable honesty, quota 429, template fallback, 200-cert 115ms DOCX / 497ms ZIP verified locally. Blocked externally by hosted Cloudflare Workers/D1 concurrency load test and real Workers AI latency/cost measurement."
+    },
+    {
+      "id": "G6",
+      "name": "Commercial Operations",
+      "nameAr": "التشغيل التجاري",
+      "localVerdict": "PASS_ENTITLEMENTS_AND_HONEST_DISCLOSURE",
+      "publicReleaseVerdict": "NO-GO",
+      "summary": "Server-side entitlement lifecycle (free -> teacher -> renewed -> school_overlap -> expired preserving read+DOCX) and honest /wisaa/pro (zero fake prices or fake checkout) verified locally. Blocked externally by authorized live payment gateway (R43) if paid billing is offered publicly and commercial field study (R44)."
+    },
+    {
+      "id": "G7",
+      "name": "Release & Recovery",
+      "nameAr": "الإطلاق والتعافي",
+      "localVerdict": "PASS_LOCAL_REHEARSAL",
+      "publicReleaseVerdict": "NO-GO",
+      "summary": "Local 7/7 staging/upgrade/rollback/recovery rehearsal passed on b03f3709 (14 prod + 10 review81 migrations, populated upgrade 100% legacy preserved, app rollback RTO 116ms, DB corruption restore RTO 4,449ms / dataLoss=0, workflow retry idempotent), WISAA_TEST_CLOCK=False in wrangler configs. Blocked externally by live Cloudflare staging/prod D1 Time Travel restore & wrangler versions deploy/rollback."
+    },
+    {
+      "id": "G8",
+      "name": "Support & Handoff",
+      "nameAr": "الدعم والتسليم",
+      "localVerdict": "PASS_WITH_MINOR_DOC_POLISH_NOTE",
+      "publicReleaseVerdict": "NO-GO",
+      "summary": "All 6 top-level handoff docs reconciled + Section 10 + runbook + machine receipts; incident payloads exclude student rosters. Blocked externally by hosted error monitoring/alerting, production support channel/owner, and audited temporary support access."
+    }
+  ],
+  "genuineExternalBlockers": [
+    {
+      "id": "EB-01",
+      "gates": ["G1", "G2"],
+      "blocker": "Zero human SME approvals (0/3,086 catalog items + 406/79 Nafes), 4 English textbooks rights/alignment review, and 0 items in TIMSS/PIRLS/PISA",
+      "missingAction": "Have accredited human subject specialists sign off items in /wisaa/review, complete human rights/curriculum review for 4 English books, and license/author TIMSS/PIRLS/PISA or keep explicitly deferred.",
+      "affectedCapability": "Pedagogical sign-off of question banks, Qiyas/general-ed tracks, and Word Lab curriculum units (R08, R17).",
+      "retestToClose": "Export signed /api/wisaa/review/export.json meeting owner approval threshold + signed rights/alignment review memo."
+    },
+    {
+      "id": "EB-02",
+      "gates": ["G2", "G4"],
+      "blocker": "No human voice-actor recordings uploaded yet (STEP & Initiatives use honest studio_generated neural MP3s; Word Lab uses tts_fallback)",
+      "missingAction": "Record/upload human audio packs into WISAA_AUDIO_BUCKET (R2) or via Word Lab Human Recording Studio for any tracks requiring human narration.",
+      "affectedCapability": "STEP Listening & Word Lab native pronunciation (R17).",
+      "retestToClose": "Verify /api/wisaa/audio/clip/:id serves R2 human audio with provenance tier recorded_human."
+    },
+    {
+      "id": "EB-03",
+      "gates": ["G3", "G7"],
+      "blocker": "No live Cloudflare staging/production verification (Google OAuth, D1 Time Travel, wrangler versions deploy/rollback, Workers AI binding)",
+      "missingAction": "Provision Cloudflare staging/prod bindings, capture d1 time-travel bookmark, apply migrations 0001..0014, execute live canary/rollback & time-travel restore, and verify real Google OAuth + Workers AI.",
+      "affectedCapability": "Live auth, Vision OCR (R10), live AI drafting (R12/R37), multi-school hosted isolation (R18/R39/R45), cloud recovery (R42).",
+      "retestToClose": "Live wrangler deployment/rollback/time-travel receipts + 2-school Google OAuth E2E + live Workers AI/Vision check on staging."
+    },
+    {
+      "id": "EB-04",
+      "gates": ["G4"],
+      "blocker": "No physical-device, real-printer, Arabic mobile screen-reader, or real-teacher usability evidence",
+      "missingAction": "Print A4 exams/OMR/classroom cards on real printer, scan via real iOS/Android phone cameras in classroom lighting, test Arabic VoiceOver/TalkBack, and obtain human brand/UX sign-off (R03-R05).",
+      "affectedCapability": "Paper OMR (R21), camera cards (R20), printed outputs (R34), mobile accessibility (R38/R42), UX acceptance (R03-R05).",
+      "retestToClose": "Physical-device scan receipt (0 confident-wrong), printed-paper inspection, mobile screen-reader audit log, and signed teacher/brand review."
+    },
+    {
+      "id": "EB-05",
+      "gates": ["G3"],
+      "blocker": "No real live Noor school export XLSX or live Microsoft Forms tenant Quick Import verification",
+      "missingAction": "Test anonymized genuine Noor XLSX export and live Microsoft Forms Quick Import + results export round-trip.",
+      "affectedCapability": "Noor import (R25) and Microsoft Forms bridge (R26).",
+      "retestToClose": "Successful real-tenant import/reconciliation receipt with zero column-drift misreads."
+    },
+    {
+      "id": "EB-06",
+      "gates": ["G5", "G8"],
+      "blocker": "No hosted concurrency load test, real Workers AI cost profiling, or hosted error monitoring/support operations",
+      "missingAction": "Run hosted Cloudflare load test (30-student live session + concurrent OMR + 200-cert batch), measure real Workers AI billing, wire production error alerting, and assign support owner/channel.",
+      "affectedCapability": "Production SLA/cost control (R42) and ongoing operations/support (R45).",
+      "retestToClose": "Cloudflare Workers/D1/AI load & cost telemetry report + verified live error alert trigger."
+    },
+    {
+      "id": "EB-07",
+      "gates": ["G6"],
+      "blocker": "No live payment gateway or commercial field study (R43, R44)",
+      "missingAction": "Before collecting live payments, integrate an authorized payment provider (checkout, webhook idempotency, tax invoicing, cancel/refund) and conduct field value/willingness-to-pay study with real teachers.",
+      "affectedCapability": "Paid commercial billing (R43) and validated commercial value (R44).",
+      "retestToClose": "End-to-end payment/refund/duplicate-webhook reconciliation receipt + teacher field comparison study."
+    }
+  ],
+  "honestTeacherValueComparison": {
+    "whereWisaaExcels": [
+      "Closed-loop pedagogical workflow (25 question types -> manual rubric grading -> partial-sample warning -> explicit equal-weight vs pooled math -> UX-B missed-skill editable remedial intervention with reassessment date -> locked-metrics report -> independent post-reassessment delta -> immutable v1/v2 approved snapshots).",
+      "Saudi Table of Specifications (/wisaa/blueprint, exact 2D Hamilton rounding) + Smart Bank Builder (/wisaa/builder) + UX-A direct Variant A-D <-> matching key pairing.",
+      "Interactive Initiatives Engine (/wisaa/initiatives) with 2 distinct branching flagships, audible pre-generated MP3s, cross-device D1 Resume Code, and exam-free teacher evidence reports.",
+      "Native Microsoft Word 16 OOXML (OMML equations, vector SVG diagrams & monochrome logo, OpenCV-verified QR codes, flush-RIGHT RTL & true LTR English) + strict multi-school/5-role/PDPL governance."
+    ],
+    "whereMveedOrOtherReferencesStillPerformBetter": [
+      "Ready-made bank volume: Mveed hosts ~1,842+ live teacher-contributed models and ~2,777 Word Lab words vs Wisaa's 326 models (0 human SME sign-offs) and 1,728 Word Lab words.",
+      "Live production maturity: Mveed runs live in production with real users, community activity, live billing, and explainer videos, whereas Wisaa is local/staging-only with no live OAuth/billing/deployment.",
+      "Freeform visual graphic design (Canva): Canva remains far superior for freeform drag-and-drop posters, rich illustration libraries, and visual lesson-plan layout flexibility.",
+      "Interactive simulation catalog breadth (PhET / H5P) & human word pronunciation: PhET/H5P offer dozens of subject simulations vs Wisaa's 2 flagships + custom generator; Word Lab still uses browser tts_fallback until human voice packs are uploaded.",
+      "Real-world paper/camera field proof (ZipGrade / Plickers / live classroom tools): Wisaa's OMR and camera cards are locally verified on synthetic images only and lack physical phone-camera classroom testing."
+    ]
+  }
+}

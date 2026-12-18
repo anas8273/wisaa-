@@ -1,0 +1,2796 @@
+{
+  "schemaVersion": "wisaa-rc-recon-v1",
+  "generatedAtUtc": "2026-12-04T21:18:05.872Z",
+  "phase": "Phase 3 — Post-Integration Release Candidate Verified (Pending Audible Proof & Blind 8-Gate RC Audit)",
+  "owner": "release-eng",
+  "section1_sourceGitDeployment": {
+    "workspaceRoot": "c:\\Users\\ANAS\\Downloads\\NAFES",
+    "activeRcProject": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project",
+    "activeBranch": "wip/wisaa-20261130",
+    "activeHeadCommit": "6064a7497f1539b3ec0dc5d6f2bde1a5733e7485",
+    "activeHeadShort": "6064a74",
+    "workingTreeDirtyFiles": 0,
+    "commitsAheadOfNafesPostV26": 24,
+    "worktrees": [
+      {
+        "path": "C:/Users/ANAS/Downloads/NAFES/upgrade-nafes",
+        "branch": "review/nafes-reference-20261126",
+        "commit": "9d44ebbc0f8fe56f95e91d0f2412ef412a009190",
+        "role": "shared .git root / reference baseline"
+      },
+      {
+        "path": "C:/Users/ANAS/Downloads/NAFES/nafes-v26",
+        "branch": "review/nafes-v26",
+        "commit": "3b23233988e8e4fcb28afec778aae413f9e7534e",
+        "role": "historical v26 baseline"
+      },
+      {
+        "path": "C:/Users/ANAS/Downloads/NAFES/nafes-final",
+        "branch": "codex/nafes-final-qr-20261126",
+        "commit": "e504a917e30109f748de94fb48cd2a5121567190",
+        "role": "historical QR cards branch (merged into nafes-next)"
+      },
+      {
+        "path": "C:/Users/ANAS/Downloads/NAFES/nafes-next",
+        "branch": "review/nafes-post-v26",
+        "commit": "023b119096cc44c544490abe919c4f160caec74f",
+        "role": "NAFES-CURRENT.json working reference (ancestor of wip/wisaa-20261130)"
+      },
+      {
+        "path": "C:/Users/ANAS/Downloads/NAFES/wisaa-wip",
+        "branch": "wip/wisaa-20261130",
+        "commit": "6064a7497f1539b3ec0dc5d6f2bde1a5733e7485",
+        "role": "ACTIVE Wisaa Final Release Candidate worktree"
+      }
+    ],
+    "gitRemotesConfigured": [],
+    "cachedRemoteAndAuditRefs": {
+      "refs/remotes/github/main": {
+        "sha": "640a8b34b780b0ca5d8cf4cbfabcb964499daf22",
+        "isAncestorOfHead": true
+      },
+      "refs/remotes/github/codex/nafes-release-20261122": {
+        "sha": "b220d6834bb7368685d608f43f59d8f8c6c86bdb",
+        "isAncestorOfHead": false,
+        "note": "Stale local tracking ref; live GitHub tip fetched 2026-11-26 is d0c074b"
+      },
+      "refs/nafes-audit/release-20261126": {
+        "sha": "d0c074bfab4065207a7e196838cb0b82f2eacd6e",
+        "isAncestorOfHead": false,
+        "note": "Fetched read-only tip of anas8273/upgrade-nafes codex/nafes-release-20261122; divergent history whose verified fixes and 49th cover asset were selectively reconciled into review/nafes-post-v26"
+      },
+      "refs/tags/source-handoff-2026-11-10": {
+        "sha": "26ffce04977dc39e3b776746f010a14cd912427b"
+      }
+    },
+    "stateSeparation": {
+      "local": "wip/wisaa-20261130 at 6064a74 in wisaa-wip/project; dist/public-draft/worker.js & dist/server/index.js built locally.",
+      "pushed": "NOT PUSHED — neither review/nafes-post-v26 (023b119) nor wip/wisaa-20261130 (6064a74) is pushed to anas8273/upgrade-nafes; .git/config has no configured remote.",
+      "runningInPreview": "No local dev server currently listening on ports 8780-8810. Private acceptance host https://acceptance.upgrade-nafes.top/ (upgrade-nafes-acceptance) returned 401 on 2026-11-26; Sites private package nafes-private-lab-1108 built locally in dist/server/ with NAFS_REVIEW81_PRIVATE=1.",
+      "deployedPublicly": "https://upgrade-nafes.top/ (worker: upgrade-nafes-preview, Nafes baseline 81) — UNTOUCHED. publicDeployment=false, productionBindings=false."
+    },
+    "frozenNafesVerification": {
+      "modulesCount": 14,
+      "allMatchManifest": true,
+      "allMatchNafesNext": true,
+      "modules": [
+        {
+          "name": "school.js",
+          "bytes": 22615,
+          "expectedSha256": "ad82221404eb3408ac70a542a2dd41465ae59651c93e9c588f4d4cad0d1168f7",
+          "wisaaSha256": "ad82221404eb3408ac70a542a2dd41465ae59651c93e9c588f4d4cad0d1168f7",
+          "nafesNextSha256": "ad82221404eb3408ac70a542a2dd41465ae59651c93e9c588f4d4cad0d1168f7",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        },
+        {
+          "name": "verified-variants.js",
+          "bytes": 5525,
+          "expectedSha256": "0b1b5becc3ba56b6f80718686051112d6606ded4c6980cbda77c5cae42a17846",
+          "wisaaSha256": "0b1b5becc3ba56b6f80718686051112d6606ded4c6980cbda77c5cae42a17846",
+          "nafesNextSha256": "0b1b5becc3ba56b6f80718686051112d6606ded4c6980cbda77c5cae42a17846",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        },
+        {
+          "name": "growth-entry.js",
+          "bytes": 5755,
+          "expectedSha256": "7655200715ddeafad0140be4b97da91ddf5b55d09b9a5b5c0786142718c3385d",
+          "wisaaSha256": "7655200715ddeafad0140be4b97da91ddf5b55d09b9a5b5c0786142718c3385d",
+          "nafesNextSha256": "7655200715ddeafad0140be4b97da91ddf5b55d09b9a5b5c0786142718c3385d",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        },
+        {
+          "name": "metrics.js",
+          "bytes": 5123,
+          "expectedSha256": "94b15bef09847ddfa493233245beda310ff4b8054970ded1804b5b5b16b4e183",
+          "wisaaSha256": "94b15bef09847ddfa493233245beda310ff4b8054970ded1804b5b5b16b4e183",
+          "nafesNextSha256": "94b15bef09847ddfa493233245beda310ff4b8054970ded1804b5b5b16b4e183",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        },
+        {
+          "name": "pdf-assets.js",
+          "bytes": 82349,
+          "expectedSha256": "20b48d3f3077796a14a8259eeb81b04c158ec588d7634682fb7b078f30e0d93b",
+          "wisaaSha256": "20b48d3f3077796a14a8259eeb81b04c158ec588d7634682fb7b078f30e0d93b",
+          "nafesNextSha256": "20b48d3f3077796a14a8259eeb81b04c158ec588d7634682fb7b078f30e0d93b",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        },
+        {
+          "name": "school-entry.js",
+          "bytes": 4928,
+          "expectedSha256": "ad622202e4535ee06544f61b238e7776c61f67661905fc8c1887b9cfe3c52002",
+          "wisaaSha256": "ad622202e4535ee06544f61b238e7776c61f67661905fc8c1887b9cfe3c52002",
+          "nafesNextSha256": "ad622202e4535ee06544f61b238e7776c61f67661905fc8c1887b9cfe3c52002",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        },
+        {
+          "name": "weekly-report.js",
+          "bytes": 12974,
+          "expectedSha256": "779d1e50db30dbc2f2ad03c59d75c0d7b0304d5fa069ffb9e9c47473a3c3d225",
+          "wisaaSha256": "779d1e50db30dbc2f2ad03c59d75c0d7b0304d5fa069ffb9e9c47473a3c3d225",
+          "nafesNextSha256": "779d1e50db30dbc2f2ad03c59d75c0d7b0304d5fa069ffb9e9c47473a3c3d225",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        },
+        {
+          "name": "worker-v46.js",
+          "bytes": 2982403,
+          "expectedSha256": "eb2c8c39746ae17c7daa9d8a1d14f2332a8c2212e5c2db49a953060955c34927",
+          "wisaaSha256": "eb2c8c39746ae17c7daa9d8a1d14f2332a8c2212e5c2db49a953060955c34927",
+          "nafesNextSha256": "eb2c8c39746ae17c7daa9d8a1d14f2332a8c2212e5c2db49a953060955c34927",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        },
+        {
+          "name": "audit-entry.js",
+          "bytes": 6712,
+          "expectedSha256": "3d29a05e9b010ee3926b4236c64c88d65520439e95d3bcc988ddc722de03af4e",
+          "wisaaSha256": "3d29a05e9b010ee3926b4236c64c88d65520439e95d3bcc988ddc722de03af4e",
+          "nafesNextSha256": "3d29a05e9b010ee3926b4236c64c88d65520439e95d3bcc988ddc722de03af4e",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        },
+        {
+          "name": "growth-assets.js",
+          "bytes": 21200,
+          "expectedSha256": "19aaa1c12775a372786a23afd134908c6988e7448a387a4c8b01c70e68209713",
+          "wisaaSha256": "19aaa1c12775a372786a23afd134908c6988e7448a387a4c8b01c70e68209713",
+          "nafesNextSha256": "19aaa1c12775a372786a23afd134908c6988e7448a387a4c8b01c70e68209713",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        },
+        {
+          "name": "outcome-assets.js",
+          "bytes": 17900,
+          "expectedSha256": "a8794b39819ec962c2488f78e4034df8b3bad8818b0692464db0db1cbdd8ace1",
+          "wisaaSha256": "a8794b39819ec962c2488f78e4034df8b3bad8818b0692464db0db1cbdd8ace1",
+          "nafesNextSha256": "a8794b39819ec962c2488f78e4034df8b3bad8818b0692464db0db1cbdd8ace1",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        },
+        {
+          "name": "outcome-entry.js",
+          "bytes": 4826,
+          "expectedSha256": "a5f58f60b73672c26e451769acc5870fb19f192610b1f6e69803c98e265ad396",
+          "wisaaSha256": "a5f58f60b73672c26e451769acc5870fb19f192610b1f6e69803c98e265ad396",
+          "nafesNextSha256": "a5f58f60b73672c26e451769acc5870fb19f192610b1f6e69803c98e265ad396",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        },
+        {
+          "name": "pdf-entry.js",
+          "bytes": 6580,
+          "expectedSha256": "5b825741fbf1b1d1c6dcfe88654749b9b731200cac18afb1253fd1a4e7dc405f",
+          "wisaaSha256": "5b825741fbf1b1d1c6dcfe88654749b9b731200cac18afb1253fd1a4e7dc405f",
+          "nafesNextSha256": "5b825741fbf1b1d1c6dcfe88654749b9b731200cac18afb1253fd1a4e7dc405f",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        },
+        {
+          "name": "school-assets.js",
+          "bytes": 31923,
+          "expectedSha256": "89bf020d6d585b5519858945f49e60fa27b23a1f71fbf68c42556d1f5d1f8423",
+          "wisaaSha256": "89bf020d6d585b5519858945f49e60fa27b23a1f71fbf68c42556d1f5d1f8423",
+          "nafesNextSha256": "89bf020d6d585b5519858945f49e60fa27b23a1f71fbf68c42556d1f5d1f8423",
+          "matchesManifest": true,
+          "matchesNafesNext": true
+        }
+      ]
+    },
+    "staticAssetsVerification": {
+      "staticSnapshotCommit": "63d7f1f20f53a28cc9af38a8ea309da1f2d1be18",
+      "staticSnapshotFiles": 565,
+      "staticSnapshotShaOk": 565,
+      "staticSnapshotShaBad": 0,
+      "staticSnapshotBytes": 88110986,
+      "staticSnapshotDiffVsNafesNext": 0,
+      "packagedAssetsFiles": 637,
+      "packagedAssetsBytes": 92470615,
+      "packagedAssetsTreeSha256": "2beeeafc46afef96b555540de43d34a757986a5b24416d96af8d23d282b26bf7",
+      "packagedAssetsBreakdown": "565 verified static-snapshot/assets + 69 built portfolio/font/cover assets + 3 vendor/nafes-pdf (pdfjs-dist) = 637 files"
+    },
+    "workerBudget": {
+      "file": "dist/public-draft/worker.js",
+      "rawBytes": 11844653,
+      "rawMiB": 11.2959,
+      "gzipDefaultBytes": 2959341,
+      "gzipDefaultMiB": 2.8222,
+      "gzipLevel9Bytes": 2941677,
+      "gzipLevel9MiB": 2.8054,
+      "cloudflareFreeCapMiB": 3,
+      "headroomDefaultKiB": 182,
+      "sha256": "b2f93d9055f893185ce35a7c19a42c04941f9a7868abe5abd6baaac7770017f5"
+    },
+    "buildToRoutePipeline": {
+      "canonicalDraft": "scripts/build-public81-draft.mjs -> cloudflare/published81/public-entry.js (withPublicSeo + HSTS) -> review-entry.js:373 routeWisaa() -> wisaa/wisaa-api.js -> wisaa-app-router.mjs (7 feature modules: site, catalog, create, wordlab, blueprint, review, audioStudio) -> legacy wisaa-api.js pages & APIs -> Nafes additive routers -> frozen modules/growth-entry.js (worker-v46.js).",
+      "privateSitesReview": "scripts/build-review-site.mjs -> invokes build-public81-draft.mjs -> copies canonical-worker.js + 637 verified assets into dist/client/__review81_static__/ -> bundles worker/public81-review.js (privateReviewFetch + privateReviewAssets wrapping review-entry.js) -> dist/server/index.js + dist/server/wrangler.json (nafes-private-lab-1108, NAFS_REVIEW81_PRIVATE=1).",
+      "migrations": {
+        "productionCloudflare": [
+          "0001_content_review.sql",
+          "0002_plans.sql",
+          "0003_school_readiness.sql",
+          "0004_family.sql",
+          "0005_teacher_bank.sql",
+          "0006_teacher_activation.sql",
+          "0007_suggestions.sql",
+          "0008_performance_indexes.sql",
+          "0009_teacher_activation_account_binding.sql",
+          "0010_teacher_stimuli.sql",
+          "0011_school_portfolio.sql",
+          "0012_wisaa_platform.sql",
+          "0013_wisaa_complete.sql",
+          "0014_wisaa_lifecycle.sql"
+        ],
+        "review81Drizzle": [
+          "0000_public81_review_schema.sql",
+          "0001_review81_plan_scopes.sql",
+          "0002_review81_teacher_bank.sql",
+          "0003_review81_teacher_activation.sql",
+          "0004_review81_suggestions.sql",
+          "0005_review81_teacher_stimuli.sql",
+          "0006_review81_school_portfolio.sql",
+          "0007_review81_wisaa_platform.sql",
+          "0008_review81_wisaa_complete.sql",
+          "0009_review81_wisaa_lifecycle.sql"
+        ]
+      },
+      "wisaaRouteInventory": {
+        "featureModulesOrder": [
+          "feature-site.mjs",
+          "feature-catalog.mjs",
+          "feature-create.mjs",
+          "feature-wordlab.mjs",
+          "feature-blueprint.mjs",
+          "feature-review.mjs",
+          "audio-studio.mjs"
+        ],
+        "pageRoutes": {
+          "site": [
+            "/wisaa",
+            "/wisaa/",
+            "/wisaa/tools",
+            "/wisaa/pro",
+            "/wisaa/about",
+            "/wisaa/privacy",
+            "/wisaa/terms",
+            "/wisaa/contact",
+            "/wisaa/login"
+          ],
+          "catalog": [
+            "/wisaa/home",
+            "/wisaa/browse",
+            "/wisaa/browse/(primary|middle|secondary)",
+            "/wisaa/browse/grade/:g",
+            "/wisaa/browse/grade/:g/:sub",
+            "/wisaa/category/nafes",
+            "/wisaa/category/qiyas",
+            "/wisaa/category/qiyas/(qudrat|tahsili|step|professional-license|mawhiba|foundational)",
+            "/wisaa/category/finals",
+            "/wisaa/category/central",
+            "/wisaa/teachers",
+            "/wisaa/library",
+            "/wisaa/my",
+            "/wisaa/community",
+            "/wisaa/model/:id",
+            "/wisaa/model/:id/(print|play|sheet|key)"
+          ],
+          "create": [
+            "/wisaa/create",
+            "/wisaa/create/print"
+          ],
+          "wordlab": [
+            "/wisaa/language-lab",
+            "/wisaa/language-lab/alphabet",
+            "/wisaa/language-lab/sounds",
+            "/wisaa/language-lab/words",
+            "/wisaa/language-lab/rounds"
+          ],
+          "blueprint": [
+            "/wisaa/blueprint",
+            "/wisaa/builder"
+          ],
+          "review": [
+            "/wisaa/review"
+          ],
+          "legacyWorkspace": [
+            "/wisaa/studio",
+            "/wisaa/exam",
+            "/wisaa/family",
+            "/wisaa/grading",
+            "/wisaa/analytics",
+            "/wisaa/reports",
+            "/wisaa/teacher-tools",
+            "/wisaa/learn",
+            "/wisaa/live/host",
+            "/wisaa/live/join",
+            "/wisaa/live/display"
+          ],
+          "fallback": "Any unmatched /wisaa/* returns real HTTP 404 Arabic page via renderNotFoundPage(path)"
+        },
+        "staticAssets": [
+          "/wisaa/wisaa-ui.css",
+          "/wisaa/wisaa-app.css",
+          "/wisaa/wisaa-client.js",
+          "/wisaa/wisaa-shell.js",
+          "/wisaa/brand-mark.svg",
+          "/wisaa/site-landing.css",
+          "/wisaa/site-pages.css",
+          "/wisaa/site-client.js",
+          "/wisaa/catalog.css",
+          "/wisaa/catalog-sheet.css",
+          "/wisaa/catalog-app.js",
+          "/wisaa/catalog-play.js",
+          "/wisaa/catalog-sheet.js",
+          "/wisaa/create-wizard.css",
+          "/wisaa/create-wizard.js",
+          "/wisaa/create-paper.js",
+          "/wisaa/create-print.css",
+          "/wisaa/create-print.js",
+          "/wisaa/wordlab.css",
+          "/wisaa/wordlab-client.js",
+          "/wisaa/blueprint.css",
+          "/wisaa/blueprint-client.js",
+          "/wisaa/builder-client.js",
+          "/wisaa/review.css",
+          "/wisaa/review-client.js"
+        ],
+        "apiEndpointsByModule": {
+          "audio-studio.mjs": [
+            "/api/wisaa/audio/",
+            "/api/wisaa/audio/manifest",
+            "/api/wisaa/audio/targets",
+            "/api/wisaa/audio/validate-pack"
+          ],
+          "catalog-api.mjs": [
+            "/api/wisaa/catalog/",
+            "/api/wisaa/catalog/check",
+            "/api/wisaa/catalog/community",
+            "/api/wisaa/catalog/grade-batch",
+            "/api/wisaa/catalog/report",
+            "/api/wisaa/catalog/search",
+            "/api/wisaa/catalog/session"
+          ],
+          "feature-blueprint.mjs": [
+            "/api/wisaa/blueprint/",
+            "/api/wisaa/blueprint/export.docx",
+            "/api/wisaa/blueprint/facets",
+            "/api/wisaa/builder/",
+            "/api/wisaa/builder/assemble",
+            "/api/wisaa/builder/key.docx",
+            "/api/wisaa/builder/save-assessment",
+            "/api/wisaa/builder/sheet.docx"
+          ],
+          "feature-review.mjs": [
+            "/api/wisaa/review/",
+            "/api/wisaa/review/decision",
+            "/api/wisaa/review/export.json",
+            "/api/wisaa/review/queue",
+            "/api/wisaa/review/summary"
+          ],
+          "feature-site.mjs": [
+            "/api/wisaa/site/plan-status"
+          ],
+          "feature-wordlab.mjs": [
+            "/api/wisaa/wordlab/data",
+            "/api/wisaa/wordlab/stats"
+          ],
+          "wisaa-api.js": [
+            "/api/wisaa",
+            "/api/wisaa/analytics/connect-intervention",
+            "/api/wisaa/analyze/cohort",
+            "/api/wisaa/analyze/items",
+            "/api/wisaa/analyze/noor-text",
+            "/api/wisaa/analyze/prepost",
+            "/api/wisaa/assessments",
+            "/api/wisaa/assistant/workflow",
+            "/api/wisaa/bank/questions",
+            "/api/wisaa/certificates/",
+            "/api/wisaa/certificates/bundle",
+            "/api/wisaa/certificates/docx",
+            "/api/wisaa/certificates/preview",
+            "/api/wisaa/certificates/print",
+            "/api/wisaa/certificates/regenerate",
+            "/api/wisaa/content/multi-form",
+            "/api/wisaa/content/parse",
+            "/api/wisaa/content/prompt",
+            "/api/wisaa/differentiate",
+            "/api/wisaa/entities",
+            "/api/wisaa/entitlements",
+            "/api/wisaa/export/docx",
+            "/api/wisaa/family/claim",
+            "/api/wisaa/family/digest",
+            "/api/wisaa/family/links",
+            "/api/wisaa/family/preferences",
+            "/api/wisaa/family/revoke",
+            "/api/wisaa/forms/drift-check",
+            "/api/wisaa/forms/export-package",
+            "/api/wisaa/forms/templates",
+            "/api/wisaa/grading/rubric",
+            "/api/wisaa/import/forms",
+            "/api/wisaa/import/noor",
+            "/api/wisaa/import/preview",
+            "/api/wisaa/import/roster",
+            "/api/wisaa/language/progress",
+            "/api/wisaa/language/round",
+            "/api/wisaa/learn/",
+            "/api/wisaa/learn/attempt",
+            "/api/wisaa/learn/claim",
+            "/api/wisaa/learn/hint",
+            "/api/wisaa/learn/note",
+            "/api/wisaa/learn/queue",
+            "/api/wisaa/learn/restricted/start",
+            "/api/wisaa/learn/start",
+            "/api/wisaa/library",
+            "/api/wisaa/live",
+            "/api/wisaa/live/answer",
+            "/api/wisaa/live/cards.svg",
+            "/api/wisaa/live/display",
+            "/api/wisaa/live/join",
+            "/api/wisaa/live/state",
+            "/api/wisaa/me",
+            "/api/wisaa/offline/sync",
+            "/api/wisaa/omr/read",
+            "/api/wisaa/omr/sheet.svg",
+            "/api/wisaa/plans",
+            "/api/wisaa/plans/workbook.docx",
+            "/api/wisaa/reports",
+            "/api/wisaa/reports/parse-upload",
+            "/api/wisaa/school/handover",
+            "/api/wisaa/school/lifecycle",
+            "/api/wisaa/school/rollover",
+            "/api/wisaa/search",
+            "/api/wisaa/teacher/portfolio.docx",
+            "/api/wisaa/teacher/records",
+            "/api/wisaa/teacher/schedule-parse",
+            "/api/wisaa/tracks",
+            "/api/wisaa/writing/drafts",
+            "/api/wisaa/writing/evaluate"
+          ]
+        },
+        "regexApiFamilies": [
+          "let m = /^\\/api\\/wisaa\\/reports\\/([A-Za-z0-9_]+)(?:\\/(transition|evidence|events|versions|restore|refresh-computed|export\\.docx|print))?$/.exec(path);",
+          "m = /^\\/api\\/wisaa\\/assistant\\/workflow\\/([A-Za-z0-9_-]{8,80})\\/cancel$/.exec(path);",
+          "m = /^\\/api\\/wisaa\\/entities\\/([A-Za-z0-9_]+)$/.exec(path);",
+          "m = /^\\/api\\/wisaa\\/live\\/(live_[a-f0-9]{32})(?:\\/(control|card-scan))?$/.exec(path);",
+          "m = /^\\/api\\/wisaa\\/library\\/([A-Za-z0-9_]+)\\/(publish|copy|upstream-diff|flag)$/.exec(path);",
+          "m = /^\\/api\\/wisaa\\/bank\\/questions\\/([A-Za-z0-9_]+)\\/version$/.exec(path);",
+          "m = /^\\/api\\/wisaa\\/assessments\\/join\\/([A-Za-z0-9_-]{4,40})(?:\\/(submit))?$/.exec(path);",
+          "m = /^\\/api\\/wisaa\\/assessments\\/([A-Za-z0-9_]+)\\/submissions(?:\\/([A-Za-z0-9_]+)\\/grade)?$/.exec(path);",
+          "m = /^\\/api\\/wisaa\\/assessments\\/([A-Za-z0-9_]+)\\/rekey$/.exec(path);",
+          "m = /^\\/api\\/wisaa\\/plans\\/([A-Za-z0-9_]+)(?:\\/(workbook\\.docx|remeasure))?$/.exec(path);",
+          "m = /^\\/api\\/wisaa\\/family\\/links\\/([A-Za-z0-9_]+)\\/revoke$/.exec(path);",
+          "m = /^\\/api\\/wisaa\\/school\\/members\\/([A-Za-z0-9_-]{4,80})\\/revoke$/.exec(path);",
+          "m = /^\\/api\\/wisaa\\/writing\\/drafts\\/([A-Za-z0-9_]+)$/.exec(path);",
+          "const rs = /^\\/api\\/wisaa\\/learn\\/restricted\\/([A-Za-z0-9_-]{4,60})\\/submit$/.exec(path);"
+        ]
+      }
+    }
+  },
+  "section2_skillsAndLocalTools": {
+    "ownerAddedDesignAndBrandSkills": [
+      {
+        "name": "upgrade-brand-production",
+        "path": "C:\\Users\\ANAS\\.codex\\plugins\\cache\\created-by-me-remote\\upgrade-brand-studio\\1.0.1\\skills\\upgrade-brand-production\\SKILL.md",
+        "refsDir": "C:\\Users\\ANAS\\.codex\\plugins\\cache\\created-by-me-remote\\upgrade-brand-studio\\1.0.1\\skills\\upgrade-brand-production\\references",
+        "assetsDir": "C:\\Users\\ANAS\\.codex\\plugins\\cache\\created-by-me-remote\\upgrade-brand-studio\\1.0.1\\skills\\upgrade-brand-production\\assets"
+      },
+      {
+        "name": "review-upgrade-service-ad",
+        "path": "C:\\Users\\ANAS\\.codex\\plugins\\cache\\created-by-me-remote\\upgrade-service-ads\\1.0.0\\skills\\review-upgrade-service-ad\\SKILL.md"
+      },
+      {
+        "name": "direct-brand-visuals",
+        "path": "C:\\Users\\ANAS\\.gemini\\antigravity\\brain\\1dff8dc3-5c32-4e79-a611-cbc7c6d2f15f\\scratch\\drive_extracted\\Upgrade_Antigravity_Handoff\\skill-kit\\payload\\direct-brand-visuals\\SKILL.md"
+      },
+      {
+        "name": "intent-to-delivery",
+        "path": "C:\\Users\\ANAS\\.gemini\\antigravity\\brain\\1dff8dc3-5c32-4e79-a611-cbc7c6d2f15f\\scratch\\drive_extracted\\Upgrade_Antigravity_Handoff\\skill-kit\\payload\\intent-to-delivery\\SKILL.md"
+      },
+      {
+        "name": "upgrade-master-handoff",
+        "path": "C:\\Users\\ANAS\\.gemini\\antigravity\\brain\\1dff8dc3-5c32-4e79-a611-cbc7c6d2f15f\\scratch\\drive_extracted\\Upgrade_Antigravity_Handoff\\Upgrade_Studio_Master_Execution_Handoff_EN.md"
+      }
+    ],
+    "ossDesignAndDocSkills": [
+      {
+        "name": "frontend-design",
+        "path": "C:\\Users\\ANAS\\.gemini\\antigravity\\brain\\1dff8dc3-5c32-4e79-a611-cbc7c6d2f15f\\scratch\\oss-skills\\anthropics-skills\\skills\\frontend-design\\SKILL.md"
+      },
+      {
+        "name": "impeccable",
+        "path": "C:\\Users\\ANAS\\.gemini\\antigravity\\brain\\1dff8dc3-5c32-4e79-a611-cbc7c6d2f15f\\scratch\\oss-skills\\impeccable\\plugin\\skills\\impeccable\\SKILL.md"
+      },
+      {
+        "name": "ui-ux-pro-max (suite)",
+        "path": "C:\\Users\\ANAS\\.gemini\\antigravity\\brain\\1dff8dc3-5c32-4e79-a611-cbc7c6d2f15f\\scratch\\oss-skills\\ui-ux-pro-max\\.claude\\skills\\ui-ux-pro-max\\SKILL.md"
+      },
+      {
+        "name": "documents / pdf / template-creator",
+        "path": "C:\\Users\\ANAS\\.codex\\plugins\\cache\\openai-primary-runtime\\documents\\26.1204.10027\\skills\\documents\\SKILL.md"
+      },
+      {
+        "name": "chrome-devtools-plugin (a11y/lcp/devtools)",
+        "path": "C:\\Users\\ANAS\\.gemini\\config\\plugins\\chrome-devtools-plugin\\skills\\chrome-devtools\\SKILL.md"
+      },
+      {
+        "name": "cloudflare (workers/wrangler/web-perf)",
+        "path": "C:\\Users\\ANAS\\.gemini\\config\\plugins\\cloudflare\\skills\\workers-best-practices\\SKILL.md"
+      },
+      {
+        "name": "elevenlabs-audio",
+        "path": "C:\\Users\\ANAS\\.gemini\\config\\plugins\\elevenlabs\\skills\\elevenlabs-audio\\SKILL.md"
+      }
+    ],
+    "localTools": {
+      "microsoftWord": {
+        "available": true,
+        "exe": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+        "comProgId": "Word.Application"
+      },
+      "libreOffice": {
+        "available": false
+      },
+      "chrome": {
+        "available": true,
+        "exe": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+      },
+      "edge": {
+        "available": true,
+        "exe": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+      },
+      "playwright": {
+        "globalCli": false,
+        "note": "Scripts use direct Chrome CDP; isolated playwright-core exists only under audit-after-v26 portable-review"
+      },
+      "node": {
+        "version": "v24.14.1",
+        "localBins": [
+          "miniflare",
+          "workerd",
+          "esbuild",
+          "vite",
+          "tsc",
+          "acorn"
+        ],
+        "builtInSqlite": "node:sqlite"
+      },
+      "python": {
+        "version": "3.14.6",
+        "exe": "C:\\Users\\ANAS\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "packages": {
+          "edge_tts": "7.3.1",
+          "fitz_pymupdf": "1.27.2.3",
+          "PIL": true,
+          "cv2": "5.0.0 (QRCodeDetector)",
+          "sqlite3": "3.50.4",
+          "faster_whisper": "1.2.1 (verified by learning-audio)",
+          "pypdf": false,
+          "python_docx": false,
+          "pyzbar": false,
+          "win32com": false
+        }
+      },
+      "ffmpeg": {
+        "available": true,
+        "version": "8.1.2",
+        "exe": "C:\\Users\\ANAS\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-8.1.2-full_build\\bin\\ffmpeg.exe"
+      },
+      "ttsVoices": {
+        "sapi": [
+          "Microsoft Zira Desktop (en-US)"
+        ],
+        "oneCore": [
+          "Microsoft Naayf (ar-SA)"
+        ],
+        "edgeTtsNeural": [
+          "ar-SA-HamedNeural",
+          "ar-SA-ZariyahNeural",
+          "en-US/GB neural"
+        ]
+      },
+      "cloudflareCliAndPlugins": {
+        "wranglerCli": false,
+        "cfCli": false,
+        "sqlite3Cli": false,
+        "ghCli": false,
+        "cloudflarePluginInstalled": true,
+        "gdrivePluginConnected": false,
+        "cloudflareEnvVarsSet": false
+      }
+    }
+  },
+  "section3_traceabilityReconciliation": {
+    "contentCoverageCurrentHead": {
+      "catalogModels": 326,
+      "catalogItems": 3086,
+      "nafesStandardBank": 2562,
+      "nafesPreviewReserved": 79,
+      "nafesSpecialistWorkbook": 406,
+      "wordLabWords": 1728,
+      "humanSmeApprovals": 0,
+      "tracksWithBank": 9,
+      "tracksZeroItems": [
+        "international-assessments"
+      ]
+    },
+    "workstreams22": [
+      {
+        "id": "WS-01",
+        "titleAr": "جرد المصادر والفروع وحفظ حدود نافس المجمّدة",
+        "routes": [
+          "/",
+          "/classroom",
+          "/school-plan",
+          "/card-activity.html"
+        ],
+        "modules": [
+          "cloudflare/published81/modules/* (14 frozen)",
+          "static-snapshot/assets/* (565->637 packaged)",
+          "scripts/build-public81-draft.mjs",
+          "scripts/build-review-site.mjs"
+        ],
+        "status": "verified_local",
+        "owner": "release-eng",
+        "gaps": [
+          "wip/wisaa-20261130 (6064a74) is local-only and unpushed; no remote URL configured in .git/config; live upgrade-nafes.top remains untouched at Nafes baseline 81."
+        ]
+      },
+      {
+        "id": "WS-02",
+        "titleAr": "هوية «وِساع — من Upgrade» والشعار والنظام البصري",
+        "routes": [
+          "/wisaa",
+          "/wisaa/home",
+          "/wisaa/brand-mark.svg",
+          "/wisaa/wisaa-ui.css",
+          "/wisaa/wisaa-app.css"
+        ],
+        "modules": [
+          "brand-assets.mjs",
+          "wisaa-shell.mjs",
+          "wisaa-ui.css",
+          "wisaa-app.css",
+          "site-landing.css"
+        ],
+        "status": "needs_phase2_upgrade",
+        "owner": "brand-design",
+        "gaps": [
+          "Apply owner-added upgrade-brand-studio & direct-brand-visuals skills; refine Arabic wordmark «وِساع» + «من Upgrade», produce 16px/32px marks + monochrome print SVG, and compare Direction A (Print Studio) vs Direction B (Editorial Hub)."
+        ]
+      },
+      {
+        "id": "WS-03",
+        "titleAr": "معمارية التنقل الموحّدة والبحث الطبيعي وصفحة الهبوط",
+        "routes": [
+          "/wisaa",
+          "/wisaa/home",
+          "/wisaa/tools",
+          "/wisaa/about",
+          "/wisaa/privacy",
+          "/wisaa/terms",
+          "/wisaa/contact",
+          "/wisaa/login"
+        ],
+        "apis": [
+          "/api/wisaa/search",
+          "/api/wisaa/catalog/search",
+          "/api/wisaa/catalog/session",
+          "/api/wisaa/site/plan-status"
+        ],
+        "modules": [
+          "wisaa-app-router.mjs",
+          "wisaa-shell.mjs",
+          "wisaa-shell.js",
+          "feature-site.mjs",
+          "site-landing.mjs",
+          "site-pages.mjs"
+        ],
+        "status": "verified_local_needs_acceptance",
+        "owner": "brand-design",
+        "gaps": [
+          "Human UX comparison with real teachers remains external (R04/R05); add /wisaa/initiatives nav entry cleanly in Phase 3 without exceeding single-row nav budget."
+        ]
+      },
+      {
+        "id": "WS-04",
+        "titleAr": "كتالوج الصفوف الـ12 والمسارات واختبارات قياس والمركزية",
+        "routes": [
+          "/wisaa/browse",
+          "/wisaa/browse/:stage",
+          "/wisaa/browse/grade/:g",
+          "/wisaa/browse/grade/:g/:sub",
+          "/wisaa/category/nafes",
+          "/wisaa/category/qiyas",
+          "/wisaa/category/qiyas/:track",
+          "/wisaa/category/finals",
+          "/wisaa/category/central",
+          "/wisaa/teachers",
+          "/wisaa/model/:id",
+          "/wisaa/model/:id/play"
+        ],
+        "apis": [
+          "/api/wisaa/tracks",
+          "/api/wisaa/catalog/check",
+          "/api/wisaa/catalog/grade-batch",
+          "/api/wisaa/catalog/model/:id",
+          "/api/wisaa/catalog/report"
+        ],
+        "modules": [
+          "feature-catalog.mjs",
+          "catalog-pages.mjs",
+          "catalog-api.mjs",
+          "catalog-lib.mjs",
+          "catalog-data.mjs",
+          "catalog-expanded.mjs",
+          "catalog-play.js"
+        ],
+        "status": "partial_external_sme",
+        "owner": "release-eng",
+        "gaps": [
+          "326 models / 3,086 items verified technically, but 0 human SME approvals across all tracks; TIMSS/PIRLS/PISA (international-assessments) remains framework_only with 0 items; stale docs/wisaa/CONTENT_COVERAGE_AR.md still shows 0 for 9 tracks."
+        ]
+      },
+      {
+        "id": "WS-05",
+        "titleAr": "معالج إنشاء الاختبارات والاستوديو وأنواع الأسئلة الـ25",
+        "routes": [
+          "/wisaa/create",
+          "/wisaa/create/print",
+          "/wisaa/studio"
+        ],
+        "apis": [
+          "/api/wisaa/content/prompt",
+          "/api/wisaa/content/parse",
+          "/api/wisaa/content/multi-form",
+          "/api/wisaa/bank/questions",
+          "/api/wisaa/bank/questions/:id/version",
+          "/api/wisaa/assessments"
+        ],
+        "modules": [
+          "feature-create.mjs",
+          "create-wizard.js",
+          "create-paper.js",
+          "content-engine.mjs",
+          "question-samples.mjs",
+          "wisaa-assessments.mjs"
+        ],
+        "status": "partial_external_ai",
+        "owner": "doc-templates",
+        "gaps": [
+          "Vision OCR extraction from book photos requires hosted Workers AI (R10); add direct variant (A–D) to exact matching teacher key pairing UX before download; upgrade Arabic math fractions/matrices/diagrams in preview & exports."
+        ]
+      },
+      {
+        "id": "WS-06",
+        "titleAr": "جدول المواصفات السعودي ومُجمّع الاختبارات الذكي",
+        "routes": [
+          "/wisaa/blueprint",
+          "/wisaa/builder"
+        ],
+        "apis": [
+          "/api/wisaa/blueprint/facets",
+          "/api/wisaa/blueprint/export.docx",
+          "/api/wisaa/builder/assemble",
+          "/api/wisaa/builder/sheet.docx",
+          "/api/wisaa/builder/key.docx",
+          "/api/wisaa/builder/save-assessment"
+        ],
+        "modules": [
+          "feature-blueprint.mjs",
+          "blueprint-pages.mjs",
+          "blueprint-client.js",
+          "builder-client.js"
+        ],
+        "status": "verified_local",
+        "owner": "doc-templates",
+        "gaps": [
+          "Verify DOCX layout in Word 16 COM + grayscale A4 print + direct variant-to-key pairing confirmation before download."
+        ]
+      },
+      {
+        "id": "WS-07",
+        "titleAr": "بوابة التحكيم البشري واعتماد المحتوى التخصصي",
+        "routes": [
+          "/wisaa/review"
+        ],
+        "apis": [
+          "/api/wisaa/review/summary",
+          "/api/wisaa/review/queue",
+          "/api/wisaa/review/decision",
+          "/api/wisaa/review/export.json"
+        ],
+        "modules": [
+          "feature-review.mjs",
+          "review-pages.mjs",
+          "review-client.js",
+          "review.css"
+        ],
+        "status": "verified_local_external_sme",
+        "owner": "logic-ops",
+        "gaps": [
+          "Workbench fully implemented & D1-backed with honest 0 human approvals baseline; genuine human specialist review sign-off remains external (Gate G2)."
+        ]
+      },
+      {
+        "id": "WS-08",
+        "titleAr": "التدريب التفاعلي المستقل ودفتر الأخطاء والمراجعة المتباعدة ومدرب الكتابة",
+        "routes": [
+          "/wisaa/learn",
+          "/wisaa/exam"
+        ],
+        "apis": [
+          "/api/wisaa/learn/start",
+          "/api/wisaa/learn/queue",
+          "/api/wisaa/learn/attempt",
+          "/api/wisaa/learn/hint",
+          "/api/wisaa/learn/note",
+          "/api/wisaa/learn/restricted/start",
+          "/api/wisaa/learn/restricted/:id/submit",
+          "/api/wisaa/learn/claim",
+          "/api/wisaa/writing/evaluate",
+          "/api/wisaa/writing/drafts",
+          "/api/wisaa/differentiate"
+        ],
+        "modules": [
+          "wisaa-learning.mjs",
+          "wisaa-lang-writing.mjs",
+          "wisaa-pages.mjs",
+          "wisaa-client.js"
+        ],
+        "status": "verified_local",
+        "owner": "learning-audio",
+        "gaps": [
+          "Prerequisite skill graph SME validation & real mobile screen-reader testing remain external."
+        ]
+      },
+      {
+        "id": "WS-09",
+        "titleAr": "المبادرات التفاعلية القابلة للتوليد والصوت المسموع (الفجوة الكبرى للمرحلة الثانية)",
+        "routes": [
+          "MISSING: /wisaa/initiatives",
+          "MISSING: /wisaa/initiative/:id"
+        ],
+        "apis": [
+          "MISSING: /api/wisaa/initiatives*",
+          "EXISTING ONLY: /api/wisaa/audio/{manifest,targets,clip/:id,validate-pack}"
+        ],
+        "modules": [
+          "audio-studio.mjs (R2-only clip serving; 0 pre-generated initiative MP3s)"
+        ],
+        "status": "gap_phase2_priority",
+        "owner": "learning-audio",
+        "gaps": [
+          "NO interactive initiative generator, stored schema, shared branching visual-consequence player, mid-branch save/resume, or initiative-evidence-to-exam-free-report pipeline exists yet!",
+          "audio-studio.mjs /api/wisaa/audio/clip/:id returns 404 without R2 env.WISAA_AUDIO_BUCKET; needs env.ASSETS static fallback (/wisaa-audio/*.mp3) + MIME types in dev-public81-draft.mjs so worker.js gzip stays < 2.95 MiB.",
+          "Two flagship initiatives (Reading Mystery & School Water Conservation) + audible playback verification proof required in Phase 2."
+        ]
+      },
+      {
+        "id": "WS-10",
+        "titleAr": "مختبر اللغة الإنجليزية والكلمات (1,728 كلمة) واستماع STEP",
+        "routes": [
+          "/wisaa/language-lab",
+          "/wisaa/language-lab/alphabet",
+          "/wisaa/language-lab/sounds",
+          "/wisaa/language-lab/words",
+          "/wisaa/language-lab/rounds",
+          "/wisaa/model/ws-step-listening-1/play"
+        ],
+        "apis": [
+          "/api/wisaa/wordlab/data",
+          "/api/wisaa/wordlab/stats",
+          "/api/wisaa/language/round",
+          "/api/wisaa/language/progress",
+          "/api/wisaa/audio/*"
+        ],
+        "modules": [
+          "feature-wordlab.mjs",
+          "wordlab-pages.mjs",
+          "wordlab-data.mjs",
+          "wordlab-words.mjs",
+          "wordlab-client.js",
+          "language-lab-data.mjs",
+          "audio-studio.mjs"
+        ],
+        "status": "partial_audio_and_sme",
+        "owner": "learning-audio",
+        "gaps": [
+          "Currently defaults to tts_fallback (browser Web Speech) with 0 hosted audio files; curriculum books (We Can/Top Goal/Super Goal/Mega Goal) need human SME/rights review."
+        ]
+      },
+      {
+        "id": "WS-11",
+        "titleAr": "الاختبارات الصفية المحفوظة والتصحيح اليدوي وإعادة ضبط المفتاح",
+        "routes": [
+          "/wisaa/studio",
+          "/wisaa/exam"
+        ],
+        "apis": [
+          "/api/wisaa/assessments",
+          "/api/wisaa/assessments/join/:code",
+          "/api/wisaa/assessments/join/:code/submit",
+          "/api/wisaa/assessments/:id/submissions",
+          "/api/wisaa/assessments/:id/submissions/:subId/grade",
+          "/api/wisaa/assessments/:id/rekey",
+          "/api/wisaa/grading/rubric"
+        ],
+        "modules": [
+          "wisaa-assessments.mjs",
+          "grading-engine.mjs",
+          "wisaa-client.js"
+        ],
+        "status": "verified_local",
+        "owner": "logic-ops",
+        "gaps": [
+          "Verify full 2-school x 5-role end-to-end score/student trace all the way to exported documents + direct missed-skill-to-remedial-intervention carry-over UX."
+        ]
+      },
+      {
+        "id": "WS-12",
+        "titleAr": "التصحيح الورقي OMR وبطاقات الكاميرا الصفية (Plickers) والجلسات الحية",
+        "routes": [
+          "/wisaa/grading",
+          "/wisaa/live/host",
+          "/wisaa/live/display",
+          "/wisaa/live/join"
+        ],
+        "apis": [
+          "/api/wisaa/omr/sheet.svg",
+          "/api/wisaa/omr/read",
+          "/api/wisaa/live",
+          "/api/wisaa/live/cards.svg",
+          "/api/wisaa/live/:id/control",
+          "/api/wisaa/live/:id/card-scan",
+          "/api/wisaa/live/join",
+          "/api/wisaa/live/state",
+          "/api/wisaa/live/answer",
+          "/api/wisaa/live/display"
+        ],
+        "modules": [
+          "omr-sheet.mjs",
+          "omr-image.mjs",
+          "classroom-cards.mjs",
+          "wisaa-live.mjs"
+        ],
+        "status": "partial_physical_device",
+        "owner": "logic-ops",
+        "gaps": [
+          "Synthetic OMR (19/19) & Plickers camera cards (40 cards) verified locally; real phone camera capture on printed sheets in classroom lighting remains an external physical-device blocker; D1 short-polling scale needs hosted load test."
+        ]
+      },
+      {
+        "id": "WS-13",
+        "titleAr": "محرك التحليل الحتمي واستيراد نور (XLSX) وبطاقة نافس",
+        "routes": [
+          "/wisaa/analytics",
+          "/school-plan"
+        ],
+        "apis": [
+          "/api/wisaa/analyze/cohort",
+          "/api/wisaa/analyze/prepost",
+          "/api/wisaa/analyze/items",
+          "/api/wisaa/analyze/noor-text",
+          "/api/wisaa/import/preview",
+          "/api/wisaa/import/noor",
+          "/api/wisaa/import/roster"
+        ],
+        "modules": [
+          "analytics-engine.mjs",
+          "xlsx-reader.mjs",
+          "wisaa-imports.mjs",
+          "result-card-model.mjs"
+        ],
+        "status": "partial_external_noor",
+        "owner": "logic-ops",
+        "gaps": [
+          "Verify known-answer 8/10 & 10/20 (65% equal-weight vs 60% pooled) and absent vs ungraded visibility across UI, remedial plan, and DOCX/PDF export; live Noor portal file export remains external."
+        ]
+      },
+      {
+        "id": "WS-14",
+        "titleAr": "جسر Microsoft Forms (نقل الأسئلة منفصل عن استيراد النتائج)",
+        "routes": [
+          "/wisaa/studio",
+          "/wisaa/analytics"
+        ],
+        "apis": [
+          "/api/wisaa/forms/export-package",
+          "/api/wisaa/forms/templates",
+          "/api/wisaa/forms/drift-check",
+          "/api/wisaa/import/forms"
+        ],
+        "modules": [
+          "wisaa-forms-bridge.mjs",
+          "wisaa-imports.mjs"
+        ],
+        "status": "partial_external_tenant",
+        "owner": "logic-ops",
+        "gaps": [
+          "Question transfer (Quick Import Word/ZIP + templates) and results import + column drift check are cleanly separated locally; live import inside a Microsoft Forms tenant remains external."
+        ]
+      },
+      {
+        "id": "WS-15",
+        "titleAr": "دورة الخطط العلاجية والتحسينية والإثرائية وكراسة الطالب وإعادة القياس",
+        "routes": [
+          "/wisaa/analytics",
+          "/wisaa/studio"
+        ],
+        "apis": [
+          "/api/wisaa/analytics/connect-intervention",
+          "/api/wisaa/plans",
+          "/api/wisaa/plans/:id",
+          "/api/wisaa/plans/:id/remeasure",
+          "/api/wisaa/plans/workbook.docx",
+          "/api/wisaa/plans/:id/workbook.docx"
+        ],
+        "modules": [
+          "wisaa-assessments.mjs",
+          "analytics-engine.mjs",
+          "docx-export.mjs"
+        ],
+        "status": "needs_phase2_ux_and_doc_polish",
+        "owner": "doc-templates",
+        "gaps": [
+          "Audit & upgrade Case 3 remedial plan export (evidence -> intervention -> owner -> reassessment date + known scores 8/10 & 10/20 + absent vs ungraded); add direct missed-skill carry-over with reassessment date."
+        ]
+      },
+      {
+        "id": "WS-16",
+        "titleAr": "استوديو التقارير المستقل (4 مداخل، 10 عائلات، لقطات معتمدة ثابتة)",
+        "routes": [
+          "/wisaa/reports"
+        ],
+        "apis": [
+          "/api/wisaa/reports",
+          "/api/wisaa/reports/parse-upload",
+          "/api/wisaa/reports/:id",
+          "/api/wisaa/reports/:id/transition",
+          "/api/wisaa/reports/:id/evidence",
+          "/api/wisaa/reports/:id/events",
+          "/api/wisaa/reports/:id/versions",
+          "/api/wisaa/reports/:id/restore",
+          "/api/wisaa/reports/:id/refresh-computed",
+          "/api/wisaa/reports/:id/export.docx",
+          "/api/wisaa/reports/:id/print"
+        ],
+        "modules": [
+          "wisaa-reports.mjs",
+          "docx-export.mjs",
+          "wisaa-pages.mjs",
+          "wisaa-client.js"
+        ],
+        "status": "needs_phase2_initiative_link",
+        "owner": "logic-ops",
+        "gaps": [
+          "Wire automated initiative-evidence -> exam-free programs_initiatives report generation (with locked computed activity metrics); verify revocation blocks export collection; R2 binary evidence upload remains external (HTTPS links supported)."
+        ]
+      },
+      {
+        "id": "WS-17",
+        "titleAr": "المستندات والطباعة (Word .docx و PDF و A4 والشهادات الجماعية)",
+        "routes": [
+          "/wisaa/model/:id/print",
+          "/wisaa/model/:id/sheet",
+          "/wisaa/model/:id/key",
+          "/wisaa/create/print",
+          "/wisaa/analytics",
+          "/wisaa/reports"
+        ],
+        "apis": [
+          "/api/wisaa/export/docx",
+          "/api/wisaa/catalog/model/:id/sheet.docx",
+          "/api/wisaa/catalog/model/:id/key.docx",
+          "/api/wisaa/builder/sheet.docx",
+          "/api/wisaa/builder/key.docx",
+          "/api/wisaa/blueprint/export.docx",
+          "/api/wisaa/certificates/{preview,print,bundle,docx,regenerate}",
+          "/api/wisaa/teacher/portfolio.docx"
+        ],
+        "modules": [
+          "docx-export.mjs",
+          "certificates.mjs",
+          "catalog-pages.mjs",
+          "catalog-api.mjs",
+          "create-paper.js",
+          "create-print.css",
+          "catalog-sheet.css"
+        ],
+        "status": "needs_phase2_upgrade",
+        "owner": "doc-templates",
+        "gaps": [
+          "Audit & upgrade Case 1 (Arabic math exam with fractions, matrix, diagram), Case 2 (English long reading passage), Case 3 (remedial plan) + monochrome print logo + Word 16 COM / PyMuPDF / grayscale / programmatic QR verification across all template families."
+        ]
+      },
+      {
+        "id": "WS-18",
+        "titleAr": "أدوات المعلم وملف الأداء الوظيفي والمكتبة المجتمعية",
+        "routes": [
+          "/wisaa/teacher-tools",
+          "/wisaa/library",
+          "/wisaa/my",
+          "/wisaa/community"
+        ],
+        "apis": [
+          "/api/wisaa/teacher/records",
+          "/api/wisaa/teacher/schedule-parse",
+          "/api/wisaa/teacher/portfolio.docx",
+          "/api/wisaa/library",
+          "/api/wisaa/library/:id/{publish,copy,upstream-diff,flag}",
+          "/api/wisaa/catalog/community"
+        ],
+        "modules": [
+          "wisaa-teacher-tools-service.mjs",
+          "wisaa-library.mjs",
+          "teacher-tools.mjs"
+        ],
+        "status": "verified_local",
+        "owner": "logic-ops",
+        "gaps": [
+          "No dedicated platform-admin moderation UI page for reviewing pending/flagged community items (API exists via actor.admin, UI missing!)."
+        ]
+      },
+      {
+        "id": "WS-19",
+        "titleAr": "بوابة الأسرة ومتابعة الطالب وحوكمة المدرسة والـ5 أدوار",
+        "routes": [
+          "/wisaa/family",
+          "/wisaa/teacher-tools",
+          "/family",
+          "/admin (gated by CLASSROOM_ACTIVATION_ENABLED=1)"
+        ],
+        "apis": [
+          "/api/wisaa/family/{links,links/:id/revoke,claim,digest,preferences,revoke}",
+          "/api/wisaa/school/{lifecycle,rollover,handover,members/:id/revoke}"
+        ],
+        "modules": [
+          "wisaa-family.mjs",
+          "wisaa-school-lifecycle.mjs",
+          "wisaa-http.mjs",
+          "family-api.js"
+        ],
+        "status": "partial_admin_and_hosted",
+        "owner": "logic-ops",
+        "gaps": [
+          "Verify complete 2-school x 5-role matrix (student, teacher, parent, school-leader, platform-admin), revocation-before-export-collection, and surface honest platform-admin controls where needed; real Google OAuth & hosted email invitations remain external."
+        ]
+      },
+      {
+        "id": "WS-20",
+        "titleAr": "المساعد الذكي السياقي وهوية العملية والحفظ المترابط",
+        "routes": [
+          "Global AI FAB drawer in wisaa-shell.mjs (hidden on exam/family/bare)"
+        ],
+        "apis": [
+          "/api/wisaa/assistant/workflow",
+          "/api/wisaa/assistant/workflow/:opId/cancel",
+          "/api/wisaa/entities",
+          "/api/wisaa/entities/:id"
+        ],
+        "modules": [
+          "wisaa-workflow.mjs",
+          "ai-assistant.mjs",
+          "wisaa-shell.mjs",
+          "wisaa-client.js"
+        ],
+        "status": "partial_external_ai",
+        "owner": "logic-ops",
+        "gaps": [
+          "Verify idempotent retry of partially failed assistant workflow creates linked drafts exactly once; live env.AI Workers AI provider remains external."
+        ]
+      },
+      {
+        "id": "WS-21",
+        "titleAr": "الحفظ الدائم والعمل دون اتصال والعزل والأمن وإلغاء الجلسات",
+        "routes": [
+          "All /wisaa/* & /api/wisaa/*"
+        ],
+        "apis": [
+          "/api/wisaa/offline/sync",
+          "/api/wisaa/me",
+          "/api/classroom/logout"
+        ],
+        "modules": [
+          "wisaa-offline-sync.mjs",
+          "wisaa-http.mjs",
+          "private-review-adapter.js",
+          "review-entry.js"
+        ],
+        "status": "partial_hosted_and_device",
+        "owner": "logic-ops",
+        "gaps": [
+          "Verify reopen after full Miniflare restart, account-switch 403 offline_account_mismatch, and revoked-member export blocking; real shared-phone network drop & hosted Google OAuth remain external."
+        ]
+      },
+      {
+        "id": "WS-22",
+        "titleAr": "الباقات والاستحقاقات والترحيل والتعافي والتشغيل والتسليم",
+        "routes": [
+          "/wisaa/pro",
+          "/plans",
+          "/subscribe"
+        ],
+        "apis": [
+          "/api/wisaa/entitlements",
+          "/api/wisaa/site/plan-status"
+        ],
+        "modules": [
+          "wisaa-entitlements.mjs",
+          "cloudflare/migrations/0001..0014",
+          "drizzle/0000..0009",
+          "scripts/check-migration-rehearsal.mjs",
+          "docs/wisaa/OPERATIONS_AR.md",
+          "docs/wisaa/COMMERCIAL_MODEL_AR.md"
+        ],
+        "status": "partial_external_ops_payment",
+        "owner": "release-eng",
+        "gaps": [
+          "Section 6 staging, forward migration, rollback, and backup/restore recovery rehearsals on realistic pre-populated multi-school DB to be run in Phase 3.",
+          "Stale docs (OPERATIONS_AR.md, COMMERCIAL_MODEL_AR.md, requirements-registry.json, r01-r46-audit-matrix.json, CONTENT_COVERAGE_AR.md) need reconciliation in Phase 3.",
+          "Live payment gateway (R43), field commercial study (R44), hosted Cloudflare D1 Time Travel, error monitoring & load test remain genuine external blockers."
+        ]
+      }
+    ],
+    "journeys22": [
+      {
+        "id": "J01",
+        "title": "متعلم يبدأ/يستأنف ويحل (21 نوعًا تفاعليًا) ويرى نتيجة صحيحة وخطوة تالية",
+        "role": "طالب",
+        "implementation": "/wisaa/learn + wisaa-learning.mjs + wisaa-offline-sync.mjs",
+        "persistence": "D1",
+        "test": "LRN-01, COM-10, R3-FIX-13, E2E-05",
+        "status": "complete_tested",
+        "remaining": "اختبار جهاز فعلي وقارئ شاشة عربي (physical-device)",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J02",
+        "title": "معلم يستورد/ينشئ محتوى ويراجعه ويحفظه في بنك دائم ويبني 4 نماذج ويعيّن اختبارًا",
+        "role": "معلم",
+        "implementation": "/wisaa/studio + wisaa-assessments.mjs + content-engine.mjs",
+        "persistence": "D1 wisaa_bank_questions + wisaa_saved_assessments",
+        "test": "COM-03, COM-11, R3-FIX-01, R3-FIX-08, E2E-02, question-types (34/34)",
+        "status": "complete_tested",
+        "remaining": "مراجعة محتوى بشري للمسارات التسعة غير نافس (subject-review)",
+        "head6064a74ReconciliationNote": "Expanded with /wisaa/create, /wisaa/blueprint, /wisaa/builder, and 326 models / 3,086 items; human SME approvals remain 0."
+      },
+      {
+        "id": "J03",
+        "title": "طالب يؤدي التكليف (في /wisaa/exam أو نافس) وتظهر النتيجة وتُصحح المقالي يدويًا بسجل تدقيق",
+        "role": "طالب/معلم/إدارة",
+        "implementation": "/wisaa/exam + /api/wisaa/assessments/:id/submissions + manual rubric grading + نواة نافس classroom",
+        "persistence": "D1 wisaa_assessment_submissions",
+        "test": "COM-03, COM-11, R3-FIX-08, E2E-03/04/04b, check-release (86/86)",
+        "status": "partial",
+        "remaining": "الهوية المدرسية المستضافة لبوابة assignment-report (hosted-identity)",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J04",
+        "title": "اختبار ورقي يُصدّر ويُصحح ويصل إلى السجل دون خلط نموذج أو تكرار",
+        "role": "معلم",
+        "implementation": "omr-sheet.mjs + omr-image.mjs + /api/wisaa/omr/read",
+        "persistence": "D1 wisaa_operations (omr_sheet)",
+        "test": "OMR 19 scenarios, OMR-01, R2-FIX-02/04",
+        "status": "partial",
+        "remaining": "اختبار كاميرا هاتف حقيقي على ورق مطبوع (physical-device)",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J05",
+        "title": "نتيجة/بطاقة نافس → تحليل → خطة → كراسة طالب Word → تقرير بأقسام محسوبة مقفلة",
+        "role": "معلم/إدارة",
+        "implementation": "/wisaa/analytics + wisaa-assessments.mjs (connect-intervention) + نافس school-plan",
+        "persistence": "D1 wisaa_entities + wisaa_reports",
+        "test": "COM-04",
+        "status": "complete_tested",
+        "remaining": "مقارنة ميدانية مع معلمين حقيقيين",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J06",
+        "title": "كشف نور يُستورد ويُراجع ويُحلل دون خلط",
+        "role": "معلم",
+        "implementation": "wisaa-imports.mjs + xlsx-reader.mjs",
+        "persistence": "D1 wisaa_imports",
+        "test": "IMP-01, documents XLSX",
+        "status": "complete_tested",
+        "remaining": "ملف مُصدَّر فعليًا من حساب نور حقيقي (hosted/field)",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J07",
+        "title": "Microsoft Forms: تصدير حزمة Quick Import + قوالب موثقة + كشف انجراف الأعمدة + مطابقة النتائج",
+        "role": "معلم",
+        "implementation": "wisaa-forms-bridge.mjs + wisaa-imports.mjs",
+        "persistence": "D1 wisaa_forms_templates",
+        "test": "COM-05, IMP-02, R3-FIX-02, R3-FIX-04",
+        "status": "complete_tested",
+        "remaining": "الاستيراد اليدوي الفعلي داخل حساب Microsoft Forms حي (external)",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J08",
+        "title": "شهادات فردية وجماعية (200 شهادة Word 16 + Chrome PDF + إعادة توليد جزئية)",
+        "role": "معلم",
+        "implementation": "certificates.mjs + /api/wisaa/certificates/*",
+        "persistence": "stateless + ZIP",
+        "test": "CERT-01, check-wisaa-documents (11/11)",
+        "status": "complete_tested",
+        "remaining": "مراجعة بصرية بشرية للورق المطبوع",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J09",
+        "title": "ملفات فردية وجماعية Word/PDF تُنزّل وتُفتح وتطابق البيانات",
+        "role": "معلم/إدارة",
+        "implementation": "docx-export.mjs + portfolio + workbook + reports export",
+        "persistence": "D1 snapshots",
+        "test": "check-wisaa-documents (Word 16 COM), COM-02, COM-04",
+        "status": "complete_tested",
+        "remaining": "مراجعة طباعة فعلية (physical-device)",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J10",
+        "title": "مختبر اللغة الإنجليزية: جولات مفردات وتقدم محفوظ (4 حالات منفصلة) وصدق تشغيل الصوت",
+        "role": "طالب",
+        "implementation": "/wisaa/language-lab + wisaa-lang-writing.mjs",
+        "persistence": "D1 wisaa_language_progress",
+        "test": "COM-06, R3-FIX-05, R3-FIX-09",
+        "status": "complete_tested",
+        "remaining": "مراجعة منهجية بشرية وحقوق الكتب الأربعة (subject-review)",
+        "head6064a74ReconciliationNote": "Expanded to 1,728 words + 16 curriculum units + audio-studio.mjs; still defaults to tts_fallback without R2/static audio files."
+      },
+      {
+        "id": "J11",
+        "title": "المكتبة المجتمعية والنسخ المستقل مع تجريد بيانات الطلاب ومقارنة الأصل والبلاغات",
+        "role": "معلم/مدير/مشرف",
+        "implementation": "/wisaa/teacher-tools + wisaa-library.mjs",
+        "persistence": "D1 wisaa_library_items",
+        "test": "COM-01, R3-FIX-07",
+        "status": "complete_tested",
+        "remaining": "—",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J12",
+        "title": "المساعد وهوية العملية وحالات الفشل الصادقة",
+        "role": "معلم",
+        "implementation": "wisaa-workflow.mjs + wisaa-entitlements.mjs",
+        "persistence": "D1 wisaa_operations + wisaa_entities",
+        "test": "OPS-01..03, AI-01 (مزود محاكى)",
+        "status": "partial",
+        "remaining": "مزود Workers AI حي في بيئة مستضافة (hosted-identity)",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J13",
+        "title": "العزل والصلاحيات والترحيل والاستعادة",
+        "role": "الكل",
+        "implementation": "wisaa-http.mjs + private-review-adapter.js + 13 migrations",
+        "persistence": "D1",
+        "test": "ID-01..04, DUR-01/02, R3-FIX-03/12, migration-rehearsal (13/13)",
+        "status": "partial",
+        "remaining": "تمرين استعادة Cloudflare D1 Time Travel مستضاف (hosted-identity)",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J14",
+        "title": "تقرير نشاط/مبادرة دون اختبار من وقائع وشواهد ومراجعة واعتماد وتصدير",
+        "role": "معلم/مدير",
+        "implementation": "wisaa-reports.mjs",
+        "persistence": "D1 wisaa_reports + wisaa_evidence",
+        "test": "RPT-01..04",
+        "status": "complete_tested",
+        "remaining": "تخزين ملفات R2 للمرفقات المرفوعة (الروابط HTTPS مدعومة حاليًا)",
+        "head6064a74ReconciliationNote": "Report studio works standalone, but Phase 2 must add live interactive initiatives activity-evidence pipeline feeding exam-free programs_initiatives report."
+      },
+      {
+        "id": "J15",
+        "title": "تقرير مرتبط بنتائج يُعدّل جزئيًا دون تغيير الأرقام المحسوبة؛ Word/PDF من اللقطة",
+        "role": "معلم",
+        "implementation": "wisaa-reports.mjs + wisaa-assessments.mjs (connect-intervention)",
+        "persistence": "D1 wisaa_reports + wisaa_report_versions",
+        "test": "COM-04, RPT-01",
+        "status": "complete_tested",
+        "remaining": "—",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J16",
+        "title": "أدوات المعلم الكاملة (تحضير، متابعة، حضور صريح، سلوك وإحالة منفصلتان، ملف أداء QR) واعتماد المستندات",
+        "role": "معلم/مدير",
+        "implementation": "/wisaa/teacher-tools + wisaa-teacher-tools-service.mjs + wisaa-reports.mjs",
+        "persistence": "D1 wisaa_teacher_records",
+        "test": "COM-02, R3-FIX-03, RPT-01/03",
+        "status": "complete_tested",
+        "remaining": "—",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J17",
+        "title": "نشاط يناسب الجاهزية ثم عودة للهدف ومراجعة متباعدة دون تغيير الدرجات",
+        "role": "طالب",
+        "implementation": "wisaa-learning.mjs + wisaa-lang-writing.mjs (differentiate)",
+        "persistence": "D1 wisaa_reviews",
+        "test": "LRN-01, COM-07",
+        "status": "partial",
+        "remaining": "شبكة المتطلبات السابقة بين المهارات بتحكيم مختص بشري (subject-review)",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J18",
+        "title": "مجموعة تدخل من أدلة الأسئلة تُعدّل وتُنفذ وتُتابع بكراسة وتقرير",
+        "role": "معلم",
+        "implementation": "wisaa-assessments.mjs + نافس school-intervention",
+        "persistence": "D1 wisaa_entities + wisaa_reports",
+        "test": "COM-04, check-release",
+        "status": "complete_tested",
+        "remaining": "—",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J19",
+        "title": "مدرب الكتابة ذو الـ6 مراحل (AR/EN) + التمايز الثلاثي + دعم مسموح منفصل عن الإتقان المستقل",
+        "role": "طالب",
+        "implementation": "/wisaa/learn + wisaa-lang-writing.mjs + wisaa-learning.mjs",
+        "persistence": "D1 wisaa_writing_drafts + wisaa_reviews",
+        "test": "COM-07, R3-FIX-06, LRN-01",
+        "status": "complete_tested",
+        "remaining": "—",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J20",
+        "title": "المساعد المرتبط بالاستحقاقات/الباقات وتداخل المدرسة والفرد وعدم حذف الأعمال بعد الانتهاء",
+        "role": "معلم/مدير",
+        "implementation": "wisaa-workflow.mjs + wisaa-entitlements.mjs",
+        "persistence": "D1 classroom_plans + classroom_access + wisaa_quota",
+        "test": "COM-08, R3-FIX-11, OPS-01..03",
+        "status": "partial",
+        "remaining": "بوابة دفع إلكترونية حقيقية (تفعيل الرموز والباقات قائم؛ الدفع الحي خارجي)",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J21",
+        "title": "مدرسة تستورد قوائمها وتدير العضوية دون حذف صامت",
+        "role": "مدير",
+        "implementation": "wisaa-imports.mjs + نافس school-readiness",
+        "persistence": "D1 wisaa_imports + nafs_school_members",
+        "test": "IMP-03, ID-03",
+        "status": "partial",
+        "remaining": "تفعيل دعوة المعلم في بيئة مستضافة حية (hosted-identity)",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      },
+      {
+        "id": "J22",
+        "title": "انقطاع الاتصال والمزامنة غير المتصلة المرتبطة بالحساب ورفض تبديل الحساب والخروج الآمن",
+        "role": "الكل",
+        "implementation": "wisaa-offline-sync.mjs + wisaa-client.js + review-entry.js + private-review-adapter.js",
+        "persistence": "D1 wisaa_offline_sync + localStorage account-scoped",
+        "test": "COM-09, COM-10, R3-FIX-10, R3-FIX-12",
+        "status": "complete_tested",
+        "remaining": "اختبار انقطاع شبكة فعلي على هاتف حقيقي (physical-device)",
+        "head6064a74ReconciliationNote": "Matches HEAD 6064a74; Phase 2 will run full 2-school x 5-role & edge-case checks."
+      }
+    ],
+    "releaseGates8": [
+      {
+        "id": "G1",
+        "title": "اكتمال النطاق البرمجي",
+        "status": "closed_locally",
+        "reason": "أُغلقت جميع الفجوات البرمجية القابلة للبناء والتحقق محليًا في J01..J22؛ المتبقي خارجي فقط (هوية مستضافة/تحكيم بشري/عتاد فعلي)"
+      },
+      {
+        "id": "G2",
+        "title": "صحة التعلم والمحتوى",
+        "status": "open_external",
+        "reason": "0 موافقات مختص بشري على بنك نافس (2562/79/406) والـ9 مسارات الأخرى 0 بنود مراجعة"
+      },
+      {
+        "id": "G3",
+        "title": "سلامة البيانات والصلاحيات",
+        "status": "closed_locally_pending_hosted",
+        "reason": "عزل متعدد المدارس/المعلمين + ربط كوكيز user_key + 3 مراجعات مستقلة مغلقة؛ الهوية المستضافة Google OAuth غير مختبرة محليًا"
+      },
+      {
+        "id": "G4",
+        "title": "سهولة الاستخدام والإتاحة",
+        "status": "closed_locally_pending_device",
+        "reason": "30/30 فحص Chrome CDP (360/390/1280px وصف ترويسة واحد) و11/11 E2E تفاعلي حقيقي و165/166 في visual-e2e؛ يلزم اختبار هاتف فعلي وقارئ شاشة عربي"
+      },
+      {
+        "id": "G5",
+        "title": "الاعتمادية والأداء والتكلفة",
+        "status": "closed_locally_pending_load",
+        "reason": "إغلاق DoS وقيود الحجم وإعادة التشغيل والحصص؛ يلزم اختبار حمل على بيئة مستضافة"
+      },
+      {
+        "id": "G6",
+        "title": "التشغيل التجاري",
+        "status": "partial_external",
+        "reason": "محرك الاستحقاقات وتداخل الباقات وعدم الحذف بعد الانتهاء منفذة ومختبرة؛ بوابة الدفع الحية غير مفعلة"
+      },
+      {
+        "id": "G7",
+        "title": "الإطلاق والتعافي",
+        "status": "open_external",
+        "reason": "لا تفويض نشر؛ لا تمرين استعادة Cloudflare D1 Time Travel مستضاف"
+      },
+      {
+        "id": "G8",
+        "title": "الدعم والتسليم",
+        "status": "closed_locally_pending_ops",
+        "reason": "دليل التشغيل والتقارير وسجل المراجعات الـ3 مكتملة؛ الرصد الحي يتطلب بيئة مستضافة"
+      }
+    ],
+    "nafesAcceptanceLedger17": {
+      "path": "docs/quality/acceptance.json",
+      "acceptedLocal": 7,
+      "partialExternal": 10,
+      "launchAccepted": false
+    },
+    "requirementsR01toR46": [
+      {
+        "id": "R01",
+        "titleAr": "التكافؤ مع ميزات مفيد المثبتة بالجرد",
+        "status": "partial",
+        "codePaths": [
+          "docs/wisaa/REQUIREMENTS_AND_PARITY_REGISTRY_AR.md",
+          "docs/wisaa/requirements-registry.json",
+          "docs/wisaa/R01_R46_TRACEABILITY_AR.md"
+        ],
+        "tests": [
+          "check-wisaa-phase4 (9/9)",
+          "check-wisaa-complete (17/17)",
+          "check-wisaa-integration (28/28)",
+          "check-wisaa-browser-e2e (12/12)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/r01-r46-audit-matrix.json",
+          "docs/wisaa/evidence/phase4-20261202/receipt.json"
+        ],
+        "remainingExternal": "متبقيات محتوى بشري (بنوك 9 مسارات وكتب اللغة) والربط المستضاف والعتاد الفعلي فقط.",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R02",
+        "titleAr": "الاحتفاظ بالمتطلبات السابقة والتفريق بين الدفعة والمنتج",
+        "status": "verified_local",
+        "codePaths": [
+          "docs/wisaa/requirements-registry.json",
+          "docs/wisaa/R01_R46_TRACEABILITY_AR.md",
+          "docs/quality/acceptance.json"
+        ],
+        "tests": [
+          "check-release (86/86)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/release-20261201-r3/release-86-phase4.log"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R03",
+        "titleAr": "اسم وهوية أصلية وأصول شعار",
+        "status": "implemented_needs_acceptance",
+        "codePaths": [
+          "cloudflare/published81/wisaa/brand-assets.mjs",
+          "cloudflare/published81/wisaa/wisaa-ui.css",
+          "docs/wisaa/BRAND_GUIDELINES_AR.md"
+        ],
+        "tests": [
+          "check-wisaa-platform (Parity-Forms-Brand-Lab)",
+          "capture-wisaa-visual (33/33)"
+        ],
+        "evidence": [
+          "docs/wisaa/BRAND_GUIDELINES_AR.md",
+          "docs/wisaa/evidence/visual-20261201-cdp/manifest.json"
+        ],
+        "remainingExternal": "الاعتماد التجاري/القانوني النهائي للاسم المرشح (وِساع) قرار بشري خارج النطاق البرمجي.",
+        "head6064a74Notes": [
+          "Phase 2 brand-design will refine Arabic wordmark, 16/32px marks, and monochrome print logo using owner upgrade-brand-studio skill."
+        ]
+      },
+      {
+        "id": "R04",
+        "titleAr": "تصميم بمستوى المرجع ومقارنة متجاورة",
+        "status": "implemented_needs_acceptance",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-ui.css",
+          "cloudflare/published81/wisaa/wisaa-pages.mjs"
+        ],
+        "tests": [
+          "capture-wisaa-visual --strict (33/33)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/visual-20261201-cdp/manifest.json",
+          "docs/wisaa/evidence/visual-20261201/manifest.json"
+        ],
+        "remainingExternal": "مقارنة بصرية بشرية متجاورة مع لقطات مرجع مفيد الحي لا تُحسم آليًا.",
+        "head6064a74Notes": [
+          "Upgraded through App-Shell parity + 12-grade expansion (132/132 visual, 21/21 E2E); Phase 2 Dir A vs Dir B prototype comparison upcoming."
+        ]
+      },
+      {
+        "id": "R05",
+        "titleAr": "إزالة التكرار وإعادة تنظيم الوجهات",
+        "status": "implemented_needs_acceptance",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-pages.mjs",
+          "cloudflare/published81/wisaa/wisaa-client.js"
+        ],
+        "tests": [
+          "check-wisaa-browser-e2e (12/12)",
+          "capture-wisaa-visual --strict (33/33)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/browser-e2e-20261201-r3/summary.json",
+          "docs/wisaa/evidence/visual-20261201-cdp/hub-1280.png"
+        ],
+        "remainingExternal": "قبول تجربة المستخدم البشرية لمعمارية التنقل مع معلمين وطلاب حقيقيين.",
+        "head6064a74Notes": [
+          "Upgraded through App-Shell parity + 12-grade expansion (132/132 visual, 21/21 E2E); Phase 2 Dir A vs Dir B prototype comparison upcoming."
+        ]
+      },
+      {
+        "id": "R06",
+        "titleAr": "غلاف وتصميم موحد لكل الأدوار والحالات",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-pages.mjs",
+          "cloudflare/published81/wisaa/wisaa-ui.css",
+          "cloudflare/published81/wisaa/wisaa-client.js"
+        ],
+        "tests": [
+          "capture-wisaa-visual --strict (33/33)",
+          "check-wisaa-browser-e2e (12/12)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/visual-20261201-cdp/manifest.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R07",
+        "titleAr": "بدء الطالب مباشرة والاستئناف والنتيجة والخطوة التالية",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-learning.mjs",
+          "cloudflare/published81/wisaa/wisaa-pages.mjs",
+          "cloudflare/published81/wisaa/wisaa-client.js"
+        ],
+        "tests": [
+          "LRN-01",
+          "COM-10",
+          "E2E-05"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/integration-20261201/receipt.json",
+          "docs/wisaa/evidence/browser-e2e-20261201-r3/summary.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R08",
+        "titleAr": "محتوى حقيقي للمسارات والتغطية والمراجعة والحقوق",
+        "status": "partial",
+        "codePaths": [
+          "cloudflare/published81/wisaa/content-engine.mjs",
+          "cloudflare/published81/wisaa/question-samples.mjs",
+          "cloudflare/published81/wisaa/language-lab-data.mjs"
+        ],
+        "tests": [
+          "P4-09",
+          "check-wisaa-question-types (34/34)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/content-20261201/coverage-ledger.json",
+          "docs/wisaa/evidence/content-20261201/nafes-bank-measurement.json"
+        ],
+        "remainingExternal": "0 موافقات مختص بشري على نافس (2562/79)؛ المسارات الـ9 الأخرى بـ0 بنود محكّمة؛ كتب اللغة الـ4 مسودات أصلية تحتاج مراجعة منهجية وحقوقية بشرية.",
+        "head6064a74Notes": [
+          "EXPANDED since Dec 2: 326 models / 3,086 items across 9/10 tracks (183 Nafes + 143 original Wisaa) + /wisaa/review SME workbench live; still 0 human SME approvals & 0 items on TIMSS/PIRLS/PISA."
+        ]
+      },
+      {
+        "id": "R09",
+        "titleAr": "أنواع الأسئلة الـ25 من التأليف إلى التصدير",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/content-engine.mjs",
+          "cloudflare/published81/wisaa/grading-engine.mjs",
+          "cloudflare/published81/wisaa/wisaa-assessments.mjs",
+          "cloudflare/published81/wisaa/wisaa-client.js"
+        ],
+        "tests": [
+          "check-wisaa-question-types (34/34)",
+          "COM-03",
+          "COM-10",
+          "COM-11",
+          "E2E-03",
+          "E2E-04b"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/content-20261201/question-types.json",
+          "docs/wisaa/evidence/content-20261201/wisaa-25-question-types-ar.docx"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R10",
+        "titleAr": "مداخل إنشاء اختبار وورقة وخطة وأسئلة من نص/صورة واستيراد",
+        "status": "partial",
+        "codePaths": [
+          "cloudflare/published81/wisaa/content-engine.mjs",
+          "cloudflare/published81/wisaa/wisaa-imports.mjs",
+          "cloudflare/published81/wisaa/wisaa-assessments.mjs"
+        ],
+        "tests": [
+          "COM-03",
+          "IMP-01",
+          "IMP-02",
+          "R3-FIX-01",
+          "E2E-02"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/integration-20261201/receipt.json",
+          "docs/wisaa/evidence/browser-e2e-20261201-r3/summary.json"
+        ],
+        "remainingExternal": "استخراج أسئلة من صورة كتاب عبر Vision OCR حي يتطلب مزود Workers AI مستضاف (النص/DOCX/XLSX/CSV/JSON محققة محليًا).",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R11",
+        "titleAr": "مخطط مواصفات ونماذج ثابتة ومفاتيح وأوراق صحيحة",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/content-engine.mjs",
+          "cloudflare/published81/wisaa/wisaa-assessments.mjs"
+        ],
+        "tests": [
+          "check-wisaa-question-types (34/34)",
+          "COM-03",
+          "E2E-02"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/content-20261201/question-types.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": [
+          "EXPANDED since Dec 2: /wisaa/blueprint (Saudi Table of Specs) + /wisaa/builder (Smart Exam Assembler, 4 forms + OMR + key.docx)."
+        ]
+      },
+      {
+        "id": "R12",
+        "titleAr": "توليد داخلي وخارجي وتأليف يدوي عند الفشل",
+        "status": "partial",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-workflow.mjs",
+          "cloudflare/published81/wisaa/content-engine.mjs"
+        ],
+        "tests": [
+          "OPS-01",
+          "OPS-02",
+          "OPS-03",
+          "AI-01"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/integration-20261201/receipt.json"
+        ],
+        "remainingExternal": "ربط Workers AI الحي في بيئة مستضافة (تم التحقق محليًا بمزود محاكى + فشل جزئي واستئناف + تراجع صادق للقوالب والعمل اليدوي).",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R13",
+        "titleAr": "توصيات وتدخلات مبنية على أدلة كافية",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-assessments.mjs",
+          "cloudflare/published81/wisaa/wisaa-learning.mjs"
+        ],
+        "tests": [
+          "COM-04",
+          "COM-11",
+          "P4-01",
+          "P4-05"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/phase4-20261202/receipt.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R14",
+        "titleAr": "دفتر أخطاء ومراجعة متباعدة",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-learning.mjs"
+        ],
+        "tests": [
+          "LRN-01",
+          "R2-FIX-03",
+          "E2E-05"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/integration-20261201/receipt.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R15",
+        "titleAr": "مراجعة المحاولة ومدرب كتابة عربي",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-lang-writing.mjs",
+          "cloudflare/published81/wisaa/wisaa-client.js"
+        ],
+        "tests": [
+          "COM-07",
+          "R3-FIX-06",
+          "E2E-05"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/browser-e2e-20261201-r3/summary.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R16",
+        "titleAr": "نسخ تعليمية متدرجة ودعم قراءة",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-lang-writing.mjs",
+          "cloudflare/published81/wisaa/wisaa-ui.css",
+          "cloudflare/published81/wisaa/wisaa-client.js"
+        ],
+        "tests": [
+          "COM-07",
+          "E2E-05",
+          "capture-wisaa-visual (33/33)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/browser-e2e-20261201-r3/summary.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R17",
+        "titleAr": "مختبر لغة بوسائط ودروس وتقدم واستئناف",
+        "status": "partial",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-lang-writing.mjs",
+          "cloudflare/published81/wisaa/language-lab-data.mjs"
+        ],
+        "tests": [
+          "COM-06",
+          "R3-FIX-05",
+          "R3-FIX-09",
+          "E2E-06"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/content-20261201/coverage-ledger.json",
+          "docs/wisaa/evidence/browser-e2e-20261201-r3/summary.json"
+        ],
+        "remainingExternal": "مراجعة حقوق ومواءمة كتب We Can / Top Goal / Super Goal / Mega Goal وتوسيع الوحدات بشريًا (subject-review).",
+        "head6064a74Notes": [
+          "EXPANDED since Dec 2: Word Lab expanded to 1,728 words (35 levels, 21 topics, 16 curriculum units) + STEP Listening (ws-step-listening-1) + audio-studio.mjs; still defaults to tts_fallback without R2/static MP3s."
+        ]
+      },
+      {
+        "id": "R18",
+        "titleAr": "الفصول والقوائم والواجبات والتعيينات",
+        "status": "partial",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-assessments.mjs",
+          "cloudflare/published81/modules/classroom.js"
+        ],
+        "tests": [
+          "COM-03",
+          "COM-11",
+          "E2E-02",
+          "E2E-03",
+          "check-release (86/86)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/release-20261201-r3/release-86-phase4.log"
+        ],
+        "remainingExternal": "بوابة assignment-report المدرسية المستضافة بهوية Google الحقيقية (hosted-identity).",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R19",
+        "titleAr": "جلسات حية متعددة الأطراف",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-live.mjs",
+          "cloudflare/published81/wisaa/wisaa-client.js"
+        ],
+        "tests": [
+          "LIVE-01",
+          "COM-10 (R2-17)",
+          "P4-04",
+          "E2E-09"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/phase4-20261202/receipt.json",
+          "docs/wisaa/evidence/integration-20261201/receipt.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R20",
+        "titleAr": "بطاقات إجابة صفية بالكاميرا (نمط Plickers مستقل عن OMR)",
+        "status": "partial",
+        "codePaths": [
+          "cloudflare/published81/wisaa/classroom-cards.mjs",
+          "cloudflare/published81/wisaa/wisaa-api.js"
+        ],
+        "tests": [
+          "P4-03",
+          "P4-09 (40 cards decode)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/phase4-20261202/receipt.json",
+          "docs/wisaa/evidence/perf-20261202/benchmark.json"
+        ],
+        "remainingExternal": "اختبار التقاط كاميرا هاتف حقيقي على بطاقات ورقية مطبوعة في إضاءة فصل فعلي (physical-device).",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R21",
+        "titleAr": "OMR الورقي من التصدير حتى النتيجة",
+        "status": "partial",
+        "codePaths": [
+          "cloudflare/published81/wisaa/omr-sheet.mjs",
+          "cloudflare/published81/wisaa/omr-image.mjs"
+        ],
+        "tests": [
+          "check-wisaa-omr (19/19)",
+          "OMR-01",
+          "R2-FIX-02",
+          "R2-FIX-04"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/omr-20261201/receipt.json"
+        ],
+        "remainingExternal": "تصوير أوراق تظليل مطبوعة بكاميرا هاتف حقيقي (physical-device).",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R22",
+        "titleAr": "تصحيح المقالي والمركّب والمراجعة والاعتراض",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-assessments.mjs",
+          "cloudflare/published81/wisaa/wisaa-client.js"
+        ],
+        "tests": [
+          "COM-11",
+          "E2E-04b",
+          "P4-01"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/phase4-20261202/receipt.json",
+          "docs/wisaa/evidence/browser-e2e-20261201-r3/summary.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R23",
+        "titleAr": "صحة الدرجات والمقامات والحالات الجزئية",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/analytics-engine.mjs",
+          "cloudflare/published81/wisaa/wisaa-assessments.mjs"
+        ],
+        "tests": [
+          "check-wisaa-platform (10/10)",
+          "P4-01",
+          "P4-05"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/phase4-20261202/receipt.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R24",
+        "titleAr": "بطاقة نافس الرسمية ومصادر التقويم الأخرى",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/result-card-model.mjs",
+          "cloudflare/published81/school-plan-page.mjs",
+          "cloudflare/published81/wisaa/wisaa-assessments.mjs"
+        ],
+        "tests": [
+          "check-release (86/86 — result-card & school-plan)",
+          "COM-04"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/release-20261201-r3/release-86-phase4.log"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R25",
+        "titleAr": "نور وملفات XLSX الفعلية",
+        "status": "partial",
+        "codePaths": [
+          "cloudflare/published81/wisaa/xlsx-reader.mjs",
+          "cloudflare/published81/wisaa/wisaa-imports.mjs",
+          "cloudflare/published81/wisaa/analytics-engine.mjs"
+        ],
+        "tests": [
+          "check-wisaa-documents (XLSX Noor)",
+          "IMP-01",
+          "S22-04"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/documents-20261201/receipt.json",
+          "docs/wisaa/evidence/integration-20261201/receipt.json"
+        ],
+        "remainingExternal": "اختبار ملف مُصدَّر فعليًا من حساب مدرسة حي على نظام نور (external-field).",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R26",
+        "titleAr": "مسارات Microsoft Forms المتمايزة",
+        "status": "partial",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-forms-bridge.mjs",
+          "cloudflare/published81/wisaa/wisaa-imports.mjs"
+        ],
+        "tests": [
+          "COM-05",
+          "IMP-02",
+          "R3-FIX-02",
+          "R3-FIX-04",
+          "P4-09"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/documents-20261201/receipt.json",
+          "docs/wisaa/evidence/perf-20261202/benchmark.json"
+        ],
+        "remainingExternal": "الاستيراد اليدوي الفعلي لحزمة Quick Import داخل حساب Microsoft Forms حي (external-tenant).",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R27",
+        "titleAr": "دورة الخطة العلاجية والتحسينية والإثرائية والشاملة",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-assessments.mjs",
+          "cloudflare/published81/wisaa/analytics-engine.mjs"
+        ],
+        "tests": [
+          "COM-04",
+          "P4-05"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/phase4-20261202/receipt.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R28",
+        "titleAr": "أدوات المعلم وملف الأداء والشواهد",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-teacher-tools-service.mjs",
+          "cloudflare/published81/portfolio-card-activity.mjs"
+        ],
+        "tests": [
+          "COM-02",
+          "R3-FIX-03",
+          "E2E-07",
+          "check-release (86/86)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/browser-e2e-20261201-r3/summary.json",
+          "docs/wisaa/evidence/release-20261201-r3/release-86-phase4.log"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R29",
+        "titleAr": "الأسرة والعلاقة بالطالب والإشعارات",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-family.mjs",
+          "cloudflare/published81/wisaa/wisaa-pages.mjs",
+          "cloudflare/published81/family-api.js"
+        ],
+        "tests": [
+          "P4-07",
+          "E2E-08b",
+          "R3-FIX-12",
+          "check-release (family-flow)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/phase4-20261202/receipt.json",
+          "docs/wisaa/evidence/visual-20261201-cdp/family-1280.png",
+          "docs/wisaa/evidence/visual-20261201-cdp/family-360.png"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R30",
+        "titleAr": "استوديو تقارير مستقل بأربعة مداخل",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-reports.mjs",
+          "cloudflare/published81/wisaa/wisaa-pages.mjs",
+          "cloudflare/published81/wisaa/wisaa-client.js"
+        ],
+        "tests": [
+          "RPT-01..04",
+          "P4-06",
+          "E2E-08"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/phase4-20261202/receipt.json",
+          "docs/wisaa/evidence/visual-20261201-cdp/reports-1280.png"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": [
+          "Phase 2 will connect interactive initiatives activity evidence directly into exam-free programs_initiatives reports."
+        ]
+      },
+      {
+        "id": "R31",
+        "titleAr": "محرر مستندات وحفظ وإصدارات",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-reports.mjs",
+          "cloudflare/published81/wisaa/wisaa-client.js"
+        ],
+        "tests": [
+          "RPT-02",
+          "P4-06",
+          "E2E-08"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/phase4-20261202/receipt.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R32",
+        "titleAr": "مراجعة واعتماد وأرشفة وتقارير ثابتة الإصدار",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-reports.mjs",
+          "cloudflare/published81/wisaa/wisaa-assessments.mjs"
+        ],
+        "tests": [
+          "RPT-01",
+          "RPT-03",
+          "P4-01",
+          "P4-06"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/phase4-20261202/receipt.json",
+          "docs/wisaa/evidence/integration-20261201/receipt.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R33",
+        "titleAr": "مصدر القالب والهوية والمحتوى والاعتماد",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-reports.mjs",
+          "cloudflare/published81/wisaa/docx-export.mjs"
+        ],
+        "tests": [
+          "RPT-01",
+          "RPT-03",
+          "R2-FIX-04",
+          "E2E-08"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/integration-20261201/receipt.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R34",
+        "titleAr": "تنزيلات فردية وجماعية وWord/PDF قابل للاستخدام",
+        "status": "implemented_needs_acceptance",
+        "codePaths": [
+          "cloudflare/published81/wisaa/docx-export.mjs",
+          "cloudflare/published81/wisaa/certificates.mjs",
+          "cloudflare/published81/wisaa/wisaa-assessments.mjs"
+        ],
+        "tests": [
+          "check-wisaa-documents (11/11 — Word 16 COM + Chrome PDF 200pp)",
+          "COM-02",
+          "COM-04"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/documents-20261201/receipt.json",
+          "docs/wisaa/evidence/documents-20261201/certificates-word-page-001.png",
+          "docs/wisaa/evidence/documents-20261201/sample-report-word-page-001.png"
+        ],
+        "remainingExternal": "فحص طباعة ورقية فعلية على طابعة مكتبية (physical-device)؛ الفتح والتصدير في Word 16 وChrome PDF محققان محليًا.",
+        "head6064a74Notes": [
+          "Phase 2 doc-templates will upgrade Arabic math fractions/matrices/diagrams, English passages, remedial plan, monochrome print logo, and re-verify in Word 16 COM + PyMuPDF + grayscale + QR decode."
+        ]
+      },
+      {
+        "id": "R35",
+        "titleAr": "شهادات فردية وجماعية",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/certificates.mjs"
+        ],
+        "tests": [
+          "check-wisaa-documents (11/11 — 200 certs Word 16 + Chrome PDF + partial regen)",
+          "CERT-01",
+          "P4-09"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/documents-20261201/receipt.json",
+          "docs/wisaa/evidence/documents-20261201/certificates-bundle.zip",
+          "docs/wisaa/evidence/perf-20261202/benchmark.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R36",
+        "titleAr": "مكتبة ومجتمع ونسخ ونشر ومراجعة",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-library.mjs",
+          "cloudflare/published81/wisaa/wisaa-client.js"
+        ],
+        "tests": [
+          "COM-01",
+          "R3-FIX-07",
+          "COM-11 (L1)",
+          "E2E-07"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/browser-e2e-20261201-r3/summary.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R37",
+        "titleAr": "مساعد ينشئ أعمالًا محفوظة مترابطة",
+        "status": "partial",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-workflow.mjs"
+        ],
+        "tests": [
+          "OPS-01",
+          "OPS-02",
+          "OPS-03",
+          "AI-01"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/integration-20261201/receipt.json"
+        ],
+        "remainingExternal": "تفعيل مزود Workers AI الحي المستضاف (العملية المركبة بـ4 مسودات محفوظة ومنع التكرار والاستئناف الجزئي وحجز الحصص محققة محليًا).",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R38",
+        "titleAr": "الحفظ الدائم والاتصال الضعيف والجهاز المشترك",
+        "status": "partial",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-offline-sync.mjs",
+          "cloudflare/published81/private-review-adapter.js",
+          "cloudflare/published81/review-entry.js"
+        ],
+        "tests": [
+          "DUR-01",
+          "COM-09",
+          "COM-10",
+          "R3-FIX-10",
+          "R3-FIX-12",
+          "check-public81-private (13/13)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/integration-20261201/receipt.json"
+        ],
+        "remainingExternal": "اختبار انقطاع شبكة فعلي على هاتف حقيقي مشترك (physical-device).",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R39",
+        "titleAr": "العزل والصلاحيات والملفات والمهام المؤجلة",
+        "status": "partial",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-http.mjs",
+          "cloudflare/published81/wisaa/wisaa-school-lifecycle.mjs",
+          "cloudflare/published81/wisaa/wisaa-reports.mjs"
+        ],
+        "tests": [
+          "ID-01..04",
+          "R3-FIX-03",
+          "R3-FIX-12",
+          "P4-06",
+          "P4-07",
+          "P4-08"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/phase4-20261202/receipt.json",
+          "docs/wisaa/review-20261202-p4/REVIEW_AR.md"
+        ],
+        "remainingExternal": "اختبار Google OAuth الحقيقي في بيئة مستضافة (hosted-identity)؛ مصفوفة الأدوار والعزل الأفقي وإلغاء العضوية محققة محليًا.",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R40",
+        "titleAr": "إصدارات السؤال والمفتاح وتتبّع أثر التصحيح",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-assessments.mjs"
+        ],
+        "tests": [
+          "P4-02"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/phase4-20261202/receipt.json"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R41",
+        "titleAr": "المعمارية والدمج والحفاظ على الأصل",
+        "status": "verified_local",
+        "codePaths": [
+          "cloudflare/published81/review-entry.js",
+          "cloudflare/published81/review81-database.js",
+          "cloudflare/migrations/0014_wisaa_lifecycle.sql",
+          "drizzle/0009_review81_wisaa_lifecycle.sql"
+        ],
+        "tests": [
+          "npm run build",
+          "check-migration-rehearsal (14/14)",
+          "check-release (86/86)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/release-20261201-r3/release-86-phase4.log"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R42",
+        "titleAr": "الاعتمادية والأداء والإتاحة والتعافي",
+        "status": "partial",
+        "codePaths": [
+          "docs/wisaa/OPERATIONS_AR.md",
+          "scripts/check-wisaa-phase4.mjs",
+          "scripts/check-migration-rehearsal.mjs"
+        ],
+        "tests": [
+          "P4-09",
+          "DUR-01",
+          "check-migration-rehearsal (14/14)",
+          "capture-wisaa-visual (33/33)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/perf-20261202/benchmark.json",
+          "docs/wisaa/OPERATIONS_AR.md"
+        ],
+        "remainingExternal": "اختبار حمل حي وتمرين استعادة Cloudflare D1 Time Travel وقارئ شاشة عربي على هاتف فعلي (hosted-identity + physical-device).",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R43",
+        "titleAr": "الاشتراك والاستحقاقات والتحصيل عند إتاحته",
+        "status": "not_implemented",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-entitlements.mjs",
+          "cloudflare/published81/plans-api.js",
+          "docs/wisaa/COMMERCIAL_MODEL_AR.md"
+        ],
+        "tests": [
+          "COM-08",
+          "R3-FIX-11",
+          "check-release (plans)"
+        ],
+        "evidence": [
+          "docs/wisaa/COMMERCIAL_MODEL_AR.md"
+        ],
+        "remainingExternal": "بوابة الدفع والتحصيل الإلكتروني الحي وويب هوك الفواتير غير منفذة عمدًا دون تفويض نشر/تحصيل (محرك الاستحقاقات والباقات وتداخل المدرسة/الفرد وحماية الأعمال بعد الانتهاء منفذة ومختبرة محليًا).",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R44",
+        "titleAr": "التكلفة وقيمة الاشتراك والتميز المقاس",
+        "status": "unverifiable_here",
+        "codePaths": [
+          "docs/wisaa/COMMERCIAL_MODEL_AR.md"
+        ],
+        "tests": [],
+        "evidence": [
+          "docs/wisaa/COMMERCIAL_MODEL_AR.md"
+        ],
+        "remainingExternal": "تعذر التحقق محليًا: يتطلب تجربة ميدانية حقيقية مع معلمين وطلاب ومقارنة زمن وجودة وتكلفة واستعداد للدفع مقابل البدائل.",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R45",
+        "titleAr": "دورة المدرسة السنوية والدعم والتشغيل",
+        "status": "partial",
+        "codePaths": [
+          "cloudflare/published81/wisaa/wisaa-school-lifecycle.mjs",
+          "cloudflare/published81/school-readiness-api.js",
+          "docs/wisaa/OPERATIONS_AR.md"
+        ],
+        "tests": [
+          "P4-08",
+          "check-release (school-readiness)"
+        ],
+        "evidence": [
+          "docs/wisaa/evidence/phase4-20261202/receipt.json",
+          "docs/wisaa/OPERATIONS_AR.md"
+        ],
+        "remainingExternal": "تفعيل دعوة المعلمين بالبريد/Google OAuth الحي وقناة دعم تشغيلية مستضافة (hosted-identity)؛ الأرشفة السنوية وتسليم الإدارة الذري وإلغاء العضوية الفوري محققة محليًا.",
+        "head6064a74Notes": []
+      },
+      {
+        "id": "R46",
+        "titleAr": "تسليم موحد يربط الرحلات والبوابات بالإصدار",
+        "status": "verified_local",
+        "codePaths": [
+          "docs/wisaa/R01_R46_TRACEABILITY_AR.md",
+          "docs/wisaa/evidence/r01-r46-audit-matrix.json",
+          "docs/wisaa/requirements-registry.json",
+          "docs/wisaa/RELEASE_R3_AR.md"
+        ],
+        "tests": [
+          "all 13 local verification suites"
+        ],
+        "evidence": [
+          "docs/wisaa/R01_R46_TRACEABILITY_AR.md",
+          "docs/wisaa/evidence/r01-r46-audit-matrix.json",
+          "docs/wisaa/evidence/phase4-20261202/receipt.json",
+          "docs/wisaa/evidence/release-20261201-r3/release-86-phase4.log"
+        ],
+        "remainingExternal": "—",
+        "head6064a74Notes": [
+          "DRIFT DETECTED: Dec 2 registry/matrix docs are behind HEAD 6064a74 (still cite 3b9d73f, 36/36 visual, 13/13 E2E, 0 items on 9 tracks); reconciled here and to be updated on RC freeze."
+        ]
+      }
+    ],
+    "hiddenBehindFlags": [
+      {
+        "flag": "env.AI",
+        "file": "wisaa-workflow.mjs",
+        "behaviorWhenUnset": "Falls back honestly to structured templates (provider: template, not_configured); Vision OCR (R10) & live LLM drafting (R12/R37) unavailable locally."
+      },
+      {
+        "flag": "env.WISAA_AUDIO_BUCKET / env.WISAA_AUDIO_BASE_URL",
+        "file": "audio-studio.mjs",
+        "behaviorWhenUnset": "/api/wisaa/audio/clip/:id returns 404; playback falls back to browser Web Speech (tts_fallback)."
+      },
+      {
+        "flag": "env.CLASSROOM_ACTIVATION_ENABLED",
+        "file": "review-entry.js",
+        "behaviorWhenUnset": "GET /admin returns 404 (Nafes activation console hidden unless =1)."
+      },
+      {
+        "flag": "env.CLASSROOM_PLANS_ENABLED & env.CLASSROOM_SCHOOL_ENABLED",
+        "file": "review-entry.js",
+        "behaviorWhenUnset": "Restricts paid school assignment plan checks unless both =1."
+      },
+      {
+        "flag": "env.WISAA_ALLOW_SELF_APPROVAL",
+        "file": "wisaa-api.js",
+        "behaviorWhenUnset": "Prevents director self-approval of own report (intentional safeguard)."
+      },
+      {
+        "flag": "env.WISAA_TEST_CLOCK",
+        "file": "wisaa-http.mjs",
+        "behaviorWhenUnset": "Test-only clock override disabled (must remain unset in production, verified by ID-04)."
+      },
+      {
+        "flag": "env.NAFS_REVIEW81_PRIVATE",
+        "file": "review-entry.js / build-review-site.mjs",
+        "behaviorWhenUnset": "Canonical mode; set to 1 only in private Sites staging (dist/server/wrangler.json)."
+      }
+    ],
+    "advertisedWithoutLiveDestinationOrExternal": [
+      {
+        "item": "Interactive Initiatives Engine (generator + branching visual consequence + audible narration + save/resume + exam-free initiative report)",
+        "status": "MISSING_IN_HEAD_6064a74",
+        "action": "Phase 2 P0 build by @learning-audio + @logic-ops + @release-eng"
+      },
+      {
+        "item": "TIMSS / PIRLS / PISA (international-assessments track)",
+        "status": "framework_only_0_items",
+        "action": "Honestly disclosed in content-engine.mjs & content-coverage.json; requires licensed/authored SME bank"
+      },
+      {
+        "item": "Live Payment Gateway & Public Pricing (/wisaa/pro, R43)",
+        "status": "not_implemented_intentional",
+        "action": "Honestly disclosed as disabled in /wisaa/pro; entitlements engine works locally"
+      },
+      {
+        "item": "Platform-Admin Moderation UI",
+        "status": "api_only_no_wisaa_ui",
+        "action": "actor.admin API moderation exists in wisaa-library.mjs & wisaa-forms-bridge.mjs, but no dedicated /wisaa admin panel; evaluate in Phase 2 @logic-ops"
+      },
+      {
+        "item": "Google Drive direct sync/upload",
+        "status": "not_connected",
+        "action": "HTTPS evidence links supported; gdrive plugin not signed in"
+      },
+      {
+        "item": "Human SME Approvals (R08 / Gate G2)",
+        "status": "0_of_3086_approved",
+        "action": "/wisaa/review workbench ready; real human SME sign-off is an external blocker"
+      },
+      {
+        "item": "Hosted Google OAuth, Cloudflare D1 Time Travel, live Workers AI, physical phone OMR/Plickers camera, mobile Arabic screen reader, real physical printing, live Noor/MS Forms tenant, teacher field study (R44)",
+        "status": "genuine_external_blockers",
+        "action": "Keep strictly separated from local verification; never claim closed without real evidence"
+      }
+    ],
+    "staleDocumentationDrift": [
+      {
+        "file": "docs/wisaa/CONTENT_COVERAGE_AR.md",
+        "issue": "Dated 1 Dec; still reports 0 items on 9 non-Nafes tracks, contradicting content-coverage.json (3 Dec, 9/10 tracks populated, 3,086 catalog items)."
+      },
+      {
+        "file": "docs/wisaa/requirements-registry.json",
+        "issue": "Frozen at 3b9d73f+phase4 (2 Dec); misses App-Shell, 12-grade expansion, Blueprint/Builder, /wisaa/review, audio-studio, 132/132 visual, 21/21 E2E."
+      },
+      {
+        "file": "docs/wisaa/evidence/r01-r46-audit-matrix.json & R01_R46_TRACEABILITY_AR.md",
+        "issue": "Frozen at 3b9d73f (2 Dec); misses commits 6fe3998..6064a74."
+      },
+      {
+        "file": "docs/wisaa/COMMERCIAL_MODEL_AR.md",
+        "issue": "Dated 1 Dec; still claims classroom_plans entitlement binding is not implemented, contradicting wisaa-entitlements.mjs & COM-08."
+      },
+      {
+        "file": "docs/wisaa/OPERATIONS_AR.md",
+        "issue": "Dated 1 Dec; lists only migration 0012/0007 (missing 0013/0014, 0008/0009, WISAA_AUDIO_BUCKET, WISAA_AI_LIMIT_*)."
+      }
+    ],
+    "phase3IntegrationWatchlist": [
+      "Sole ownership of shared files in Phase 3: wisaa-app-router.mjs, wisaa-shell.mjs, build-public81-draft.mjs, dev-public81-draft.mjs, package/docs registries.",
+      "Confirm zero hardcoded 637 asset-count assertions break when adding static /wisaa-audio/*.mp3 under dist/public-draft/assets/wisaa-audio/ (static-snapshot/assets stays 100% untouched at 565 files!).",
+      "Add .mp3/.ogg/.webm/.wav MIME entries to scripts/dev-public81-draft.mjs.",
+      "Maintain worker.js gzip strictly < 2.95 MiB (currently 2.805 MiB level-9 / 2.822 MiB default -> ~182 KiB headroom under 3.00 MiB Free cap).",
+      "Run Section 6 staging, forward migration (0001..0014 + review81 0000..0009), rollback, and backup/restore recovery rehearsals on a realistic pre-populated multi-school DB before rc-verifier handoff."
+    ]
+  },
+  "postIntegrationUpdatedAtUtc": "2026-12-05T16:59:43.191Z",
+  "phase3PostIntegration": {
+    "integratedBy": "release-eng",
+    "integratedTracks": [
+      "learning-audio (#51): feature-initiatives.mjs, initiatives.css, initiatives-client.js, 12 real neural MP3s (9 initiatives + 3 STEP), audio-studio.mjs static env.ASSETS fallback, check-wisaa-initiatives-audio.mjs",
+      "logic-ops (#57): 2-school x 5-role RBAC + /api/wisaa/admin/overview PII-free moderation queue, UX-A paired variant-pack, UX-B missed-skills -> editable remedial intervention, exam-free /api/wisaa/reports/from-initiative, mixed-denominator cohort stats + remeasurement, check-wisaa-rc-ops.mjs",
+      "brand-design (#58): refined SVG Wisaa brand lockup (desktop/mobile/monochrome print) in brand-assets.mjs, header height <=76px, warm palette & dark-mode parity, Direction A/B comparison & visual evidence",
+      "doc-templates (#65): math fractions/matrices/geometry (Case 1), long English reading passage (Case 2), mixed-denominator remedial plan (Case 3), monochrome SVG logo in print/DOCX headers, Word 16 COM + Chrome PDF + grayscale + QR scan verification"
+    ],
+    "sharedFilesIntegrated": [
+      "cloudflare/published81/wisaa/wisaa-app-router.mjs (wired feature-initiatives.mjs + weak ETag / 304 Not Modified / HEAD on core & feature assets)",
+      "cloudflare/published81/wisaa/wisaa-shell.mjs (responsive WISAA_LOGO_COLOR_SVG + WISAA_LOGO_MOBILE_SVG lockups; added /wisaa/initiatives to TOOLS_NAV)",
+      "cloudflare/published81/wisaa/site-pages.mjs (added /wisaa/initiatives card to CORE_TOOL_META)",
+      "cloudflare/published81/wisaa/wisaa-pages.mjs (added /wisaa/initiatives CTA in renderWisaaLearnPage)",
+      "cloudflare/published81/wisaa/wisaa-http.mjs (scoped ?school= display-name guard on /wisaa/model/ & /api/wisaa/catalog/model/ + ?schoolId= support while preserving strict 403)",
+      "scripts/build-public81-draft.mjs (copies 12 static MP3s into dist/public-draft/assets/wisaa-audio/ without touching frozen static-snapshot/)",
+      "scripts/dev-public81-draft.mjs (audio MIME types .mp3/.ogg/.webm/.wav/.m4a + origin-aware QA banner + loopback alias 302 redirect preserving non-loopback 404)",
+      "scripts/capture-wisaa-visual.mjs (expanded to 44 pages x 3 viewports + 10 dark-mode WCAG checks = 142 checks including /wisaa/initiatives & both flagships)",
+      "scripts/check-wisaa-browser-e2e.mjs (expanded to 22 checks: updated E2E-09h studio_generated STEP MP3 + added E2E-09i full initiatives/audio/D1-resume/exam-free-report + scoped E2E-04b manual-grade card selector)"
+    ],
+    "buildIdentityAndHygiene": {
+      "workerRawBytes": 12169583,
+      "workerRawMiB": 11.6058,
+      "workerGzipDefaultBytes": 3049541,
+      "workerGzipDefaultMiB": 2.9083,
+      "workerGzipLevel9Bytes": 3031827,
+      "workerGzipLevel9MiB": 2.8914,
+      "under300MiB": true,
+      "under295MiB": true,
+      "workerSha256": "b03f3709e75a9a485f108b80cf06bf71c7939b933f24fe04440a071f514b564f",
+      "packagedAssetsCount": 649,
+      "packagedAssetsBytes": null,
+      "packagedAssetsTreeSha256": null,
+      "staticAudioMp3DraftCount": 12,
+      "staticAudioMp3SitesCount": 12,
+      "FROZEN_DIFF_LEN": 0,
+      "frozenModulesPreserved": "14/14",
+      "frozenStaticSnapshotAssetsPreserved": "565/565",
+      "NODE_IMPORTS": 0,
+      "MVEED_REFS": 0,
+      "CLIENT_INNERHTML": 0,
+      "publicDeployment": false,
+      "gitPushed": false
+    },
+    "section6ReleaseRecoveryRehearsal": {
+      "script": "scripts/rehearse-wisaa-release-recovery.mjs",
+      "receipt": "docs/wisaa/evidence/rc-20261204/release-recovery-rehearsal.json",
+      "runbookAr": "docs/wisaa/evidence/rc-20261204/RELEASE_RECOVERY_RUNBOOK_AR.md",
+      "passed": true,
+      "passedChecks": "7/7",
+      "appRollbackRtoMs": 116,
+      "dbRestoreRtoMs": 4449,
+      "dataLoss": 0,
+      "certs200DocxMs": 115,
+      "certs200ZipMs": 497,
+      "ssrLatencyMs": {
+        "/wisaa": 56,
+        "/wisaa/home": 124,
+        "/wisaa/initiatives": 27,
+        "/wisaa/review": 169
+      },
+      "entitlementTransitions": [
+        "free(2)",
+        "teacher(5)",
+        "renewed(90d)",
+        "school_overlap(10)",
+        "expired(0, read=200, docx=200)"
+      ]
+    },
+    "verificationMatrix": {
+      "strictVisualCapture": {
+        "command": "node scripts/capture-wisaa-visual.mjs http://127.0.0.1:8796 --strict",
+        "passed": true,
+        "result": "142/142 PASS (44 pages x 3 viewports + 10 dark-mode WCAG contrast checks, 0 failures)",
+        "outDir": "docs/wisaa/evidence/visual-20261201-cdp"
+      },
+      "section6Rehearsal": {
+        "command": "node scripts/rehearse-wisaa-release-recovery.mjs",
+        "passed": true,
+        "result": "7/7 PASS (REL-00..REL-05)",
+        "receipt": "docs/wisaa/evidence/rc-20261204/release-recovery-rehearsal.json"
+      },
+      "suites13": [
+        {
+          "script": "scripts/check-wisaa-question-types.mjs",
+          "passed": true,
+          "summary": "34/34 PASS (25 types: 19 deterministic, 4 manual, 2 composite)"
+        },
+        {
+          "script": "scripts/check-wisaa-platform.mjs",
+          "passed": true,
+          "summary": "PASS (core platform & parity engines)"
+        },
+        {
+          "script": "scripts/check-wisaa-omr.mjs",
+          "passed": true,
+          "summary": "18/18 PASS (clean, tilt, shadow, double-mark, blank, key-sheet, cut-corner, mirror, wrong-form, idempotency)"
+        },
+        {
+          "script": "scripts/check-wisaa-documents.mjs",
+          "passed": true,
+          "summary": "11/11 PASS (XLSX, ZIP, DOCX, 200 certs, real Microsoft Word 16 COM + Chrome PDF + renders)"
+        },
+        {
+          "script": "scripts/check-wisaa-initiatives-audio.mjs",
+          "passed": true,
+          "summary": "PASS (2 distinct flagships, 12 real MP3s, D1 checkpoint/resume, exam-free report)"
+        },
+        {
+          "script": "scripts/check-wisaa-rc-ops.mjs",
+          "passed": true,
+          "summary": "9/9 PASS (2 schools x 5 roles, live /api/wisaa/admin/overview counts, UX-A paired variant/key, UX-B missed-skill intervention, mixed denominators, D1 LIKE immunity 36/72-char UUID & 92-byte Arabic search, partial workflow retry, immediate revoke 403)"
+        },
+        {
+          "script": "scripts/check-wisaa-browser-e2e.mjs",
+          "passed": true,
+          "summary": "22/22 PASS (real Chrome CDP end-to-end incl. E2E-04b manual grading, E2E-09h STEP MP3, E2E-09i initiatives + D1 resume + exam-free report, 0 console/5xx)"
+        },
+        {
+          "script": "scripts/check-wisaa-integration.mjs",
+          "passed": true,
+          "summary": "28/28 PASS"
+        },
+        {
+          "script": "scripts/check-public81-private.mjs",
+          "passed": true,
+          "summary": "13/13 PASS"
+        },
+        {
+          "script": "scripts/check-wisaa-complete.mjs",
+          "passed": true,
+          "summary": "17/17 PASS"
+        },
+        {
+          "script": "scripts/check-wisaa-phase4.mjs",
+          "passed": true,
+          "summary": "9/9 PASS"
+        },
+        {
+          "script": "scripts/check-local-teacher-qa.mjs",
+          "passed": true,
+          "summary": "PASS (local QA security & build exclusion)"
+        },
+        {
+          "script": "scripts/check-release.mjs",
+          "passed": true,
+          "summary": "86/86 PASS (inputsUnchanged=true, workerSha256=5e8ee99b2ee4cfba5b8e05e8eb671a6df4105b46fc7bbb85a18b97666671066a)"
+        }
+      ],
+      "allSuitesPassed": true,
+      "totalSuitesPassed": "15/15 (13 suites + strict visual 142/142 + Section 6 rehearsal 7/7)"
+    },
+    "closedInPhase2And3": [
+      "Interactive Initiatives Engine (/wisaa/initiatives, Reading Mystery & Water Conservation flagships, custom generator, D1 checkpoint/resume, exam-free teacher report)",
+      "Real audible neural MP3 delivery via Workers Static Assets (/wisaa-audio/*.mp3 -> /api/wisaa/audio/clip/:id returns 200 audio/mpeg with 0 B added to worker.js gzip)",
+      "2-school x 5-role RBAC + PII-free platform-admin overview & community moderation queue (/api/wisaa/admin/overview)",
+      "UX-A paired student variant & exact matching answer key download + UX-B missed-skill direct transfer to editable remedial intervention with reassessment date",
+      "Brand SVG lockup polish (desktop/mobile/monochrome print) & header height <=76px + light/dark contrast parity",
+      "Document/print edge cases (math fractions/matrices/geometry, long English reading passage, mixed-denominator remedial plan) verified in Microsoft Word 16 COM, Chrome PDF, grayscale & QR scan",
+      "Section 6 staging, fresh install, populated upgrade, non-destructive rollback, DB corruption restore (RTO 5.07s, 0 data loss), workflow retry recovery, 200-cert perf & entitlement lifecycle rehearsal",
+      "Pre-change browser loopback/origin diagnostics (dev-public81-draft.mjs loopback alias 302 + asset ETag/304 caching)"
+    ],
+    "preservedExternalBlockers": [
+      "Human SME pedagogical sign-off on all 3,086 catalog items (0/3,086 approved — Gate G2 external human blocker)",
+      "TIMSS / PIRLS / PISA (international-assessments track) remains framework-only (0 items — honestly disclosed)",
+      "Live commercial payment gateway & pricing (entitlement engine verified locally; live payment provider external — R43/G6)",
+      "Hosted Cloudflare staging/production verification: live Google OAuth, hosted Workers AI binding, D1 Time Travel restore on Cloudflare edge, live rollback & load test (G3/G5/G7/G8)",
+      "Physical-device & field evidence: physical phone OMR/Plickers camera capture, mobile Arabic screen reader (VoiceOver/TalkBack), physical paper printing, live Noor/MS Forms tenant, and teacher field comparison study (R44/G4)"
+    ],
+    "round6BlindAuditRepairs": {
+      "workerSha256AfterRepairs": "b03f3709e75a9a485f108b80cf06bf71c7939b933f24fe04440a071f514b564f",
+      "repairedDefects": [
+        "Defect #1 (HIGH, @doc-templates #84): Word 16 compatibilityMode=\"15\" logical start/end RTL alignment across 20/20 DOCX exports + negative numeric/algebraic MCQ isolation + keepNext/cantSplit pagination (verified via Word 16 COM + 10 visual PNG checks + round-trip edit).",
+        "Defect #2 (HIGH, @logic-ops #83 & @learning-audio #82): Zero D1 50-byte LIKE crash vectors remaining across wisaa-assessments.mjs, wisaa-reports.mjs, and feature-initiatives.mjs (replaced with json_extract/instr/substr; tested w/ 36/72-char UUID clientSubmissionId & 92-byte Arabic search).",
+        "Defect #3 (MEDIUM, @logic-ops #83): /api/wisaa/admin/overview now queries real wisaa_operations rows for reviewItemsApproved & catalogReportsOpen (verified live non-zero in RC-08).",
+        "Defect #4 (MEDIUM, @release-eng): Reconciled all 6 top-level handoff docs/registries (CONTENT_COVERAGE_AR.md, COMMERCIAL_MODEL_AR.md, OPERATIONS_AR.md, R01_R46_TRACEABILITY_AR.md, r01-r46-audit-matrix.json, requirements-registry.json) + appended Section 10 to VISUAL_LOGIC_COMPARISON_AR.md."
+      ],
+      "reverificationPassCount": "15/15 affected & release smoke suites PASS on rebuilt worker b03f3709..."
+    },
+    "pendingNextBeforeRcAudit": [
+      "@rc-verifier: re-verify all 4 repaired defects against rebuilt dist/public-draft/worker.js (SHA-256 b03f3709...) and issue final INDEPENDENT_8GATE_VERDICT_AR.md + independent-8gate-verdict.json"
+    ]
+  }
+}

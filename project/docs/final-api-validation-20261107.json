@@ -1,0 +1,70 @@
+{
+  "recordedAt": "2026-11-07T14:03:25.547595+00:00",
+  "passed": true,
+  "totalCheckGroups": 44,
+  "suites": [
+    {
+      "name": "integration",
+      "command": "node scripts/check-public81-integration.mjs docs/final-integration-20261107.json",
+      "passed": true,
+      "exitCode": 0,
+      "checkGroups": 8,
+      "evidence": "docs/final-integration-20261107.json"
+    },
+    {
+      "name": "private_identity",
+      "command": "node scripts/check-public81-private.mjs docs/final-private-20261107.json",
+      "passed": true,
+      "exitCode": 0,
+      "checkGroups": 11,
+      "evidence": "docs/final-private-20261107.json"
+    },
+    {
+      "name": "teacher_lifecycle",
+      "command": "node scripts/check-public81-teacher.mjs docs/final-teacher-20261107.json",
+      "passed": true,
+      "exitCode": 0,
+      "checkGroups": 9,
+      "evidence": "docs/final-teacher-20261107.json"
+    },
+    {
+      "name": "teacher_role_api",
+      "command": "node scripts/check-public81-teacher-role-api.mjs",
+      "passed": true,
+      "exitCode": 0,
+      "checkGroups": 4,
+      "evidence": "Captured stdout from completed command in agent tool transcript"
+    },
+    {
+      "name": "native_pdf_handler",
+      "command": "node scripts/check-review-pdf.mjs",
+      "passed": true,
+      "exitCode": 0,
+      "checkGroups": 4,
+      "evidence": "Captured stdout from completed command in agent tool transcript"
+    },
+    {
+      "name": "protected_pdf",
+      "command": "node scripts/check-public81-pdf-protected.mjs docs/final-protected-20261107",
+      "passed": true,
+      "exitCode": 0,
+      "checkGroups": 8,
+      "evidence": "docs/final-protected-20261107/pdf-checks.json"
+    }
+  ],
+  "scope": "Local isolated Miniflare/D1 fixtures and current built private worker; no production writes or public deployment.",
+  "catalog": {
+    "questions": 1649,
+    "activities": 107,
+    "resources": 77,
+    "videos": 111
+  },
+  "originalModulesPreserved": 14,
+  "implementationEditsMade": false,
+  "limits": [
+    "No real hosted account sign-in is claimed by these checks.",
+    "No physical Android download receipt or printing is claimed.",
+    "PDF engine smoke file uses a deterministic 1-pixel raster; it does not prove worksheet visual layout, pagination or complete educational correctness.",
+    "Teacher-role checks use original server semantics; hiding controls in UI is not itself a security boundary."
+  ]
+}

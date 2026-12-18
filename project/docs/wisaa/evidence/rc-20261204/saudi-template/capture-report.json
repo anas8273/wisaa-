@@ -1,0 +1,106 @@
+{
+  "cases": {
+    "s1SheetDocx": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s1-math-saudi-sheet.docx",
+      "bytes": 132213,
+      "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    "s1KeyDocx": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s1-math-saudi-key.docx",
+      "bytes": 70087,
+      "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    "s2SheetDocx": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s2-english-saudi-sheet.docx",
+      "bytes": 135567,
+      "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    "s2KeyDocx": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s2-english-saudi-key.docx",
+      "bytes": 71287,
+      "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    "s3BwDocx": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s3-bw-saudi-sheet.docx",
+      "bytes": 131582,
+      "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    "s3WsDocx": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s3-worksheet-saudi-sheet.docx",
+      "bytes": 130279,
+      "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    "s4SheetDocx": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s4-create-saudi-sheet.docx",
+      "bytes": 113931,
+      "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    "s4KeyDocx": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s4-create-saudi-key.docx",
+      "bytes": 61291,
+      "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    "s1StudioInfo": {
+      "hdrVal": "saudi",
+      "hasSaudiClass": true,
+      "hasSaudiFields": true,
+      "previewText": "المملكة العربية السعوديةوزارة التعليمالإدارة العامة للتعليم بمنطقة الرياضالمدرسة: مدرسة الملك فيصل المتوسطة النموذجيةالأعداد والنسب — نموذج 1النموذج (ب) · nf-m3-math-25-1-بالفصل الدراسي الأول — الدور الأولالعام الدراسي ١"
+    },
+    "s1PrintStudioPng": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s1-print-studio-saudi.png",
+      "bytes": 252279
+    },
+    "s1SheetHtmlCheck": {
+      "hasSaudiForm": true,
+      "hasPageFrame": true,
+      "hasSigTable": true,
+      "hasSecBanner": true,
+      "hasClosing": true,
+      "pairCodes": [
+        "nf-m3-math-25-1-ب",
+        "nf-m3-math-25-1-ب"
+      ],
+      "formsCount": 1
+    },
+    "s1SheetChromePdf": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s1-math-saudi-sheet-chrome.pdf",
+      "bytes": 124250
+    },
+    "s1KeyChromePdf": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s1-math-saudi-key-chrome.pdf",
+      "bytes": 98862
+    },
+    "s2SheetHtmlCheck": {
+      "hasSaudiHeader": true,
+      "hasLtrBody": true,
+      "optionLetters": []
+    },
+    "s2SheetChromePdf": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s2-english-saudi-sheet-chrome.pdf",
+      "bytes": 163519
+    },
+    "s3BwChromePdf": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s3-bw-saudi-sheet-chrome.pdf",
+      "bytes": 120903
+    },
+    "s3WsChromePdf": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s3-worksheet-saudi-sheet-chrome.pdf",
+      "bytes": 131763
+    },
+    "s4CreatePrintHtmlCheck": {
+      "hasSaudiPaper": true,
+      "secBanners": 3,
+      "tfRows": 6,
+      "writtenBoxes": 0,
+      "textLen": 1452
+    },
+    "s4CreateChromePdf": {
+      "file": "c:\\Users\\ANAS\\Downloads\\NAFES\\wisaa-wip\\project\\docs\\wisaa\\evidence\\rc-20261204\\saudi-template\\s4-create-saudi-sheet-chrome.pdf",
+      "bytes": 100487
+    }
+  },
+  "security": {
+    "createCrossOriginStatus": 403,
+    "createTooManyItemsStatus": 422
+  }
+}

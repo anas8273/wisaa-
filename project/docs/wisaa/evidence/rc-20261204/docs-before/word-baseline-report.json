@@ -1,0 +1,376 @@
+﻿{
+    "wordVersion":  "16.0 build 16.0.20430",
+    "startedPid":  [
+                       14124
+                   ],
+    "jobs":  [
+                 {
+                     "file":  "case1a-math-matrix-key.docx",
+                     "bytes":  64685,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  2,
+                     "tables":  3,
+                     "tableHeaderRepeats":  [
+                                                -1,
+                                                -1,
+                                                -1
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "case1a-math-matrix-key-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "الاختبار النصفي — الرياضيات 2 (الثاني ثانوي) — مفتاح الإجابة\rالثاني ثانوي · الرياضيات · للمعلم فقط\rهوية المستند\r\u0007أصل القالب\r\u0007حالة المحتوى\r\u0007حالة الاعتماد\r\u0007الإصدار والتاريخ\r\u0007\r\u0007هوية منصة وِساع — من Upgrade\r\u0007من بنك وِساع التدريبي الأصلي\r\u0007نموذج تدريبي — مراجعة داخلية دون تحكيم مختص\r\u0007ليس اختبارًا رسميًا\r\u0007v1.0 — 2026-12-04\r\u0007\r\u0007تنبيه: اختيار هوية المدرسة أو"
+                 },
+                 {
+                     "file":  "case1a-math-matrix-sheet.docx",
+                     "bytes":  49406,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  4,
+                     "tables":  0,
+                     "tableHeaderRepeats":  [
+
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "case1a-math-matrix-sheet-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "الاختبار النصفي — الرياضيات 2 (الثاني ثانوي)\rالثاني ثانوي · الرياضيات — ورقة أسئلة بدون مفتاح الإجابة\rالاختبار النصفي — الرياضيات 2 (الثاني ثانوي) — النموذج (أ)\rالمدرسة: مدرسة الأفق المتوسطة (بيانات اصطناعية)    المعلم/ة: أ. سارة العتيبي\rالثاني ثانوي · الرياضيات · الدوال والمتباينات، المصفوفات والمحددات، الأعداد المركبة، وكثيرات الحدود · عدد الأسئل"
+                 },
+                 {
+                     "file":  "case1b-math-diagram-sheet.docx",
+                     "bytes":  32649,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  2,
+                     "tables":  0,
+                     "tableHeaderRepeats":  [
+
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "case1b-math-diagram-sheet-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "الهندسة والقياس — نموذج 6\rالثالث متوسط · الرياضيات — ورقة أسئلة بدون مفتاح الإجابة\rالهندسة والقياس — نموذج 6\rالمدرسة: مدرسة الأفق المتوسطة (بيانات اصطناعية)    المعلم/ة: أ. سارة العتيبي\rالثالث متوسط · الرياضيات · الهندسة والقياس · عدد الأسئلة: ١٠\rاسم الطالب/ة: ........................................    الفصل: ..........    التاريخ: ..../..../....."
+                 },
+                 {
+                     "file":  "case1c-math-fractions-sheet.docx",
+                     "bytes":  31313,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  2,
+                     "tables":  0,
+                     "tableHeaderRepeats":  [
+
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "case1c-math-fractions-sheet-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "الكسور والنسب — نموذج 10\rالسادس ابتدائي · الرياضيات — ورقة أسئلة بدون مفتاح الإجابة\rالكسور والنسب — نموذج 10\rالمدرسة: مدرسة الأفق المتوسطة (بيانات اصطناعية)    المعلم/ة: أ. سارة العتيبي\rالسادس ابتدائي · الرياضيات · الكسور والنسب · عدد الأسئلة: ١٠\rاسم الطالب/ة: ........................................    الفصل: ..........    التاريخ: ..../..../....."
+                 },
+                 {
+                     "file":  "case1d-dense-math-custom-4forms.docx",
+                     "bytes":  35351,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  4,
+                     "tables":  1,
+                     "tableHeaderRepeats":  [
+                                                -1
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "case1d-dense-math-custom-4forms-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "اختبار الرياضيات الشامل — الكسور والمصفوفات والهندسة\rالرياضيات · الثاني الثانوي · ٤ نماذج (أ — د)\rهوية المستند\r\u0007أصل القالب\r\u0007حالة المحتوى\r\u0007حالة الاعتماد\r\u0007الإصدار والتاريخ\r\u0007\r\u0007مسودة غير معتمدة — منصة وِساع\r\u0007مصمم للمنصة\r\u0007مسودة غير مراجعة\r\u0007لم يقدم\r\u0007v1.0 — 2026-12-04\r\u0007\r\u0007تنبيه: اختيار هوية المدرسة أو القالب لا يغيّر علامة المنصة ولا يعني اعتمادًا رسميًا ت"
+                 },
+                 {
+                     "file":  "case2a-step-reading-key.docx",
+                     "bytes":  72722,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  3,
+                     "tables":  3,
+                     "tableHeaderRepeats":  [
+                                                -1,
+                                                -1,
+                                                -1
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "case2a-step-reading-key-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "كفايات اللغة الإنجليزية STEP — Reading Comprehension — مفتاح الإجابة\rاختبار كفايات STEP · كفايات الإنجليزية (STEP) · للمعلم فقط\rهوية المستند\r\u0007أصل القالب\r\u0007حالة المحتوى\r\u0007حالة الاعتماد\r\u0007الإصدار والتاريخ\r\u0007\r\u0007هوية منصة وِساع — من Upgrade\r\u0007من بنك وِساع التدريبي الأصلي\r\u0007نموذج تدريبي — مراجعة داخلية دون تحكيم مختص\r\u0007ليس اختبارًا رسميًا\r\u0007v1.0 — 2026-12-04\r\u0007\r\u0007"
+                 },
+                 {
+                     "file":  "case2a-step-reading-sheet.docx",
+                     "bytes":  66739,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  6,
+                     "tables":  0,
+                     "tableHeaderRepeats":  [
+
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "case2a-step-reading-sheet-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "كفايات اللغة الإنجليزية STEP — Reading Comprehension\rاختبار كفايات STEP · كفايات الإنجليزية (STEP) — ورقة أسئلة بدون مفتاح الإجابة\rكفايات اللغة الإنجليزية STEP — Reading Comprehension — النموذج (أ)\rالمدرسة: مدرسة الأفق المتوسطة (بيانات اصطناعية)    المعلم/ة: أ. سارة العتيبي\rاختبار كفايات STEP · كفايات الإنجليزية (STEP) · STEP — فهم المقروء الأكاديم"
+                 },
+                 {
+                     "file":  "case2b-s3-english-sheet.docx",
+                     "bytes":  31871,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  2,
+                     "tables":  0,
+                     "tableHeaderRepeats":  [
+
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "case2b-s3-english-sheet-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "الاختبار النهائي — اللغة الإنجليزية Mega Goal 3 (الثالث ثانوي)\rالثالث ثانوي · اللغة الإنجليزية — ورقة أسئلة بدون مفتاح الإجابة\rالاختبار النهائي — اللغة الإنجليزية Mega Goal 3 (الثالث ثانوي)\rالمدرسة: مدرسة الأفق المتوسطة (بيانات اصطناعية)    المعلم/ة: أ. سارة العتيبي\rالثالث ثانوي · اللغة الإنجليزية · Negative Inversion, Mixed Conditionals, Subjuncti"
+                 },
+                 {
+                     "file":  "case3-remedial-report.docx",
+                     "bytes":  30955,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  2,
+                     "tables":  1,
+                     "tableHeaderRepeats":  [
+                                                -1
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "case3-remedial-report-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "تقرير التحليل والتدخل — رياضيات السادس الابتدائي — الكسور والنسب (صف تجريبي)\rمسودة الإصدار 1 — غير معتمدة\rهوية المستند\r\u0007أصل القالب\r\u0007حالة المحتوى\r\u0007حالة الاعتماد\r\u0007الإصدار والتاريخ\r\u0007\r\u0007هوية منصة وِساع — من Upgrade\r\u0007مصمم للمنصة\r\u0007مسودة\r\u0007لم يقدم\r\u0007v1 — 2026-12-04\r\u0007\r\u0007تنبيه: اختيار هوية المدرسة أو القالب لا يغيّر علامة المنصة ولا يعني اعتمادًا رسميًا تلقائيً"
+                 },
+                 {
+                     "file":  "case3-remedial-workbook.docx",
+                     "bytes":  46475,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  3,
+                     "tables":  2,
+                     "tableHeaderRepeats":  [
+                                                -1,
+                                                -1
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "case3-remedial-workbook-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "كراسة التدريب العلاجي — خطة علاجية وإثرائية — رياضيات السادس الابتدائي — الكسور والنسب (صف تجريبي)\rالمدرسة: مدرسة الأفق المتوسطة (بيانات اصطناعية) | المادة: الرياضيات | الصف: السادس الابتدائي | نسخة الطالب (خالٍ من مفاتيح الإجابة)\rهوية المستند\r\u0007أصل القالب\r\u0007حالة المحتوى\r\u0007حالة الاعتماد\r\u0007الإصدار والتاريخ\r\u0007\r\u0007مدرسة الأفق المتوسطة (بيانات اصطناعية) — عبر"
+                 },
+                 {
+                     "file":  "tpl-blueprint-specs.docx",
+                     "bytes":  37493,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  1,
+                     "tables":  1,
+                     "tableHeaderRepeats":  [
+                                                -1
+                                            ],
+                     "orientation":  1,
+                     "pdfSaved":  true,
+                     "pdfFile":  "tpl-blueprint-specs-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "جدول المواصفات — الرياضيات (الثاني الثانوي)\rالمرحلة الثانوية · الثاني الثانوي · الرياضيات · اختبار نهائي\rبيانات الاختبار والتوزيع العام\rالمدرسة: مدرسة الأفق الثانوية (بيانات اصطناعية)    |    المعلم/ة: أ. سارة العتيبي\rعدد الوحدات: ٤    |    مجموع الحصص: ٥٢    |    مجموع الأسئلة: ٣٠    |    الدرجة الكلية: ٤٠\rأوزان المستويات المعرفية: تذكر ٢٠٪ · فهم "
+                 },
+                 {
+                     "file":  "tpl-certificates-combined.docx",
+                     "bytes":  47454,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  6,
+                     "tables":  6,
+                     "tableHeaderRepeats":  [
+                                                0,
+                                                0,
+                                                0,
+                                                0,
+                                                0,
+                                                0
+                                            ],
+                     "orientation":  1,
+                     "pdfSaved":  true,
+                     "pdfFile":  "tpl-certificates-combined-word.pdf",
+                     "xmlParts":  8,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "مدرسة الأفق النموذجية (بيانات اصطناعية)\rشهادة شكر وتقدير\rتُمنح هذه الشهادة إلى الطالب\rمحمد عبدالرحمن العتيبي\rتتقدم إدارة المدرسة بالشكر والتقدير لتميّزه وجهوده المتميزة، متمنين له دوام التوفيق والنجاح.\rمجال التميّز: التفوق في أولمبياد الرياضيات\rتاريخ الإصدار: 2026-12-04\rمعلم/ة المادة\r\u0007مدير/ة المدرسة\r\u0007\r\u0007........................\r\u0007...................."
+                 },
+                 {
+                     "file":  "tpl-evidence-portfolio.docx",
+                     "bytes":  49715,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  4,
+                     "tables":  5,
+                     "tableHeaderRepeats":  [
+                                                -1,
+                                                -1,
+                                                -1,
+                                                -1,
+                                                -1
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "tpl-evidence-portfolio-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "\rملف شواهد الأداء الوظيفي للمعلم\rمدرسة الأفق المتوسطة (بيانات اصطناعية) — معلم الفحص المحلي أ\rالمعلم\r\u0007المدرسة / النطاق\r\u0007عدد الشواهد\r\u0007تاريخ الإصدار\r\u0007\r\u0007معلم الفحص المحلي أ\r\u0007مدرسة الأفق المتوسطة (بيانات اصطناعية)\r\u00072\r\u00072026-12-04\r\u0007\r\u0007\rهوية المستند\r\u0007أصل القالب\r\u0007حالة المحتوى\r\u0007حالة الاعتماد\r\u0007الإصدار والتاريخ\r\u0007\r\u0007ملف شواهد — مدرسة الأفق المتوسطة (بيانات اصطنا"
+                 },
+                 {
+                     "file":  "tpl-evidence-single.docx",
+                     "bytes":  29007,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  1,
+                     "tables":  2,
+                     "tableHeaderRepeats":  [
+                                                -1,
+                                                -1
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "tpl-evidence-single-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "شاهد أداء وظيفي — تنفيذ معمل المصفوفات التفاعلي للثاني الثانوي\rمعلم الفحص المحلي أ — مدرسة الأفق المتوسطة (بيانات اصطناعية) — التاريخ: 2026-12-01\rهوية المستند\r\u0007أصل القالب\r\u0007حالة المحتوى\r\u0007حالة الاعتماد\r\u0007الإصدار والتاريخ\r\u0007\r\u0007ملف شواهد الأداء — مدرسة الأفق المتوسطة (بيانات اصطناعية)\r\u0007مصمم للمنصة\r\u0007شاهد موثق من المعلم\r\u0007ملف تنظيمي (ليس تقييمًا وظيفيًا رسمي"
+                 },
+                 {
+                     "file":  "tpl-ms-forms-extracted.docx",
+                     "bytes":  29121,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  2,
+                     "tables":  0,
+                     "tableHeaderRepeats":  [
+
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "tpl-ms-forms-extracted-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "الاختبار النصفي — الرياضيات 2 (الثاني ثانوي)\rالمادة: الرياضيات | الصف: الثاني ثانوي | هذا التصدير يعتمد على الاستيراد السريع عبر ملف Word (Microsoft Forms Quick Import) أو النقل بمساعدة المتصفح فقط، وليس اتصالًا بواجهة Microsoft Graph غير الموثقة لإنشاء الاختبارات آليًا.\rالأسئلة القابلة للاستيراد السريع\r1. إذا كانت الدالة f(x) = |2x - 5|، فما قيمة "
+                 },
+                 {
+                     "file":  "tpl-roster-batch-sheet.docx",
+                     "bytes":  123946,
+                     "opened":  true,
+                     "error":  null,
+                     "pages":  12,
+                     "tables":  0,
+                     "tableHeaderRepeats":  [
+
+                                            ],
+                     "orientation":  0,
+                     "pdfSaved":  true,
+                     "pdfFile":  "tpl-roster-batch-sheet-word.pdf",
+                     "xmlParts":  10,
+                     "xmlErrors":  [
+
+                                   ],
+                     "hasOMath":  false,
+                     "hasImages":  false,
+                     "mediaCount":  0,
+                     "textSample":  "الاختبار النصفي — الرياضيات 2 (الثاني ثانوي)\rالثاني ثانوي · الرياضيات — ورقة أسئلة بدون مفتاح الإجابة\rالاختبار النصفي — الرياضيات 2 (الثاني ثانوي) — النموذج (أ) — أحمد العلي\rالمدرسة: مدرسة الأفق المتوسطة (بيانات اصطناعية)    المعلم/ة: ........................\rالثاني ثانوي · الرياضيات · الدوال والمتباينات، المصفوفات والمحددات، الأعداد المركبة، وكثير"
+                 }
+             ],
+    "fatal":  null
+}

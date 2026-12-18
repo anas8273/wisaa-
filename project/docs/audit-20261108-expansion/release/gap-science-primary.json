@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "questions": 102,
+  "anchors": 34,
+  "diagrams": 6,
+  "tables": 5,
+  "independentChecks": [
+    "distance-time",
+    "force-direction",
+    "energy-budget",
+    "wave-measure",
+    "reflection-normal",
+    "reflection-surface",
+    "weather-table",
+    "table-reading-difference",
+    "resource-table",
+    "ph-table",
+    "ph-comparison",
+    "tide-table",
+    "parallel-open",
+    "wave-compare",
+    "graph-honesty"
+  ],
+  "reviewedAt": "2026-11-08T13:18:29.669Z",
+  "limits": [
+    "Conceptual keys additionally require scientific editorial review; matching proof.expected alone is only a structural check.",
+    "Grade and skill mappings use existing platform identities, not independently certified official indicator alignment."
+  ]
+}

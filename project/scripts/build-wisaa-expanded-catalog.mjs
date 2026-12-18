@@ -1,0 +1,228 @@
+// Builds and strictly verifies cloudflare/published81/wisaa/catalog-expanded.mjs
+// from the 3 original Wisa'a authoring packs under scripts/wisaa-bank/.
+// Compact lazy-parsed JSON format keeps Worker cold-start <5ms and gzip well under 3 MiB.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import {PRIMARY_MODELS} from './wisaa-bank/pack-primary.mjs';
+import {MIDDLE_SECONDARY_MODELS} from './wisaa-bank/pack-middle-secondary.mjs';
+import {QIYAS_NATIONAL_MODELS, QIYAS_NATIONAL_PASSAGES} from './wisaa-bank/pack-qiyas-national.mjs';
+
+const root = path.resolve(import.meta.dirname, '..');
+const outPath = path.join(root, 'cloudflare/published81/wisaa/catalog-expanded.mjs');
+
+const GRADE_META = {
+  p1: {stage: 'primary', ar: 'الأول ابتدائي'},
+  p2: {stage: 'primary', ar: 'الثاني ابتدائي'},
+  p3: {stage: 'primary', ar: 'الثالث ابتدائي'},
+  p4: {stage: 'primary', ar: 'الرابع ابتدائي'},
+  p5: {stage: 'primary', ar: 'الخامس ابتدائي'},
+  p6: {stage: 'primary', ar: 'السادس ابتدائي'},
+  m1: {stage: 'middle', ar: 'الأول متوسط'},
+  m2: {stage: 'middle', ar: 'الثاني متوسط'},
+  m3: {stage: 'middle', ar: 'الثالث متوسط'},
+  s1: {stage: 'secondary', ar: 'الأول ثانوي'},
+  s2: {stage: 'secondary', ar: 'الثاني ثانوي'},
+  s3: {stage: 'secondary', ar: 'الثالث ثانوي'},
+};
+
+const SUBJECT_AR = {
+  reading: 'لغتي',
+  math: 'الرياضيات',
+  science: 'العلوم',
+  english: 'اللغة الإنجليزية',
+  islamic: 'الدراسات الإسلامية',
+  social: 'الدراسات الاجتماعية',
+  digital: 'المهارات الرقمية',
+  critical: 'التفكير الناقد',
+  physics: 'الفيزياء',
+  chemistry: 'الكيمياء',
+  biology: 'الأحياء',
+  business: 'إدارة الأعمال والقانون',
+  qudrat_quant: 'القدرات — القسم الكمي',
+  qudrat_verbal: 'القدرات — القسم اللفظي',
+  tahsili_sci: 'التحصيلي العلمي',
+  tahsili_lit: 'التحصيلي الأدبي',
+  step_en: 'كفايات الإنجليزية (STEP)',
+  pedagogy: 'التربوي العام (الرخصة المهنية)',
+  mawhiba_logic: 'المرونة العقلية والاستدلال',
+};
+
+const TRACK_GRADE_AR = {
+  qudrat: 'المرحلة الثانوية — قدرات',
+  tahsili: 'المرحلة الثانوية — تحصيلي',
+  step: 'اختبار كفايات STEP',
+  'professional-license': 'المعلمون — التربوي العام',
+  mawhiba: 'الطلبة الموهوبون',
+  foundational: 'تأسيس ومعالجة الفاقد',
+};
+
+const VALID_TRACKS = new Set(['general-ed', 'central-exams', 'qudrat', 'tahsili', 'step', 'professional-license', 'mawhiba', 'foundational']);
+const VALID_EXAM_TYPES = new Set(['diagnostic', 'quiz', 'unit', 'midterm', 'final', 'central', 'qudrat', 'tahsili', 'step', 'license', 'mawhiba']);
+
+const rawModels = [...PRIMARY_MODELS, ...MIDDLE_SECONDARY_MODELS, ...QIYAS_NATIONAL_MODELS];
+const passages = QIYAS_NATIONAL_PASSAGES || {};
+
+const seenModelIds = new Set();
+const seenStems = new Map();
+const unitMap = new Map();
+const units = [];
+const models = [];
+// Compact items dictionary: id -> [q, o, c, e, s, h, p?]
+const items = {};
+
+const errors = [];
+const trackCounts = {};
+const trackSkills = {};
+const gradeCounts = {};
+const examTypeCounts = {};
+
+const normStem = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+for (const m of rawModels) {
+  const ctx = `model ${m?.id || '?'}`;
+  if (!m || typeof m.id !== 'string' || !/^ws-[a-z0-9-]{3,80}$/.test(m.id)) {
+    errors.push(`${ctx}: invalid id`); continue;
+  }
+  if (seenModelIds.has(m.id)) { errors.push(`${ctx}: duplicate id`); continue; }
+  seenModelIds.add(m.id);
+
+  if (!VALID_TRACKS.has(m.track)) errors.push(`${ctx}: invalid track "${m.track}"`);
+  if (!VALID_EXAM_TYPES.has(m.examType)) errors.push(`${ctx}: invalid examType "${m.examType}"`);
+  if (!SUBJECT_AR[m.subject]) errors.push(`${ctx}: unknown subject "${m.subject}"`);
+  if (m.gradeId && !GRADE_META[m.gradeId]) errors.push(`${ctx}: unknown gradeId "${m.gradeId}"`);
+  if (!Array.isArray(m.items) || m.items.length < 8) errors.push(`${ctx}: needs >= 8 items, got ${m.items?.length || 0}`);
+
+  const gm = m.gradeId ? GRADE_META[m.gradeId] : null;
+  const stage = gm ? gm.stage : (m.stage || 'secondary');
+  const gradeAr = gm ? gm.ar : (TRACK_GRADE_AR[m.track] || 'مسار وطني');
+  const subjectAr = (m.subject === 'reading' && m.gradeId && m.gradeId.startsWith('s'))
+    ? 'الكفايات اللغوية'
+    : (m.subject === 'digital' && m.gradeId && m.gradeId.startsWith('s'))
+      ? 'التقنية الرقمية'
+      : SUBJECT_AR[m.subject];
+
+  const unitKey = `${m.gradeId || m.track}|${m.subject}|${m.unitAr}`;
+  let unitId = unitMap.get(unitKey);
+  if (!unitId) {
+    unitId = `wsu-${units.length + 1}`;
+    unitMap.set(unitKey, unitId);
+    units.push({id: unitId, gradeId: m.gradeId || '', track: m.track, subject: m.subject, title: String(m.unitAr || m.title).trim()});
+  }
+
+  const itemIds = [];
+  const modelSkills = new Set();
+  const trackSkSet = (trackSkills[m.track] ||= new Set());
+
+  (m.items || []).forEach((it, idx) => {
+    const ictx = `${ctx}[${idx}]`;
+    const q = String(it?.q || '').trim();
+    const o = Array.isArray(it?.o) ? it.o.map(x => String(x ?? '').trim()) : [];
+    const c = Number(it?.c);
+    const e = String(it?.e || '').trim();
+    const s = String(it?.s || '').trim();
+    const h = String(it?.h || '').trim();
+    const p = it?.p ? String(it.p).trim() : '';
+
+    if (q.length < 6) errors.push(`${ictx}: stem too short`);
+    if (o.length !== 4 || o.some(x => !x)) errors.push(`${ictx}: must have 4 non-empty options`);
+    if (new Set(o).size !== 4) errors.push(`${ictx}: duplicate options ${JSON.stringify(o)}`);
+    if (!Number.isInteger(c) || c < 0 || c > 3) errors.push(`${ictx}: invalid c=${c}`);
+    if (e.length < 6) errors.push(`${ictx}: explanation too short`);
+    if (!s) errors.push(`${ictx}: missing skill`);
+    if (p && !passages[p]) errors.push(`${ictx}: missing passage "${p}"`);
+    if (/mveed/i.test([q, ...o, e, s, h, m.title].join(' '))) errors.push(`${ictx}: forbidden competitor reference`);
+
+    const skey = `${m.subject}|${normStem(q)}`;
+    if (seenStems.has(skey)) errors.push(`${ictx}: duplicate stem with ${seenStems.get(skey)}: "${q.slice(0, 60)}"`);
+    else seenStems.set(skey, ictx);
+
+    const iid = `${m.id}-q${idx + 1}`;
+    itemIds.push(iid);
+    modelSkills.add(s);
+    trackSkSet.add(s);
+    const tuple = [q, o, c, e, s, h];
+    if (p) tuple.push(p);
+    items[iid] = tuple;
+  });
+
+  models.push({
+    id: m.id,
+    title: String(m.title).trim(),
+    track: m.track,
+    examType: m.examType,
+    source: 'wisaa_original_bank',
+    stage,
+    gradeId: m.gradeId || '',
+    gradeAr,
+    subject: m.subject,
+    subjectAr,
+    unitId,
+    unitAr: String(m.unitAr || m.title).trim(),
+    term: [1, 2, 3].includes(Number(m.term)) ? Number(m.term) : 1,
+    durationMin: Number(m.durationMin) || Math.max(15, itemIds.length * 2),
+    skills: [...modelSkills],
+    items: itemIds,
+    count: itemIds.length,
+  });
+
+  trackCounts[m.track] = (trackCounts[m.track] || 0) + itemIds.length;
+  gradeCounts[m.gradeId || m.track] = (gradeCounts[m.gradeId || m.track] || 0) + 1;
+  examTypeCounts[m.examType] = (examTypeCounts[m.examType] || 0) + 1;
+}
+
+if (errors.length) {
+  console.error(`CATALOG EXPANSION VALIDATION FAILED (${errors.length} errors):`);
+  console.error(errors.slice(0, 40).join('\n'));
+  process.exit(1);
+}
+
+const payload = {
+  generatedAt: new Date().toISOString().slice(0, 10),
+  units,
+  models,
+  items,
+  passages,
+};
+
+const jsonStr = JSON.stringify(payload);
+const code = `// Auto-generated by scripts/build-wisaa-expanded-catalog.mjs — DO NOT EDIT BY HAND.
+// Original Wisa'a practice models across all 12 Saudi grades, Masarat, Finals, Central, Qiyas, STEP & License.
+// Lazy JSON.parse keeps Cloudflare Worker cold-start fast (<5ms) and compact in bundle size.
+const RAW = ${JSON.stringify(jsonStr)};
+let cache = null;
+export function loadExpandedCatalog() {
+  if (cache) return cache;
+  const d = JSON.parse(RAW);
+  const itemsObj = Object.create(null);
+  for (const [id, t] of Object.entries(d.items)) {
+    const it = {q: t[0], o: t[1], c: t[2], e: t[3], s: t[4], h: t[5] || ''};
+    if (t[6]) it.p = t[6];
+    itemsObj[id] = it;
+  }
+  cache = {generatedAt: d.generatedAt, units: d.units, models: d.models, items: itemsObj, passages: d.passages};
+  return cache;
+}
+`;
+
+await fs.writeFile(outPath, code, 'utf8');
+const rawBytes = Buffer.byteLength(code, 'utf8');
+const gzBytes = zlib.gzipSync(Buffer.from(code, 'utf8')).length;
+const totalItems = Object.keys(items).length;
+const trackSummary = {};
+for (const k of Object.keys(trackCounts)) {
+  trackSummary[k] = {items: trackCounts[k], skills: trackSkills[k].size};
+}
+console.log(JSON.stringify({
+  ok: true,
+  outPath: path.relative(root, outPath),
+  models: models.length,
+  units: units.length,
+  items: totalItems,
+  passages: Object.keys(passages).length,
+  rawKB: Math.round(rawBytes / 1024),
+  gzipKB: Math.round(gzBytes / 1024),
+  trackSummary,
+  gradeCounts,
+  examTypeCounts,
+}, null, 2));

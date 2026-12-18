@@ -1,0 +1,76 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1794013200000,
+      "tag": "0000_public81_review_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1794355200000,
+      "tag": "0001_review81_plan_scopes",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1794355201000,
+      "tag": "0002_review81_teacher_bank",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1794595200000,
+      "tag": "0003_review81_teacher_activation",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795200000000,
+      "tag": "0004_review81_suggestions",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795300000000,
+      "tag": "0005_review81_teacher_stimuli",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795400000000,
+      "tag": "0006_review81_school_portfolio",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795500000000,
+      "tag": "0007_review81_wisaa_platform",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795600000000,
+      "tag": "0008_review81_wisaa_complete",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795700000000,
+      "tag": "0009_review81_wisaa_lifecycle",
+      "breakpoints": true
+    }
+  ]
+}

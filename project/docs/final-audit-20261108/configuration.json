@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "Shared asset shortcut excludes HTML, JSON, scripts, APIs, PDF and non-read requests; hosting HTML fallback cannot escape the account-aware route",
+    "missing enable flag: fail closed with retry guidance before product/database use; anonymous identity rejected",
+    "missing DB binding: fail closed with retry guidance before product/database use; anonymous identity rejected"
+  ],
+  "limits": [
+    "Hosted runtime values must separately be verified with native Sites environment tools."
+  ]
+}

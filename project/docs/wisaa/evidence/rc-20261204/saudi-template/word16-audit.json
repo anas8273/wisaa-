@@ -1,0 +1,159 @@
+﻿{
+    "xmlAudit":  [
+                     {
+                         "file":  "s1-math-saudi-sheet.docx",
+                         "xmlParts":  13,
+                         "bidiRightBug":  0,
+                         "hasNumpages":  true,
+                         "hasTitlePg":  true,
+                         "hasPgBorders":  true,
+                         "hasSigTable":  true,
+                         "hasSecretLeak":  false
+                     },
+                     {
+                         "file":  "s1-math-saudi-key.docx",
+                         "xmlParts":  13,
+                         "bidiRightBug":  0,
+                         "hasNumpages":  true,
+                         "hasTitlePg":  true,
+                         "hasPgBorders":  true,
+                         "hasSigTable":  false,
+                         "hasSecretLeak":  false
+                     },
+                     {
+                         "file":  "s2-english-saudi-sheet.docx",
+                         "xmlParts":  13,
+                         "bidiRightBug":  0,
+                         "hasNumpages":  true,
+                         "hasTitlePg":  true,
+                         "hasPgBorders":  true,
+                         "hasSigTable":  true,
+                         "hasSecretLeak":  false
+                     },
+                     {
+                         "file":  "s2-english-saudi-key.docx",
+                         "xmlParts":  13,
+                         "bidiRightBug":  0,
+                         "hasNumpages":  true,
+                         "hasTitlePg":  true,
+                         "hasPgBorders":  true,
+                         "hasSigTable":  false,
+                         "hasSecretLeak":  false
+                     },
+                     {
+                         "file":  "s3-bw-saudi-sheet.docx",
+                         "xmlParts":  13,
+                         "bidiRightBug":  0,
+                         "hasNumpages":  true,
+                         "hasTitlePg":  true,
+                         "hasPgBorders":  true,
+                         "hasSigTable":  true,
+                         "hasSecretLeak":  false
+                     },
+                     {
+                         "file":  "s3-worksheet-saudi-sheet.docx",
+                         "xmlParts":  13,
+                         "bidiRightBug":  0,
+                         "hasNumpages":  true,
+                         "hasTitlePg":  true,
+                         "hasPgBorders":  true,
+                         "hasSigTable":  false,
+                         "hasSecretLeak":  false
+                     },
+                     {
+                         "file":  "s4-create-saudi-sheet.docx",
+                         "xmlParts":  13,
+                         "bidiRightBug":  0,
+                         "hasNumpages":  true,
+                         "hasTitlePg":  true,
+                         "hasPgBorders":  true,
+                         "hasSigTable":  true,
+                         "hasSecretLeak":  false
+                     },
+                     {
+                         "file":  "s4-create-saudi-key.docx",
+                         "xmlParts":  13,
+                         "bidiRightBug":  0,
+                         "hasNumpages":  true,
+                         "hasTitlePg":  true,
+                         "hasPgBorders":  true,
+                         "hasSigTable":  false,
+                         "hasSecretLeak":  true
+                     }
+                 ],
+    "word16Com":  [
+                      {
+                          "file":  "s1-math-saudi-sheet.docx",
+                          "wordVersion":  "16.0",
+                          "pages":  2,
+                          "tables":  25,
+                          "paragraphs":  215,
+                          "pdfBytes":  203367
+                      },
+                      {
+                          "file":  "s1-math-saudi-key.docx",
+                          "wordVersion":  "16.0",
+                          "pages":  1,
+                          "tables":  3,
+                          "paragraphs":  102,
+                          "pdfBytes":  148207
+                      },
+                      {
+                          "file":  "s2-english-saudi-sheet.docx",
+                          "wordVersion":  "16.0",
+                          "pages":  3,
+                          "tables":  25,
+                          "paragraphs":  254,
+                          "pdfBytes":  219565
+                      },
+                      {
+                          "file":  "s2-english-saudi-key.docx",
+                          "wordVersion":  "16.0",
+                          "pages":  2,
+                          "tables":  3,
+                          "paragraphs":  102,
+                          "pdfBytes":  195039
+                      },
+                      {
+                          "file":  "s3-bw-saudi-sheet.docx",
+                          "wordVersion":  "16.0",
+                          "pages":  2,
+                          "tables":  25,
+                          "paragraphs":  214,
+                          "pdfBytes":  202929
+                      },
+                      {
+                          "file":  "s3-worksheet-saudi-sheet.docx",
+                          "wordVersion":  "16.0",
+                          "pages":  2,
+                          "tables":  24,
+                          "paragraphs":  209,
+                          "pdfBytes":  193784
+                      },
+                      {
+                          "file":  "s4-create-saudi-sheet.docx",
+                          "wordVersion":  "16.0",
+                          "pages":  2,
+                          "tables":  20,
+                          "paragraphs":  193,
+                          "pdfBytes":  182686
+                      },
+                      {
+                          "file":  "s4-create-saudi-key.docx",
+                          "wordVersion":  "16.0",
+                          "pages":  1,
+                          "tables":  3,
+                          "paragraphs":  96,
+                          "pdfBytes":  183480
+                      }
+                  ],
+    "roundtrip":  {
+                      "wordVersion":  "16.0",
+                      "savedBytes":  29472,
+                      "reopenedOk":  true,
+                      "markerPreserved":  true,
+                      "pages":  2,
+                      "tables":  25,
+                      "pdfBytes":  224036
+                  }
+}

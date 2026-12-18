@@ -1,0 +1,970 @@
+{
+  "passed": true,
+  "checkedAt": "2026-12-18T00:28:39.169Z",
+  "total": 34,
+  "passedCount": 34,
+  "failedCount": 0,
+  "deterministicTypes": [
+    "mcq",
+    "true_false",
+    "fill_blank",
+    "matching",
+    "classification",
+    "word_order",
+    "branching_story",
+    "word_image_match",
+    "image_completion",
+    "missing_letter",
+    "image_labeling",
+    "counting",
+    "color_quantity",
+    "image_sequence",
+    "harakat_practice",
+    "sentence_order",
+    "multi_select",
+    "numeric",
+    "short_answer"
+  ],
+  "manualTypes": [
+    "essay",
+    "guided_writing",
+    "letter_tracing",
+    "rewrite"
+  ],
+  "compositeTypes": [
+    "reading_comprehension",
+    "listening"
+  ],
+  "perType": [
+    {
+      "type": "mcq",
+      "nameAr": "اختيار من متعدد",
+      "sampleId": "smp-mcq",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "متوافق مباشرة مع Choice في Forms"
+    },
+    {
+      "type": "true_false",
+      "nameAr": "صواب وخطأ",
+      "sampleId": "smp-true-false",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "متوافق مباشرة (خياران)"
+    },
+    {
+      "type": "fill_blank",
+      "nameAr": "أكمل الفراغ",
+      "sampleId": "smp-fill-blank",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto_normalized",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "يتحول إلى Text مع إجابات مقبولة"
+    },
+    {
+      "type": "matching",
+      "nameAr": "التوصيل",
+      "sampleId": "smp-matching",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 3,
+        "maxPoints": 3
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 3
+      },
+      "partialCreditChecked": true,
+      "supportsFormsExport": false,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "يتطلب مراجعة أو تحويلًا يدويًا إلى أسئلة متعددة"
+    },
+    {
+      "type": "classification",
+      "nameAr": "التصنيف",
+      "sampleId": "smp-classification",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 2,
+        "maxPoints": 2
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 2
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": false,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "غير مدعوم مباشرة في Forms؛ يُستبعد مع إشعار"
+    },
+    {
+      "type": "word_order",
+      "nameAr": "ترتيب الكلمات",
+      "sampleId": "smp-word-order",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "متوافق مع سؤال Ranking في Forms"
+    },
+    {
+      "type": "reading_comprehension",
+      "nameAr": "الفهم القرائي (نص وأسئلة تابعة)",
+      "sampleId": "smp-reading",
+      "gradingMode": "composite",
+      "declaredGradingMode": "composite",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 2,
+        "maxPoints": 2
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 2
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "يُحفظ ارتباط النص المشترك بأسئلته ضمن قسم مستقل"
+    },
+    {
+      "type": "listening",
+      "nameAr": "الاستماع (مادة صوتية وأسئلة)",
+      "sampleId": "smp-listening",
+      "gradingMode": "composite",
+      "declaredGradingMode": "composite",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 2,
+        "maxPoints": 2
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 2
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": false,
+      "supportsPrint": false,
+      "supportsDigital": true,
+      "formsConversionNote": "المادة الصوتية لا تُنقل تلقائيًا إلى Forms؛ يُرفق رابطها"
+    },
+    {
+      "type": "essay",
+      "nameAr": "مقالي",
+      "sampleId": "smp-essay",
+      "gradingMode": "manual",
+      "declaredGradingMode": "rubric_manual",
+      "correct": {
+        "status": "pending_manual_rubric",
+        "earnedPoints": null,
+        "maxPoints": 10
+      },
+      "wrong": {
+        "status": "pending_manual_rubric",
+        "earnedPoints": null,
+        "maxPoints": 10
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "Long Text (تصحيح يدوي بسلم تقدير)"
+    },
+    {
+      "type": "guided_writing",
+      "nameAr": "تعبير موجّه",
+      "sampleId": "smp-guided-writing",
+      "gradingMode": "manual",
+      "declaredGradingMode": "rubric_manual",
+      "correct": {
+        "status": "pending_manual_rubric",
+        "earnedPoints": null,
+        "maxPoints": 6
+      },
+      "wrong": {
+        "status": "pending_manual_rubric",
+        "earnedPoints": null,
+        "maxPoints": 6
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "Long Text مع معايير كتابة"
+    },
+    {
+      "type": "branching_story",
+      "nameAr": "قصة ذات مسارات متفرعة",
+      "sampleId": "smp-branching",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "path_eval",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 2,
+        "maxPoints": 2
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 2
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": false,
+      "supportsPrint": false,
+      "supportsDigital": true,
+      "formsConversionNote": "رقمي تفاعلي فقط"
+    },
+    {
+      "type": "word_image_match",
+      "nameAr": "ربط كلمة بصورة",
+      "sampleId": "smp-word-image",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 3,
+        "maxPoints": 3
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 3
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": false,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "يتطلب إرفاق الصور يدويًا في Forms"
+    },
+    {
+      "type": "image_completion",
+      "nameAr": "الإكمال اعتمادًا على صورة",
+      "sampleId": "smp-image-completion",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto_normalized",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": false,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "يتطلب مراجعة الصورة المرفقة"
+    },
+    {
+      "type": "missing_letter",
+      "nameAr": "الحرف الناقص",
+      "sampleId": "smp-missing-letter",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "Text قصير أو اختيار متعدد"
+    },
+    {
+      "type": "image_labeling",
+      "nameAr": "تسمية أجزاء الصورة",
+      "sampleId": "smp-image-labeling",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 3,
+        "maxPoints": 3
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 3
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": false,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "غير مدعوم آليًا في Forms"
+    },
+    {
+      "type": "counting",
+      "nameAr": "العدّ",
+      "sampleId": "smp-counting",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto_numeric",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "Text رقمي مع صورة"
+    },
+    {
+      "type": "color_quantity",
+      "nameAr": "تلوين مقدار محدد",
+      "sampleId": "smp-color-quantity",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": false,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "رقمي وطباعة A4 فقط"
+    },
+    {
+      "type": "image_sequence",
+      "nameAr": "استكمال تسلسل مصور",
+      "sampleId": "smp-image-sequence",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": true,
+      "supportsFormsExport": false,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "رقمي وطباعة A4 فقط"
+    },
+    {
+      "type": "letter_tracing",
+      "nameAr": "تتبع الحروف",
+      "sampleId": "smp-letter-tracing",
+      "gradingMode": "manual",
+      "declaredGradingMode": "self_and_teacher",
+      "correct": {
+        "status": "pending_teacher_check",
+        "earnedPoints": null,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "pending_teacher_check",
+        "earnedPoints": null,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": false,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "تفاعلي بالقلم/الإصبع وورقي فقط"
+    },
+    {
+      "type": "harakat_practice",
+      "nameAr": "التدريب على الحركات",
+      "sampleId": "smp-harakat",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "اختيار متعدد مع تشكيل واضح"
+    },
+    {
+      "type": "sentence_order",
+      "nameAr": "ترتيب الجمل",
+      "sampleId": "smp-sentence-order",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "Ranking في Forms"
+    },
+    {
+      "type": "rewrite",
+      "nameAr": "إعادة الكتابة",
+      "sampleId": "smp-rewrite",
+      "gradingMode": "manual",
+      "declaredGradingMode": "rubric_manual",
+      "correct": {
+        "status": "pending_manual_rubric",
+        "earnedPoints": null,
+        "maxPoints": 3
+      },
+      "wrong": {
+        "status": "pending_manual_rubric",
+        "earnedPoints": null,
+        "maxPoints": 3
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "Text طويل بتصحيح معلم"
+    },
+    {
+      "type": "multi_select",
+      "nameAr": "اختيار متعدد الإجابات",
+      "sampleId": "smp-multi-select",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto_partial",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 3,
+        "maxPoints": 3
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 3
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "Choice (Multiple answers) مع سياسة درجة جزئية"
+    },
+    {
+      "type": "numeric",
+      "nameAr": "إجابة عددية (مع سماحية ووحدة)",
+      "sampleId": "smp-numeric",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto_numeric",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "Text رقمي (تُراجع السماحية والوحدة)"
+    },
+    {
+      "type": "short_answer",
+      "nameAr": "إجابة قصيرة",
+      "sampleId": "smp-short-answer",
+      "gradingMode": "deterministic",
+      "declaredGradingMode": "auto_or_manual",
+      "correct": {
+        "status": "graded",
+        "earnedPoints": 1,
+        "maxPoints": 1
+      },
+      "wrong": {
+        "status": "graded",
+        "earnedPoints": 0,
+        "maxPoints": 1
+      },
+      "partialCreditChecked": false,
+      "supportsFormsExport": true,
+      "supportsPrint": true,
+      "supportsDigital": true,
+      "formsConversionNote": "Text قصير بإجابات مقبولة محددة"
+    }
+  ],
+  "facts": {
+    "multiForm": {
+      "forms": [
+        {
+          "formId": "wisaa-25-types_FORM-أ_v1.0",
+          "questionCount": 25,
+          "bubbleSheetSlots": 4,
+          "nonBubbleItemCount": 21,
+          "totalPoints": 51
+        },
+        {
+          "formId": "wisaa-25-types_FORM-ب_v1.0",
+          "questionCount": 25,
+          "bubbleSheetSlots": 4,
+          "nonBubbleItemCount": 21,
+          "totalPoints": 51
+        },
+        {
+          "formId": "wisaa-25-types_FORM-ج_v1.0",
+          "questionCount": 25,
+          "bubbleSheetSlots": 4,
+          "nonBubbleItemCount": 21,
+          "totalPoints": 51
+        },
+        {
+          "formId": "wisaa-25-types_FORM-د_v1.0",
+          "questionCount": 25,
+          "bubbleSheetSlots": 4,
+          "nonBubbleItemCount": 21,
+          "totalPoints": 51
+        }
+      ],
+      "optionBasedItems": 5,
+      "optionOrderChangedInstances": 10,
+      "keyTextChecks": 20
+    },
+    "docx": {
+      "path": "docs/wisaa/evidence/content-20261201/wisaa-25-question-types-ar.docx",
+      "bytes": 119605,
+      "sections": 52
+    },
+    "formsExport": [
+      {
+        "type": "mcq",
+        "supportsFormsExport": true,
+        "note": "متوافق مباشرة مع Choice في Forms"
+      },
+      {
+        "type": "true_false",
+        "supportsFormsExport": true,
+        "note": "متوافق مباشرة (خياران)"
+      },
+      {
+        "type": "fill_blank",
+        "supportsFormsExport": true,
+        "note": "يتحول إلى Text مع إجابات مقبولة"
+      },
+      {
+        "type": "matching",
+        "supportsFormsExport": false,
+        "note": "يتطلب مراجعة أو تحويلًا يدويًا إلى أسئلة متعددة"
+      },
+      {
+        "type": "classification",
+        "supportsFormsExport": false,
+        "note": "غير مدعوم مباشرة في Forms؛ يُستبعد مع إشعار"
+      },
+      {
+        "type": "word_order",
+        "supportsFormsExport": true,
+        "note": "متوافق مع سؤال Ranking في Forms"
+      },
+      {
+        "type": "reading_comprehension",
+        "supportsFormsExport": true,
+        "note": "يُحفظ ارتباط النص المشترك بأسئلته ضمن قسم مستقل"
+      },
+      {
+        "type": "listening",
+        "supportsFormsExport": false,
+        "note": "المادة الصوتية لا تُنقل تلقائيًا إلى Forms؛ يُرفق رابطها"
+      },
+      {
+        "type": "essay",
+        "supportsFormsExport": true,
+        "note": "Long Text (تصحيح يدوي بسلم تقدير)"
+      },
+      {
+        "type": "guided_writing",
+        "supportsFormsExport": true,
+        "note": "Long Text مع معايير كتابة"
+      },
+      {
+        "type": "branching_story",
+        "supportsFormsExport": false,
+        "note": "رقمي تفاعلي فقط"
+      },
+      {
+        "type": "word_image_match",
+        "supportsFormsExport": false,
+        "note": "يتطلب إرفاق الصور يدويًا في Forms"
+      },
+      {
+        "type": "image_completion",
+        "supportsFormsExport": false,
+        "note": "يتطلب مراجعة الصورة المرفقة"
+      },
+      {
+        "type": "missing_letter",
+        "supportsFormsExport": true,
+        "note": "Text قصير أو اختيار متعدد"
+      },
+      {
+        "type": "image_labeling",
+        "supportsFormsExport": false,
+        "note": "غير مدعوم آليًا في Forms"
+      },
+      {
+        "type": "counting",
+        "supportsFormsExport": true,
+        "note": "Text رقمي مع صورة"
+      },
+      {
+        "type": "color_quantity",
+        "supportsFormsExport": false,
+        "note": "رقمي وطباعة A4 فقط"
+      },
+      {
+        "type": "image_sequence",
+        "supportsFormsExport": false,
+        "note": "رقمي وطباعة A4 فقط"
+      },
+      {
+        "type": "letter_tracing",
+        "supportsFormsExport": false,
+        "note": "تفاعلي بالقلم/الإصبع وورقي فقط"
+      },
+      {
+        "type": "harakat_practice",
+        "supportsFormsExport": true,
+        "note": "اختيار متعدد مع تشكيل واضح"
+      },
+      {
+        "type": "sentence_order",
+        "supportsFormsExport": true,
+        "note": "Ranking في Forms"
+      },
+      {
+        "type": "rewrite",
+        "supportsFormsExport": true,
+        "note": "Text طويل بتصحيح معلم"
+      },
+      {
+        "type": "multi_select",
+        "supportsFormsExport": true,
+        "note": "Choice (Multiple answers) مع سياسة درجة جزئية"
+      },
+      {
+        "type": "numeric",
+        "supportsFormsExport": true,
+        "note": "Text رقمي (تُراجع السماحية والوحدة)"
+      },
+      {
+        "type": "short_answer",
+        "supportsFormsExport": true,
+        "note": "Text قصير بإجابات مقبولة محددة"
+      }
+    ],
+    "formsExportSupported": 15,
+    "tracks": [
+      {
+        "id": "nafes",
+        "status": "reviewed_local_bank",
+        "itemCount": 2562,
+        "skillsCount": 481,
+        "draftSampleCount": 0
+      },
+      {
+        "id": "qudrat",
+        "status": "reviewed_local_bank",
+        "itemCount": 60,
+        "skillsCount": 60,
+        "draftSampleCount": 3
+      },
+      {
+        "id": "tahsili",
+        "status": "reviewed_local_bank",
+        "itemCount": 60,
+        "skillsCount": 60,
+        "draftSampleCount": 3
+      },
+      {
+        "id": "step",
+        "status": "reviewed_local_bank",
+        "itemCount": 50,
+        "skillsCount": 50,
+        "draftSampleCount": 3
+      },
+      {
+        "id": "professional-license",
+        "status": "reviewed_local_bank",
+        "itemCount": 40,
+        "skillsCount": 40,
+        "draftSampleCount": 3
+      },
+      {
+        "id": "general-ed",
+        "status": "reviewed_local_bank",
+        "itemCount": 901,
+        "skillsCount": 890,
+        "draftSampleCount": 0
+      },
+      {
+        "id": "central-exams",
+        "status": "reviewed_local_bank",
+        "itemCount": 133,
+        "skillsCount": 132,
+        "draftSampleCount": 0
+      },
+      {
+        "id": "mawhiba",
+        "status": "reviewed_local_bank",
+        "itemCount": 30,
+        "skillsCount": 30,
+        "draftSampleCount": 0
+      },
+      {
+        "id": "international-assessments",
+        "status": "framework_only_needs_licensed_material",
+        "itemCount": 0,
+        "skillsCount": 0,
+        "draftSampleCount": 0
+      },
+      {
+        "id": "foundational",
+        "status": "reviewed_local_bank",
+        "itemCount": 30,
+        "skillsCount": 30,
+        "draftSampleCount": 0
+      }
+    ]
+  },
+  "results": [
+    {
+      "name": "Samples: exactly one original sample per QUESTION_TYPES id (25)",
+      "passed": true
+    },
+    {
+      "name": "Type mcq: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type true_false: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type fill_blank: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type matching: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type classification: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type word_order: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type reading_comprehension: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type listening: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type essay: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type guided_writing: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type branching_story: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type word_image_match: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type image_completion: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type missing_letter: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type image_labeling: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type counting: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type color_quantity: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type image_sequence: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type letter_tracing: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type harakat_practice: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type sentence_order: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type rewrite: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type multi_select: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type numeric: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Type short_answer: validate + grade correct/wrong + gradingMode",
+      "passed": true
+    },
+    {
+      "name": "Grading: unknown type is refused (no silent fallback), branching invalid transition rejected",
+      "passed": true
+    },
+    {
+      "name": "Multi-form: 4 forms, fixed ids/versions, key-text invariance, non-option keys kept, bubble slots, gaps",
+      "passed": true
+    },
+    {
+      "name": "Docx: all 25 items, alt-text & TTS in student section, no answers before teacher key",
+      "passed": true
+    },
+    {
+      "name": "Forms export support reported per type from QUESTION_TYPES flags",
+      "passed": true
+    },
+    {
+      "name": "Tracks: statuses match measured counts; draft samples never counted",
+      "passed": true
+    },
+    {
+      "name": "Samples expose id/type/stem/options{id,text}/answerKey/explanation/skillId/version/nameAr",
+      "passed": true
+    },
+    {
+      "name": "OMR: non-numeric written marks never become 0; missing strip formId is blocked",
+      "passed": true
+    },
+    {
+      "name": "Language lab: 26 letters start with their letter; per-book disclaimer present",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Local snapshot survives packaging deletion, replaces stale assets, excludes config, and CLI guards: PASS

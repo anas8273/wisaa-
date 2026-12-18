@@ -1,0 +1,2203 @@
+{
+  "assets": {
+    "/assets/wisaa-visuals/hero-exam-studio.webp": {
+      "fetchStatus": 200,
+      "contentType": "image/webp",
+      "etag": "W/\"1a0k-MfGH7F6jZYxt\"",
+      "bytes": 59636,
+      "seenInBrowser": {
+        "status": 200,
+        "mime": "image/webp"
+      }
+    },
+    "/assets/wisaa-visuals/analytics-blueprint.webp": {
+      "fetchStatus": 200,
+      "contentType": "image/webp",
+      "etag": "W/\"gn6-iSt_9s7EeyOS\"",
+      "bytes": 21570,
+      "seenInBrowser": {
+        "status": 200,
+        "mime": "image/webp"
+      }
+    },
+    "/assets/wisaa-visuals/initiative-archive.webp": {
+      "fetchStatus": 200,
+      "contentType": "image/webp",
+      "etag": "W/\"29hc-_WDd49-J3JBI\"",
+      "bytes": 105600,
+      "seenInBrowser": {
+        "status": 200,
+        "mime": "image/webp"
+      }
+    },
+    "/assets/wisaa-visuals/initiative-water.webp": {
+      "fetchStatus": 200,
+      "contentType": "image/webp",
+      "etag": "W/\"2kiw-lnDVky-nnQwi\"",
+      "bytes": 119912,
+      "seenInBrowser": {
+        "status": 200,
+        "mime": "image/webp"
+      }
+    },
+    "/assets/wisaa-visuals/wisaa-motion.css": {
+      "fetchStatus": 200,
+      "contentType": "text/css; charset=utf-8",
+      "etag": "W/\"ort-_xHmnoA6MZ4p\"",
+      "bytes": 32105,
+      "seenInBrowser": {
+        "status": 200,
+        "mime": "text/css"
+      }
+    },
+    "/assets/wisaa-visuals/wisaa-motion.js": {
+      "fetchStatus": 200,
+      "contentType": "application/javascript; charset=utf-8",
+      "etag": "W/\"d35-oIRUhhnEHH0L\"",
+      "bytes": 16961,
+      "seenInBrowser": {
+        "status": 200,
+        "mime": "application/javascript"
+      }
+    }
+  },
+  "desktopLight": {
+    "landing": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "وِساع — اختبارك من الفكرة إلى الورقة، والتصحيح بلقطة",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [
+        255,
+        255,
+        255
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(6, 26, 23)",
+          "lum": 22
+        },
+        "svgFound": true,
+        "svgColor": "rgb(255, 255, 255)",
+        "textFill": "rgb(255, 255, 255)",
+        "textFillLum": 255,
+        "brandColorLum": 255,
+        "brandInkVar": "#0b2f2b"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header ws-header",
+          "height": 71,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "ws-icon-btn",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [
+        {
+          "src": "/assets/wisaa-visuals/hero-exam-studio.webp",
+          "complete": true,
+          "naturalWidth": 1100,
+          "naturalHeight": 821,
+          "visible": true,
+          "rect": {
+            "top": 179,
+            "bottom": 554,
+            "width": 503,
+            "height": 375
+          }
+        },
+        {
+          "src": "/assets/wisaa-visuals/analytics-blueprint.webp",
+          "complete": true,
+          "naturalWidth": 1100,
+          "naturalHeight": 614,
+          "visible": true,
+          "rect": {
+            "top": 1986,
+            "bottom": 2155,
+            "width": 272,
+            "height": 169
+          }
+        }
+      ],
+      "fabInfo": {
+        "present": false,
+        "visible": false,
+        "collisions": []
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    },
+    "home": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "الرئيسية — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(7, 31, 28)",
+          "lum": 26
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [
+        {
+          "src": "/assets/wisaa-visuals/analytics-blueprint.webp",
+          "complete": true,
+          "naturalWidth": 1100,
+          "naturalHeight": 614,
+          "visible": true,
+          "rect": {
+            "top": 119,
+            "bottom": 418,
+            "width": 534,
+            "height": 300
+          }
+        }
+      ],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    },
+    "browse": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "المنهج — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [
+        255,
+        255
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(7, 31, 28)",
+          "lum": 26
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    },
+    "browse-unit": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "الأعداد والنسب — الرياضيات — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(7, 31, 28)",
+          "lum": 26
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    },
+    "model-print": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "الطباعة — الأعداد والنسب — نموذج 1 — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(7, 31, 28)",
+          "lum": 26
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    },
+    "create": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "ماذا تريد أن تنشئ؟ — أنشئ نموذجك — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgba(255, 255, 255, 0.95)",
+          "lum": 255
+        },
+        "svgFound": true,
+        "svgColor": "rgb(255, 255, 255)",
+        "textFill": "none",
+        "textFillLum": null,
+        "brandColorLum": 255,
+        "brandInkVar": "#0b2f2b"
+      },
+      "headers": [
+        {
+          "cls": "cw-top wz-top",
+          "height": 65,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "cw-round",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": false,
+        "visible": false,
+        "collisions": []
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    },
+    "blueprint": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "مُنشئ جدول المواصفات — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(255, 255, 255)",
+          "lum": 255
+        },
+        "svgFound": false,
+        "svgColor": null,
+        "textFill": null,
+        "textFillLum": null,
+        "brandColorLum": null,
+        "brandInkVar": "#0b2f2b"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        },
+        {
+          "cls": "bp-tool-head",
+          "height": 70,
+          "top": 174
+        },
+        {
+          "cls": "bp-a4-head",
+          "height": 115,
+          "top": 432
+        }
+      ],
+      "headerCount": 3,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    },
+    "builder": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "مُجمّع الاختبارات الذكي — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [
+        255,
+        255
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(7, 31, 28)",
+          "lum": 26
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        },
+        {
+          "cls": "bp-tool-head",
+          "height": 70,
+          "top": 174
+        }
+      ],
+      "headerCount": 2,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    },
+    "analytics": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "النتائج والشهادات — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [
+        255,
+        255
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(7, 31, 28)",
+          "lum": 26
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [
+          {
+            "tag": "INPUT",
+            "id": "forms-max",
+            "cls": "wisaa-input",
+            "overlapPx": {
+              "x": 41,
+              "y": 40
+            },
+            "rect": {
+              "top": 738,
+              "bottom": 784,
+              "left": 53,
+              "right": 604
+            }
+          }
+        ],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    },
+    "reports": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "التقارير والشواهد — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [
+        255,
+        255,
+        255
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(7, 31, 28)",
+          "lum": 26
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    },
+    "language-lab": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "مختبر الكلمات — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(7, 31, 28)",
+          "lum": 26
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": false,
+        "collisions": []
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    },
+    "initiatives": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "المبادرات التفاعلية — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [
+        253,
+        252
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(7, 31, 28)",
+          "lum": 26
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [
+        {
+          "src": "/assets/wisaa-visuals/initiative-archive.webp",
+          "complete": true,
+          "naturalWidth": 1100,
+          "naturalHeight": 614,
+          "visible": true,
+          "rect": {
+            "top": 452,
+            "bottom": 640,
+            "width": 601,
+            "height": 188
+          }
+        },
+        {
+          "src": "/assets/wisaa-visuals/initiative-water.webp",
+          "complete": true,
+          "naturalWidth": 1100,
+          "naturalHeight": 614,
+          "visible": true,
+          "rect": {
+            "top": 452,
+            "bottom": 640,
+            "width": 601,
+            "height": 188
+          }
+        }
+      ],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [
+          {
+            "tag": "ARTICLE",
+            "id": "",
+            "cls": "wi-card wi-card--water wi-card--illustra",
+            "overlapPx": {
+              "x": 66,
+              "y": 40
+            },
+            "rect": {
+              "top": 451,
+              "bottom": 901,
+              "left": 28,
+              "right": 631
+            }
+          }
+        ],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    },
+    "pro": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "وِساع برو — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [
+        255,
+        255,
+        252,
+        255
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(7, 31, 28)",
+          "lum": 26
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [
+          {
+            "tag": "ARTICLE",
+            "id": "",
+            "cls": "sp-plan",
+            "overlapPx": {
+              "x": 66,
+              "y": 17
+            },
+            "rect": {
+              "top": 355,
+              "bottom": 759,
+              "left": 28,
+              "right": 323
+            }
+          }
+        ],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    },
+    "review": {
+      "theme": "light",
+      "dir": "rtl",
+      "title": "بوابة التحكيم البشري واعتماد الأسئلة — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(252, 252, 249)",
+        "lum": 252
+      },
+      "bodyTextLum": 39,
+      "cardLums": [
+        245,
+        245,
+        245,
+        245,
+        245,
+        245
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(252, 252, 249)",
+          "lum": 252
+        },
+        "svgFound": false,
+        "svgColor": null,
+        "textFill": null,
+        "textFillLum": null,
+        "brandColorLum": null,
+        "brandInkVar": "#0b2f2b"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 2,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [
+          {
+            "tag": "ARTICLE",
+            "id": "",
+            "cls": "rv-track-card rv-track-card--teal is-cli",
+            "overlapPx": {
+              "x": 45,
+              "y": 40
+            },
+            "rect": {
+              "top": 715,
+              "bottom": 844,
+              "left": 49,
+              "right": 435
+            }
+          }
+        ],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "cspViolations": [],
+      "httpErrors": []
+    }
+  },
+  "desktopDark": {
+    "landing": {
+      "theme": "dark",
+      "dir": "rtl",
+      "title": "وِساع — اختبارك من الفكرة إلى الورقة، والتصحيح بلقطة",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(7, 18, 16)",
+        "lum": 16
+      },
+      "bodyTextLum": 249,
+      "cardLums": [
+        16,
+        16,
+        16
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(6, 26, 23)",
+          "lum": 22
+        },
+        "svgFound": true,
+        "svgColor": "rgb(255, 255, 255)",
+        "textFill": "rgb(255, 255, 255)",
+        "textFillLum": 255,
+        "brandColorLum": 255,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header ws-header",
+          "height": 71,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "ws-icon-btn",
+          "aria": "المظهر: داكن — اضغط للتبديل إلى: فاتح"
+        }
+      ],
+      "imgs": [
+        {
+          "src": "/assets/wisaa-visuals/hero-exam-studio.webp",
+          "complete": true,
+          "naturalWidth": 1100,
+          "naturalHeight": 821,
+          "visible": true,
+          "rect": {
+            "top": 179,
+            "bottom": 554,
+            "width": 503,
+            "height": 375
+          }
+        },
+        {
+          "src": "/assets/wisaa-visuals/analytics-blueprint.webp",
+          "complete": true,
+          "naturalWidth": 1100,
+          "naturalHeight": 614,
+          "visible": true,
+          "rect": {
+            "top": 1978,
+            "bottom": 2148,
+            "width": 272,
+            "height": 169
+          }
+        }
+      ],
+      "fabInfo": {
+        "present": false,
+        "visible": false,
+        "collisions": []
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "httpErrors": []
+    },
+    "home": {
+      "theme": "dark",
+      "dir": "rtl",
+      "title": "الرئيسية — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(7, 18, 16)",
+        "lum": 16
+      },
+      "bodyTextLum": 249,
+      "cardLums": [
+        26,
+        26,
+        26,
+        26,
+        26,
+        26
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(4, 13, 11)",
+          "lum": 11
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: داكن — اضغط للتبديل إلى: فاتح"
+        }
+      ],
+      "imgs": [
+        {
+          "src": "/assets/wisaa-visuals/analytics-blueprint.webp",
+          "complete": true,
+          "naturalWidth": 1100,
+          "naturalHeight": 614,
+          "visible": true,
+          "rect": {
+            "top": 119,
+            "bottom": 418,
+            "width": 534,
+            "height": 300
+          }
+        }
+      ],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "httpErrors": []
+    },
+    "browse": {
+      "theme": "dark",
+      "dir": "rtl",
+      "title": "المنهج — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(7, 18, 16)",
+        "lum": 16
+      },
+      "bodyTextLum": 249,
+      "cardLums": [
+        26,
+        26
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(4, 13, 11)",
+          "lum": 11
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: داكن — اضغط للتبديل إلى: فاتح"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "httpErrors": []
+    },
+    "initiatives": {
+      "theme": "dark",
+      "dir": "rtl",
+      "title": "المبادرات التفاعلية — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(7, 18, 16)",
+        "lum": 16
+      },
+      "bodyTextLum": 249,
+      "cardLums": [
+        16,
+        16
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(4, 13, 11)",
+          "lum": 11
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: داكن — اضغط للتبديل إلى: فاتح"
+        }
+      ],
+      "imgs": [
+        {
+          "src": "/assets/wisaa-visuals/initiative-archive.webp",
+          "complete": true,
+          "naturalWidth": 1100,
+          "naturalHeight": 614,
+          "visible": true,
+          "rect": {
+            "top": 450,
+            "bottom": 638,
+            "width": 601,
+            "height": 188
+          }
+        },
+        {
+          "src": "/assets/wisaa-visuals/initiative-water.webp",
+          "complete": true,
+          "naturalWidth": 1100,
+          "naturalHeight": 614,
+          "visible": true,
+          "rect": {
+            "top": 450,
+            "bottom": 638,
+            "width": 601,
+            "height": 188
+          }
+        }
+      ],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [
+          {
+            "tag": "ARTICLE",
+            "id": "",
+            "cls": "wi-card wi-card--water wi-card--illustra",
+            "overlapPx": {
+              "x": 66,
+              "y": 40
+            },
+            "rect": {
+              "top": 449,
+              "bottom": 896,
+              "left": 28,
+              "right": 631
+            }
+          }
+        ],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "httpErrors": []
+    },
+    "pro": {
+      "theme": "dark",
+      "dir": "rtl",
+      "title": "وِساع برو — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(7, 18, 16)",
+        "lum": 16
+      },
+      "bodyTextLum": 249,
+      "cardLums": [
+        26,
+        26,
+        16,
+        26
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(4, 13, 11)",
+          "lum": 11
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: داكن — اضغط للتبديل إلى: فاتح"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [
+          {
+            "tag": "ARTICLE",
+            "id": "",
+            "cls": "sp-plan",
+            "overlapPx": {
+              "x": 66,
+              "y": 15
+            },
+            "rect": {
+              "top": 354,
+              "bottom": 757,
+              "left": 28,
+              "right": 323
+            }
+          }
+        ],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "httpErrors": []
+    },
+    "language-lab": {
+      "theme": "dark",
+      "dir": "rtl",
+      "title": "مختبر الكلمات — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(7, 18, 16)",
+        "lum": 16
+      },
+      "bodyTextLum": 249,
+      "cardLums": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(4, 13, 11)",
+          "lum": 11
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: داكن — اضغط للتبديل إلى: فاتح"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": false,
+        "collisions": []
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "httpErrors": []
+    },
+    "create": {
+      "theme": "dark",
+      "dir": "rtl",
+      "title": "ماذا تريد أن تنشئ؟ — أنشئ نموذجك — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(7, 18, 16)",
+        "lum": 16
+      },
+      "bodyTextLum": 249,
+      "cardLums": [],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgba(7, 18, 16, 0.95)",
+          "lum": 16
+        },
+        "svgFound": true,
+        "svgColor": "rgb(5, 18, 16)",
+        "textFill": "none",
+        "textFillLum": null,
+        "brandColorLum": 15,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "cw-top wz-top",
+          "height": 65,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "cw-round",
+          "aria": "المظهر: داكن — اضغط للتبديل إلى: فاتح"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": false,
+        "visible": false,
+        "collisions": []
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "httpErrors": []
+    },
+    "analytics": {
+      "theme": "dark",
+      "dir": "rtl",
+      "title": "النتائج والشهادات — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(7, 18, 16)",
+        "lum": 16
+      },
+      "bodyTextLum": 249,
+      "cardLums": [
+        26,
+        26
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(4, 13, 11)",
+          "lum": 11
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: داكن — اضغط للتبديل إلى: فاتح"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [
+          {
+            "tag": "INPUT",
+            "id": "forms-max",
+            "cls": "wisaa-input",
+            "overlapPx": {
+              "x": 41,
+              "y": 36
+            },
+            "rect": {
+              "top": 733,
+              "bottom": 778,
+              "left": 53,
+              "right": 604
+            }
+          }
+        ],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "httpErrors": []
+    },
+    "reports": {
+      "theme": "dark",
+      "dir": "rtl",
+      "title": "التقارير والشواهد — وِساع",
+      "hasUpgradePhrase": false,
+      "overflowPx": 0,
+      "scrollW": 1280,
+      "clientW": 1280,
+      "bodyBg": {
+        "str": "rgb(7, 18, 16)",
+        "lum": 16
+      },
+      "bodyTextLum": 249,
+      "cardLums": [
+        26,
+        26,
+        26
+      ],
+      "footerLogo": {
+        "footerBg": {
+          "str": "rgb(4, 13, 11)",
+          "lum": 11
+        },
+        "svgFound": true,
+        "svgColor": "rgb(240, 253, 250)",
+        "textFill": "rgb(240, 253, 250)",
+        "textFillLum": 250,
+        "brandColorLum": 250,
+        "brandInkVar": "#f0fdfa"
+      },
+      "headers": [
+        {
+          "cls": "wisaa-header wisaa-app-top",
+          "height": 94,
+          "top": 0
+        }
+      ],
+      "headerCount": 1,
+      "themeToggles": [
+        {
+          "id": "wisaa-theme-toggle",
+          "cls": "wisaa-icon-btn",
+          "aria": "المظهر: داكن — اضغط للتبديل إلى: فاتح"
+        }
+      ],
+      "imgs": [],
+      "fabInfo": {
+        "present": true,
+        "visible": true,
+        "collisions": [],
+        "rect": {
+          "left": 18,
+          "right": 93,
+          "top": 742,
+          "bottom": 782
+        }
+      },
+      "motionCssLoaded": true,
+      "motionJsLoaded": true,
+      "consoleErrors": [],
+      "exceptions": [],
+      "httpErrors": []
+    }
+  },
+  "themeToggleLive": {
+    "clickedSequence": [
+      "dark"
+    ],
+    "reachedDark": true
+  },
+  "mobile390": {
+    "landing": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    },
+    "home": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    },
+    "browse": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    },
+    "browse-unit": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    },
+    "model-print": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    },
+    "create": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    },
+    "blueprint": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    },
+    "builder": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [
+        {
+          "tag": "SELECT",
+          "id": "bld-subject",
+          "cls": "wisaa-select",
+          "overlapPx": {
+            "x": 57,
+            "y": 29
+          },
+          "rect": {
+            "top": 719,
+            "bottom": 761,
+            "left": 27,
+            "right": 363
+          }
+        }
+      ],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    },
+    "analytics": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    },
+    "reports": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    },
+    "language-lab": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    },
+    "initiatives": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [
+        {
+          "tag": "ARTICLE",
+          "id": "",
+          "cls": "wi-card wi-card--manuscript wi-card--ill",
+          "overlapPx": {
+            "x": 72,
+            "y": 38
+          },
+          "rect": {
+            "top": 652,
+            "bottom": 1228,
+            "left": 12,
+            "right": 378
+          }
+        }
+      ],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    },
+    "pro": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [
+        {
+          "tag": "ARTICLE",
+          "id": "",
+          "cls": "sp-plan",
+          "overlapPx": {
+            "x": 72,
+            "y": 38
+          },
+          "rect": {
+            "top": 555,
+            "bottom": 908,
+            "left": 12,
+            "right": 378
+          }
+        }
+      ],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    },
+    "review": {
+      "overflowPx": 0,
+      "scrollW": 390,
+      "clientW": 390,
+      "fabTopCollisions": [],
+      "fabBottomCollisions": [],
+      "consoleErrors": [],
+      "httpErrors": []
+    }
+  },
+  "tablet768": {
+    "landing": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": []
+    },
+    "home": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": []
+    },
+    "browse": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": []
+    },
+    "browse-unit": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": []
+    },
+    "model-print": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": []
+    },
+    "create": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": []
+    },
+    "blueprint": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": []
+    },
+    "builder": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": []
+    },
+    "analytics": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": [
+        {
+          "tag": "TEXTAREA",
+          "id": "noor-paste-input",
+          "cls": "wisaa-textarea",
+          "overlapPx": {
+            "x": 25,
+            "y": 38
+          },
+          "rect": {
+            "top": 890,
+            "bottom": 1075,
+            "left": 59,
+            "right": 709
+          }
+        }
+      ]
+    },
+    "reports": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": []
+    },
+    "language-lab": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": []
+    },
+    "initiatives": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": [
+        {
+          "tag": "ARTICLE",
+          "id": "",
+          "cls": "wi-card wi-card--water wi-card--illustra",
+          "overlapPx": {
+            "x": 67,
+            "y": 38
+          },
+          "rect": {
+            "top": 868,
+            "bottom": 1312,
+            "left": 18,
+            "right": 750
+          }
+        }
+      ]
+    },
+    "pro": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": [
+        {
+          "tag": "ARTICLE",
+          "id": "",
+          "cls": "sp-plan",
+          "overlapPx": {
+            "x": 67,
+            "y": 38
+          },
+          "rect": {
+            "top": 799,
+            "bottom": 1164,
+            "left": 18,
+            "right": 377
+          }
+        }
+      ]
+    },
+    "review": {
+      "overflowPx": 0,
+      "scrollW": 768,
+      "clientW": 768,
+      "fabCollisions": [
+        {
+          "tag": "ARTICLE",
+          "id": "",
+          "cls": "rv-track-card rv-track-card--rose is-cli",
+          "overlapPx": {
+            "x": 46,
+            "y": 38
+          },
+          "rect": {
+            "top": 892,
+            "bottom": 1020,
+            "left": 39,
+            "right": 378
+          }
+        }
+      ]
+    }
+  },
+  "specificAssertions": {
+    "signedInAccountBar": "مرحبًا معلم الفحص المحلي أ · مساحتي الشخصيةباقة المعلم",
+    "browse": {
+      "hasSearch": true,
+      "hasQiyas27": true,
+      "miniA4Count": 0,
+      "oldSkeletonI": 0
+    },
+    "browseUnit": {
+      "hasUnitLabel": true,
+      "visibleCardCount": 8,
+      "minCardHeight": 285,
+      "miniA4StemsCount": 8,
+      "sampleStem": "ما ناتج (-10) + 3؟"
+    },
+    "modelPrint": {
+      "hasStickyPreview": true,
+      "stickyCls": "wc-print-preview"
+    },
+    "create": {
+      "hasNeedsLoginText": false,
+      "modeCards": 0
+    },
+    "languageLab": {
+      "headerCount": 1,
+      "visHeaders": 1,
+      "themeBtns": [
+        {
+          "id": "wisaa-theme-toggle",
+          "aria": "المظهر: تلقائي حسب الجهاز — اضغط للتبديل إلى: داكن",
+          "text": ""
+        }
+      ],
+      "hasFlashcardSvg": true,
+      "fcSvgSize": {
+        "w": 68,
+        "h": 68
+      },
+      "hasOldTtsDevJargon": false
+    },
+    "initiatives": {
+      "imgs": [
+        {
+          "src": "/assets/wisaa-visuals/initiative-archive.webp",
+          "naturalWidth": 1100,
+          "width": 601,
+          "cardWidth": 603,
+          "fillRatio": 1,
+          "top": 452,
+          "bottom": 640,
+          "aboveFold800": true
+        },
+        {
+          "src": "/assets/wisaa-visuals/initiative-water.webp",
+          "naturalWidth": 1100,
+          "width": 601,
+          "cardWidth": 603,
+          "fillRatio": 1,
+          "top": 452,
+          "bottom": 640,
+          "aboveFold800": true
+        }
+      ],
+      "cards": [
+        {
+          "title": "لغز المخطوطة الضائعة",
+          "top": 451,
+          "bottom": 901,
+          "startsAboveFold": true
+        },
+        {
+          "title": "مهمة ترشيد المياه في مدرستنا",
+          "top": 451,
+          "bottom": 901,
+          "startsAboveFold": true
+        }
+      ],
+      "hasWisaaV1DevText": false,
+      "hasGuestLoginPromptWhenSignedIn": false
+    },
+    "pro": {
+      "hasTierLimits": false,
+      "hasExpiredRaw": false,
+      "cardCount": 4,
+      "cardRects": [
+        {
+          "text": "المجاني",
+          "top": 355,
+          "bottom": 759,
+          "visibleAbove800": true
+        },
+        {
+          "text": "المعلم — شهري",
+          "top": 355,
+          "bottom": 759,
+          "visibleAbove800": true
+        },
+        {
+          "text": "المعلم — سنوي",
+          "top": 355,
+          "bottom": 759,
+          "visibleAbove800": true
+        },
+        {
+          "text": "المدرسة",
+          "top": 355,
+          "bottom": 759,
+          "visibleAbove800": true
+        }
+      ]
+    }
+  },
+  "defects": [
+    "DARK create: footer logo ink luminance too low (15) — info={\"footerBg\":{\"str\":\"rgba(7, 18, 16, 0.95)\",\"lum\":16},\"svgFound\":true,\"svgColor\":\"rgb(5, 18, 16)\",\"textFill\":\"none\",\"textFillLum\":null,\"brandColorLum\":15,\"brandInkVar\":\"#f0fdfa\"}"
+  ]
+}

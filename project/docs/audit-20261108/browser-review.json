@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-08",
+  "environment": "managed local preview through cloud browser",
+  "mobileViewports": [360, 390],
+  "measuredRoutesWithoutHorizontalOverflow": ["/", "/create-test", "/help"],
+  "helpFinalMeasurements": [
+    {"viewport": 360, "documentWidth": 345, "overflowPx": 0, "readyState": "complete"},
+    {"viewport": 390, "documentWidth": 375, "overflowPx": 0, "readyState": "complete"}
+  ],
+  "helpTeacherFilter": "observed pressed with teacher guidance displayed",
+  "paperPreview": [
+    {"scope": "grade 3 mathematics", "questions": 10, "layout": "sidebar answer bubbles", "pages": 3, "status": "completed"},
+    {"scope": "grade 6 reading", "questions": 10, "layout": "monochrome", "pages": 7, "status": "completed with reading passages"}
+  ],
+  "guestTeacherControls": "login required observed",
+  "hostedReview": "native deployment succeeded; browser stopped at ChatGPT sign-in",
+  "physicalAndroidDownload": "not verified",
+  "physicalPrinter": "not verified",
+  "finalScreenshot": "capture timed out; no image artifact asserted",
+  "previewBuildLimit": "Final CPU-budget monochrome scheduling change was verified by pixel equivalence tests and full release checks, not by a fresh browser preview."
+}

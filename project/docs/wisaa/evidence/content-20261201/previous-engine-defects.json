@@ -1,0 +1,14 @@
+{
+  "comparedAt": "2026-12-01",
+  "method": "Ran HEAD (05509b8) content-engine.mjs / grading-engine.mjs against the 25 samples in question-samples.mjs, then the current files.",
+  "previousBehaviour": {
+    "bubbleSheetSlots": "always 60 (Math.max(items, min(60, capacity))) — for a 25-item test with only 4 bubble-able single-answer items it reported 60 slots; for >60 items it reported more slots than the 60-answer strip holds",
+    "multiSelectKey": "correctOptionId null; correctSlotLetter was the raw id array, not letters",
+    "legacyCorrectIndex": "pools that carry a 0-based `correct` index (Nafes bank shape) produced correctOptionId null in every form",
+    "sixOptionLetters": "letters array stopped at هـ; 6th option key letter was undefined in form A",
+    "objectOptionsWithoutId": "kept without id, so correctOptionId could be undefined",
+    "graderMismatchesOn25Samples": 7,
+    "graderMismatchDetail": ["reading_comprehension and listening graded by whole-object JSON equality (no per-sub-question scoring, no partial sum)", "branching_story path array compared to key array by JSON equality (correct path scored 0)", "image_completion fell through to JSON equality (accepted answers ignored)", "color_quantity fell through to JSON equality (count of coloured cells ignored)", "letter_tracing auto-scored 0 as 'graded' instead of pending teacher check", "harakat_practice: response given as option text was not matched to an option-id key"]
+  },
+  "currentBehaviour": "scripts/check-wisaa-question-types.mjs — 32/32 checks pass; see question-types.json"
+}

@@ -1,0 +1,395 @@
+{
+  "generatedAt": "2026-12-18T00:34:32.799Z",
+  "method": "Real Chrome Headless CDP Interactive Browser E2E against dev-public81-draft.mjs --teacher-qa --plan-qa",
+  "totalSteps": 34,
+  "passedSteps": 34,
+  "failedSteps": 0,
+  "steps": [
+    {
+      "name": "E2E-00 guest loads have zero 4xx, /wisaa/login guest UI, friendly 404, and /key 401 gate",
+      "ok": true,
+      "ms": 8259,
+      "detail": {
+        "guest4xx": 0,
+        "status404": 404,
+        "keyGuestStatus": 401
+      }
+    },
+    {
+      "name": "E2E-01 sign in as local QA teacher-a and verify /wisaa/home app home & smart search",
+      "ok": true,
+      "ms": 2737,
+      "detail": {
+        "accountText": "مرحبًا معلم الفحص المحلي أباقة المعلممساحتي الشخصيةتبديل الحسابخروج",
+        "searchCount": 6
+      }
+    },
+    {
+      "name": "E2E-02 Studio parse (2س+3=11 -> 4), build 4 forms, save assigned assessment",
+      "ok": true,
+      "ms": 1200,
+      "detail": {
+        "shareCode": "GTVS9AUK",
+        "examHref": "/wisaa/exam?code=GTVS9AUK"
+      }
+    },
+    {
+      "name": "E2E-03 Student /wisaa/exam solve & submit via share code (AI FAB hidden)",
+      "ok": true,
+      "ms": 864,
+      "detail": {
+        "resultText": "تم تسليم الاختبار بنجاح. رقم التسليم: sub_56971c77e3b7523bd160c5655267c6e5تم تسليم الاختبار وتصحيحه آليًا بالكامل.الدرجة النهائية: 1 / 2 (50"
+      }
+    },
+    {
+      "name": "E2E-04 Studio view student submission & build Connected Intervention + Word Workbook + Report",
+      "ok": true,
+      "ms": 1038,
+      "detail": {
+        "workbookHref": "/api/wisaa/plans/ent_e4313df699ece40c9288e8b6675bb0f1/workbook.docx"
+      }
+    },
+    {
+      "name": "E2E-04b Studio + Exam manual rubric grading (empty-score guard, audit trail, connectBtn unlock)",
+      "ok": true,
+      "ms": 2243,
+      "detail": {
+        "graded": true,
+        "unlocked": true
+      }
+    },
+    {
+      "name": "E2E-04c /wisaa/analytics saved remedial plans, short-note guard & remeasurement UI",
+      "ok": true,
+      "ms": 740,
+      "detail": {
+        "plansLoaded": true,
+        "shortNoteGuarded": true,
+        "executionLogged": true
+      }
+    },
+    {
+      "name": "E2E-05 /wisaa/learn interactive item + 6-stage Writing Coach + 3-tier Differentiation",
+      "ok": true,
+      "ms": 1802,
+      "detail": {
+        "feedback": "غير صحيح بعد — أُضيف إلى دفتر الأخطاء بموعد مراجعة.الشرح: 7 ",
+        "draftCount": 1,
+        "diffCards": 3
+      }
+    },
+    {
+      "name": "E2E-06 /wisaa/language-lab LTR alphabet grid + hero flashcard + interactive curriculum round",
+      "ok": true,
+      "ms": 1094,
+      "detail": {
+        "roundRes": "النتيجة: 1 / 4 — الحالة: مكتمل (تحتاج محاولة مستقلة كاملة للإتقان)",
+        "progText": "تمت المعاينة: ٠استُمع إليه: ٠مكتمل: ١إتقان مستقل: ٠"
+      }
+    },
+    {
+      "name": "E2E-07 /wisaa/teacher-tools save QR performance evidence & community library item",
+      "ok": true,
+      "ms": 1065,
+      "detail": {
+        "recFound": true,
+        "hasDataRecordType": true,
+        "libFound": true,
+        "lifecyclePanelOk": true
+      }
+    },
+    {
+      "name": "E2E-08 /wisaa/reports create report draft & verify provenance table",
+      "ok": true,
+      "ms": 1042,
+      "detail": {
+        "hasProvenance": true,
+        "uploadParsed": true
+      }
+    },
+    {
+      "name": "E2E-08b /wisaa/family teacher pairing code -> guardian claim -> child-only digest & prefs",
+      "ok": true,
+      "ms": 876,
+      "detail": {
+        "codeText": "FAM-B6FUJVPX",
+        "digestOk": true
+      }
+    },
+    {
+      "name": "E2E-09 /wisaa/live/host create & start live session with joinCode, displayCode, SVG QR & camera card scan UI",
+      "ok": true,
+      "ms": 1423,
+      "detail": {
+        "joinCode": "946651",
+        "displayCode": "H4C9JQXT",
+        "cardScanVisible": true,
+        "qrCount": true
+      }
+    },
+    {
+      "name": "E2E-09b /wisaa landing & /wisaa/pro real facts and live plan-status (no invented prices)",
+      "ok": true,
+      "ms": 1434,
+      "detail": {
+        "landingOk": true,
+        "entText": "باقتك الحالية: المعلمالمساعد: ٢٠ / يوم · الشهادات: حتى ٢٠٠"
+      }
+    },
+    {
+      "name": "E2E-09c /wisaa/browse -> /wisaa/model/<id>/play checks answer via server with zero key leak",
+      "ok": true,
+      "ms": 1227,
+      "detail": {
+        "items": 10,
+        "feedback": "إجابة غير صحيحة — الصحيح: د) 1.45نكتب1.8 = 1.80 ونحاذي المنا"
+      }
+    },
+    {
+      "name": "E2E-09d /wisaa/create 3-phase wizard -> parse -> Phase 3 A4 preview (no hardcoded Ministry header)",
+      "ok": true,
+      "ms": 1204,
+      "detail": {
+        "parsedInPhase3": true,
+        "nonOfficialHeader": true
+      }
+    },
+    {
+      "name": "E2E-09e /wisaa/language-lab sub-pages (26 letters, 44 phonemes, 1,728 words / 35 levels, rounds)",
+      "ok": true,
+      "ms": 1952,
+      "detail": {
+        "letterCount": 26,
+        "soundCount": 44,
+        "wordLevels": 35
+      }
+    },
+    {
+      "name": "E2E-09f parity r2: /wisaa/login signed-in, /key sheet, named copies, kind filter, report API, 3-way theme & sound modal",
+      "ok": true,
+      "ms": 2275,
+      "detail": {
+        "signedName": "مرحبًا معلم الفحص المحلي أ",
+        "cycle": [
+          "auto",
+          "dark",
+          "light",
+          "auto"
+        ],
+        "keyStatus": 200,
+        "repPii": 400,
+        "repOk": 201,
+        "pairBtn": true
+      }
+    },
+    {
+      "name": "E2E-09g blueprint, smart builder, 12-grade/Masarat/Finals/Central/Qiyas hubs & timed exam simulation",
+      "ok": true,
+      "ms": 5366,
+      "detail": {
+        "bpRows": 4,
+        "bldCount": 20,
+        "teacherKeyOk": true,
+        "timerTxt": "٢٠:٠٠",
+        "skillsCount": 10,
+        "retryMissed": false
+      }
+    },
+    {
+      "name": "E2E-09h /wisaa/review SME workbench, STEP listening player + transcript gating, Word Lab recording studio",
+      "ok": true,
+      "ms": 2837,
+      "detail": {
+        "approvedPersisted": 1,
+        "ledgerDecisions": 1,
+        "stepClip": "step-listen-1",
+        "transcriptGated": true,
+        "studioOk": true
+      }
+    },
+    {
+      "name": "E2E-09i /wisaa/initiatives hub, both flagships (Reading Mystery & Water Conservation), audio MP3s, D1 checkpoint/resume & exam-free report",
+      "ok": true,
+      "ms": 3980,
+      "detail": {
+        "flagshipCount": 2,
+        "resumeCode": "RES-AP2R-REYJ",
+        "resumedNode": "rm_optimal_confirm",
+        "waterSvg": true,
+        "reportGenerated": true
+      }
+    },
+    {
+      "name": "E2E-10a 390px mobile drawer #wisaa-drawer-account-bar hydrated with real school name (no sch-up), scope switcher & logout",
+      "ok": true,
+      "ms": 740,
+      "detail": {
+        "opts": [
+          "مساحتي الشخصية"
+        ],
+        "memberships": 0
+      }
+    },
+    {
+      "name": "E2E-10b /wisaa/analytics 4-theme certificates, single criterion, #cert-count-pill duplicates & clean iframe fonts",
+      "ok": true,
+      "ms": 1839,
+      "detail": {
+        "dupPill": "٣ مستحقين · تنبيه: ١ مكرر",
+        "certCards": 3,
+        "critOccurrences": 3,
+        "consoleErrorsDelta": 0
+      }
+    },
+    {
+      "name": "E2E-10c /wisaa/analytics Noor analysis -> SVG charts + .wsnap-chip chips + 1-click Populate Certificates",
+      "ok": true,
+      "ms": 268,
+      "detail": {
+        "donut": true,
+        "hist": true,
+        "chips": 5,
+        "popText": "تعبئة المتفوقين في الشهادات (١)",
+        "populatedCount": 1
+      }
+    },
+    {
+      "name": "E2E-10d Ctrl+K command palette (Quick Actions + wisaa_recent_pages + arrows + Esc) & ? shortcuts modal",
+      "ok": true,
+      "ms": 682,
+      "detail": {
+        "paletteItems": 20,
+        "shortcutsRows": 9
+      }
+    },
+    {
+      "name": "E2E-10e /wisaa/grading ZipGrade OMR Studio: #omr-form-code in grid, camera modal fallback, ambiguity resolver & batch queue",
+      "ok": true,
+      "ms": 659,
+      "detail": {
+        "inGrid": true,
+        "camStatus": "جارٍ تشغيل الكاميرا الخلفية…",
+        "resolverRows": 2,
+        "liveScore": "الدرجة المباشرة: ١٩ / ٢٠ (٩٥٪)تم حسم ١ من ٢ مواضع "
+      }
+    },
+    {
+      "name": "E2E-10f /wisaa/live/join?code= + /wisaa/live/display?pair= (4-shape tiles, 1 <h1>, zero student names, polling stops on end)",
+      "ok": true,
+      "ms": 8310,
+      "detail": {
+        "tileCount": 3,
+        "displayH1": 1,
+        "leaksStudentName": false,
+        "pollsAfterEnd": 0
+      }
+    },
+    {
+      "name": "E2E-10g /wisaa/student #wc-student-cockpit & /wisaa/model/.../play Practice Calculator (absent in mode=exam)",
+      "ok": true,
+      "ms": 1770,
+      "detail": {
+        "cockpitOk": true,
+        "calcRes": "= 12  (١٢)",
+        "examHasCalc": false
+      }
+    },
+    {
+      "name": "E2E-10h SEO/OG tags on /wisaa, HTTP 200 OG PNG, valid RTL webmanifest & /wisaa/sw.js with Service-Worker-Allowed",
+      "ok": true,
+      "ms": 117,
+      "detail": {
+        "ogBytes": 450847,
+        "manifestShortcuts": 4,
+        "swAllowed": "/wisaa/"
+      }
+    },
+    {
+      "name": "E2E-10i /wisaa Play-First 4-mode playground & /wisaa/login 50/50 split with zero sidebar/footer",
+      "ok": true,
+      "ms": 1535,
+      "detail": {
+        "liveSchool": "متوسطة النخبة الرقمية",
+        "omrScore": "٨/٨ (١٠٠٪)",
+        "certRecipient": "فيصل الغامدي",
+        "certVariant": "heritage",
+        "bpChanged": true,
+        "loginLayout": {
+          "splitOk": true,
+          "sidebarCount": 0,
+          "footerCount": 0,
+          "hasThemeToggle": true
+        }
+      }
+    },
+    {
+      "name": "E2E-10j Agency workspaces: /analytics tabs+sample+certs, /school tamayoz .docx, /create AI+390px sheet, /student daily+BiDi calc, /language-lab 3D flip",
+      "ok": true,
+      "ms": 5187,
+      "detail": {
+        "certBox": {
+          "w": 409,
+          "h": 420
+        },
+        "schoolUi": {
+          "kpis": 4,
+          "heat": 8,
+          "hasExportBtn": true
+        },
+        "tamayozBytes": 52446,
+        "genRes": {
+          "status": 200,
+          "ok": true,
+          "count": 3,
+          "source": "catalog_bank"
+        },
+        "hasBidi": true,
+        "calcDocked": true,
+        "labMeta": {
+          "tier": "tts_fallback",
+          "pillH": 24
+        },
+        "flipped": true
+      }
+    },
+    {
+      "name": "E2E-10k Unified Arabic Search (Arabic digits, grade precision, synonyms, typo tolerance & Ctrl+K palette)",
+      "ok": true,
+      "ms": 695,
+      "detail": {
+        "grade6Count": 20,
+        "math6Top": "ws-p6-math-central-1",
+        "synCount": 20,
+        "typoDidYouMean": "الرياضيات",
+        "hubResults": 2,
+        "palCount": 20,
+        "palGrade6": 20
+      }
+    },
+    {
+      "name": "E2E-10l Outputs: Tamayoz guest 200 & spoof 403, Studio DOCX, Cert Print fonts, OMR Print 100%, Cards A4, BiDi math & sitemap.xml",
+      "ok": true,
+      "ms": 197,
+      "detail": {
+        "guestTamBytes": 44948,
+        "studioBytes": 51990,
+        "omrOk": true,
+        "cardsPages": 2,
+        "sheetBidiOk": true,
+        "sitemapBytes": 27755
+      }
+    },
+    {
+      "name": "E2E-11 zero native dialogs, zero uncaught JS exceptions, zero console/CORS/CSP log errors, zero HTTP 5xx",
+      "ok": true,
+      "ms": 1,
+      "detail": {
+        "dialogs": 0,
+        "exceptions": 0,
+        "consoleErrors": 0,
+        "unexpectedBrowserLogs": 0,
+        "http5xx": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,424 @@
+{
+  "reviewId": "wisaa-review-20261201",
+  "reviewedAt": "2026-12-01",
+  "branch": "wip/wisaa-20261130",
+  "baselineCommit": "05509b8",
+  "candidateCommit": "b3dcbe4",
+  "reviewerRole": "independent_reviewer",
+  "verificationMethod": "Static code inspection of b3dcbe4 vs 05509b8 plus read-only runtime reproduction against the built canonical-worker.js in isolated Miniflare/D1 and direct Node ESM execution (no product files modified; build/release scripts not executed).",
+  "summary": {
+    "verdict": "NOT_READY_FOR_MULTI_USER_PILOT",
+    "verdictAr": "غير جاهز لتجربة متعددة المستخدمين قبل إغلاق العوائق الأمنية والوظيفية",
+    "severityCounts": {
+      "BLOCKER": 4,
+      "HIGH": 8,
+      "MEDIUM": 7,
+      "LOW": 2
+    },
+    "totalFindings": 21,
+    "round1Closure": {
+      "CLOSED": 3,
+      "PARTIALLY_CLOSED": 3,
+      "OPEN": 0
+    }
+  },
+  "round1Verification": [
+    {
+      "id": "R1-F1",
+      "title": "Tenant/identity spoofing via client headers (x-wisaa-school-id, x-wisaa-user-id, oai-authenticated-user-id)",
+      "status": "CLOSED",
+      "evidence": [
+        "project/cloudflare/published81/wisaa/wisaa-http.mjs:134-155",
+        "project/cloudflare/published81/wisaa/wisaa-http.mjs:158-169",
+        "project/cloudflare/published81/classroom-account.mjs:25-46",
+        "project/cloudflare/published81/review-entry.js:373"
+      ],
+      "notes": "All legacy identity-granting headers (x-wisaa-school-id, x-wisaa-user-id, x-wisaa-role, x-wisaa-membership-revoked, oai-authenticated-user-id) were removed from wisaa/*. resolveActor() delegates authentication to kernel __Host-nafs_teacher via /api/classroom/me and authorizes school selection (X-Wisaa-School / ?school=) strictly against active D1 nafs_school_members rows. Teacher writes enforce Origin, Sec-Fetch-Site, and X-CSRF-Token. Remaining intra-school RBAC gaps on report evidence and workflow cancel are tracked as new Round-2 findings (R2-06, R2-14)."
+    },
+    {
+      "id": "R1-F2",
+      "title": "Volatile in-memory maps, D1 bypass, swallowed D1 errors, cross-tenant overwrite via client-supplied id",
+      "status": "CLOSED",
+      "evidence": [
+        "project/cloudflare/published81/wisaa/wisaa-http.mjs:44-47",
+        "project/cloudflare/published81/wisaa/wisaa-http.mjs:116-119",
+        "project/cloudflare/published81/wisaa/wisaa-reports.mjs:54,77,114-116",
+        "project/cloudflare/published81/wisaa/wisaa-workflow.mjs:92,123-131,147-153",
+        "project/cloudflare/published81/wisaa/wisaa-schema.sql:1-202",
+        "project/cloudflare/published81/review81-database.js:3"
+      ],
+      "notes": "memReports/memOps/memEntities fallback maps and silent catch{} DB wrappers were removed. Missing DB binding or SQLite/D1 errors return HTTP 503 storage_unavailable. Report and entity IDs are server-generated via newId(), operations are keyed by (scope_id, operation_id), and all queries scope by scope_id. New D1 JSON truncation and non-atomic approval writes are tracked separately in Round-2 (R2-09, R2-16)."
+    },
+    {
+      "id": "R1-F3",
+      "title": "innerHTML XSS + 'unsafe-inline' script CSP",
+      "status": "CLOSED",
+      "evidence": [
+        "project/cloudflare/published81/wisaa/wisaa-api.js:31,36-38,145,353-361",
+        "project/cloudflare/published81/wisaa/wisaa-client.js:8-21",
+        "project/cloudflare/published81/wisaa/wisaa-pages.mjs:26",
+        "project/cloudflare/published81/wisaa/wisaa-http.mjs:171-178"
+      ],
+      "notes": "WISAA_HTML_CSP enforces script-src 'self' and frame-ancestors 'none'; /api/wisaa/certificates/print enforces default-src 'none'; style-src 'unsafe-inline'; img-src data:. wisaa-client.js builds DOM exclusively with createElement/textContent/replaceChildren and safeHref() with zero innerHTML/outerHTML/insertAdjacentHTML/eval calls. Missing CSP sandbox on /api/wisaa/omr/sheet.svg is tracked in R2-02."
+    },
+    {
+      "id": "R1-F4",
+      "title": "Client-trusted exam lockout",
+      "status": "PARTIALLY_CLOSED",
+      "evidence": [
+        "project/cloudflare/published81/wisaa/wisaa-learning.mjs:26-30,45-88,129-145,154-161",
+        "project/cloudflare/published81/wisaa/question-samples.mjs:70,106,143-146,213"
+      ],
+      "notes": "Server-side wisaa_restricted_sessions now exists and blocks /learn/hint and non-restricted attempts for active restricted items. However, lockout and measurement integrity remain bypassable: (1) recordAttempt replay oracle reveals earned/correct during an active restricted exam by replaying clientAttemptId with another non-restricted itemId in practice mode (R2-03); (2) /learn/queue leaks notebook explanations during active restricted sessions (R2-03); (3) publicItem leaks subQuestions[].acceptedAnswers, partialCreditCheck, and branching outcome:'success' (R2-03); (4) hint usage is never recorded in D1 so assisted remains client-trusted (R2-10)."
+    },
+    {
+      "id": "R1-F5",
+      "title": "Report/DOCX provenance spoofing & missing transition guards/RBAC",
+      "status": "PARTIALLY_CLOSED",
+      "evidence": [
+        "project/cloudflare/published81/wisaa/wisaa-reports.mjs:71-80,94,123-178,195-240",
+        "project/cloudflare/published81/wisaa/wisaa-api.js:169-175,294-300",
+        "project/cloudflare/published81/wisaa/docx-export.mjs:335-416"
+      ],
+      "notes": "Stored report transitions, director-only approval, self-approval check, optimistic locking, and approved snapshots were implemented. However: (1) ad-hoc /api/wisaa/export/docx spreads raw request body into buildArabicDocx(), allowing showProvenance:false, pages:[...], forged footerNote, and arbitrary documentIdentity (R2-07); (2) addEvidence lacks owner/director auth and status locking, and approved exports attach live evidence rows, allowing any school teacher to mutate an approved snapshot export (R2-06); (3) any teacher can obtain templateOrigin='رسمي موثق' with any 8-character officialSourceRef that is never rendered in exports (R2-07); (4) source_changed mutates archived reports and approval snapshot writes are non-atomic (R2-16)."
+    },
+    {
+      "id": "R1-F6",
+      "title": "Deterministic engine bugs (Noor serial col, dedupe denominator, OMR fingerprint, rubric NaN, numeric unit omission) + request size limits",
+      "status": "PARTIALLY_CLOSED",
+      "evidence": [
+        "project/cloudflare/published81/wisaa/wisaa-http.mjs:51-80",
+        "project/cloudflare/published81/wisaa/analytics-engine.mjs:132-133,425,432-445",
+        "project/cloudflare/published81/wisaa/grading-engine.mjs:84-87,249-250,349-354",
+        "project/cloudflare/published81/wisaa/docx-export.mjs:97,112-119",
+        "project/cloudflare/published81/wisaa/certificates.mjs:71-76",
+        "project/cloudflare/published81/wisaa/omr-image.mjs:36,52-55,101"
+      ],
+      "notes": "Closed: streaming JSON byte cap in readJson, dedupe denominator subtraction, numeric unit omission rejection, rubric NaN check, and empty-pageHash OMR fingerprint collision guard. Still open/incomplete: (1) parseNoorTable still misparses 3-col headers/summaries ('م\\tاسم الطالبة\\tالدرجة', 'المجموع\\tالشعبة أ\\t60') as students and silently drops rows with blank scores ('1\\tأحمد علي\\t') due to .filter(c=>c!=='') (R2-15); (2) applyRubricGrade accepts '' and null as 0 and throws HTTP 500 on null entries (R2-15); (3) unauthenticated amplification bypasses request size caps in DOCX export (37,024x), certificates (maxBatch unenforced), and PNG inflateZlib (unbounded) (R2-01); (4) persisted OMR operations poison re-grading on key fixes and persist blocked sheets (R2-08)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-01",
+      "severity": "BLOCKER",
+      "category": "DoS / Resource Exhaustion",
+      "title": "Unauthenticated memory/CPU amplification across DOCX export, certificates, and PNG OMR decoding",
+      "files": [
+        "project/cloudflare/published81/wisaa/docx-export.mjs:97",
+        "project/cloudflare/published81/wisaa/docx-export.mjs:112-119",
+        "project/cloudflare/published81/wisaa/wisaa-api.js:139-164",
+        "project/cloudflare/published81/wisaa/wisaa-api.js:169-175",
+        "project/cloudflare/published81/wisaa/certificates.mjs:71-76",
+        "project/cloudflare/published81/wisaa/omr-image.mjs:36",
+        "project/cloudflare/published81/wisaa/omr-image.mjs:52-55",
+        "project/cloudflare/published81/wisaa/omr-image.mjs:101"
+      ],
+      "reproduction": "1) POST /api/wisaa/export/docx (unauthenticated) with a 2,547-byte JSON body containing 500 empty rows and row[0] of 500 zeros returned HTTP 200 with a 94,300,835-byte (94.3 MB) DOCX in 6,089 ms (37,024x amplification); 1500x1500 (~12 KB JSON) exceeds Cloudflare Workers' 128 MB RAM limit. 2) POST /api/wisaa/certificates/docx with 600 rows (> maxBatch 500) returned HTTP 200 (1,847,768 bytes) because validateCertificateBatch still maps all rows into v.items and none of the 5 certificate endpoints check v.ok; a 1 MB JSON body can pass ~250,000 rows. 3) decodePng -> inflateZlib decompresses without any output byte cap (verified: a 5,173-byte 1x1 PNG inflated 5 MB unconditionally), and MAX_PIXELS=40_000_000 permits >240 MB RAM allocation on a small compressed RGBA PNG via unauthenticated POST /api/wisaa/omr/read.",
+      "minimalFix": "Cap DOCX tables/rows/cols/total cells (e.g. maxTables=20, maxRows=500, maxCols=20, maxCells=5000); reject certificate requests with HTTP 422 when !v.ok or rows.length > maxBatch and stop mapping beyond maxBatch; stream-cap inflateZlib to height*(width*ch+1) bytes (matching zip.mjs inflateRaw) and lower MAX_PIXELS to <=12_000_000."
+    },
+    {
+      "id": "R2-02",
+      "severity": "BLOCKER",
+      "category": "Broken Core Feature / SVG Security",
+      "title": "Printable OMR answer sheet (/api/wisaa/omr/sheet.svg) is invalid XML (44 duplicate fill attributes) and lacks SVG CSP sandbox",
+      "files": [
+        "project/cloudflare/published81/wisaa/omr-sheet.mjs:173",
+        "project/cloudflare/published81/wisaa/omr-sheet.mjs:190",
+        "project/cloudflare/published81/wisaa/omr-sheet.mjs:203",
+        "project/cloudflare/published81/wisaa/omr-sheet.mjs:211-213",
+        "project/cloudflare/published81/wisaa/omr-sheet.mjs:227",
+        "project/cloudflare/published81/wisaa/omr-sheet.mjs:231",
+        "project/cloudflare/published81/wisaa/wisaa-api.js:122-128"
+      ],
+      "reproduction": "GET /api/wisaa/omr/sheet.svg?questions=20&written=1 returns Content-Type: image/svg+xml with 44 <text> elements containing duplicate fill attributes (e.g. fill=\"#222\" fill=\"#555\" on line 12 of omr-sheet-v1-sample.svg). XML 1.0 forbids duplicate attributes on an element, causing browsers to abort rendering with a fatal XML parse error ('Attribute fill redefined'). The endpoint also sets no Content-Security-Policy header (unlike review-entry.js:177,232) and reflects unbounded query strings (?title=2000+ chars).",
+      "minimalFix": "Refactor helper t() in omr-sheet.mjs to accept a fill option defaulting to '#222' instead of appending a second fill attribute; add Content-Security-Policy: default-src 'none'; sandbox and clip/validate title, school, form, and formId query parameters in wisaa-api.js."
+    },
+    {
+      "id": "R2-03",
+      "severity": "BLOCKER",
+      "category": "Exam Security / Lockout Bypass",
+      "title": "Active restricted-exam grading oracle via attempt replay, publicItem answer leaks, notebook leak, and unlimited re-attempts",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-learning.mjs:26-30",
+        "project/cloudflare/published81/wisaa/wisaa-learning.mjs:64",
+        "project/cloudflare/published81/wisaa/wisaa-learning.mjs:68-88",
+        "project/cloudflare/published81/wisaa/wisaa-learning.mjs:129-145",
+        "project/cloudflare/published81/wisaa/question-samples.mjs:70",
+        "project/cloudflare/published81/wisaa/question-samples.mjs:106",
+        "project/cloudflare/published81/wisaa/question-samples.mjs:143-146",
+        "project/cloudflare/published81/wisaa/question-samples.mjs:213"
+      ],
+      "reproduction": "Verified against canonical-worker.js: (1) Submit a restricted attempt (clientAttemptId='rx-audit-1:try1', itemId='smp-mcq', mode='restricted') -> earned:null, correct:null. Immediately replay the same clientAttemptId with a non-restricted itemId='smp-true-false' and mode='practice' -> bypasses activeRestricted() and returns {replayed:true, itemId:'smp-mcq', earned:0/1, correct:false/true} while the exam is still active. (2) POST /api/wisaa/learn/start and /restricted/start leak smp-listening subQuestions[1].acceptedAnswers, smp-matching/smp-image-sequence partialCreditCheck, and smp-branching nodes.*.outcome='success'. (3) GET /api/wisaa/learn/queue returns full explanation for previously missed items even while locked in an active restricted session. (4) Multiple attempts with distinct clientAttemptIds are accepted for the same restricted item, while attempts not prefixed with assessmentId+':' are silently omitted from submitRestricted().",
+      "minimalFix": "On clientAttemptId replay, assert existing.item_id===q.id and hide score whenever existing.mode==='restricted' and its session is active; store assessment_id on wisaa_attempts with a UNIQUE(learner_id, assessment_id, item_id) constraint for restricted attempts; switch publicItem() to an explicit field allowlist (including inside subQuestions and stripping outcome from nodes); redact explanations in learningQueue() for items in any active restricted session."
+    },
+    {
+      "id": "R2-04",
+      "severity": "BLOCKER",
+      "category": "Private-Review Deployment Compatibility",
+      "title": "private-review-adapter.js strips __Host-wisaa_learner and __Host-wisaa_live cookies in both directions",
+      "files": [
+        "project/cloudflare/published81/private-review-adapter.js:85-89",
+        "project/cloudflare/published81/private-review-adapter.js:166",
+        "project/cloudflare/published81/wisaa/wisaa-learning.mjs:8,32-43",
+        "project/cloudflare/published81/wisaa/wisaa-live.mjs:6,104,108"
+      ],
+      "reproduction": "In private-review-adapter.js, outbound() deletes Set-Cookie and re-adds ONLY __Host-nafs_student= and nafs-visitor-v1= (lines 85-89), and privateReviewFetch() overwrites the inbound Cookie header with ONLY __Host-nafs_teacher, __Host-nafs_student, and nafs-visitor-v1 (line 166). Consequently, in the private-review build, /api/wisaa/learn/* (after /start) always returns 401 learner_session_required and /api/wisaa/live/state & /answer always return 401 live_join_required.",
+      "minimalFix": "Mirror STUDENT_COOKIE handling in private-review-adapter.js for partitioned review-scoped learner and live cookies bound to account.user_key (or derive learner identity from the authenticated private-review account when NAFS_REVIEW81_PRIVATE==='1')."
+    },
+    {
+      "id": "R2-05",
+      "severity": "HIGH",
+      "category": "Broken Core Flow / Scope Routing",
+      "title": "Client-rendered export.docx and print links for school reports always return HTTP 404",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-client.js:306-307",
+        "project/cloudflare/published81/wisaa/wisaa-http.mjs:143-144"
+      ],
+      "reproduction": "Verified: wisaa-client.js:306-307 renders anchor hrefs '/api/wisaa/reports/<id>/export.docx?version=1' and '/print?version=1' without '?school=<schoolId>'. Browser anchor navigation sends no X-Wisaa-School header, so resolveActor() falls back to personal:<teacherId> and getReport() returns HTTP 404 report_not_found for every school report.",
+      "minimalFix": "Include '&school=' + encodeURIComponent(me.schoolId) (or '?school=...') in the hrefs when me?.schoolId is set, or download via authenticated fetch with X-Wisaa-School."
+    },
+    {
+      "id": "R2-06",
+      "severity": "HIGH",
+      "category": "Authorization (IDOR) / Snapshot Integrity",
+      "title": "Any school teacher can inject evidence into another teacher's approved report and mutate immutable approved exports",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-reports.mjs:160-164",
+        "project/cloudflare/published81/wisaa/wisaa-reports.mjs:195-219",
+        "project/cloudflare/published81/wisaa/wisaa-api.js:296-299"
+      ],
+      "reproduction": "Verified: after Teacher A's school report was approved as version 1 by Director A, Teacher B (same school, neither owner nor director) called POST /api/wisaa/reports/:id/evidence -> HTTP 201. Subsequent GET /api/wisaa/reports/:id/print?version=1&school=... and /export.docx?version=1&school=... rendered Teacher B's post-approval evidence inside 'النسخة المعتمدة رقم 1' because export reads live wisaa_evidence rows rather than snapshot evidence.",
+      "minimalFix": "In addEvidence(), require (report.ownerId===actor.teacherId || actor.role==='director') and EDITABLE/pre-review status (not_submitted or returned). Embed evidence inside snapshot_json upon approval/finalization and render snapshot.evidence in exportModel()."
+    },
+    {
+      "id": "R2-07",
+      "severity": "HIGH",
+      "category": "Provenance Spoofing",
+      "title": "Ad-hoc /api/wisaa/export/docx allows stripping provenance and forging official footers/pages; stored 'official' template stamp accepts any 8 chars and hides reference",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-api.js:169-175",
+        "project/cloudflare/published81/wisaa/docx-export.mjs:335-416",
+        "project/cloudflare/published81/wisaa/wisaa-reports.mjs:71-80",
+        "project/cloudflare/published81/wisaa/wisaa-reports.mjs:222-240"
+      ],
+      "reproduction": "Verified: (1) POST /api/wisaa/export/docx with {title:'تقرير', showProvenance:false, footerNote:'معتمد رسميًا من وزارة التعليم', documentIdentity:'وزارة التعليم'} or {pages:[{paragraphs:[{text:'شهادة اعتماد رسمية'}]}]} returned HTTP 200 DOCX with NO provenance table and forged official approval text in body/footer. (2) POST /api/wisaa/reports with templateOrigin:'official', officialSourceRef:'12345678' stamped 'أصل القالب: رسمي موثق', and '12345678' did not appear anywhere in /print or /export.docx.",
+      "minimalFix": "Whitelist only {title, subtitle, sections, tables, orientation} in /api/wisaa/export/docx and force showProvenance:true, pages:null, footerNote:'', documentIdentity:'مسودة غير معتمدة — منصة وِساع'; restrict 'official' templateOrigin to admin-verified templates and display officialSourceRef in exportModel()."
+    },
+    {
+      "id": "R2-08",
+      "severity": "HIGH",
+      "category": "Data Integrity / Poisoned Cache",
+      "title": "OMR persistence saves blocked sheets as 'completed' and permanently returns stale grades after answer-key fixes",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-api.js:196-221"
+      ],
+      "reproduction": "Verified: POST /api/wisaa/omr/read with persist:true scanning a Form B PNG against a Form A answerKey returned HTTP 200 with persisted:{saved:true} and stored blockedReason:'form_version_mismatch' as status='completed' in wisaa_operations. Retrying the exact same PNG with the correct Form B key — even with supersede:true — hit 'if (prior && prior.input_hash === pageHash)' (line 206) and returned duplicate:true with the stale form_version_mismatch error forever. Fixing a wrong answer key exhibits the identical stale-grade trap.",
+      "minimalFix": "Do not write to wisaa_operations when !graded?.ok (return HTTP 409/422 directly). Include a canonical SHA-256 of answerKey+questionCount+writtenItems in input_hash (or compare keyHash separately) so a key correction is never treated as a duplicate of the old grade and can be superseded cleanly."
+    },
+    {
+      "id": "R2-09",
+      "severity": "HIGH",
+      "category": "Data Corruption / Availability",
+      "title": "Unsafe .slice(0, 180000) on JSON.stringify() corrupts D1 summary_json and permanently breaks all future imports with HTTP 500",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-imports.mjs:162-171",
+        "project/cloudflare/published81/wisaa/wisaa-api.js:215",
+        "project/cloudflare/published81/wisaa/wisaa-api.js:219",
+        "project/cloudflare/published81/wisaa/wisaa-learning.mjs:83"
+      ],
+      "reproduction": "Verified: committing a 2,600-row roster (well below readXlsx's 5,000-row limit) succeeded with HTTP 200, truncated wisaa_imports.summary_json mid-JSON at 180,000 chars, and caused every subsequent POST /api/wisaa/import/roster in that school to fail permanently with HTTP 500 internal_error when previousImport() ran JSON.parse(). The same raw .slice() truncation exists on wisaa_operations.result_json (OMR) and wisaa_attempts.response_json.",
+      "minimalFix": "Never truncate JSON strings with .slice(). Reject payloads whose serialized JSON exceeds the storage limit with HTTP 413/422 before INSERT/UPDATE, or store roster/import students in normalized relational rows; guard JSON.parse() on read."
+    },
+    {
+      "id": "R2-10",
+      "severity": "HIGH",
+      "category": "Learning Integrity / Misleading Claim",
+      "title": "Learner hint usage is not persisted on the server; 'independent' performance can be forged by omitting assisted or refreshing",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-learning.mjs:76",
+        "project/cloudflare/published81/wisaa/wisaa-learning.mjs:154-161",
+        "project/cloudflare/published81/wisaa/wisaa-client.js:370,375"
+      ],
+      "reproduction": "Verified: POST /api/wisaa/learn/hint returns the first sentence of q.explanation (often containing the exact answer, e.g. '100 °س') plus noteAr:'استخدام التلميح يُسجَّل؛ الإجابة بعده تُحتسب «نجح بمساعدة» لا أداءً مستقلًا.' without writing anything to D1. A subsequent POST /api/wisaa/learn/attempt without assisted:true (or after a page reload resetting client JS variable assisted=false) records assisted:false and awards unassisted/independent credit.",
+      "minimalFix": "Record hint grants in D1 per (learner_id, item_id) inside hint(), and in recordAttempt() compute assisted = Boolean(body.assisted || hasRecentServerHint)."
+    },
+    {
+      "id": "R2-11",
+      "severity": "HIGH",
+      "category": "Error Handling / API Contract",
+      "title": "XlsxError, ZipError, and OMR/PNG errors are swallowed by errorRes() and returned as HTTP 500 internal_error",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-http.mjs:30-49",
+        "project/cloudflare/published81/wisaa/xlsx-reader.mjs:10-28",
+        "project/cloudflare/published81/wisaa/omr-image.mjs:21",
+        "project/cloudflare/published81/wisaa/omr-sheet.mjs:49-64"
+      ],
+      "reproduction": "Verified: uploading an OLE .xls file to /api/wisaa/import/preview, uploading a JPEG to /api/wisaa/omr/read, or passing writtenItems:[{id:'w1',maxPoints:99}] all returned HTTP 500 {error:'internal_error', messageAr:'حدث خطأ غير متوقع؛ لم يُعتمد أي تغيير.'}, completely hiding the Arabic user guidance authored in XLSX_ERROR_MESSAGES and OMR validation.",
+      "minimalFix": "Map XlsxError (400/413/422 using error.code and error.messageAr), ZipError (400/413), and png_*/omr_* errors (400/422 with localized Arabic messages) explicitly inside errorRes()."
+    },
+    {
+      "id": "R2-12",
+      "severity": "HIGH",
+      "category": "UI vs API Mismatch",
+      "title": "Severe UI-to-API gaps: 13/21 /wisaa/learn items unrenderable, dead assistant ?entity= links, broken studio-to-OMR grading, blank certificate warnings",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-client.js:112",
+        "project/cloudflare/published81/wisaa/wisaa-client.js:184-185",
+        "project/cloudflare/published81/wisaa/wisaa-client.js:255",
+        "project/cloudflare/published81/wisaa/wisaa-client.js:377-397",
+        "project/cloudflare/published81/wisaa/wisaa-workflow.mjs:6-10,85"
+      ],
+      "reproduction": "1) /wisaa/learn receives 21 question types from learnItems(), but renderResponseInput() only handles options[] or a single <input> — never rendering media images, audio, matching/classification/order items+targets, reading/listening subQuestions, branching nodes, or color cells (13/21 items cannot be answered correctly in the UI). 2) Assistant drawer renders editUrl links (/wisaa/studio?entity=..., /wisaa/reports?entity=...), but wisaa-client.js never reads ?entity= or calls GET /api/wisaa/entities/:id. 3) /wisaa/grading hardcodes formIdByCode:{'أ':'FORM-أ'} and writtenItems:[{id:'w1',maxPoints:10}], breaking sheets printed from /wisaa/studio (0 written items) and forms ب/ج/د, and provides no UI to resolve ambiguities or supersede rescans. 4) /wisaa/analytics reads i.messageAr||i.reason on certificate issues while certificates.mjs emits i.message and i.code, rendering empty alerts.",
+      "minimalFix": "Restrict learnItems() to UI-supported types until dedicated renderers exist; implement ?entity= loading in studio/reports; add form selector, written-items count, and ambiguity/supersede controls in /wisaa/grading; change wisaa-client.js:255 to i.message || i.code."
+    },
+    {
+      "id": "R2-13",
+      "severity": "MEDIUM",
+      "category": "Data Integrity / Imports",
+      "title": "Roster Arabic spelling duplication, A->B->A re-import staleness, unnormalized roster IDs, and Noor 'الرقم' cross-sheet collision",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-api.js:256",
+        "project/cloudflare/published81/wisaa/wisaa-api.js:263-264",
+        "project/cloudflare/published81/wisaa/wisaa-imports.mjs:11",
+        "project/cloudflare/published81/wisaa/wisaa-imports.mjs:61-63",
+        "project/cloudflare/published81/wisaa/wisaa-imports.mjs:158-166"
+      ],
+      "reproduction": "Verified: (1) Committing roster with 'أحمد علي' then 'احمد علي' reported diff.unchanged=1 yet doubled rosterSize to 2 because wisaa-api.js:263-264 keys the merge map by raw s.name instead of normalizeArabicName(s.name); line 256 also omits normalizeArabicDigits on externalId. (2) Re-committing an older file (A->B->A) hits UNIQUE(scope_id, kind, file_sha256) in persistImport() and returns reimport:true without updating created_at/summary_json, silently discarding A's changes. (3) Two-sheet Noor workbook with serial column titled 'الرقم' (1,2 in each class) collides as ext:1, ext:2 in combined analysis (enrolled:4, graded:2, duplicates:2).",
+      "minimalFix": "Normalize names/digits in /import/roster merge; separate current scope roster state from immutable file-import log; remove generic 'الرقم' from ID_HDR (or verify uniqueness across sheets before treating as student ID)."
+    },
+    {
+      "id": "R2-14",
+      "severity": "MEDIUM",
+      "category": "Authorization / Race Condition",
+      "title": "Workflow cross-teacher cancellation in school scope, cancel-vs-complete overwrite race, and concurrent quota TOCTOU",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-workflow.mjs:106-132",
+        "project/cloudflare/published81/wisaa/wisaa-workflow.mjs:136-157",
+        "project/cloudflare/published81/wisaa/wisaa-workflow.mjs:161-167"
+      ],
+      "reproduction": "Verified: Teacher B in the same school cancelled Teacher A's partial operation via POST /api/wisaa/assistant/workflow/:opId/cancel (HTTP 200, lastError:'cancelled') because cancelWorkflow() only filters by scope_id. Additionally, runWorkflow() never checks DB cancellation between AI steps and its final UPDATE (line 155, using Date.now() instead of now) lacks AND status='running', overwriting 'cancelled' to 'completed'. Finally, consumeQuota() (line 122) executes before atomic INSERT ON CONFLICT DO NOTHING (line 123), allowing concurrent identical requests to double-charge daily quota.",
+      "minimalFix": "Require owner_id=actor.teacherId || actor.role==='director' in cancelWorkflow(); check cancellation before each step and add AND status='running' to the final UPDATE (using now); reserve the operation row before or atomically with consumeQuota()."
+    },
+    {
+      "id": "R2-15",
+      "severity": "MEDIUM",
+      "category": "Deterministic Engine Correctness",
+      "title": "Remaining R1-F6 edge defects in parseNoorTable (3-col headers/summaries & blank scores) and applyRubricGrade (blank/null->0 & null crash)",
+      "files": [
+        "project/cloudflare/published81/wisaa/analytics-engine.mjs:425",
+        "project/cloudflare/published81/wisaa/analytics-engine.mjs:432-445",
+        "project/cloudflare/published81/wisaa/grading-engine.mjs:349-354"
+      ],
+      "reproduction": "Verified: (1) parseNoorTable('م\\tاسم الطالبة\\tالدرجة\\n1\\tأحمد علي\\t\\n2\\tسارة محمد\\t18\\nالمجموع\\tالشعبة أ\\t60', {maxScore:20}) extracts 'اسم الطالبة' and 'الشعبة أ' as students into reviewQueue while silently dropping student 'أحمد علي' (blank score) into skippedRows as header_or_summary. (2) applyRubricGrade({}, [{name:'الإملاء', earned:'', max:5}, {name:'النحو', earned:null, max:5}]) returns ok:true, totalEarned:0; POST /api/wisaa/grading/rubric with rubricScores:[null] returns HTTP 500.",
+      "minimalFix": "In parseNoorTable, split SKIP_ROW_RE rejection from numeric-only serial detection, add 'اسم الطالبة' to SKIP_ROW_RE, and preserve trailing blank columns instead of filtering empty cells out; in applyRubricGrade, validate criterion objects and reject ''/null/boolean earned or max values."
+    },
+    {
+      "id": "R2-16",
+      "severity": "MEDIUM",
+      "category": "Workflow / Atomicity / Separation of Duties",
+      "title": "Non-atomic report approval snapshot writes, source_changed mutates archived reports, and director can overwrite then approve teacher reports",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-reports.mjs:94",
+        "project/cloudflare/published81/wisaa/wisaa-reports.mjs:155-167",
+        "project/cloudflare/published81/wisaa/wisaa-reports.mjs:170-178"
+      ],
+      "reproduction": "1) transitionReport() runs UPDATE wisaa_reports, INSERT INTO wisaa_report_versions, and logEvent() sequentially outside db.batch(); failure after step 1 leaves approved_version referencing a missing snapshot. 2) Verified: action:'source_changed' on an archived report returned HTTP 200 and incremented version from 1 to 2 (also ignores expectedVersion). 3) Director can PATCH a teacher's report facts directly (line 94) without updating ownerId or recording last_edited_by, then approve their own edits after submission.",
+      "minimalFix": "Execute status update + snapshot insert + event log atomically via db.batch() (or insert snapshot first); block source_changed on archived/in_review and require expectedVersion; track last_edited_by and block approval when last_edited_by===actor.teacherId (or disallow direct director edits)."
+    },
+    {
+      "id": "R2-17",
+      "severity": "MEDIUM",
+      "category": "Abuse Prevention / Live UX",
+      "title": "Unbounded unauthenticated participant flooding in live sessions, high D1 polling writes, and host tab reload strands active sessions",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-live.mjs:92-105",
+        "project/cloudflare/published81/wisaa/wisaa-live.mjs:118",
+        "project/cloudflare/published81/wisaa/wisaa-client.js:452-498"
+      ],
+      "reproduction": "POST /api/wisaa/live/join has no participant cap or rate limit on 6-digit codes; studentState() executes a D1 UPDATE on every 2s poll per student; /wisaa/live/host stores session only in volatile JS memory with no GET /api/wisaa/live list endpoint, so a browser refresh loses control of the live session; live-join destroys and recreates answer buttons every 2s while myAnswer===null.",
+      "minimalFix": "Enforce a max participant count per session (e.g. 200) and a host 'lock join' toggle; update last_seen_at only when >30s elapsed; expose GET /api/wisaa/live for teacher session resume; diff state before re-rendering buttons in live-host/live-join."
+    },
+    {
+      "id": "R2-18",
+      "severity": "MEDIUM",
+      "category": "Client Resilience / Certificates Correctness",
+      "title": "Infinite recursion in loadAccount() on non-scope 403; certificate 'ط' gender inversion; HTTP 500 on duplicate regenerate indexes and empty-row bundle bypass",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-client.js:52-62",
+        "project/cloudflare/published81/wisaa/certificates.mjs:42",
+        "project/cloudflare/published81/wisaa/certificates.mjs:317-328",
+        "project/cloudflare/published81/wisaa/wisaa-pages.mjs:251",
+        "project/cloudflare/published81/wisaa/wisaa-api.js:150,158-164"
+      ],
+      "reproduction": "1) wisaa-client.js:57 recursively calls loadAccount() on any 403 from /api/wisaa/me, looping infinitely on account_unavailable/origin_rejected or blocked localStorage. 2) wisaa-pages.mjs:251 instructs 'أضف «،ط» للطالبة' (female), while certificates.mjs:42 maps 'ط' to male ('m'). 3) Verified: POST /api/wisaa/certificates/regenerate with indexes:[0,0] returned HTTP 500 (ZipError zip_duplicate_name), and POST /api/wisaa/certificates/bundle with [{name:''}] returned HTTP 200 empty bundle instead of 422.",
+      "minimalFix": "Retry loadAccount() at most once and only if selectedSchool() was non-empty; remove ambiguous 'ط' from male list in normGender(); deduplicate indexes in regenerateCertificates(); require v.items.some(i=>i.valid) before returning bundles."
+    },
+    {
+      "id": "R2-19",
+      "severity": "MEDIUM",
+      "category": "CSRF Defense-in-Depth",
+      "title": "sameOriginCookieWrite() fails open when Origin header is omitted and two learner POST endpoints skip JSON Content-Type validation",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-api.js:44-48",
+        "project/cloudflare/published81/wisaa/wisaa-api.js:333-336",
+        "project/cloudflare/published81/wisaa/wisaa-api.js:343-344"
+      ],
+      "reproduction": "sameOriginCookieWrite() checks 'if (origin && origin !== ...)', permitting POST requests with no Origin header (unlike assertClassroomWrite in classroom-account.mjs:42). In addition, /api/wisaa/learn/start and /api/wisaa/learn/restricted/:id/submit never call readJson(), so they accept non-JSON POST bodies (e.g. text/plain or form-urlencoded). SameSite=Lax mitigates cross-site cookie delivery in modern browsers, but fail-closed Origin + JSON enforcement is missing.",
+      "minimalFix": "Require origin === new URL(request.url).origin (fail closed when missing) and Sec-Fetch-Site !== 'cross-site'; enforce Content-Type: application/json on /learn/start and /learn/restricted/:id/submit."
+    },
+    {
+      "id": "R2-20",
+      "severity": "LOW",
+      "category": "UX / Content Studio Edge Cases",
+      "title": "Studio DOCX prints 'undefined)' beyond 5 options, ignores Arabic option-letter answer keys ('ب'), hub chip removal fails without 'ال', reports filter misses finalized_personal",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-client.js:122",
+        "project/cloudflare/published81/wisaa/wisaa-client.js:148",
+        "project/cloudflare/published81/wisaa/wisaa-client.js:162",
+        "project/cloudflare/published81/wisaa/content-engine.mjs:344-354",
+        "project/cloudflare/published81/wisaa/wisaa-pages.mjs:281"
+      ],
+      "reproduction": "1) wisaa-client.js:162 uses a 5-element array ['أ','ب','ج','د','هـ'] while content-engine.mjs supports up to 10 options. 2) Pasting 'الإجابة: ب' into /wisaa/studio does not resolve to an option ID in resolveKeyOptionIds(), leaving shuffled forms B/C/D with stale letter keys. 3) Clicking the 'المادة: الرياضيات ×' chip on /wisaa fails to remove 'رياضيات' (no 'ال'). 4) #rep-filter lacks an option for finalized_personal.",
+      "minimalFix": "Use all 10 Arabic option letters; map Arabic option letters to option IDs in parseExternalAiResponse/resolveKeyOptionIds; clear search filter tokens properly; add finalized_personal to #rep-filter."
+    },
+    {
+      "id": "R2-21",
+      "severity": "LOW",
+      "category": "Input Validation / Shared-Device Hygiene",
+      "title": "Unvalidated mapping in /api/wisaa/import/roster, LIKE wildcard '_' in submitRestricted, and Wisaa cookies not cleared on teacher logout",
+      "files": [
+        "project/cloudflare/published81/wisaa/wisaa-api.js:249",
+        "project/cloudflare/published81/wisaa/wisaa-learning.mjs:64",
+        "project/cloudflare/published81/wisaa/wisaa-api.js:345"
+      ],
+      "reproduction": "1) /import/roster merges raw b.mapping without integer validation, so {headerRow:'0'} yields r='0'+1='01' and skips rows. 2) submitRestricted matches client_attempt_id LIKE assessmentId+':%', where '_' in assessmentId acts as a SQLite single-character wildcard. 3) Logging out of a teacher account on a shared lab computer leaves __Host-wisaa_learner and __Host-wisaa_live cookies intact.",
+      "minimalFix": "Sanitize b.mapping with mappingFor(); replace LIKE matching with an explicit assessment_id column; consider clearing Wisaa session cookies on /api/classroom/logout or providing explicit learner reset."
+    }
+  ],
+  "releaseReadiness": {
+    "verdict": "NO_GO_MULTI_USER_PILOT",
+    "verifiedLocally": [
+      "Server-side teacher authentication via kernel __Host-nafs_teacher + D1 nafs_school_members scoping and removal of R1 spoofable headers (R1-F1 closed).",
+      "Removal of volatile in-memory fallback maps and honest 503 reporting on missing/unavailable D1 (R1-F2 closed).",
+      "Strict script-src 'self' CSP on HTML pages and DOM-only rendering without innerHTML in wisaa-client.js (R1-F3 closed).",
+      "Core deterministic engines (25 question-type samples, multi-form shuffling invariants, synthetic OMR geometry/fill reader, XLSX deflate reader, DOCX/certificate generation verified locally with Word 16 and Chrome in repo receipts).",
+      "Independent read-only Miniflare/D1 verification of b3dcbe4 reproducing all 21 Round-2 defects above."
+    ],
+    "unverifiableLocally": [
+      "Live Google OAuth sign-in, cookie behavior across real HTTPS domains/browsers, and real Cloudflare Workers + hosted D1 migration/rollback/Time Travel recovery.",
+      "Real Workers AI (Gemma) model output quality in Arabic, latency/timeouts, prompt-injection resilience under adversarial inputs, and daily cost behavior.",
+      "Real phone camera OMR capture across different printers, paper weights, pen/pencil types, creases, shadows, skew, and JPEG-to-PNG conversion.",
+      "Human subject-matter expert (SME) and licensing review of educational content (0 human SME approvals across all tracks; 9 of 10 tracks have 0 bank items; English Language Lab vocabulary not verified against licensed textbook lists).",
+      "Physical A4 paper printing of OMR sheets, reports, and bulk certificates on real school printers.",
+      "Multi-classroom concurrent polling load on hosted D1 for live sessions."
+    ],
+    "blockersBeforeMultiUserPilot": [
+      "Fix R2-01 (unauthenticated DoS amplification in DOCX export, certificate batch cap bypass, and unbounded PNG zlib decompression).",
+      "Fix R2-02 (fatal duplicate-fill XML error breaking /api/wisaa/omr/sheet.svg in all browsers + missing SVG CSP sandbox).",
+      "Fix R2-03 & R2-10 (restricted-exam replay grading oracle, publicItem & queue answer leaks, and server-side persistence of hint usage).",
+      "Fix R2-04 (private-review-adapter.js stripping __Host-wisaa_learner and __Host-wisaa_live cookies).",
+      "Fix R2-05, R2-06, R2-07 (school report export/print 404 links, cross-teacher post-approval evidence IDOR & snapshot mutation, and ad-hoc DOCX provenance stripping/spoofing).",
+      "Fix R2-08, R2-09, R2-11 (OMR blocked-sheet persistence & stale key cache poisoning, D1 summary_json truncation corrupting future imports with 500, and XlsxError/OMR errors swallowed as 500)."
+    ]
+  }
+}

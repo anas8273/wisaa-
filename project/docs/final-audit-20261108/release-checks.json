@@ -1,0 +1,433 @@
+{
+  "recordedAt": "2026-11-08T18:22:21.149Z",
+  "passed": true,
+  "suites": 35,
+  "results": [
+    {
+      "name": "configuration",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-review-configuration.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/configuration.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 8273
+    },
+    {
+      "name": "identity",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-private.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/identity.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 7910
+    },
+    {
+      "name": "integration",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-integration.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/integration.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 7530
+    },
+    {
+      "name": "teacher",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-teacher.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/teacher.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 9037
+    },
+    {
+      "name": "chain",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-chain-lifecycle.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/chain.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 8892
+    },
+    {
+      "name": "reassessment",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-independent-reassessment.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/reassessment.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 9715
+    },
+    {
+      "name": "fresh-transport",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-fresh-learning-transport.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/fresh-transport.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 7633
+    },
+    {
+      "name": "fresh-catalog",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-fresh-question-catalog.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/fresh-catalog.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 10898
+    },
+    {
+      "name": "gap-math-primary",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-gap-math-primary.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/gap-math-primary.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 99
+    },
+    {
+      "name": "gap-math-middle",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-gap-math-middle.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/gap-math-middle.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 102
+    },
+    {
+      "name": "gap-reading-primary",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-gap-reading-primary.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/gap-reading-primary.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 149
+    },
+    {
+      "name": "gap-reading-middle",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-gap-reading-middle.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/gap-reading-middle.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 119
+    },
+    {
+      "name": "gap-science-primary",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-gap-science-primary.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/gap-science-primary.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 97
+    },
+    {
+      "name": "gap-science-middle",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-gap-science-middle.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/gap-science-middle.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 120
+    },
+    {
+      "name": "variety",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-question-variety.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/variety.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 11522
+    },
+    {
+      "name": "paper-layouts",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-paper-layouts.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/paper-layouts.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 7996
+    },
+    {
+      "name": "preview-lifecycle",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-paper-preview-lifecycle.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/preview-lifecycle.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 119
+    },
+    {
+      "name": "pagination",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-pdf-sheet-pagination.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/pagination.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 171
+    },
+    {
+      "name": "pdf-handler",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-review-pdf.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/pdf-handler.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1481
+    },
+    {
+      "name": "pdf-delivery",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-pdf-delivery.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/pdf-delivery.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 241
+    },
+    {
+      "name": "pdf-resources",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-pdf-resources.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/pdf-resources.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 283
+    },
+    {
+      "name": "pdf-preparation",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-pdf-preparation.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/pdf-preparation.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 213
+    },
+    {
+      "name": "pdf-protected",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-pdf-protected.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/pdf-protected"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 2242
+    },
+    {
+      "name": "workspace",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-practice-workspace.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/workspace.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 316
+    },
+    {
+      "name": "teacher-actions",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-teacher-action-lifecycle.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/teacher-actions.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 360
+    },
+    {
+      "name": "teacher-controls",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-teacher-controls.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/teacher-controls.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1335
+    },
+    {
+      "name": "teacher-role-api",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-teacher-role-api.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/teacher-role-api.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 7587
+    },
+    {
+      "name": "mobile-harness",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/test-local-mobile-qa.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/mobile-harness.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 141
+    },
+    {
+      "name": "preview-snapshot",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/test-local-preview-snapshot.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/preview-snapshot.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 590
+    },
+    {
+      "name": "student-journey",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-student-journey-complete.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/student-journey.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 7550
+    },
+    {
+      "name": "teacher-journey",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-teacher-journey-complete.mjs",
+        "--built",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/teacher-journey.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1872
+    },
+    {
+      "name": "security-complete",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-security-complete.mjs",
+        "--built",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/security-complete.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 7029
+    },
+    {
+      "name": "content-complete",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-content-complete.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/content-complete.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 1249
+    },
+    {
+      "name": "journey-experience",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-journey-experience.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/journey-experience.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 321
+    },
+    {
+      "name": "product-routes",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-product-routes.mjs",
+        "/workspace/sites/nafes-complete-20261108/.sites-checkout/.sites-runtime/final-verified-20261108/product-routes.json"
+      ],
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "milliseconds": 8064
+    }
+  ],
+  "limits": [
+    "Local isolated checks do not establish real hosted sign-in, physical Android download or printer receipt.",
+    "Hosted runtime environment values must be verified with native Sites tools before private deployment."
+  ]
+}

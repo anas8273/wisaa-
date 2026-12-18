@@ -1,0 +1,739 @@
+{
+  "formatVersion": 1,
+  "target": "recovered-actual-public81-plus-isolated-review-additions",
+  "startedAt": "2026-11-06T23:18:24.469Z",
+  "site": "https://upgrade-nafes.top/",
+  "publishedVersion": 81,
+  "publishedVersionId": "6a7faef4-e4f4-4a40-8ecb-bb709a1c9d7f",
+  "sourceCommit": "35454be0ea28825b276b2ed5d99b203258ba1ad1",
+  "sourceTreeDirty": true,
+  "nodeVersion": "v24.22.1",
+  "runtime": {
+    "localCompatibilityDate": "2026-05-22",
+    "publishedCompatibilityDate": "2026-10-27",
+    "exactPublishedRuntimeTested": false
+  },
+  "scope": "Actual recovered modules, guarded generated patches, real local engines and isolated synthetic D1/accounts/provider fixtures. No production writes or private Sites v23 test substitutions.",
+  "jobs": [
+    {
+      "id": "baseline-14-integrity",
+      "status": "pass",
+      "durationMs": 7,
+      "evidence": {
+        "protectedOriginalModules": [
+          {
+            "name": "school.js",
+            "sha256": "ad82221404eb3408ac70a542a2dd41465ae59651c93e9c588f4d4cad0d1168f7",
+            "bytes": 22615
+          },
+          {
+            "name": "verified-variants.js",
+            "sha256": "0b1b5becc3ba56b6f80718686051112d6606ded4c6980cbda77c5cae42a17846",
+            "bytes": 5525
+          },
+          {
+            "name": "growth-entry.js",
+            "sha256": "7655200715ddeafad0140be4b97da91ddf5b55d09b9a5b5c0786142718c3385d",
+            "bytes": 5755
+          },
+          {
+            "name": "metrics.js",
+            "sha256": "94b15bef09847ddfa493233245beda310ff4b8054970ded1804b5b5b16b4e183",
+            "bytes": 5123
+          },
+          {
+            "name": "pdf-assets.js",
+            "sha256": "20b48d3f3077796a14a8259eeb81b04c158ec588d7634682fb7b078f30e0d93b",
+            "bytes": 82349
+          },
+          {
+            "name": "school-entry.js",
+            "sha256": "ad622202e4535ee06544f61b238e7776c61f67661905fc8c1887b9cfe3c52002",
+            "bytes": 4928
+          },
+          {
+            "name": "weekly-report.js",
+            "sha256": "779d1e50db30dbc2f2ad03c59d75c0d7b0304d5fa069ffb9e9c47473a3c3d225",
+            "bytes": 12974
+          },
+          {
+            "name": "worker-v46.js",
+            "sha256": "eb2c8c39746ae17c7daa9d8a1d14f2332a8c2212e5c2db49a953060955c34927",
+            "bytes": 2982403
+          },
+          {
+            "name": "audit-entry.js",
+            "sha256": "3d29a05e9b010ee3926b4236c64c88d65520439e95d3bcc988ddc722de03af4e",
+            "bytes": 6712
+          },
+          {
+            "name": "growth-assets.js",
+            "sha256": "19aaa1c12775a372786a23afd134908c6988e7448a387a4c8b01c70e68209713",
+            "bytes": 21200
+          },
+          {
+            "name": "outcome-assets.js",
+            "sha256": "a8794b39819ec962c2488f78e4034df8b3bad8818b0692464db0db1cbdd8ace1",
+            "bytes": 17900
+          },
+          {
+            "name": "outcome-entry.js",
+            "sha256": "a5f58f60b73672c26e451769acc5870fb19f192610b1f6e69803c98e265ad396",
+            "bytes": 4826
+          },
+          {
+            "name": "pdf-entry.js",
+            "sha256": "5b825741fbf1b1d1c6dcfe88654749b9b731200cac18afb1253fd1a4e7dc405f",
+            "bytes": 6580
+          },
+          {
+            "name": "school-assets.js",
+            "sha256": "89bf020d6d585b5519858945f49e60fa27b23a1f71fbf68c42556d1f5d1f8423",
+            "bytes": 31923
+          }
+        ]
+      },
+      "logFile": "logs/baseline-14-integrity.log"
+    },
+    {
+      "id": "public81-javascript-syntax",
+      "status": "pass",
+      "durationMs": 413,
+      "evidence": {
+        "files": 51,
+        "parser": "installed-acorn"
+      },
+      "logFile": "logs/public81-javascript-syntax.log"
+    },
+    {
+      "id": "restore-recorded-static-source",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/prepare-public81-static.mjs"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 256,
+      "logFile": "logs/restore-recorded-static-source.log"
+    },
+    {
+      "id": "public81-published-response-parity",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-parity.mjs",
+        "--output",
+        "/workspace/scratch/08b0b9a11bea/release-final20-frozen-20261107-01/parity.json"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 4047,
+      "logFile": "logs/public81-published-response-parity.log"
+    },
+    {
+      "id": "extract-actual-public81-routes",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/extract-public81-assets.mjs"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 13137,
+      "logFile": "logs/extract-actual-public81-routes.log"
+    },
+    {
+      "id": "actual-public81-catalog-and-generated-content",
+      "status": "pass",
+      "durationMs": 58,
+      "evidence": {
+        "questions": 1137,
+        "activityUnits": 91,
+        "generatedQuestions": 256,
+        "generatedUnits": 8,
+        "generatedAnchorsValid": true,
+        "routedAssetBodiesParsed": true
+      },
+      "logFile": "logs/actual-public81-catalog-and-generated-content.log"
+    },
+    {
+      "id": "public81-content-review",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-content.mjs",
+        "/workspace/scratch/08b0b9a11bea/release-final20-frozen-20261107-01/content.json"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 3378,
+      "logFile": "logs/public81-content-review.log"
+    },
+    {
+      "id": "public81-compiled-ai-accounting",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-ai.mjs",
+        "/workspace/scratch/08b0b9a11bea/release-final20-frozen-20261107-01/ai.json"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 34510,
+      "logFile": "logs/public81-compiled-ai-accounting.log"
+    },
+    {
+      "id": "public81-learning-cycle",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-learning.mjs"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1168,
+      "logFile": "logs/public81-learning-cycle.log"
+    },
+    {
+      "id": "public81-search-and-ux",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-ux.mjs"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1682,
+      "logFile": "logs/public81-search-and-ux.log"
+    },
+    {
+      "id": "public81-teacher-workflow",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-teacher.mjs",
+        "/workspace/scratch/08b0b9a11bea/release-final20-frozen-20261107-01/teacher.json"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 9419,
+      "logFile": "logs/public81-teacher-workflow.log"
+    },
+    {
+      "id": "public81-private-identity-adapter",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-private.mjs",
+        "/workspace/scratch/08b0b9a11bea/release-final20-frozen-20261107-01/private.json"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 3159,
+      "logFile": "logs/public81-private-identity-adapter.log"
+    },
+    {
+      "id": "public81-private-ai-bridge",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-private-ai.mjs",
+        "/workspace/scratch/08b0b9a11bea/release-final20-frozen-20261107-01/private-ai.json"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 88,
+      "logFile": "logs/public81-private-ai-bridge.log"
+    },
+    {
+      "id": "public81-weekly-prompt",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-weekly-prompt.mjs"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 127,
+      "logFile": "logs/public81-weekly-prompt.log"
+    },
+    {
+      "id": "public81-pdf-notification-isolation",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-pdf-notification.mjs"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 224,
+      "logFile": "logs/public81-pdf-notification-isolation.log"
+    },
+    {
+      "id": "public81-review-build",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/build-public81-review.mjs"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1260,
+      "logFile": "logs/public81-review-build.log"
+    },
+    {
+      "id": "public81-asset-first-host-routing",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-asset-routing.mjs",
+        "/workspace/scratch/08b0b9a11bea/release-final20-frozen-20261107-01/asset-routing.json"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2008,
+      "logFile": "logs/public81-asset-first-host-routing.log"
+    },
+    {
+      "id": "public81-generated-integration",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-integration.mjs",
+        "/workspace/scratch/08b0b9a11bea/release-final20-frozen-20261107-01/integration.json"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2757,
+      "logFile": "logs/public81-generated-integration.log"
+    },
+    {
+      "id": "public81-resource-pdf-downloads",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "scripts/check-public81-downloads.mjs",
+        "/workspace/scratch/08b0b9a11bea/release-final20-frozen-20261107-01/downloads.json"
+      ],
+      "status": "pass",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 28367,
+      "logFile": "logs/public81-resource-pdf-downloads.log"
+    },
+    {
+      "id": "final-baseline-and-source-integrity",
+      "status": "pass",
+      "durationMs": 13,
+      "evidence": {
+        "sourceDigestUnchanged": true,
+        "originalModulesUnchanged": true,
+        "generatedBuildManifest": {
+          "baselineVersion": 81,
+          "staticSource": {
+            "assets": "/workspace/sites/nafs-followup-review/.sites-runtime/public81-static-source/dist/cloudflare/assets",
+            "commit": "63d7f1f20f53a28cc9af38a8ea309da1f2d1be18",
+            "manifestSha256": "d14d2f683c38061f1330c8033662439a7bb777b225c77305e7f3a745e0717df9",
+            "staticOverrides": {
+              "sourceCommit": "0991d0ec8c8e30f9401edddb071ac8fa47a8ffe0",
+              "files": [
+                {
+                  "name": "classroom.html",
+                  "sha256": "2a638878fbba642b391a8e36cc40a594064e6afec8a1de055b1d32e4998d5b13"
+                },
+                {
+                  "name": "help.html",
+                  "sha256": "8578b115132f6c3d7ed49e180c16a606b7a093e366b43e5849f379c942b158ca"
+                },
+                {
+                  "name": "classroom-sharing.js",
+                  "sha256": "4fdb2bd3b44b7c5912959440d5ca2cf72b4fe261b4abdfb797930012454a7e65"
+                }
+              ]
+            }
+          },
+          "patch": {
+            "id": "public81-grounded-ai-successful-output-budget-v1",
+            "inputSha256": "eb2c8c39746ae17c7daa9d8a1d14f2332a8c2212e5c2db49a953060955c34927",
+            "target": "FunctionDeclaration:qt",
+            "targetCount": 1,
+            "functionSha256": "b38f6b87c67a768c50dad148fe964d70e13ffb2ea6a0622400f7a2d2c8125b43",
+            "edits": [
+              "provider-attempt-admission",
+              "exact-reservation-refund-on-failure",
+              "lease-linked-reservation-id",
+              "expired-working-lease-recovery",
+              "verify-completion-lease"
+            ],
+            "outputSha256": "bf0da036b1eb295cddc63b94d6b28ff2855ccfc60c2b51626b40a7608e3a515c",
+            "originalModulesModified": false,
+            "dailySuccessfulOutputLimits": {
+              "personal": 6,
+              "shared": 40
+            },
+            "attemptLimitsPerMinute": {
+              "personal": 10,
+              "shared": 40
+            }
+          },
+          "weeklyPatch": {
+            "id": "public81-concrete-aggregate-actions-v1",
+            "inputSha256": "779d1e50db30dbc2f2ad03c59d75c0d7b0304d5fa069ffb9e9c47473a3c3d225",
+            "outputSha256": "9f3f5c37972cd3e97dc705859de3ebed5b06eb2e0a393a87dd51f78859990439",
+            "targets": [
+              "aiInput.task",
+              "actions.maxItems <= distinct input skill count"
+            ],
+            "edits": 2,
+            "calculationsChanged": false,
+            "validationChanged": false,
+            "productionRecordsUsed": false
+          },
+          "pdfPatch": {
+            "id": "public81-pdf-optional-notification-v1",
+            "assetPath": "/easy-export.js",
+            "inputSha256": "20b48d3f3077796a14a8259eeb81b04c158ec588d7634682fb7b078f30e0d93b",
+            "outputSha256": "2b237b18235f349951685bd6895ba6b674c55ca519bc517674e67b2ff01f6199",
+            "originalAssetSha256": "a94e8abb961b74ed21c974f4c3d35ac1f8784f1f30600006a861dc398f9565d5",
+            "patchedAssetSha256": "66af26e3c9a07cb084e4709ad48636e7136171d3fef76efe5e88f24fb99538f3",
+            "target": "FunctionDeclaration:pdf/post-delivery-notification",
+            "targetCount": 1,
+            "edits": [
+              "isolate-optional-notification-after-successful-delivery"
+            ],
+            "originalModulesModified": false,
+            "cryptoPolyfill": false,
+            "renderingAndDeliveryChanged": false
+          },
+          "privateIdentity": "native-sites-only",
+          "databaseNamespace": "review81_",
+          "assetNamespace": "/__review81_static__",
+          "publicDeployment": false,
+          "localRuntimeCompatibility": "2026-05-22",
+          "publishedCompatibility": "2026-10-27"
+        }
+      },
+      "logFile": "logs/final-baseline-and-source-integrity.log"
+    }
+  ],
+  "outstandingGates": [
+    {
+      "id": "published-runtime-compatibility",
+      "status": "not-established",
+      "reason": "Installed workerd supports May 22; the published Worker uses October 27. Passing local tests cannot prove the latter runtime."
+    },
+    {
+      "id": "live-roles-and-account-session-boundaries",
+      "status": "not-established",
+      "reason": "Fixtures are not normal end-user sign-in, invitation and revocation on the hosted review deployment."
+    },
+    {
+      "id": "live-ai-semantic-quality-and-availability",
+      "status": "not-established",
+      "reason": "Synthetic providers test contracts and accounting; any separate provider-only sample is not hosted role/quota/UI acceptance or broad curricular validation."
+    },
+    {
+      "id": "physical-mobile-accessibility",
+      "status": "not-established",
+      "reason": "Browser viewport and VM checks do not establish physical Safari/Chrome, Arabic assistive technology or a complete keyboard/zoom audit."
+    },
+    {
+      "id": "student-file-receipt-and-paper-printing",
+      "status": "not-established",
+      "reason": "Generated assets do not prove actual phone receipt, physical printing or camera QR scanning."
+    },
+    {
+      "id": "hosted-write-load-and-restore-drill",
+      "status": "not-established",
+      "reason": "Local synthetic D1 does not establish hosted load SLOs or an actual provider backup/restore operation."
+    },
+    {
+      "id": "human-curricular-review-and-school-pilot",
+      "status": "not-established",
+      "reason": "Structural validation and a review workflow do not certify every item, measurement validity or a school pilot."
+    }
+  ],
+  "sourceTreeDigest": "7f74ed0f17c5d30b591fea36665051d50fb6dd5580cc69a12ce938fb4f9d1e6e",
+  "sourceFiles": [
+    {
+      "path": ".openai/hosting.json",
+      "sha256": "56d9127664d493ea95a02cdeb1ddc506eaca6fef7231de7746258b0dbbcaaed1"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "37837fd4b4119047cd086a46497cb2a081018a3b84e493bfa7e47969012e862a"
+    },
+    {
+      "path": "cloudflare/published81/README.md",
+      "sha256": "960e896eae24b0c75c93459bc3859267f16b02b1a8f55777396399a02335a1b5"
+    },
+    {
+      "path": "cloudflare/published81/ai-build-patch.mjs",
+      "sha256": "7d0f30d729e08ffad74abd6a184e65f3b7d0e30e72947ff1d072f9addee82f4d"
+    },
+    {
+      "path": "cloudflare/published81/ai-policy.js",
+      "sha256": "f943985c6579ce59682e25bead1505e9399b68e0ade25f4527b4770dd819ed40"
+    },
+    {
+      "path": "cloudflare/published81/archive-api.js",
+      "sha256": "0824e1abb615daa70638a563c4f442dde6174439ac5af1bb618f2cbe3ea07734"
+    },
+    {
+      "path": "cloudflare/published81/journey-search.css",
+      "sha256": "ecb29343600f52311161b686b0d30825a70e418a08243ce7311ab5b178326d48"
+    },
+    {
+      "path": "cloudflare/published81/journey-search.js",
+      "sha256": "98578a822545c777b5f0e8d2ef9eaec12c863bba10946b89fad9e69baa024aec"
+    },
+    {
+      "path": "cloudflare/published81/learning-followup.css",
+      "sha256": "f9ac84534b90bfa8f201b1d74ccbec42f7571df2ac6adb478118edffee6457ca"
+    },
+    {
+      "path": "cloudflare/published81/learning-followup.js",
+      "sha256": "d9606b96a1ec09473fb96f54f132aabc5e29948273711aa0e8a5395fd7b244a7"
+    },
+    {
+      "path": "cloudflare/published81/live-route-manifest.json",
+      "sha256": "e2b1f3f5565da3426cb9e4e7ee4cabab577cb40b0e89bcef6237214c213e8333"
+    },
+    {
+      "path": "cloudflare/published81/module-manifest.json",
+      "sha256": "fe17192866c91e10b015c1236f8c41b5333e15caf126b18d4f361bf970cdd1d5"
+    },
+    {
+      "path": "cloudflare/published81/modules/audit-entry.js",
+      "sha256": "3d29a05e9b010ee3926b4236c64c88d65520439e95d3bcc988ddc722de03af4e"
+    },
+    {
+      "path": "cloudflare/published81/modules/content-review-assets.js",
+      "sha256": "94a78a966257cfee607d5ea11ac3ec0b82284944fa4d5854d6c3e4611da5e783"
+    },
+    {
+      "path": "cloudflare/published81/modules/content-review.js",
+      "sha256": "57fa5361a40b0170f36c671b6f913807d0ebd3c2d2a60ca114f70edb356135ec"
+    },
+    {
+      "path": "cloudflare/published81/modules/growth-assets.js",
+      "sha256": "19aaa1c12775a372786a23afd134908c6988e7448a387a4c8b01c70e68209713"
+    },
+    {
+      "path": "cloudflare/published81/modules/growth-entry.js",
+      "sha256": "7655200715ddeafad0140be4b97da91ddf5b55d09b9a5b5c0786142718c3385d"
+    },
+    {
+      "path": "cloudflare/published81/modules/metrics.js",
+      "sha256": "94b15bef09847ddfa493233245beda310ff4b8054970ded1804b5b5b16b4e183"
+    },
+    {
+      "path": "cloudflare/published81/modules/outcome-assets.js",
+      "sha256": "a8794b39819ec962c2488f78e4034df8b3bad8818b0692464db0db1cbdd8ace1"
+    },
+    {
+      "path": "cloudflare/published81/modules/outcome-entry.js",
+      "sha256": "a5f58f60b73672c26e451769acc5870fb19f192610b1f6e69803c98e265ad396"
+    },
+    {
+      "path": "cloudflare/published81/modules/pdf-assets.js",
+      "sha256": "20b48d3f3077796a14a8259eeb81b04c158ec588d7634682fb7b078f30e0d93b"
+    },
+    {
+      "path": "cloudflare/published81/modules/pdf-entry.js",
+      "sha256": "5b825741fbf1b1d1c6dcfe88654749b9b731200cac18afb1253fd1a4e7dc405f"
+    },
+    {
+      "path": "cloudflare/published81/modules/school-assets.js",
+      "sha256": "89bf020d6d585b5519858945f49e60fa27b23a1f71fbf68c42556d1f5d1f8423"
+    },
+    {
+      "path": "cloudflare/published81/modules/school-entry.js",
+      "sha256": "ad622202e4535ee06544f61b238e7776c61f67661905fc8c1887b9cfe3c52002"
+    },
+    {
+      "path": "cloudflare/published81/modules/school.js",
+      "sha256": "ad82221404eb3408ac70a542a2dd41465ae59651c93e9c588f4d4cad0d1168f7"
+    },
+    {
+      "path": "cloudflare/published81/modules/verified-variants.js",
+      "sha256": "0b1b5becc3ba56b6f80718686051112d6606ded4c6980cbda77c5cae42a17846"
+    },
+    {
+      "path": "cloudflare/published81/modules/weekly-report.js",
+      "sha256": "779d1e50db30dbc2f2ad03c59d75c0d7b0304d5fa069ffb9e9c47473a3c3d225"
+    },
+    {
+      "path": "cloudflare/published81/modules/worker-v46.js",
+      "sha256": "eb2c8c39746ae17c7daa9d8a1d14f2332a8c2212e5c2db49a953060955c34927"
+    },
+    {
+      "path": "cloudflare/published81/pdf-build-patch.mjs",
+      "sha256": "e49fa351961bd7beecf9b6c77d8d86d5e8592360a95a24a4847abdef74d38291"
+    },
+    {
+      "path": "cloudflare/published81/private-review-adapter.js",
+      "sha256": "99f1d5b259697ae5125545526ecc3a6719df5c278719cb540fe35d6ec29b1d07"
+    },
+    {
+      "path": "cloudflare/published81/private-review-ai.js",
+      "sha256": "ce128316654263a622397a30daa9643792f6d9a9ac0a6572e87bb827d3edf36b"
+    },
+    {
+      "path": "cloudflare/published81/private-review-assets.js",
+      "sha256": "6b3cb82cbe6f81e6f449b8f2ec6425066bd74295331947d85e6877064942474a"
+    },
+    {
+      "path": "cloudflare/published81/private-review-client.js",
+      "sha256": "6b570c40f7207f849e67545f342f99cb87d25fd597e2beded3222f1a9876c8ed"
+    },
+    {
+      "path": "cloudflare/published81/provenance.json",
+      "sha256": "e46650c227db238858f792db64decce20b09d21c5be7169df2c0bf50145ca715"
+    },
+    {
+      "path": "cloudflare/published81/public82-content.sql",
+      "sha256": "36be82896c57226102ed1bd2d66f556e821d2b38ff50355503ce35efea1f5352"
+    },
+    {
+      "path": "cloudflare/published81/review-entry.js",
+      "sha256": "86f79742a4ad8833752e2f7e4379a2020824a67b77d244950d697ef1f3c42494"
+    },
+    {
+      "path": "cloudflare/published81/review81-database.js",
+      "sha256": "28a5c0e3026d37b2bcad0046c99dbc442063eb02f2bdb1acbab6d4f62d7cfda2"
+    },
+    {
+      "path": "cloudflare/published81/schema-metadata.json",
+      "sha256": "38648c02080d6294f041af42a35c46d43f48be78a83b392d215554293e01b33a"
+    },
+    {
+      "path": "cloudflare/published81/static-overrides/classroom-sharing.js",
+      "sha256": "4fdb2bd3b44b7c5912959440d5ca2cf72b4fe261b4abdfb797930012454a7e65"
+    },
+    {
+      "path": "cloudflare/published81/static-overrides/classroom.html",
+      "sha256": "2a638878fbba642b391a8e36cc40a594064e6afec8a1de055b1d32e4998d5b13"
+    },
+    {
+      "path": "cloudflare/published81/static-overrides/help.html",
+      "sha256": "8578b115132f6c3d7ed49e180c16a606b7a093e366b43e5849f379c942b158ca"
+    },
+    {
+      "path": "cloudflare/published81/teacher-upgrade.css",
+      "sha256": "8b87ff870ec22229b3dde6e558c2c9ab9594662c29f5154b03fe133cf19be6d6"
+    },
+    {
+      "path": "cloudflare/published81/teacher-upgrade.js",
+      "sha256": "6ca0c8d6d238ec1ca7b0e80a704fe6dbe0eac1ea7c0ead6e82891968775d40bf"
+    },
+    {
+      "path": "cloudflare/published81/weekly-prompt-patch.mjs",
+      "sha256": "6bdb08324b065c65c23a6e1f2c73342b95fcd31ca2516f2c0e66ab0e2bcac294"
+    },
+    {
+      "path": "drizzle/0008_public81_private_review.sql",
+      "sha256": "987bcb81659468b699513b6bbd7a627cdfe40ae3d91fbfef62f370d1b9ee9327"
+    },
+    {
+      "path": "drizzle/meta/0008_snapshot.json",
+      "sha256": "98dc430eaab54076bc105c24cabcbcea35bc89348a8d79a52c383fc600afef6f"
+    },
+    {
+      "path": "drizzle/meta/_journal.json",
+      "sha256": "405e30b621587e99028a4d53d9acf79b974f3c7404e32a3d794a44ba371c229d"
+    },
+    {
+      "path": "package.json",
+      "sha256": "9d5135dd7b7054e398f6e8cbd6a8ac28d33b8f0d5406cab74413c7f5d8150f62"
+    },
+    {
+      "path": "scripts/build-public81-review.mjs",
+      "sha256": "faf21283bc92c861831f982092177cc4739d2cff3cdaa99a67d27ded8b0b9d8d"
+    },
+    {
+      "path": "scripts/check-public81-ai.mjs",
+      "sha256": "6c7b59a72825f3030c704605b2d093609a88b7fb2579d5061a04ee0b90b6258f"
+    },
+    {
+      "path": "scripts/check-public81-asset-routing.mjs",
+      "sha256": "7c7ee78a4c06c7abff0ff79c51c8dcf0c77f0ce42389de4a66b6c230f95396c4"
+    },
+    {
+      "path": "scripts/check-public81-content.mjs",
+      "sha256": "179873b934bdcefbab3ff09a1f991f62ce571493083c3511d5094dff3039218d"
+    },
+    {
+      "path": "scripts/check-public81-downloads.mjs",
+      "sha256": "568d9db4ea37006563a4270d01aa2fd4acae839cd66b9b93ac66143c06e72d7d"
+    },
+    {
+      "path": "scripts/check-public81-integration.mjs",
+      "sha256": "bd6bdbc3622119b10cc18d2469b11d67814fa9a0ecdbd19137992ef9d606bdb1"
+    },
+    {
+      "path": "scripts/check-public81-learning.mjs",
+      "sha256": "8cb6266900c6d7fed2b789d5f1a4c29bfafb9230433fcd6c37e0c1aca2339c79"
+    },
+    {
+      "path": "scripts/check-public81-parity.mjs",
+      "sha256": "61aac12f5801f2dc06a9d0f23bb801189cd93753fbeffe0da2e402ff34f5ecc7"
+    },
+    {
+      "path": "scripts/check-public81-pdf-notification.mjs",
+      "sha256": "c3b10305f7a9eb53f8f410c424eb7e05fc5a6879ef9b7450834c2c808ae0d0ec"
+    },
+    {
+      "path": "scripts/check-public81-private-ai.mjs",
+      "sha256": "abfb16a6a9c262b9c0e5130a4d21ded9792dfc5407f1d87d8d0a6ace4b7e080f"
+    },
+    {
+      "path": "scripts/check-public81-private.mjs",
+      "sha256": "695ad6e7ccd118ed0d6f0c2030782788150925b6430d90724c0f463e482f1915"
+    },
+    {
+      "path": "scripts/check-public81-release.mjs",
+      "sha256": "f602ef4b74edeb6fba0e0f8b799256ec0337a0836d2bae411437caebd6865888"
+    },
+    {
+      "path": "scripts/check-public81-teacher.mjs",
+      "sha256": "444ae5cac76208dba3e659e7e698acbafe991dac24d9522d1f64e2dcb14b5945"
+    },
+    {
+      "path": "scripts/check-public81-ux.mjs",
+      "sha256": "4d5d9d2837f0a2115881e6013e2df0f93e197f33007943c2ba5f21bb0a6d45ac"
+    },
+    {
+      "path": "scripts/check-public81-weekly-prompt.mjs",
+      "sha256": "3d532366cb47275f94947ddc66f4a7183615d58df6a463e77fbb5a1b43a594ad"
+    },
+    {
+      "path": "scripts/dev-public81-review.mjs",
+      "sha256": "bbb17f5a554bce2ec87e4f6fa8b580486d43acaefa49b4f0995b8d68d0026c59"
+    },
+    {
+      "path": "scripts/extract-public81-assets.mjs",
+      "sha256": "60ec9b4351390304fad9af7b5691cbcbe367dd7fba648cfe8963586bfff20003"
+    },
+    {
+      "path": "scripts/generate-review81-schema.mjs",
+      "sha256": "7232f6d513da6808ae45a4cc3b6990ba8892a8ed04c2d6baa16a5ee2c5be4624"
+    },
+    {
+      "path": "scripts/prepare-public81-static.mjs",
+      "sha256": "6a6444e299ad5761b099f9668f18edbfffd43823d979a566d73b3377c6ce60e5"
+    },
+    {
+      "path": "worker/public81-review.js",
+      "sha256": "3c052ebea8072fbf0678e43f09cf617bb1b3ab60c3a76e83f0782c9c66c8b694"
+    }
+  ],
+  "finishedAt": "2026-11-06T23:20:10.603Z",
+  "passed": true,
+  "summary": {
+    "jobs": 20,
+    "passed": 20,
+    "failed": 0,
+    "readyForUnrestrictedProduction": false
+  }
+}

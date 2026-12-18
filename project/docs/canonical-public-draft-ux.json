@@ -1,0 +1,77 @@
+{
+  "passed": true,
+  "target": "actual published public81 modules; no private-v23 fixture",
+  "sourceQuestions": 1137,
+  "trainingQuestions": 603,
+  "generatedQuestions": 256,
+  "activities": 91,
+  "generatedActivities": 8,
+  "resources": 77,
+  "videos": 111,
+  "indexRows": 1141,
+  "paths": [
+    {
+      "grade": "g3",
+      "subject": "math",
+      "skill": "القيمة المنزلية",
+      "hits": 1
+    },
+    {
+      "grade": "g3",
+      "subject": "reading",
+      "skill": "تحديد الفكرة الرئيسة",
+      "hits": 1
+    },
+    {
+      "grade": "g6",
+      "subject": "math",
+      "skill": "القيمة المنزلية",
+      "hits": 1
+    },
+    {
+      "grade": "g6",
+      "subject": "reading",
+      "skill": "الفكرة الرئيسة",
+      "hits": 1
+    },
+    {
+      "grade": "g6",
+      "subject": "science",
+      "skill": "التركيب والوظيفة",
+      "hits": 1
+    },
+    {
+      "grade": "g9",
+      "subject": "math",
+      "skill": "الأعداد الصحيحة",
+      "hits": 1
+    },
+    {
+      "grade": "g9",
+      "subject": "reading",
+      "skill": "تحديد الحجة الرئيسة",
+      "hits": 1
+    },
+    {
+      "grade": "g9",
+      "subject": "science",
+      "skill": "الوراثة",
+      "hits": 2
+    }
+  ],
+  "verified": [
+    "generated ID and text mapping",
+    "all eight paths",
+    "reserved question exclusion",
+    "withdrawn IDs",
+    "escaping and safe publisher URLs",
+    "filters and reachable pagination",
+    "deduplicated loading",
+    "HTTP/HTML/timeout errors and retry",
+    "published page current/next targets",
+    "free preview semantics retained",
+    "student-route isolation",
+    "keyboard and IME"
+  ],
+  "limits": "VM/contract evidence; actual 360/390 browser layout and physical devices require separate verification"
+}

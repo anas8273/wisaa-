@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "questions": 69,
+  "anchors": 23,
+  "embeddedPassages": 69,
+  "tables": 1,
+  "independentArithmeticChecks": 3,
+  "limits": [
+    "Structural and arithmetic checks do not independently establish the semantic validity or reading-level calibration of all authored items.",
+    "All scenes and figures are authored instructional examples, not official examination items."
+  ]
+}

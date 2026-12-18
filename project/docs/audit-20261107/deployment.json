@@ -1,0 +1,15 @@
+{
+  "id": "appgdep_6aee99fbe1b48191b5c9ff25ab3d34df",
+  "project_id": "appgprj_6aee7923c5d08191abba902f4020e633",
+  "title": "نافس — نسخة المراجعة",
+  "version_id": "appgprj_6aee7923c5d08191abba902f4020e633~appgver_a832bc3de61081919db7b2518265504c",
+  "type": "publish",
+  "status": "failed",
+  "url": null,
+  "has_mcp": false,
+  "screenshot_asset_pointer": null,
+  "provider_deployment_id": "site---6aee7923c5d08191abba902f4020e633",
+  "failure_message": "Failed to publish the built site.",
+  "env_set_revision": 1,
+  "updated_at": "2026-11-07T03:24:54.123982+00:00"
+}

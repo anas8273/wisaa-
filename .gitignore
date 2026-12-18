@@ -1,0 +1,25 @@
+**/node_modules/
+**/dist/
+**/.wrangler/
+**/.env
+**/.env.*
+!**/.env.example
+**/.dev.vars
+**/.dev.vars.*
+**/__pycache__/
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+
+# Wisaa standalone repository exclusions
+# Heavy legacy Nafes audit archives & regeneratable screenshot/PDF/ZIP evidence
+# (preserved locally in branch archive-full-history)
+handoff/
+project/docs/nafes-audit/
+project/docs/quality/
+project/docs/wisaa/evidence/**
+!project/docs/wisaa/evidence/**/
+!project/docs/wisaa/evidence/**/*.json
+!project/docs/wisaa/evidence/omr-20261201/sample-clean.png
+!project/docs/wisaa/evidence/omr-20261201/sample-rotated-shadow.png

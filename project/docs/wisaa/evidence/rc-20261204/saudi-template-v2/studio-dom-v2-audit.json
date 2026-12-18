@@ -1,0 +1,96 @@
+{
+  "studioRes": {
+    "clickedSaudi": true,
+    "activeColorAfterSaudi": "bw",
+    "fForms": true,
+    "fEduDir": true,
+    "fEduOffice": true,
+    "fSchool": true,
+    "fTeacher": true,
+    "fPrincipal": true,
+    "fDay": true,
+    "fPeriod": true,
+    "hasBasmala": true,
+    "basmalaChecked": true,
+    "hasMirrorCompact": true,
+    "hasMirrorDetailed": true,
+    "hasLogoInput": true,
+    "hdrSimpleLabel": "مبسّطة",
+    "hdrFullLabel": "كاملة"
+  },
+  "prevCheck": {
+    "hasCliche": false,
+    "clicheClass": "",
+    "clicheHasWisaa": false,
+    "clicheSvgCount": -1,
+    "clicheHasDbCode": false,
+    "clicheHasBasmala": false,
+    "clicheHasEduOffice": false,
+    "clicheHasDay": false,
+    "clicheHasFormB": false,
+    "sheetUrl": "/wisaa/model/nf-m3-math-25-1/sheet?forms=2&hdr=saudi&variant=1&border=1&sigTable=1&ministry=1&basmala=1&mirror=compact&schoolName=%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9+%D8%A7%D9%84%D9%85%D9%84%D9%83+%D9%81%D9%87%D8%AF+%D8%A7%D9%84%D9%86%D9%85%D9%88%D8%B0%D8%AC%D9%8A%D8%A9&eduDir=%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9+%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9+%D9%84%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85+%D8%A8%D9%85%D9%86%D8%B7%D9%82%D8%A9+%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6&eduOffice=%D9%85%D9%83%D8%AA%D8%A8+%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85+%D8%A8%D8%B4%D9%85%D8%A7%D9%84+%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6&teacher=%D8%A3.+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87+%D8%A7%D9%84%D8%AD%D8%B1%D8%A8%D9%8A&principal=%D8%A3.+%D9%81%D9%87%D8%AF+%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D8%A8%D9%8A&day=%D8%A7%D9%84%D8%A3%D8%AD%D8%AF&digits=auto&color=bw&grades=1&explain=1&student=1",
+    "docxUrl": "/api/wisaa/catalog/model/nf-m3-math-25-1/sheet.docx?forms=2&hdr=saudi&variant=1&border=1&sigTable=1&ministry=1&basmala=1&mirror=compact&schoolName=%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D8%A9+%D8%A7%D9%84%D9%85%D9%84%D9%83+%D9%81%D9%87%D8%AF+%D8%A7%D9%84%D9%86%D9%85%D9%88%D8%B0%D8%AC%D9%8A%D8%A9&eduDir=%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9+%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9+%D9%84%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85+%D8%A8%D9%85%D9%86%D8%B7%D9%82%D8%A9+%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6&eduOffice=%D9%85%D9%83%D8%AA%D8%A8+%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85+%D8%A8%D8%B4%D9%85%D8%A7%D9%84+%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6&teacher=%D8%A3.+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87+%D8%A7%D9%84%D8%AD%D8%B1%D8%A8%D9%8A&principal=%D8%A3.+%D9%81%D9%87%D8%AF+%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D8%A8%D9%8A&day=%D8%A7%D9%84%D8%A3%D8%AD%D8%AF&digits=auto&color=bw&grades=1&explain=1&student=1",
+    "badSchoolInSheet": false,
+    "badSchoolInDocx": false,
+    "schoolNameInSheet": true
+  },
+  "v1Dom": {
+    "found": true,
+    "gapT1T2": 0,
+    "gapT2T3": 0,
+    "hasWisaa": false,
+    "svgCount": 0,
+    "hasDbCode": false,
+    "hasBasmala": true,
+    "hasFormB": true,
+    "t2HasDate": false,
+    "t2Text": "اسم الطالب / الطالبة : الصف / الفصل : رقم الجلوس :",
+    "t3HeaderBg": "rgb(243, 244, 246)",
+    "t3HeaderColor": "rgb(17, 24, 39)"
+  },
+  "v3Dom": {
+    "dir": "ltr",
+    "cols": [
+      {
+        "cls": "sh-sh-col sh-sh-org",
+        "left": 373,
+        "right": 595,
+        "txt": "Kingdom of Saudi Arabia Ministry of Education General Directorate of Education - Riyadh No"
+      },
+      {
+        "cls": "sh-sh-col sh-sh-mid",
+        "left": 595,
+        "right": 859,
+        "txt": "كفايات اللغة الإنجليزية STEP — Reading Comprehension First Term (1st Session) — 1447 H"
+      },
+      {
+        "cls": "sh-sh-col sh-sh-meta-col",
+        "left": 859,
+        "right": 1067,
+        "txt": "Subject:English (STEP)Grade:STEP ProficiencyDay:TuesdayDate: / / 1447 HPeriod:1stTime:25 m"
+      }
+    ],
+    "hasKSA": true,
+    "hasMOE": true,
+    "hasStudentName": true,
+    "hasSeatNo": true,
+    "hasMarkDigits": true,
+    "hasArabicInHeader": true,
+    "arabicMatches": [
+      "كفايات",
+      "اللغة",
+      "الإنجليزية"
+    ]
+  },
+  "v3DefDom": {
+    "dir": "ltr",
+    "arabicMatches": [
+      "كفايات",
+      "اللغة",
+      "الإنجليزية"
+    ],
+    "txt": "Kingdom of Saudi Arabia Ministry of Education Education Directorate: ............ School: ........................ كفايات اللغة الإنجليزية STEP — Reading Comprehension First Term (First Session) — 1447 H Subject:English (STEP)Grade:STEP ProficiencyDay:............Date: / / 1447 HPeriod:1stTime:25 minPages:4 Student Name: Class: Seat No.: Mark (Digits)Mark (Words)Grader Name & Sig.Reviewer Name & Sig.Auditor Name & Si"
+  },
+  "exceptions": [],
+  "consoleErrors": []
+}
