@@ -1,0 +1,59 @@
+// Wisaa v5.0 — Isolated Cloudflare Workers Staging / Preview Configuration
+// Target: wisaa-preview (completely isolated from upgrade-nafes.top and all Nafes databases)
+// Secrets (NEVER committed here; set via `wrangler secret put` with `--config wrangler.preview.jsonc`):
+//   GEMINI_API_KEY, GEMINI_API_KEY_2, GEMINI_API_KEY_3
+//   (Optional for Google Login when ready: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "wisaa-preview",
+  "main": "dist/public-draft/worker.js",
+  "no_bundle": true,
+  "find_additional_modules": false,
+  "compatibility_date": "2026-12-18",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "assets": {
+    "directory": "dist/public-draft/assets",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wisaa-preview-db",
+      "database_id": "a642aee1-aecc-4caf-b0e2-b7550e89ba06"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "CLASSROOM_ORIGIN": "https://wisaa-preview.upgrade-sa-academic.workers.dev",
+    "WISAA_PUBLIC_ORIGIN": "https://wisaa-preview.upgrade-sa-academic.workers.dev",
+    "CLASSROOM_ENABLED": "1",
+    "CLASSROOM_PLANS_ENABLED": "1",
+    "CLASSROOM_SCHOOL_ENABLED": "1",
+    "CLASSROOM_FAMILY_ENABLED": "1",
+    "CLASSROOM_ADMIN_EMAIL": "upgrade.sa.academic@gmail.com",
+    "WISAA_AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "WISAA_AI_LIMIT_FREE": "3",
+    "WISAA_AI_LIMIT_TEACHER": "20",
+    "WISAA_AI_LIMIT_SCHOOL": "60",
+    "WISAA_AI_LIMIT_EXPIRED": "0",
+    "WISAA_CERT_LIMIT_FREE": "30",
+    "WISAA_CERT_LIMIT_TEACHER": "200",
+    "WISAA_CERT_LIMIT_SCHOOL": "500",
+    "WISAA_CERT_LIMIT_EXPIRED": "30"
+  }
+}

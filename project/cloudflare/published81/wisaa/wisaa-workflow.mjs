@@ -239,13 +239,13 @@ export async function listEntities(db, actor) {
 
 // ============================================================================
 // Hybrid In-App Question Generator (Decision 5A):
-//   Attempt 1: Official Gemini REST API (gemini-2.5-flash JSON schema, 12s timeout)
+//   Attempt 1: Official Gemini REST API (gemini-3.5-flash-lite JSON schema, 12s timeout)
 //   Attempt 2: Cloudflare Workers AI (@cf/meta/llama-3.1-8b-instruct)
 //   Fallback:  Deterministic structured Arabic curriculum questions from topic/sourceText
 // Guarantees: NEVER throws an unhandled 500 and NEVER leaks env.GEMINI_API_KEY.
 // ============================================================================
 const GEN_SUPPORTED_TYPES = new Set(['mcq', 'true_false', 'short_answer', 'fill_blank']);
-const GEN_GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+const GEN_GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const GEN_WORKERS_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct';
 const GEN_TIMEOUT_MS = 12_000;
 
@@ -400,12 +400,14 @@ function extractJsonObject(raw) {
   return null;
 }
 
-async function tryGeminiGenerate(apiKey, params) {
+async function tryGeminiGenerate(apiKey, params, modelName = GEN_GEMINI_DEFAULT_MODEL) {
   const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), GEN_TIMEOUT_MS) : null;
   try {
+    const safeModel = /^[a-z0-9._-]{3,64}$/i.test(String(modelName || '').trim()) ? String(modelName).trim() : GEN_GEMINI_DEFAULT_MODEL;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${safeModel}:generateContent`;
     const prompt = buildQuestionPromptText(params);
-    const res = await fetch(GEN_GEMINI_ENDPOINT, {
+    const res = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -427,7 +429,8 @@ async function tryGeminiGenerate(apiKey, params) {
       return {questions: null, retryNextKey: quotaHit || res.status >= 500 || res.status === 403 || res.status === 401 || (res.status === 400 && /API_KEY_INVALID|API key not valid/i.test(errText)), status: res.status};
     }
     const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const parts = Array.isArray(data?.candidates?.[0]?.content?.parts) ? data.candidates[0].content.parts : [];
+    const text = parts.filter(p => !p?.thought && typeof p?.text === 'string').map(p => p.text).join('') || parts[0]?.text || '';
     const parsed = extractJsonObject(text);
     const list = Array.isArray(parsed) ? parsed : parsed?.questions;
     const normalized = normalizeGeneratedQuestions(list, params.topic || params.subject || 'فهم وتطبيق', params.count);
@@ -788,8 +791,9 @@ export async function generateWisaaQuestions(env, body = {}) {
     const geminiKeys = [env?.GEMINI_API_KEY, env?.GEMINI_API_KEY_2, env?.GEMINI_API_KEY_3]
       .map(k => (typeof k === 'string' ? k.trim() : ''))
       .filter((k, idx, arr) => Boolean(k) && arr.indexOf(k) === idx);
+    const geminiModel = String(env?.WISAA_GEMINI_MODEL || '').trim() || GEN_GEMINI_DEFAULT_MODEL;
     for (const geminiKey of geminiKeys) {
-      const attempt = await tryGeminiGenerate(geminiKey, params);
+      const attempt = await tryGeminiGenerate(geminiKey, params, geminiModel);
       if (attempt?.questions && attempt.questions.length) {
         return {
           ok: true,
