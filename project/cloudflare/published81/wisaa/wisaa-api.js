@@ -19,7 +19,7 @@ import {
   SECURITY_HEADERS, WisaaError, jsonRes, errorRes, readJson, base64ToBytes, sha256Hex, requireDb, nowMs, resolveActor, escHtml,
 } from './wisaa-http.mjs';
 import * as reports from './wisaa-reports.mjs';
-import {runWorkflow, cancelWorkflow, getEntity, listEntities, generateWisaaQuestions, consumeContentGenerateQuota} from './wisaa-workflow.mjs';
+import {runWorkflow, cancelWorkflow, getEntity, listEntities, generateWisaaQuestions, consumeContentGenerateQuota, compareExamVariants, applyNaturalLanguageEdit, previewAuthorizedReference} from './wisaa-workflow.mjs';
 import {createLive, listTeacherLiveSessions, teacherView, controlLive, joinLive, studentState, answerLive, displayView} from './wisaa-live.mjs';
 import * as learning from './wisaa-learning.mjs';
 import {previewWorkbook, analyzeNoorWorkbook, analyzeFormsWorkbook, rosterDiff, persistImport, previousImport, guessColumns} from './wisaa-imports.mjs';
@@ -311,6 +311,15 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const b = await readJson(request);
       if (!Array.isArray(b.questionPool) || !b.questionPool.length) throw new WisaaError(422, 'question_pool_required', 'أضف أسئلة أولًا (من الاستيراد أو الإنشاء)؛ لا تُبنى نماذج من بنك فارغ.');
       return jsonRes(buildMultiFormAssessment(b.blueprint || {title: b.title, totalQuestions: b.questionPool.length}, b.questionPool.slice(0, 200), b.formCount || 4));
+    }
+    const stage3b = {
+      '/api/wisaa/content/compare-variants': b => compareExamVariants(b.formA ?? b.a, b.formB ?? b.b),
+      '/api/wisaa/content/nl-edit': b => applyNaturalLanguageEdit(b.draft, b.command, {...(b.opts || {}), env}),
+      '/api/wisaa/references/preview': b => previewAuthorizedReference(b),
+    }[path];
+    if (stage3b && method === 'POST') {
+      sameOriginCookieWrite(request);
+      return jsonRes(await stage3b(await readJson(request, 512 * 1024)));
     }
     if (path === '/api/wisaa/grading/rubric' && method === 'POST') { const b = await readJson(request, 65536); return jsonRes(applyRubricGrade(b.submission, b.rubricScores, 'teacher', b.reason)); }
     if ((path === '/api/wisaa/omr/sheet.svg' || path === '/api/wisaa/omr/print') && method === 'GET') {

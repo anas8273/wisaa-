@@ -2642,6 +2642,138 @@
     if (!m || !m.src || !/^data:image\/svg\+xml|^\/(?!\/)/.test(String(m.src))) return null;
     return h('img', {class: 'wisaa-media-img', src: m.src, alt: m.alt || 'صورة السؤال'});
   }
+  function safeAudioUrl(u) {
+    const s = String(u || '').trim();
+    if (!s || /^\/\//.test(s) || /^javascript:/i.test(s)) return '';
+    if (/^\/(?!\/)|^blob:|^data:audio\//i.test(s)) return s;
+    try {
+      const parsed = new URL(s, location.origin);
+      return parsed.origin === location.origin ? parsed.href : '';
+    } catch { return ''; }
+  }
+  function createListeningAudioControl(q, prefix = 'q') {
+    const a = q && typeof q.audio === 'object' ? q.audio : null;
+    const isListening = q?.type === 'listening';
+    if (!a && !isListening) return null;
+    const maxReplays = Math.max(1, Math.min(10, Number(a?.maxReplays) || 2));
+    const statusId = prefix + '-audio-status';
+    const audioUrl = safeAudioUrl(a?.url);
+
+    // HTML5 <audio> player with replay cap, live counter, automatic lock, and honest technical fallback (never exposes transcript/key!)
+    if (audioUrl) {
+      let playsUsed = 0;
+      let inPlayback = false;
+      let failed = false;
+      const counterEl = h('span', {
+        id: statusId,
+        class: 'wisaa-badge wisaa-audio-counter',
+        role: 'status',
+        'aria-live': 'polite',
+      }, 'المتبقي: ' + maxReplays + ' من ' + maxReplays);
+      const fallbackEl = h('div', {
+        class: 'wisaa-alert-warn wisaa-audio-fallback',
+        role: 'alert',
+        hidden: true,
+      }, '');
+      const audioEl = h('audio', {
+        class: 'wisaa-listening-audio',
+        preload: 'none',
+        src: audioUrl,
+        'aria-label': 'المقطع الصوتي للسؤال',
+      });
+      const playBtn = h('button', {
+        type: 'button',
+        class: 'wisaa-btn wisaa-btn-secondary wisaa-audio-play',
+        'aria-describedby': statusId,
+      }, 'تشغيل المقطع الصوتي');
+      const syncCounter = () => {
+        const rem = Math.max(0, maxReplays - playsUsed);
+        counterEl.textContent = 'المتبقي: ' + rem + ' من ' + maxReplays;
+        if (rem <= 0 && !inPlayback) {
+          playBtn.disabled = true;
+          playBtn.setAttribute('aria-disabled', 'true');
+          playBtn.textContent = 'انتهى حد التشغيل';
+        }
+      };
+      const showFallback = () => {
+        failed = true;
+        inPlayback = false;
+        playBtn.disabled = true;
+        playBtn.setAttribute('aria-disabled', 'true');
+        fallbackEl.textContent = 'تعذر تشغيل الصوت — تواصل مع المعلم لتفعيل البديل التقني';
+        fallbackEl.hidden = false;
+      };
+      audioEl.addEventListener('error', showFallback);
+      audioEl.addEventListener('ended', () => {
+        inPlayback = false;
+        try { audioEl.currentTime = 0; } catch {}
+        if (playsUsed >= maxReplays) {
+          syncCounter();
+        } else if (!failed) {
+          playBtn.disabled = false;
+          playBtn.textContent = 'تشغيل المقطع الصوتي';
+          syncCounter();
+        }
+      });
+      audioEl.addEventListener('play', () => {
+        if (failed || (playsUsed >= maxReplays && !inPlayback)) {
+          try { audioEl.pause(); } catch {}
+        }
+      });
+      playBtn.addEventListener('click', () => {
+        if (failed || inPlayback || playsUsed >= maxReplays) return;
+        playsUsed += 1;
+        inPlayback = true;
+        playBtn.disabled = true;
+        playBtn.textContent = 'جارٍ تشغيل المقطع الصوتي…';
+        syncCounter();
+        try {
+          const pr = audioEl.play();
+          if (pr && typeof pr.catch === 'function') {
+            pr.catch(() => showFallback());
+          }
+        } catch {
+          showFallback();
+        }
+      });
+      return h('div', {class: 'wisaa-listening-player wisaa-stack', 'data-listening-player': 'html5'},
+        audioEl,
+        h('div', {class: 'wisaa-actions-row'}, playBtn, counterEl),
+        fallbackEl);
+    }
+
+    if (a?.ttsText) {
+      let playsUsed = 0;
+      const counterEl = h('span', {id: statusId, class: 'wisaa-badge wisaa-audio-counter', role: 'status', 'aria-live': 'polite'}, 'المتبقي: ' + maxReplays + ' من ' + maxReplays);
+      const fallbackEl = h('div', {class: 'wisaa-alert-warn wisaa-audio-fallback', role: 'alert', hidden: true}, '');
+      const btn = h('button', {
+        type: 'button',
+        class: 'wisaa-btn wisaa-btn-secondary wisaa-audio-play',
+        'aria-describedby': statusId,
+        onclick: () => {
+          if (playsUsed >= maxReplays) return;
+          playsUsed += 1;
+          const rem = Math.max(0, maxReplays - playsUsed);
+          counterEl.textContent = 'المتبقي: ' + rem + ' من ' + maxReplays;
+          if (rem <= 0) { btn.disabled = true; btn.setAttribute('aria-disabled', 'true'); }
+          speak(a.ttsText, ok => {
+            if (!ok) {
+              fallbackEl.textContent = 'تعذر تشغيل الصوت — تواصل مع المعلم لتفعيل البديل التقني';
+              fallbackEl.hidden = false;
+            }
+          });
+        },
+      }, 'تشغيل المقطع الصوتي');
+      return h('div', {class: 'wisaa-listening-player wisaa-stack', 'data-listening-player': 'tts'},
+        h('div', {class: 'wisaa-actions-row'}, btn, counterEl, a.note ? h('span', {class: 'wisaa-muted'}, a.note) : null),
+        fallbackEl);
+    }
+
+    if (isListening) {
+      return h('div', {class: 'wisaa-alert-warn wisaa-audio-fallback', role: 'alert'}, 'تعذر تشغيل الصوت — تواصل مع المعلم لتفعيل البديل التقني');
+    }
+    return null;
+  }
   function createQuestionInput(q, prefix = 'q', onChange = null) {
     const t = q.type;
     const notify = () => { if (typeof onChange === 'function') onChange(); };
@@ -2896,7 +3028,7 @@
       const subCtrls = new Map();
       const hasSubVal = v => (Array.isArray(v) ? v.length > 0 : Boolean(String(v ?? '').trim()));
       const el = h('div', {class: 'wisaa-stack'},
-        q.audio?.ttsText ? h('div', {class: 'wisaa-actions-row'}, h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: () => speak(q.audio.ttsText)}, 'استمع إلى المقطع'), h('span', {class: 'wisaa-muted'}, q.audio.note || '')) : null,
+        createListeningAudioControl(q, prefix),
         ...q.subQuestions.map((sq, idx) => {
           const isManualSub = sq.type === 'essay' || sq.type === 'guided_writing' || sq.type === 'rewrite';
           const isMultiSub = sq.type === 'multi_select';
@@ -3142,7 +3274,7 @@
       const inputs = [];
       const fs = h('fieldset', {class: 'wisaa-options'},
         h('legend', {class: 'wisaa-sr-only'}, 'الخيارات'),
-        q.audio?.ttsText ? h('div', {class: 'wisaa-actions-row'}, h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: () => speak(q.audio.ttsText)}, 'استمع إلى المقطع')) : null,
+        createListeningAudioControl(q, prefix),
         ...q.options.map((o, i) => {
           const inp = h('input', {
             type: q.type === 'multi_select' ? 'checkbox' : 'radio',
@@ -3197,7 +3329,9 @@
       inp.value = str;
       return true;
     };
-    return {el: h('label', {}, 'إجابتك' + (q.unit ? ' (الوحدة: ' + q.unit + ')' : ''), inp), collect, restore, isAnswered};
+    const audioCtrl = createListeningAudioControl(q, prefix);
+    const lbl = h('label', {}, 'إجابتك' + (q.unit ? ' (الوحدة: ' + q.unit + ')' : ''), inp);
+    return {el: audioCtrl ? h('div', {class: 'wisaa-stack'}, audioCtrl, lbl) : lbl, collect, restore, isAnswered};
   }
   function openItem(id) {
     current = items.find(q => q.id === id) || items[0]; assisted = false; pendingAttempt = null;

@@ -7,15 +7,13 @@
 
 import {
   MODELS, STAGES, GRADES, SUBJECTS, EXAM_TYPES, EXAM_TYPE_AR, EXAM_TYPE_FULL_AR, TERM_AR,
-  fullItem,
+  fullItem, modelSummary, sourceLabelFor,
 } from './catalog-lib.mjs';
 import {FLAGSHIP_INITIATIVES} from './initiatives-data.mjs';
 import {WORD_TOPICS} from './wordlab-words.mjs';
 
-const AR_DIGITS_MAP = {'٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4', '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9'};
-
 /** Canonical Arabic + Latin + Arabic/Persian digit normalizer shared across all search surfaces. */
-export function normArSearch(input) {
+export function normArSearch(input, keepDot = false) {
   return String(input ?? '')
     .normalize('NFC')
     .toLowerCase()
@@ -25,47 +23,29 @@ export function normArSearch(input) {
     .replace(/[ىئئی]/g, 'ي')
     .replace(/ؤ/g, 'و')
     .replace(/ک/g, 'ك')
-    .replace(/[٠-٩۰-۹]/g, ch => AR_DIGITS_MAP[ch] ?? ch)
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/[٠-٩۰-۹]/g, ch => String(ch.charCodeAt(0) & 15))
+    .replace(keepDot ? /٫/g : /[^\p{L}\p{N}\s]/gu, keepDot ? '.' : ' ')
+    .replace(keepDot ? /[^\p{L}\p{N}.\s]/gu : /\s+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-const PROTECTED_PROCLITIC_WORDS = new Set([
-  'وساع', 'ورقه', 'ورق', 'وطني', 'وطنيه', 'وحده', 'وحدات', 'وزن', 'وزنيه', 'وقت', 'واجب', 'ولي',
-  'وسائل', 'وسيله', 'واضحه', 'واسعه', 'وقود', 'وصول',
-  'فيزياء', 'فيزيا', 'فتره', 'فصل', 'فقه', 'فهم', 'فاقد', 'فرز', 'فوري',
-  'فعاليه', 'فوائد', 'فضاء', 'فكره', 'فقره', 'فقرات',
-  'لغتي', 'لغه', 'لفظي', 'لغز', 'لوحه', 'لماذا',
-  'كيمياء', 'كيميا', 'كلمات', 'كلمه', 'كسر', 'كسور', 'كفايات', 'كتاب', 'كتابه', 'كاميرا', 'كمي', 'كشف',
-  'كواكب', 'كهرباء', 'كهربائي', 'كائنات', 'كتله', 'كثافه', 'كبيره', 'كثيره', 'كامله', 'كيفيه',
-  'بيئه', 'بوابه', 'بنك', 'بلوم', 'بطاقه', 'بطاقات', 'باقات', 'برمجه', 'بيانات',
-  'بروتين', 'برامج', 'برهان', 'بدايه', 'بسيطه', 'بذور', 'بناء', 'بياني',
-].map(normArSearch));
-
-const PROCLITIC_BLOCKED_REST = new Set(['ماذا', 'هذا', 'هذه', 'الذي', 'التي', 'سائل', 'عاليه', 'روتين'].map(normArSearch));
+const normSet = s => new Set(s.split(' ').map(normArSearch));
+const PROTECTED_PROCLITIC_WORDS = normSet('وساع ورقه ورق وطني وطنيه وحده وحدات وزن وزنيه وقت واجب ولي وسائل وسيله واضحه واسعه وقود وصول فيزياء فيزيا فتره فصل فقه فهم فاقد فرز فوري فعاليه فوائد فضاء فكره فقره فقرات لغتي لغه لفظي لغز لوحه لماذا كيمياء كيميا كلمات كلمه كسر كسور كفايات كتاب كتابه كاميرا كمي كشف كواكب كهرباء كهربائي كائنات كتله كثافه كبيره كثيره كامله كيفيه بيئه بوابه بنك بلوم بطاقه بطاقات باقات برمجه بيانات بروتين برامج برهان بدايه بسيطه بذور بناء بياني');
+const PROCLITIC_BLOCKED_REST = normSet('ماذا هذا هذه الذي التي سائل عاليه روتين');
 
 /** Prefix stripping with strict short-stem guards (keeps "النص" separate from "النصفي", "المد" from "المدى"). */
 export function stemArToken(rawTok) {
   const t = normArSearch(rawTok);
   if (!t || t.length <= 3 || /^\d+$/.test(t)) return t;
-  if (t.startsWith('وال') && t.length >= 6) return t.slice(3);
-  if (t.startsWith('بال') && t.length >= 6) return t.slice(3);
-  if (t.startsWith('فال') && t.length >= 6) return t.slice(3);
-  if (t.startsWith('كال') && t.length >= 6) return t.slice(3);
+  if (/^[وبفك]ال/.test(t) && t.length >= 6) return t.slice(3);
   if (t.startsWith('لل') && t.length >= 5) return t.slice(2);
   if (t.startsWith('ال') && t.length >= 4) return t.slice(2);
   return t;
 }
 
-const PURE_STOPWORDS = new Set([
-  'في', 'من', 'الي', 'علي', 'عن', 'مع', 'او', 'و', 'هل', 'ما', 'هذا', 'هذه',
-  'الصف', 'صف', 'ماده', 'اسئله', 'سؤال', 'الاسئله',
-].map(normArSearch));
-
-const SOFT_GENERIC_STOP = new Set([
-  'اختبار', 'اختبارات', 'نموذج', 'نماذج', 'تدريب', 'تدريبات',
-].map(normArSearch));
+const PURE_STOPWORDS = normSet('في من الي علي عن مع او و هل ما هذا هذه الصف صف ماده اسئله سؤال الاسئله');
+const SOFT_GENERIC_STOP = normSet('اختبار اختبارات نموذج نماذج تدريب تدريبات');
 
 /** Tokenizes query keeping single-digit grades (1..9, 10..12) and meaningful tokens. */
 export function tokenizeSearch(q, {dropGeneric = true} = {}) {
@@ -123,167 +103,215 @@ export function damerauDistance(a, b, maxDist = 2) {
 }
 
 // ---------- Saudi Grade / Subject / Term / ExamType / Tool Intent Extraction ----------
-const GRADE_PATTERNS = [
-  {id: 'p1', label: 'الأول ابتدائي', stage: 'primary', re: /(?:^|\s)(?:(?:(?:ال)?اول(?:ي)?|1)\s*(?:ال)?ابتدايي(?:ه)?|1\s*ب|صف\s*1|الصف\s*1)(?:\s|$)/},
-  {id: 'p2', label: 'الثاني ابتدائي', stage: 'primary', re: /(?:^|\s)(?:(?:(?:ال)?ثاني(?:ه)?|2)\s*(?:ال)?ابتدايي(?:ه)?|2\s*ب|صف\s*2|الصف\s*2)(?:\s|$)/},
-  {id: 'p3', label: 'الثالث ابتدائي', stage: 'primary', re: /(?:^|\s)(?:(?:(?:ال)?ثالث(?:ه)?|3)\s*(?:ال)?ابتدايي(?:ه)?|3\s*ب|صف\s*3|الصف\s*3)(?:\s|$)/},
-  {id: 'p4', label: 'الرابع ابتدائي', stage: 'primary', re: /(?:^|\s)(?:(?:(?:ال)?رابع(?:ه)?|4)\s*(?:ال)?ابتدايي(?:ه)?|(?:ال)?رابع(?:ه)?|4\s*ب|صف\s*4|الصف\s*4)(?:\s|$)/},
-  {id: 'p5', label: 'الخامس ابتدائي', stage: 'primary', re: /(?:^|\s)(?:(?:(?:ال)?خامس(?:ه)?|5)\s*(?:ال)?ابتدايي(?:ه)?|(?:ال)?خامس(?:ه)?|5\s*ب|صف\s*5|الصف\s*5)(?:\s|$)/},
-  {id: 'p6', label: 'السادس ابتدائي', stage: 'primary', re: /(?:^|\s)(?:(?:(?:ال)?سادس(?:ه)?|6)\s*(?:ال)?ابتدايي(?:ه)?|(?:ال)?سادس(?:ه)?|6\s*ب|صف\s*6|الصف\s*6)(?:\s|$)/},
-  {id: 'm1', label: 'الأول متوسط', stage: 'middle', re: /(?:^|\s)(?:(?:(?:ال)?اول(?:ي)?|1)\s*(?:ال)?متوسط(?:ه)?|1\s*م|صف\s*7|الصف\s*7)(?:\s|$)/},
-  {id: 'm2', label: 'الثاني متوسط', stage: 'middle', re: /(?:^|\s)(?:(?:(?:ال)?ثاني(?:ه)?|2)\s*(?:ال)?متوسط(?:ه)?|2\s*م|صف\s*8|الصف\s*8)(?:\s|$)/},
-  {id: 'm3', label: 'الثالث متوسط', stage: 'middle', re: /(?:^|\s)(?:(?:(?:ال)?ثالث(?:ه)?|3)\s*(?:ال)?متوسط(?:ه)?|3\s*م|صف\s*9|الصف\s*9)(?:\s|$)/},
-  {id: 's1', label: 'الأول ثانوي', stage: 'secondary', re: /(?:^|\s)(?:(?:(?:ال)?اول(?:ي)?|1)\s*(?:ال)?ثانوي(?:ه)?|1\s*ث|صف\s*10|الصف\s*10)(?:\s|$)/},
-  {id: 's2', label: 'الثاني ثانوي', stage: 'secondary', re: /(?:^|\s)(?:(?:(?:ال)?ثاني(?:ه)?|2)\s*(?:ال)?ثانوي(?:ه)?|2\s*ث|صف\s*11|الصف\s*11)(?:\s|$)/},
-  {id: 's3', label: 'الثالث ثانوي', stage: 'secondary', re: /(?:^|\s)(?:(?:(?:ال)?ثالث(?:ه)?|3)\s*(?:ال)?ثانوي(?:ه)?|3\s*ث|صف\s*12|الصف\s*12)(?:\s|$)/},
-];
+const rx = (p, f = '') => new RegExp('(?:^|\\s)و?' + p.replace(/#/g, '(?:ال)?') + '(?=\\s|$)', f);
+const pats = s => s.split(';').map(x => { const i = x.indexOf(':'); return [x.slice(0, i), rx(x.slice(i + 1), 'g')]; });
+const hasRe = (s, re) => s.search(re) >= 0;
 
-// Standalone numeric grade shorthand (e.g. "6", "رياضيات 6", "علوم 3", "9")
-const NUM_GRADE_MAP = {
-  '1': {id: 'p1', label: 'الأول ابتدائي', stage: 'primary'},
-  '2': {id: 'p2', label: 'الثاني ابتدائي', stage: 'primary'},
-  '3': {id: 'p3', label: 'الثالث ابتدائي', stage: 'primary'},
-  '4': {id: 'p4', label: 'الرابع ابتدائي', stage: 'primary'},
-  '5': {id: 'p5', label: 'الخامس ابتدائي', stage: 'primary'},
-  '6': {id: 'p6', label: 'السادس ابتدائي', stage: 'primary'},
-  '7': {id: 'm1', label: 'الأول متوسط', stage: 'middle'},
-  '8': {id: 'm2', label: 'الثاني متوسط', stage: 'middle'},
-  '9': {id: 'm3', label: 'الثالث متوسط', stage: 'middle'},
-  '10': {id: 's1', label: 'الأول ثانوي', stage: 'secondary'},
-  '11': {id: 's2', label: 'الثاني ثانوي', stage: 'secondary'},
-  '12': {id: 's3', label: 'الثالث ثانوي', stage: 'secondary'},
+const ORD_RE = ['', 'اولي?', 'ثانيه?', 'ثالثه?', 'رابعه?', 'خامسه?', 'سادسه?'];
+const STG_RE = {primary: ['ابتداييه?', 'ب'], middle: ['متوسطه?', 'م'], secondary: ['ثانويه?', 'ث']};
+const GRADE_PATTERNS = GRADES.map((g, i) => {
+  const ord = `#${ORD_RE[g.n]}`, [st, abbr] = STG_RE[g.stage];
+  const bare = g.stage === 'primary' && g.n >= 4 ? `|${ord}` : '';
+  return {id: g.id, label: g.ar, stage: g.stage, re: rx(`(?:(?:${ord}|${g.n})\\s*#${st}${bare}|${g.n}\\s*${abbr}|#صف\\s*${i + 1})`)};
+});
+const NUM_GRADE_MAP = Object.fromEntries(GRADES.map((g, i) => [String(i + 1), {id: g.id, label: g.ar, stage: g.stage}]));
+
+const SUBJ_LBL = {reading: 'لغتي / القراءة', social: 'الدراسات الاجتماعية', digital: 'المهارات الرقمية'};
+const SUBJECT_PATTERNS = pats(
+  'physics:#فيزياء?;chemistry:#كيمياء?;biology:(?:#احياء?|علم\\s*البييه);math:#(?:رياضيات|رياضايت|حساب);science:#علوم;' +
+  'english:(?:#ان[جقك]ليزيه?|english|e|step|ستيب);reading:(?:لغتي|#(?:قراءه|عربيه?|كفايات));' +
+  'islamic:#(?:اسلاميه?|فقه|توحيد|حديث|تفسير|قران);social:#(?:اجتماعي(?:ات|ه)|وطنيه|تاريخ|جغرافيا);' +
+  'digital:#(?:رقميه|حاسب|تقنيه);critical:(?:#تفكير\\s*)?#ناقد;business:(?:اداره\\s*#اعمال|#(?:قانون|اقتصاد))'
+).map(([id, re]) => ({id, label: SUBJ_LBL[id] || SUBJECTS.find(s => s.id === id)?.ar || id, re}));
+
+const TRACK_PATS = pats('general:#مسار\\s*#عام;health_life:(?:#مسار\\s*)?#صحه\\s*و#حياه;engineering_cs:(?:#مسار\\s*)?علوم\\s*#حاسب(?:\\s*و#هندسه)?;business:#مسار\\s*(?:اداره\\s*)?#اعمال;sharia:#مسار\\s*#شرعي');
+const EXAM_TYPE_PATS = pats('nafes:نافس;qudrat:#(?:قدرات|كمي|لفظي);tahsili:#تحصيلي;step:(?:step|ستيب);license:#(?:رخصه|مهنيه|تربوي);mawhiba:#(?:موهبه|موهوبين);final:#(?:نهايي|ختامي)ه?;central:#مركزيه?;diagnostic:#(?:تشخيصيه?|فاقد|تاسيسي?|قبلي);midterm:(?:#(?:فتريه?|نصفي)|(?:منتصف|نصف)\\s*#فصل);quiz:#قصيره?;unit:(?:اختبار|نموذج)\\s*#وحده');
+const ROUND_PATS = pats('first_round:#دور\\s*#(?:اول|1);second_round:#دور\\s*#(?:ثاني?|2);makeup:#(?:بديل|غايب|غايبين);improvement:#تحسين');
+const DELIVERY_PATS = pats('listening:#استماع;oral:#(?:شفهي|شفوي|تلاوه);practical:#(?:عملي|مختبر);electronic:#(?:الكتروني|فورمز|forms);paper:#ورقيه?');
+const KIND_PATS = 'مواصفات:مواصفات|بلوم;شهادات:شهاده|شهادات|تكريم|شكر\\s*وتقدير;خطة:خطه|خطط|علاجيه?;ورقة عمل:ورقه\\s*عمل|اوراق\\s*عمل|واجب;تصحيح:omr|تظليل|تصحيح\\s*الي|كاميرا;حوكمة:تميز|تقويم\\s*ذاتي|قياده\\s*مدرسيه|حوكمه;مبادرة:مبادره|مبادرات|لغز|مخطوطه|ترشيد|مياه;تقرير:تقرير|تقارير|شاهد|شواهد|اداء\\s*وظيفي;جلسة:جلسه|جلسات|مباشره?|حيه|سبوره;تحليل:نور|كشف|forms|فورمز|تحليل;مختبر:مختبر|كلمات|اصوات|حروف|نطق'
+  .split(';').map(x => { const i = x.indexOf(':'); return [x.slice(0, i), new RegExp(x.slice(i + 1))]; });
+
+const U_PTS = 'درجه|درجات|نقطه|نقاط', U_Q = 'سوالا?|اسيله|فقره|فقرات', U_V = 'نماذج|نموذج|نسخه?', V2 = 'نموذجين|نسختين';
+const RE_SEM = rx('(?:(?:#فصل(?:\\s*#دراسي)?|#ترم)\\s*#(اولي?|ثاني?ه?|ثالثه?|[123])|ف\\s*([123]))', 'g');
+const RE_PER = rx('#فتره\\s*#(اولي?|ثانيه?|ثالثه?|[123])', 'g');
+const RE_ED = rx('(?:#طبعه\\s*(144\\d|202\\d)|(144[6-9])\\s*ه?)', 'g');
+const RE_UNIT_NUM = rx(`\\d+\\s*(?:${U_PTS}|${U_Q}|${U_V}|دقيقه)`, 'g');
+const RE_PRE_NUM = rx('(?:من|#(?:فصل|فتره|دور|وحده|ترم|نموذج|نسخه|طبعه))\\s*\\d+', 'g');
+const RE_NO_KEY = rx('(?:بدون|بلا|دون)\\s*#(?:حل|مفتاح)', 'g');
+const RE_KEY = rx('(?:مع\\s*#(?:حل|مفتاح|اجابه)|(?:ال|ب(?:ال)?)حل|بالمفتاح|نموذج\\s*#اجابه)', 'g');
+const RE_FILLER = rx(`(?:${V2}|ابي|ابغي|اريد|اعد|جهز|لي)`, 'g');
+const RE_PTS1 = rx(`(\\d+(?:\\.\\d+)?)\\s*(?:${U_PTS})`);
+const RE_PTS2 = new RegExp(`(?:^|\\s)من\\s*(\\d+(?:\\.\\d+)?)(?!\\s*(?:${U_Q}|${U_V}|دقيقه))(?=\\s|$)`);
+const RE_QC = rx(`(\\d+)\\s*(?:${U_Q})`), RE_VM = rx(`(\\d+)\\s*(?:${U_V})`), RE_VM2 = rx(`(?:${V2})`);
+
+const SEM_AR = {1: 'الفصل الأول', 2: 'الفصل الثاني', 3: 'الفصل الثالث'};
+const ROUND_AR = {first_round: 'الدور الأول', second_round: 'دور ثانٍ', makeup: 'بديل', improvement: 'تحسين'};
+const TOOL_BOOST = {nafes: 'nafes', central: 'central', final: 'finals', midterm: 'finals', diagnostic: 'finals', quiz: 'finals', unit: 'finals', qudrat: 'qiyas', tahsili: 'qiyas', step: 'qiyas', license: 'qiyas', mawhiba: 'qiyas'};
+const STAGE_GRADE_IGNORE = normSet('ابتدائي ابتدائيه متوسط متوسطه ثانوي ثانويه مسارات اول اولي ثاني ثانيه ثالث ثالثه رابع رابعه خامس خامسه سادس سادسه ف1 ف2 ف3 فتره فصل 1ب 2ب 3ب 4ب 5ب 6ب 1م 2م 3م 1ث 2ث 3ث');
+
+const parseOrd123 = t => (/^(?:1|اول|اولي)$/.test(t) ? 1 : /^(?:2|ثان|ثاني|ثانيه)$/.test(t) ? 2 : /^(?:3|ثالث|ثالثه)$/.test(t) ? 3 : null);
+const shortSubj = id => (id === 'english' ? 'إنجليزي' : (SUBJECTS.find(s => s.id === id)?.short || '').replace(/^ال/, ''));
+const shortGrade = id => {
+  const g = GRADES.find(x => x.id === id);
+  return !g ? '' : ['p4', 'p5', 'p6'].includes(id) ? g.ar.replace(/^ال| ابتدائي$/g, '') : g.ar.replace(/^ال/, '');
 };
 
-const SUBJECT_PATTERNS = [
-  {id: 'physics', label: 'الفيزياء', re: /(?:^|\s)(?:ال)?فيزيا(?:ء)?(?:\s|$)/},
-  {id: 'chemistry', label: 'الكيمياء', re: /(?:^|\s)(?:ال)?كيميا(?:ء)?(?:\s|$)/},
-  {id: 'biology', label: 'الأحياء', re: /(?:^|\s)(?:(?:ال)?احيا(?:ء)?|علم\s*البييه)(?:\s|$)/},
-  {id: 'math', label: 'الرياضيات', re: /(?:^|\s)(?:ال)?(?:رياضيات|رياضايت|حساب)(?:\s|$)/},
-  {id: 'science', label: 'العلوم', re: /(?:^|\s)(?:ال)?علوم(?:\s|$)/},
-  {id: 'english', label: 'اللغة الإنجليزية', re: /(?:^|\s)(?:(?:ال)?(?:انجليزي|انقليزي|انكليزي|انجليزيه|انقليزيه)|english|e|step|ستيب)(?:\s|$)/},
-  {id: 'reading', label: 'لغتي / القراءة', re: /(?:^|\s)(?:لغتي|(?:ال)?قراءه|(?:ال)?عربي|(?:ال)?عربيه|(?:ال)?كفايات)(?:\s|$)/},
-  {id: 'islamic', label: 'الدراسات الإسلامية', re: /(?:^|\s)(?:(?:ال)?اسلامي(?:ه)?|(?:ال)?فقه|(?:ال)?توحيد|(?:ال)?حديث|(?:ال)?تفسير|(?:ال)?قران)(?:\s|$)/},
-  {id: 'social', label: 'الدراسات الاجتماعية', re: /(?:^|\s)(?:(?:ال)?اجتماعيات|(?:ال)?اجتماعيه|(?:ال)?وطنيه|(?:ال)?تاريخ|(?:ال)?جغرافيا)(?:\s|$)/},
-  {id: 'digital', label: 'المهارات الرقمية', re: /(?:^|\s)(?:(?:ال)?رقميه|(?:ال)?حاسب|(?:ال)?تقنيه)(?:\s|$)/},
-  {id: 'critical', label: 'التفكير الناقد', re: /(?:^|\s)(?:(?:ال)?تفكير\s*(?:ال)?ناقد|(?:ال)?ناقد)(?:\s|$)/},
-  {id: 'business', label: 'إدارة الأعمال والقانون', re: /(?:^|\s)(?:اداره\s*(?:ال)?اعمال|(?:ال)?قانون|(?:ال)?اقتصاد)(?:\s|$)/},
-];
-
-export function extractSearchIntent(rawQuery) {
-  const norm = normArSearch(rawQuery);
+function parseIntentCore(rawQuery) {
+  const norm = normArSearch(rawQuery), numNorm = normArSearch(rawQuery, true);
   const tokens = tokenizeSearch(rawQuery, {dropGeneric: false});
 
-  let gradeId = null;
-  let gradeLabel = null;
-  let stageId = null;
-  let stageLabel = null;
+  let track = null, normNoTrack = norm;
+  for (const [id, re] of TRACK_PATS) {
+    if (hasRe(normNoTrack, re)) { if (!track) track = id; normNoTrack = normNoTrack.replace(re, ' '); }
+  }
+  const edM = (RE_ED.lastIndex = 0, RE_ED.exec(norm)), edition = edM ? (edM[1] || edM[2]) : null;
+
+  const semesters = [], periods = [];
+  for (const m of norm.matchAll(RE_SEM)) { const v = parseOrd123(m[1] || m[2]); if (v && !semesters.includes(v)) semesters.push(v); }
+  for (const m of norm.matchAll(RE_PER)) { const v = parseOrd123(m[1]); if (v && !periods.includes(v)) periods.push(v); }
+  const examRounds = ROUND_PATS.filter(([, re]) => hasRe(norm, re)).map(([id]) => id);
+  const deliveryModes = DELIVERY_PATS.filter(([, re]) => hasRe(norm, re)).map(([id]) => id);
+
+  const ptsM = numNorm.match(RE_PTS1) || numNorm.match(RE_PTS2), totalPoints = ptsM && +ptsM[1] > 0 ? +ptsM[1] : null;
+  const qcM = norm.match(RE_QC), questionCount = qcM && +qcM[1] > 0 ? +qcM[1] : null;
+  const vmM = norm.match(RE_VM), variants = vmM && +vmM[1] > 0 ? +vmM[1] : RE_VM2.test(norm) ? 2 : null;
+
+  const wantNoKey = hasRe(norm, RE_NO_KEY), wantKey = hasRe(norm, RE_KEY), includeKeyConflict = wantKey && wantNoKey;
+  const includeKey = includeKeyConflict ? null : wantKey ? true : wantNoKey ? false : null;
+
+  const matchedGrades = [];
+  let gradeId = null, gradeLabel = null, stageId = null, stageLabel = null;
   for (const gp of GRADE_PATTERNS) {
     if (gp.re.test(norm)) {
-      gradeId = gp.id;
-      gradeLabel = gp.label;
-      stageId = gp.stage;
-      break;
+      if (!gradeId) ({id: gradeId, label: gradeLabel, stage: stageId} = gp);
+      if (!matchedGrades.includes(gp.id)) matchedGrades.push(gp.id);
     }
   }
   if (!gradeId) {
-    // Check standalone grade digit (only if not prefixed by ف1/ف2/ف3)
-    const cleanForNum = norm.replace(/(?:^|\s)ف\s*[123](?:\s|$)/g, ' ');
-    const numTok = cleanForNum.split(' ').find(t => Object.hasOwn(NUM_GRADE_MAP, t));
-    if (numTok && !/(?:^|\s)(?:سوال|اسيله|دقيقه|درجه|نماذج|نموذج|فتره|فصل|وحده)\s*$/.test(cleanForNum.split(numTok)[0] || '')) {
-      const hit = NUM_GRADE_MAP[numTok];
-      gradeId = hit.id;
-      gradeLabel = hit.label;
-      stageId = hit.stage;
-    }
+    const clean = norm.replace(RE_SEM, ' ').replace(RE_PRE_NUM, ' ').replace(RE_UNIT_NUM, ' ');
+    const hit = NUM_GRADE_MAP[clean.split(' ').find(t => Object.hasOwn(NUM_GRADE_MAP, t))];
+    if (hit) { ({id: gradeId, label: gradeLabel, stage: stageId} = hit); matchedGrades.push(hit.id); }
   }
   if (!stageId) {
-    if (/(?:^|\s)(?:ال)?ابتدايي(?:ه)?(?:\s|$)/.test(norm)) { stageId = 'primary'; stageLabel = 'المرحلة الابتدائية'; }
-    else if (/(?:^|\s)(?:ال)?متوسط(?:ه)?(?:\s|$)/.test(norm)) { stageId = 'middle'; stageLabel = 'المرحلة المتوسطة'; }
-    else if (/(?:^|\s)(?:(?:ال)?ثانوي(?:ه)?|(?:ال)?مسارات)(?:\s|$)/.test(norm)) { stageId = 'secondary'; stageLabel = 'المرحلة الثانوية'; }
+    stageId = rx('#ابتداييه?').test(norm) ? 'primary' : rx('#متوسطه?').test(norm) ? 'middle' : rx('(?:#ثانويه?|#مسارات)').test(norm) ? 'secondary' : null;
+    if (stageId) stageLabel = STAGES.find(s => s.id === stageId)?.full || null;
   }
 
-  let subjectId = null;
-  let subjectLabel = null;
-  for (const sp of SUBJECT_PATTERNS) {
-    if (sp.re.test(norm)) {
-      subjectId = sp.id;
-      subjectLabel = sp.label;
-      break;
-    }
-  }
-
-  let examType = null;
-  let term = null;
-  let termLabel = null;
-  if (/(?:^|\s)نافس(?:\s|$)/.test(norm)) { examType = 'nafes'; }
-  else if (/(?:^|\s)(?:(?:ال)?قدرات|(?:ال)?كمي|(?:ال)?لفظي)(?:\s|$)/.test(norm)) { examType = 'qudrat'; }
-  else if (/(?:^|\s)(?:ال)?تحصيلي(?:\s|$)/.test(norm)) { examType = 'tahsili'; }
-  else if (/(?:^|\s)(?:step|ستيب)(?:\s|$)/.test(norm)) { examType = 'step'; }
-  else if (/(?:^|\s)(?:(?:ال)?رخصه|(?:ال)?مهنيه|(?:ال)?تربوي)(?:\s|$)/.test(norm)) { examType = 'license'; }
-  else if (/(?:^|\s)(?:(?:ال)?موهبه|(?:ال)?موهوبين)(?:\s|$)/.test(norm)) { examType = 'mawhiba'; }
-  else if (/(?:^|\s)(?:ال)?نهايي(?:ه)?(?:\s|$)/.test(norm)) { examType = 'final'; termLabel = 'نهائي'; }
-  else if (/(?:^|\s)(?:ال)?مركزي(?:ه)?(?:\s|$)/.test(norm)) { examType = 'central'; termLabel = 'مركزي'; }
-  else if (/(?:^|\s)(?:(?:ال)?تشخيصي(?:ه)?|(?:ال)?فاقد|(?:ال)?تاسيس(?:ي)?)(?:\s|$)/.test(norm)) { examType = 'diagnostic'; }
-  else if (/(?:^|\s)(?:(?:ال)?فتري(?:ه)?|(?:ال)?نصفي)(?:\s|$)/.test(norm)) { examType = 'midterm'; }
-
-  if (/(?:^|\s)(?:(?:ال)?فتره\s*(?:ال)?اولي|(?:ال)?فصل\s*(?:ال)?اول|ف\s*1|ف1)(?:\s|$)/.test(norm)) { term = 1; termLabel = 'الفترة الأولى'; }
-  else if (/(?:^|\s)(?:(?:ال)?فتره\s*(?:ال)?ثانيه|(?:ال)?فصل\s*(?:ال)?ثاني|ف\s*2|ف2)(?:\s|$)/.test(norm)) { term = 2; termLabel = 'الفترة الثانية'; }
-
-  let kind = null;
-  if (/جدول\s*(?:ال)?مواصفات|مواصفات|بلوم/.test(norm)) kind = 'مواصفات';
-  else if (/شهاده|شهادات|تكريم|شكر\s*وتقدير/.test(norm)) kind = 'شهادات';
-  else if (/خطه|خطط|علاجي|علاجيه|دعم\s*علاجي/.test(norm)) kind = 'خطة';
-  else if (/ورقه\s*عمل|اوراق\s*عمل|واجب/.test(norm)) kind = 'ورقة عمل';
-  else if (/omr|تظليل|تصحيح\s*الي|كاميرا/.test(norm)) kind = 'تصحيح';
-  else if (/تميز|تقويم\s*ذاتي|قياده\s*مدرسيه|حوكمة|حوكمه/.test(norm)) kind = 'حوكمة';
-  else if (/مبادره|مبادرات|لغز|مخطوطه|ترشيد|مياه/.test(norm)) kind = 'مبادرة';
-  else if (/تقرير|تقارير|شاهد|شواهد|اداء\s*وظيفي/.test(norm)) kind = 'تقرير';
-  else if (/جلسه|جلسات|مباشر|مباشره|حيه|سبوره/.test(norm)) kind = 'جلسة';
-  else if (/نور|كشف|forms|فورمز|تحليل/.test(norm)) kind = 'تحليل';
-  else if (/مختبر|كلمات|اصوات|حروف|نطق/.test(norm)) kind = 'مختبر';
-  else if (/اختبار|نهايي|فتري|مركزي|قدرات|تحصيلي|رخصه|step|موهبه|نافس/.test(norm)) kind = 'اختبار';
+  const spHit = SUBJECT_PATTERNS.find(sp => hasRe(normNoTrack, sp.re));
+  const subjectId = spHit?.id ?? null, subjectLabel = spHit?.label ?? null;
+  const matchedExamTypes = EXAM_TYPE_PATS.filter(([, re]) => hasRe(norm, re)).map(([id]) => id);
+  const examType = matchedExamTypes[0] ?? null, semester = semesters[0] ?? null, period = periods[0] ?? null;
+  const examRound = examRounds[0] ?? null, deliveryMode = deliveryModes[0] ?? null, term = period;
+  const termLabel = period ? (TERM_AR[period] || null) : examType === 'final' ? 'نهائي' : examType === 'central' ? 'مركزي' : null;
+  const kind = KIND_PATS.find(([, re]) => re.test(norm))?.[0] ?? ((examType || examRound || deliveryMode || /اختبار/.test(norm)) ? 'اختبار' : null);
 
   return {
-    norm,
-    tokens,
-    gradeId,
-    gradeLabel,
-    stageId,
-    stageLabel,
-    subjectId,
-    subjectLabel,
-    examType,
-    term,
-    termLabel,
-    kind,
+    norm, tokens, gradeId, gradeLabel, stageId, stageLabel, subjectId, subjectLabel,
+    examType, term, termLabel, kind, semester, period, examRound, deliveryMode,
+    _t: {totalPoints, questionCount, variants, includeKey, track, edition, semesters, periods, examRounds, matchedGrades, matchedExamTypes, includeKeyConflict},
   };
+}
+
+export function extractSearchIntent(rawQuery) {
+  const {_t, ...intent} = parseIntentCore(rawQuery);
+  return intent;
+}
+
+export function parseTeacherIntent(query, opts = {}) {
+  const c = parseIntentCore(query), m = c._t, res = opts?.restored || {}, sug = opts?.suggested || {}, sources = {}, out = {};
+  const pick = (k, v) => {
+    if (v != null && v !== '') { sources[k] = 'explicit'; return v; }
+    const rv = res[k] ?? opts[k];
+    if (rv != null && rv !== '') { sources[k] = 'restored'; return rv; }
+    if (sug[k] != null && sug[k] !== '') { sources[k] = 'suggested'; return sug[k]; }
+    return null;
+  };
+  for (const k of 'grade subject semester period examType examRound deliveryMode totalPoints questionCount variants includeKey'.split(' ')) {
+    out[k] = pick(k, k === 'grade' ? c.gradeId : k === 'subject' ? c.subjectId : (c[k] ?? m[k]));
+  }
+  const track = pick('track', m.track), edition = pick('edition', m.edition), {grade, subject, semester, examType} = out;
+  const c2 = (field, values, a, b) => ({field, values, messageAr: `تعارض: ${a} / ${b}`, questionAr: `هل المطلوب ${a} أم ${b}؟`});
+  let conflict = null;
+  for (const [f, arr, map] of [['semester', m.semesters, SEM_AR], ['period', m.periods, TERM_AR], ['examRound', m.examRounds, ROUND_AR], ['examType', m.matchedExamTypes, EXAM_TYPE_AR]]) {
+    if (arr.length > 1) { conflict = c2(f, arr, map[arr[0]], map[arr[1]]); break; }
+  }
+  if (!conflict && m.includeKeyConflict) conflict = c2('includeKey', [true, false], 'مع الحل', 'بدونه');
+  else if (!conflict && m.matchedGrades.length > 1) conflict = c2('grade', m.matchedGrades, shortGrade(m.matchedGrades[0]), shortGrade(m.matchedGrades[1]));
+  else if (!conflict && grade && subject) {
+    const gObj = GRADES.find(x => x.id === grade), sObj = SUBJECTS.find(x => x.id === subject);
+    if (gObj && sObj?.stages.length && !sObj.stages.includes(gObj.stage)) conflict = c2('subject_grade', [subject, grade], gObj.ar, sObj.short);
+  }
+
+  const isQiyas = TOOL_BOOST[examType] === 'qiyas';
+  const unknown = [
+    [!grade && !isQiyas, 'grade'], [!subject && examType !== 'license' && examType !== 'mawhiba', 'subject'],
+    [(grade === 's2' || grade === 's3') && !track, 'track'], [!semester && !isQiyas && examType !== 'nafes', 'semester'],
+    [!edition, 'edition'],
+  ].filter(x => x[0]).map(x => x[1]);
+
+  return {...out, sources, unknown, conflict, next: conflict ? 'resolve_conflict' : unknown[0] ? 'resolve_' + unknown[0] : 'ready'};
+}
+
+function stripDirectivePhrases(q) {
+  let s = normArSearch(q);
+  for (const re of [RE_SEM, RE_ED, RE_UNIT_NUM, RE_PRE_NUM, RE_NO_KEY, RE_KEY, RE_FILLER, ...TRACK_PATS.map(x => x[1]), ...ROUND_PATS.map(x => x[1]), ...DELIVERY_PATS.map(x => x[1])]) s = s.replace(re, ' ');
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+function applyTypoCorrection(q, pairs, idx, hasDirectHit) {
+  const cleanSet = new Set(tokenizeSearch(stripDirectivePhrases(q), {dropGeneric: true}));
+  const corrections = [];
+  for (const tp of pairs) {
+    if (/^\d+$/.test(tp.tok) || !cleanSet.has(tp.tok) || hasDirectHit(tp)) continue;
+    const sug = suggestTokenCorrection(tp.tok, idx);
+    if (sug) corrections.push({from: tp.tok, toDisplay: sug.display});
+  }
+  if (!corrections.length) return {didYouMean: null, effQuery: q, pairs};
+  const correctedStr = q.split(/\s+/).map(w => corrections.find(c => c.from === normArSearch(w))?.toDisplay || w).join(' ');
+  if (normArSearch(correctedStr) === normArSearch(q)) return {didYouMean: null, effQuery: q, pairs};
+  return {didYouMean: correctedStr, effQuery: correctedStr, pairs: tokenizeSearch(correctedStr, {dropGeneric: true}).map(tok => ({tok, stem: stemArToken(tok)}))};
+}
+
+function buildHonestNotices(effIntent, models) {
+  const notices = [], hasModels = models.length > 0;
+  const semesterUnverified = Boolean(effIntent.semester && (!hasModels || models.some(m => m.semester !== effIntent.semester)));
+  if (semesterUnverified) {
+    const scope = [shortSubj(effIntent.subjectId), shortGrade(effIntent.gradeId)].filter(Boolean).join(' ');
+    const lead = hasModels ? (scope ? `وجدنا نموذج ${scope}.` : 'وجدنا نموذجًا متاحًا.') : 'لم نجد نموذجًا مطابقًا للفصل.';
+    notices.push(`${lead} لم نتحقق من مطابقته ل${SEM_AR[effIntent.semester].slice(1)}. اختر وحدات الكتاب لنجهّز مسودة، أو اعرض النموذج المتاح للمراجعة.`);
+  }
+  const listeningAudioMissing = Boolean(effIntent.deliveryMode === 'listening' && (!hasModels || models.some(m => !m.hasVerifiedAudio)));
+  if (listeningAudioMissing) notices.push('تنبيه: النماذج المعروضة مكتوبة دون مقاطع صوتية محكّمة للاستماع.');
+  const roundUnverified = Boolean(effIntent.examRound && effIntent.examRound !== 'first_round' && (!hasModels || models.some(m => m.examRound !== effIntent.examRound)));
+  if (roundUnverified) notices.push(`تنبيه: النماذج المعروضة تدريبية وليست مُحقّقة كاختبار «${ROUND_AR[effIntent.examRound]}».`);
+  return {semesterUnverified, listeningAudioMissing, roundUnverified, noticeAr: notices.length ? notices.join(' ') : null};
 }
 
 // ---------- Complete 22-Tool Directory for Unified Search ----------
 export const WISAA_TOOLS_CATALOG = Object.freeze([
-  {id: 'nafes', title: 'مسار نافس التدريبي داخل وِساع (الثالث والسادس الابتدائي والثالث المتوسط)', kind: 'اختبار', subject: 'الرياضيات', examType: 'nafes', sourceAr: 'تدريب نافس داخل وِساع', href: '/wisaa/category/nafes', kw: 'نافس تدريبات وطنية رياضيات علوم قراءة ثالث سادس ثالث متوسط'},
-  {id: 'create', title: 'معالج إنشاء الاختبارات وأوراق العمل السعودية (٢٥ نوع سؤال · ٤ نماذج)', kind: 'ورقة عمل', subject: null, sourceAr: 'الإنشاء والتصميم — وِساع', href: '/wisaa/create', kw: 'انشاء اختبار ورقة عمل واجب A4 Word معالج ترويسة سعودية نماذج'},
-  {id: 'browse', title: 'تصفّح المنهج السعودي عبر الصفوف الـ ١٢ والمسارات الثانوية', kind: 'اختبار', subject: null, sourceAr: 'تصفح المنهج — وِساع', href: '/wisaa/browse', kw: 'المنهج الصفوف ابتدائي متوسط ثانوي مسارات نماذج بنك'},
-  {id: 'qiyas', title: 'اختبارات قياس: القدرات العامة، التحصيلي، STEP، الرخصة المهنية، وموهبة', kind: 'اختبار', subject: null, sourceAr: 'مسار قياس — وِساع', href: '/wisaa/category/qiyas', kw: 'قياس قدرات كمي لفظي تحصيلي علمي ادبي step ستيب رخصة مهنية موهبة'},
-  {id: 'finals', title: 'الاختبارات النهائية والفترية والتشخيصية عبر الصفوف الـ ١٢', kind: 'اختبار', subject: null, term: 'نهائي', sourceAr: 'بنك وِساع التدريبي الأصلي', href: '/wisaa/category/finals', kw: 'نهائي فتري نصفي ف1 ف2 الفترة الأولى الفترة الثانية تشخيصي فاقد'},
-  {id: 'central', title: 'النماذج المركزية واختبارات التأسيس والفاقد التعليمي', kind: 'اختبار', subject: null, term: 'مركزي', sourceAr: 'النماذج المركزية — وِساع', href: '/wisaa/category/central', kw: 'مركزي مركزية تأسيس فاقد تعليمي تشخيصي'},
-  {id: 'blueprint', title: 'مُنشئ جدول المواصفات السعودي (توزيع الأوزان النسبية وبلوم وتصدير Word)', kind: 'مواصفات', subject: null, sourceAr: 'أدوات المعلم — جدول المواصفات', href: '/wisaa/blueprint', kw: 'جدول المواصفات مواصفات بلوم اوزان نسبية حصص تذكر فهم تطبيق تحليل'},
-  {id: 'builder', title: 'مُجمّع الاختبارات الذكي من بنك وِساع (تجميع حسب الوحدات · ٤ نماذج + OMR)', kind: 'اختبار', subject: null, sourceAr: 'أدوات المعلم — مُجمّع الاختبارات', href: '/wisaa/builder', kw: 'مجمع اختبارات تجميع وحدات بنك ذكي نماذج omr'},
-  {id: 'studio', title: 'استوديو الاختبارات وبناء ٤ نماذج متكافئة وتصدير Word وMicrosoft Forms', kind: 'ورقة عمل', subject: null, sourceAr: 'استوديو الاختبارات', href: '/wisaa/studio', kw: 'استوديو لصق اسئلة نماذج متكافئة forms فورمز ورقة عمل واجب'},
-  {id: 'grading', title: 'التصحيح بالتظليل OMR بالكاميرا (حتى ٦٠ خانة) ودمج الأسئلة المقالية', kind: 'تصحيح', subject: null, sourceAr: 'التصحيح والجلسات — وِساع', href: '/wisaa/grading', kw: 'تصحيح omr تظليل كاميرا ورقة اجابة مسح قراءة الي مقالي'},
-  {id: 'analytics', title: 'تحليل كشف «نور» وForms وبناء الخطط العلاجية وكراسات الدعم والشهادات', kind: 'خطة', subject: null, sourceAr: 'النتائج والخطط العلاجية', href: '/wisaa/analytics', kw: 'نور كشف نور forms تحليل نتائج خطة علاجية دعم علاجي فاقد كراسة طالب شهادات'},
-  {id: 'certs', title: 'استوديو شهادات الشكر والتفوّق (٤ ثيمات ملكية وتصدير PDF وWord وZIP)', kind: 'شهادات', subject: null, sourceAr: 'النتائج والشهادات — وِساع', href: '/wisaa/analytics', kw: 'شهادات شهادة شكر تقدير تفوق تكريم طلاب طالبات pdf word zip'},
-  {id: 'live', title: 'الجلسات الصفية الحية وشاشة السبورة وبطاقات الإجابة بالكاميرا', kind: 'جلسة', subject: null, sourceAr: 'الجلسات الصفية الحية', href: '/wisaa/live/host', kw: 'جلسة صفية حية مباشرة سبورة رمز دخول بطاقات كاميرا تفاعلي'},
-  {id: 'reports', title: 'استوديو التقارير والشواهد الموثّقة والاعتماد المدرسي الداخلي', kind: 'تقرير', subject: null, sourceAr: 'استوديو التقارير والشواهد', href: '/wisaa/reports', kw: 'تقرير تقارير شواهد شاهد مبادرة نشاط اعتماد داخلي توثيق'},
-  {id: 'school', title: 'لوحة القيادة المدرسية وحزمة شواهد التقويم الذاتي «تميّز» وجاهزية «نافس»', kind: 'حوكمة', subject: null, sourceAr: 'القيادة المدرسية والحوكمة', href: '/wisaa/school', kw: 'تميز تميّز تقويم ذاتي مدرسة مدير قيادة مدرسية حوكمة ترحيل فصلي نافس'},
-  {id: 'initiatives', title: 'المبادرات التفاعلية بالصوت والأثر البصري (لغز المخطوطة + ترشيد المياه)', kind: 'مبادرة', subject: 'لغتي / القراءة', sourceAr: 'المبادرات التفاعلية — وِساع', href: '/wisaa/initiatives', kw: 'مبادرة مبادرات تفاعلية لغز المخطوطة الضائعة ترشيد المياه صوت قصص'},
-  {id: 'wordlab', title: 'مختبر الكلمات واللغة الإنجليزية: الحروف والأصوات و١٦ وحدة منهجية', kind: 'مختبر', subject: 'اللغة الإنجليزية', sourceAr: 'مختبر الكلمات (محتوى أصلي)', href: '/wisaa/language-lab', kw: 'مختبر الكلمات انجليزي انقليزي english حروف اصوات مفردات نطق بطاقات'},
-  {id: 'teacher-tools', title: 'سجلات المعلم وملف شواهد الأداء الوظيفي ومحلّل جدول مدرستي', kind: 'تقرير', subject: null, sourceAr: 'سجلات المعلم', href: '/wisaa/teacher-tools', kw: 'سجلات المعلم اداء وظيفي ملف انجاز تحضير جدول مدرستي حضور سلوك'},
-  {id: 'teachers', title: 'نماذج المعلمين ومشاركات مجتمع وِساع التعليمية', kind: 'اختبار', subject: null, sourceAr: 'مجتمع المعلمين — وِساع', href: '/wisaa/teachers', kw: 'نماذج المعلمين مجتمع مشاركات معلمين نسخ'},
-  {id: 'library', title: 'مكتبتي الشخصية والمدرسية والنماذج المحفوظة وسجل الإنجاز', kind: 'اختبار', subject: null, sourceAr: 'مكتبتي — وِساع', href: '/wisaa/library', kw: 'مكتبتي محفوظاتي سجل التدريب مفضلة'},
-  {id: 'student', title: 'مساحة الطالب للتدريب اليومي والاختبارات والكتابة الإبداعية', kind: 'اختبار', subject: null, sourceAr: 'مساحة الطالب — وِساع', href: '/wisaa/student', kw: 'مساحة الطالب تدريب يومي مدرب كتابة نقاط xp'},
-  {id: 'family', title: 'بوابة متابعة الأسرة وولي الأمر (ملخص الإتقان والخطط العلاجية)', kind: 'تقرير', subject: null, sourceAr: 'بوابة الأسرة — وِساع', href: '/wisaa/family', kw: 'اسرة ولي امر متابعة ابناء ملخص واتساب'},
-]);
+  ['nafes', 'مسار نافس التدريبي داخل وِساع (الثالث والسادس الابتدائي والثالث المتوسط)', 'اختبار', 'الرياضيات', 'تدريب نافس داخل وِساع', 'category/nafes', 'تدريبات وطنية رياضيات علوم قراءة', {examType: 'nafes'}],
+  ['create', 'معالج إنشاء الاختبارات وأوراق العمل السعودية (٢٥ نوع سؤال · ٤ نماذج)', 'ورقة عمل', '', 'الإنشاء والتصميم@', 'create', 'اختبار ورقة واجب A4 Word ترويسة', ],
+  ['browse', 'تصفّح المنهج السعودي عبر الصفوف الـ ١٢ والمسارات الثانوية', 'اختبار', '', 'تصفح المنهج@', 'browse', 'ابتدائي متوسط ثانوي مسارات نماذج بنك'],
+  ['qiyas', 'اختبارات قياس: القدرات العامة، التحصيلي، STEP، الرخصة المهنية، وموهبة', 'اختبار', '', 'مسار قياس@', 'category/qiyas', 'كمي لفظي علمي ادبي ستيب رخصة'],
+  ['finals', 'الاختبارات النهائية والفترية والتشخيصية عبر الصفوف الـ ١٢', 'اختبار', '', 'بنك وِساع التدريبي الأصلي', 'category/finals', 'نهائي فتري نصفي ف1 ف2 الفترة الأولى الثانية تشخيصي فاقد', {term: 'نهائي'}],
+  ['central', 'النماذج المركزية واختبارات التأسيس والفاقد التعليمي', 'اختبار', '', 'النماذج المركزية@', 'category/central', 'مركزي فاقد تشخيصي', {term: 'مركزي'}],
+  ['blueprint', 'مُنشئ جدول المواصفات السعودي (توزيع الأوزان النسبية وبلوم وتصدير Word)', 'مواصفات', '', 'أدوات المعلم — جدول المواصفات', 'blueprint', 'مواصفات اوزان حصص تذكر فهم تطبيق تحليل'],
+  ['builder', 'مُجمّع الاختبارات الذكي من بنك وِساع (تجميع حسب الوحدات · ٤ نماذج + OMR)', 'اختبار', '', 'أدوات المعلم — مُجمّع الاختبارات', 'builder', 'مجمع وحدات ذكي'],
+  ['studio', 'استوديو الاختبارات وبناء ٤ نماذج متكافئة وتصدير Word وMicrosoft Forms', 'ورقة عمل', '', 'استوديو الاختبارات', 'studio', 'لصق اسئلة فورمز ورقة عمل واجب'],
+  ['grading', 'التصحيح بالتظليل OMR بالكاميرا (حتى ٦٠ خانة) ودمج الأسئلة المقالية', 'تصحيح', '', 'التصحيح والجلسات@', 'grading', 'ورقة اجابة مسح قراءة الي مقالي'],
+  ['analytics', 'تحليل كشف «نور» وForms وبناء الخطط العلاجية وكراسات الدعم والشهادات', 'خطة', '', 'النتائج والخطط العلاجية', 'analytics', 'نتائج خطة علاجية علاجي فاقد كراسة طالب'],
+  ['certs', 'استوديو شهادات الشكر والتفوّق (٤ ثيمات ملكية وتصدير PDF وWord وZIP)', 'شهادات', '', 'النتائج والشهادات@', 'analytics', 'شهادة تقدير تفوق تكريم طلاب طالبات'],
+  ['live', 'الجلسات الصفية الحية وشاشة السبورة وبطاقات الإجابة بالكاميرا', 'جلسة', '', 'الجلسات الصفية الحية', 'live/host', 'مباشرة رمز دخول تفاعلي'],
+  ['reports', 'استوديو التقارير والشواهد الموثّقة والاعتماد المدرسي الداخلي', 'تقرير', '', 'استوديو التقارير والشواهد', 'reports', 'شاهد مبادرة نشاط اعتماد توثيق'],
+  ['school', 'لوحة القيادة المدرسية وحزمة شواهد التقويم الذاتي «تميّز» وجاهزية «نافس»', 'حوكمة', '', 'القيادة المدرسية والحوكمة', 'school', 'تميز مدرسة مدير ترحيل فصلي'],
+  ['initiatives', 'المبادرات التفاعلية بالصوت والأثر البصري (لغز المخطوطة + ترشيد المياه)', 'مبادرة', 'لغتي / القراءة', 'المبادرات التفاعلية@', 'initiatives', 'الضائعة صوت قصص'],
+  ['wordlab', 'مختبر الكلمات واللغة الإنجليزية: الحروف والأصوات و١٦ وحدة منهجية', 'مختبر', 'اللغة الإنجليزية', 'مختبر الكلمات (محتوى أصلي)', 'language-lab', 'انجليزي انقليزي english مفردات نطق بطاقات'],
+  ['teacher-tools', 'سجلات المعلم وملف شواهد الأداء الوظيفي ومحلّل جدول مدرستي', 'تقرير', '', 'سجلات المعلم', 'teacher-tools', 'انجاز تحضير حضور سلوك'],
+  ['teachers', 'نماذج المعلمين ومشاركات مجتمع وِساع التعليمية', 'اختبار', '', 'مجتمع المعلمين@', 'teachers', 'نسخ'],
+  ['library', 'مكتبتي الشخصية والمدرسية والنماذج المحفوظة وسجل الإنجاز', 'اختبار', '', 'مكتبتي@', 'library', 'محفوظاتي تدريب مفضلة'],
+  ['student', 'مساحة الطالب للتدريب اليومي والاختبارات والكتابة الإبداعية', 'اختبار', '', 'مساحة الطالب@', 'student', 'مدرب كتابة نقاط xp'],
+  ['family', 'بوابة متابعة الأسرة وولي الأمر (ملخص الإتقان والخطط العلاجية)', 'تقرير', '', 'بوابة الأسرة@', 'family', 'ابناء واتساب'],
+].map(([id, title, kind, s, src, h, kw, ex]) => ({id, title, kind, subject: s || null, ...ex, sourceAr: src.replace('@', ' — وِساع'), href: '/wisaa/' + h, kw})));
 
 // ---------- Lazy In-Memory Runtime Search Index ----------
 let INDEX = null;
@@ -314,96 +342,45 @@ function buildIndex() {
   for (const et of EXAM_TYPES) addVocab(et.full + ' ' + et.ar);
   for (const t of WISAA_TOOLS_CATALOG) addVocab(t.title + ' ' + t.kw);
 
-  const modelEntries = MODELS.map(m => {
-    const titleNorm = normArSearch(m.title);
-    const unitNorm = normArSearch(m.unitAr);
-    const metaText = [
-      m.title, m.unitAr, m.gradeAr, m.subjectAr, TERM_AR[m.term],
-      EXAM_TYPE_AR[m.examType], EXAM_TYPE_FULL_AR[m.examType],
-      ...(m.skills || []),
-      m.subject === 'reading' ? 'لغتي العربية قراءة كفايات' : '',
-      m.subject === 'english' ? 'انجليزي انقليزي english مفردات' : '',
-      m.track === 'nafes' || m.examType === 'nafes' ? 'نافس تدريب نافس' : '',
-      m.track === 'qudrat' ? 'قدرات قياس كمي لفظي' : '',
-      m.track === 'tahsili' ? 'تحصيلي قياس علمي ادبي' : '',
-      m.track === 'step' ? 'ستيب step قياس انجليزي' : '',
-      m.track === 'professional-license' ? 'رخصة مهنية تربوي عام معلمين قياس' : '',
-      m.track === 'central-exams' ? 'مركزي مركزية' : '',
-      m.track === 'mawhiba' ? 'موهبة موهوبين استدلال' : '',
-      m.track === 'foundational' ? 'فاقد تأسيس تاسيسي تشخيصي' : '',
-    ].filter(Boolean).join(' ');
-    const metaNorm = normArSearch(metaText);
-    const metaWords = new Set(metaNorm.split(' ').filter(Boolean));
-    const metaStems = new Set([...metaWords].map(stemArToken));
+  const toSets = (txt, minLen = 1) => {
+    const n = normArSearch(txt), w = new Set(n.split(' ').filter(x => x.length >= minLen));
+    return [n, w, new Set([...w].map(stemArToken))];
+  };
+  const TRK_KW = {qudrat: 'قدرات قياس كمي لفظي', tahsili: 'تحصيلي قياس علمي ادبي', step: 'ستيب step قياس انجليزي', 'professional-license': 'رخصة مهنية تربوي عام معلمين قياس', 'central-exams': 'مركزي مركزية', mawhiba: 'موهبة موهوبين استدلال', foundational: 'فاقد تأسيس تاسيسي تشخيصي'};
+  const SUBJ_KW = {reading: 'لغتي العربية قراءة كفايات', english: 'انجليزي انقليزي english مفردات'};
 
-    // Index question stems (runtime only — zero extra bundle bytes!)
+  const modelEntries = MODELS.map(m => {
+    const titleNorm = normArSearch(m.title), unitNorm = normArSearch(m.unitAr);
+    const [metaNorm, metaWords, metaStems] = toSets([
+      m.title, m.unitAr, m.gradeAr, m.subjectAr, TERM_AR[m.term], EXAM_TYPE_AR[m.examType], EXAM_TYPE_FULL_AR[m.examType],
+      ...(m.skills || []), SUBJ_KW[m.subject], (m.track === 'nafes' || m.examType === 'nafes') ? 'نافس تدريب نافس' : TRK_KW[m.track],
+    ].filter(Boolean).join(' '));
     const stemParts = [];
     for (const itemId of (m.items || [])) {
       const it = fullItem(itemId, m);
       if (it?.q) stemParts.push(it.q);
       if (it?.s) stemParts.push(it.s);
     }
-    const stemsNorm = normArSearch(stemParts.join(' '));
-    const stemWords = new Set(stemsNorm.split(' ').filter(w => w.length >= 2));
-    const stemStems = new Set([...stemWords].map(stemArToken));
-
-    addVocab(m.title);
-    addVocab(m.unitAr);
+    const [stemsNorm, stemWords, stemStems] = toSets(stemParts.join(' '), 2);
+    addVocab(m.title); addVocab(m.unitAr);
     for (const sk of (m.skills || [])) addVocab(sk);
-
-    return {
-      m,
-      titleNorm,
-      unitNorm,
-      metaNorm,
-      metaWords,
-      metaStems,
-      stemsNorm,
-      stemWords,
-      stemStems,
-    };
+    return {m, titleNorm, unitNorm, metaNorm, metaWords, metaStems, stemsNorm, stemWords, stemStems};
   });
 
   const toolEntries = WISAA_TOOLS_CATALOG.map(t => {
-    const titleNorm = normArSearch(t.title);
-    const hayNorm = normArSearch([t.title, t.kind, t.subject, t.term, t.sourceAr, t.kw].filter(Boolean).join(' '));
-    const words = new Set(hayNorm.split(' ').filter(Boolean));
-    const stems = new Set([...words].map(stemArToken));
-    return {t, titleNorm, hayNorm, words, stems};
+    const [hayNorm, words, stems] = toSets([t.title, t.kind, t.subject, t.term, t.sourceAr, t.kw].filter(Boolean).join(' '));
+    return {t, titleNorm: normArSearch(t.title), hayNorm, words, stems};
   });
 
   const initiativeEntries = FLAGSHIP_INITIATIVES.map(it => {
-    const coreNorm = normArSearch([it.titleAr, it.subtitleAr, it.subjectAr, it.skillAr, 'مبادره مبادرات تفاعليه'].filter(Boolean).join(' '));
-    const coreWords = new Set(coreNorm.split(' ').filter(Boolean));
-    const coreStems = new Set([...coreWords].map(stemArToken));
+    const [coreNorm, coreWords, coreStems] = toSets([it.titleAr, it.subtitleAr, it.subjectAr, it.skillAr, 'مبادره مبادرات تفاعليه'].filter(Boolean).join(' '));
     addVocab(it.titleAr);
-    return {
-      id: it.id,
-      slug: it.slug,
-      title: it.titleAr,
-      subtitle: it.subtitleAr,
-      subjectAr: it.subjectAr,
-      gradeAr: it.gradeAr,
-      href: '/wisaa/initiative/' + encodeURIComponent(it.slug),
-      coreNorm,
-      coreWords,
-      coreStems,
-    };
+    return {item: {id: it.id, slug: it.slug, title: it.titleAr, subtitle: it.subtitleAr, subjectAr: it.subjectAr, gradeAr: it.gradeAr, href: '/wisaa/initiative/' + encodeURIComponent(it.slug)}, coreNorm, coreWords, coreStems};
   });
 
   const wordTopicEntries = WORD_TOPICS.map(wt => {
-    const hayNorm = normArSearch([wt.ar, wt.id, 'مختبر الكلمات مفردات انجليزي انقليزي'].join(' '));
-    const words = new Set(hayNorm.split(' ').filter(Boolean));
-    const stems = new Set([...words].map(stemArToken));
-    return {
-      id: wt.id,
-      title: wt.ar,
-      emoji: wt.emoji,
-      href: '/wisaa/language-lab/words?topic=' + encodeURIComponent(wt.id),
-      hayNorm,
-      words,
-      stems,
-    };
+    const [hayNorm, words, stems] = toSets([wt.ar, wt.id, 'مختبر الكلمات مفردات انجليزي انقليزي'].join(' '));
+    return {item: {id: wt.id, title: wt.ar, emoji: wt.emoji, href: '/wisaa/language-lab/words?topic=' + encodeURIComponent(wt.id)}, hayNorm, words, stems};
   });
 
   INDEX = {vocab, vocabKeys: [...vocab.keys()], modelEntries, toolEntries, initiativeEntries, wordTopicEntries};
@@ -460,10 +437,8 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
   const q = String(rawQuery || '').trim();
   const intent = extractSearchIntent(q);
 
-  const effStage = stage && stage !== 'all' ? stage : '';
-  const effGrade = grade && grade !== 'all' ? grade : '';
-  const effSubject = subject && subject !== 'all' ? subject : '';
-  const effExamType = examType && examType !== 'all' ? examType : '';
+  const clean = v => (v && v !== 'all' ? v : '');
+  const effStage = clean(stage), effGrade = clean(grade), effSubject = clean(subject), effExamType = clean(examType);
 
   const baseEntries = idx.modelEntries.filter(({m}) => {
     if (effStage && effStage !== 'qiyas' && m.stage !== effStage) return false;
@@ -482,107 +457,55 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
 
   const tokens = tokenizeSearch(q, {dropGeneric: true});
   const tokenPairs = tokens.map(tok => ({tok, stem: stemArToken(tok)}));
+  const typo = applyTypoCorrection(q, tokenPairs, idx, tp => baseEntries.some(e =>
+    tokenMatchesEntry(tp.tok, tp.stem, e.metaNorm, e.metaWords, e.metaStems)
+    || tokenMatchesEntry(tp.tok, tp.stem, e.stemsNorm, e.stemWords, e.stemStems)
+  ));
+  const {didYouMean, effQuery, pairs: searchPairs} = typo;
+  const effIntent = didYouMean ? extractSearchIntent(effQuery) : intent;
 
-  // Detect typo corrections for tokens that don't directly match any structured intent
-  const corrections = [];
-  let correctedParts = null;
-  for (const tp of tokenPairs) {
-    if (/^\d+$/.test(tp.tok)) continue;
-    const anyDirect = baseEntries.some(e =>
-      tokenMatchesEntry(tp.tok, tp.stem, e.metaNorm, e.metaWords, e.metaStems)
-      || tokenMatchesEntry(tp.tok, tp.stem, e.stemsNorm, e.stemWords, e.stemStems)
-    );
-    if (!anyDirect) {
-      const sug = suggestTokenCorrection(tp.tok, idx);
-      if (sug) {
-        corrections.push({from: tp.tok, toNorm: sug.norm, toDisplay: sug.display});
-      }
-    }
-  }
-
-  let effIntent = intent;
-  let searchPairs = tokenPairs;
-  let didYouMean = null;
-  if (corrections.length) {
-    correctedParts = q.split(/\s+/).map(rawWord => {
-      const nw = normArSearch(rawWord);
-      const c = corrections.find(x => x.from === nw);
-      return c ? c.toDisplay : rawWord;
-    });
-    const correctedStr = correctedParts.join(' ');
-    if (normArSearch(correctedStr) !== normArSearch(q)) {
-      didYouMean = correctedStr;
-      effIntent = extractSearchIntent(correctedStr);
-      searchPairs = tokenizeSearch(correctedStr, {dropGeneric: true}).map(tok => ({tok, stem: stemArToken(tok)}));
-    }
-  }
-
-  // Filter out pure intent tokens (grade digits like "6" or "ف1") from raw stem-token mismatch penalties
-  const contentPairs = searchPairs.filter(({tok}) => {
+  // Strip pure directive/semester/round/points tokens when structured curriculum intent is present
+  const hasCatalogAnchor = Boolean(effIntent.gradeId || effIntent.stageId || effIntent.subjectId || effIntent.examType);
+  const basePairs = hasCatalogAnchor
+    ? tokenizeSearch(stripDirectivePhrases(effQuery), {dropGeneric: true}).map(tok => ({tok, stem: stemArToken(tok)}))
+    : searchPairs;
+  const contentPairs = basePairs.filter(({tok}) => {
     if (effIntent.gradeId && Object.hasOwn(NUM_GRADE_MAP, tok)) return false;
-    if (effIntent.term && /^(?:ف1|ف2|1|2)$/.test(tok)) return false;
+    if (effIntent.term && /^(?:1|2|3)$/.test(tok)) return false;
     return true;
   });
 
-  const matchesSubjectIntent = (m, subjectId) => (
-    m.subject === subjectId
-    || (subjectId === 'english' && m.subject === 'step_en')
-    || (subjectId === 'math' && m.subject === 'qudrat_quant')
-    || (subjectId === 'reading' && m.subject === 'qudrat_verbal')
-  );
-  const matchesExamTypeIntent = (m, examType) => (
-    m.examType === examType
-    || m.track === examType
-    || (examType === 'license' && m.track === 'professional-license')
-    || (examType === 'central' && m.track === 'central-exams')
-    || (examType === 'diagnostic' && m.track === 'foundational')
-  );
+  const SUBJ_EQ = {english: 'step_en', math: 'qudrat_quant', reading: 'qudrat_verbal'};
+  const ET_TRK = {license: 'professional-license', central: 'central-exams', diagnostic: 'foundational'};
+  const matchesSubjectIntent = (m, s) => m.subject === s || m.subject === SUBJ_EQ[s];
+  const matchesExamTypeIntent = (m, t) => m.examType === t || m.track === t || m.track === ET_TRK[t];
 
   const scored = [];
   for (const e of baseEntries) {
     const m = e.m;
-    let score = 0;
-    let matchedCount = 0;
-    let metaMatchedCount = 0;
-
-    // Structured Saudi intent matches (exact & authoritative!)
+    let score = 0, matchedCount = 0, metaMatchedCount = 0, hasIntentHit = false;
     if (effIntent.gradeId) {
-      if (m.gradeId === effIntent.gradeId) score += 28;
-      else if (effIntent.stageId && m.stage === effIntent.stageId) score += 4;
-      else score -= 10;
-    } else if (effIntent.stageId) {
-      if (m.stage === effIntent.stageId) score += 16;
-    }
+      if (m.gradeId === effIntent.gradeId) { score += 28; hasIntentHit = true; }
+      else score += (effIntent.stageId && m.stage === effIntent.stageId) ? 4 : -10;
+    } else if (effIntent.stageId && m.stage === effIntent.stageId) { score += 16; hasIntentHit = true; }
     if (effIntent.subjectId) {
-      if (matchesSubjectIntent(m, effIntent.subjectId)) score += 26;
-      else score -= 8;
+      if (matchesSubjectIntent(m, effIntent.subjectId)) { score += 26; hasIntentHit = true; } else score -= 8;
     }
     if (effIntent.examType) {
-      if (matchesExamTypeIntent(m, effIntent.examType)) score += 24;
-      else score -= 6;
+      if (matchesExamTypeIntent(m, effIntent.examType)) { score += 24; hasIntentHit = true; } else score -= 6;
     }
-    if (effIntent.term && m.term === effIntent.term) score += 12;
+    if (effIntent.term && m.term === effIntent.term) { score += 12; hasIntentHit = true; }
+    if (effIntent.examRound && !effIntent.examType && m.examType === 'final') score += 6;
 
-    // Token matches across title, unit, metadata, and 3,086 question stems
     for (const {tok, stem} of contentPairs) {
       if (tokenMatchesEntry(tok, stem, e.metaNorm, e.metaWords, e.metaStems)) {
-        matchedCount += 1;
-        metaMatchedCount += 1;
-        score += 10;
+        matchedCount += 1; metaMatchedCount += 1; score += 10;
         if (e.titleNorm.includes(stem) || e.titleNorm.includes(tok)) score += 6;
         else if (e.unitNorm.includes(stem) || e.unitNorm.includes(tok)) score += 4;
       } else if (tokenMatchesEntry(tok, stem, e.stemsNorm, e.stemWords, e.stemStems)) {
-        matchedCount += 1;
-        score += 6; // matched inside actual question stem text!
+        matchedCount += 1; score += 6;
       }
     }
-
-    const hasIntentHit = (effIntent.gradeId && m.gradeId === effIntent.gradeId)
-      || (effIntent.stageId && !effIntent.gradeId && m.stage === effIntent.stageId)
-      || (effIntent.subjectId && matchesSubjectIntent(m, effIntent.subjectId))
-      || (effIntent.examType && matchesExamTypeIntent(m, effIntent.examType))
-      || (effIntent.term && m.term === effIntent.term);
-
     if (score > 0 && (matchedCount > 0 || hasIntentHit)) {
       const allContentMatched = contentPairs.length > 0 && matchedCount === contentPairs.length;
       if (allContentMatched) score += 14;
@@ -620,6 +543,7 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
 
   const total = pool.length;
   const models = pool.slice(offset, offset + limit).map(s => s.m);
+  const honest = buildHonestNotices(effIntent, models);
   return {
     query: q,
     total,
@@ -629,41 +553,33 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
     didYouMean,
     intent: effIntent,
     models,
+    ...honest,
   };
 }
 
-/** Unified search over all 22 Wisaa tools + initiatives + WordLab topics + Arabic intent filters. */
+/** Unified search over models (ranked first for exam/curriculum queries), 22 tools, initiatives & WordLab topics. */
 export function unifiedSearchHub(rawQuery) {
   const idx = buildIndex();
   const q = String(rawQuery ?? '').trim().slice(0, 200);
   const intent = extractSearchIntent(q);
   const tokens = tokenizeSearch(q, {dropGeneric: true});
-  let pairs = tokens.map(tok => ({tok, stem: stemArToken(tok)}));
+  const initPairs = tokens.map(tok => ({tok, stem: stemArToken(tok)}));
+  const typo = applyTypoCorrection(q, initPairs, idx, tp =>
+    idx.toolEntries.some(e => tokenMatchesEntry(tp.tok, tp.stem, e.hayNorm, e.words, e.stems))
+    || idx.modelEntries.some(e => tokenMatchesEntry(tp.tok, tp.stem, e.metaNorm, e.metaWords, e.metaStems))
+  );
+  const {didYouMean, effQuery, pairs} = typo;
+  const effIntent = didYouMean ? extractSearchIntent(effQuery) : intent;
 
-  // Typo tolerance on hub query too
-  let didYouMean = null;
-  let effIntent = intent;
-  const corrections = [];
-  for (const tp of pairs) {
-    if (/^\d+$/.test(tp.tok)) continue;
-    const anyHit = idx.toolEntries.some(e => tokenMatchesEntry(tp.tok, tp.stem, e.hayNorm, e.words, e.stems))
-      || idx.modelEntries.some(e => tokenMatchesEntry(tp.tok, tp.stem, e.metaNorm, e.metaWords, e.metaStems));
-    if (!anyHit) {
-      const sug = suggestTokenCorrection(tp.tok, idx);
-      if (sug) corrections.push({from: tp.tok, toDisplay: sug.display});
-    }
-  }
-  if (corrections.length) {
-    const correctedStr = q.split(/\s+/).map(rawWord => {
-      const c = corrections.find(x => x.from === normArSearch(rawWord));
-      return c ? c.toDisplay : rawWord;
-    }).join(' ');
-    if (normArSearch(correctedStr) !== normArSearch(q)) {
-      didYouMean = correctedStr;
-      effIntent = extractSearchIntent(correctedStr);
-      pairs = tokenizeSearch(correctedStr, {dropGeneric: true}).map(tok => ({tok, stem: stemArToken(tok)}));
-    }
-  }
+  const parsedIntent = parseTeacherIntent(effQuery);
+  const modelSearch = q ? unifiedSearchModels(effQuery, {limit: 8}) : {models: [], total: 0, ...buildHonestNotices(effIntent, [])};
+  const {semesterUnverified, listeningAudioMissing, roundUnverified, noticeAr} = modelSearch;
+  const hubModels = modelSearch.models.map(m => ({
+    ...modelSummary(m), kind: 'نموذج', resultType: 'model', sourceAr: sourceLabelFor(m),
+    ...(semesterUnverified ? {semesterUnverified: true} : {}),
+    ...(listeningAudioMissing ? {listeningAudioMissing: true} : {}),
+    ...(roundUnverified ? {roundUnverified: true} : {}),
+  }));
 
   const filters = {
     kind: effIntent.kind,
@@ -672,11 +588,12 @@ export function unifiedSearchHub(rawQuery) {
     term: effIntent.termLabel,
   };
 
-  const results = idx.toolEntries.map(e => {
+  const boostTool = TOOL_BOOST[effIntent.examType] || (effIntent.examRound ? 'finals' : '');
+  const tools = idx.toolEntries.map(e => {
     const item = e.t;
     let score = 0;
-    if (effIntent.examType === 'nafes' && item.id === 'nafes') score += 40;
-    if (effIntent.examType && ['qudrat', 'tahsili', 'step', 'license', 'mawhiba'].includes(effIntent.examType) && item.id === 'qiyas') score += 32;
+    if (boostTool && item.id === boostTool) score += 55;
+    if (boostTool && boostTool !== 'nafes' && item.id === 'nafes') score -= 30;
     if (effIntent.kind && item.kind === effIntent.kind) score += 18;
     if (effIntent.subjectLabel && item.subject === effIntent.subjectLabel) score += 16;
     if ((effIntent.gradeId || effIntent.stageId) && item.id === 'browse') score += 10;
@@ -686,61 +603,58 @@ export function unifiedSearchHub(rawQuery) {
         score += e.titleNorm.includes(stem) || e.titleNorm.includes(tok) ? 12 : 7;
       }
     }
-    return {...item, score};
+    return {...item, resultType: 'tool', score};
   }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 8);
 
-  const STAGE_GRADE_IGNORE = new Set([
-    'ابتدائي', 'ابتدائيه', 'متوسط', 'متوسطه', 'ثانوي', 'ثانويه', 'مسارات',
-    'اول', 'اولي', 'ثاني', 'ثانيه', 'ثالث', 'ثالثه', 'رابع', 'رابعه', 'خامس', 'خامسه', 'سادس', 'سادسه',
-    'ف1', 'ف2', 'فتره', 'فصل', '1ب', '2ب', '3ب', '4ب', '5ب', '6ب', '1م', '2م', '3م', '1ث', '2ث', '3ث',
-  ].map(normArSearch));
+  const prioritizeModels = hubModels.length > 0
+    && (!effIntent.kind || effIntent.kind === 'اختبار' || effIntent.kind === 'ورقة عمل' || Boolean(effIntent.gradeId || effIntent.stageId || effIntent.subjectId || effIntent.examType));
+  const results = prioritizeModels ? [...hubModels.slice(0, 6), ...tools.slice(0, 6)] : tools;
+
+  const cleanHubToks = new Set(tokenizeSearch(stripDirectivePhrases(effQuery), {dropGeneric: true}));
   const initContentPairs = pairs.filter(({tok, stem}) =>
-    !/^\d+$/.test(tok) && !STAGE_GRADE_IGNORE.has(tok) && !STAGE_GRADE_IGNORE.has(stem)
+    !/^\d+$/.test(tok) && cleanHubToks.has(tok) && !STAGE_GRADE_IGNORE.has(tok) && !STAGE_GRADE_IGNORE.has(stem)
   );
   const matchedInitiatives = initContentPairs.length
     ? idx.initiativeEntries.filter(it => initContentPairs.every(({tok, stem}) => tokenMatchesEntry(tok, stem, it.coreNorm, it.coreWords, it.coreStems)))
     : [];
   const initiatives = (matchedInitiatives.length ? matchedInitiatives : (effIntent.kind === 'مبادرة' ? idx.initiativeEntries : []))
-    .slice(0, 4)
-    .map(({id, slug, title, subtitle, subjectAr, gradeAr, href}) => ({id, slug, title, subtitle, subjectAr, gradeAr, href}));
+    .slice(0, 4).map(x => x.item);
 
   const wordTopics = idx.wordTopicEntries
     .filter(wt => pairs.some(({tok, stem}) => tokenMatchesEntry(tok, stem, wt.hayNorm, wt.words, wt.stems)))
-    .slice(0, 4)
-    .map(({id, title, emoji, href}) => ({id, title, emoji, href}));
+    .slice(0, 4).map(x => x.item);
 
   return {
     query: q,
     filters,
-    didYouMean,
+    intent: parsedIntent,
+    didYouMean: didYouMean || modelSearch.didYouMean || null,
     matchedCount: results.length,
+    models: hubModels,
+    tools,
     results,
     initiatives,
     wordTopics,
+    semesterUnverified,
+    listeningAudioMissing,
+    roundUnverified,
+    noticeAr,
     noMatchSuggestionAr: results.length || initiatives.length || wordTopics.length
       ? null
       : 'لا يوجد تطابق مباشر بهذا الوصف. جرّب تعديل الكلمات، أو تصفّح المنهج، أو ابدأ نموذجًا جديدًا من «أنشئ نموذجك».',
-    contentNoticeAr: filters.term || effIntent.examType === 'final' || effIntent.examType === 'central'
+    contentNoticeAr: noticeAr || (filters.term || effIntent.semester || effIntent.examType === 'final' || effIntent.examType === 'central'
       ? 'النماذج الفصلية والنهائية والمركزية في وِساع نماذج تدريبية أصلية مراجَعة داخليًا — ليست اختبارات رسمية من وزارة التعليم.'
-      : null,
+      : null),
   };
 }
 
+const EN_SYN = ['انجليزي', 'انجليزيه', 'english', 'step', 'ستيب'];
+const AR_SYN = ['عربي', 'عربيه', 'لغتي', 'قراءه', 'كفايات'];
 const MULTI_SYN_ALTS = {
-  انقليزي: ['انجليزي', 'انجليزيه', 'english', 'step', 'ستيب'],
-  انكليزي: ['انجليزي', 'انجليزيه', 'english', 'step', 'ستيب'],
-  انقليزيه: ['انجليزي', 'انجليزيه', 'english', 'step', 'ستيب'],
-  انجليزيه: ['انجليزي', 'انجليزيه', 'english', 'step', 'ستيب'],
-  انجليزي: ['انجليزي', 'انجليزيه', 'english', 'step', 'ستيب'],
-  english: ['english', 'انجليزي', 'انجليزيه', 'step'],
-  رياضايت: ['رياضيات'],
-  عربي: ['عربي', 'عربيه', 'لغتي', 'قراءه', 'كفايات'],
-  عربيه: ['عربي', 'عربيه', 'لغتي', 'قراءه', 'كفايات'],
-  ستيب: ['ستيب', 'step'],
-  step: ['step', 'ستيب'],
-  فيزيا: ['فيزياء', 'فيزيا'],
-  كيميا: ['كيمياء', 'كيميا'],
-  احيا: ['احياء', 'احيا'],
+  انقليزي: EN_SYN, انكليزي: EN_SYN, انقليزيه: EN_SYN, انجليزيه: EN_SYN, انجليزي: EN_SYN,
+  english: EN_SYN, رياضايت: ['رياضيات'], عربي: AR_SYN, عربيه: AR_SYN,
+  ستيب: ['ستيب', 'step'], step: ['step', 'ستيب'],
+  فيزيا: ['فيزياء', 'فيزيا'], كيميا: ['كيمياء', 'كيميا'], احيا: ['احياء', 'احيا'],
   ف1: ['ف1', 'فتره اولي', 'فصل اول', 'اولي'],
   ف2: ['ف2', 'فتره ثانيه', 'فصل ثاني', 'ثانيه'],
 };
@@ -767,12 +681,8 @@ export function matchesMultiTokenArabic(haystackText, rawQuery) {
     const alts = MULTI_SYN_ALTS[tok] || MULTI_SYN_ALTS[stem];
     if (alts && alts.some(matchPhrase)) return true;
     if (Object.hasOwn(NUM_GRADE_MAP, tok)) {
-      const ordMap = {'1': 'اول', '2': 'ثاني', '3': 'ثالث', '4': 'رابع', '5': 'خامس', '6': 'سادس', '7': 'اول متوسط', '8': 'ثاني متوسط', '9': 'ثالث متوسط', '10': 'اول ثانوي', '11': 'ثاني ثانوي', '12': 'ثالث ثانوي'};
-      const ord = ordMap[tok];
-      if ((tok === '1' || tok === '2' || tok === '3') && !hasStageTok) {
-        return matchPhrase(ord + ' ابتدايي');
-      }
-      return matchPhrase(ord);
+      const ord = normArSearch(NUM_GRADE_MAP[tok].label).replace(/^ال/, '').replace(/ ابتدايي$/, '');
+      return matchPhrase((tok <= '3' && tok.length === 1 && !hasStageTok) ? ord + ' ابتدايي' : ord);
     }
     return false;
   });

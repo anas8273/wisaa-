@@ -635,11 +635,17 @@ export function stripQuestionForStudent(item) {
   if (item.media) out.media = item.media;
   if (item.passage) out.passage = item.passage;
   if (item.audio && isPlainObject(item.audio)) {
+    const rawUrl = typeof item.audio.url === 'string' ? item.audio.url.trim() : '';
+    const hasAudioUrl = Boolean(rawUrl);
+    const rawMax = item.audio.maxReplays;
+    const mr = (rawMax !== undefined && rawMax !== null && rawMax !== '') ? Number(rawMax) : NaN;
+    const maxReplays = Number.isFinite(mr) ? Math.min(5, Math.max(1, Math.round(mr))) : 2;
     out.audio = {
-      ...(item.audio.url ? { url: item.audio.url } : {}),
-      ...(item.audio.ttsText ? { ttsText: item.audio.ttsText } : {}),
+      ...(hasAudioUrl ? { url: rawUrl } : {}),
+      ...(!hasAudioUrl && item.audio.ttsText ? { ttsText: item.audio.ttsText } : {}),
       ...(item.audio.lang ? { lang: item.audio.lang } : {}),
       ...(item.audio.note ? { note: item.audio.note } : {}),
+      maxReplays,
     };
   }
   if (Array.isArray(item.options) && item.options.length) {

@@ -1211,3 +1211,243 @@ export async function generateWisaaQuestions(env, body = {}) {
     };
   }
 }
+
+// Stage 3B: Variant Judge, NL Editor (QS04) & Authorized Reference Preview
+const rN = (n, d = 100) => Math.round(n * d) / d, cp = v => JSON.parse(JSON.stringify(v)), isA = Array.isArray;
+const lc = v => String(v ?? '').trim().toLowerCase(), S0 = v => String(v ?? ''), qPt = q => (+q.points > 0 ? rN(+q.points) : 1);
+const OPTL = 'أ ب ج د هـ و'.split(' '), DIFFS = ['easy', 'medium', 'hard'], ORDS = 'اول ثاني ثالث رابع خامس سادس سابع ثامن تاسع عاشر'.split(' ');
+const NMS = new Set('احمد محمد خالد ساره علي عمر فهد نوره ريم هند ليلي ahmed khalid sara sarah ali omar nora john mary tom anna'.split(' '));
+const SYNS = {قواعد: 'grammar نحو', مفردات: 'vocabulary معاني', قراءه: 'reading مقروء', املاء: 'spelling', كسور: 'fractions'};
+const fCode = c => OPTL['ابجدabcd1234'.indexOf(catalogNormAr(S0(c)).replace(/^form /, '')[0]) % 4] || S0(c || 'أ');
+const F0 = d => isA(d?.forms) && d.forms.length ? d.forms : [d];
+const S1 = f => isA(f) ? [['s1', '', f]] : f && typeof f === 'object' ? (isA(f.sections) && f.sections.length ? f.sections.map((s, i) => [s.id || 's' + (i + 1), s.title || '', s.questions || s.items || (s.questions = [])]) : [['s1', '', f.questions || f.items || (f.questions = [])]]) : [];
+const FQ = f => S1(f).flatMap(([id, , a]) => a.filter(Boolean).map(q => ({...q, sectionId: q.sectionId || id})));
+const SL = d => F0(d).flatMap((f, fi) => S1(f).flatMap(([id, t, a], si) => a.map((q, i) => [fi, fCode(f.formCode || OPTL[fi]), si, q?.sectionId || id, t, a, i, q])));
+const sumPts = qs => rN(qs.reduce((s, q) => s + qPt(q), 0));
+const IV = q => {
+  const s = S0(q.stem ?? q.q), ids = [q.id, q.questionId, q.catalogItemId].filter(Boolean).map(String);
+  const toks = new Set(catalogNormAr(toAsciiDigits(s).replace(/(\d)\s*([+\-×*÷/])\s*(\d)/g, (_, a, o, b) => a + ' o' + '+-×*÷/'.indexOf(o) + ' ' + b).replace(/\b\d+(?:\.\d+)?\b/g, ' nx ')).split(' ').filter(Boolean).map(t => NMS.has(t) ? 'px' : t));
+  return [ids, ids[0] || '', catalogNormAr(s), toks, S0(q.skillId || q.skills?.[0] || q.s), lc(q.difficulty || 'medium'), lc(q.type || 'mcq'), qPt(q), S0(q.sectionId || q.section || 's1'), S0(q.passageId || q.p), S0(q.media?.src || q.img)];
+};
+const ov = (a, b) => {
+  const r = []; let sim = 0, k = 0;
+  if (a[0].some(x => b[0].includes(x))) r.push('exact_id'), sim = 1;
+  if (a[2] && a[2] === b[2]) r.push('exact_stem'), sim = 1;
+  else if (a[3].size > 1 && b[3].size > 1) { for (const t of a[3]) if (b[3].has(t)) k++; const sc = k / (a[3].size + b[3].size - k); if (sc >= 0.8) r.push('superficial_similarity'), sim = Math.max(sim, sc); }
+  if (a[9] && a[9] === b[9]) r.push('shared_passage');
+  if (a[10] && a[10] === b[10]) r.push('shared_media');
+  return [r, sim];
+};
+
+export function compareExamVariants(formA, formB) {
+  const A = FQ(formA).map(IV), B = FQ(formB).map(IV), denominator = Math.min(A.length, B.length);
+  const suspectedPairs = [], sp = new Set(), idA = new Set(), idB = new Set(), ovA = new Set(), ovB = new Set(), mismatchedSlots = [];
+  A.forEach((a, i) => B.forEach((b, j) => {
+    const [r, sim] = ov(a, b); if (!r.length) return;
+    if (r.includes('exact_id')) idA.add(i), idB.add(j);
+    if (r.includes('shared_passage')) sp.add(a[9]);
+    ovA.add(i); ovB.add(j);
+    suspectedPairs.push({slotA: i + 1, slotB: j + 1, idA: a[1], idB: b[1], similarity: rN(sim, 1e4), reasons: r});
+  }));
+  const overlapCount = Math.min(ovA.size, ovB.size), idOv = Math.min(idA.size, idB.size), sv = x => x ? {id: x[1], skillId: x[4], difficulty: x[5], type: x[6], points: x[7]} : null;
+  for (let i = 0; i < Math.max(A.length, B.length); i++) {
+    const a = A[i], b = B[i], mm = !a || !b ? ['missing_slot'] : [(a[4] || b[4]) && catalogNormAr(a[4]) !== catalogNormAr(b[4]) && 'skill_mismatch', a[5] !== b[5] && 'difficulty_mismatch', a[6] !== b[6] && 'type_mismatch', Math.abs(a[7] - b[7]) > 1e-6 && 'points_mismatch'].filter(Boolean);
+    if (mm.length) mismatchedSlots.push({slot: i + 1, mismatches: mm, formA: sv(a), formB: sv(b)});
+  }
+  const sA = {}, sB = {}; A.forEach(x => { sA[x[8]] = rN((sA[x[8]] || 0) + x[7]); }); B.forEach(x => { sB[x[8]] = rN((sB[x[8]] || 0) + x[7]); });
+  const sectionSums = [...new Set([...Object.keys(sA), ...Object.keys(sB)])].map(section => ({section, pointsA: sA[section] || 0, pointsB: sB[section] || 0, matched: Math.abs((sA[section] || 0) - (sB[section] || 0)) <= 1e-6}));
+  const isShuf = denominator > 0 && idOv / denominator >= 0.8, ptErr = mismatchedSlots.some(s => s.mismatches.includes('points_mismatch'));
+  const equivalent = !!(A.length && A.length === B.length && !overlapCount && !mismatchedSlots.length);
+  const variantRelation = isShuf ? 'shuffled_copy' : equivalent ? 'independent_blueprint_equivalent' : 'not_equivalent';
+  const verdict = !A.length || !B.length ? 'rejected_empty_form' : isShuf ? 'rejected_shuffled_copy' : ptErr ? 'rejected_item_weight_mismatch' : overlapCount ? 'rejected_item_overlap' : equivalent ? 'approved_blueprint_equivalent' : 'rejected_blueprint_mismatch';
+  return {equivalent, verdict, variantRelation, equivalenceScopeAr: 'تكافؤ مخططي فقط (المهارة والصعوبة والوزن) — لا يُعدّ معايرة إحصائية قبل التطبيق الفعلي', overlapCount, denominator, overlapRatio: denominator ? rN(overlapCount / denominator, 1e4) : 0, sharedPassages: [...sp], suspectedPairs, totalPointsA: rN(A.reduce((s, x) => s + x[7], 0)), totalPointsB: rN(B.reduce((s, x) => s + x[7], 0)), sectionSums, mismatchedSlots};
+}
+
+const nOpts = r => (isA(r) ? r : []).map((o, i) => o?.text != null ? {...o, id: o.id || 'opt_' + (i + 1), text: S0(o.text)} : {id: 'opt_' + (i + 1), text: S0(o)});
+const optIdx = (q, os) => !os.length ? -1 : Number.isInteger(q.correctIndex) && os[q.correctIndex] ? q.correctIndex : (q.correctOptionId && os.some(o => o.id === q.correctOptionId) ? os.findIndex(o => o.id === q.correctOptionId) : resolveMcqAnswerIndex(S0(q.answerKey), os.map(o => o.text), os.map(o => o.id)));
+const perm = (a, s) => { const o = a.slice(); for (let i = o.length - 1; i > 0; i--) { s = (s * 1664525 + 1013904223) >>> 0; const j = Math.floor(s / 4294967296 * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o.length > 1 && o.every((x, k) => x === a[k]) ? o.slice(1).concat(o[0]) : o; };
+const dCnt = l => l.reduce((c, q) => (c[DIFFS.includes(lc(q.difficulty)) ? lc(q.difficulty) : 'medium']++, c), {easy: 0, medium: 0, hard: 0});
+const skHit = (q, st, kw) => { const h = catalogNormAr([q.skillId, ...(q.skills || []), st, q.stem].filter(Boolean).join(' ')); return !!kw && (h.includes(kw) || (SYNS[kw] || '').split(' ').some(s => s && h.includes(s))); };
+const scPool = (d, o, topic, type, count = 30) => {
+  const g = lc(d.gradeId || o?.gradeId), s = lc(d.subjectId || d.subject || o?.subjectId || o?.subject), e = lc(d.examType || o?.examType);
+  return [...(isA(o?.candidatePool) ? o.candidatePool : []).filter(c => c && (!g || !c.gradeId || lc(c.gradeId) === g) && (!s || !c.subject || lc(c.subject) === s)),
+    ...(g || s || e ? collectCatalogBankResult({gradeId: g, grade: d.grade || '', subjectId: KNOWN_SUBJECT_IDS.has(s) ? s : '', subject: KNOWN_SUBJECT_IDS.has(s) ? '' : (d.subject || s), examType: e, topic, count, types: [type || 'mcq']}).questions : [])];
+};
+
+export function applyNaturalLanguageEdit(draft, command, opts = {}) {
+  const cn = catalogNormAr(clip(command, 600)), fail = (error, messageAr, ex) => ({ok: false, error, messageAr, ...ex, draft});
+  if (!draft || typeof draft !== 'object' || !cn) return fail('invalid_input', 'غير صالح');
+
+  if (/(?:^| )(?:راجع|دقق)/.test(cn)) {
+    const issues = [], warnings = [], byF = {};
+    for (const [, fc, , , , , i, q] of SL(draft)) {
+      const t = lc(q.type || 'mcq'), exp = t !== 'true_false' ? computeSimpleArithmetic(S0(q.stem ?? q.q)) : null, n = toAsciiDigits(q.answerKey ?? '').trim();
+      if (exp !== null && /^-?\d+(?:\.\d+)?$/.test(n) && Math.abs(+n - exp) > 1e-6) issues.push({formCode: fc, itemIndex: i + 1, id: q.id, code: 'arithmetic_key_mismatch', expected: exp, actual: +n});
+      else if (GEN_SUPPORTED_TYPES.has(t) && !normalizeGeneratedQuestions([q], 'عام', 1).length) issues.push({formCode: fc, itemIndex: i + 1, id: q.id, code: 'invalid_question_or_key'});
+      if (t === 'mcq') { const ci = optIdx(q, nOpts(q.options)); if (ci >= 0) (byF[fc] ||= [0, 0, 0, 0, 0, 0])[ci]++; }
+    }
+    for (const [fc, c] of Object.entries(byF)) { const tot = c.reduce((a, b) => a + b, 0), mx = Math.max(...c); if (tot >= 4 && mx / tot >= 0.6) warnings.push({code: 'k05_key_concentration', formCode: fc, dominantLetter: OPTL[c.indexOf(mx)], count: mx, total: tot, ratio: rN(mx / tot, 1e4)}); }
+    return {ok: true, issues, warnings, passed: !issues.length, draft};
+  }
+  if (/علاج/.test(cn)) {
+    const res = isA(opts.results) ? opts.results : isA(draft.results) ? draft.results : [];
+    const skills = (res.length ? res.map(r => ({skillId: S0(r.skillId || 'عام'), masteryPercent: Number.isFinite(+r.masteryPercent) ? +r.masteryPercent : +r.maxScore > 0 ? rN((+r.score || 0) / +r.maxScore * 100) : 50})).filter(r => r.masteryPercent < 70)
+      : [...new Set(SL(draft).map(s => s[7].skillId).filter(Boolean))].slice(0, 4).map(skillId => ({skillId, masteryPercent: null}))
+    ).map(r => ({...r, priority: r.masteryPercent !== null && r.masteryPercent < 50 ? 'high' : 'medium', activitiesAr: ['دعم ' + r.skillId, 'قياس بعدي']}));
+    return {ok: true, approvedGradesUntouched: true, remediationPlan: {skills, approvedGradesUntouched: true, lowEvidence: !res.length}, draft};
+  }
+  if (draft.locked === true || draft.status === 'approved') return fail('approved_version_locked', 'مقفول؛ أنشئ مسودة جديدة.', {suggestNewVersion: true});
+  const hist = cp(isA(draft.history) ? draft.history : isA(opts.history) ? opts.history : []);
+  if (/^(?:رجع|استرجع|تراجع|undo)(?: |$)/.test(cn)) {
+    if (!hist.length) return fail('nothing_to_undo', 'غير موجود.');
+    const prev = hist.pop(), snap = cp(prev.snapshot);
+    return {ok: true, restoredVersion: snap.version, draft: prev.full ? {...snap, history: hist} : {...cp(draft), ...snap, history: hist}};
+  }
+  const sl0 = SL(draft), mTot = /(?:من|مجموع|علي) (-?\d+(?:\.\d+)?)/.exec(cn), per = /درجه واحده/.test(cn) ? 1 : /درجت(?:ان|ين)/.test(cn) ? 2 : +(/(?:ب|سوال) (\d+(?:\.\d+)?) درج/.exec(cn)?.[1] || 0), mCnt = /(\d+) (?:سوال|اسيله|فقر)/.exec(cn);
+  if ((/صعب/.test(cn) && /سهل/.test(cn)) || (mTot && +mTot[1] <= 0 && /توزيع|درج|اجعله/.test(cn)) || (mTot && per > 0 && Math.abs(+mTot[1] - per * (mCnt ? +mCnt[1] : sl0.filter(s => !s[0]).length)) > 1e-6)) return fail('contradictory_command', 'أمر متعارض.');
+
+  const next = cp(draft), bump = v => S0(v || '1.0').replace(/\.(\d+)$/, (_, n) => '.' + (+n + 1));
+  const pushUndo = () => { const {history: _, ...snap} = cp(next); snap.version ||= '1.0'; next.history = [...hist.slice(-19), {version: snap.version, full: true, snapshot: snap}]; next.version = bump(snap.version); };
+  const ok = ex => ({ok: true, ...ex, draft: next});
+  const ff = opts.targetFormCode ? fCode(opts.targetFormCode) : ((m => m ? fCode(m[1] || m[2] || m[3]) : '')(/(?:^|\s)(?:(?:في|من|نموذج) ([ابج])|([ابج]) فقط|form ?([abc]))(?:\s|$)/i.exec(cn)));
+
+  if (/ترتيب مختلف|خلط|اخلط/.test(cn)) {
+    pushUndo();
+    if (!isA(next.forms) || !next.forms.length) next.forms = [{formCode: 'أ', kind: 'primary', questions: cp(FQ(next))}];
+    const seed = (+opts.seed || 20261221) + next.forms.length * 7919;
+    const qs = perm(cp(FQ(next.forms[0])), seed).map((q, qi) => {
+      const os = nOpts(q.options); if (os.length < 2) return {...q, slot: qi + 1};
+      const cor = os[optIdx(q, os)], no = os.length > 2 ? perm(os, seed + (qi + 1) * 97) : os, ni = cor ? no.findIndex(o => o.id === cor.id) : -1;
+      return {...q, slot: qi + 1, options: no, ...(ni >= 0 ? {correctIndex: ni, correctOptionId: no[ni].id, correctSlotLetter: OPTL[ni], answerKey: S0(q.answerKey) === cor.id ? no[ni].id : no[ni].text} : {})};
+    });
+    const used = new Set(next.forms.map(f => fCode(f.formCode))), code = OPTL.slice(2).find(c => !used.has(c)) || 'C' + (next.forms.length + 1);
+    const form = {formCode: code, kind: 'shuffled_copy', labelAr: 'نسخة خلط — ترتيب مختلف', independentVariant: false, totalPoints: sumPts(qs), questions: qs};
+    next.forms.push(form); return ok({createdFormCode: code, form});
+  }
+  if (/ب مختلف/.test(cn)) {
+    const src = FQ(F0(next)[0]); if (!src.length) return fail('empty_form_a', 'غير موجود');
+    const usedV = src.map(IV), pool = scPool(draft, opts, '', ''), picked = [], deficits = [];
+    src.forEach((sq, i) => {
+      const a = usedV[i], c = pool.find(x => { const v = IV(x); return !usedV.some(u => ov(u, v)[0].length) && (!a[4] || !v[4] || catalogNormAr(a[4]) === catalogNormAr(v[4])) && (!a[6] || !v[6] || a[6] === v[6]); });
+      c ? (usedV.push(IV(c)), picked.push({...cp(c), skillId: a[4] || c.skillId, difficulty: a[5], points: a[7], sectionId: a[8]})) : deficits.push({slot: i + 1, skillId: a[4], difficulty: a[5], points: a[7]});
+    });
+    if (deficits.length) return fail('insufficient_distinct_items', 'نقص أسئلة مستقلة؛ لم يُنسخ من أ.', {complete: false, matchedCount: picked.length, requestedCount: src.length, deficits});
+    pushUndo();
+    if (!isA(next.forms) || !next.forms.length) next.forms = [{formCode: 'أ', kind: 'primary', questions: cp(src)}];
+    const formB = {formCode: 'ب', kind: 'independent_variant', totalPoints: sumPts(picked), questions: picked}, bi = next.forms.findIndex(f => fCode(f.formCode) === 'ب');
+    bi >= 0 ? (next.forms[bi] = formB) : next.forms.push(formB);
+    return ok({complete: true, deficits: [], comparison: compareExamVariants(next.forms[0], formB)});
+  }
+  if (/التوزيع|وزع.*درج|اجعله من \d/.test(cn)) {
+    const N = +(/(?:علي|من|الي) (\d+(?:\.\d+)?)/.exec(cn)?.[1] || 0);
+    if (!N || N <= 0 || N > 1000) return fail('invalid_target_points', 'غير صالح');
+    pushUndo(); let remainderAdjustment = null;
+    for (const fObj of F0(next).filter((f, fi) => !ff ? f.kind !== 'shuffled_copy' : fCode(f.formCode || OPTL[fi]) === ff)) {
+      const qs = S1(fObj).flatMap(s => s[2]), s = sumPts(qs); if (!qs.length) continue;
+      let acc = 0; qs.forEach(q => { acc = rN(acc + (q.points = rN(qPt(q) / s * N))); });
+      const rem = rN(N - acc);
+      if (Math.abs(rem) > 1e-6) { const l = qs.at(-1); l.points = rN(l.points + rem); remainderAdjustment = {itemIndex: qs.length, itemId: l.id, delta: rem}; }
+      fObj.totalPoints = N;
+    }
+    if (!ff) next.totalPoints = N; return ok({targetTotal: N, actualTotal: N, remainderAdjustment});
+  }
+  if (/مكرر/.test(cn)) {
+    pushUndo(); const removedIds = [];
+    F0(next).forEach(f => S1(f).forEach(([, , arr]) => {
+      const seen = new Set();
+      for (let i = 0; i < arr.length;) {
+        const ns = catalogNormAr(arr[i].stem ?? arr[i].q ?? ''), id = S0(arr[i].id);
+        (ns && seen.has('s:' + ns)) || (id && seen.has('i:' + id)) ? (removedIds.push(id || 'i' + i), arr.splice(i, 1)) : (ns && seen.add('s:' + ns), id && seen.add('i:' + id), i++);
+      }
+    }));
+    if (!removedIds.length) return {ok: true, removedIds: [], updatedCount: sl0.length, draft};
+    const rem = SL(next), updatedTotalPoints = sumPts(rem.filter(s => !s[0]).map(s => s[7]));
+    return next.totalPoints = updatedTotalPoints, ok({removedIds, updatedCount: rem.length, updatedTotalPoints});
+  }
+  if (/قرايي|قطعه قراءه/.test(cn)) {
+    const usedP = new Set(sl0.map(s => S0(s[7].passageId || s[7].p)).filter(Boolean)), pool = scPool(draft, opts, 'فهم قرائي', 'mcq', 80);
+    const first = pool.find(c => c?.passageId && S0(c.passage).trim() && !usedP.has(c.passageId));
+    if (!first) return fail('reading_passage_deficit', 'لا تتوفر قطعة قراءة في النطاق.', {deficit: 1});
+    const group = pool.filter(c => c?.passageId === first.passageId).map(cp);
+    pushUndo(); S1(F0(next)[0]).at(-1)[2].push(...group);
+    return ok({passageId: first.passageId, addedCount: group.length});
+  }
+  if (!/بدل|صعب|سهل/.test(cn) && /متوسط|وازن/.test(cn)) {
+    pushUndo(); const sl = SL(next), before = dCnt(sl.map(s => s[7])), cap = sl.length >= 5 ? Math.floor(sl.length * 0.2) : 0;
+    sl.forEach((s, i) => { s[7].difficulty = i < cap ? 'easy' : i >= sl.length - cap ? 'hard' : 'medium'; });
+    return ok({before, after: dCnt(sl.map(s => s[7]))});
+  }
+  if (/لاختيار/.test(cn)) {
+    pushUndo(); const convertedIds = [], skippedIds = [];
+    for (const s of SL(next)) {
+      const q = s[7]; if (!/short_answer|fill_blank/.test(lc(q.type))) continue;
+      const ak = S0(q.answerKey).trim(), os = isA(q.options) && q.options.length > 1 ? nOpts(q.options) : isA(q.distractors) && q.distractors.length && ak ? [...new Set([ak, ...q.distractors.map(String)].filter(Boolean))].map((text, i) => ({id: 'opt_' + (i + 1), text})) : [];
+      const ci = os.length > 1 ? resolveMcqAnswerIndex(ak, os.map(o => o.text), os.map(o => o.id)) : -1;
+      ci >= 0 ? (Object.assign(q, {type: 'mcq', options: os, answerKey: os[ci].text, correctIndex: ci}), convertedIds.push(q.id)) : skippedIds.push(q.id);
+    }
+    return {ok: true, convertedIds, skippedIds, draft: convertedIds.length ? next : draft};
+  }
+
+  const isVis = /صور|رسم/.test(cn), isRep = /بدل|غير/.test(cn), isH = /صعب/.test(cn), isE = /سهل/.test(cn);
+  if (!isVis && !isRep && !isH && !isE) return fail('unrecognized_command', 'غير صالح');
+  const sl = SL(next), sf = S0(opts.targetSectionId);
+  let p = sl.filter(s => (!ff || s[1] === ff) && (!sf || s[3] === sf));
+  if (opts.targetItemId) p = p.filter(s => s[7].id === opts.targetItemId || s[7].questionId === opts.targetItemId);
+  else {
+    const ord = +(/(?:سوال|فقره|بند|رقم) (\d+)/.exec(cn)?.[1] || 0) || (/اخير(?: |$)/.test(cn) ? -1 : ORDS.findIndex(o => new RegExp('(?:^| )(?:ال)?' + o + '(?: |$)').test(cn)) + 1);
+    const rk = /(?:سوال|فقره|بند) (\S+)/.exec(cn)?.[1] || '', kw = rk && !/^\d+$|^(?:في|من|ب|ا|ج|الاخير|اخير)$/.test(rk) && !ORDS.some(x => rk === x || rk === 'ال' + x) ? (rk.startsWith('ال') && rk.length > 3 ? rk.slice(2) : rk) : '';
+    p = ord > 0 ? p.filter(s => s[6] + 1 === ord) : ord === -1 ? p.filter(s => s[6] + 1 === s[5].length) : kw ? p.filter(s => skHit(s[7], s[4], kw)) : isVis ? [p.find(s => !s[7].media?.src) || p[0]].filter(Boolean) : p;
+  }
+  if (p.length > 1) return fail('needs_clarification', 'حدّد السؤال أو القسم المطلوب.', {needsClarification: true, candidates: p.map(c => ({formCode: c[1], sectionIndex: c[2], itemIndex: c[6] + 1, id: c[7].id || c[7].questionId, stemPreview: clip(c[7].stem ?? c[7].q, 80), skillId: c[7].skillId || ''}))});
+  if (!p.length) return fail('target_not_found', 'غير موجود');
+  const idx = sl.indexOf(p[0]), slot = p[0], q = slot[7];
+
+  if (isVis) {
+    pushUndo();
+    const live = SL(next)[idx][7], src = /^\/(?!\/)[\w/.-]+\.svg$/i.test(S0(opts.verifiedVisualSrc)) ? opts.verifiedVisualSrc : '/wisaa/brand-mark.svg';
+    live.media = {type: 'image', src, alt: 'رسم توضيحي', needsVisualVerification: true}; live.needsVisualVerification = true;
+    return ok({itemId: live.id, needsVisualVerification: true, media: live.media});
+  }
+  if (isH || isE) {
+    const before = {difficulty: lc(q.difficulty || 'medium'), points: qPt(q), skillId: q.skillId || '', version: q.version || '1.0'};
+    const newD = DIFFS[isH ? Math.min(2, Math.max(0, DIFFS.indexOf(before.difficulty)) + 1) : Math.max(0, DIFFS.indexOf(before.difficulty) - 1)], beforeBal = dCnt(slot[5]);
+    pushUndo(); const live = SL(next)[idx], lq = live[7];
+    Object.assign(lq, {difficulty: newD, points: before.points, skillId: before.skillId, version: bump(before.version)});
+    const eq = isA(next.forms) && next.forms.length > 1 ? compareExamVariants(next.forms[0], next.forms[1]) : null;
+    return ok({formCode: live[1], itemId: lq.id, diff: {before, after: {difficulty: lq.difficulty, points: lq.points, skillId: lq.skillId, version: lq.version}, skillPreserved: true, pointsPreserved: true}, difficultyBalanceImpact: {formCode: live[1], before: beforeBal, after: dCnt(live[5])}, equivalenceAffected: eq ? !eq.equivalent : false});
+  }
+  const usedV = sl.map(s => IV(s[7])), sameLvl = /نفس (?:ال)?(?:مستو|صعوب)/.test(cn), curD = lc(q.difficulty || 'medium'), curSk = catalogNormAr(q.skillId || '');
+  const pick = scPool(draft, opts, q.skillId || '', q.type || 'mcq').find(c => { const v = IV(c); return !usedV.some(u => ov(u, v)[0].length) && (!curSk || !v[4] || catalogNormAr(v[4]) === curSk || skHit(c, '', curSk)) && (!sameLvl || !c.difficulty || lc(c.difficulty) === curD); });
+  const applyRep = cand => { pushUndo(); const live = SL(next)[idx], rep = {...cp(cand), points: qPt(q), skillId: q.skillId || cand.skillId || '', difficulty: sameLvl ? curD : (cand.difficulty || curD), sectionId: q.sectionId || live[3], version: bump(q.version)}; live[5][live[6]] = rep; return ok({formCode: live[1], replacedId: q.id, newItemId: rep.id}); };
+  if (pick) return applyRep(pick);
+  const gKey = opts.useAi === true && (opts.env?.GEMINI_API_KEY || opts.env?.GEMINI_API_KEY_2 || opts.env?.GEMINI_API_KEY_3);
+  if (gKey) return tryGeminiGenerate(gKey, {subject: draft.subject || '', grade: draft.grade || '', topic: q.skillId || '', count: 2, types: [q.type || 'mcq']}).then(att => { const fr = (att?.questions || []).find(x => !usedV.some(u => ov(u, IV(x))[0].length)); return fr ? applyRep(fr) : fail('no_replacement_available', 'لا يوجد بديل مطابق؛ أُبقي الأصل.'); });
+  return fail('no_replacement_available', 'لا يوجد بديل مطابق؛ أُبقي الأصل.');
+}
+
+export function previewAuthorizedReference(p = {}) {
+  const rt = lc(p.sourceType), lic = lc(p.licenseStatus || 'unknown'), sha = lc(p.sha256), rev = !!p.revoked, exp = !!(p.expired || (+p.expiresAt > 0 && +p.expiresAt < Date.now()));
+  const sourceMetadata = {sourceName: clip(p.sourceName || 'مرجع', 160), sourceType: /^(?:file|drive|telegram|url)$/.test(rt) ? rt : 'file', licenseStatus: lic, permissionScope: clip(p.permissionScope, 120), edition: clip(p.edition, 60), sha256: sha, revoked: rev};
+  if (rev || exp || /^(?:unknown|leaked|confidential|unauthorized|secret|expired|revoked)$/.test(lic)) {
+    const r = rev ? 'authorization_revoked' : exp ? 'authorization_expired' : 'license_' + lic;
+    return {ok: false, status: 'quarantined', excludedFromRetrieval: true, readyForReview: false, reason: r, sourceMetadata, extractedItems: [], lowConfidenceFlags: [{code: r}], piiStrippedCount: 0};
+  }
+  let piiStrippedCount = 0; const lowConfidenceFlags = [], F = (code, x) => lowConfidenceFlags.push({code, ...x});
+  const sc = t => S0(t).replace(/(?<!\d)(?:[12١٢][0-9٠-٩]{9}|(?:(?:\+|00)?966[\s-]?[5٥]|[0٠][5٥])[0-9٠-٩]{8})(?!\d)|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, () => (++piiStrippedCount, '[محجوب]'));
+  if (p.duplicate || (sha && isA(p.existingHashes) && p.existingHashes.map(lc).includes(sha))) F('duplicate_sha256');
+  if (p.tiltedScan) F('tilted_scan');
+  const pages = isA(p.pages) ? p.pages : [], pTxt = [];
+  pages.forEach((pg, i) => {
+    const o = pg && typeof pg === 'object' ? pg : {text: pg}, txt = sc(o.text), page = +(o.page || o.number) || i + 1;
+    if (o.unreadable || !txt.trim() || (o.ocrConfidence != null && +o.ocrConfidence < 0.65)) F('unreadable_page', {page});
+    if (o.tilted || Math.abs(+o.skewDeg || 0) >= 3 || /tilted|skew|مايل|مائل/i.test(o.scanNote || '')) F('tilted_scan', {page});
+    if (txt.trim()) pTxt.push(txt);
+  });
+  const hasI = isA(p.items) && p.items.length > 0, raw = hasI ? p.items : [sc(p.rawText), ...pTxt].join('\n').split(/\r?\n/).filter(l => /^\d+[.)\-]\s+/.test(l.trim())).map(l => ({type: 'short_answer', stem: l.trim().replace(/^\d+[.)\-]\s+/, '')}));
+  const extractedItems = raw.filter(Boolean).map((q, i) => {
+    const stem = hasI ? sc(q.stem ?? q.q) : q.stem, hasImg = !!(q.media?.src || q.img);
+    if ((q.media && (!hasImg || q.media.missing)) || (/الشكل|الصورة|الرسم|figure|diagram|image/i.test(stem) && !hasImg)) F('missing_image_reference', {itemIndex: i + 1});
+    return {id: q.id || 'ref_' + (i + 1), type: q.type || 'mcq', stem, options: isA(q.options) ? q.options.map(o => o?.text != null ? {...o, text: sc(o.text)} : sc(o)) : [], answerKey: q.answerKey != null ? sc(q.answerKey) : null};
+  });
+  return {ok: true, status: lowConfidenceFlags.length ? 'needs_review' : 'ready_for_review', excludedFromRetrieval: false, readyForReview: true, sourceMetadata: {...sourceMetadata, pageCount: pages.length, itemCount: extractedItems.length}, extractedItems, lowConfidenceFlags, piiStrippedCount};
+}
