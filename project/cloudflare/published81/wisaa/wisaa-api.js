@@ -350,8 +350,9 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     }
     if (path === '/api/wisaa/import/forms' && method === 'POST') {
       const b = await readJson(request, FILE_JSON_LIMIT);
-      const bytes = base64ToBytes(b.fileBase64, FILE_BYTES_LIMIT);
-      const result = await analyzeFormsWorkbook(bytes, b.roster, {sheetIndex: Number(b.sheetIndex) || 0, mapping: b.mapping || {}, maxScore: b.maxScore});
+      const isCsv = typeof b.csvText === 'string' && b.csvText.trim().length > 0;
+      const bytes = isCsv ? new TextEncoder().encode(b.csvText) : base64ToBytes(b.fileBase64, FILE_BYTES_LIMIT);
+      const result = await analyzeFormsWorkbook(bytes, b.roster, {sheetIndex: Number(b.sheetIndex) || 0, mapping: b.mapping || {}, maxScore: b.maxScore, provider: b.provider || (isCsv ? 'google_forms' : ''), previousResponseIds: b.previousResponseIds, previousLatestTimestamp: b.previousLatestTimestamp});
       if (b.persist !== true) return jsonRes({...result, persisted: null});
       const actor = await teacher(request, env, ctx, previous, true);
       const db = requireDb(env);

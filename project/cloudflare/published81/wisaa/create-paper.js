@@ -4,14 +4,14 @@ var AR = "٠١٢٣٤٥٦٧٨٩";
 var LETTERS_AR = ["أ", "ب", "ج", "د", "هـ", "و", "ز", "ح", "ط", "ي"];
 var LETTERS_EN = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
 var COLORS = {
-teal: "#1D4ED8",
-sky: "#0284C7",
-indigo: "#0A1628",
-violet: "#6D28D9",
-rose: "#B91C1C",
-amber: "#B45309",
-emerald: "#059669",
-bw: "#111111"
+  teal: "#1D4ED8",
+  sky: "#0284C7",
+  indigo: "#0A1628",
+  violet: "#6D28D9",
+  rose: "#B91C1C",
+  amber: "#B45309",
+  emerald: "#059669",
+  bw: "#111111"
 };
 var OPTION_TYPES = ["mcq", "true_false", "multi_select", "missing_letter", "harakat_practice"];
 var MAP_TYPES = ["matching", "word_image_match", "image_labeling", "classification"];
@@ -19,6 +19,7 @@ var SEQ_TYPES = ["word_order", "sentence_order", "image_sequence"];
 var LONG_TYPES = ["essay", "guided_writing", "rewrite"];
 var SAFE_IMG_RE = /^(?:\/[A-Za-z0-9/_.-]+|data:image\/(?:png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+|https:\/\/[^\s"'<>]+)$/i;
 var SAFE_LOGO_RE = /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+$/;
+var SAFE_LINK_RE = /^(?:https:\/\/[^\s"'<>]+|\/[A-Za-z0-9/_?.=&%#-]*)$/i;
 var S_GOV1 = "المملكة العربية السعودية", S_GOV2 = "";
 var AR_EN_FORM = { "أ": "A", "ب": "B", "ج": "C", "د": "D", "هـ": "E", "و": "F" };
 var EN_AR_FORM = { A: "أ", B: "ب", C: "ج", D: "د", E: "هـ", F: "و" };
@@ -27,944 +28,1784 @@ var EN_ROUND = { "الدور الأول": "First Session", "الدور الثا�
 var EN_PERIOD = { "الأولى": "1st", "الثانية": "2nd", "الثالثة": "3rd" };
 var EN_SUBJ = { "اللغة الإنجليزية": "English Language", "كفايات الإنجليزية (STEP)": "English (STEP)" };
 var EN_GRADE = { "اختبار كفايات STEP": "STEP Proficiency" };
-function toEnDigits(s) {
-return String(s == null ? "" : s).replace(/[٠-٩]/g, function(d) {
-return String(AR.indexOf(d));
-});
-}
-function marksWord(v, isLtr) {
-return isLtr ? v === 1 ? "Mark" : "Marks" : v === 1 ? "درجة" : v === 2 ? "درجتان" : v >= 3 && v <= 10 && Math.floor(v) === v ? "درجات" : "درجة";
-}
-function saudiFormText(raw, isLtr, opts) {
-if (!raw) return "";
-var s = String(raw).trim();
-var m = /(?:FORM[-\s]*|النموذج\s*\(?|نموذج\s*\(?)\s*([أبجدهـوA-Fa-f0-9]+)\)?$/i.exec(s);
-var code = m ? m[1].trim() : s;
-var o = opts || {};
-if (o.showFormBadge === false) return "";
-if (!o.showFormBadge && (Number(o.forms) || 1) <= 1 && /^(?:أ|ا|A|1)$/i.test(code)) return "";
-if (isLtr) return "(Form " + (AR_EN_FORM[code] || code.toUpperCase()) + ")";
-return "(النموذج " + (EN_AR_FORM[code.toUpperCase()] || code) + ")";
-}
-function isMostlyLatin(s) {
-var t = String(s || "");
-var ar = (t.match(/[\u0600-\u06FF]/g) || []).length;
-var lat = (t.match(/[A-Za-z]/g) || []).length;
-return lat >= 6 && lat > ar * 1.4;
-}
-function isEnglishSheet(sheet) {
-if (!sheet) return false;
-var sub = String(sheet.subjectLabel || sheet.subject || "").toLowerCase();
-if (/english|step|انجليز|إنجليز/.test(sub)) return true;
-var items = Array.isArray(sheet.items) ? sheet.items : [];
-var sample = items.slice(0, 5).map(function(q) {
-return String(q && q.stem || "");
-}).join(" ");
-return isMostlyLatin(sample);
-}
-function hasMatrix(s) {
-return /\[\s*\[[^\]]+\]\s*(?:,\s*\[[^\]]+\]\s*)+\]/.test(String(s || ""));
-}
-function optionLayoutKind(opts) {
-var arr = opts.map(optText);
-if (!arr.length) return "2col";
-if (arr.some(function(s) {
-return hasMatrix(s) || s.length > 38;
-})) return "1col";
-if (arr.length <= 4 && arr.every(function(s) {
-return s.trim().length <= 12;
-})) return "4col";
-return "2col";
-}
-function detShuffle(list, seedStr) {
-var out = list.slice();
-if (out.length <= 1) return out;
-var h = 2166136261 >>> 0;
-var s = String(seedStr || "wisaa");
-for (var k = 0; k < s.length; k++) h = Math.imul(h ^ s.charCodeAt(k), 16777619) >>> 0;
-for (var i = out.length - 1; i > 0; i--) {
-h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
-var j = h % (i + 1);
-var tmp = out[i]; out[i] = out[j]; out[j] = tmp;
-}
-if (out.length > 1 && out.every(function(v, idx) { return v === list[idx]; })) {
-out = out.slice(1).concat(out.slice(0, 1));
-}
-return out;
-}
-function cleanFormLabel(raw, isLtr) {
-if (!raw) return "";
-var s = String(raw).trim();
-var m = /^FORM[-\s]*(.+)$/i.exec(s);
-if (m) return isLtr ? "Form (" + m[1].trim() + ")" : "النموذج (" + m[1].trim() + ")";
-return s;
-}
-function digits(v, mode) {
-var s = String(v);
-if (mode === "auto") return s;
-return mode === "en" ? s.replace(/[٠-٩]/g, function(d) {
-return String(AR.indexOf(d));
-}) : s.replace(/(\d)\.(\d)/g, "$1٫$2").replace(/\d/g, function(d) {
-return AR[d];
-});
-}
-function numMode(mode, isLtr) {
-if (mode === "en") return "en";
-if (mode === "ar") return "ar";
-return isLtr ? "en" : "ar";
-}
-function normMode(mode) {
-return mode === "en" || mode === "auto" ? mode : "ar";
-}
-function el(tag, cls, text) {
-var n = document.createElement(tag);
-if (cls) n.className = cls;
-if (text !== void 0 && text !== null) n.textContent = String(text);
-return n;
-}
-function optText(o) {
-return o && typeof o === "object" ? String(o.text == null ? "" : o.text) : String(o == null ? "" : o);
-}
-function optId(o, i) {
-return o && typeof o === "object" && o.id ? o.id : "opt_" + (i + 1);
-}
 var LETTER_IDX = { "أ": 0, "ا": 0, "إ": 0, "آ": 0, "a": 0, "ب": 1, "b": 1, "ج": 2, "c": 2, "د": 3, "d": 3, "هـ": 4, "ه": 4, "e": 4, "و": 5, "f": 5 };
 var MARK_PATHS = [
-["M21.2 21.8C12.7 21.8 6.4 28.1 6.4 36.2C6.4 44.0 12.2 49.8 19.6 50.2C14.8 48.0 12.1 42.9 12.4 36.8C12.8 30.8 16.9 27.1 22.0 27.3C27.2 27.5 30.5 31.6 29.8 37.2C29.4 40.3 27.9 43.2 25.5 45.6C31.7 42.6 35.6 38.4 35.6 33.4C35.6 26.6 29.4 21.8 21.2 21.8Z", "#000000", "evenodd"],
-["M7.6 43.4C10.9 50.9 18.8 54.6 26.8 51.4C31.0 49.7 34.0 46.1 37.5 42.9C42.9 38.0 48.8 36.1 56.1 36.0L59.4 28.8C49.5 28.6 41.8 31.5 34.8 37.6C30.4 41.4 27.5 45.4 22.7 47.0C16.7 49.0 11.4 47.3 7.6 43.4Z", "#000000", ""],
-["M25.6 54.4C31.8 49.0 37.6 44.3 44.2 42.1C47.7 41.0 51.3 40.5 55.2 40.3L52.3 46.8C47.8 47.0 44.2 47.6 40.5 48.9C35.6 50.6 31.2 52.8 25.6 54.4Z", "#374151", ""],
-["M43.6 9.8C44.3 15.0 46.9 17.6 52.1 18.3C46.9 19.0 44.3 21.6 43.6 26.8C42.9 21.6 40.3 19.0 35.1 18.3C40.3 17.6 42.9 15.0 43.6 9.8Z", "#000000", ""]
+  ["M21.2 21.8C12.7 21.8 6.4 28.1 6.4 36.2C6.4 44.0 12.2 49.8 19.6 50.2C14.8 48.0 12.1 42.9 12.4 36.8C12.8 30.8 16.9 27.1 22.0 27.3C27.2 27.5 30.5 31.6 29.8 37.2C29.4 40.3 27.9 43.2 25.5 45.6C31.7 42.6 35.6 38.4 35.6 33.4C35.6 26.6 29.4 21.8 21.2 21.8Z", "#000000", "evenodd"],
+  ["M7.6 43.4C10.9 50.9 18.8 54.6 26.8 51.4C31.0 49.7 34.0 46.1 37.5 42.9C42.9 38.0 48.8 36.1 56.1 36.0L59.4 28.8C49.5 28.6 41.8 31.5 34.8 37.6C30.4 41.4 27.5 45.4 22.7 47.0C16.7 49.0 11.4 47.3 7.6 43.4Z", "#000000", ""],
+  ["M25.6 54.4C31.8 49.0 37.6 44.3 44.2 42.1C47.7 41.0 51.3 40.5 55.2 40.3L52.3 46.8C47.8 47.0 44.2 47.6 40.5 48.9C35.6 50.6 31.2 52.8 25.6 54.4Z", "#374151", ""],
+  ["M43.6 9.8C44.3 15.0 46.9 17.6 52.1 18.3C46.9 19.0 44.3 21.6 43.6 26.8C42.9 21.6 40.3 19.0 35.1 18.3C40.3 17.6 42.9 15.0 43.6 9.8Z", "#000000", ""]
 ];
 var SEC_ORD_AR = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر"];
 var SEC_META = {
-mcq: ["الاختيار من متعدد", "اختر الإجابة الصحيحة لكل فقرة مما يلي:", "Multiple Choice", "Choose the correct answer for each of the following:"],
-tf: ["الصواب والخطأ", "ضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام العبارة الخاطئة:", "True or False", "Write (✓) for True or (✗) for False:"],
-reading: ["فهم المقروء", "اقرأ النص التالي ثم أجب عن الأسئلة:", "Reading Comprehension", "Read the passage and answer:"],
-match: ["المزاوجة", "زاوج بين العمود (أ) وما يناسبه من العمود (ب):", "Matching", "Match each item in Column (A) with Column (B):"],
-order: ["الترتيب", "رتّب العناصر التالية بالترتيب الصحيح:", "Ordering", "Put the following items in the correct order:"],
-written: ["الأسئلة المقالية والقصيرة", "أجب في الفراغ المخصص لكل سؤال:", "Short Answer & Written", "Answer in the space provided for each question:"]
+  mcq: ["الاختيار من متعدد", "اختر الإجابة الصحيحة لكل فقرة مما يلي:", "Multiple Choice", "Choose the correct answer for each of the following:"],
+  tf: ["الصواب والخطأ", "ضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام العبارة الخاطئة:", "True or False", "Write (✓) for True or (✗) for False:"],
+  reading: ["فهم المقروء", "اقرأ النص التالي ثم أجب عن الأسئلة:", "Reading Comprehension", "Read the passage and answer:"],
+  match: ["المزاوجة", "زاوج بين العمود (أ) وما يناسبه من العمود (ب):", "Matching", "Match each item in Column (A) with Column (B):"],
+  order: ["الترتيب", "رتّب العناصر التالية بالترتيب الصحيح:", "Ordering", "Put the following items in the correct order:"],
+  written: ["الأسئلة المقالية والقصيرة", "أجب في الفراغ المخصص لكل سؤال:", "Short Answer & Written", "Answer in the space provided for each question:"]
 };
-function qFamily(q) {
-var t = String(q && q.type || "mcq");
-return t === "true_false" ? "tf" : t === "reading_comprehension" ? "reading" : MAP_TYPES.indexOf(t) >= 0 ? "match" : SEQ_TYPES.indexOf(t) >= 0 ? "order" : OPTION_TYPES.indexOf(t) >= 0 ? "mcq" : "written";
+
+function r2(n) { return Math.round(Number(n) * 100) / 100; }
+function toEnDigits(s) {
+  return String(s == null ? "" : s).replace(/[٠-٩]/g, function(d) { return String(AR.indexOf(d)); });
 }
-function groupExamSections(items, totalMarks, mode) {
-var gs = [];
-items.forEach(function(q, idx) {
-var f = qFamily(q), l = gs[gs.length - 1];
-if (l && l.family === f) l.items.push({ q, idx });
-else gs.push({ family: f, items: [{ q, idx }] });
-});
-var tot = Number(totalMarks) || items.length || 0, intM = Math.floor(tot) === tot && tot >= gs.length && gs.length > 0, used = 0;
-return gs.map(function(g, gi) {
-var m = gi === gs.length - 1 ? Math.max(0, Math.round((tot - used) * 100) / 100) : intM ? Math.max(1, Math.min(tot - used - (gs.length - 1 - gi), Math.round(tot * g.items.length / items.length))) : Math.round(tot * g.items.length / items.length * 100) / 100;
-used = Math.round((used + m) * 100) / 100;
-var mt = SEC_META[g.family] || SEC_META.written;
-return { family: g.family, items: g.items, secIdx: gi, ordAr: SEC_ORD_AR[gi] || digits(gi + 1, numMode(mode, false)), titleAr: mt[0], instAr: mt[1], titleEn: mt[2], instEn: mt[3], marks: m };
-});
+function marksWord(v, isLtr) {
+  return isLtr ? (v === 1 ? "Mark" : "Marks") : (v === 1 ? "درجة" : v === 2 ? "درجتان" : v >= 3 && v <= 10 && Math.floor(v) === v ? "درجات" : "درجة");
+}
+function itemsWordAr(n) {
+  return n === 1 ? "فقرة" : n === 2 ? "فقرتان" : n >= 3 && n <= 10 ? "فقرات" : "فقرة";
+}
+function saudiFormText(raw, isLtr, opts) {
+  if (!raw) return "";
+  var s = String(raw).trim();
+  var m = /(?:FORM[-\s]*|النموذج\s*\(?|نموذج\s*\(?)\s*([أبجدهـوA-Fa-f0-9]+)\)?$/i.exec(s);
+  var code = m ? m[1].trim() : s;
+  var o = opts || {};
+  if (o.showFormBadge === false) return "";
+  if (!o.showFormBadge && (Number(o.forms) || 1) <= 1 && /^(?:أ|ا|A|1)$/i.test(code)) return "";
+  if (isLtr) return "(Form " + (AR_EN_FORM[code] || code.toUpperCase()) + ")";
+  return "(النموذج " + (EN_AR_FORM[code.toUpperCase()] || code) + ")";
+}
+function isMostlyLatin(s) {
+  var t = String(s || "");
+  var ar = (t.match(/[\u0600-\u06FF]/g) || []).length;
+  var lat = (t.match(/[A-Za-z]/g) || []).length;
+  return lat >= 6 && lat > ar * 1.4;
+}
+function isEnglishSheet(sheet) {
+  if (!sheet) return false;
+  var sub = String(sheet.subjectLabel || sheet.subject || "").toLowerCase();
+  if (/english|step|انجليز|إنجليز/.test(sub)) return true;
+  var items = Array.isArray(sheet.items) ? sheet.items : [];
+  var sample = items.slice(0, 5).map(function(q) { return String(q && q.stem || ""); }).join(" ");
+  return isMostlyLatin(sample);
+}
+function hasMatrix(s) {
+  return /\[\s*\[[^\]]+\]\s*(?:,\s*\[[^\]]+\]\s*)+\]/.test(String(s || ""));
+}
+function optionLayoutKind(opts) {
+  var arr = (Array.isArray(opts) ? opts : []).map(optText);
+  if (!arr.length) return "2col";
+  if (arr.some(function(s) { return hasMatrix(s) || s.length > 38; })) return "1col";
+  if (arr.length <= 4 && arr.every(function(s) { return s.trim().length <= 12; })) return "4col";
+  return "2col";
+}
+function detShuffle(list, seedStr) {
+  var out = list.slice();
+  if (out.length <= 1) return out;
+  var h = 2166136261 >>> 0;
+  var s = String(seedStr || "wisaa");
+  for (var k = 0; k < s.length; k++) h = Math.imul(h ^ s.charCodeAt(k), 16777619) >>> 0;
+  for (var i = out.length - 1; i > 0; i--) {
+    h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+    var j = h % (i + 1);
+    var tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+  }
+  if (out.length > 1 && out.every(function(v, idx) { return v === list[idx]; })) {
+    out = out.slice(1).concat(out.slice(0, 1));
+  }
+  return out;
+}
+function cleanFormLabel(raw, isLtr) {
+  if (!raw) return "";
+  var s = String(raw).trim();
+  var m = /^FORM[-\s]*(.+)$/i.exec(s);
+  if (m) return isLtr ? "Form (" + m[1].trim() + ")" : "النموذج (" + m[1].trim() + ")";
+  return s;
+}
+function digits(v, mode) {
+  var s = String(v);
+  if (mode === "auto") return s;
+  return mode === "en" ? s.replace(/[٠-٩]/g, function(d) {
+    return String(AR.indexOf(d));
+  }).replace(/٫/g, ".") : s.replace(/(\d)\.(\d)/g, "$1٫$2").replace(/\d/g, function(d) {
+    return AR[d];
+  });
+}
+function numMode(mode, isLtr) {
+  if (mode === "en") return "en";
+  if (mode === "ar") return "ar";
+  return isLtr ? "en" : "ar";
+}
+function normMode(mode) {
+  return mode === "en" || mode === "auto" ? mode : "ar";
+}
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== void 0 && text !== null) n.textContent = String(text);
+  return n;
+}
+function optText(o) {
+  return o && typeof o === "object" ? String(o.text == null ? "" : o.text) : String(o == null ? "" : o);
+}
+function optId(o, i) {
+  return o && typeof o === "object" && o.id ? o.id : "opt_" + (i + 1);
+}
+function qFamily(q) {
+  var t = String(q && q.type || "mcq");
+  return t === "true_false" ? "tf" : t === "reading_comprehension" ? "reading" : MAP_TYPES.indexOf(t) >= 0 ? "match" : SEQ_TYPES.indexOf(t) >= 0 ? "order" : OPTION_TYPES.indexOf(t) >= 0 ? "mcq" : "written";
+}
+function resolveItemPoints(items, explicitTotal) {
+  var hasExplicit = items.some(function(q) { return q && Number.isFinite(Number(q.points)) && Number(q.points) > 0; });
+  if (hasExplicit) {
+    var raw = items.map(function(q) {
+      if (q && q.type === "reading_comprehension" && Array.isArray(q.subQuestions) && q.subQuestions.length) {
+        var sqHas = q.subQuestions.some(function(sq) { return Number.isFinite(Number(sq && sq.points)) && Number(sq.points) > 0; });
+        if (sqHas) return r2(q.subQuestions.reduce(function(s, sq) { return s + (Number(sq && sq.points) > 0 ? Number(sq.points) : 1); }, 0));
+      }
+      return q && Number.isFinite(Number(q.points)) && Number(q.points) > 0 ? r2(Number(q.points)) : 1;
+    });
+    var sum = r2(raw.reduce(function(a, b) { return a + b; }, 0));
+    var exp = Number(explicitTotal);
+    if (!Number.isFinite(exp) || exp <= 0 || Math.abs(exp - sum) < 0.01) {
+      return { pts: raw, total: sum };
+    }
+    var scale = exp / (sum || 1);
+    var scaled = raw.map(function(p) { return r2(p * scale); });
+    return { pts: scaled, total: r2(exp) };
+  }
+  var tot = Number.isFinite(Number(explicitTotal)) && Number(explicitTotal) > 0 ? r2(Number(explicitTotal)) : items.length;
+  return { pts: pointsFor(items.length, tot), total: tot };
+}
+function groupExamSections(items, totalMarks, mode, isLtr, itemPts) {
+  var gs = [];
+  var nm = numMode(mode, !!isLtr);
+  var pts = Array.isArray(itemPts) && itemPts.length === items.length ? itemPts : pointsFor(items.length, totalMarks);
+  items.forEach(function(q, idx) {
+    var f = qFamily(q), l = gs[gs.length - 1];
+    if (l && l.family === f) l.items.push({ q: q, idx: idx, pts: pts[idx] });
+    else gs.push({ family: f, items: [{ q: q, idx: idx, pts: pts[idx] }] });
+  });
+  return gs.map(function(g, gi) {
+    var m = r2(g.items.reduce(function(s, it) { return s + (Number(it.pts) || 0); }, 0));
+    var firstW = g.items.length ? g.items[0].pts : 0;
+    var uniform = g.items.length > 0 && g.items.every(function(it) { return Math.abs((Number(it.pts) || 0) - firstW) < 0.001; });
+    var breakdownAr = uniform && g.items.length > 1
+      ? digits(g.items.length, numMode(mode, false)) + " " + itemsWordAr(g.items.length) + " × " + digits(firstW, numMode(mode, false)) + " = " + digits(m, numMode(mode, false)) + " " + marksWord(m, false)
+      : digits(g.items.length, numMode(mode, false)) + " " + itemsWordAr(g.items.length) + " — " + digits(m, numMode(mode, false)) + " " + marksWord(m, false);
+    var breakdownEn = uniform && g.items.length > 1
+      ? digits(g.items.length, numMode(mode, true)) + " items × " + digits(firstW, numMode(mode, true)) + " = " + digits(m, numMode(mode, true)) + " " + marksWord(m, true)
+      : digits(g.items.length, numMode(mode, true)) + " item" + (g.items.length === 1 ? "" : "s") + " — " + digits(m, numMode(mode, true)) + " " + marksWord(m, true);
+    var mt = SEC_META[g.family] || SEC_META.written;
+    return {
+      family: g.family,
+      items: g.items,
+      secIdx: gi,
+      ordAr: SEC_ORD_AR[gi] || digits(gi + 1, nm),
+      titleAr: mt[0],
+      instAr: mt[1],
+      titleEn: mt[2],
+      instEn: mt[3],
+      marks: m,
+      uniformWeight: uniform ? firstW : null,
+      weightBreakdownAr: breakdownAr,
+      weightBreakdownEn: breakdownEn
+    };
+  });
 }
 function appendMarkPaths(parent) {
-var NS = "http://www.w3.org/2000/svg";
-MARK_PATHS.forEach(function(pair) {
-var p = document.createElementNS(NS, "path");
-p.setAttribute("d", pair[0]);
-p.setAttribute("fill", pair[1]);
-if (pair[2]) { p.setAttribute("fill-rule", pair[2]); p.setAttribute("clip-rule", pair[2]); }
-parent.appendChild(p);
-});
+  var NS = "http://www.w3.org/2000/svg";
+  MARK_PATHS.forEach(function(pair) {
+    var p = document.createElementNS(NS, "path");
+    p.setAttribute("d", pair[0]);
+    p.setAttribute("fill", pair[1]);
+    if (pair[2]) { p.setAttribute("fill-rule", pair[2]); p.setAttribute("clip-rule", pair[2]); }
+    parent.appendChild(p);
+  });
+}
+function resolveGenderLabels(studentGender, staffGender) {
+  var sg = studentGender === "boys" || studentGender === "girls" ? studentGender : "neutral";
+  var st = staffGender === "male" || staffGender === "female" ? staffGender : "neutral";
+  return {
+    studentGender: sg,
+    staffGender: st,
+    studentLabelAr: sg === "boys" ? "اسم الطالب :" : sg === "girls" ? "اسم الطالبة :" : "اسم الطالب / الطالبة :",
+    studentShortAr: sg === "boys" ? "اسم الطالب" : sg === "girls" ? "اسم الطالبة" : "اسم الطالب/ة",
+    closingBannerAr: sg === "girls" ? "انتهت الأسئلة — مع تمنياتنا لكنّ بالتوفيق والنجاح" : "انتهت الأسئلة — مع تمنياتنا لكم بالتوفيق والنجاح",
+    teacherLabelAr: st === "male" ? "معلم المادة: " : st === "female" ? "معلمة المادة: " : "معلم/ة المادة: ",
+    teacherShortAr: st === "male" ? "المعلم" : st === "female" ? "المعلمة" : "المعلم/ة",
+    principalLabelAr: st === "male" ? "مدير المدرسة: " : st === "female" ? "مديرة المدرسة: " : "مدير/ة المدرسة: ",
+    reviewerPrincipalAr: st === "male" ? "المراجع / مدير المدرسة: " : st === "female" ? "المراجعة / مديرة المدرسة: " : "المراجع/ة / مدير/ة المدرسة: ",
+    graderShortAr: st === "male" ? "اسم المصحح" : st === "female" ? "اسم المصححة" : "اسم المصحح/ة",
+    graderSigAr: st === "male" ? "اسم المصحح وتوقيعه" : st === "female" ? "اسم المصححة وتوقيعها" : "اسم المصحح/ة وتوقيعه",
+    reviewerSigAr: st === "male" ? "اسم المراجع وتوقيعه" : st === "female" ? "اسم المراجعة وتوقيعها" : "اسم المراجع/ة وتوقيعه",
+    auditorSigAr: st === "male" ? "اسم المدقق وتوقيعه" : st === "female" ? "اسم المدققة وتوقيعها" : "اسم المدقق/ة وتوقيعه",
+    graderCompactAr: st === "male" ? "المصحح وتوقيعه" : st === "female" ? "المصححة وتوقيعها" : "المصحح/ة وتوقيعه",
+    reviewerCompactAr: st === "male" ? "المراجع وتوقيعه" : st === "female" ? "المراجعة وتوقيعها" : "المراجع/ة وتوقيعه",
+    auditorCompactAr: st === "male" ? "المدقق وتوقيعه" : st === "female" ? "المدققة وتوقيعها" : "المدقق/ة وتوقيعه"
+  };
 }
 function resolveSaudiCtx(sheet, o, tpl) {
-var hdr = o.header || o.hdr || "saudi", isSaudi = hdr === "saudi" || o.template === "saudi" || o.tpl === "saudi", min = isSaudi && o.ministry === true;
-var s = function(v, d) {
-return v !== void 0 ? String(v).trim() : d || "";
-};
-var rawLogo = typeof o.logoDataUrl === "string" ? o.logoDataUrl.trim() : "";
-var logoDataUrl = isSaudi && rawLogo.length <= 22e4 && SAFE_LOGO_RE.test(rawLogo) ? rawLogo : "";
-return {
-isSaudi,
-ministry: min,
-border: isSaudi ? o.border !== false : Boolean(o.border),
-sigTable: isSaudi ? o.sigTable !== void 0 ? Boolean(o.sigTable) : tpl === "exam" : false,
-basmala: isSaudi ? o.basmala !== void 0 ? Boolean(o.basmala) : true : false,
-mirror: o.mirror === "detailed" ? "detailed" : "compact",
-logoDataUrl,
-gov1: min ? s(o.gov1, S_GOV1) : "",
-gov2: min ? s(o.gov2, S_GOV2) : "",
-eduDir: isSaudi ? s(o.eduDir) : "",
-eduOffice: isSaudi ? s(o.eduOffice) : "",
-school: s(o.schoolName || o.school),
-teacher: s(o.teacher),
-principal: isSaudi ? s(o.principal) : "",
-term: isSaudi ? s(o.term, sheet.termLabel || "الفصل الدراسي الأول") : "",
-year: isSaudi ? s(o.year, "١٤٤٨ هـ") : "",
-round: isSaudi ? s(o.round, "الدور الأول") : "",
-day: isSaudi ? s(o.day) : "",
-period: isSaudi ? o.period !== void 0 ? s(o.period) : tpl === "exam" ? "الأولى" : "" : "",
-duration: isSaudi ? s(o.duration) || "٤٥ دقيقة" : "",
-date: s(o.date),
-subject: s(o.subject) || sheet.subjectLabel || "—",
-grade: s(o.grade) || sheet.gradeLabel || "—"
-};
+  var hdr = o.header || o.hdr || "saudi";
+  var isSaudi = hdr === "saudi" || o.template === "saudi" || o.tpl === "saudi";
+  var min = isSaudi && o.ministry === true;
+  var s = function(v, d) { return v !== void 0 ? String(v).trim() : d || ""; };
+  var rawLogo = typeof o.logoDataUrl === "string" ? o.logoDataUrl.trim() : "";
+  var logoDataUrl = isSaudi && rawLogo.length <= 22e4 && SAFE_LOGO_RE.test(rawLogo) ? rawLogo : "";
+  var tplChoice = o.clicheTemplate || o.mirror || "compact";
+  var mirror = tplChoice === "detailed" ? "detailed" : "compact";
+  var g = resolveGenderLabels(o.studentGender, o.staffGender);
+  return {
+    isSaudi: isSaudi,
+    ministry: min,
+    border: isSaudi ? o.border !== false : Boolean(o.border),
+    sigTable: isSaudi ? (o.sigTable !== void 0 ? Boolean(o.sigTable) : tpl === "exam" && mirror === "detailed") : false,
+    basmala: isSaudi ? (o.basmala !== void 0 ? Boolean(o.basmala) : true) : false,
+    mirror: mirror,
+    gender: g,
+    logoDataUrl: logoDataUrl,
+    gov1: min ? s(o.gov1, S_GOV1) : "",
+    gov2: min ? s(o.gov2, S_GOV2) : "",
+    eduDir: isSaudi ? s(o.eduDir) : "",
+    eduOffice: isSaudi ? s(o.eduOffice) : "",
+    school: s(o.schoolName || o.school),
+    teacher: s(o.teacher),
+    principal: isSaudi ? s(o.principal) : "",
+    term: isSaudi ? s(o.term, sheet.termLabel || "الفصل الدراسي الأول") : "",
+    year: isSaudi ? s(o.year, "١٤٤٨ هـ") : "",
+    round: isSaudi ? s(o.round, "الدور الأول") : "",
+    day: isSaudi ? s(o.day) : "",
+    period: isSaudi ? (o.period !== void 0 ? s(o.period) : tpl === "exam" ? "الأولى" : "") : "",
+    duration: isSaudi ? s(o.duration) || "٤٥ دقيقة" : "",
+    date: s(o.date),
+    subject: s(o.subject) || sheet.subjectLabel || "—",
+    grade: s(o.grade) || sheet.gradeLabel || "—"
+  };
 }
 function mkScoreFrac(val, nm) {
-var sp = el("span", "cp-m-score");
-sp.appendChild(el("span", "cp-m-blank"));
-sp.appendChild(el("span", "", "/"));
-sp.appendChild(el("b", "", digits(val, nm)));
-return sp;
+  var sp = el("span", "cp-m-score");
+  sp.appendChild(el("span", "cp-m-blank"));
+  sp.appendChild(el("span", "", "/"));
+  sp.appendChild(el("b", "", digits(val, nm)));
+  return sp;
 }
 function buildSaudiCliche(ctx, cfg) {
-var isLtr = !!cfg.isLtr, mode = cfg.mode, nm = numMode(mode, isLtr);
-var wrap = el("div", "cp-saudi-cliche");
-wrap.setAttribute("dir", isLtr ? "ltr" : "rtl");
-var t1 = el("header", "cp-cliche-t1");
-var org = el("div", "cp-sh-col cp-sh-org"), mid = el("div", "cp-sh-col cp-sh-m"), meta = el("div", "cp-sh-col cp-sh-meta-col");
-var g1 = ctx.gov1 ? isLtr && ctx.gov1 === S_GOV1 ? "Kingdom of Saudi Arabia" : digits(ctx.gov1, mode) : "";
-var g2 = ctx.gov2 ? digits(ctx.gov2, mode) : "";
-if (g1) org.appendChild(el("div", "cp-sh-gov", g1));
-if (g2) org.appendChild(el("div", "cp-sh-gov", g2));
-if (ctx.eduDir) {
-org.appendChild(el("div", "cp-sh-line", isLtr ? ctx.eduDir : digits(ctx.eduDir, mode)));
-} else {
-var dirRow = el("div", "cp-sh-line cp-sh-fill-line");
-dirRow.appendChild(el("span", "", isLtr ? "Education Directorate:" : "إدارة التعليم:"));
-dirRow.appendChild(el("i", "cp-dot-fill"));
-org.appendChild(dirRow);
-}
-if (ctx.eduOffice) org.appendChild(el("div", "cp-sh-line", isLtr ? ctx.eduOffice : digits(ctx.eduOffice, mode)));
-if (ctx.school) {
-org.appendChild(el("div", "cp-sh-line", isLtr ? "School: " + ctx.school : "المدرسة: " + digits(ctx.school, mode)));
-} else {
-var schRow = el("div", "cp-sh-line cp-sh-fill-line");
-schRow.appendChild(el("span", "", isLtr ? "School:" : "المدرسة:"));
-schRow.appendChild(el("i", "cp-dot-fill"));
-org.appendChild(schRow);
-}
-if (!isLtr && ctx.basmala) mid.appendChild(el("div", "cp-sh-basmala", "بسم الله الرحمن الرحيم"));
-if (ctx.logoDataUrl) {
-var lg = document.createElement("img");
-lg.className = "cp-sh-logo";
-lg.src = ctx.logoDataUrl;
-lg.alt = "";
-mid.appendChild(lg);
-}
-mid.appendChild(el("h2", "cp-title", isLtr ? cfg.title || "Exam Sheet" : digits(cfg.title || "ورقة أسئلة", mode)));
-if (cfg.isKey) mid.appendChild(el("div", "cp-sh-subtag", isLtr ? "Answer Key — Teacher Copy" : "نموذج الإجابة"));
-else if (cfg.tplTag) mid.appendChild(el("div", "cp-sh-subtag", cfg.tplTag));
-var enT = EN_TERM[ctx.term] || ctx.term, enR = EN_ROUND[ctx.round] || ctx.round, enY = toEnDigits(ctx.year).replace(/هـ/g, "H").trim();
-var termLine = isLtr ? enT + (enR ? " (" + enR + ")" : "") + (enY ? " — " + enY : "") : digits(ctx.term, mode) + (ctx.round ? " (" + digits(ctx.round, mode) + ")" : "");
-if (termLine) mid.appendChild(el("div", "cp-sh-meta", termLine));
-if (!isLtr && ctx.year) mid.appendChild(el("div", "cp-sh-meta", "العام الدراسي " + digits(ctx.year, mode)));
-if (cfg.formBadge) mid.appendChild(el("div", "cp-sh-form", cfg.formBadge));
-var enP = ctx.period ? EN_PERIOD[ctx.period] || ctx.period : "";
-var enDur = toEnDigits(ctx.duration).replace(/دقائق|دقيقة/g, "min").replace(/ساعات|ساعة/g, "hr").trim();
-var kvList = isLtr ? [["Subject:", EN_SUBJ[ctx.subject] || ctx.subject], ["Grade:", EN_GRADE[ctx.grade] || ctx.grade], ["Day:", ctx.day || "............"], ["Date:", ctx.date || "    /    / 1448 H", 1], enP ? ["Period:", enP] : null, ["Time:", enDur], [cfg.isKey ? "Questions:" : "Pages:", digits(cfg.isKey ? cfg.count : cfg.pages, nm)]] : [["المادة :", digits(ctx.subject, mode)], ["الصف :", digits(ctx.grade, mode)], ["اليوم :", ctx.day ? digits(ctx.day, mode) : "................"], ["التاريخ :", ctx.date ? digits(ctx.date, mode) : nm === "en" ? "    /    / 1448 H" : "    /    / ١٤٤٨ هـ", 1], ctx.period ? ["الفترة :", digits(ctx.period, mode)] : null, ["الزمن :", digits(ctx.duration, mode)], [cfg.isKey ? "عدد الأسئلة :" : "عدد الصفحات :", digits(cfg.isKey ? cfg.count : cfg.pages, nm)]];
-kvList.forEach(function(row) {
-if (!row) return;
-var d = el("div", "cp-sh-kv" + (row[2] ? " cp-sh-date-kv" : ""));
-d.appendChild(el("b", "", row[0]));
-d.appendChild(el("span", "", row[1]));
-meta.appendChild(d);
-});
-t1.appendChild(org);
-t1.appendChild(mid);
-t1.appendChild(meta);
-wrap.appendChild(t1);
-if (!cfg.isKey && cfg.showStudent) {
-var t2 = el("div", "cp-cliche-t2");
-(isLtr ? ["Student Name:", "Class:", "Seat No.:"] : ["اسم الطالب / الطالبة :", "الصف / الفصل :", "رقم الجلوس :"]).forEach(function(lbl) {
-var cell = el("div", "cp-ss-cell");
-cell.appendChild(el("b", "", lbl));
-cell.appendChild(el("span", "cp-ss-fill"));
-t2.appendChild(cell);
-});
-wrap.appendChild(t2);
-}
-if (!cfg.isKey && ctx.sigTable) {
-var secs = Array.isArray(cfg.sections) && cfg.sections.length ? cfg.sections : [{ marks: cfg.total }];
-if (ctx.mirror === "detailed") {
-var dtbl = el("table", "cp-cliche-mirror cp-mirror--detailed"), dcg = el("colgroup"), dth = el("thead"), dtb = el("tbody");
-["10%", "13%", "17%", "20%", "20%", "20%"].forEach(function(w) {
-var c = el("col");
-c.style.width = w;
-dcg.appendChild(c);
-});
-var dh = isLtr ? ["Q", "Mark", "Digits", "Words", "Grader Name & Sig.", "Reviewer Name & Sig.", "Auditor Name & Sig.", "Total"] : ["السؤال", "الدرجة", "رقماً", "كتابةً", "اسم المصحح وتوقيعه", "اسم المراجع وتوقيعه", "اسم المدقق وتوقيعه", "المجموع"];
-var hr1 = el("tr"), hr2 = el("tr");
-var thQ = el("th", "", dh[0]);
-thQ.rowSpan = 2;
-var thM = el("th", "", dh[1]);
-thM.colSpan = 2;
-var thS1 = el("th", "", dh[4]);
-thS1.rowSpan = 2;
-var thS2 = el("th", "", dh[5]);
-thS2.rowSpan = 2;
-var thS3 = el("th", "", dh[6]);
-thS3.rowSpan = 2;
-hr1.appendChild(thQ);
-hr1.appendChild(thM);
-hr1.appendChild(thS1);
-hr1.appendChild(thS2);
-hr1.appendChild(thS3);
-hr2.appendChild(el("th", "", dh[2]));
-hr2.appendChild(el("th", "", dh[3]));
-dth.appendChild(hr1);
-dth.appendChild(hr2);
-secs.forEach(function(sec, idx) {
-var tr = el("tr"), tdL = el("td"), tdN = el("td");
-tdL.appendChild(el("b", "", (isLtr ? "Q" : "س") + digits(idx + 1, nm)));
-tdN.appendChild(mkScoreFrac(sec.marks, nm));
-tr.appendChild(tdL);
-tr.appendChild(tdN);
-tr.appendChild(el("td", "", ""));
-if (idx === 0) {
-for (var s = 0; s < 3; s++) {
-var tds = el("td", "cp-m-sig");
-tds.rowSpan = secs.length;
-tr.appendChild(tds);
-}
-}
-dtb.appendChild(tr);
-});
-var trTot = el("tr", "cp-sig-tot"), tdTL = el("td"), tdTN = el("td");
-tdTL.appendChild(el("b", "", dh[7]));
-tdTN.appendChild(mkScoreFrac(cfg.total, nm));
-trTot.appendChild(tdTL);
-trTot.appendChild(tdTN);
-for (var k = 0; k < 4; k++) trTot.appendChild(el("td", "", ""));
-dtb.appendChild(trTot);
-dtbl.appendChild(dcg);
-dtbl.appendChild(dth);
-dtbl.appendChild(dtb);
-wrap.appendChild(dtbl);
-} else {
-if (secs.length > 1) {
-var strip = el("div", "cp-mirror-strip");
-secs.forEach(function(sec, idx) {
-var c = el("div", "cp-ms-cell");
-c.appendChild(el("b", "", (isLtr ? "Q" : "س") + digits(idx + 1, nm) + (isLtr ? ":" : " :")));
-c.appendChild(mkScoreFrac(sec.marks, nm));
-strip.appendChild(c);
-});
-var tc = el("div", "cp-ms-cell cp-ms-tot");
-tc.appendChild(el("b", "", isLtr ? "Total:" : "المجموع :"));
-tc.appendChild(mkScoreFrac(cfg.total, nm));
-strip.appendChild(tc);
-wrap.appendChild(strip);
-}
-var ctbl = el("table", "cp-cliche-mirror cp-mirror--compact"), ccg = el("colgroup"), cth = el("thead"), ctb = el("tbody");
-["16%", "21%", "21%", "21%", "21%"].forEach(function(w) {
-var c = el("col");
-c.style.width = w;
-ccg.appendChild(c);
-});
-var ch = isLtr ? ["Mark (Digits)", "Mark (Words)", "Grader Name & Sig.", "Reviewer Name & Sig.", "Auditor Name & Sig."] : ["الدرجة رقماً", "الدرجة كتابةً", "اسم المصحح وتوقيعه", "اسم المراجع وتوقيعه", "اسم المدقق وتوقيعه"];
-var chr = el("tr");
-ch.forEach(function(t) {
-chr.appendChild(el("th", "", t));
-});
-cth.appendChild(chr);
-var cwr = el("tr", "cp-mirror-write"), cw0 = el("td");
-cw0.appendChild(mkScoreFrac(cfg.total, nm));
-cwr.appendChild(cw0);
-for (var j = 0; j < 4; j++) cwr.appendChild(el("td", "", ""));
-ctb.appendChild(cwr);
-ctbl.appendChild(ccg);
-ctbl.appendChild(cth);
-ctbl.appendChild(ctb);
-wrap.appendChild(ctbl);
-}
-}
-return wrap;
+  var isLtr = !!cfg.isLtr, mode = cfg.mode, nm = numMode(mode, isLtr);
+  var isDetailed = ctx.mirror === "detailed";
+  var wrap = el("div", "cp-saudi-cliche" + (isDetailed ? " cp-saudi-cliche--detailed" : " cp-saudi-cliche--compact"));
+  wrap.setAttribute("dir", isLtr ? "ltr" : "rtl");
+  if (cfg.inPlaceKey) {
+    var badge = el("div", "cp-inplace-badge", isLtr ? "Answer Key — Teacher Copy" : "للمعلّم فقط — نموذج الإجابة");
+    badge.setAttribute("role", "status");
+    wrap.appendChild(badge);
+  }
+  var t1 = el("header", "cp-cliche-t1" + (isDetailed ? " cp-cliche-t1--detailed" : " cp-cliche-t1--compact"));
+  var org = el("div", "cp-sh-col cp-sh-org"), mid = el("div", "cp-sh-col cp-sh-m"), meta = el("div", "cp-sh-col cp-sh-meta-col");
+  var g1 = ctx.gov1 ? (isLtr && ctx.gov1 === S_GOV1 ? "Kingdom of Saudi Arabia" : digits(ctx.gov1, mode)) : "";
+  var g2 = ctx.gov2 ? digits(ctx.gov2, mode) : "";
+  if (g1) org.appendChild(el("div", "cp-sh-gov", g1));
+  if (g2) org.appendChild(el("div", "cp-sh-gov", g2));
+  if (ctx.eduDir) {
+    org.appendChild(el("div", "cp-sh-line", isLtr ? ctx.eduDir : digits(ctx.eduDir, mode)));
+  } else {
+    var dirRow = el("div", "cp-sh-line cp-sh-fill-line");
+    dirRow.appendChild(el("span", "", isLtr ? "Education Directorate:" : "إدارة التعليم:"));
+    dirRow.appendChild(el("i", "cp-dot-fill"));
+    org.appendChild(dirRow);
+  }
+  if (ctx.eduOffice) org.appendChild(el("div", "cp-sh-line", isLtr ? ctx.eduOffice : digits(ctx.eduOffice, mode)));
+  if (ctx.school) {
+    org.appendChild(el("div", "cp-sh-line", isLtr ? "School: " + ctx.school : "المدرسة: " + digits(ctx.school, mode)));
+  } else {
+    var schRow = el("div", "cp-sh-line cp-sh-fill-line");
+    schRow.appendChild(el("span", "", isLtr ? "School:" : "المدرسة:"));
+    schRow.appendChild(el("i", "cp-dot-fill"));
+    org.appendChild(schRow);
+  }
+  if (!isLtr && ctx.basmala) mid.appendChild(el("div", "cp-sh-basmala", "بسم الله الرحمن الرحيم"));
+  if (ctx.logoDataUrl) {
+    var lg = document.createElement("img");
+    lg.className = "cp-sh-logo";
+    lg.src = ctx.logoDataUrl;
+    lg.alt = "";
+    mid.appendChild(lg);
+  }
+  mid.appendChild(el("h2", "cp-title", isLtr ? cfg.title || "Exam Sheet" : digits(cfg.title || "ورقة أسئلة", mode)));
+  if (cfg.isKey && !cfg.inPlaceKey) mid.appendChild(el("div", "cp-sh-subtag", isLtr ? "Answer Key — Teacher Copy" : "نموذج الإجابة"));
+  else if (cfg.tplTag) mid.appendChild(el("div", "cp-sh-subtag", cfg.tplTag));
+  var enT = EN_TERM[ctx.term] || ctx.term, enR = EN_ROUND[ctx.round] || ctx.round, enY = toEnDigits(ctx.year).replace(/هـ/g, "H").trim();
+  var termLine = isLtr ? enT + (enR ? " (" + enR + ")" : "") + (enY ? " — " + enY : "") : digits(ctx.term, mode) + (ctx.round ? " (" + digits(ctx.round, mode) + ")" : "");
+  if (termLine) mid.appendChild(el("div", "cp-sh-meta", termLine));
+  if (!isLtr && ctx.year) mid.appendChild(el("div", "cp-sh-meta", "العام الدراسي " + digits(ctx.year, mode)));
+  if (cfg.formBadge) mid.appendChild(el("div", "cp-sh-form", cfg.formBadge));
+  var enP = ctx.period ? EN_PERIOD[ctx.period] || ctx.period : "";
+  var enDur = toEnDigits(ctx.duration).replace(/دقائق|دقيقة/g, "min").replace(/ساعات|ساعة/g, "hr").trim();
+  var kvList = isLtr
+    ? [["Subject:", EN_SUBJ[ctx.subject] || ctx.subject], ["Grade:", EN_GRADE[ctx.grade] || ctx.grade], ["Day:", ctx.day || "............"], ["Date:", ctx.date || "\u00a0\u00a0\u00a0\u00a0/\u00a0\u00a0\u00a0\u00a0/ 1448 H", 1], enP ? ["Period:", enP] : null, ["Time:", enDur], [cfg.isKey && !cfg.inPlaceKey ? "Questions:" : "Pages:", digits(cfg.isKey && !cfg.inPlaceKey ? cfg.count : cfg.pages, nm), 0, !(cfg.isKey && !cfg.inPlaceKey)]]
+    : [["المادة :", digits(ctx.subject, mode)], ["الصف :", digits(ctx.grade, mode)], ["اليوم :", ctx.day ? digits(ctx.day, mode) : "................"], ["التاريخ :", ctx.date ? digits(ctx.date, mode) : (nm === "en" ? "\u00a0\u00a0\u00a0\u00a0/\u00a0\u00a0\u00a0\u00a0/ 1448 H" : "\u00a0\u00a0\u00a0\u00a0/\u00a0\u00a0\u00a0\u00a0/ ١٤٤٨ هـ"), 1], ctx.period ? ["الفترة :", digits(ctx.period, mode)] : null, ["الزمن :", digits(ctx.duration, mode)], [cfg.isKey && !cfg.inPlaceKey ? "عدد الأسئلة :" : "عدد الصفحات :", digits(cfg.isKey && !cfg.inPlaceKey ? cfg.count : cfg.pages, nm), 0, !(cfg.isKey && !cfg.inPlaceKey)]];
+  kvList.forEach(function(row) {
+    if (!row) return;
+    var d = el("div", "cp-sh-kv" + (row[2] ? " cp-sh-date-kv" : ""));
+    d.appendChild(el("b", "", row[0]));
+    var valSp = el("span", "", row[1]);
+    if (row[3]) valSp.setAttribute("data-pages-val", "1");
+    d.appendChild(valSp);
+    meta.appendChild(d);
+  });
+  t1.appendChild(org);
+  t1.appendChild(mid);
+  t1.appendChild(meta);
+  wrap.appendChild(t1);
+  if ((!cfg.isKey || cfg.inPlaceKey) && cfg.showStudent) {
+    var t2 = el("div", "cp-cliche-t2" + (!isDetailed ? " cp-cliche-t2--compact" : ""));
+    var studentCols = isLtr
+      ? ["Student Name:", "Class:", "Seat No.:"]
+      : [ctx.gender.studentLabelAr, "الصف / الفصل :", "رقم الجلوس :"];
+    studentCols.forEach(function(lbl) {
+      var cell = el("div", "cp-ss-cell");
+      cell.appendChild(el("b", "", lbl));
+      cell.appendChild(el("span", "cp-ss-fill"));
+      t2.appendChild(cell);
+    });
+    if (!isDetailed) {
+      var scoreCell = el("div", "cp-ss-cell cp-ss-score");
+      scoreCell.appendChild(el("b", "", isLtr ? "Score:" : "الدرجة :"));
+      scoreCell.appendChild(mkScoreFrac(cfg.total, nm));
+      t2.appendChild(scoreCell);
+    }
+    wrap.appendChild(t2);
+  }
+  if ((!cfg.isKey || cfg.inPlaceKey) && ctx.sigTable) {
+    var secs = Array.isArray(cfg.sections) && cfg.sections.length ? cfg.sections : [{ marks: cfg.total, ordAr: "الأول", secIdx: 0 }];
+    if (isDetailed) {
+      var dtbl = el("table", "cp-cliche-mirror cp-mirror--detailed"), dcg = el("colgroup"), dth = el("thead"), dtb = el("tbody");
+      // 5A/5AK exact column ratios: [56.8, 17.3, 46.9, 21.5, 21.5, 21.5]mm in logical RTL/LTR order -> [21.5, 21.5, 21.5, 46.9, 17.3, 56.8]mm visually in RTL!
+      ["30.6%", "9.3%", "25.3%", "11.6%", "11.6%", "11.6%"].forEach(function(w) {
+        var c = el("col");
+        c.style.width = w;
+        dcg.appendChild(c);
+      });
+      var dh = isLtr
+        ? ["Question", "Mark", "Digits", "Words", "Grader & Sig.", "Reviewer & Sig.", "Auditor & Sig.", "Total"]
+        : ["السؤال", "الدرجة", "رقماً", "كتابةً", ctx.gender.graderCompactAr, ctx.gender.reviewerCompactAr, ctx.gender.auditorCompactAr, "المجموع"];
+      var hr1 = el("tr"), hr2 = el("tr");
+      var thQ = el("th", "", dh[0]); thQ.rowSpan = 2;
+      var thM = el("th", "", dh[1]); thM.colSpan = 2;
+      var thS1 = el("th", "", dh[4]); thS1.rowSpan = 2;
+      var thS2 = el("th", "", dh[5]); thS2.rowSpan = 2;
+      var thS3 = el("th", "", dh[6]); thS3.rowSpan = 2;
+      hr1.appendChild(thQ); hr1.appendChild(thM); hr1.appendChild(thS1); hr1.appendChild(thS2); hr1.appendChild(thS3);
+      hr2.appendChild(el("th", "", dh[2]));
+      hr2.appendChild(el("th", "", dh[3]));
+      dth.appendChild(hr1); dth.appendChild(hr2);
+      secs.forEach(function(sec, idx) {
+        var tr = el("tr"), tdL = el("td"), tdN = el("td");
+        tdL.appendChild(el("b", "", isLtr ? ("Question " + digits(idx + 1, nm)) : ("السؤال " + (sec.ordAr || digits(idx + 1, nm)))));
+        tdN.appendChild(mkScoreFrac(sec.marks, nm));
+        tr.appendChild(tdL); tr.appendChild(tdN); tr.appendChild(el("td", "", ""));
+        if (idx === 0) {
+          for (var s = 0; s < 3; s++) {
+            var tds = el("td", "cp-m-sig");
+            tds.rowSpan = secs.length;
+            tr.appendChild(tds);
+          }
+        }
+        dtb.appendChild(tr);
+      });
+      var trTot = el("tr", "cp-sig-tot"), tdTL = el("td"), tdTN = el("td");
+      tdTL.appendChild(el("b", "", dh[7]));
+      tdTN.appendChild(mkScoreFrac(cfg.total, nm));
+      trTot.appendChild(tdTL); trTot.appendChild(tdTN);
+      for (var k = 0; k < 4; k++) trTot.appendChild(el("td", "", ""));
+      dtb.appendChild(trTot);
+      dtbl.appendChild(dcg); dtbl.appendChild(dth); dtbl.appendChild(dtb);
+      wrap.appendChild(dtbl);
+    } else {
+      if (secs.length > 1) {
+        var strip = el("div", "cp-mirror-strip");
+        secs.forEach(function(sec, idx) {
+          var c = el("div", "cp-ms-cell");
+          c.appendChild(el("b", "", (isLtr ? "Q" : "س") + digits(idx + 1, nm) + (isLtr ? ":" : " :")));
+          c.appendChild(mkScoreFrac(sec.marks, nm));
+          strip.appendChild(c);
+        });
+        var tc = el("div", "cp-ms-cell cp-ms-tot");
+        tc.appendChild(el("b", "", isLtr ? "Total:" : "المجموع :"));
+        tc.appendChild(mkScoreFrac(cfg.total, nm));
+        strip.appendChild(tc);
+        wrap.appendChild(strip);
+      }
+      var ctbl = el("table", "cp-cliche-mirror cp-mirror--compact"), ccg = el("colgroup"), cth = el("thead"), ctb = el("tbody");
+      ["16%", "21%", "21%", "21%", "21%"].forEach(function(w) {
+        var c = el("col");
+        c.style.width = w;
+        ccg.appendChild(c);
+      });
+      var ch = isLtr
+        ? ["Mark (Digits)", "Mark (Words)", "Grader Name & Sig.", "Reviewer Name & Sig.", "Auditor Name & Sig."]
+        : ["الدرجة رقماً", "الدرجة كتابةً", ctx.gender.graderSigAr, ctx.gender.reviewerSigAr, ctx.gender.auditorSigAr];
+      var chr = el("tr");
+      ch.forEach(function(t) { chr.appendChild(el("th", "", t)); });
+      cth.appendChild(chr);
+      var cwr = el("tr", "cp-mirror-write"), cw0 = el("td");
+      cw0.appendChild(mkScoreFrac(cfg.total, nm));
+      cwr.appendChild(cw0);
+      for (var j = 0; j < 4; j++) cwr.appendChild(el("td", "", ""));
+      ctb.appendChild(cwr);
+      ctbl.appendChild(ccg); ctbl.appendChild(cth); ctbl.appendChild(ctb);
+      wrap.appendChild(ctbl);
+    }
+  }
+  return wrap;
 }
 function estimateSaudiPages(items, sections, cfg) {
-var mm = (cfg.sigTable ? cfg.mirror === "detailed" ? 86 + Math.max(0, sections.length - 1) * 7 : 74 + (sections.length > 1 ? 8 : 0) : 58) + Math.max(0, sections.length - 1) * 16 + 26;
-items.forEach(function(q) {
-if (q.passage) mm += 14 + Math.ceil(String(q.passage).length / 86) * 5.6;
-var t = String(q && q.type || "mcq");
-if (t === "true_false") {
-mm += 14;
-return;
-}
-mm += 9 + Math.floor(String(q && q.stem || "").length / 75) * 4.5 + (q && q.media && q.media.src ? 46 : 0);
-var opts = Array.isArray(q && q.options) ? q.options : [];
-if (OPTION_TYPES.indexOf(t) >= 0 && opts.length) {
-var lay = optionLayoutKind(opts);
-mm += lay === "4col" ? 11 : lay === "2col" ? 20 : opts.reduce(function(s, o) {
-return s + 9 + Math.floor(optText(o).length / 75) * 4.5;
-}, 2);
-if (cfg.tpl === "worksheet") mm += 18;
-else if (cfg.tpl === "booklet") mm += 26;
-} else {
-mm += 38;
-}
-});
-return Math.max(1, Math.ceil(mm / 250));
+  var mm = (cfg.sigTable ? (cfg.mirror === "detailed" ? 86 + Math.max(0, sections.length - 1) * 7 : 74 + (sections.length > 1 ? 8 : 0)) : 52) + Math.max(0, sections.length - 1) * 16 + 24;
+  items.forEach(function(q) {
+    if (q.passage) mm += 14 + Math.ceil(String(q.passage).length / 86) * 5.6;
+    var t = String(q && q.type || "mcq");
+    if (t === "true_false") { mm += 14; return; }
+    mm += 9 + Math.floor(String(q && q.stem || "").length / 75) * 4.5 + (q && q.media && q.media.src ? 46 : 0);
+    var opts = Array.isArray(q && q.options) ? q.options : [];
+    if (OPTION_TYPES.indexOf(t) >= 0 && opts.length) {
+      var lay = optionLayoutKind(opts);
+      mm += lay === "4col" ? 11 : lay === "2col" ? 20 : opts.reduce(function(s, o) {
+        return s + 9 + Math.floor(optText(o).length / 75) * 4.5;
+      }, 2);
+      if (cfg.tpl === "worksheet") mm += 18;
+      else if (cfg.tpl === "booklet") mm += 26;
+    } else {
+      mm += 38;
+    }
+  });
+  return Math.max(1, Math.ceil(mm / 250));
 }
 function mountTarget(paper, border) {
-if (!border) return paper;
-var tbl = el("table", "cp-frame-tbl"), th = el("thead"), tb = el("tbody"), tf = el("tfoot");
-var mkSp = function() {
-var tr = el("tr"), td = el("td", "cp-frame-sp");
-td.appendChild(el("div", "cp-frame-gap"));
-tr.appendChild(td);
-return tr;
-};
-th.appendChild(mkSp());
-tf.appendChild(mkSp());
-var trb = el("tr"), cell = el("td", "cp-frame-cell");
-trb.appendChild(cell);
-tb.appendChild(trb);
-tbl.appendChild(th);
-tbl.appendChild(tb);
-tbl.appendChild(tf);
-paper.appendChild(tbl);
-return cell;
+  if (!border) return paper;
+  var tbl = el("table", "cp-frame-tbl"), th = el("thead"), tb = el("tbody"), tf = el("tfoot");
+  var mkSp = function() {
+    var tr = el("tr"), td = el("td", "cp-frame-sp");
+    td.appendChild(el("div", "cp-frame-gap"));
+    tr.appendChild(td);
+    return tr;
+  };
+  th.appendChild(mkSp());
+  tf.appendChild(mkSp());
+  var trb = el("tr"), cell = el("td", "cp-frame-cell");
+  trb.appendChild(cell);
+  tb.appendChild(trb);
+  tbl.appendChild(th); tbl.appendChild(tb); tbl.appendChild(tf);
+  paper.appendChild(tbl);
+  return cell;
 }
 function buildSaudiClosing(ctx, isLtr, isKey) {
-var wrap = el("div", "cp-closing"), sigs = el("div", "cp-closing-sigs");
-wrap.setAttribute("dir", isLtr ? "ltr" : "rtl");
-if (!isKey) wrap.appendChild(el("div", "cp-closing-banner", isLtr ? "End of Questions — Best Wishes for Your Success" : "انتهت الأسئلة — مع تمنياتنا لكم بالتوفيق والنجاح"));
-var pairs = isLtr ? [["Subject Teacher: ", ctx.teacher, "Signature: ........................"], [isKey ? "Reviewer / Principal: " : "School Principal: ", ctx.principal, "Signature / Stamp: ........................"]] : [["معلم/ة المادة: ", ctx.teacher, "التوقيع: ........................"], [isKey ? "المراجع / مدير/ة المدرسة: " : "مدير/ة المدرسة: ", ctx.principal, "التوقيع / الختم: ........................"]];
-pairs.forEach(function(s) {
-var d = el("div");
-d.appendChild(el("strong", "", s[0]));
-d.appendChild(document.createTextNode(s[1] || "........................"));
-d.appendChild(document.createElement("br"));
-d.appendChild(el("span", "", s[2]));
-sigs.appendChild(d);
-});
-wrap.appendChild(sigs);
-return wrap;
+  var wrap = el("div", "cp-closing"), sigs = el("div", "cp-closing-sigs");
+  wrap.setAttribute("dir", isLtr ? "ltr" : "rtl");
+  if (!isKey) wrap.appendChild(el("div", "cp-closing-banner", isLtr ? "End of Questions — Best Wishes for Your Success" : ctx.gender.closingBannerAr));
+  var pairs = isLtr
+    ? [["Subject Teacher: ", ctx.teacher, "Signature: ........................"], [isKey ? "Reviewer / Principal: " : "School Principal: ", ctx.principal, "Signature / Stamp: ........................"]]
+    : [[ctx.gender.teacherLabelAr, ctx.teacher, "التوقيع: ........................"], [isKey ? ctx.gender.reviewerPrincipalAr : ctx.gender.principalLabelAr, ctx.principal, "التوقيع / الختم: ........................"]];
+  pairs.forEach(function(s) {
+    var d = el("div");
+    d.appendChild(el("strong", "", s[0]));
+    d.appendChild(document.createTextNode(s[1] || "........................"));
+    d.appendChild(document.createElement("br"));
+    d.appendChild(el("span", "", s[2]));
+    sigs.appendChild(d);
+  });
+  wrap.appendChild(sigs);
+  return wrap;
 }
 function buildMonoBrandEl() {
-var NS = "http://www.w3.org/2000/svg";
-var wrap = el("div", "cp-brand");
-wrap.setAttribute("aria-hidden", "true");
-var svg = document.createElementNS(NS, "svg");
-svg.setAttribute("width", "132");
-svg.setAttribute("height", "40");
-svg.setAttribute("viewBox", "0 0 132 40");
-svg.setAttribute("fill", "none");
-svg.setAttribute("direction", "ltr");
-var g = document.createElementNS(NS, "g");
-g.setAttribute("transform", "translate(88 1) scale(0.61)");
-appendMarkPaths(g);
-svg.appendChild(g);
-var t = document.createElementNS(NS, "text");
-t.setAttribute("x", "80");
-t.setAttribute("y", "27.5");
-t.setAttribute("text-anchor", "end");
-t.setAttribute("direction", "ltr");
-t.setAttribute("fill", "#000000");
-t.setAttribute("font-size", "25");
-t.setAttribute("font-weight", "700");
-t.textContent = "وِساع";
-svg.appendChild(t);
-wrap.appendChild(svg);
-return wrap;
+  var NS = "http://www.w3.org/2000/svg";
+  var wrap = el("div", "cp-brand");
+  wrap.setAttribute("aria-hidden", "true");
+  var svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("width", "132");
+  svg.setAttribute("height", "40");
+  svg.setAttribute("viewBox", "0 0 132 40");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("direction", "ltr");
+  var g = document.createElementNS(NS, "g");
+  g.setAttribute("transform", "translate(88 1) scale(0.61)");
+  appendMarkPaths(g);
+  svg.appendChild(g);
+  var t = document.createElementNS(NS, "text");
+  t.setAttribute("x", "80");
+  t.setAttribute("y", "27.5");
+  t.setAttribute("text-anchor", "end");
+  t.setAttribute("direction", "ltr");
+  t.setAttribute("fill", "#000000");
+  t.setAttribute("font-size", "25");
+  t.setAttribute("font-weight", "700");
+  t.textContent = "وِساع";
+  svg.appendChild(t);
+  wrap.appendChild(svg);
+  return wrap;
 }
 function appendMathNodes(parent, text, ltrPara) {
-  if (window.WisaaMath && window.WisaaMath.appendMathNodes) {
+  if (typeof window !== "undefined" && window.WisaaMath && window.WisaaMath.appendMathNodes) {
     window.WisaaMath.appendMathNodes(parent, text, ltrPara);
   } else if (text != null && text !== "") {
     parent.appendChild(document.createTextNode(String(text)));
   }
 }
 function keyIndexes(q) {
-var opts = Array.isArray(q.options) ? q.options : [];
-if (!opts.length || q.answerKey === null || q.answerKey === void 0 || q.answerKey === "") return [];
-var keys = Array.isArray(q.answerKey) ? q.answerKey : [q.answerKey];
-var out = [];
-keys.forEach(function(k) {
-var ks = String(k).trim();
-var hit = -1;
-opts.forEach(function(o, i) {
-if (hit < 0 && (optId(o, i) === ks || optText(o).trim() === ks)) hit = i;
-});
-if (hit < 0) {
-var c = ks.replace(/^[\(\[]+|[\)\]\.\-:\s]+$/g, "").toLowerCase();
-if (Object.prototype.hasOwnProperty.call(LETTER_IDX, c) && LETTER_IDX[c] < opts.length) hit = LETTER_IDX[c];
+  var opts = Array.isArray(q && q.options) ? q.options : [];
+  if (!opts.length) {
+    if (q && q.type === "true_false") {
+      var tfv = resolveTfBool(q);
+      if (tfv === true) return [0];
+      if (tfv === false) return [1];
+    }
+    return [];
+  }
+  var rawKey = q.answerKey;
+  if ((rawKey === null || rawKey === void 0 || rawKey === "") && typeof q.key === "number" && q.key >= 0 && q.key < opts.length) {
+    return [q.key];
+  }
+  if ((rawKey === null || rawKey === void 0 || rawKey === "") && typeof q.correct === "number" && q.correct >= 0 && q.correct < opts.length) {
+    return [q.correct];
+  }
+  if (rawKey === null || rawKey === void 0 || rawKey === "") return [];
+  var keys = Array.isArray(rawKey) ? rawKey : [rawKey];
+  var out = [];
+  keys.forEach(function(k) {
+    if (typeof k === "number" && k >= 0 && k < opts.length) {
+      if (out.indexOf(k) < 0) out.push(k);
+      return;
+    }
+    var ks = String(k).trim();
+    var hit = -1;
+    opts.forEach(function(o, i) {
+      if (hit < 0 && (optId(o, i) === ks || optText(o).trim() === ks)) hit = i;
+    });
+    if (hit < 0) {
+      var c = ks.replace(/^[\(\[]+|[\)\]\.\-:\s]+$/g, "").toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(LETTER_IDX, c) && LETTER_IDX[c] < opts.length) hit = LETTER_IDX[c];
+    }
+    if (hit >= 0 && out.indexOf(hit) < 0) out.push(hit);
+  });
+  return out;
 }
-if (hit >= 0 && out.indexOf(hit) < 0) out.push(hit);
-});
-return out;
+function resolveTfBool(q) {
+  if (!q) return null;
+  var ak = q.answerKey;
+  if (ak === true) return true;
+  if (ak === false) return false;
+  var s = String(ak == null ? "" : ak).trim().toLowerCase();
+  if (s === "true" || s === "1" || s === "t" || s === "صواب" || s === "صح" || s === "✓") return true;
+  if (s === "false" || s === "0" || s === "f" || s === "خطأ" || s === "✗") return false;
+  var opts = Array.isArray(q.options) ? q.options : [];
+  if (opts.length >= 2) {
+    if (optId(opts[0], 0) === String(ak) || optText(opts[0]).trim().toLowerCase() === s) return true;
+    if (optId(opts[1], 1) === String(ak) || optText(opts[1]).trim().toLowerCase() === s) return false;
+  }
+  if (q.key === 0 || q.correct === 0) return true;
+  if (q.key === 1 || q.correct === 1) return false;
+  return null;
+}
+function formatRubric(rubric, mode, isLtr) {
+  if (!Array.isArray(rubric) || !rubric.length) return "";
+  var nm = numMode(mode, !!isLtr);
+  var parts = rubric.map(function(r) {
+    var name = String((r && (r.criterion || r.name || r.label)) || (isLtr ? "Criterion" : "معيار")).trim();
+    var mx = r && r.max != null && r.max !== "" ? " (" + digits(r.max, nm) + ")" : "";
+    return name + mx;
+  });
+  return (isLtr ? "Rubric: " : "سلّم التقدير: ") + parts.join(isLtr ? ", " : "، ");
 }
 function keyText(q, mode, isLtr) {
-var lets = isLtr ? LETTERS_EN : LETTERS_AR;
-var idx = keyIndexes(q);
-if (idx.length) return idx.map(function(i) {
-return "(" + lets[i] + ") " + optText(q.options[i]);
-}).join(isLtr ? ", " : "، ");
-var k = q.answerKey;
-if (q.type === "reading_comprehension" && Array.isArray(q.subQuestions) && q.subQuestions.length) {
-return q.subQuestions.map(function(sq, si) {
-var tag = (isLtr ? String.fromCharCode(97 + si) : LETTERS_AR[si] || digits(si + 1, mode || "ar")) + ") ";
-return tag + keyText(sq, mode, isLtr);
-}).join(" · ");
+  var lets = isLtr ? LETTERS_EN : LETTERS_AR;
+  var opts = Array.isArray(q && q.options) ? q.options : [];
+  if (q && q.type === "true_false") {
+    var tfb = resolveTfBool(q);
+    if (tfb === true) return isLtr ? "True (✓)" : "صواب (✓)";
+    if (tfb === false) return isLtr ? "False (✗)" : "خطأ (✗)";
+  }
+  var idx = keyIndexes(q);
+  if (idx.length && opts.length) {
+    return idx.map(function(i) {
+      return "(" + (lets[i] || String(i + 1)) + ") " + optText(opts[i]);
+    }).join(isLtr ? ", " : "، ");
+  }
+  var k = q && q.answerKey;
+  if (q && q.type === "reading_comprehension" && Array.isArray(q.subQuestions) && q.subQuestions.length) {
+    return q.subQuestions.map(function(sq, si) {
+      var tag = (isLtr ? String.fromCharCode(97 + si) : LETTERS_AR[si] || digits(si + 1, mode || "ar")) + ") ";
+      return tag + keyText(sq, mode, isLtr);
+    }).join(" · ");
+  }
+  var rubStr = formatRubric(q && q.rubric, mode, isLtr);
+  if (k === null || k === void 0 || k === "") {
+    if (rubStr) return rubStr;
+    return LONG_TYPES.indexOf(q && q.type) >= 0 ? (isLtr ? "Graded by rubric" : "يُصحَّح بسلّم تقدير") : "—";
+  }
+  if (Array.isArray(k)) return k.map(String).join(isLtr ? " → " : " ← ");
+  if (typeof k === "object") return Object.keys(k).map(function(a) {
+    return a + (isLtr ? " → " : " ← ") + k[a];
+  }).join(isLtr ? ", " : "، ");
+  var base = digits(String(k), mode || "ar");
+  return rubStr ? base + " · " + rubStr : base;
 }
-if (k === null || k === void 0 || k === "") return LONG_TYPES.indexOf(q.type) >= 0 ? "يُصحَّح بسلّم تقدير" : "—";
-if (Array.isArray(k)) return k.map(String).join(" ← ");
-if (typeof k === "object") return Object.keys(k).map(function(a) {
-return a + " ← " + k[a];
-}).join("، ");
-return digits(String(k), mode || "ar");
+function checkKeyDistributionBias(items) {
+  var list = Array.isArray(items) ? items : [];
+  var isLtr = isEnglishSheet({ items: list });
+  var lets = isLtr ? LETTERS_EN : LETTERS_AR;
+  var counts = {};
+  var totalChecked = 0, maxCount = 0, maxIdx = -1;
+  var curRun = 0, prevIdx = -1, maxRun = 0;
+  list.forEach(function(q) {
+    if (!q || typeof q !== "object") return;
+    var t = String(q.type || "mcq");
+    if (t === "true_false") return;
+    var opts = Array.isArray(q.options) ? q.options : [];
+    if (opts.length < 2) return;
+    var kis = keyIndexes(q);
+    if (kis.length !== 1) return;
+    var ki = kis[0];
+    totalChecked += 1;
+    counts[ki] = (counts[ki] || 0) + 1;
+    if (counts[ki] > maxCount) { maxCount = counts[ki]; maxIdx = ki; }
+    if (ki === prevIdx) { curRun += 1; } else { curRun = 1; prevIdx = ki; }
+    if (curRun > maxRun) maxRun = curRun;
+  });
+  var maxRatio = totalChecked > 0 ? Math.round((maxCount / totalChecked) * 1000) / 1000 : 0;
+  var maxLetter = maxIdx >= 0 ? (lets[maxIdx] || String(maxIdx + 1)) : null;
+  var ratioFlag = (totalChecked >= 4 && maxRatio >= 0.75) || (totalChecked >= 8 && maxCount >= 6);
+  var runFlag = maxRun >= 5;
+  var flagged = ratioFlag || runFlag;
+  var parts = [];
+  if (ratioFlag) {
+    parts.push("تكرّر المفتاح (" + maxLetter + ") في " + maxCount + " من أصل " + totalChecked + " سؤالًا (" + Math.round(maxRatio * 100) + "٪)");
+  }
+  if (runFlag) {
+    parts.push("تتابع " + maxRun + " إجابات متطابقة متتالية");
+  }
+  var warningAr = flagged
+    ? "تنبيه توازن مفاتيح الإجابة (K05): " + parts.join("، و") + ". يُنصح بمراجعة توزيع البدائل يدويًا (لم يُعدَّل أي مفتاح تلقائيًا)."
+    : "";
+  return {
+    flagged: flagged,
+    totalChecked: totalChecked,
+    maxLetter: maxLetter,
+    maxCount: maxCount,
+    maxRatio: maxRatio,
+    maxRun: maxRun,
+    warningAr: warningAr
+  };
 }
 function pointsFor(n, total) {
-if (!n) return [];
-var each = Math.round((Number(total) || n) / n * 100) / 100;
-var arr = [];
-for (var i = 0; i < n; i++) arr.push(each);
-return arr;
+  if (!n) return [];
+  var each = Math.round((Number(total) || n) / n * 100) / 100;
+  var arr = [];
+  for (var i = 0; i < n; i++) arr.push(each);
+  return arr;
 }
-function lines(count, cls) {
-var w = el("div", "cp-lines" + (cls ? " " + cls : ""));
-for (var i = 0; i < count; i++) w.appendChild(el("span", "cp-line"));
-return w;
+function lines(count, cls, inPlaceAnswer) {
+  var w = el("div", "cp-lines" + (cls ? " " + cls : ""));
+  for (var i = 0; i < count; i++) {
+    var ln = el("span", "cp-line");
+    if (i === 0 && inPlaceAnswer) {
+      ln.classList.add("cp-line--filled");
+      ln.appendChild(el("span", "cp-ans-inplace", inPlaceAnswer));
+    }
+    w.appendChild(ln);
+  }
+  return w;
 }
 function field(label, value) {
-var f = el("div", "cp-field");
-f.appendChild(el("span", "cp-field-l", label + ":"));
-f.appendChild(el("span", "cp-field-v", value || ""));
-return f;
+  var f = el("div", "cp-field");
+  f.appendChild(el("span", "cp-field-l", label + ":"));
+  f.appendChild(el("span", "cp-field-v", value || ""));
+  return f;
 }
-function buildOmrStrip(items, formLabel, isLtr, mode) {
-var lets = isLtr ? LETTERS_EN : LETTERS_AR;
-var aside = el("aside", "cp-omr-strip");
-aside.setAttribute("aria-label", "ورقة تظليل مدمجة");
-aside.appendChild(el("div", "cp-omr-h", (isLtr ? "Answer Strip" : "ورقة التظليل") + (formLabel ? " · " + formLabel : "")));
-var tbl = el("table", "cp-omr-tbl");
-var thead = el("thead");
-var hr = el("tr");
-hr.appendChild(el("th", "", isLtr ? "#" : "س"));
-for (var c = 0; c < 4; c++) hr.appendChild(el("th", "", lets[c]));
-thead.appendChild(hr);
-tbl.appendChild(thead);
-var tbody = el("tbody");
-items.forEach(function(_, idx) {
-var tr = el("tr");
-tr.appendChild(el("td", "cp-omr-n", digits(idx + 1, numMode(mode, isLtr))));
-for (var k = 0; k < 4; k++) {
-var td = el("td");
-td.appendChild(el("span", "cp-omr-b", lets[k]));
-tr.appendChild(td);
+function isOmrEligible(q) {
+  if (!q || typeof q !== "object") return false;
+  var t = String(q.type || "mcq");
+  if (t === "true_false") return true;
+  if (OPTION_TYPES.indexOf(t) < 0) return false;
+  return Array.isArray(q.options) && q.options.length >= 2;
 }
-tbody.appendChild(tr);
-});
-tbl.appendChild(tbody);
-aside.appendChild(tbl);
-return aside;
+function buildOmrStrip(items, formLabel, isLtr, mode, inPlaceKey) {
+  var lets = isLtr ? LETTERS_EN : LETTERS_AR;
+  var nm = numMode(mode, isLtr);
+  var eligible = [];
+  var excludedCount = 0;
+  var maxOpts = 0;
+  var cappedOver6 = false;
+  items.forEach(function(q, idx) {
+    if (!isOmrEligible(q)) {
+      excludedCount += 1;
+      return;
+    }
+    var rawCount = q.type === "true_false" ? Math.max(2, Array.isArray(q.options) && q.options.length ? q.options.length : 2) : q.options.length;
+    if (rawCount > 6) cappedOver6 = true;
+    var cnt = Math.max(2, Math.min(6, rawCount));
+    if (cnt > maxOpts) maxOpts = cnt;
+    eligible.push({ q: q, idx: idx, optCount: cnt });
+  });
+  var cols = eligible.length ? Math.max(2, Math.min(6, maxOpts)) : 4;
+  var aside = el("aside", "cp-omr-strip" + (cols > 4 ? " cp-omr-strip--wide" : ""));
+  aside.setAttribute("aria-label", isLtr ? "Integrated Answer Strip" : "ورقة تظليل مدمجة");
+  aside.appendChild(el("div", "cp-omr-h", (isLtr ? "Answer Strip" : "ورقة التظليل") + (formLabel ? " · " + formLabel : "")));
+  if (eligible.length) {
+    var tbl = el("table", "cp-omr-tbl");
+    var thead = el("thead");
+    var hr = el("tr");
+    hr.appendChild(el("th", "", isLtr ? "#" : "س"));
+    for (var c = 0; c < cols; c++) hr.appendChild(el("th", "", lets[c] || String(c + 1)));
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+    var tbody = el("tbody");
+    eligible.forEach(function(entry) {
+      var tr = el("tr");
+      tr.appendChild(el("td", "cp-omr-n", digits(entry.idx + 1, nm)));
+      var correctIdx = inPlaceKey ? keyIndexes(entry.q) : [];
+      for (var k = 0; k < cols; k++) {
+        var td = el("td");
+        if (k < entry.optCount) {
+          var isCor = correctIdx.indexOf(k) >= 0;
+          td.appendChild(el("span", "cp-omr-b" + (isCor ? " cp-omr-b--correct" : ""), lets[k] || String(k + 1)));
+        }
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    aside.appendChild(tbl);
+  } else {
+    aside.appendChild(el("p", "cp-omr-note", isLtr ? "No objective bubble items." : "لا توجد فقرات موضوعية للتظليل."));
+  }
+  var notes = [];
+  if (excludedCount > 0) {
+    notes.push(isLtr
+      ? digits(excludedCount, nm) + " written/non-objective item(s) excluded."
+      : "استُبعد " + digits(excludedCount, nm) + " سؤال مقالي/غير موضوعي من التظليل.");
+  }
+  if (cols > 4) {
+    notes.push(isLtr
+      ? "Supports " + cols + " options (A–" + lets[cols - 1] + ")."
+      : "تغطي " + digits(cols, nm) + " بدائل (" + lets[0] + "–" + lets[cols - 1] + ").");
+  }
+  if (cappedOver6) {
+    notes.push(isLtr ? "Options beyond 6 capped at F." : "الخيارات الزائدة عن ٦ محصورة عند (و).");
+  }
+  if (notes.length) aside.appendChild(el("p", "cp-omr-note", notes.join(" ")));
+  return aside;
 }
 function renderQuestion(q, i, o) {
-var mode = o.digits;
-var isLtr = !!o.isLtr;
-var qLtr = isLtr || isMostlyLatin(q.stem || "");
-var lets = qLtr ? LETTERS_EN : LETTERS_AR;
-var box = el("li", "cp-q" + (qLtr ? " cp-ltr" : ""));
-if (qLtr) box.setAttribute("dir", "ltr");
-box.setAttribute("data-qid", q.id || String(i));
-var head = el("div", "cp-q-head");
-head.appendChild(el("span", "cp-q-num", digits(i + 1, numMode(mode, qLtr))));
-var stem = el("p", "cp-q-stem");
-appendMathNodes(stem, digits(q.stem || "", mode), qLtr);
-head.appendChild(stem);
-if (o.showPoints && o.points && o.points[i] !== void 0) head.appendChild(el("span", "cp-q-pts", "(" + digits(o.points[i], numMode(mode, qLtr)) + ")"));
-box.appendChild(head);
-var opts = Array.isArray(q.options) ? q.options : [];
-var t = q.type || "mcq";
-var appendPassageAndMedia = function(targetBox) {
-if (q.passage) {
-var pLtr = qLtr || isMostlyLatin(q.passage);
-var bq = el("blockquote", "cp-passage");
-if (pLtr) bq.setAttribute("dir", "ltr");
-String(q.passage).split(/\r?\n+/).forEach(function(para) {
-if (para.trim()) bq.appendChild(el("p", "cp-passage-p", para.trim()));
-});
-targetBox.appendChild(bq);
+  var mode = o.digits;
+  var isLtr = !!o.isLtr;
+  var inPlace = !!o.inPlaceKey;
+  var qLtr = isLtr || isMostlyLatin(q.stem || "");
+  var lets = qLtr ? LETTERS_EN : LETTERS_AR;
+  var box = el("li", "cp-q" + (qLtr ? " cp-ltr" : ""));
+  if (qLtr) box.setAttribute("dir", "ltr");
+  box.setAttribute("data-qid", q.id || String(i));
+  var head = el("div", "cp-q-head");
+  head.appendChild(el("span", "cp-q-num", digits(i + 1, numMode(mode, qLtr))));
+  var stem = el("p", "cp-q-stem");
+  appendMathNodes(stem, digits(q.stem || "", mode), qLtr);
+  head.appendChild(stem);
+  if (o.showPoints && o.points && o.points[i] !== void 0) head.appendChild(el("span", "cp-q-pts", "(" + digits(o.points[i], numMode(mode, qLtr)) + ")"));
+  box.appendChild(head);
+  var opts = Array.isArray(q.options) ? q.options : [];
+  var t = q.type || "mcq";
+  var appendPassageAndMedia = function(targetBox) {
+    if (q.passage) {
+      var pLtr = qLtr || isMostlyLatin(q.passage);
+      var bq = el("blockquote", "cp-passage");
+      if (pLtr) bq.setAttribute("dir", "ltr");
+      String(q.passage).split(/\r?\n+/).forEach(function(para) {
+        if (para.trim()) bq.appendChild(el("p", "cp-passage-p", para.trim()));
+      });
+      targetBox.appendChild(bq);
+    }
+    if (q.media && q.media.src && SAFE_IMG_RE.test(String(q.media.src).trim())) {
+      var fig = el("figure", "cp-fig");
+      var img = document.createElement("img");
+      img.className = "cp-figure";
+      img.src = String(q.media.src).trim();
+      img.alt = String(q.media.alt || (qLtr ? "Illustration" : "شكل توضيحي"));
+      fig.appendChild(img);
+      if (q.media.alt) fig.appendChild(el("figcaption", "cp-fig-cap", q.media.alt));
+      targetBox.appendChild(fig);
+    } else if (q.media && q.media.alt) {
+      targetBox.appendChild(el("p", "cp-media-note", (qLtr ? "[Figure: " : "[شكل: ") + q.media.alt + "]"));
+    }
+  };
+  if (o.isSaudi && t === "true_false") {
+    box.classList.add("cp-q--tf");
+    box.textContent = "";
+    appendPassageAndMedia(box);
+    var tfRow = el("div", "cp-tf-row");
+    tfRow.appendChild(el("span", "cp-q-num", digits(i + 1, numMode(mode, qLtr))));
+    var tfStem = el("p", "cp-q-stem");
+    appendMathNodes(tfStem, digits(q.stem || "", mode), qLtr);
+    if (o.showPoints && o.points && o.points[i] !== void 0) tfStem.appendChild(el("span", "cp-q-pts", " (" + digits(o.points[i], numMode(mode, qLtr)) + ")"));
+    tfRow.appendChild(tfStem);
+    var tfCell = el("span", "cp-tf-cell");
+    var tfVal = inPlace ? resolveTfBool(q) : null;
+    var tfBox = el("span", "cp-tf-box" + (tfVal !== null ? " cp-tf-box--correct" : ""), tfVal === true ? "✓" : tfVal === false ? "✗" : "");
+    tfCell.appendChild(tfBox);
+    tfRow.appendChild(tfCell);
+    box.appendChild(tfRow);
+    return box;
+  }
+  appendPassageAndMedia(box);
+  if (t === "reading_comprehension" && Array.isArray(q.subQuestions) && q.subQuestions.length) {
+    var subOl = el("ol", "cp-subqs");
+    q.subQuestions.forEach(function(sq, si) {
+      var sli = el("li", "cp-subq");
+      var sqLtr = qLtr || isMostlyLatin(sq.stem || "");
+      var sqP = el("p", "cp-subq-stem");
+      sqP.appendChild(el("b", "", (sqLtr ? String.fromCharCode(97 + si) : LETTERS_AR[si] || digits(si + 1, numMode(mode, sqLtr))) + ") "));
+      appendMathNodes(sqP, digits(sq.stem || "", mode), sqLtr);
+      sli.appendChild(sqP);
+      var sOpts = Array.isArray(sq.options) ? sq.options : [];
+      if (sOpts.length) {
+        var sLay = optionLayoutKind(sOpts);
+        var sGrid = el("ol", "cp-opts cp-opts--" + sLay + (sLay === "2col" ? " cp-opts--row" : ""));
+        var sCor = inPlace ? keyIndexes(sq) : [];
+        sOpts.forEach(function(sx, sj) {
+          var oli = el("li", "cp-opt" + (sCor.indexOf(sj) >= 0 ? " cp-opt--correct" : ""));
+          oli.appendChild(el("span", "cp-opt-l", (sqLtr ? LETTERS_EN : LETTERS_AR)[sj] || digits(sj + 1, numMode(mode, sqLtr))));
+          var sSp = el("span", "cp-opt-t");
+          appendMathNodes(sSp, digits(optText(sx), mode), sqLtr || isMostlyLatin(optText(sx)));
+          oli.appendChild(sSp);
+          sGrid.appendChild(oli);
+        });
+        sli.appendChild(sGrid);
+      } else {
+        sli.appendChild(lines(2, "cp-lines--short", inPlace ? keyText(sq, mode, sqLtr) : ""));
+      }
+      subOl.appendChild(sli);
+    });
+    box.appendChild(subOl);
+    return box;
+  }
+  if (OPTION_TYPES.indexOf(t) >= 0 && opts.length) {
+    var lay = optionLayoutKind(opts);
+    var cls = "cp-opts cp-opts--" + lay + (lay === "2col" ? " cp-opts--row" : "");
+    var grid = el("ol", cls);
+    var corIdx = inPlace ? keyIndexes(q) : [];
+    opts.forEach(function(x, j) {
+      var li = el("li", "cp-opt" + (corIdx.indexOf(j) >= 0 ? " cp-opt--correct" : ""));
+      li.appendChild(el("span", "cp-opt-l", lets[j] || digits(j + 1, numMode(mode, qLtr))));
+      var txt = digits(optText(x), mode);
+      var oLtr = qLtr || isMostlyLatin(txt);
+      var sp = el("span", "cp-opt-t");
+      if (oLtr) sp.setAttribute("dir", "ltr");
+      appendMathNodes(sp, txt, oLtr);
+      li.appendChild(sp);
+      grid.appendChild(li);
+    });
+    box.appendChild(grid);
+    if (o.template === "worksheet") box.appendChild(lines(2, "cp-lines--work"));
+    else if (o.template === "booklet") box.appendChild(lines(3, "cp-lines--work"));
+  } else if (MAP_TYPES.indexOf(t) >= 0) {
+    var k = q.answerKey && typeof q.answerKey === "object" && !Array.isArray(q.answerKey) ? q.answerKey : null;
+    var left = Array.isArray(q.matchLeft) ? q.matchLeft.slice() : k ? Object.keys(k) : opts.map(optText);
+    var right = Array.isArray(q.matchRight) ? q.matchRight.slice() : k ? Object.keys(k).map(function(a) { return String(k[a]); }) : [];
+    if (!Array.isArray(q.matchRight) && right.length > 1) right = detShuffle(right, (q.id || "") + "|" + (q.stem || ""));
+    var table = el("div", "cp-match");
+    var colA = el("ol", "cp-match-col");
+    left.forEach(function(a, j) {
+      var li = el("li");
+      li.appendChild(el("b", "", digits(j + 1, numMode(mode, qLtr)) + ") "));
+      appendMathNodes(li, digits(a, mode), qLtr || isMostlyLatin(a));
+      if (inPlace && k && k[a] != null) {
+        var rIdx = right.indexOf(String(k[a]));
+        var tag = rIdx >= 0 ? (lets[rIdx] || String(rIdx + 1)) : String(k[a]);
+        li.appendChild(document.createTextNode("  ("));
+        li.appendChild(el("span", "cp-ans-inplace", tag));
+        li.appendChild(document.createTextNode(")"));
+      } else {
+        li.appendChild(document.createTextNode("  ( ___ )"));
+      }
+      colA.appendChild(li);
+    });
+    var colB = el("ol", "cp-match-col");
+    right.forEach(function(b, j) {
+      var li = el("li");
+      li.appendChild(el("b", "", (lets[j] || j + 1) + ") "));
+      appendMathNodes(li, digits(b, mode), qLtr || isMostlyLatin(b));
+      colB.appendChild(li);
+    });
+    table.appendChild(colA); table.appendChild(colB);
+    box.appendChild(table);
+  } else if (SEQ_TYPES.indexOf(t) >= 0) {
+    var src = opts.length ? opts.map(optText) : Array.isArray(q.answerKey) ? detShuffle(q.answerKey.map(String), (q.id || "") + "|" + (q.stem || "")) : [];
+    var chips = el("div", "cp-chips");
+    src.forEach(function(w) {
+      var ch = el("span", "cp-chip");
+      appendMathNodes(ch, digits(w, mode), qLtr || isMostlyLatin(w));
+      chips.appendChild(ch);
+    });
+    box.appendChild(chips);
+    box.appendChild(lines(2, "", inPlace ? keyText(q, mode, qLtr) : ""));
+  } else if (t === "numeric") {
+    var numBox = el("div", "cp-ans-box");
+    numBox.appendChild(el("span", "", qLtr ? "Answer:" : "الإجابة:"));
+    var lineSp = el("span", "cp-ans-box-line");
+    if (inPlace) lineSp.appendChild(el("span", "cp-ans-inplace", keyText(q, mode, qLtr)));
+    numBox.appendChild(lineSp);
+    if (q.unit) numBox.appendChild(el("span", "", q.unit));
+    box.appendChild(numBox);
+  } else if (t === "fill_blank") {
+    box.appendChild(lines(1, "cp-lines--short", inPlace ? keyText(q, mode, qLtr) : ""));
+  } else if (o.isSaudi) {
+    box.classList.add("cp-q--written");
+    box.appendChild(lines(LONG_TYPES.indexOf(t) >= 0 ? 5 : t === "short_answer" ? 3 : 2, "cp-lines--saudi", inPlace ? keyText(q, mode, qLtr) : ""));
+  } else if (LONG_TYPES.indexOf(t) >= 0) {
+    box.appendChild(lines(5, "", inPlace ? keyText(q, mode, qLtr) : ""));
+  } else if (t === "true_false") {
+    var tf = el("div", "cp-tf");
+    var tfAns = inPlace ? resolveTfBool(q) : null;
+    tf.appendChild(el("span", "cp-tf-b" + (tfAns === true ? " cp-ans-inplace" : ""), qLtr ? (tfAns === true ? "( ✓ ) True" : "(   ) True") : (tfAns === true ? "( ✓ ) صواب" : "(   ) صواب")));
+    tf.appendChild(el("span", "cp-tf-b" + (tfAns === false ? " cp-ans-inplace" : ""), qLtr ? (tfAns === false ? "( ✗ ) False" : "(   ) False") : (tfAns === false ? "( ✗ ) خطأ" : "(   ) خطأ")));
+    box.appendChild(tf);
+  } else {
+    box.appendChild(lines(t === "short_answer" ? 3 : 2, "cp-lines--short", inPlace ? keyText(q, mode, qLtr) : ""));
+  }
+  return box;
 }
-if (q.media && q.media.src && SAFE_IMG_RE.test(String(q.media.src).trim())) {
-var fig = el("figure", "cp-fig");
-var img = document.createElement("img");
-img.className = "cp-figure";
-img.src = String(q.media.src).trim();
-img.alt = String(q.media.alt || (qLtr ? "Illustration" : "شكل توضيحي"));
-fig.appendChild(img);
-if (q.media.alt) fig.appendChild(el("figcaption", "cp-fig-cap", q.media.alt));
-targetBox.appendChild(fig);
-} else if (q.media && q.media.alt) {
-targetBox.appendChild(el("p", "cp-media-note", (qLtr ? "[Figure: " : "[شكل: ") + q.media.alt + "]"));
-}
-};
-if (o.isSaudi && t === "true_false") {
-box.classList.add("cp-q--tf");
-box.textContent = "";
-appendPassageAndMedia(box);
-var tfRow = el("div", "cp-tf-row");
-tfRow.appendChild(el("span", "cp-q-num", digits(i + 1, numMode(mode, qLtr))));
-var tfStem = el("p", "cp-q-stem");
-appendMathNodes(tfStem, digits(q.stem || "", mode), qLtr);
-if (o.showPoints && o.points && o.points[i] !== void 0) tfStem.appendChild(el("span", "cp-q-pts", " (" + digits(o.points[i], numMode(mode, qLtr)) + ")"));
-tfRow.appendChild(tfStem);
-var tfCell = el("span", "cp-tf-cell");
-tfCell.appendChild(el("span", "cp-tf-box"));
-tfRow.appendChild(tfCell);
-box.appendChild(tfRow);
-return box;
-}
-appendPassageAndMedia(box);
-if (t === "reading_comprehension" && Array.isArray(q.subQuestions) && q.subQuestions.length) {
-var subOl = el("ol", "cp-subqs");
-q.subQuestions.forEach(function(sq, si) {
-var sli = el("li", "cp-subq");
-var sqLtr = qLtr || isMostlyLatin(sq.stem || "");
-var sqP = el("p", "cp-subq-stem");
-sqP.appendChild(el("b", "", (sqLtr ? String.fromCharCode(97 + si) : LETTERS_AR[si] || digits(si + 1, numMode(mode, sqLtr))) + ") "));
-appendMathNodes(sqP, digits(sq.stem || "", mode), sqLtr);
-sli.appendChild(sqP);
-var sOpts = Array.isArray(sq.options) ? sq.options : [];
-if (sOpts.length) {
-var sLay = optionLayoutKind(sOpts);
-var sGrid = el("ol", "cp-opts cp-opts--" + sLay + (sLay === "2col" ? " cp-opts--row" : ""));
-sOpts.forEach(function(sx, sj) {
-var oli = el("li", "cp-opt");
-oli.appendChild(el("span", "cp-opt-l", (sqLtr ? LETTERS_EN : LETTERS_AR)[sj] || digits(sj + 1, numMode(mode, sqLtr))));
-var sSp = el("span", "cp-opt-t");
-appendMathNodes(sSp, digits(optText(sx), mode), sqLtr || isMostlyLatin(optText(sx)));
-oli.appendChild(sSp);
-sGrid.appendChild(oli);
-});
-sli.appendChild(sGrid);
-} else {
-sli.appendChild(lines(2, "cp-lines--short"));
-}
-subOl.appendChild(sli);
-});
-box.appendChild(subOl);
-return box;
-}
-if (OPTION_TYPES.indexOf(t) >= 0 && opts.length) {
-var lay = optionLayoutKind(opts);
-var cls = "cp-opts cp-opts--" + lay + (lay === "2col" ? " cp-opts--row" : "");
-var grid = el("ol", cls);
-opts.forEach(function(x, j) {
-var li = el("li", "cp-opt");
-li.appendChild(el("span", "cp-opt-l", lets[j] || digits(j + 1, numMode(mode, qLtr))));
-var txt = digits(optText(x), mode);
-var oLtr = qLtr || isMostlyLatin(txt);
-var sp = el("span", "cp-opt-t");
-if (oLtr) sp.setAttribute("dir", "ltr");
-appendMathNodes(sp, txt, oLtr);
-li.appendChild(sp);
-grid.appendChild(li);
-});
-box.appendChild(grid);
-if (o.template === "worksheet") box.appendChild(lines(2, "cp-lines--work"));
-else if (o.template === "booklet") box.appendChild(lines(3, "cp-lines--work"));
-} else if (MAP_TYPES.indexOf(t) >= 0) {
-var k = q.answerKey && typeof q.answerKey === "object" && !Array.isArray(q.answerKey) ? q.answerKey : null;
-var left = Array.isArray(q.matchLeft) ? q.matchLeft.slice() : k ? Object.keys(k) : opts.map(optText);
-var right = Array.isArray(q.matchRight) ? q.matchRight.slice() : k ? Object.keys(k).map(function(a) {
-return String(k[a]);
-}) : [];
-if (!Array.isArray(q.matchRight) && right.length > 1) right = detShuffle(right, (q.id || "") + "|" + (q.stem || ""));
-var table = el("div", "cp-match");
-var colA = el("ol", "cp-match-col");
-left.forEach(function(a, j) {
-var li = el("li");
-li.appendChild(el("b", "", digits(j + 1, numMode(mode, qLtr)) + ") "));
-appendMathNodes(li, digits(a, mode), qLtr || isMostlyLatin(a));
-li.appendChild(document.createTextNode("  ( ___ )"));
-colA.appendChild(li);
-});
-var colB = el("ol", "cp-match-col");
-right.forEach(function(b, j) {
-var li = el("li");
-li.appendChild(el("b", "", (lets[j] || j + 1) + ") "));
-appendMathNodes(li, digits(b, mode), qLtr || isMostlyLatin(b));
-colB.appendChild(li);
-});
-table.appendChild(colA);
-table.appendChild(colB);
-box.appendChild(table);
-} else if (SEQ_TYPES.indexOf(t) >= 0) {
-var src = opts.length ? opts.map(optText) : Array.isArray(q.answerKey) ? detShuffle(q.answerKey.map(String), (q.id || "") + "|" + (q.stem || "")) : [];
-var chips = el("div", "cp-chips");
-src.forEach(function(w) {
-var ch = el("span", "cp-chip");
-appendMathNodes(ch, digits(w, mode), qLtr || isMostlyLatin(w));
-chips.appendChild(ch);
-});
-box.appendChild(chips);
-box.appendChild(lines(2));
-} else if (t === "numeric") {
-var numBox = el("div", "cp-ans-box");
-numBox.appendChild(el("span", "", qLtr ? "Answer:" : "الإجابة:"));
-numBox.appendChild(el("span", "cp-ans-box-line"));
-if (q.unit) numBox.appendChild(el("span", "", q.unit));
-box.appendChild(numBox);
-} else if (t === "fill_blank") {
-box.appendChild(lines(1, "cp-lines--short"));
-} else if (o.isSaudi) {
-box.classList.add("cp-q--written");
-box.appendChild(lines(LONG_TYPES.indexOf(t) >= 0 ? 5 : t === "short_answer" ? 3 : 2, "cp-lines--saudi"));
-} else if (LONG_TYPES.indexOf(t) >= 0) {
-box.appendChild(lines(5));
-} else if (t === "true_false") {
-var tf = el("div", "cp-tf");
-tf.appendChild(el("span", "cp-tf-b", qLtr ? "(   ) True" : "(   ) صواب"));
-tf.appendChild(el("span", "cp-tf-b", qLtr ? "(   ) False" : "(   ) خطأ"));
-box.appendChild(tf);
-} else {
-box.appendChild(lines(t === "short_answer" ? 3 : 2, "cp-lines--short"));
-}
-return box;
+function renderSheetInternal(sheet, opts, inPlaceKey) {
+  var o = opts || {};
+  var mode = normMode(o.digits);
+  var items = Array.isArray(sheet.items) ? sheet.items : [];
+  var isLtr = isEnglishSheet(sheet);
+  var nm = numMode(mode, isLtr);
+  var tpl = o.template || o.tpl || sheet.template || "exam";
+  if (tpl !== "worksheet" && tpl !== "booklet") tpl = "exam";
+  var ctx = resolveSaudiCtx(sheet, o, tpl);
+  var gradesOn = o.gradeTable !== void 0 ? Boolean(o.gradeTable) : o.grades !== void 0 ? Boolean(o.grades) : true;
+  var studentOn = o.studentInfo !== void 0 ? o.studentInfo !== false : o.student !== false;
+  var cleanForm = cleanFormLabel(sheet.formLabel, isLtr);
+  var formBadge = saudiFormText(sheet.formLabel, isLtr, o);
+  var tplTag = tpl === "worksheet" ? (isLtr ? "Worksheet" : "ورقة عمل") : tpl === "booklet" ? (isLtr ? "Practice Booklet" : "كتيّب تدريبي") : "";
+  var ptInfo = resolveItemPoints(items, o.total);
+  var total = ptInfo.total;
+  var pts = ptInfo.pts;
+  var sections = groupExamSections(items, total, mode, isLtr, pts);
+  var pages = ctx.isSaudi ? estimateSaudiPages(items, sections, { sigTable: ctx.sigTable, mirror: ctx.mirror, tpl: tpl }) : Math.max(1, Math.ceil(items.length / 8));
+  var paperCls = "cp-paper cp-paper--" + tpl
+    + (o.color === "bw" ? " cp-paper--bw" : "")
+    + (ctx.isSaudi ? " cp-paper--saudi cp-paper--" + ctx.mirror + (isLtr ? " cp-paper--saudi-en" : "") + (pages > 1 ? " cp-paper--saudi-multi" : "") : "")
+    + (ctx.border ? " cp-paper--border" : "")
+    + (inPlaceKey ? " cp-paper--inplace-key" : "");
+  var paper = el("article", paperCls);
+  paper.style.setProperty("--cp-accent", COLORS[o.color] || COLORS.teal);
+  paper.setAttribute("data-digits-mode", nm);
+  paper.setAttribute("data-is-ltr", isLtr ? "1" : "0");
+  paper.setAttribute("data-cliche-template", ctx.mirror);
+  if (o.font && (o.font === "majalla" || o.font === "traditional" || o.font === "arial")) paper.setAttribute("data-exam-font", o.font);
+  if (ctx.border) {
+    var frame = el("div", "cp-page-frame");
+    frame.setAttribute("aria-hidden", "true");
+    paper.appendChild(frame);
+  }
+  var target = mountTarget(paper, ctx.border);
+  if (ctx.isSaudi) {
+    target.appendChild(buildSaudiCliche(ctx, {
+      title: sheet.title || "ورقة أسئلة",
+      formBadge: formBadge,
+      tplTag: tplTag,
+      isKey: !!inPlaceKey,
+      inPlaceKey: !!inPlaceKey,
+      isLtr: isLtr,
+      showStudent: studentOn,
+      sections: sections,
+      count: items.length,
+      pages: pages,
+      total: total,
+      mode: mode
+    }));
+  } else {
+    var head = el("header", "cp-head");
+    if (inPlaceKey) {
+      var hBadge = el("div", "cp-inplace-badge", isLtr ? "Answer Key — Teacher Copy" : "للمعلّم فقط — نموذج الإجابة");
+      head.appendChild(hBadge);
+    }
+    if (o.header === "full" || o.hdr === "full") {
+      var grid = el("div", "cp-head-grid");
+      var r = el("div", "cp-head-col");
+      r.appendChild(el("strong", "cp-head-k", o.schoolName || o.school || (isLtr ? "School / Organization: .................." : "المدرسة / الجهة: ..................")));
+      r.appendChild(el("span", "", sheet.termLabel || (isLtr ? "Academic Term: .................." : "الفصل الدراسي: ..................")));
+      r.appendChild(buildMonoBrandEl());
+      var m = el("div", "cp-head-col cp-head-mid");
+      m.appendChild(el("h2", "cp-title", sheet.title || (isLtr ? "Exam Sheet" : "ورقة أسئلة")));
+      if (cleanForm) m.appendChild(el("span", "cp-form", cleanForm));
+      var l = el("div", "cp-head-col");
+      l.appendChild(field(isLtr ? "Subject" : "المادة", o.subject || sheet.subjectLabel || ""));
+      l.appendChild(field(isLtr ? "Grade" : "الصف", o.grade || sheet.gradeLabel || ""));
+      l.appendChild(field(isLtr ? "Teacher" : ctx.gender.teacherShortAr, o.teacher || ""));
+      l.appendChild(field(isLtr ? "Date" : "التاريخ", o.date ? digits(o.date, mode) : ""));
+      grid.appendChild(r); grid.appendChild(m); grid.appendChild(l);
+      head.appendChild(grid);
+    } else {
+      var topRow = el("div", "cp-head-top");
+      var tWrap = el("div", "cp-head-title");
+      tWrap.appendChild(el("h2", "cp-title", sheet.title || "ورقة أسئلة"));
+      var meta = [tplTag, sheet.subjectLabel, sheet.gradeLabel, sheet.termLabel].filter(Boolean).join(" · ");
+      if (meta) tWrap.appendChild(el("p", "cp-meta", meta));
+      if (cleanForm) tWrap.appendChild(el("span", "cp-form", cleanForm));
+      topRow.appendChild(tWrap);
+      topRow.appendChild(buildMonoBrandEl());
+      head.appendChild(topRow);
+    }
+    target.appendChild(head);
+  }
+  if (studentOn && !ctx.isSaudi) {
+    var st = el("div", "cp-student");
+    if (isLtr) st.setAttribute("dir", "ltr");
+    st.appendChild(field(isLtr ? "Student Name" : ctx.gender.studentShortAr, ""));
+    st.appendChild(field(isLtr ? "Class" : "الفصل", ""));
+    target.appendChild(st);
+  }
+  if (!ctx.isSaudi && gradesOn && tpl === "exam") {
+    var tb = el("table", "cp-grade");
+    var tr1 = el("tr"), tr2 = el("tr");
+    (isLtr
+      ? [["Total Marks", digits(total, numMode(mode, true))], ["Earned", ""], ["Grader", ""], ["Signature", ""]]
+      : [["الدرجة الكلية", digits(total, numMode(mode, false))], ["الدرجة المستحقة", ""], [ctx.gender.graderShortAr, ""], ["التوقيع", ""]]).forEach(function(c) {
+      tr1.appendChild(el("th", "", c[0]));
+      tr2.appendChild(el("td", "", c[1]));
+    });
+    tb.appendChild(tr1); tb.appendChild(tr2);
+    target.appendChild(tb);
+  }
+  var bodyContent;
+  if (ctx.isSaudi) {
+    bodyContent = el("div", "cp-saudi-body");
+    sections.forEach(function(sec) {
+      var ban = el("div", "cp-sec-banner");
+      if (isLtr) ban.setAttribute("dir", "ltr");
+      var r1 = el("div", "cp-sec-r1");
+      r1.appendChild(el("strong", "", isLtr ? "Question " + digits(sec.secIdx + 1, nm) + ": " + sec.titleEn : "السؤال " + sec.ordAr + " : " + sec.titleAr));
+      var earnSp = el("span", "cp-sec-earned");
+      earnSp.appendChild(el("span", "cp-sec-earn-lbl", isLtr ? "Score" : "الدرجة"));
+      r1.appendChild(earnSp);
+      r1.appendChild(el("span", "cp-sec-max", digits(sec.marks, nm) + " " + marksWord(sec.marks, isLtr)));
+      ban.appendChild(r1);
+      var r2Row = el("div", "cp-sec-r2");
+      r2Row.appendChild(el("span", "cp-sec-inst", isLtr ? sec.instEn : sec.instAr));
+      r2Row.appendChild(el("span", "cp-sec-breakdown", isLtr ? sec.weightBreakdownEn : sec.weightBreakdownAr));
+      ban.appendChild(r2Row);
+      bodyContent.appendChild(ban);
+      var ol = el("ol", "cp-qs" + (isLtr ? " cp-ltr" : ""));
+      if (isLtr) ol.setAttribute("dir", "ltr");
+      sec.items.forEach(function(entry) {
+        var node = renderQuestion(entry.q, entry.idx, {
+          digits: mode,
+          points: pts,
+          showPoints: false,
+          isLtr: isLtr,
+          template: tpl,
+          isSaudi: true,
+          inPlaceKey: !!inPlaceKey
+        });
+        if (typeof o.decorate === "function") o.decorate(node, entry.q, entry.idx);
+        ol.appendChild(node);
+      });
+      bodyContent.appendChild(ol);
+    });
+  } else {
+    var instrText = tpl === "worksheet"
+      ? (isLtr ? "Show your working clearly in the space provided below each item:" : "اقرأ كل سؤال بعناية واستخدم المساحة المخصصة للحل والتفكير:")
+      : tpl === "booklet"
+        ? (isLtr ? "Practice Booklet — Complete each exercise step by step:" : "كتيّب تدريبي — أجب عن الأنشطة التالية بالخطوات ثم راجع بطاقة التحقق الذاتي:")
+        : (isLtr ? "Directions: Answer the following questions carefully:" : "أجب عن الأسئلة التالية:");
+    var instr = el("p", "cp-instr", instrText);
+    if (isLtr) instr.setAttribute("dir", "ltr");
+    target.appendChild(instr);
+    bodyContent = el("ol", "cp-qs" + (isLtr ? " cp-ltr" : ""));
+    if (isLtr) bodyContent.setAttribute("dir", "ltr");
+    items.forEach(function(q, i) {
+      var node = renderQuestion(q, i, {
+        digits: mode,
+        points: pts,
+        showPoints: !!(gradesOn && tpl === "exam"),
+        isLtr: isLtr,
+        template: tpl,
+        isSaudi: false,
+        inPlaceKey: !!inPlaceKey
+      });
+      if (typeof o.decorate === "function") o.decorate(node, q, i);
+      bodyContent.appendChild(node);
+    });
+  }
+  if (o.omr || sheet.omr) {
+    var cols = el("div", "cp-body-cols cp-body-cols--omr");
+    cols.appendChild(bodyContent);
+    cols.appendChild(buildOmrStrip(items, cleanForm, isLtr, mode, !!inPlaceKey));
+    target.appendChild(cols);
+  } else {
+    target.appendChild(bodyContent);
+  }
+  if (tpl === "booklet") {
+    var chk = el("table", "cp-grade cp-booklet-check");
+    var cr1 = el("tr"), cr2 = el("tr");
+    (isLtr ? ["Self-Check", "Solved Alone", "Needs Review", "Teacher Note"] : ["بطاقة التحقق الذاتي", "أنجزته بمفردي", "أحتاج مراجعة", "ملاحظة " + ctx.gender.teacherShortAr]).forEach(function(h) {
+      cr1.appendChild(el("th", "", h));
+    });
+    (isLtr ? ["Mastery Level", "☐ Yes · ☐ Partially", "☐ Yes · ☐ No", ""] : ["مستوى الإتقان", "☐ نعم · ☐ جزئيًا", "☐ نعم · ☐ لا", ""]).forEach(function(v) {
+      cr2.appendChild(el("td", "", v));
+    });
+    chk.appendChild(cr1); chk.appendChild(cr2);
+    target.appendChild(chk);
+  }
+  if (!items.length) target.appendChild(el("p", "cp-empty", isLtr ? "No questions selected for printing." : "لا توجد أسئلة مختارة للطباعة."));
+  if (ctx.isSaudi) {
+    target.appendChild(buildSaudiClosing(ctx, isLtr, false));
+    target.appendChild(el("footer", "cp-foot", inPlaceKey
+      ? (isLtr ? "Answer Key — Teacher Copy · Prepared via Wisaa Platform — For Internal School Use" : "نموذج إجابة خاص بالمعلم — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي")
+      : (isLtr ? "Prepared via Wisaa Platform — For Internal School Use" : "أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي")));
+  } else {
+    target.appendChild(el("footer", "cp-foot", inPlaceKey
+      ? (isLtr ? "Answer Key — Teacher Copy · Prepared via Wisaa Platform" : "مفتاح إجابة خاص بالمعلم — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي")
+      : (isLtr ? "End of Questions · Prepared via Wisaa Platform — For Internal School Use" : "انتهت الأسئلة — بالتوفيق · أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي")));
+  }
+  return paper;
 }
 function render(sheet, opts) {
-var o = opts || {};
-var mode = normMode(o.digits);
-o.digits = mode;
-var items = Array.isArray(sheet.items) ? sheet.items : [];
-var isLtr = isEnglishSheet(sheet);
-var tpl = o.template || o.tpl || sheet.template || "exam";
-if (tpl !== "worksheet" && tpl !== "booklet") tpl = "exam";
-var ctx = resolveSaudiCtx(sheet, o, tpl);
-var gradesOn = o.gradeTable !== void 0 ? Boolean(o.gradeTable) : o.grades !== void 0 ? Boolean(o.grades) : true;
-var studentOn = o.studentInfo !== void 0 ? o.studentInfo !== false : o.student !== false;
-var cleanForm = cleanFormLabel(sheet.formLabel, isLtr);
-var formBadge = saudiFormText(sheet.formLabel, isLtr, o);
-var tplTag = tpl === "worksheet" ? isLtr ? "Worksheet" : "ورقة عمل" : tpl === "booklet" ? isLtr ? "Practice Booklet" : "كتيّب تدريبي" : "";
-var total = Number(o.total) || items.length;
-var sections = groupExamSections(items, total, mode, isLtr);
-var pages = ctx.isSaudi ? estimateSaudiPages(items, sections, { sigTable: ctx.sigTable, mirror: ctx.mirror, tpl }) : Math.max(1, Math.ceil(items.length / 8));
-var paperCls = "cp-paper cp-paper--" + tpl + (o.color === "bw" ? " cp-paper--bw" : "") + (ctx.isSaudi ? " cp-paper--saudi" + (isLtr ? " cp-paper--saudi-en" : "") + (pages > 1 ? " cp-paper--saudi-multi" : "") : "") + (ctx.border ? " cp-paper--border" : "");
-var paper = el("article", paperCls);
-paper.style.setProperty("--cp-accent", COLORS[o.color] || COLORS.teal);
-if (o.font && (o.font === "majalla" || o.font === "traditional" || o.font === "arial")) paper.setAttribute("data-exam-font", o.font);
-if (ctx.border) {
-var frame = el("div", "cp-page-frame");
-frame.setAttribute("aria-hidden", "true");
-paper.appendChild(frame);
+  return renderSheetInternal(sheet, opts, false);
 }
-var target = mountTarget(paper, ctx.border);
-if (ctx.isSaudi) {
-target.appendChild(buildSaudiCliche(ctx, { title: sheet.title || "ورقة أسئلة", formBadge, tplTag, isKey: false, isLtr, showStudent: studentOn, sections, count: items.length, pages, total, mode }));
-} else {
-var head = el("header", "cp-head");
-if (o.header === "full" || o.hdr === "full") {
-var grid = el("div", "cp-head-grid");
-var r = el("div", "cp-head-col");
-r.appendChild(el("strong", "cp-head-k", o.schoolName || o.school || (isLtr ? "School / Organization: .................." : "المدرسة / الجهة: ..................")));
-r.appendChild(el("span", "", sheet.termLabel || (isLtr ? "Academic Term: .................." : "الفصل الدراسي: ..................")));
-r.appendChild(buildMonoBrandEl());
-var m = el("div", "cp-head-col cp-head-mid");
-m.appendChild(el("h2", "cp-title", sheet.title || (isLtr ? "Exam Sheet" : "ورقة أسئلة")));
-if (cleanForm) m.appendChild(el("span", "cp-form", cleanForm));
-var l = el("div", "cp-head-col");
-l.appendChild(field(isLtr ? "Subject" : "المادة", o.subject || sheet.subjectLabel || ""));
-l.appendChild(field(isLtr ? "Grade" : "الصف", o.grade || sheet.gradeLabel || ""));
-l.appendChild(field(isLtr ? "Teacher" : "المعلم/ة", o.teacher || ""));
-l.appendChild(field(isLtr ? "Date" : "التاريخ", o.date ? digits(o.date, mode) : ""));
-grid.appendChild(r);
-grid.appendChild(m);
-grid.appendChild(l);
-head.appendChild(grid);
-} else {
-var topRow = el("div", "cp-head-top");
-var tWrap = el("div", "cp-head-title");
-tWrap.appendChild(el("h2", "cp-title", sheet.title || "ورقة أسئلة"));
-var meta = [tplTag, sheet.subjectLabel, sheet.gradeLabel, sheet.termLabel].filter(Boolean).join(" · ");
-if (meta) tWrap.appendChild(el("p", "cp-meta", meta));
-if (cleanForm) tWrap.appendChild(el("span", "cp-form", cleanForm));
-topRow.appendChild(tWrap);
-topRow.appendChild(buildMonoBrandEl());
-head.appendChild(topRow);
-}
-target.appendChild(head);
-}
-if (studentOn && !ctx.isSaudi) {
-var st = el("div", "cp-student");
-if (isLtr) st.setAttribute("dir", "ltr");
-st.appendChild(field(isLtr ? "Student Name" : "اسم الطالب/ة", ""));
-st.appendChild(field(isLtr ? "Class" : "الفصل", ""));
-target.appendChild(st);
-}
-var pts = pointsFor(items.length, total);
-if (!ctx.isSaudi && gradesOn && tpl === "exam") {
-var tb = el("table", "cp-grade");
-var tr1 = el("tr");
-var tr2 = el("tr");
-(isLtr ? [["Total Marks", digits(total, numMode(mode, true))], ["Earned", ""], ["Grader", ""], ["Signature", ""]] : [["الدرجة الكلية", digits(total, numMode(mode, false))], ["الدرجة المستحقة", ""], ["اسم المصحح", ""], ["التوقيع", ""]]).forEach(function(c) {
-tr1.appendChild(el("th", "", c[0]));
-tr2.appendChild(el("td", "", c[1]));
-});
-tb.appendChild(tr1);
-tb.appendChild(tr2);
-target.appendChild(tb);
-}
-var bodyContent;
-if (ctx.isSaudi) {
-bodyContent = el("div", "cp-saudi-body");
-var nm = numMode(mode, isLtr);
-sections.forEach(function(sec) {
-var ban = el("div", "cp-sec-banner");
-if (isLtr) ban.setAttribute("dir", "ltr");
-var r1 = el("div", "cp-sec-r1");
-r1.appendChild(el("strong", "", isLtr ? "Question " + digits(sec.secIdx + 1, nm) + ": " + sec.titleEn : "السؤال " + sec.ordAr + " : " + sec.titleAr));
-var earnSp = el("span", "cp-sec-earned");
-earnSp.appendChild(el("span", "cp-sec-earn-lbl", isLtr ? "Score" : "الدرجة"));
-r1.appendChild(earnSp);
-r1.appendChild(el("span", "cp-sec-max", digits(sec.marks, nm) + " " + marksWord(sec.marks, isLtr)));
-ban.appendChild(r1);
-ban.appendChild(el("div", "cp-sec-r2", isLtr ? sec.instEn : sec.instAr));
-bodyContent.appendChild(ban);
-var ol = el("ol", "cp-qs" + (isLtr ? " cp-ltr" : ""));
-if (isLtr) ol.setAttribute("dir", "ltr");
-sec.items.forEach(function(entry) {
-var node = renderQuestion(entry.q, entry.idx, { digits: mode, points: pts, showPoints: false, isLtr, template: tpl, isSaudi: true });
-if (typeof o.decorate === "function") o.decorate(node, entry.q, entry.idx);
-ol.appendChild(node);
-});
-bodyContent.appendChild(ol);
-});
-} else {
-var instrText = tpl === "worksheet" ? isLtr ? "Show your working clearly in the space provided below each item:" : "اقرأ كل سؤال بعناية واستخدم المساحة المخصصة للحل والتفكير:" : tpl === "booklet" ? isLtr ? "Practice Booklet — Complete each exercise step by step:" : "كتيّب تدريبي — أجب عن الأنشطة التالية بالخطوات ثم راجع بطاقة التحقق الذاتي:" : isLtr ? "Directions: Answer the following questions carefully:" : "أجب عن الأسئلة التالية:";
-var instr = el("p", "cp-instr", instrText);
-if (isLtr) instr.setAttribute("dir", "ltr");
-target.appendChild(instr);
-bodyContent = el("ol", "cp-qs" + (isLtr ? " cp-ltr" : ""));
-if (isLtr) bodyContent.setAttribute("dir", "ltr");
-items.forEach(function(q, i) {
-var node = renderQuestion(q, i, { digits: mode, points: pts, showPoints: !!(gradesOn && tpl === "exam"), isLtr, template: tpl, isSaudi: false });
-if (typeof o.decorate === "function") o.decorate(node, q, i);
-bodyContent.appendChild(node);
-});
-}
-if (o.omr || sheet.omr) {
-var cols = el("div", "cp-body-cols cp-body-cols--omr");
-cols.appendChild(bodyContent);
-cols.appendChild(buildOmrStrip(items, cleanForm, isLtr, mode));
-target.appendChild(cols);
-} else {
-target.appendChild(bodyContent);
-}
-if (tpl === "booklet") {
-var chk = el("table", "cp-grade cp-booklet-check");
-var cr1 = el("tr");
-var cr2 = el("tr");
-(isLtr ? ["Self-Check", "Solved Alone", "Needs Review", "Teacher Note"] : ["بطاقة التحقق الذاتي", "أنجزته بمفردي", "أحتاج مراجعة", "ملاحظة المعلم"]).forEach(function(h) {
-cr1.appendChild(el("th", "", h));
-});
-(isLtr ? ["Mastery Level", "☐ Yes · ☐ Partially", "☐ Yes · ☐ No", ""] : ["مستوى الإتقان", "☐ نعم · ☐ جزئيًا", "☐ نعم · ☐ لا", ""]).forEach(function(v) {
-cr2.appendChild(el("td", "", v));
-});
-chk.appendChild(cr1);
-chk.appendChild(cr2);
-target.appendChild(chk);
-}
-if (!items.length) target.appendChild(el("p", "cp-empty", "لا توجد أسئلة مختارة للطباعة."));
-if (ctx.isSaudi) {
-target.appendChild(buildSaudiClosing(ctx, isLtr, false));
-target.appendChild(el("footer", "cp-foot", isLtr ? "Prepared via Wisaa Platform — For Internal School Use" : "أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي"));
-} else {
-target.appendChild(el("footer", "cp-foot", isLtr ? "End of Questions · Prepared via Wisaa Platform — For Internal School Use" : "انتهت الأسئلة — بالتوفيق · أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي"));
-}
-return paper;
+function renderInPlaceKey(sheet, opts) {
+  return renderSheetInternal(sheet, opts, true);
 }
 function renderKey(sheet, opts) {
-var o = opts || {};
-var mode = normMode(o.digits);
-var items = Array.isArray(sheet.items) ? sheet.items : [];
-var isLtr = isEnglishSheet(sheet);
-var tpl = o.template || o.tpl || sheet.template || "exam";
-if (tpl !== "worksheet" && tpl !== "booklet") tpl = "exam";
-var ctx = resolveSaudiCtx(sheet, o, tpl);
-var showExplain = o.showExplain !== void 0 ? Boolean(o.showExplain) : Boolean(o.explain);
-var cleanForm = cleanFormLabel(sheet.formLabel, isLtr);
-var formBadge = saudiFormText(sheet.formLabel, isLtr, o);
-var paperCls = "cp-paper cp-paper--key" + (o.color === "bw" ? " cp-paper--bw" : "") + (ctx.isSaudi ? " cp-paper--saudi" + (isLtr ? " cp-paper--saudi-en" : "") : "") + (ctx.border ? " cp-paper--border" : "");
-var paper = el("article", paperCls);
-paper.style.setProperty("--cp-accent", COLORS[o.color] || COLORS.teal);
-if (o.font && (o.font === "majalla" || o.font === "traditional" || o.font === "arial")) paper.setAttribute("data-exam-font", o.font);
-if (ctx.border) {
-var frame = el("div", "cp-page-frame");
-frame.setAttribute("aria-hidden", "true");
-paper.appendChild(frame);
+  var o = opts || {};
+  if (o.keyStyle === "inplace") return renderInPlaceKey(sheet, o);
+  var mode = normMode(o.digits);
+  var items = Array.isArray(sheet.items) ? sheet.items : [];
+  var isLtr = isEnglishSheet(sheet);
+  var nm = numMode(mode, isLtr);
+  var tpl = o.template || o.tpl || sheet.template || "exam";
+  if (tpl !== "worksheet" && tpl !== "booklet") tpl = "exam";
+  var ctx = resolveSaudiCtx(sheet, o, tpl);
+  var showExplain = o.showExplain !== void 0 ? Boolean(o.showExplain) : Boolean(o.explain);
+  var cleanForm = cleanFormLabel(sheet.formLabel, isLtr);
+  var formBadge = saudiFormText(sheet.formLabel, isLtr, o);
+  var paperCls = "cp-paper cp-paper--key" + (o.color === "bw" ? " cp-paper--bw" : "") + (ctx.isSaudi ? " cp-paper--saudi cp-paper--" + ctx.mirror + (isLtr ? " cp-paper--saudi-en" : "") : "") + (ctx.border ? " cp-paper--border" : "");
+  var paper = el("article", paperCls);
+  paper.style.setProperty("--cp-accent", COLORS[o.color] || COLORS.teal);
+  paper.setAttribute("data-digits-mode", nm);
+  paper.setAttribute("data-is-ltr", isLtr ? "1" : "0");
+  paper.setAttribute("data-cliche-template", ctx.mirror);
+  if (o.font && (o.font === "majalla" || o.font === "traditional" || o.font === "arial")) paper.setAttribute("data-exam-font", o.font);
+  if (ctx.border) {
+    var frame = el("div", "cp-page-frame");
+    frame.setAttribute("aria-hidden", "true");
+    paper.appendChild(frame);
+  }
+  var target = mountTarget(paper, ctx.border);
+  var total = resolveItemPoints(items, o.total).total;
+  var bias = checkKeyDistributionBias(items);
+  if (ctx.isSaudi) {
+    target.appendChild(buildSaudiCliche(ctx, { title: sheet.title || "ورقة أسئلة", formBadge: formBadge, tplTag: "", isKey: true, inPlaceKey: false, isLtr: isLtr, showStudent: false, sections: [], count: items.length, pages: 1, total: total, mode: mode }));
+    if (bias.flagged) target.appendChild(el("p", "cp-bias-warn", bias.warningAr));
+    var strip = el("div", "cp-key-strip");
+    if (isLtr) strip.setAttribute("dir", "ltr");
+    var lets = isLtr ? LETTERS_EN : LETTERS_AR;
+    items.forEach(function(q, i) {
+      var kis = keyIndexes(q);
+      var shortAns = q.type === "true_false"
+        ? (resolveTfBool(q) === true ? (isLtr ? "T" : "✓") : resolveTfBool(q) === false ? (isLtr ? "F" : "✗") : "—")
+        : (kis.length ? kis.map(function(k) { return lets[k] || String(k + 1); }).join(isLtr ? "," : "،") : keyText(q, mode, isLtr).slice(0, 14));
+      strip.appendChild(el("span", "", digits(i + 1, nm) + "-" + shortAns));
+    });
+    target.appendChild(strip);
+    var ktbl = el("table", "cp-key-table");
+    if (isLtr) ktbl.setAttribute("dir", "ltr");
+    var kth = el("thead"), khr = el("tr");
+    khr.appendChild(el("th", "", isLtr ? "Q." : "السؤال"));
+    khr.appendChild(el("th", "", isLtr ? "Correct Answer" : "الإجابة الصحيحة"));
+    if (showExplain) khr.appendChild(el("th", "", isLtr ? "Explanation" : "الشرح"));
+    kth.appendChild(khr); ktbl.appendChild(kth);
+    var ktb = el("tbody");
+    items.forEach(function(q, i) {
+      var tr = el("tr");
+      tr.appendChild(el("td", "cp-kt-n", digits(i + 1, nm)));
+      var tdAns = el("td");
+      var kt = keyText(q, mode, isLtr);
+      if (isLtr || isMostlyLatin(kt)) tdAns.setAttribute("dir", "ltr");
+      appendMathNodes(tdAns, kt, isLtr || isMostlyLatin(kt));
+      tr.appendChild(tdAns);
+      if (showExplain) {
+        var tdEx = el("td");
+        if (q.explanation) appendMathNodes(tdEx, q.explanation, isMostlyLatin(q.explanation));
+        else tdEx.textContent = "—";
+        tr.appendChild(tdEx);
+      }
+      ktb.appendChild(tr);
+    });
+    ktbl.appendChild(ktb);
+    target.appendChild(ktbl);
+    target.appendChild(buildSaudiClosing(ctx, isLtr, true));
+    target.appendChild(el("footer", "cp-foot", isLtr ? "Answer Key — Teacher Copy · Prepared via Wisaa Platform" : "نموذج إجابة خاص بالمعلم — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي"));
+    return paper;
+  }
+  var head = el("header", "cp-head");
+  var topRow = el("div", "cp-head-top");
+  var tWrap = el("div", "cp-head-title");
+  tWrap.appendChild(el("h2", "cp-title", (isLtr ? "Answer Key — " : "مفتاح الإجابة — ") + (sheet.title || "")));
+  if (cleanForm) tWrap.appendChild(el("span", "cp-form", cleanForm));
+  topRow.appendChild(tWrap);
+  topRow.appendChild(buildMonoBrandEl());
+  head.appendChild(topRow);
+  paper.appendChild(head);
+  if (bias.flagged) paper.appendChild(el("p", "cp-bias-warn", bias.warningAr));
+  var list = el("ol", "cp-key");
+  if (isLtr) list.setAttribute("dir", "ltr");
+  items.forEach(function(q, i) {
+    var li = el("li", "cp-key-row");
+    li.appendChild(el("span", "cp-q-num", digits(i + 1, nm)));
+    var body = el("div");
+    var kt = keyText(q, mode, isLtr);
+    var strong = el("strong");
+    appendMathNodes(strong, kt, isLtr || isMostlyLatin(kt));
+    body.appendChild(strong);
+    if (showExplain && q.explanation) {
+      var ex = el("p", "cp-key-ex");
+      appendMathNodes(ex, q.explanation, isMostlyLatin(q.explanation));
+      body.appendChild(ex);
+    }
+    li.appendChild(body);
+    list.appendChild(li);
+  });
+  paper.appendChild(list);
+  paper.appendChild(el("footer", "cp-foot", isLtr ? "Answer Key — Teacher Copy · Prepared via Wisaa Platform" : "مفتاح إجابة خاص بالمعلم — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي"));
+  return paper;
 }
-var target = mountTarget(paper, ctx.border);
-var total = Number(o.total) || items.length;
-if (ctx.isSaudi) {
-target.appendChild(buildSaudiCliche(ctx, { title: sheet.title || "ورقة أسئلة", formBadge, tplTag: "", isKey: true, isLtr, showStudent: false, sections: [], count: items.length, pages: 1, total, mode }));
-var strip = el("div", "cp-key-strip");
-if (isLtr) strip.setAttribute("dir", "ltr");
-var lets = isLtr ? LETTERS_EN : LETTERS_AR;
-items.forEach(function(q, i) {
-var kis = keyIndexes(q);
-var shortAns = kis.length ? kis.map(function(k) {
-return lets[k] || String(k + 1);
-}).join("،") : keyText(q, mode, isLtr).slice(0, 14);
-strip.appendChild(el("span", "", digits(i + 1, numMode(mode, isLtr)) + "-" + shortAns));
-});
-target.appendChild(strip);
-var ktbl = el("table", "cp-key-table");
-var kth = el("thead");
-var khr = el("tr");
-khr.appendChild(el("th", "", isLtr ? "Q." : "السؤال"));
-khr.appendChild(el("th", "", isLtr ? "Correct Answer" : "الإجابة الصحيحة"));
-if (showExplain) khr.appendChild(el("th", "", isLtr ? "Explanation" : "الشرح"));
-kth.appendChild(khr);
-ktbl.appendChild(kth);
-var ktb = el("tbody");
-items.forEach(function(q, i) {
-var tr = el("tr");
-tr.appendChild(el("td", "cp-kt-n", digits(i + 1, numMode(mode, isLtr))));
-var tdAns = el("td");
-var kt = keyText(q, mode, isLtr);
-if (isLtr || isMostlyLatin(kt)) tdAns.setAttribute("dir", "ltr");
-appendMathNodes(tdAns, kt, isLtr || isMostlyLatin(kt));
-tr.appendChild(tdAns);
-if (showExplain) {
-var tdEx = el("td");
-if (q.explanation) appendMathNodes(tdEx, q.explanation, isMostlyLatin(q.explanation));
-else tdEx.textContent = "—";
-tr.appendChild(tdEx);
+
+// ============================================================================
+// Pure-JS ISO/IEC 18004 QR Code SVG DOM Builder (Byte Mode, ECC M, v1-6)
+// Zero external dependencies, pure DOM SVG nodes, crisp vector QR for print/PDF.
+// ============================================================================
+var QR_EXP = new Uint8Array(512), QR_LOG = new Uint8Array(256);
+(function() {
+  var x = 1;
+  for (var i = 0; i < 255; i++) {
+    QR_EXP[i] = x; QR_LOG[x] = i;
+    x <<= 1; if (x & 0x100) x ^= 0x11d;
+  }
+  for (var j = 255; j < 512; j++) QR_EXP[j] = QR_EXP[j - 255];
+})();
+function qrGfMul(a, b) { return a === 0 || b === 0 ? 0 : QR_EXP[QR_LOG[a] + QR_LOG[b]]; }
+function qrRsEncode(data, ecCount) {
+  var poly = [1];
+  for (var i = 0; i < ecCount; i++) {
+    var next = new Array(poly.length + 1).fill(0), f = QR_EXP[i];
+    for (var j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= qrGfMul(poly[j], f); }
+    poly = next;
+  }
+  var rem = new Uint8Array(ecCount);
+  for (var d = 0; d < data.length; d++) {
+    var fac = data[d] ^ rem[0];
+    rem.copyWithin(0, 1); rem[ecCount - 1] = 0;
+    if (fac !== 0) for (var k = 0; k < ecCount; k++) rem[k] ^= qrGfMul(poly[k + 1], fac);
+  }
+  return rem;
 }
-ktb.appendChild(tr);
-});
-ktbl.appendChild(ktb);
-target.appendChild(ktbl);
-target.appendChild(buildSaudiClosing(ctx, isLtr, true));
-target.appendChild(el("footer", "cp-foot", "نموذج إجابة خاص بالمعلم — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي"));
-return paper;
+var QR_VERSIONS_M = [
+  [1, 21, 16, 10, 1, []],
+  [2, 25, 28, 16, 1, [6, 18]],
+  [3, 29, 44, 26, 1, [6, 22]],
+  [4, 33, 64, 18, 2, [6, 26]],
+  [5, 37, 86, 24, 2, [6, 30]],
+  [6, 41, 108, 16, 4, [6, 34]]
+];
+var QR_FORMAT_M = [0x5412, 0x5125, 0x5E7C, 0x5B4B, 0x45F9, 0x40CE, 0x4F97, 0x4AA0];
+function encodeQrMatrix(text) {
+  var raw = typeof TextEncoder !== "undefined"
+    ? new TextEncoder().encode(String(text || "").slice(0, 104))
+    : (function(str) { var a = new Uint8Array(str.length); for (var z = 0; z < str.length; z++) a[z] = str.charCodeAt(z) & 255; return a; })(String(text || "").slice(0, 104));
+  var spec = QR_VERSIONS_M[QR_VERSIONS_M.length - 1];
+  for (var si = 0; si < QR_VERSIONS_M.length; si++) { if (raw.length + 2 <= QR_VERSIONS_M[si][2]) { spec = QR_VERSIONS_M[si]; break; } }
+  var size = spec[1], totalData = spec[2], ecPerBlock = spec[3], numBlocks = spec[4], alignCenters = spec[5];
+  var payload = raw.subarray(0, Math.min(raw.length, totalData - 2));
+  var bits = [];
+  var pushBits = function(val, len) { for (var b = len - 1; b >= 0; b--) bits.push((val >> b) & 1); };
+  pushBits(4, 4); pushBits(payload.length, 8);
+  for (var pi = 0; pi < payload.length; pi++) pushBits(payload[pi], 8);
+  var maxBits = totalData * 8;
+  for (var t = 0; t < 4 && bits.length < maxBits; t++) bits.push(0);
+  while (bits.length % 8 !== 0) bits.push(0);
+  var dataBytes = new Uint8Array(totalData);
+  for (var bi = 0; bi < bits.length / 8; bi++) {
+    var v = 0; for (var k = 0; k < 8; k++) v = (v << 1) | bits[bi * 8 + k];
+    dataBytes[bi] = v;
+  }
+  var padIdx = bits.length / 8, padToggle = 0;
+  while (padIdx < totalData) dataBytes[padIdx++] = padToggle++ % 2 === 0 ? 0xEC : 0x11;
+  var blockLen = totalData / numBlocks, dataBlocks = [], ecBlocks = [];
+  for (var b = 0; b < numBlocks; b++) {
+    var blk = dataBytes.subarray(b * blockLen, (b + 1) * blockLen);
+    dataBlocks.push(blk); ecBlocks.push(qrRsEncode(blk, ecPerBlock));
+  }
+  var codewords = [];
+  for (var ci = 0; ci < blockLen; ci++) for (var db = 0; db < numBlocks; db++) codewords.push(dataBlocks[db][ci]);
+  for (var ei = 0; ei < ecPerBlock; ei++) for (var eb = 0; eb < numBlocks; eb++) codewords.push(ecBlocks[eb][ei]);
+  var mod = new Uint8Array(size * size), isFunc = new Uint8Array(size * size);
+  var setFunc = function(r, c, dark) {
+    if (r < 0 || c < 0 || r >= size || c >= size) return;
+    mod[r * size + c] = dark ? 1 : 0; isFunc[r * size + c] = 1;
+  };
+  var drawFinder = function(r0, c0) {
+    for (var dr = -1; dr <= 7; dr++) for (var dc = -1; dc <= 7; dc++) {
+      var inO = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+      setFunc(r0 + dr, c0 + dc, inO && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)));
+    }
+  };
+  drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+  for (var ti = 8; ti < size - 8; ti++) { setFunc(6, ti, ti % 2 === 0); setFunc(ti, 6, ti % 2 === 0); }
+  for (var ai = 0; ai < alignCenters.length; ai++) for (var aj = 0; aj < alignCenters.length; aj++) {
+    var ar = alignCenters[ai], ac = alignCenters[aj];
+    if ((ar === 6 && ac === 6) || (ar === 6 && ac === size - 7) || (ar === size - 7 && ac === 6)) continue;
+    for (var dr = -2; dr <= 2; dr++) for (var dc = -2; dc <= 2; dc++) setFunc(ar + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+  }
+  setFunc(size - 8, 8, 1);
+  for (var fi = 0; fi <= 8; fi++) if (fi !== 6) { setFunc(8, fi, 0); setFunc(fi, 8, 0); }
+  for (var fj = 0; fj < 8; fj++) { setFunc(8, size - 1 - fj, 0); if (fj < 7) setFunc(size - 1 - fj, 8, 0); }
+  var bitIdx = 0, totalBits = codewords.length * 8;
+  for (var right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    var upward = ((right + 1) & 2) === 0;
+    for (var vert = 0; vert < size; vert++) {
+      var r = upward ? (size - 1 - vert) : vert;
+      for (var step = 0; step < 2; step++) {
+        var c = right - step;
+        if (isFunc[r * size + c]) continue;
+        var bit = 0;
+        if (bitIdx < totalBits) { bit = (codewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1; bitIdx++; }
+        mod[r * size + c] = bit;
+      }
+    }
+  }
+  var maskCond = function(k, r, c) {
+    if (k === 0) return (r + c) % 2 === 0;
+    if (k === 1) return r % 2 === 0;
+    if (k === 2) return c % 3 === 0;
+    if (k === 3) return (r + c) % 3 === 0;
+    if (k === 4) return (((r >> 1) + Math.floor(c / 3)) % 2) === 0;
+    if (k === 5) return ((r * c) % 2 + (r * c) % 3) === 0;
+    if (k === 6) return (((r * c) % 2 + (r * c) % 3) % 2) === 0;
+    return (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+  };
+  var best = null, bestScore = Infinity;
+  for (var mk = 0; mk < 8; mk++) {
+    var g = mod.slice();
+    for (var gr = 0; gr < size; gr++) for (var gc = 0; gc < size; gc++) if (!isFunc[gr * size + gc] && maskCond(mk, gr, gc)) g[gr * size + gc] ^= 1;
+    var fmt = QR_FORMAT_M[mk];
+    var fb = function(pos) { return (fmt >> pos) & 1; };
+    for (var m0 = 0; m0 <= 5; m0++) g[8 * size + m0] = fb(14 - m0);
+    g[8 * size + 7] = fb(8); g[8 * size + 8] = fb(7); g[7 * size + 8] = fb(6);
+    for (var m1 = 0; m1 <= 5; m1++) g[(5 - m1) * size + 8] = fb(5 - m1);
+    for (var m2 = 0; m2 < 8; m2++) g[8 * size + (size - 8 + m2)] = fb(7 - m2);
+    for (var m3 = 0; m3 < 7; m3++) g[(size - 1 - m3) * size + 8] = fb(14 - m3);
+    var p = 0, dark = 0;
+    for (var pr = 0; pr < size; pr++) {
+      var runR = 1;
+      for (var pc = 1; pc < size; pc++) {
+        if (g[pr * size + pc] === g[pr * size + pc - 1]) runR++;
+        else { if (runR >= 5) p += 3 + (runR - 5); runR = 1; }
+      }
+      if (runR >= 5) p += 3 + (runR - 5);
+    }
+    for (var pc2 = 0; pc2 < size; pc2++) {
+      var runC = 1;
+      for (var pr2 = 1; pr2 < size; pr2++) {
+        if (g[pr2 * size + pc2] === g[(pr2 - 1) * size + pc2]) runC++;
+        else { if (runC >= 5) p += 3 + (runC - 5); runC = 1; }
+      }
+      if (runC >= 5) p += 3 + (runC - 5);
+    }
+    for (var br = 0; br < size - 1; br++) for (var bc = 0; bc < size - 1; bc++) {
+      var bv = g[br * size + bc];
+      if (bv === g[br * size + bc + 1] && bv === g[(br + 1) * size + bc] && bv === g[(br + 1) * size + bc + 1]) p += 3;
+    }
+    for (var gi = 0; gi < g.length; gi++) dark += g[gi];
+    p += Math.floor(Math.abs((dark * 100) / g.length - 50) / 5) * 10;
+    if (p < bestScore) { bestScore = p; best = g; }
+  }
+  return { size: size, modules: best };
 }
-var head = el("header", "cp-head");
-var topRow = el("div", "cp-head-top");
-var tWrap = el("div", "cp-head-title");
-tWrap.appendChild(el("h2", "cp-title", "مفتاح الإجابة — " + (sheet.title || "")));
-if (cleanForm) tWrap.appendChild(el("span", "cp-form", cleanForm));
-topRow.appendChild(tWrap);
-topRow.appendChild(buildMonoBrandEl());
-head.appendChild(topRow);
-paper.appendChild(head);
-var list = el("ol", "cp-key");
-items.forEach(function(q, i) {
-var li = el("li", "cp-key-row");
-li.appendChild(el("span", "cp-q-num", digits(i + 1, numMode(mode, isLtr))));
-var body = el("div");
-var kt = keyText(q, mode, isLtr);
-var strong = el("strong");
-appendMathNodes(strong, kt, isLtr || isMostlyLatin(kt));
-body.appendChild(strong);
-if (showExplain && q.explanation) {
-var ex = el("p", "cp-key-ex");
-appendMathNodes(ex, q.explanation, isMostlyLatin(q.explanation));
-body.appendChild(ex);
+function buildQrSvgEl(text, px, alt) {
+  var NS = "http://www.w3.org/2000/svg";
+  var q = encodeQrMatrix(text || "https://wisaa.sa");
+  var quiet = 4, full = q.size + quiet * 2;
+  var svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("xmlns", NS);
+  svg.setAttribute("width", String(px || 120));
+  svg.setAttribute("height", String(px || 120));
+  svg.setAttribute("viewBox", "0 0 " + full + " " + full);
+  svg.setAttribute("shape-rendering", "crispEdges");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", String(alt || "رمز QR"));
+  var bg = document.createElementNS(NS, "rect");
+  bg.setAttribute("width", String(full));
+  bg.setAttribute("height", String(full));
+  bg.setAttribute("fill", "#ffffff");
+  svg.appendChild(bg);
+  var d = [];
+  for (var r = 0; r < q.size; r++) for (var c = 0; c < q.size; c++) {
+    if (q.modules[r * q.size + c]) d.push("M" + (c + quiet) + "," + (r + quiet) + "h1v1h-1z");
+  }
+  var path = document.createElementNS(NS, "path");
+  path.setAttribute("d", d.join(""));
+  path.setAttribute("fill", "#000000");
+  svg.appendChild(path);
+  return svg;
 }
-li.appendChild(body);
-list.appendChild(li);
-});
-paper.appendChild(list);
-paper.appendChild(el("footer", "cp-foot", "مفتاح إجابة خاص بالمعلم — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي"));
-return paper;
+
+// ============================================================================
+// School Portfolio (حقيبة المدرسة) — A4 Print/PDF DOM (strictly NO answer keys!)
+// ============================================================================
+function renderSchoolPortfolio(pack, opts) {
+  var p = pack || {};
+  var o = opts || {};
+  var mode = normMode(o.digits);
+  var nm = numMode(mode, false);
+  var wrap = el("div", "cp-portfolio");
+  wrap.setAttribute("dir", "rtl");
+  wrap.setAttribute("data-no-answer-keys", "1");
+
+  // Normalize sections (explicit pack.sections OR auto-grouped from pack.exams)
+  var sections = [];
+  if (Array.isArray(p.sections) && p.sections.length) {
+    sections = p.sections.map(function(sec, idx) {
+      return {
+        id: "sp-sec-" + (idx + 1),
+        title: String(sec.title || ((sec.grade || "") + (sec.subject ? " — " + sec.subject : "")) || ("القسم " + digits(idx + 1, nm))),
+        grade: String(sec.grade || ""),
+        subject: String(sec.subject || ""),
+        exams: Array.isArray(sec.exams) ? sec.exams : []
+      };
+    });
+  } else if (Array.isArray(p.exams) && p.exams.length) {
+    var byKey = {};
+    var order = [];
+    p.exams.forEach(function(ex) {
+      var gr = String(ex && (ex.gradeLabel || ex.grade) || "عام");
+      var sb = String(ex && (ex.subjectLabel || ex.subject) || "متنوع");
+      var k = gr + " — " + sb;
+      if (!byKey[k]) { byKey[k] = { title: k, grade: gr, subject: sb, exams: [] }; order.push(k); }
+      byKey[k].exams.push(ex);
+    });
+    sections = order.map(function(k, idx) {
+      return { id: "sp-sec-" + (idx + 1), title: byKey[k].title, grade: byKey[k].grade, subject: byKey[k].subject, exams: byKey[k].exams };
+    });
+  }
+  var totalExams = sections.reduce(function(s, sec) { return s + sec.exams.length; }, 0);
+  var totalItems = sections.reduce(function(s, sec) {
+    return s + sec.exams.reduce(function(a, ex) {
+      var cnt = Number(ex && ex.questionCount) || (Array.isArray(ex && ex.items) ? ex.items.length : 0);
+      return a + cnt;
+    }, 0);
+  }, 0);
+
+  // Page 1: Cover Page
+  var cover = el("section", "cp-paper cp-sp-cover cp-page-break");
+  var coverTop = el("div", "cp-sp-cover-top");
+  coverTop.appendChild(buildMonoBrandEl());
+  var rawLogo = typeof p.logoDataUrl === "string" ? p.logoDataUrl.trim() : "";
+  if (rawLogo && rawLogo.length <= 22e4 && SAFE_LOGO_RE.test(rawLogo)) {
+    var logoImg = document.createElement("img");
+    logoImg.className = "cp-sh-logo";
+    logoImg.src = rawLogo;
+    logoImg.alt = "";
+    coverTop.appendChild(logoImg);
+  }
+  cover.appendChild(coverTop);
+  cover.appendChild(el("div", "cp-sp-kicker", "حقيبة المدرسة الموثّقة"));
+  cover.appendChild(el("h1", "cp-sp-title", String(p.title || "حقيبة الاختبارات والتدريب المدرسية")));
+  cover.appendChild(el("p", "cp-sp-school", String(p.schoolName || "المدرسة: ........................................")));
+  var metaBits = [p.eduDir, p.term, p.year ? ("العام الدراسي " + digits(p.year, mode)) : ""].filter(Boolean);
+  if (metaBits.length) cover.appendChild(el("p", "cp-sp-meta", metaBits.join(" · ")));
+  var kpis = el("div", "cp-sp-kpis");
+  [
+    ["الأقسام / المواد", digits(sections.length, nm)],
+    ["عدد الاختبارات", digits(totalExams, nm)],
+    ["إجمالي الفقرات", digits(totalItems, nm)]
+  ].forEach(function(pair) {
+    var box = el("div", "cp-sp-kpi");
+    box.appendChild(el("strong", "", pair[1]));
+    box.appendChild(el("span", "", pair[0]));
+    kpis.appendChild(box);
+  });
+  cover.appendChild(kpis);
+  var staffMeta = el("div", "cp-sp-staff");
+  if (p.principal) staffMeta.appendChild(el("div", "", "مدير/ة المدرسة: " + p.principal));
+  if (p.coordinator) staffMeta.appendChild(el("div", "", "المنسّق التربوي: " + p.coordinator));
+  if (staffMeta.childNodes.length) cover.appendChild(staffMeta);
+  cover.appendChild(el("div", "cp-sp-safe-note", "نسخة حقيبة مدرسية عامة — خالية تمامًا من مفاتيح إجابة المعلم وسلالم التصحيح."));
+  cover.appendChild(el("footer", "cp-foot", "أُعدّت عبر منصة وِساع — حقيبة المدرسة للاستخدام المدرسي الداخلي"));
+  wrap.appendChild(cover);
+
+  // Page 2: Clickable Table of Contents
+  var toc = el("section", "cp-paper cp-sp-toc cp-page-break");
+  toc.id = "sp-toc";
+  toc.appendChild(el("h2", "cp-sp-h2", "فهرس حقيبة المدرسة"));
+  var tocList = el("ol", "cp-sp-toc-list");
+  sections.forEach(function(sec, idx) {
+    var li = el("li", "cp-sp-toc-item");
+    var a = el("a", "cp-sp-toc-link", digits(idx + 1, nm) + ". " + sec.title);
+    a.setAttribute("href", "#" + sec.id);
+    li.appendChild(a);
+    li.appendChild(el("span", "cp-sp-toc-cnt", digits(sec.exams.length, nm) + " اختبار"));
+    tocList.appendChild(li);
+  });
+  var invStuLi = el("li", "cp-sp-toc-item");
+  var invStuA = el("a", "cp-sp-toc-link", "بطاقة دعوة الطالب / ولي الأمر (رمز QR مختصر)");
+  invStuA.setAttribute("href", "#sp-card-student");
+  invStuLi.appendChild(invStuA);
+  tocList.appendChild(invStuLi);
+  var invColLi = el("li", "cp-sp-toc-item");
+  var invColA = el("a", "cp-sp-toc-link", "بطاقة دعوة الزميل / المعلم (مستقلة وقابلة للإلغاء)");
+  invColA.setAttribute("href", "#sp-card-colleague");
+  invColLi.appendChild(invColA);
+  tocList.appendChild(invColLi);
+  toc.appendChild(tocList);
+  toc.appendChild(el("footer", "cp-foot", "فهرس تفاعلي قابل للنقر في نسخة PDF — منصة وِساع"));
+  wrap.appendChild(toc);
+
+  // Grade / Subject Exam Index Sections (STRICTLY excluding answer keys!)
+  sections.forEach(function(sec, idx) {
+    var secEl = el("section", "cp-paper cp-sp-sec cp-page-break");
+    secEl.id = sec.id;
+    var topBar = el("div", "cp-sp-sec-head");
+    topBar.appendChild(el("h2", "cp-sp-h2", digits(idx + 1, nm) + ". " + sec.title));
+    var backTop = el("a", "cp-sp-back", "العودة للفهرس");
+    backTop.setAttribute("href", "#sp-toc");
+    topBar.appendChild(backTop);
+    secEl.appendChild(topBar);
+
+    var tbl = el("table", "cp-sp-table");
+    var th = el("thead"), hr = el("tr");
+    ["#", "عنوان الاختبار", "الصف / المادة", "الأسئلة", "الزمن", "رمز الدخول"].forEach(function(h) {
+      hr.appendChild(el("th", "", h));
+    });
+    th.appendChild(hr); tbl.appendChild(th);
+    var tb = el("tbody");
+    sec.exams.forEach(function(ex, ei) {
+      var tr = el("tr");
+      var qCnt = Number(ex && ex.questionCount) || (Array.isArray(ex && ex.items) ? ex.items.length : 0);
+      tr.appendChild(el("td", "cp-kt-n", digits(ei + 1, nm)));
+      tr.appendChild(el("td", "", String((ex && ex.title) || "اختبار")));
+      tr.appendChild(el("td", "", [ex && (ex.gradeLabel || ex.grade || sec.grade), ex && (ex.subjectLabel || ex.subject || sec.subject)].filter(Boolean).join(" — ") || "—"));
+      tr.appendChild(el("td", "cp-kt-n", digits(qCnt, nm)));
+      tr.appendChild(el("td", "cp-kt-n", ex && ex.duration ? digits(ex.duration, mode) : "—"));
+      var codeTd = el("td", "cp-kt-n");
+      var codeVal = String((ex && (ex.shareCode || ex.code)) || "—");
+      var codeSp = el("span", "cp-sp-code", codeVal);
+      codeSp.setAttribute("dir", "ltr");
+      codeTd.appendChild(codeSp);
+      tr.appendChild(codeTd);
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);
+    secEl.appendChild(tbl);
+    var backBot = el("a", "cp-sp-back cp-sp-back--bot", "العودة للفهرس");
+    backBot.setAttribute("href", "#sp-toc");
+    secEl.appendChild(backBot);
+    secEl.appendChild(el("footer", "cp-foot", "حقيبة المدرسة (نسخة خالية من المفاتيح) — منصة وِساع"));
+    wrap.appendChild(secEl);
+  });
+
+  // Final Page: Independent Student & Colleague Invitation Cards with crisp scannable ISO QR SVGs
+  var invPage = el("section", "cp-paper cp-sp-invites");
+  var invHead = el("div", "cp-sp-sec-head");
+  invHead.appendChild(el("h2", "cp-sp-h2", "بطاقات الدعوة المستقلة (روابط مختصرة قابلة للإلغاء)"));
+  var invBack = el("a", "cp-sp-back", "العودة للفهرس");
+  invBack.setAttribute("href", "#sp-toc");
+  invHead.appendChild(invBack);
+  invPage.appendChild(invHead);
+
+  var stuUrl = String(p.studentInviteUrl || p.studentUrl || "https://wisaa.sa/s/student").trim();
+  var colUrl = String(p.colleagueInviteUrl || p.teacherUrl || "https://wisaa.sa/t/colleague").trim();
+  if (!SAFE_LINK_RE.test(stuUrl)) stuUrl = "https://wisaa.sa/s/student";
+  if (!SAFE_LINK_RE.test(colUrl)) colUrl = "https://wisaa.sa/t/colleague";
+
+  if (stuUrl === colUrl) {
+    invPage.appendChild(el("p", "cp-bias-warn", "تنبيه أمني: رابط دعوة الطالب ورابط دعوة الزميل متطابقان — يُنصح بتوليد رابط مستقل لكل فئة."));
+  }
+
+  var cardsGrid = el("div", "cp-sp-cards");
+  var mkInviteCard = function(cfg) {
+    var card = el("article", "cp-sp-card " + cfg.cls);
+    card.id = cfg.id;
+    card.appendChild(el("span", "cp-sp-card-tag", cfg.tag));
+    card.appendChild(el("h3", "cp-sp-card-h", cfg.title));
+    card.appendChild(el("p", "cp-sp-card-desc", cfg.desc));
+    var qrWrap = el("div", "cp-sp-qr");
+    qrWrap.appendChild(buildQrSvgEl(cfg.url, 132, cfg.qrAlt));
+    card.appendChild(qrWrap);
+    var urlLine = el("p", "cp-sp-url");
+    urlLine.setAttribute("dir", "ltr");
+    var link = el("a", "", cfg.url);
+    link.setAttribute("href", cfg.url);
+    urlLine.appendChild(link);
+    card.appendChild(urlLine);
+    if (cfg.code) {
+      var cLine = el("p", "cp-sp-code-line");
+      cLine.appendChild(el("span", "", "رمز الدعوة: "));
+      var bCode = el("strong", "cp-sp-code", cfg.code);
+      bCode.setAttribute("dir", "ltr");
+      cLine.appendChild(bCode);
+      card.appendChild(cLine);
+    }
+    card.appendChild(el("p", "cp-sp-revoke", cfg.revokeNote));
+    return card;
+  };
+  cardsGrid.appendChild(mkInviteCard({
+    id: "sp-card-student",
+    cls: "cp-sp-card--student",
+    tag: "دعوة الطلاب وأولياء الأمور",
+    title: "بطاقة دخول الطالب إلى اختبارات وتدريبات المدرسة",
+    desc: "امسح رمز QR للدخول مباشرة إلى اختبارات الطلاب دون كشف أي بيانات إدارية أو مفاتيح إجابة.",
+    url: stuUrl,
+    code: String(p.studentCode || ""),
+    qrAlt: "رمز QR لدعوة الطالب",
+    revokeNote: "رابط مختصر مخصص للطلاب فقط — قابل للإلغاء والتجديد فورًا من بوابة المدرسة."
+  }));
+  cardsGrid.appendChild(mkInviteCard({
+    id: "sp-card-colleague",
+    cls: "cp-sp-card--colleague",
+    tag: "دعوة المعلمين والزملاء",
+    title: "بطاقة انضمام الزميل إلى مساحة المدرسة",
+    desc: "دعوة مستقلة للمعلمين ومنسّقي المواد للوصول إلى حقيبة المدرسة وبنك الأسئلة المدرسي.",
+    url: colUrl,
+    code: String(p.colleagueCode || ""),
+    qrAlt: "رمز QR لدعوة الزميل",
+    revokeNote: "رابط مختصر خاص بالزملاء فقط ومفصول تمامًا عن رابط الطلاب — قابل للإلغاء من قائد المدرسة."
+  }));
+  invPage.appendChild(cardsGrid);
+  invPage.appendChild(el("footer", "cp-foot", "بطاقات دعوة مستقلة وقابلة للإلغاء — منصة وِساع"));
+  wrap.appendChild(invPage);
+  return wrap;
 }
-window.WisaaPaper = { render, renderKey, keyText, keyIndexes, digits, numMode, appendMathNodes, LETTERS: LETTERS_AR, COLORS, optText, pointsFor };
+
+// ============================================================================
+// Google Forms Apps Script (.gs) Quiz Builder — 0 B in worker.js
+// ============================================================================
+function buildGoogleFormsAppsScript(sheet, opts) {
+  var s = sheet || {};
+  var o = opts || {};
+  var items = Array.isArray(s.items) ? s.items : [];
+  var isLtr = isEnglishSheet(s);
+  var title = String(s.title || o.title || (isLtr ? "Wisaa Quiz" : "اختبار وِساع"));
+  var desc = [
+    s.subjectLabel || o.subject || "",
+    s.gradeLabel || o.grade || "",
+    isLtr ? "Generated via Wisaa Platform (Google Apps Script)" : "أُنشئ عبر منصة وِساع (سكربت Google Apps Script)"
+  ].filter(Boolean).join(" — ");
+  var ptInfo = resolveItemPoints(items, o.total);
+  var pts = ptInfo.pts;
+
+  var out = [];
+  out.push("/**");
+  out.push(" * Wisaa -> Google Forms Quiz Builder (.gs)");
+  out.push(" * Paste into https://script.google.com and run createWisaaGoogleForm().");
+  out.push(" *");
+  out.push(" * IMPORTANT NOTICE (Post-June 30, 2026 Google Forms API / Publish Policy):");
+  out.push(" * Newly created forms via Apps Script / Google Forms API default to UNPUBLISHED");
+  out.push(" * after June 30, 2026. After running this script, click 'Publish' in Google Forms UI");
+  out.push(" * OR call Google Forms REST API v1 :setPublishSettings:");
+  out.push(" *   setPublishSettings({ publishSettings: { publishState: { isPublished: true, isAcceptingResponses: true } } })");
+  out.push(" */");
+  out.push("function createWisaaGoogleForm() {");
+  out.push("  var form = FormApp.create(" + JSON.stringify(title) + ");");
+  out.push("  form.setIsQuiz(true);");
+  out.push("  form.setCollectEmail(true);");
+  out.push("  form.setDescription(" + JSON.stringify(desc) + ");");
+  out.push("  form.setAcceptingResponses(true);");
+  out.push("  var skipped = [];");
+  out.push("");
+
+  var emitItem = function(q, idx, itemPts, varPfx) {
+    var t = String((q && q.type) || "mcq");
+    var stem = String((q && q.stem) || ("Question " + (idx + 1)));
+    var pInt = Math.max(0, Math.round(Number(itemPts) || 1));
+    var qOpts = Array.isArray(q && q.options) ? q.options : [];
+    var v = varPfx + idx;
+
+    if (t === "reading_comprehension") {
+      out.push("  form.addSectionHeaderItem().setTitle(" + JSON.stringify(stem) + ").setHelpText(" + JSON.stringify(String(q.passage || "")) + ");");
+      var subs = Array.isArray(q.subQuestions) ? q.subQuestions : [];
+      subs.forEach(function(sq, si) {
+        emitItem(sq, si, Number(sq && sq.points) || 1, v + "_sub");
+      });
+      return;
+    }
+    if (t === "true_false") {
+      var tfBool = resolveTfBool(q);
+      var lblT = qOpts[0] ? optText(qOpts[0]) : (isLtr ? "True" : "صواب");
+      var lblF = qOpts[1] ? optText(qOpts[1]) : (isLtr ? "False" : "خطأ");
+      out.push("  var " + v + " = form.addMultipleChoiceItem();");
+      out.push("  " + v + ".setTitle(" + JSON.stringify(stem) + ").setPoints(" + pInt + ").setRequired(true);");
+      out.push("  " + v + ".setChoices([" + v + ".createChoice(" + JSON.stringify(lblT) + ", " + (tfBool === true) + "), " + v + ".createChoice(" + JSON.stringify(lblF) + ", " + (tfBool === false) + ")]);");
+      return;
+    }
+    if (t === "multi_select" && qOpts.length) {
+      var cIdx = keyIndexes(q);
+      out.push("  var " + v + " = form.addCheckboxItem();");
+      out.push("  " + v + ".setTitle(" + JSON.stringify(stem) + ").setPoints(" + pInt + ").setRequired(true);");
+      var ch = qOpts.map(function(op, oi) {
+        return v + ".createChoice(" + JSON.stringify(optText(op)) + ", " + (cIdx.indexOf(oi) >= 0) + ")";
+      });
+      out.push("  " + v + ".setChoices([" + ch.join(", ") + "]);");
+      return;
+    }
+    if ((t === "mcq" || t === "harakat_practice" || t === "missing_letter") && qOpts.length) {
+      var mIdx = keyIndexes(q);
+      out.push("  var " + v + " = form.addMultipleChoiceItem();");
+      out.push("  " + v + ".setTitle(" + JSON.stringify(stem) + ").setPoints(" + pInt + ").setRequired(true);");
+      var mch = qOpts.map(function(op, oi) {
+        return v + ".createChoice(" + JSON.stringify(optText(op)) + ", " + (mIdx.indexOf(oi) >= 0) + ")";
+      });
+      out.push("  " + v + ".setChoices([" + mch.join(", ") + "]);");
+      return;
+    }
+    if (t === "short_answer" || t === "fill_blank" || t === "numeric" || t === "counting" || t === "missing_letter") {
+      var helpParts = [];
+      if (q.unit) helpParts.push((isLtr ? "Unit: " : "الوحدة: ") + q.unit);
+      if (q.answerKey != null && q.answerKey !== "") helpParts.push((isLtr ? "Reference key (verify in Quiz): " : "مفتاح مرجعي (للتحقق): ") + String(q.answerKey));
+      out.push("  var " + v + " = form.addTextItem();");
+      out.push("  " + v + ".setTitle(" + JSON.stringify(stem) + ").setPoints(" + pInt + ").setRequired(true);");
+      if (helpParts.length) out.push("  " + v + ".setHelpText(" + JSON.stringify(helpParts.join(" | ")) + ");");
+      return;
+    }
+    if (LONG_TYPES.indexOf(t) >= 0) {
+      var rub = formatRubric(q.rubric, o.digits || "ar", isLtr);
+      out.push("  var " + v + " = form.addParagraphTextItem();");
+      out.push("  " + v + ".setTitle(" + JSON.stringify(stem) + ").setPoints(" + pInt + ").setRequired(true);");
+      if (rub) out.push("  " + v + ".setHelpText(" + JSON.stringify(rub) + ");");
+      return;
+    }
+    out.push("  // [SKIPPED unsupported type: " + t + "] " + JSON.stringify(stem));
+    out.push("  skipped.push(" + JSON.stringify("[" + t + "] " + stem.slice(0, 80)) + ");");
+  };
+
+  items.forEach(function(q, idx) { emitItem(q, idx, pts[idx], "q"); });
+  out.push("");
+  out.push("  Logger.log('Edit URL: ' + form.getEditUrl());");
+  out.push("  Logger.log('Published/Responder URL: ' + form.getPublishedUrl());");
+  out.push("  Logger.log('Post-June 30, 2026 reminder: publish via UI or REST API setPublishSettings({ publishSettings: { publishState: { isPublished: true, isAcceptingResponses: true } } }).');");
+  out.push("  if (skipped.length) Logger.log('Skipped unsupported items: ' + skipped.join(' | '));");
+  out.push("  return { editUrl: form.getEditUrl(), publishedUrl: form.getPublishedUrl(), skipped: skipped };");
+  out.push("}");
+  return out.join("\n");
+}
+
+window.WisaaPaper = {
+  render: render,
+  renderKey: renderKey,
+  renderInPlaceKey: renderInPlaceKey,
+  checkKeyDistributionBias: checkKeyDistributionBias,
+  renderSchoolPortfolio: renderSchoolPortfolio,
+  buildGoogleFormsAppsScript: buildGoogleFormsAppsScript,
+  keyText: keyText,
+  keyIndexes: keyIndexes,
+  digits: digits,
+  numMode: numMode,
+  appendMathNodes: appendMathNodes,
+  LETTERS: LETTERS_AR,
+  LETTERS_EN: LETTERS_EN,
+  COLORS: COLORS,
+  optText: optText,
+  pointsFor: pointsFor,
+  optionLayoutKind: optionLayoutKind
+};
 })();

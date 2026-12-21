@@ -250,6 +250,8 @@ export function sanitizeCreateItem(q, includeKey) {
     o && typeof o === 'object' ? {id: clip(o.id, 32) || `opt_${i + 1}`, text: clip(o.text, 500)} : {id: `opt_${i + 1}`, text: clip(o, 500)}
   ).filter(o => o.text !== '');
   const clean = {id: clip(q.id, 64), type, q: stem, stem, options, o: options.map(x => x.text), s: clip(q.skillId || q.s || q.unit, 120)};
+  const rawPts = Number(q.points ?? q.marks);
+  if (Number.isFinite(rawPts) && rawPts > 0 && rawPts <= 100) clean.points = Math.round(rawPts * 100) / 100;
   if (q.unit) clean.unit = clip(q.unit, 40);
   if (q.passage) clean.passage = clipM(q.passage, 6000);
   const rawSrc = typeof (q.media?.src || q.img) === 'string' ? String(q.media?.src || q.img).trim() : '';
@@ -354,9 +356,11 @@ export async function handleApi(request, env, ctx, helpers) {
   const rawTot = Number(rawO.total);
   const names = Array.isArray(rawO.names) ? rawO.names.map(s => clip(s, 60)).filter(Boolean).slice(0, 60)
     : (typeof rawO.names === 'string' ? rawO.names.slice(0, 1500).split(/\r?\n|،|,/).map(s => clip(s, 60)).filter(Boolean).slice(0, 60) : []);
+  const qs0 = forms[0].questions;
+  const fallbackTot = qs0.every(q => q.points > 0) ? Math.round(qs0.reduce((s, q) => s + q.points, 0) * 100) / 100 : qs0.length;
   const opts = {
     ...normalizeSaudiPrintOpts({...rawO, logoDataUrl: rawO.logoDataUrl ?? body.logoDataUrl}, {subject: subjectLabel, grade: gradeLabel, term: termLabel || undefined}),
-    total: Number.isFinite(rawTot) && rawTot >= 1 && rawTot <= 1000 ? Math.round(rawTot * 100) / 100 : forms[0].questions.length,
+    total: Number.isFinite(rawTot) && rawTot >= 1 && rawTot <= 1000 ? Math.round(rawTot * 100) / 100 : fallbackTot,
     names,
   };
   const isLtr = /english|step|انجليز|إنجليز/i.test(opts.subject || subjectLabel) || isEnglishQuestions(forms[0].questions);
@@ -385,8 +389,9 @@ export async function handleApi(request, env, ctx, helpers) {
         {missingKeyItems}
       );
     }
+    const svgByPath = opts.inPlaceKey ? await fetchLocalSvgAssets(forms, request, env) : null;
     return binaryRes(buildExamKeyDocx({
-      title, metaLine, modelId: 'create', forms, opts: {...opts, isLtr},
+      title, metaLine, modelId: 'create', forms, opts: {...opts, isLtr}, svgByPath,
       contentStatus: 'مفتاح إجابة من إعداد المعلم — للمعلم فقط', templateOrigin: 'معالج الإنشاء في وِساع',
       approvalStatus: 'للاستخدام المدرسي الداخلي', footerNote: KEY_FOOT, brandLogoSvg: WISAA_MONO_PRINT_SVG,
     }), mime, 'wisaa-create-answer-key.docx');

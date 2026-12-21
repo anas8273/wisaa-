@@ -1206,6 +1206,15 @@
           h('a', {class: 'wisaa-btn wisaa-btn-secondary', href: '/wisaa/exam?code=' + encodeURIComponent(a.shareCode)}, 'افتح رابط اختبار الطالب (', bdiCode(a.shareCode), ')'),
           h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: () => loadAssessmentSubmissions(a.id)}, 'عرض التسليمات والتصحيح اليدوي')));
     });
+    function loadPaperLib() {
+      if (window.WisaaPaper && typeof window.WisaaPaper.buildGoogleFormsAppsScript === 'function') return Promise.resolve(window.WisaaPaper);
+      return new Promise((res, rej) => {
+        const s = document.createElement('script'); s.src = '/wisaa/create-paper.js'; s.async = true;
+        s.onload = () => (window.WisaaPaper ? res(window.WisaaPaper) : rej(new Error('paper')));
+        s.onerror = () => rej(new Error('paper'));
+        document.head.append(s);
+      });
+    }
     $('studio-forms-export-btn')?.addEventListener('click', async e => {
       if (!parsedItems.length) return;
       const btn = e.currentTarget;
@@ -1218,12 +1227,28 @@
       }
       if (!r.ok) return show('studio-saved-out', fail(r));
       const m = r.data.manifest;
+      const pi = m.pointsImpact;
+      const cap = m.capabilitySummary;
+      const kb = cap && cap.docxBytes ? Math.max(1, Math.round(cap.docxBytes / 1024)) : null;
       show('studio-saved-out', h('p', {class: 'wisaa-muted'}, r.data.disclaimerAr),
-        h('p', {}, 'مباشر: ' + m.counts.exportableDirect + ' · تحويل بمراجعة: ' + m.counts.convertedWithReview + ' · مستبعد بإشعار: ' + m.counts.excludedWithNotice),
-        h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: async () => {
-          const z = await api('/api/wisaa/forms/export-package?format=zip', {method: 'POST', raw: true, body: {title: valOrSample('studio-topic'), subject: valOrSample('studio-grade-subject'), questions: parsedItems}});
-          if (z.ok) download(z.blob, 'wisaa-forms-package.zip');
-        }}, 'تنزيل حزمة Forms (Word Quick Import + Manifest JSON)'));
+        h('p', {}, 'مباشر: ' + arNum(m.counts.exportableDirect) + ' · تحويل بمراجعة: ' + arNum(m.counts.convertedWithReview) + ' · مستبعد بإشعار: ' + arNum(m.counts.excludedWithNotice)),
+        pi ? h('p', {class: 'wisaa-muted'}, 'أثر الدرجات — الإجمالي: ' + arNum(pi.totalPoints) + ' · المُصدّر: ' + arNum(pi.exportedPoints) + ' · بمراجعة: ' + arNum(pi.convertedPoints) + ' · مستبعد: ' + arNum(pi.excludedPoints) + (kb ? ' · حجم Word: ' + arNum(kb) + ' ك.ب (الحد 10 م.ب)' : '')) : null,
+        h('div', {class: 'wisaa-actions-row'},
+          h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: async () => {
+            const z = await api('/api/wisaa/forms/export-package?format=zip', {method: 'POST', raw: true, body: {title: valOrSample('studio-topic'), subject: valOrSample('studio-grade-subject'), questions: parsedItems}});
+            if (z.ok) download(z.blob, 'wisaa-forms-package.zip');
+          }}, 'تنزيل حزمة Microsoft Forms (Word + Manifest JSON)'),
+          h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: async ev => {
+            const gb = ev.currentTarget; busy(gb, true);
+            try {
+              const P = await loadPaperLib();
+              const gs = P.buildGoogleFormsAppsScript({title: valOrSample('studio-topic'), subjectLabel: valOrSample('studio-grade-subject'), items: parsedItems}, {});
+              download(new Blob([gs], {type: 'text/plain;charset=utf-8'}), 'wisaa-google-forms.gs');
+              uiToast('تم تنزيل سكربت Google Forms (.gs). تنبيه: بعد 30 يونيو 2026 يلزم النشر اليدوي أو عبر setPublishSettings.', 'ok');
+            } catch {
+              uiToast('تعذّر تحميل مولّد سكربت Google Forms.', 'warn');
+            } finally { busy(gb, false); }
+          }}, 'تصدير سكربت Google Forms (.gs)')));
     });
     async function loadBankQuestions() {
       const r = await api('/api/wisaa/bank/questions');
@@ -1327,16 +1352,67 @@
           rkBox);
       })) : h('p', {class: 'wisaa-muted'}, 'لا توجد اختبارات محفوظة بعد.'));
     });
-    $('forms-tpl-save-btn')?.addEventListener('click', async () => {
-      const r = await api('/api/wisaa/forms/templates', {method: 'POST', body: {title: $('forms-tpl-title').value, duplicateUrl: $('forms-tpl-url').value, visibility: $('forms-tpl-vis').value, subject: $('studio-grade-subject').value, questionMap: parsedItems.map((q, i) => ({formsIndex: i + 1, questionId: q.id || 'q_' + (i + 1), header: q.stem, skillId: q.skillId || 'general'}))}});
-      show('forms-tpl-out', r.ok ? alertBox('حُفظ قالب Forms الموثق.', 'ok') : fail(r));
-    });
-    $('forms-tpl-list-btn')?.addEventListener('click', async () => {
+    const LINK_STATUS_AR = {verified: 'موثّق', unverified: 'غير متحقق', expired: 'منتهي', auth_required: 'يتطلب دخولًا'};
+    const FORMS_PROV_AR = {microsoft_forms: 'Microsoft Forms', google_forms: 'Google Forms'};
+    (function enhanceFormsTplInputs() {
+      const urlInp = $('forms-tpl-url');
+      if (!urlInp || $('forms-tpl-provider')) return;
+      urlInp.placeholder = 'https://forms.office.com/... أو https://docs.google.com/forms/d/.../copy';
+      const grid = urlInp.closest('.wisaa-form-grid');
+      if (!grid) return;
+      const provSel = h('select', {id: 'forms-tpl-provider', class: 'wisaa-input'},
+        h('option', {value: 'auto'}, 'تلقائي (Microsoft / Google Forms)'),
+        h('option', {value: 'microsoft_forms'}, 'Microsoft Forms'),
+        h('option', {value: 'google_forms'}, 'Google Forms'));
+      const respInp = h('input', {id: 'forms-tpl-resp-url', class: 'wisaa-input', placeholder: 'رابط استجابة الطلاب (اختياري — مستقل عن رابط التكرار)'});
+      grid.append(h('label', {}, 'مزوّد النماذج', provSel), h('label', {class: 'wisaa-field-full'}, 'رابط الطلاب (اختياري)', respInp));
+    })();
+    async function loadFormsTemplatesList() {
       const r = await api('/api/wisaa/forms/templates');
       if (!r.ok) return show('forms-tpl-out', fail(r));
       const list = r.data.templates || [];
-      show('forms-tpl-out', list.length ? h('ul', {}, list.map(t => h('li', {}, t.title + ' (' + (VISIBILITY_AR[t.visibility] || t.visibility) + ') — ', bdiCode(t.duplicateUrl)))) : h('p', {class: 'wisaa-muted'}, 'لا توجد قوالب Forms محفوظة.'));
+      if (!list.length) return show('forms-tpl-out', h('p', {class: 'wisaa-muted'}, 'لا توجد قوالب Forms محفوظة.'));
+      show('forms-tpl-out', h('div', {class: 'wisaa-stack'}, list.map(t => {
+        const verTxt = t.lastVerifiedAt ? new Date(t.lastVerifiedAt).toLocaleString('ar-SA') : 'لم يُتحقق بعد';
+        const stTxt = LINK_STATUS_AR[t.linkStatus] || 'غير متحقق';
+        const pvTxt = FORMS_PROV_AR[t.provider] || 'Microsoft Forms';
+        return h('div', {class: 'wisaa-subcard'},
+          h('strong', {}, t.title), ' ',
+          h('span', {class: 'wisaa-badge'}, pvTxt), ' ',
+          h('span', {class: 'wisaa-badge'}, VISIBILITY_AR[t.visibility] || t.visibility), ' ',
+          h('span', {class: 'wisaa-badge'}, stTxt),
+          h('p', {class: 'wisaa-muted'}, 'آخر تحقق: ' + verTxt),
+          h('div', {class: 'wisaa-actions-row'},
+            h('a', {class: 'wisaa-btn wisaa-btn-secondary', href: t.duplicateUrl, target: '_blank', rel: 'noopener noreferrer'}, 'جرّب النسخ'),
+            t.respondentUrl ? h('a', {class: 'wisaa-btn wisaa-btn-ghost', href: t.respondentUrl, target: '_blank', rel: 'noopener noreferrer'}, 'رابط الطلاب') : null,
+            h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: async ev => {
+              const b = ev.currentTarget; busy(b, true);
+              try {
+                const ur = await api('/api/wisaa/forms/templates', {method: 'POST', body: {
+                  id: t.id, title: t.title, duplicateUrl: t.duplicateUrl, respondentUrl: t.respondentUrl || undefined,
+                  provider: t.provider || 'auto', visibility: t.visibility, subject: t.subject || undefined,
+                  grade: t.grade || undefined, questionMap: t.questionMap || [], linkStatus: 'verified', lastVerifiedAt: Date.now(),
+                }});
+                if (!ur.ok) return uiToast(ur.data?.message || 'تعذّر تحديث حالة التحقق.', 'warn');
+                uiToast('تم توثيق صلاحية الرابط وتحديث «آخر تحقق».', 'ok');
+                await loadFormsTemplatesList();
+              } finally { busy(b, false); }
+            }}, 'تأكيد صلاحية الرابط')));
+      })));
+    }
+    $('forms-tpl-save-btn')?.addEventListener('click', async () => {
+      const r = await api('/api/wisaa/forms/templates', {method: 'POST', body: {
+        title: $('forms-tpl-title').value,
+        duplicateUrl: $('forms-tpl-url').value,
+        provider: $('forms-tpl-provider')?.value || 'auto',
+        respondentUrl: ($('forms-tpl-resp-url')?.value || '').trim() || undefined,
+        visibility: $('forms-tpl-vis').value,
+        subject: $('studio-grade-subject').value,
+        questionMap: parsedItems.map((q, i) => ({formsIndex: i + 1, questionId: q.id || 'q_' + (i + 1), header: q.stem, skillId: q.skillId || 'general'})),
+      }});
+      show('forms-tpl-out', r.ok ? alertBox('حُفظ قالب Forms الموثق.', 'ok') : fail(r));
     });
+    $('forms-tpl-list-btn')?.addEventListener('click', loadFormsTemplatesList);
     const OPT_LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي'];
     let selectedBuiltVariantIdx = 0;
     async function downloadBuiltVariant(idx, mode) {
@@ -1813,14 +1889,81 @@
       window.addEventListener('load', mountInitialAnalyticsPreview, {once: true});
     }
     $('noor-analyze-btn').addEventListener('click', () => runNoorTextAnalysis({useSampleDefaults: false}));
+    const formsFileInp = $('forms-file');
+    if (formsFileInp) formsFileInp.setAttribute('accept', '.xlsx,.csv');
+    let lastFormsImportedHeaders = [];
+    const REVIEW_REASON_AR = {
+      missing_response_id: 'استجابة بدون معرّف فريد (Response ID)',
+      duplicate_replay: 'معرّف استجابة مكرر (أُوقِف الاستبدال الصامت)',
+      older_timestamp_file: 'ملف أقدم زمنيًا من آخر استيراد محفوظ',
+    };
+    (function mountFormsDriftPanel() {
+      const card = $('forms-card');
+      if (!card || $('forms-drift-box')) return;
+      const tplSel = h('select', {id: 'forms-drift-tpl', class: 'wisaa-input'}, h('option', {value: ''}, '— اختر قالبًا محفوظًا أو أدخل الأسئلة أدناه —'));
+      const expTa = h('textarea', {id: 'forms-drift-expected', class: 'wisaa-textarea', rows: '3', placeholder: 'عناوين أسئلة القالب المتوقعة (سؤال في كل سطر)'});
+      const impTa = h('textarea', {id: 'forms-drift-headers', class: 'wisaa-textarea', rows: '3', placeholder: 'أعمدة ملف نتائج Microsoft/Google Forms المستورد (عمود في كل سطر — يُعبأ تلقائيًا بعد رفع الملف)'});
+      const driftOut = h('div', {id: 'forms-drift-out', class: 'wisaa-preview-box', 'aria-live': 'polite'});
+      let cachedTemplates = [];
+      const loadBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: async ev => {
+        const b = ev.currentTarget; busy(b, true);
+        try {
+          const tr = await api('/api/wisaa/forms/templates');
+          if (!tr.ok) return show(driftOut, fail(tr));
+          cachedTemplates = tr.data.templates || [];
+          tplSel.replaceChildren(h('option', {value: ''}, cachedTemplates.length ? '— اختر قالبًا محفوظًا —' : '— لا توجد قوالب محفوظة —'),
+            ...cachedTemplates.map(t => h('option', {value: t.id}, t.title + ' (' + (t.questionMap?.length || 0) + ' سؤال)')));
+        } finally { busy(b, false); }
+      }}, 'تحميل قوالبي');
+      tplSel.addEventListener('change', () => {
+        const hit = cachedTemplates.find(t => t.id === tplSel.value);
+        if (hit && Array.isArray(hit.questionMap)) expTa.value = hit.questionMap.map(q => q.formsHeader || q.header || '').filter(Boolean).join('\n');
+      });
+      const runBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: async ev => {
+        const hit = cachedTemplates.find(t => t.id === tplSel.value);
+        const qMap = hit && Array.isArray(hit.questionMap) && hit.questionMap.length
+          ? hit.questionMap
+          : expTa.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map((stem, i) => ({formsIndex: i + 1, formsHeader: stem, questionId: 'q_' + (i + 1)}));
+        const headers = impTa.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        if (!qMap.length || !headers.length) return show(driftOut, alertBox('أدخل خريطة الأسئلة المتوقعة وأعمدة ملف النتائج أولًا.'));
+        const b = ev.currentTarget; busy(b, true);
+        let dr;
+        try {
+          dr = await api('/api/wisaa/forms/drift-check', {method: 'POST', body: {questionMap: qMap, headers}});
+        } finally { busy(b, false); }
+        if (!dr.ok) return show(driftOut, fail(dr));
+        const res = dr.data;
+        show(driftOut,
+          alertBox(res.summaryAr, res.hasDrift ? 'err' : 'ok'),
+          h('ul', {},
+            h('li', {}, 'متطابق: ' + arNum(res.matched?.length || 0)),
+            h('li', {}, 'مُعاد الترتيب: ' + arNum(res.reordered?.length || 0)),
+            h('li', {}, 'معدّل الصياغة: ' + arNum(res.renamed?.length || 0)),
+            h('li', {}, 'محذوف: ' + arNum(res.removed?.length || 0)),
+            h('li', {}, 'مضاف: ' + arNum(res.added?.length || 0)),
+            h('li', {}, 'مكرر العنوان: ' + arNum(res.duplicateHeaders?.length || 0))));
+      }}, 'فحص انجراف الأعمدة (Drift Check)');
+      card.append(h('details', {id: 'forms-drift-box', class: 'wisaa-details wisaa-mt'},
+        h('summary', {}, 'فحص انجراف أعمدة Microsoft / Google Forms قبل تحليل المهارات'),
+        h('div', {class: 'wisaa-stack wisaa-mt'},
+          h('div', {class: 'wisaa-actions-row'}, tplSel, loadBtn),
+          h('label', {}, 'الأسئلة المتوقعة (من القالب)', expTa),
+          h('label', {}, 'أعمدة ملف النتائج المستورد', impTa),
+          h('div', {class: 'wisaa-actions-row'}, runBtn),
+          driftOut)));
+    })();
     $('forms-match-btn').addEventListener('click', async e => {
-      const f = $('forms-file').files[0]; if (!f) return show('forms-out', alertBox('اختر ملف نتائج Forms.'));
+      const f = $('forms-file').files[0]; if (!f) return show('forms-out', alertBox('اختر ملف نتائج Microsoft Forms (.xlsx) أو Google Forms (.csv).'));
       const roster = $('forms-roster').value.split(/\r?\n/).map(l => l.split(/[,،]/).map(x => x.trim())).filter(x => x[0]).map(([name, email]) => ({name, email: email || ''}));
+      const isCsv = /\.csv$/i.test(f.name || '') || f.type === 'text/csv';
       const btn = e.currentTarget;
       busy(btn, true);
       let r;
       try {
-        r = await api('/api/wisaa/import/forms', {method: 'POST', body: {fileBase64: await fileToBase64(f), roster, maxScore: Number($('forms-max').value) || null, persist: Boolean(me && $('noor-persist')?.checked)}});
+        const body = isCsv
+          ? {csvText: await f.text(), provider: 'google_forms', roster, maxScore: Number($('forms-max').value) || null, persist: Boolean(me && $('noor-persist')?.checked)}
+          : {fileBase64: await fileToBase64(f), roster, maxScore: Number($('forms-max').value) || null, persist: Boolean(me && $('noor-persist')?.checked)};
+        r = await api('/api/wisaa/import/forms', {method: 'POST', body});
       } catch {
         return show('forms-out', alertBox('تعذر قراءة ملف Forms؛ تحقق من الملف وأعد المحاولة.'));
       } finally {
@@ -1828,12 +1971,16 @@
       }
       if (!r.ok) return show('forms-out', fail(r));
       const d = r.data;
+      if (Array.isArray(d.headers) && d.headers.length) {
+        lastFormsImportedHeaders = d.headers;
+        if ($('forms-drift-headers')) $('forms-drift-headers').value = d.headers.join('\n');
+      }
       const fs = d.analysis?.stats || {};
       if (d.analysis) {
         lastAnalysisPayload = {
           sourceType: 'forms_import',
           sourceRef: d.persisted?.importId || ('forms-' + new Date().toISOString().slice(0, 10)),
-          title: 'خطة وتقرير متابعة نتائج Microsoft Forms',
+          title: d.provider === 'google_forms' ? 'خطة وتقرير متابعة نتائج Google Forms' : 'خطة وتقرير متابعة نتائج Microsoft Forms',
           cohortSummary: d.analysis,
           supportStudents: (d.groups?.support || []).map(x => ({...x, weaknessSkills: []})),
           averageStudents: d.groups?.average || [],
@@ -1842,15 +1989,18 @@
         };
         if ($('analytics-connect-btn')) $('analytics-connect-btn').disabled = false;
       }
+      const revList = Array.isArray(d.needsReview) ? d.needsReview : [];
       show('forms-out',
         h('p', {class: 'wisaa-muted'}, d.disclaimerAr),
         h('ul', {},
+          h('li', {}, 'المصدر: ' + (d.provider === 'google_forms' ? 'Google Forms (CSV)' : 'Microsoft Forms (Excel)') + (d.maxScore ? ' · الدرجة العظمى: ' + arNum(d.maxScore) : '')),
           h('li', {}, 'مطابق: ' + arNum(d.matchedCount)),
           h('li', {}, 'محاولات مكررة: ' + arNum(d.duplicateCount)),
           h('li', {}, 'غير مطابق للكشف: ' + arNum(d.unmatchedCount)),
           h('li', {}, 'أسماء ملتبسة تحتاج قرارك: ' + arNum(d.ambiguousCount)),
           h('li', {}, 'لم يسلّم (لم يُرصد — دون صفر): ' + arNum(d.notSubmittedCount) + (d.notSubmitted.length ? ' (' + d.notSubmitted.map(x => x.name).join('، ') + ')' : '')),
           fs.equalWeightPercentMean !== null && fs.equalWeightPercentMean !== undefined ? h('li', {}, 'متوسط النسب (متساوي الوزن): ' + arNum(fs.equalWeightPercentMean) + '٪ | النسبة المجمّعة: ' + arNum(fs.totalPointsRatioPercent) + '٪') : null),
+        revList.length ? alertBox('تنبيهات مراجعة الاستيراد (' + arNum(revList.length) + '): ' + revList.slice(0, 4).map(x => (REVIEW_REASON_AR[x.reason] || x.reason) + (x.row ? ' (صف ' + arNum(x.row) + ')' : '')).join(' · '), 'err') : null,
         d.persisted ? h('p', {class: 'wisaa-muted'}, d.persisted.reimport ? 'ملف نتائج Forms نفسه مستورد سابقًا؛ لم يتكرر.' : 'حُفظ استيراد نتائج Forms.') : null);
     });
     let selectedCertTheme = 'sapphire', certPreviewLoaded = false;

@@ -29,6 +29,8 @@ const CONVERTED_WITH_REVIEW_TYPES = new Set([
 const LONG_TEXT_TYPES = new Set(['essay', 'guided_writing', 'rewrite']);
 const CHOICE_SINGLE_TYPES = new Set(['mcq', 'true_false', 'harakat_practice']);
 const RANKING_TYPES = new Set(['word_order', 'sentence_order']);
+export const MAX_QUICK_IMPORT_BYTES = 10 * 1024 * 1024;
+const ALLOWED_LINK_STATUSES = new Set(['verified', 'unverified', 'expired', 'auth_required']);
 const ALLOWED_VISIBILITIES = new Set(['private', 'school', 'community']);
 const OPTION_LETTERS_AR = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي'];
 
@@ -179,6 +181,9 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
   const docxSections = [];
   let currentGeneralLines = [];
   let formsIndex = 0;
+  let totalPoints = 0, directPoints = 0, convertedPoints = 0, excludedPoints = 0;
+  const ptsOf = x => (Number.isFinite(Number(x?.points)) && Number(x.points) > 0 ? Number(x.points) : 1);
+  const r2 = n => Math.round(n * 100) / 100;
 
   const flushGeneralLines = () => {
     if (currentGeneralLines.length) {
@@ -203,12 +208,16 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
     const typeMeta = TYPE_META_BY_ID.get(qtype);
 
     if (!typeMeta || typeMeta.supportsFormsExport !== true) {
+      const exPts = ptsOf(q);
+      totalPoints += exPts;
+      excludedPoints += exPts;
       excludedWithNotice.push({
         sourceIndex: i + 1,
         questionId: qid,
         type: qtype || 'unknown',
         typeNameAr: typeMeta?.nameAr || 'نوع غير معروف',
         stem: clip(q.stem, 200),
+        points: exPts,
         skillId,
         version,
         reason: typeMeta ? 'unsupported_by_forms_quick_import' : 'unknown_question_type',
@@ -238,6 +247,7 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
       if (q.passage) readingLines.push(`النص القرائي: ${clip(q.passage, 6000)}`);
 
       const emittedIndices = [];
+      let subPtsSum = 0;
       for (const sq of subs) {
         if (questionMapEntries.length >= 300) {
           throw new WisaaError(422, 'forms_export_too_large', 'إجمالي البنود المولدة يتجاوز الحد الأقصى المسموح (300 بند).');
@@ -245,6 +255,8 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
         const subType = String(sq.type || 'mcq');
         const subOpts = normalizeOptionsList(sq.options, subType);
         const subFormsType = inferFormsQuestionType(subType, subOpts);
+        const sqPts = ptsOf(sq);
+        subPtsSum += sqPts;
         formsIndex += 1;
         emittedIndices.push(formsIndex);
 
@@ -271,7 +283,7 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
           skillId: subSkillId,
           skills: Object.freeze([...subSkills]),
           version,
-          points: Number(sq.points ?? 1),
+          points: sqPts,
           answerKey: sq.answerKey ?? null,
           answerKeyText: resolveAnswerKeyText(sq, subOpts),
           options: Object.freeze(subOpts.map(o => Object.freeze({ id: o.id, text: o.text }))),
@@ -279,6 +291,8 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
           conversionNoteAr: reviewNoteAr,
         }));
       }
+      totalPoints += subPtsSum;
+      convertedPoints += subPtsSum;
 
       docxSections.push({
         heading: `قسم الفهم القرائي (الأسئلة ${emittedIndices[0]}–${emittedIndices[emittedIndices.length - 1]})`,
@@ -317,6 +331,10 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
       rubric: q.rubric,
     }));
 
+    const qPts = ptsOf(q);
+    totalPoints += qPts;
+    if (needsReview) convertedPoints += qPts;
+    else directPoints += qPts;
     const mapEntry = Object.freeze({
       formsIndex,
       formsHeader: cleanStem,
@@ -328,7 +346,7 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
       skillId,
       skills: Object.freeze([...skills]),
       version,
-      points: Number(q.points ?? 1),
+      points: qPts,
       answerKey: q.answerKey ?? null,
       answerKeyText: resolveAnswerKeyText(q, normOpts),
       options: Object.freeze(normOpts.map(o => Object.freeze({ id: o.id, text: o.text }))),
@@ -395,7 +413,7 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
     tables: [],
     footerNote: 'تصدير استيراد سريع لـ Microsoft Forms (ملف Word) — ليس واجهة Microsoft Graph آلية',
   });
-
+  if (docxBytes.byteLength > MAX_QUICK_IMPORT_BYTES) throw new WisaaError(413, 'forms_docx_too_large', 'حجم ملف Word يتجاوز 10MB.');
   const manifest = Object.freeze({
     schemaVersion: 'wisaa-forms-interchange-v1',
     title: docTitle,
@@ -412,6 +430,20 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
       convertedWithReview: convertedWithReview.length,
       excludedWithNotice: excludedWithNotice.length,
       formsQuestionsEmitted: questionMap.length,
+    }),
+    pointsImpact: Object.freeze({
+      totalPoints: r2(totalPoints),
+      exportedPoints: r2(directPoints + convertedPoints),
+      convertedPoints: r2(convertedPoints),
+      excludedPoints: r2(excludedPoints),
+    }),
+    capabilitySummary: Object.freeze({
+      supported: exportableDirect.length,
+      converted: convertedWithReview.length,
+      excluded: excludedWithNotice.length,
+      docxBytes: docxBytes.byteLength,
+      maxQuickImportBytes: MAX_QUICK_IMPORT_BYTES,
+      withinSizeLimit: true,
     }),
     exportableDirect,
     convertedWithReview,
@@ -432,35 +464,22 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
   };
 }
 
-/**
- * Strictly validates a duplicatable Microsoft Forms link.
- * Accepts ONLY https://forms.office.com/... or https://forms.microsoft.com/...
- * Rejects javascript:, data:, http:, non-Microsoft domains, embedded credentials, and bare root URLs.
- */
-export function validateMicrosoftFormsUrl(rawUrl) {
+export function validateFormsTemplateUrl(rawUrl, provider = 'auto') {
   const s = String(rawUrl ?? '').trim();
-  if (!s || s.length > 2000) {
-    throw new WisaaError(400, 'invalid_forms_url', 'رابط قالب Microsoft Forms مطلوب ويجب ألا يتجاوز 2000 حرف.');
-  }
-  if (/^\s*(?:javascript|data|vbscript|file|blob):/i.test(s)) {
-    throw new WisaaError(400, 'invalid_forms_url', 'رابط غير آمن؛ يُقبل فقط رابط HTTPS رسمي من Microsoft Forms.');
-  }
+  const mode = String(provider || 'auto').trim().toLowerCase();
+  if (mode !== 'auto' && mode !== 'microsoft_forms' && mode !== 'google_forms') throw new WisaaError(400, 'invalid_forms_provider', 'مزود غير صالح.');
+  if (!s || s.length > 2000 || /^\s*(?:javascript|data|vbscript|file|blob):/i.test(s)) throw new WisaaError(400, 'invalid_forms_url', 'رابط Forms غير صالح.');
   let u;
-  try {
-    u = new URL(s);
-  } catch {
-    throw new WisaaError(400, 'invalid_forms_url', 'صيغة رابط Microsoft Forms غير صالحة.');
-  }
+  try { u = new URL(s); } catch { throw new WisaaError(400, 'invalid_forms_url', 'صيغة رابط Forms غير صالحة.'); }
   const host = u.hostname.toLowerCase();
-  const allowedHost = host === 'forms.office.com' || host === 'forms.microsoft.com';
-  if (u.protocol !== 'https:' || !allowedHost || u.username || u.password) {
-    throw new WisaaError(400, 'invalid_forms_url', 'يُسمح فقط بروابط HTTPS الرسمية من forms.office.com أو forms.microsoft.com.');
+  const isMs = (host === 'forms.office.com' || host === 'forms.microsoft.com') && (u.pathname.length > 1 || Boolean(u.search));
+  const isGg = (host === 'docs.google.com' && /^\/forms\/[^/]+/.test(u.pathname)) || (host === 'forms.gle' && u.pathname.length > 1);
+  if (u.protocol !== 'https:' || u.username || u.password || (mode === 'microsoft_forms' ? !isMs : mode === 'google_forms' ? !isGg : (!isMs && !isGg))) {
+    throw new WisaaError(400, 'invalid_forms_url', 'يُسمح فقط بروابط HTTPS الكاملة لـ Microsoft Forms أو Google Forms.');
   }
-  if (u.pathname.length <= 1 && !u.search) {
-    throw new WisaaError(400, 'invalid_forms_url', 'أدخل رابط القالب أو المشاركة الكامل من Microsoft Forms وليس الصفحة الرئيسية فقط.');
-  }
-  return u.toString();
+  return { url: u.toString(), provider: isGg ? 'google_forms' : 'microsoft_forms' };
 }
+export const validateMicrosoftFormsUrl = rawUrl => validateFormsTemplateUrl(rawUrl, 'microsoft_forms').url;
 
 function normalizeQuestionMapInput(raw) {
   const list = Array.isArray(raw)
@@ -512,6 +531,10 @@ function hasForbiddenPiiKeys(value, depth = 0) {
 
 function rowToFormsTemplate(row) {
   if (!row) return null;
+  const parsed = safeJsonParse(row.question_map_json, []);
+  const wrapped = isPlainObject(parsed) && Array.isArray(parsed.items);
+  const meta = wrapped && isPlainObject(parsed.__meta) ? parsed.__meta : {};
+  const inferredProvider = /docs\.google\.com|forms\.gle/i.test(String(row.duplicate_url || '')) ? 'google_forms' : 'microsoft_forms';
   return {
     id: row.id,
     scopeId: row.scope_id,
@@ -519,10 +542,14 @@ function rowToFormsTemplate(row) {
     title: row.title,
     subject: row.subject ?? null,
     grade: row.grade ?? null,
+    provider: meta.provider || inferredProvider,
     duplicateUrl: row.duplicate_url,
+    respondentUrl: meta.respondentUrl || null,
+    lastVerifiedAt: Number.isFinite(Number(meta.lastVerifiedAt)) ? Number(meta.lastVerifiedAt) : null,
+    linkStatus: ALLOWED_LINK_STATUSES.has(meta.linkStatus) ? meta.linkStatus : 'unverified',
     visibility: row.visibility,
     reviewStatus: row.review_status || 'draft',
-    questionMap: safeJsonParse(row.question_map_json, []) || [],
+    questionMap: wrapped ? parsed.items : (Array.isArray(parsed) ? parsed : []),
     version: Number(row.version) || 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -544,7 +571,14 @@ export async function saveFormsTemplate(db, actor, body, now = Date.now()) {
   if (title.length < 3) {
     throw new WisaaError(400, 'template_title_required', 'اكتب عنوانًا واضحًا لقالب Microsoft Forms (3 أحرف على الأقل).');
   }
-  const duplicateUrl = validateMicrosoftFormsUrl(body.duplicateUrl ?? body.duplicate_url);
+  const { url: duplicateUrl, provider } = validateFormsTemplateUrl(body.duplicateUrl ?? body.duplicate_url, body.provider || 'auto');
+  const rawResp = String(body.respondentUrl ?? body.respondent_url ?? '').trim();
+  const respondentUrl = rawResp ? validateFormsTemplateUrl(rawResp, provider).url : null;
+  if (respondentUrl && respondentUrl === duplicateUrl) throw new WisaaError(400, 'respondent_url_same_as_duplicate', 'رابط الطلاب يجب أن يختلف عن رابط القالب.');
+  const linkStatus = String(body.linkStatus ?? body.link_status ?? 'unverified').trim() || 'unverified';
+  if (!ALLOWED_LINK_STATUSES.has(linkStatus)) throw new WisaaError(400, 'invalid_link_status', 'حالة الرابط غير صالحة.');
+  const rawVer = Number(body.lastVerifiedAt ?? body.last_verified_at);
+  const lastVerifiedAt = Number.isFinite(rawVer) && rawVer > 0 ? Math.trunc(rawVer) : (linkStatus === 'verified' ? ts : null);
   const rawVis = body.visibility ?? (actor.schoolId ? 'school' : 'private');
   if (!ALLOWED_VISIBILITIES.has(rawVis)) {
     throw new WisaaError(400, 'invalid_visibility', 'نطاق الظهور يجب أن يكون private أو school أو community.');
@@ -559,7 +593,10 @@ export async function saveFormsTemplate(db, actor, body, now = Date.now()) {
   const subject = body.subject ? clip(body.subject, 80) : null;
   const grade = body.grade ? clip(body.grade, 80) : null;
   const questionMap = normalizeQuestionMapInput(rawQuestionMap);
-  const questionMapJson = JSON.stringify(questionMap);
+  const hasMeta = provider !== 'microsoft_forms' || respondentUrl || lastVerifiedAt !== null || linkStatus !== 'unverified';
+  const questionMapJson = JSON.stringify(hasMeta
+    ? { __meta: { provider, respondentUrl, lastVerifiedAt, linkStatus }, items: questionMap }
+    : questionMap);
   if (questionMapJson.length > 120000) {
     throw new WisaaError(413, 'question_map_too_large', 'حجم خريطة الأسئلة يتجاوز الحد المسموح (120 كيلوبايت).');
   }
@@ -610,7 +647,7 @@ export async function saveFormsTemplate(db, actor, body, now = Date.now()) {
  * Lists visible Microsoft Forms templates: actor's own scope (respecting private ownership)
  * plus admin-published community templates, with optional subject/grade/visibility filters.
  */
-export async function listFormsTemplates(db, actor, { subject, grade, visibility, reviewStatus, limit = 100 } = {}) {
+export async function listFormsTemplates(db, actor, { subject, grade, visibility, reviewStatus, provider, limit = 100 } = {}) {
   const visCond = actor.admin
     ? "((scope_id=? AND (visibility<>'private' OR owner_id=?)) OR (visibility='community' AND review_status IN ('published','pending_review','flagged')))"
     : "((scope_id=? AND (visibility<>'private' OR owner_id=?)) OR (visibility='community' AND review_status='published'))";
@@ -643,7 +680,8 @@ export async function listFormsTemplates(db, actor, { subject, grade, visibility
     `SELECT * FROM wisaa_forms_templates WHERE ${where.join(' AND ')} ORDER BY updated_at DESC LIMIT ?`
   ).bind(...values).all();
 
-  return (results || []).map(rowToFormsTemplate);
+  const list = (results || []).map(rowToFormsTemplate);
+  return (provider === 'microsoft_forms' || provider === 'google_forms') ? list.filter(t => t.provider === provider) : list;
 }
 
 /**
@@ -673,10 +711,13 @@ export async function moderateFormsTemplate(db, actor, templateId, { reviewStatu
 
 // Standard Microsoft Forms metadata headers (English & Arabic) excluded from question drift comparison.
 const FORMS_METADATA_HEADERS = new Set([
-  'id', 'start time', 'completion time', 'email', 'name', 'last modified time',
+  'id', 'start time', 'completion time', 'email', 'email address', 'username', 'name', 'last modified time',
+  'timestamp', 'score', 'response id',
   'total points', 'quiz feedback', 'language',
-  'المعرف', 'معرف', 'وقت البدء', 'وقت الاكمال', 'وقت الإكمال',
-  'البريد الالكتروني', 'البريد الإلكتروني', 'الاسم', 'اسم الطالب', 'اسم الطالبه', 'اسم الطالبة',
+  'المعرف', 'معرف', 'معرف الاستجابة', 'الطابع الزمني', 'النتيجة', 'النتيجه',
+  'وقت البدء', 'وقت الاكمال', 'وقت الإكمال',
+  'البريد الالكتروني', 'البريد الإلكتروني', 'عنوان البريد الالكتروني', 'عنوان البريد الإلكتروني',
+  'الاسم', 'اسم الطالب', 'اسم الطالبه', 'اسم الطالبة',
   'وقت التعديل الاخير', 'وقت التعديل الأخير', 'اجمالي النقاط', 'إجمالي النقاط',
   'مجموع النقاط', 'الدرجه الكليه', 'الدرجة الكلية', 'ملاحظات الاختبار', 'اللغه', 'اللغة',
 ]);
