@@ -1163,6 +1163,13 @@ export async function generateWisaaQuestions(env, body = {}) {
       return bankResponsePayload(collectCatalogBankResult(params));
     }
 
+    // Saudi curriculum subject x grade compatibility guard BEFORE any live AI call (prevents E1 cross-age fabrication)
+    const gCode = String(gradeId || (/^p[1-6]|^[ms][1-3]$/i.test(grade) ? grade : '') || (/ابتدائي/.test(grade) ? (/رابع/.test(grade) ? 'p4' : /خامس/.test(grade) ? 'p5' : /سادس/.test(grade) ? 'p6' : 'p1') : /متوسط/.test(grade) ? 'm1' : /ثانوي/.test(grade) ? 's1' : '')).toLowerCase();
+    const sKey = String(subjectId || (/كيمياء|chem/i.test(subject) ? 'chemistry' : /فيزياء|phys/i.test(subject) ? 'physics' : /أحياء|احياء|bio/i.test(subject) ? 'biology' : /أعمال|اعمال|قانون|bus/i.test(subject) ? 'business' : /ناقد|crit/i.test(subject) ? 'critical' : /اجتماع|social/i.test(subject) ? 'social' : '')).toLowerCase();
+    if (!sourceText && gCode && sKey && ((['chemistry', 'physics', 'biology', 'business'].includes(sKey) && !gCode.startsWith('s')) || (sKey === 'critical' && gCode.startsWith('p')) || (sKey === 'social' && /^p[1-3]$/.test(gCode)))) {
+      return {ok: true, questions: [], source: 'conflict', conflict: 'subject_grade', matchedCount: 0, requestedCount: count, deficit: count, complete: false, isPartial: true, note: 'المادة المختارة لا تُدرَّس في هذه المرحلة الدراسية وفق المنهج السعودي؛ راجع الصف أو المادة.'};
+    }
+
     // Attempt 1: Official Gemini REST endpoint with 3-key automatic fallback (GEMINI_API_KEY -> GEMINI_API_KEY_2 -> GEMINI_API_KEY_3)
     const geminiKeys = [env?.GEMINI_API_KEY, env?.GEMINI_API_KEY_2, env?.GEMINI_API_KEY_3]
       .map(k => (typeof k === 'string' ? k.trim() : ''))

@@ -268,9 +268,9 @@ html[data-theme="dark"] .wisaa-search-dialog { background: rgba(0, 0, 0, 0.74); 
 .wisaa-gsearch-item small { display: block; color: var(--w-mute); font-size: 0.8rem; font-weight: 500; }
 .wisaa-gsearch-group { margin: 8px 4px 0; font-size: 0.78rem; font-weight: 700; color: var(--w-mute); }
 
-/* ---------- Bottom Nav & Mobile Ergonomics (<= 1023px) ---------- */
+/* ---------- Bottom Nav & Mobile Ergonomics (<= 1024px) ---------- */
 .wisaa-bnav { display: none; }
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
   .wisaa-app .wisaa-cmd-nav { display: none; }
   .wisaa-drawer-toggle { display: inline-flex; }
   .wisaa-top-spacer { display: block; }

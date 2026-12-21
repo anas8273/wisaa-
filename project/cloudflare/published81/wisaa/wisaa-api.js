@@ -8,7 +8,7 @@ import {isEnglishModel, renderMathHtml} from './doc-math-qr.mjs';
 import {MODELS as CATALOG_MODELS, STAGES as CATALOG_STAGES, GRADES as CATALOG_GRADES, modelById, fullItem} from './catalog-lib.mjs';
 import {
   WISAA_TRACKS, QUESTION_TYPES, WISAA_EXAM_FAMILIES, WISAA_AUTHOR_SOURCES, WISAA_SECONDARY_TRACKS,
-  buildExternalAiPrompt, parseExternalAiResponse, buildMultiFormAssessment,
+  buildExternalAiPrompt, parseExternalAiResponse, buildMultiFormAssessment, validateQuestionRecord,
 } from './content-engine.mjs';
 import {applyRubricGrade, processOmrStrip} from './grading-engine.mjs';
 import {decodePng, readOmrSheet, toStripInput} from './omr-image.mjs';
@@ -314,12 +314,29 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     }
     const stage3b = {
       '/api/wisaa/content/compare-variants': b => compareExamVariants(b.formA ?? b.a, b.formB ?? b.b),
-      '/api/wisaa/content/nl-edit': b => applyNaturalLanguageEdit(b.draft, b.command, {...(b.opts || {}), env}),
+      '/api/wisaa/content/nl-edit': async b => {
+        const o = b.opts && typeof b.opts === 'object' ? {...b.opts} : {};
+        if (o.useAi) {
+          const a = await teacher(request, env, ctx, previous, true);
+          const now = nowMs(request, env);
+          if (env?.DB) {
+            const ent = await resolveEntitlements(env.DB, a, env, now);
+            if (ent.tier === 'expired' || ent.aiDailyLimit <= 0) throw new WisaaError(403, 'plan_expired_generation_locked', 'جدّد اشتراكك لتفعيل التعديل بالذكاء الاصطناعي.');
+            await consumeContentGenerateQuota(env.DB, a.scopeId, ent.aiDailyLimit, now, {isGuest: false});
+          }
+          o.env = env;
+        } else {
+          o.useAi = false;
+          delete o.env;
+        }
+        return applyNaturalLanguageEdit(b.draft, b.command, o);
+      },
       '/api/wisaa/references/preview': b => previewAuthorizedReference(b),
     }[path];
     if (stage3b && method === 'POST') {
       sameOriginCookieWrite(request);
-      return jsonRes(await stage3b(await readJson(request, 512 * 1024)));
+      const out = await stage3b(await readJson(request, 512 * 1024));
+      return jsonRes(out, out && out.ok === false && !out.needsClarification ? 422 : 200);
     }
     if (path === '/api/wisaa/grading/rubric' && method === 'POST') { const b = await readJson(request, 65536); return jsonRes(applyRubricGrade(b.submission, b.rubricScores, 'teacher', b.reason)); }
     if ((path === '/api/wisaa/omr/sheet.svg' || path === '/api/wisaa/omr/print') && method === 'GET') {
@@ -443,6 +460,13 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const mergedOpts = {...opts, isLtr, explain: b.includeExplain !== false};
       const metaLine = [opts.grade, opts.subject, formObj.formId ? `معرّف المطابقة: ${formObj.formId}` : ''].filter(Boolean).join(' · ');
       const docTitle = String(b.title || 'اختبار — منصة وِساع').slice(0, 160);
+      if (b.mode === 'key') {
+        const bad = qs.filter(q => {
+          const r = validateQuestionRecord({type: q.type || 'mcq', stem: q.q || q.stem || 'سؤال', options: q.o || q.options || [], answerKey: q.answerKey ?? (Number.isInteger(q.key) ? `opt_${q.key + 1}` : null)});
+          return !r.valid && r.errors.some(e => e.includes('answer_key'));
+        });
+        if (bad.length) throw new WisaaError(422, 'incomplete_answer_key', 'أكمل مفاتيح الإجابة الموضوعية قبل تصدير نموذج الإجابة.');
+      }
       const bytes = b.mode === 'key'
         ? buildExamKeyDocx({
             title: docTitle,
@@ -451,6 +475,7 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
             forms: [formObj],
             opts: mergedOpts,
             brandLogoSvg: WISAA_LOGO_MONO_PRINT_SVG,
+            svgByPath,
           })
         : buildExamSheetDocx({
             title: docTitle,
@@ -760,8 +785,8 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       if (b.modelId && (!Array.isArray(b.questions) || !b.questions.length)) {
         const mObj = modelById(String(b.modelId));
         if (!mObj) throw new WisaaError(404, 'model_not_found', 'النموذج المحدد غير موجود في البنك.');
-        const qs = (mObj.items || []).map(id => fullItem(id)).filter(it => it && it.q && Array.isArray(it.o) && it.o.length >= 2).slice(0, 20)
-          .map(it => ({stem: String(it.q).slice(0, 400), options: it.o.slice(0, 6).map(x => String(x).slice(0, 200)), answer: Number.isInteger(it.c) ? it.c : 0}));
+        const qs = (mObj.items || []).map(id => fullItem(id)).filter(it => it && it.q && Array.isArray(it.o) && it.o.length >= 2 && Number.isInteger(it.c) && it.c >= 0 && it.c < it.o.length).slice(0, 20)
+          .map(it => ({stem: String(it.q).slice(0, 400), options: it.o.slice(0, 6).map(x => String(x).slice(0, 200)), answer: it.c}));
         if (!qs.length) throw new WisaaError(422, 'model_empty', 'لا توجد أسئلة اختيار من متعدد قابلة للإطلاق في هذا النموذج.');
         payload = {title: String(b.title || mObj.title || 'جلسة صفية حية').slice(0, 120), questions: qs};
       } else if (b.assessmentId && (!Array.isArray(b.questions) || !b.questions.length)) {
@@ -1230,6 +1255,6 @@ function renderPrintView(model) {
     issuedAt: model.issuedAt || '',
     monochromePrint: true,
   });
-  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escHtml(model.title)}</title><link rel="stylesheet" href="/wisaa/wisaa-ui.css?v=20261218a"><script src="/wisaa/catalog-sheet.js?v=20261218a" defer></script></head>
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escHtml(model.title)}</title><link rel="stylesheet" href="/wisaa/wisaa-ui.css?v=20261221a"><script src="/wisaa/catalog-sheet.js?v=20261221a" defer></script></head>
 <body class="wisaa-print-doc" data-auto-print="0"><div class="wisaa-print-bar" role="region" aria-label="أدوات الطباعة"><button type="button" id="sh-print" class="wisaa-btn wisaa-btn-primary">اطبع / احفظ PDF</button><a href="/wisaa/reports" class="wisaa-btn wisaa-btn-ghost">العودة للتقارير</a></div>${docHeader}${model.subtitle ? `<p class="wisaa-muted">${renderMathHtml(model.subtitle)}</p>` : ''}${sections}${tables}</body></html>`;
 }

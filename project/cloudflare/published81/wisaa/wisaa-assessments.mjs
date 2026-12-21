@@ -668,13 +668,6 @@ export function stripQuestionForStudent(item) {
   if (item.unit) out.unit = item.unit;
   if (item.letter) out.letter = item.letter;
   if (item.strokeHint) out.strokeHint = item.strokeHint;
-  if (Array.isArray(item.rubric)) {
-    out.rubric = item.rubric.map(r => ({
-      criterion: r.criterion || r.name || '',
-      max: Number(r.max ?? 0),
-      ...(r.descriptor ? { descriptor: r.descriptor } : {}),
-    }));
-  }
   if (Array.isArray(item.subQuestions)) {
     out.subQuestions = item.subQuestions.map(sq => ({
       id: sq.id,
@@ -687,13 +680,6 @@ export function stripQuestionForStudent(item) {
           : { id: o.id || `opt_${idx + 1}`, text: String(o.text ?? '') })),
       } : {}),
       ...(sq.unit ? { unit: sq.unit } : {}),
-      ...(Array.isArray(sq.rubric) ? {
-        rubric: sq.rubric.map(r => ({
-          criterion: r.criterion || r.name || '',
-          max: Number(r.max ?? 0),
-          ...(r.descriptor ? { descriptor: r.descriptor } : {}),
-        })),
-      } : {}),
     }));
   }
   if (isPlainObject(item.nodes)) {
@@ -4062,10 +4048,11 @@ export async function extractAssessmentLivePayload(db, actor, assessmentId, { ti
         }
       }
     }
+    if (ansIdx < 0 || ansIdx >= opts.length) continue;
     questions.push({
       stem: clip(it.stem || '', 400),
       options: opts,
-      answer: ansIdx >= 0 && ansIdx < opts.length ? ansIdx : 0,
+      answer: ansIdx,
     });
   }
 

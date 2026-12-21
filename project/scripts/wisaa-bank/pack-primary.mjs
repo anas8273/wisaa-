@@ -552,12 +552,12 @@ export const PRIMARY_MODELS = [
         h: 'فكّر في عضو البصر.',
       },
       {
-        q: 'Who is your father\'s daughter or your brother\'s sister in a family?',
+        q: 'Which family member is a female sibling born to the same parents?',
         o: ['Teacher', 'Uncle', 'Sister', 'Friend'],
         c: 2,
         e: 'كلمة (Sister) تعني الأخت ضمن أفراد الأسرة.',
         s: 'أفراد الأسرة',
-        h: 'ابحث عن كلمة تعني الأخت.',
+        h: 'اختر كلمة تعني إحدى أفراد الأسرة من الإناث.',
       },
       {
         q: 'Which animal can fly in the sky with two wings?',

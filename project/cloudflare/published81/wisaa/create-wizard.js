@@ -4559,7 +4559,7 @@ if (S.bankAssembled && hasUnresolvedBankKeys(S.items)) {
 hydrateBankKeys().then(function(ok) {
 if (ok) rerender(false);
 });
-} else if (S.phase === 1 && S.step === "kind") {
+} else if (S.phase === 1 && S.step === "kind" && !S.promptText) {
 rerender(false);
 } else if (S.phase === 3 && S.bankAssembled) {
 paintExports();

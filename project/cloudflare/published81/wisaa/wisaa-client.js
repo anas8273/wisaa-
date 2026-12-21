@@ -2811,7 +2811,9 @@
 
     // HTML5 <audio> player with replay cap, live counter, automatic lock, and honest technical fallback (never exposes transcript/key!)
     if (audioUrl) {
+      const playKey = 'wisaa_audio_plays_' + prefix + '_' + String(q?.id || audioUrl).slice(-40);
       let playsUsed = 0;
+      try { playsUsed = Math.max(0, Math.min(maxReplays, Number(sessionStorage.getItem(playKey)) || 0)); } catch {}
       let inPlayback = false;
       let failed = false;
       const counterEl = h('span', {
@@ -2819,7 +2821,7 @@
         class: 'wisaa-badge wisaa-audio-counter',
         role: 'status',
         'aria-live': 'polite',
-      }, 'المتبقي: ' + maxReplays + ' من ' + maxReplays);
+      }, 'المتبقي: ' + Math.max(0, maxReplays - playsUsed) + ' من ' + maxReplays);
       const fallbackEl = h('div', {
         class: 'wisaa-alert-warn wisaa-audio-fallback',
         role: 'alert',
@@ -2835,16 +2837,18 @@
         type: 'button',
         class: 'wisaa-btn wisaa-btn-secondary wisaa-audio-play',
         'aria-describedby': statusId,
-      }, 'تشغيل المقطع الصوتي');
+      }, playsUsed >= maxReplays ? 'انتهى حد التشغيل' : 'تشغيل المقطع الصوتي');
       const syncCounter = () => {
         const rem = Math.max(0, maxReplays - playsUsed);
         counterEl.textContent = 'المتبقي: ' + rem + ' من ' + maxReplays;
+        try { sessionStorage.setItem(playKey, String(playsUsed)); } catch {}
         if (rem <= 0 && !inPlayback) {
           playBtn.disabled = true;
           playBtn.setAttribute('aria-disabled', 'true');
           playBtn.textContent = 'انتهى حد التشغيل';
         }
       };
+      if (playsUsed >= maxReplays) syncCounter();
       const showFallback = () => {
         failed = true;
         inPlayback = false;

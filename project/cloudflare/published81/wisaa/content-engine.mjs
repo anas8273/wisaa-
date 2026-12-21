@@ -185,17 +185,34 @@ export const TEACHER_CHECK_TYPES = ['letter_tracing'];
 export const PATH_TYPES = ['branching_story'];
 
 const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const PLACEHOLDER_KEY_RE = /^[؟?….\-—_/\s]+$/;
+const CE_LTR_IDX = { 'أ': 0, 'ا': 0, 'إ': 0, 'آ': 0, a: 0, 'ب': 1, b: 1, 'ج': 2, c: 2, 'د': 3, d: 3, 'هـ': 4, 'ه': 4, e: 4, 'و': 5, f: 5 };
+const CE_TF_RE = /^(?:true|false|1|0|t|f|yes|no|صواب|صح|صحيح|صحيحة|خطأ|خطا|خاطئ|خاطئة|نعم|لا|✓|✗)$/i;
+
+function matchOptKey(opts, raw) {
+  if (typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw < opts.length) return true;
+  const ks = String(raw ?? '').trim();
+  if (!ks || PLACEHOLDER_KEY_RE.test(ks)) return false;
+  if (opts.some((o, i) => (typeof o === 'object' ? (o.id || `opt_${i + 1}`) === ks || String(o.text ?? '').trim() === ks : String(o ?? '').trim() === ks))) return true;
+  const om = /^opt_([1-9]\d?)$/i.exec(ks);
+  if (om && Number(om[1]) <= opts.length) return true;
+  const c = ks.replace(/^[\(\[\s]+|[\)\]\.\-:\s]+$/g, '').toLowerCase();
+  return Object.prototype.hasOwnProperty.call(CE_LTR_IDX, c) && CE_LTR_IDX[c] < opts.length;
+}
 
 function structuralErrors(q, { nested = false } = {}) {
   const errors = [];
   const t = q.type;
-  if (['mcq', 'true_false', 'multi_select'].includes(t)) {
-    if (!Array.isArray(q.options) || q.options.length < 2) errors.push('insufficient_options');
-  }
-  if (q.answerKey === undefined || q.answerKey === null || q.answerKey === '') {
+  const opts = Array.isArray(q.options) ? q.options : [];
+  if (['mcq', 'true_false', 'multi_select'].includes(t) && opts.length < 2) errors.push('insufficient_options');
+  if (q.answerKey === undefined || q.answerKey === null || q.answerKey === '' || (typeof q.answerKey === 'string' && PLACEHOLDER_KEY_RE.test(q.answerKey))) {
     if (![...MANUAL_RUBRIC_TYPES, ...TEACHER_CHECK_TYPES, ...PATH_TYPES].includes(t)) errors.push('missing_answer_key');
     return errors;
   }
+  if (t === 'mcq' && opts.length >= 2 && !matchOptKey(opts, q.answerKey)) errors.push('answer_key_not_in_options');
+  if (t === 'true_false' && typeof q.answerKey !== 'boolean' && !CE_TF_RE.test(String(q.answerKey).trim()) && !(opts.length >= 2 && matchOptKey(opts, q.answerKey))) errors.push('answer_key_not_in_options');
+  if (t === 'multi_select' && Array.isArray(q.answerKey) && opts.length >= 2 && (!q.answerKey.length || !q.answerKey.every(k => matchOptKey(opts, k)))) errors.push('answer_key_not_in_options');
+  if (TEXT_TYPES.includes(t) && Array.isArray(q.answerKey) && (!q.answerKey.length || q.answerKey.some(x => PLACEHOLDER_KEY_RE.test(String(x ?? ''))))) errors.push('missing_answer_key');
   if (MAP_TYPES.includes(t) && (!isPlainObject(q.answerKey) || !Object.keys(q.answerKey).length)) errors.push('map_type_requires_object_answer_key');
   if (SEQUENCE_TYPES.includes(t) && (!Array.isArray(q.answerKey) || q.answerKey.length < 2)) errors.push('sequence_type_requires_ordered_array_key');
   if (NUMERIC_TYPES.includes(t) && !Number.isFinite(Number(String(q.answerKey).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))))) errors.push('numeric_type_requires_numeric_key');
