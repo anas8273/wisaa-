@@ -2495,10 +2495,10 @@
     "originalModuleUnchanged": true
   },
   "packagedAssets": {
-    "files": 725,
-    "bytes": 97947271,
+    "files": 730,
+    "bytes": 98401932,
     "verified": true,
-    "treeSha256": "166f2deef160009342c785d296b0d645d809bfa5a7091d9b44fc0fd485f09976"
+    "treeSha256": "72f2123c830cfe60ad6ac7a058d5e5d9e224c849b36a95898c29ed17a9c3bf3c"
   },
   "privateIdentity": "native Sites gateway only; staging adapter",
   "originalGoogleAuthPreservedInCanonical": true,

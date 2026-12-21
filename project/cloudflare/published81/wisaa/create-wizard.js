@@ -4487,6 +4487,8 @@ term: S.print.term || termLabel() || "الفصل الدراسي الأول",
 year: S.print.year || "١٤٤٨ هـ",
 principal: (S.print.principal || "").trim() || "",
 coordinator: (S.print.teacher || "").trim() || "",
+staffGender: S.print.staffGender || "",
+studentGender: S.print.studentGender || "",
 logoDataUrl: S.print.logoDataUrl || tempLogo || "",
 studentInviteUrl: stuUrl,
 colleagueInviteUrl: colUrl,
@@ -4501,7 +4503,7 @@ duration: S.print.duration || "٤٥ دقيقة",
 shareCode: shareCode || "—"
 }]
 };
-var payload = JSON.stringify({ portfolio: portfolio, opts: { digits: S.print.digits || "ar" }, withKey: false, keyOnly: false, at: Date.now() });
+var payload = JSON.stringify({ portfolio: portfolio, opts: { digits: S.print.digits || "ar", staffGender: S.print.staffGender || "", studentGender: S.print.studentGender || "" }, withKey: false, keyOnly: false, at: Date.now() });
 var w = window.open("about:blank", "_blank");
 try { localStorage.removeItem(PRINT_STORE); } catch (e) {}
 try { sessionStorage.setItem(PRINT_STORE, payload); } catch (e) {}

@@ -226,6 +226,7 @@ function resolveGenderLabels(studentGender, staffGender) {
     teacherLabelAr: st === "male" ? "معلم المادة: " : st === "female" ? "معلمة المادة: " : "معلم/ة المادة: ",
     teacherShortAr: st === "male" ? "المعلم" : st === "female" ? "المعلمة" : "المعلم/ة",
     principalLabelAr: st === "male" ? "مدير المدرسة: " : st === "female" ? "مديرة المدرسة: " : "مدير/ة المدرسة: ",
+    coordinatorLabelAr: st === "male" ? "المنسق التربوي: " : st === "female" ? "المنسقة التربوية: " : "المنسق/ة التربوي: ",
     reviewerPrincipalAr: st === "male" ? "المراجع / مدير المدرسة: " : st === "female" ? "المراجعة / مديرة المدرسة: " : "المراجع/ة / مدير/ة المدرسة: ",
     graderShortAr: st === "male" ? "اسم المصحح" : st === "female" ? "اسم المصححة" : "اسم المصحح/ة",
     graderSigAr: st === "male" ? "اسم المصحح وتوقيعه" : st === "female" ? "اسم المصححة وتوقيعها" : "اسم المصحح/ة وتوقيعه",
@@ -1547,9 +1548,10 @@ function renderSchoolPortfolio(pack, opts) {
     kpis.appendChild(box);
   });
   cover.appendChild(kpis);
+  var g = resolveGenderLabels(p.studentGender || o.studentGender, p.staffGender || o.staffGender);
   var staffMeta = el("div", "cp-sp-staff");
-  if (p.principal) staffMeta.appendChild(el("div", "", "مدير/ة المدرسة: " + p.principal));
-  if (p.coordinator) staffMeta.appendChild(el("div", "", "المنسّق التربوي: " + p.coordinator));
+  if (p.principal) staffMeta.appendChild(el("div", "", g.principalLabelAr + p.principal));
+  if (p.coordinator) staffMeta.appendChild(el("div", "", g.coordinatorLabelAr + p.coordinator));
   if (staffMeta.childNodes.length) cover.appendChild(staffMeta);
   cover.appendChild(el("div", "cp-sp-safe-note", "نسخة حقيبة مدرسية عامة — خالية تمامًا من مفاتيح إجابة المعلم وسلالم التصحيح."));
   cover.appendChild(el("footer", "cp-foot", "أُعدّت عبر منصة وِساع — حقيبة المدرسة للاستخدام المدرسي الداخلي"));
