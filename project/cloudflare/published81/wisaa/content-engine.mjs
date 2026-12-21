@@ -101,6 +101,7 @@ export const WISAA_TRACKS = [
 ];
 
 // All 20 core question types + 5 integrated platform types (25 total) with explicit acceptance matrix
+const OMR_TYPES = new Set(['mcq', 'true_false', 'missing_letter', 'harakat_practice']);
 export const QUESTION_TYPES = [
   { id: 'mcq', nameAr: 'اختيار من متعدد', group: 'أساسي', gradingMode: 'auto', supportsDigital: true, supportsPrint: true, supportsFormsExport: true, formsConversionNote: 'متوافق مباشرة مع Choice في Forms' },
   { id: 'true_false', nameAr: 'صواب وخطأ', group: 'أساسي', gradingMode: 'auto', supportsDigital: true, supportsPrint: true, supportsFormsExport: true, formsConversionNote: 'متوافق مباشرة (خياران)' },
@@ -128,7 +129,40 @@ export const QUESTION_TYPES = [
   { id: 'multi_select', nameAr: 'اختيار متعدد الإجابات', group: 'مدمج إضافي', gradingMode: 'auto_partial', supportsDigital: true, supportsPrint: true, supportsFormsExport: true, formsConversionNote: 'Choice (Multiple answers) مع سياسة درجة جزئية' },
   { id: 'numeric', nameAr: 'إجابة عددية (مع سماحية ووحدة)', group: 'مدمج إضافي', gradingMode: 'auto_numeric', supportsDigital: true, supportsPrint: true, supportsFormsExport: true, formsConversionNote: 'Text رقمي (تُراجع السماحية والوحدة)' },
   { id: 'short_answer', nameAr: 'إجابة قصيرة', group: 'مدمج إضافي', gradingMode: 'auto_or_manual', supportsDigital: true, supportsPrint: true, supportsFormsExport: true, formsConversionNote: 'Text قصير بإجابات مقبولة محددة' },
+].map(t => ({ ...t, formsSupport: t.supportsFormsExport ? 'candidate' : 'unsupported', omrSupported: OMR_TYPES.has(t.id) }));
+
+// 11 Saudi Exam Families Taxonomy (constructibility != bank coverage)
+const fam = (id, nameAr, sub, f, notesAr) => ({
+  id, nameAr, subtypes: sub.split(','),
+  requiresRubric: !!(f & 1), requiresAudio: !!(f & 2),
+  allowsPracticeRetry: !!(f & 4), allowsOfficialClaim: !!(f & 8), requiresDualReview: !!(f & 16),
+  notesAr,
+});
+export const WISAA_EXAM_FAMILIES = [
+  fam('learning_assessment', 'تقويم التعلم', 'pre,diagnostic,formative,foundational,learning_loss,exit_ticket,quiz,unit,period,midterm', 4, 'قياس مهارات وتغذية راجعة وإعادة تدريب.'),
+  fam('summative', 'الختامي والنهائي', 'final,first_round,second_round,make_up,improvement', 16, 'سياسة محاولات واعتماد؛ الدور الثاني منفصل عن الفصل الثاني.'),
+  fam('performance', 'الأدائي والشفهي والعملي', 'oral,recitation,practical,lab,project,observation', 1, 'يتطلب سلم تقدير ومؤشرات ملاحظة ورصد مقيّم.'),
+  fam('listening', 'الاستماع', 'listening', 2, 'يتطلب صوتًا بحد تشغيل دون إظهار النص مبكرًا.'),
+  fam('unified_central', 'المشترك ومحاكاة المركزي', 'school_unified,district_unified,central_simulation', 16, 'إصدار موحد بمراجعة مزدوجة وتسمية تدريبية دون ادعاء رسمي.'),
+  fam('intervention', 'الفاقد والعلاج والإثراء', 'loss_detection,remedial,enrichment,independent_post_test', 4, 'قياس بعدي مستقل لمهارات ثابتة دون تكرار القبلي.'),
+  fam('accessible_accommodation', 'الوصول الميسّر والتربية الخاصة', 'extra_time,magnification,input_alternative', 4, 'وقت إضافي وتكبير وبديل إدخال دون كشف التشخيص.'),
+  fam('national_training', 'محاكاة الوطنية والمهنية', 'nafes,qudrat,tahsili,step,mawhiba,license_general,license_specialty', 4, 'إطار مستقل لكل مسار (عام وتخصصي منفصلان) دون ادعاء رسمي.'),
+  fam('international_training', 'محاكاة الدراسات الدولية', 'timss,pirls,pisa', 4, 'مواد منشورة مصرح بها فقط دون ادعاء رسمي.'),
+  fam('homework_live_practice', 'التكليف والحصة الحية والتدريب', 'homework,live_class,self_practice', 4, 'منفصل عن الاختبار المحتسب مع تدريب مفتوح.'),
+  fam('general_public', 'العام وتحديد المستوى', 'placement,public_course', 4, 'معزول عن المدارس وشعاراتها وهويتها.'),
 ];
+
+export const WISAA_AUTHOR_SOURCES = ['authorized_ref', 'manual', 'ai_generated', 'edited'];
+
+// Saudi Secondary Tracks Taxonomy (1447-1448H)
+export const WISAA_SECONDARY_TRACKS = [
+  ['common_y1', 'السنة الأولى المشتركة', ['s1']],
+  ['general', 'المسار العام', ['s2', 's3']],
+  ['health_life', 'الصحة والحياة', ['s2', 's3']],
+  ['engineering_cs', 'علوم الحاسب والهندسة', ['s2', 's3']],
+  ['business', 'إدارة الأعمال', ['s2', 's3']],
+  ['sharia', 'المسار الشرعي', ['s2', 's3']],
+].map(([id, nameAr, grades]) => ({ id, nameAr, grades, edition: '1447-1448H' }));
 
 export const SOURCE_TYPES = [
   'official_prep_published', // نموذج رسمي منشور للتهيئة
@@ -197,7 +231,7 @@ export function validateQuestionRecord(q, opts = {}) {
   errors.push(...structuralErrors(q, opts));
   if (MANUAL_RUBRIC_TYPES.includes(q.type) && !(Array.isArray(q.rubric) && q.rubric.length)) warnings.push('manual_type_without_rubric');
   if (q.media && q.media.type === 'image' && !String(q.media.alt || '').trim()) warnings.push('image_without_alt_text');
-  if (q.sourceType === 'ai_generated_draft' && q.reviewStatus === 'official_exam') {
+  if ((q.sourceType === 'ai_generated_draft' || q.authorSource === 'ai_generated') && q.reviewStatus === 'official_exam') {
     errors.push('ai_draft_cannot_be_labeled_official_exam');
   }
   return {
@@ -221,6 +255,16 @@ export function validateQuestionRecord(q, opts = {}) {
       difficulty: q.difficulty || 'medium',
       points: Number.isFinite(Number(q.points)) && Number(q.points) > 0 ? Number(q.points) : 1,
       sourceType: SOURCE_TYPES.includes(q.sourceType) ? q.sourceType : 'teacher_authored',
+      authorSource: WISAA_AUTHOR_SOURCES.includes(q.authorSource)
+        ? q.authorSource
+        : (q.sourceType === 'ai_generated_draft' ? 'ai_generated'
+          : ['official_prep_published', 'documented_past_exam', 'licensed_collection'].includes(q.sourceType) ? 'authorized_ref' : 'manual'),
+      examFamily: WISAA_EXAM_FAMILIES.some(f => f.id === q.examFamily) ? q.examFamily : null,
+      secondaryTrack: WISAA_SECONDARY_TRACKS.some(t => t.id === q.secondaryTrack) ? q.secondaryTrack : null,
+      semester: q.semester ?? null,
+      period: q.period ?? null,
+      edition: q.edition || null,
+      round: q.round || null,
       sourceRef: q.sourceRef || null,
       license: q.license || 'platform_or_teacher_owned',
       version: q.version || '1.0',

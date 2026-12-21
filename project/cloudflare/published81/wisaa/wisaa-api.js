@@ -6,7 +6,10 @@ import {analyzeCohortScores, analyzePrePostMatched, analyzeItemsAndSkills, parse
 import {buildArabicDocx, buildExamSheetDocx, buildExamKeyDocx, normalizeSaudiPrintOpts, fetchLocalSvgAssets} from './docx-export.mjs';
 import {isEnglishModel, renderMathHtml} from './doc-math-qr.mjs';
 import {MODELS as CATALOG_MODELS, STAGES as CATALOG_STAGES, GRADES as CATALOG_GRADES, modelById, fullItem} from './catalog-lib.mjs';
-import {WISAA_TRACKS, QUESTION_TYPES, buildExternalAiPrompt, parseExternalAiResponse, buildMultiFormAssessment} from './content-engine.mjs';
+import {
+  WISAA_TRACKS, QUESTION_TYPES, WISAA_EXAM_FAMILIES, WISAA_AUTHOR_SOURCES, WISAA_SECONDARY_TRACKS,
+  buildExternalAiPrompt, parseExternalAiResponse, buildMultiFormAssessment,
+} from './content-engine.mjs';
 import {applyRubricGrade, processOmrStrip} from './grading-engine.mjs';
 import {decodePng, readOmrSheet, toStripInput} from './omr-image.mjs';
 import {renderOmrSheetSvg, renderOmrPrintHtml, toArabicDigits} from './omr-sheet.mjs';
@@ -241,6 +244,32 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
 
     // ---------- Public, stateless computation (no stored data is read or written) ----------
     if (path === '/api/wisaa/tracks' && method === 'GET') return jsonRes({tracks: WISAA_TRACKS, questionTypes: QUESTION_TYPES});
+    if (path === '/api/wisaa/coverage' && method === 'GET') {
+      const byType = {}, byGrade = {}, periods = {}, pairs = {};
+      let expertVerified = 0;
+      for (const m of CATALOG_MODELS) {
+        const et = m.examType || 'unknown', gk = m.gradeId || 'unscoped', pk = Number(m.term) ? `period_${Number(m.term)}` : 'unassigned';
+        byType[et] = (byType[et] || 0) + 1;
+        (byGrade[gk] ||= {})[et] = (byGrade[gk][et] || 0) + 1;
+        periods[pk] = (periods[pk] || 0) + 1;
+        if (m.verifiedVariantPairId) pairs[m.verifiedVariantPairId] = (pairs[m.verifiedVariantPairId] || 0) + 1;
+        if (m.humanExpertVerified === true) expertVerified += 1;
+      }
+      return jsonRes({
+        fullCoverageClaimed: false,
+        coverageStatusAr: 'التغطية الكاملة غير مثبتة — تُعرض التغطية الفعلية المثبتة فقط',
+        totalCatalogModels: CATALOG_MODELS.length,
+        constructibleFamilies: WISAA_EXAM_FAMILIES,
+        secondaryTracks: WISAA_SECONDARY_TRACKS,
+        authorSources: WISAA_AUTHOR_SOURCES,
+        catalogModelsByExamType: byType,
+        catalogModelsByGradeAndType: byGrade,
+        catalogPeriodDistribution: {field: 'term', semantics: 'period', isSemester: false, counts: periods},
+        twoIndependentVariantsReadyCount: Object.values(pairs).filter(c => c >= 2).length,
+        humanExpertVerifiedCount: expertVerified,
+        questionTypeMatrix: QUESTION_TYPES,
+      });
+    }
     if (path === '/api/wisaa/search' && (method === 'POST' || method === 'GET')) {
       const q = method === 'GET'
         ? (url.searchParams.get('q') || url.searchParams.get('query') || '')
