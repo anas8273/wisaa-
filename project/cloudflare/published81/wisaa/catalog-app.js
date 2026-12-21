@@ -433,10 +433,26 @@ return;
 }
 if (!append) browseOffset = 0;
 const my = ++reqId;
+if (liveWrap) liveWrap.hidden = false;
+if (!append && liveCount) liveCount.textContent = "جارٍ البحث في النماذج…";
 const params = new URLSearchParams({ q, limit: "12", offset: String(browseOffset) });
 if (browseSearchStage && browseSearchStage !== "all") params.set("stage", browseSearchStage);
 const r = await getJson("/api/wisaa/catalog/search?" + params.toString());
 if (my !== reqId) return;
+if (!r.ok) {
+if (liveCount) liveCount.textContent = "تعذّر إتمام البحث حاليًا — تحقق من الاتصال.";
+if (liveGrid && !append) {
+const errBox = el("div", "wisaa-empty-state");
+errBox.setAttribute("role", "alert");
+errBox.append(el("p", "wisaa-muted", "لم نتمكن من تحميل نتائج البحث. أعد المحاولة بعد قليل."));
+const retryBtn = el("button", "wisaa-btn wisaa-btn-secondary", "إعادة المحاولة");
+retryBtn.type = "button";
+retryBtn.addEventListener("click", () => runBrowseSearch(append));
+errBox.append(retryBtn);
+liveGrid.replaceChildren(errBox);
+}
+return;
+}
 const items = r.ok && r.data && Array.isArray(r.data.results) ? r.data.results : [];
 const total = Number(r.data?.total ?? items.length);
 const dym = r.data?.didYouMean || null;
@@ -480,8 +496,8 @@ liveGrid.after(moreRow);
 const empty = el("div", "wisaa-empty-state");
 empty.append(el("p", "wisaa-muted", "لا توجد نماذج مطابقة لهذا البحث في النطاق المختار."));
 const acts = el("div", "wisaa-actions-row");
-const createA = el("a", "wisaa-btn wisaa-btn-primary", "أنشئ اختبارًا جديدًا");
-createA.href = "/wisaa/create";
+const createA = el("a", "wisaa-btn wisaa-btn-primary", "أنشئ اختبارًا بهذا الوصف");
+createA.href = "/wisaa/create?prompt=" + encodeURIComponent(q);
 acts.append(createA);
 if (browseSearchStage !== "all") {
 const allBtn = el("button", "wisaa-btn wisaa-btn-secondary", "ابحث في جميع المراحل");
@@ -1203,7 +1219,7 @@ const first = $("wc-exp-omr");
 const href = (label) => "/api/wisaa/omr/print?questions=" + Math.max(1, n) + "&form=" + encodeURIComponent(label) + (st.forms > 1 ? "&formId=" + encodeURIComponent(id + "-" + label) : "") + "&title=" + encodeURIComponent(docTitle()) + (st.school && (st.hdr === "full" || st.hdr === "saudi") ? "&schoolName=" + encodeURIComponent(st.school) : "");
 const activeForms = st.forms > 1 && st.variant !== "all" ? [LET[Number(st.variant)] || LET[0]] : LET.slice(0, st.forms);
 first.href = href(activeForms[0]);
-first.querySelector("strong").textContent = st.forms > 1 ? "ورقة التظليل OMR — النموذج (" + activeForms[0] + ")" : "ورقة التظليل OMR";
+first.querySelector("strong").textContent = st.forms > 1 ? "ورقة التظليل (OMR) — النموذج (" + activeForms[0] + ")" : "ورقة التظليل (OMR)";
 host.querySelectorAll(".wc-exp-omr-extra").forEach((x) => x.remove());
 for (let f = 1; f < activeForms.length; f++) {
 const a = el("a", "wc-exp wc-exp-omr-extra");
@@ -1214,7 +1230,7 @@ a.dataset.form = activeForms[f];
 const ic = first.querySelector("svg");
 if (ic) a.append(ic.cloneNode(true));
 const s = el("span");
-s.append(el("strong", "", "ورقة التظليل OMR — النموذج (" + activeForms[f] + ")"), el("small", "", "ورقة مستقلة برمز النموذج"));
+s.append(el("strong", "", "ورقة التظليل (OMR) — النموذج (" + activeForms[f] + ")"), el("small", "", "ورقة مستقلة برمز النموذج"));
 a.append(s);
 if (n === 0) {
 a.setAttribute("aria-disabled", "true");
@@ -1955,6 +1971,11 @@ setTxt("wstu-due-text", "دفتر المراجعة (" + AR(r.data.notebook.lengt
 });
 }
 if (page === "hub") {
+document.querySelectorAll(".wh-launch-txt strong, .wh-flow-step small, .wh-step small, .wh-steps small, main small").forEach((node) => {
+const t = node.textContent || "";
+if (t.includes("صحّح OMR")) node.textContent = t.replace("صحّح OMR", "صحّح ورقة التظليل (OMR)");
+else if (t.trim() === "OMR وجلسة صفية") node.textContent = "ورقة التظليل (OMR) وجلسة صفية";
+});
 const headerSec = document.querySelector(".wh-header");
 if (headerSec && !$("wh-prompt-studio")) {
 const STARTER_CHIPS = [
@@ -1989,9 +2010,11 @@ resumePill.href = "/wisaa/create";
 if (activeDraft.title) resumePill.title = activeDraft.title;
 links.append(resumePill);
 }
+const typesLink = el("a", "wh-ps-pill wh-ps-pill--types", "تحديد الأنواع والأعداد");
+typesLink.href = "/wisaa/create?mode=types";
 const studentLink = el("a", "wh-ps-pill wh-ps-pill--student", "دخول طالب");
 studentLink.href = "/wisaa/exam";
-links.append(studentLink);
+links.append(typesLink, studentLink);
 headRow.append(lbl, links);
 
 const form = el("form", "wh-ps-form");
@@ -2062,8 +2085,22 @@ previewBox.replaceChildren();
 return;
 }
 const my = ++psReq;
+previewBox.hidden = false;
+previewBox.replaceChildren(el("p", "wh-ps-preview-empty", "جارٍ البحث عن نماذج مطابقة…"));
 const res = await getJson("/api/wisaa/search?q=" + encodeURIComponent(q) + "&limit=4");
 if (my !== psReq) return;
+if (!res.ok) {
+previewBox.replaceChildren();
+const row = el("div", "wh-ps-retry-row");
+row.append(el("span", "wh-ps-preview-empty", "تعذّر البحث الآن — يمكنك المتابعة في معالج الإنشاء أو إعادة المحاولة."));
+const retryBtn = el("button", "wisaa-btn wisaa-btn-secondary", "إعادة المحاولة");
+retryBtn.type = "button";
+retryBtn.addEventListener("click", () => runPromptPreview(q));
+row.append(retryBtn);
+previewBox.append(row);
+previewBox.hidden = false;
+return;
+}
 const data = res.ok && res.data ? res.data : {};
 const models = Array.isArray(data.models) ? data.models.slice(0, 4) : (Array.isArray(data.results) ? data.results.filter((x) => x && x.href && x.href.includes("/wisaa/model/")).slice(0, 4) : []);
 const intentLine = formatIntentSummary(data.intent, data.filters);

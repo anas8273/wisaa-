@@ -459,16 +459,17 @@ html[data-theme="dark"] .wisaa-nav-cta:hover { background: #ffffff; color: #060b
   --wisaa-mark-ochre-2: #fbbf24;
   background: #060b18;
   color: #cbd5e1;
-  padding-block: 3.25rem 3.5rem;
+  padding-block: 2.5rem 2.25rem;
   font-size: 0.9rem;
   border-block-start: 1px solid rgba(255, 255, 255, 0.09);
 }
-.wisaa-footer-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 1.75rem; margin-block-end: 2rem; }
-.wisaa-footer h3 { color: #f8fafc; font-size: 0.94rem; font-weight: 700; margin: 0 0 0.75rem; }
-.wisaa-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
-.wisaa-footer a { color: #94a3b8; text-decoration: none; font-weight: 500; transition: color var(--wisaa-transition); }
-.wisaa-footer a:hover { color: #f8fafc; text-decoration: underline; }
-.wisaa-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; padding-block-start: 1.25rem; border-block-start: 1px solid rgba(255, 255, 255, 0.09); color: #94a3b8; font-size: 0.82rem; }
+.wisaa-footer-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-block-end: 1.5rem; }
+.wisaa-footer h3 { color: #f8fafc; font-size: 0.94rem; font-weight: 700; margin: 0 0 0.65rem; }
+.wisaa-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.wisaa-footer a { display: inline-flex; align-items: center; color: #cbd5e1; text-decoration: none; font-weight: 500; transition: color var(--wisaa-transition); }
+.wisaa-footer a:hover { color: #ffffff; text-decoration: underline; }
+.wisaa-footer a:focus-visible { outline: 2.5px solid #93c5fd; outline-offset: 2px; border-radius: 4px; box-shadow: none; }
+.wisaa-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.65rem; padding-block-start: 1.1rem; border-block-start: 1px solid rgba(255, 255, 255, 0.1); color: #cbd5e1; font-size: 0.82rem; }
 .wisaa-footer-brand { display: flex; align-items: center; gap: 0.6rem; margin-block-end: 0.75rem; color: #f8fafc; font-weight: 700; font-size: 1.15rem; }
 .wisaa-footer-logo { display: inline-flex; align-items: center; }
 .wisaa-footer-logo svg { display: block; block-size: 36px; inline-size: auto; }
@@ -540,7 +541,7 @@ html[data-theme="dark"] .wisaa-nav-cta:hover { background: #ffffff; color: #060b
 .wisaa-btn-secondary:active:not(:disabled),
 .wisaa-btn-ghost:active:not(:disabled),
 .wisaa-btn-dark:active:not(:disabled) {
-  transform: scale(0.975);
+  box-shadow: inset 0 2px 6px rgba(10, 22, 40, 0.16);
 }
 
 .wisaa-btn--primary,
@@ -647,7 +648,10 @@ html[data-theme="dark"] .wisaa-btn-dark:disabled {
 /* ---------- Forms, Inputs & Selects ---------- */
 .wisaa-field { display: flex; flex-direction: column; gap: 6px; margin-block-end: 14px; }
 .wisaa-label { font-size: 0.875rem; font-weight: 700; color: var(--wisaa-text); }
-.wisaa-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 0.85rem; margin-block: 0.6rem; align-items: end; }
+.wisaa-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.85rem; margin-block: 0.6rem; align-items: end; }
+@media (max-width: 640px) {
+  .wisaa-form-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .wisaa-field-full { grid-column: 1 / -1; }
 .wisaa-divider { margin-block: 1.2rem; padding-block-start: 1.1rem; border-block-start: 1px solid var(--wisaa-border); }
 .wisaa-body label { display: grid; gap: 0.32rem; font-weight: 700; font-size: 0.9rem; color: var(--wisaa-text); margin-block: 0.4rem; }
@@ -1094,11 +1098,16 @@ html[data-theme="dark"] .wisaa-ico--soft-sapphire-gold { background: rgba(29, 78
 }
 @media (max-width: 768px), (pointer: coarse) {
   .wisaa-btn, .wisaa-btn-primary, .wisaa-btn-secondary, .wisaa-btn-ghost, .wisaa-btn-dark, .wisaa-chip, .wisaa-nav-link, .wisaa-ai-fab.wisaa-ai-docked { min-block-size: 44px; min-inline-size: 44px; }
+  .wisaa-footer a { min-block-size: 44px; padding-block: 4px; }
 }
 @media (max-width: 640px) {
   :root { --wisaa-mobile-bar-offset: 68px; }
   .wisaa-container { padding-inline: 14px; }
-  .wisaa-grid--2, .wisaa-grid--3, .wisaa-grid--4, .wisaa-steps-4, .wisaa-mode-grid, .wisaa-tracks-grid, .wisaa-footer-grid { grid-template-columns: minmax(0, 1fr); }
+  .wisaa-grid--2, .wisaa-grid--3, .wisaa-grid--4, .wisaa-steps-4, .wisaa-mode-grid, .wisaa-tracks-grid { grid-template-columns: minmax(0, 1fr); }
+  .wisaa-footer { padding-block: 1.75rem 5.5rem; }
+  .wisaa-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem 1rem; margin-block-end: 1.15rem; }
+  .wisaa-footer-grid > :first-child { grid-column: 1 / -1; }
+  .wisaa-footer ul { gap: 0.1rem; }
   .wisaa-topbar-inner { flex-wrap: wrap; min-block-size: 56px; }
   .wisaa-nav { inline-size: 100%; overflow-x: auto; flex-wrap: nowrap; padding-block-end: 2px; -webkit-overflow-scrolling: touch; }
   .wisaa-nav-link { white-space: nowrap; flex-shrink: 0; }
@@ -1122,6 +1131,82 @@ html[data-theme="dark"] .wisaa-ico--soft-sapphire-gold { background: rgba(29, 78
   .wisaa-btn { padding-inline: 14px; font-size: 0.9rem; }
   .wisaa-doc-governance-bar { gap: 6px; }
   .wisaa-doc-pill { font-size: 0.74rem; padding: 3px 8px; }
+}
+@media (max-width: 350px) {
+  .wisaa-container { padding-inline: 10px; }
+  .wisaa-header-inner, .wisaa-topbar-inner { gap: 5px; }
+  .wisaa-header-tools { gap: 4px; }
+  .wisaa-footer-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- /wisaa/home Above-the-Fold Priority & D03 Single Primary CTA ---------- */
+body[data-wisaa-page="hub"] .wh-header:has(#wh-prompt-studio) .wh-launch-tile--primary {
+  background: var(--wisaa-surface) !important;
+  color: var(--wisaa-text) !important;
+  border: 1.5px solid color-mix(in srgb, var(--wisaa-teal) 32%, var(--wisaa-border-strong)) !important;
+  box-shadow: var(--wisaa-shadow-xs) !important;
+}
+body[data-wisaa-page="hub"] .wh-header:has(#wh-prompt-studio) .wh-launch-tile--primary:hover {
+  border-color: var(--wisaa-teal) !important;
+  background: var(--wisaa-teal-soft) !important;
+}
+body[data-wisaa-page="hub"] .wh-header:has(#wh-prompt-studio) .wh-launch-tile--primary .wh-launch-ico {
+  background: var(--wisaa-teal-soft) !important;
+  color: var(--wisaa-teal) !important;
+}
+body[data-wisaa-page="hub"] .wh-header:has(#wh-prompt-studio) .wh-launch-tile--primary .wh-launch-txt strong {
+  color: var(--wisaa-text) !important;
+}
+body[data-wisaa-page="hub"] .wh-header:has(#wh-prompt-studio) .wh-launch-tile--primary .wh-launch-txt small {
+  color: var(--wisaa-text-muted) !important;
+}
+body[data-wisaa-page="hub"] .wh-ps-pill--types {
+  background: var(--wisaa-teal-soft);
+  color: var(--wisaa-teal);
+  border-color: color-mix(in srgb, var(--wisaa-teal) 30%, transparent);
+}
+body[data-wisaa-page="hub"] .wh-ps-retry-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  body[data-wisaa-page="hub"] .wh-header { padding: 14px 12px; gap: 10px; }
+  body[data-wisaa-page="hub"] .wh-header-top { gap: 8px; }
+  body[data-wisaa-page="hub"] .wh-header-top h1 { font-size: 1.38rem; line-height: 1.28; margin-block-end: 0.25rem; }
+  body[data-wisaa-page="hub"] .wh-header-top p { font-size: 0.86rem; line-height: 1.5; margin-block-end: 0.2rem; }
+  body[data-wisaa-page="hub"] .wh-header-top .wh-cmd-btn { display: none; }
+  body[data-wisaa-page="hub"] #wh-prompt-studio .wh-ps-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  body[data-wisaa-page="hub"] #wh-prompt-studio .wh-ps-chip {
+    min-block-size: 44px;
+    padding: 6px 8px;
+    font-size: 0.8rem;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.3;
+  }
+  body[data-wisaa-page="hub"] #wh-prompt-studio .wh-ps-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  body[data-wisaa-page="hub"] #wh-prompt-studio .wh-ps-pill {
+    min-block-size: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+  }
+}
+@media (max-height: 500px) {
+  .wisaa-topbar, .wisaa-header { position: static; }
+  .wisaa-main { padding-block: 1rem 3rem; }
 }
 
 /* ---------- BiDi Isolation, Native Dialog Scroll Containment & Reduced Motion ---------- */
@@ -1154,6 +1239,9 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+/* Breadcrumb orphan-separator prevention on mobile */
+.wisaa-crumb-unit { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 
 /* ---------- Print Document Base & Dark-Theme Print Override (Pure #000 on #FFF) ---------- */
 .wisaa-print-doc { max-inline-size: 210mm; margin-inline: auto; padding: 12mm; background: #ffffff; color: #000000; font-family: var(--wisaa-font-sans); line-height: 1.8; }

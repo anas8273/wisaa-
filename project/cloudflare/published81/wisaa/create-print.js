@@ -117,7 +117,21 @@
   var payload = null;
   try { payload = raw ? JSON.parse(raw) : null; } catch (e) { payload = null; }
 
-  if (!payload) return;
+  if (!payload) {
+    root.textContent = '';
+    var emptyBox = document.createElement('div');
+    emptyBox.className = 'cp-empty';
+    emptyBox.setAttribute('role', 'status');
+    var pMsg = document.createElement('p');
+    pMsg.textContent = 'لا توجد ورقة جاهزة للطباعة في هذه الجلسة حاليًا. افتح معالج الإنشاء لتجهيز ورقتك ثم اضغط «ورقة الأسئلة PDF».';
+    var backLink = document.createElement('a');
+    backLink.href = '/wisaa/create';
+    backLink.textContent = 'العودة إلى معالج إنشاء الاختبارات ←';
+    emptyBox.appendChild(pMsg);
+    emptyBox.appendChild(backLink);
+    root.appendChild(emptyBox);
+    return;
+  }
 
   var opts = payload.opts || {};
   if (payload.portfolio && typeof P.renderSchoolPortfolio === 'function') {

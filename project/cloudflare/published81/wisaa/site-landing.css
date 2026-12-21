@@ -2526,13 +2526,21 @@ html[data-theme="dark"] .ws-init-choice.is-on {
   gap: 8px;
 }
 .ws-site .ws-footer a {
-  color: #94A3B8;
+  display: inline-flex;
+  align-items: center;
+  color: #CBD5E1;
   font-size: 0.85rem;
   text-decoration: none;
   transition: color 140ms ease;
 }
 .ws-site .ws-footer a:hover {
   color: #FFFFFF;
+  text-decoration: underline;
+}
+.ws-site .ws-footer a:focus-visible {
+  outline: 2.5px solid #93C5FD;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 .ws-site .ws-footer-bottom {
   padding-block-start: 20px;
@@ -2890,15 +2898,27 @@ html[data-theme="dark"] .ws-init-choice.is-on {
     gap: 8px;
   }
   .ws-site .ws-footer {
-    padding-block: 32px 22px;
+    padding-block: 26px 20px;
   }
   .ws-site .ws-footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 14px;
-    padding-block-end: 20px;
+    gap: 16px 12px;
+    padding-block-end: 18px;
+  }
+  .ws-site .ws-footer ul {
+    gap: 2px;
+  }
+  .ws-site .ws-footer a {
+    min-block-size: 44px;
+    padding-block: 4px;
   }
   .ws-site .ws-footer-brand {
     grid-column: 1 / -1;
+  }
+}
+@media (max-height: 500px) {
+  .ws-site .ws-header {
+    position: static;
   }
 }
 

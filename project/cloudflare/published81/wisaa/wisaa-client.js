@@ -41,9 +41,15 @@
   const uiToast = (msg, tone = 'info') => { try { window.WisaaUI?.toast?.(msg, tone); } catch {} };
   function fallbackDialog(kind, message, defaultValue = '', title = '') {
     return new Promise(resolve => {
+      const opener = document.activeElement;
       const dlg = h('dialog', {class: 'wui-modal', 'aria-label': title || 'تأكيد'});
       const inp = kind === 'prompt' ? h('input', {class: 'wisaa-input', value: String(defaultValue || '')}) : null;
-      const done = val => { try { dlg.close(); } catch {} dlg.remove(); resolve(val); };
+      const done = val => {
+        try { dlg.close(); } catch {}
+        dlg.remove();
+        if (opener && opener.isConnected && typeof opener.focus === 'function') { try { opener.focus(); } catch {} }
+        resolve(val);
+      };
       dlg.append(
         title ? h('h3', {}, title) : null,
         h('p', {}, message),
@@ -192,6 +198,14 @@
     dz.addEventListener('drop', () => dz.classList.remove('is-dragover'));
   });
 
+  // Polish standalone raw "OMR" nav links to Arabic-first label without touching icons
+  document.querySelectorAll('.wisaa-nav a, .wisaa-sidebar a, .wisaa-drawer a').forEach(a => {
+    for (const cn of [...a.childNodes]) {
+      if (cn.nodeType === 3 && cn.nodeValue && cn.nodeValue.includes('التصحيح OMR')) {
+        cn.nodeValue = cn.nodeValue.replace('التصحيح OMR', 'التصحيح (OMR)');
+      }
+    }
+  });
   // ---------- preferences ----------
   // Theme: 3 modes persisted in localStorage.wisaa_theme = 'auto' | 'light' | 'dark' (missing = auto).
   // The resolved theme is always written to <html data-theme> so every stylesheet keeps keying on light/dark.
@@ -522,7 +536,13 @@
       );
     }
   }
-  window.addEventListener('online', () => { if (me && readOfflineQueue().length) syncOfflineNow(); });
+  window.addEventListener('online', () => {
+    if (me && readOfflineQueue().length) syncOfflineNow();
+    else uiToast('عاد الاتصال بالإنترنت.', 'ok');
+  });
+  window.addEventListener('offline', () => {
+    uiToast('انقطع الاتصال — ستبقى تعديلاتك محفوظة محليًا حتى عودة الشبكة.', 'warn');
+  });
   async function api(path, {method = 'GET', body, raw = false} = {}) {
     if (method !== 'GET' && !csrf && accountReady) await accountReady;
     const headers = {};
@@ -566,6 +586,14 @@
       drawer.hidden = true;
       fab.setAttribute('aria-expanded', 'false');
       if (!fab.hidden) fab.focus();
+    });
+    drawer.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !drawer.hidden) {
+        e.preventDefault();
+        drawer.hidden = true;
+        fab.setAttribute('aria-expanded', 'false');
+        if (!fab.hidden) fab.focus();
+      }
     });
   }
   const aiForm = $('wisaa-ai-form');
@@ -1053,12 +1081,12 @@
         h('option', {value: 'absent'}, 'غائب (دون احتساب صفر)'),
         h('option', {value: 'unrecorded'}, 'لم يُرصد بعد'),
         h('option', {value: 'exempt'}, 'معفى'),
-        h('option', {value: 'paper_omr'}, 'درجة ورقية / OMR معتمدة'));
+        h('option', {value: 'paper_omr'}, 'درجة ورقية / ورقة التظليل (OMR) معتمدة'));
       const paperScoreIn = h('input', {class: 'wisaa-input', type: 'number', min: '0', step: '0.5', placeholder: 'الدرجة الورقية (للورقي فقط)'});
       const paperMaxIn = h('input', {class: 'wisaa-input', type: 'number', min: '1', step: '0.5', value: String(d.assessment.maxPoints || 10), placeholder: 'الدرجة العظمى'});
       const paperMsg = h('div', {'aria-live': 'polite'});
       const paperRecorderBox = h('details', {class: 'wisaa-details wisaa-mt'},
-        h('summary', {}, 'تسجيل غياب أو نتيجة ورقية / OMR في كشف هذا الاختبار'),
+        h('summary', {}, 'تسجيل غياب أو نتيجة ورقية (ورقة التظليل OMR) في كشف هذا الاختبار'),
         h('div', {class: 'wisaa-form-grid'},
           h('label', {}, 'اسم الطالب', paperNameIn),
           h('label', {}, 'المعرّف', paperRefIn),
@@ -1119,7 +1147,7 @@
                 sub.studentName || '',
                 sub.studentRef || '',
                 sub.formCode || '',
-                sub.submissionKind === 'paper_omr' ? 'ورقي / OMR' : 'رقمي',
+                sub.submissionKind === 'paper_omr' ? 'ورقي (ورقة التظليل)' : 'رقمي',
                 stAr[sub.status] || (sub.pendingManualCount > 0 ? 'بانتظار تصحيح يدوي' : 'مصحح'),
                 ['absent', 'unrecorded', 'exempt'].includes(sub.status) ? '' : (sub.earned ?? sub.provisionalEarned ?? ''),
                 sub.maxPoints ?? '',
@@ -1169,18 +1197,18 @@
           const isAtt = ['absent', 'unrecorded', 'exempt'].includes(sub.status);
           const attLabel = ({absent: 'غائب (دون احتساب صفر)', unrecorded: 'لم يُرصد بعد', exempt: 'معفى'})[sub.status] || sub.status;
           const badgeCls = isAtt ? 'wisaa-badge' : (sub.pendingManualCount > 0 ? 'wisaa-badge--amber' : 'wisaa-badge--emerald');
-          const badgeTxt = isAtt
-            ? attLabel
+          const badgeContent = isAtt
+            ? [attLabel]
             : (sub.pendingManualCount > 0
-              ? ('آلي مؤقت: ' + (sub.provisionalEarned ?? 0) + ' · بانتظار ' + sub.pendingManualCount + ' يدوي')
-              : ('الدرجة النهائية: ' + sub.earned + ' / ' + sub.maxPoints + (sub.percent !== null ? ' (' + sub.percent + '%)' : '')));
+              ? ['آلي مؤقت: ', bdiCode(sub.provisionalEarned ?? 0, 'w-ltr-iso'), ' · بانتظار ' + arNum(sub.pendingManualCount) + ' يدوي']
+              : ['الدرجة النهائية: ', bdiCode(sub.earned + ' / ' + sub.maxPoints, 'w-ltr-iso'), sub.percent !== null ? [' (', bdiCode(sub.percent + '%', 'w-ltr-iso'), ')'] : '']);
           return h('div', {class: 'wisaa-subcard'},
             h('strong', {}, sub.studentName),
-            sub.studentRef ? h('span', {class: 'wisaa-muted'}, ' (' + sub.studentRef + ')') : null,
+            sub.studentRef ? h('span', {class: 'wisaa-muted'}, ' (', bdiCode(sub.studentRef, 'w-ltr-iso'), ')') : null,
             ' ',
             h('span', {class: 'wisaa-badge'}, sub.formCode),
-            sub.submissionKind === 'paper_omr' ? h('span', {class: 'wisaa-badge wisaa-badge--teal'}, 'ورقي / OMR') : null,
-            h('span', {class: 'wisaa-badge ' + badgeCls}, badgeTxt),
+            sub.submissionKind === 'paper_omr' ? h('span', {class: 'wisaa-badge wisaa-badge--teal'}, 'ورقي (ورقة التظليل)') : null,
+            h('span', {class: 'wisaa-badge ' + badgeCls}, ...badgeContent),
             manualControls.length ? h('div', {class: 'wisaa-stack wisaa-mt'}, manualControls) : null,
             sub.auditTrail?.length ? h('p', {class: 'wisaa-muted'}, 'سجل التدقيق اليدوي (' + sub.auditTrail.length + '): ' + sub.auditTrail.map(a => (a.subQuestionId ? a.questionId + '/' + a.subQuestionId : a.questionId) + '→' + a.earnedPoints + ' (' + a.reason + ')').join(' | ')) : null);
         })) : h('p', {class: 'wisaa-muted'}, 'لا توجد تسليمات طلاب بعد لهذا الاختبار.'));
@@ -1522,6 +1550,26 @@
     }
   }
   if (page === 'grading') {
+    const polishOmrTextNode = node => {
+      for (const cn of [...node.childNodes]) {
+        if (cn.nodeType !== 3) continue;
+        let t = cn.nodeValue || '';
+        if (!t.includes('OMR')) continue;
+        t = t
+          .replace(/أوراق الإجابة OMR/g, 'أوراق التظليل (OMR)')
+          .replace(/ورقة إجابة OMR/g, 'ورقة التظليل (OMR)')
+          .replace(/تصحيح OMR/g, 'تصحيح ورقة التظليل (OMR)')
+          .replace(/مسح OMR/g, 'مسح ورقة التظليل (OMR)')
+          .replace(/(?<!\()OMR(?!\))/g, 'ورقة التظليل (OMR)');
+        cn.nodeValue = t;
+      }
+    };
+    document.querySelectorAll('main h1, main h2, main h3, main p, main summary, main label, main option, main button').forEach(polishOmrTextNode);
+    const perPageSel = $('omr-per-page');
+    if (perPageSel) {
+      const opt1 = perPageSel.querySelector('option[value="1"]');
+      if (opt1 && (opt1.textContent || '').length > 28) opt1.textContent = '١ ورقة بالصفحة (A4 قياسي)';
+    }
     window.WisaaOmrStudio?.renderBatchQueue?.('omr-batch-box');
     const buildOmrQuery = (includePerPage = true) => {
       const qn = Math.min(60, Math.max(1, Number($('omr-count')?.value) || 20));
@@ -1536,7 +1584,7 @@
       if (box && !box.hidden) {
         const img = h('img', {
           src: '/api/wisaa/omr/sheet.svg?' + buildOmrQuery(false),
-          alt: 'معاينة ورقة الإجابة OMR',
+          alt: 'معاينة ورقة التظليل (OMR)',
           class: 'wisaa-omr-preview-img',
         });
         show(box,
@@ -2318,9 +2366,12 @@
     if ($('school-kpi-teachers')) $('school-kpi-teachers').textContent = arNum(t.activeMembersCount) + ' عضوًا';
     if ($('school-kpi-teachers-sub')) $('school-kpi-teachers-sub').textContent = arNum(t.activeTeachersCount) + ' معلمًا نشطًا · ' + arNum(t.assessmentsCount) + ' اختبارًا محفوظًا';
     if ($('school-kpi-delta')) {
-      $('school-kpi-delta').textContent = t.avgDeltaPp !== null
-        ? ((t.avgDeltaPp >= 0 ? '+' : '') + arNum(t.avgDeltaPp) + ' نقطة')
-        : (arNum(t.totalPlans) + ' خطة');
+      if (t.avgDeltaPp !== null) {
+        const sign = t.avgDeltaPp >= 0 ? '+' : '';
+        show('school-kpi-delta', bdiCode(sign + arNum(t.avgDeltaPp), 'w-ltr-iso'), ' نقطة');
+      } else {
+        $('school-kpi-delta').textContent = arNum(t.totalPlans) + ' خطة';
+      }
     }
     if ($('school-kpi-delta-sub')) {
       $('school-kpi-delta-sub').textContent = t.remeasuredPlans > 0
@@ -2461,6 +2512,11 @@
             }}, 'اعتماد ونشر القالب'))))) : null);
   }
   if (page === 'school') {
+    const kpiDelta = $('school-kpi-delta');
+    if (kpiDelta && !kpiDelta.querySelector('bdi')) {
+      const m = /^([+\-−]?[0-9٠-٩.,٫]+)\s*(.*)$/.exec((kpiDelta.textContent || '').trim());
+      if (m) show(kpiDelta, bdiCode(m[1], 'w-ltr-iso'), m[2] ? (' ' + m[2]) : '');
+    }
     $('school-lifecycle-load-btn')?.addEventListener('click', () => loadSchoolLifecycle());
     $('school-tamayoz-export-btn')?.addEventListener('click', async e => {
       const btn = e.currentTarget;

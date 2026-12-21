@@ -10,7 +10,7 @@ var COLORS = {
   violet: "#6D28D9",
   rose: "#B91C1C",
   amber: "#B45309",
-  emerald: "#059669",
+  emerald: "#047857",
   bw: "#111111"
 };
 var OPTION_TYPES = ["mcq", "true_false", "multi_select", "missing_letter", "harakat_practice"];
@@ -274,7 +274,8 @@ function resolveSaudiCtx(sheet, o, tpl) {
   };
 }
 function mkScoreFrac(val, nm) {
-  var sp = el("span", "cp-m-score");
+  var sp = el("span", "cp-m-score w-ltr-iso");
+  sp.setAttribute("dir", "ltr");
   sp.appendChild(el("span", "cp-m-blank"));
   sp.appendChild(el("span", "", "/"));
   sp.appendChild(el("b", "", digits(val, nm)));
@@ -534,10 +535,30 @@ function buildMonoBrandEl() {
   return wrap;
 }
 function appendMathNodes(parent, text, ltrPara) {
+  var str = text == null ? "" : String(text);
+  if (!str) return;
+  if (!ltrPara && /[□☐■◻▢]/.test(str)) {
+    var boxRe = /[0-9٠-٩]+(?:[.,٫]?[□☐■◻▢]+[0-9٠-٩.,٫]*|[.,٫][0-9٠-٩]*[□☐■◻▢]+[0-9٠-٩]*)|[□☐■◻▢]+[.,٫]?[0-9٠-٩]+/g;
+    var last = 0, m, hit = false;
+    while ((m = boxRe.exec(str))) {
+      hit = true;
+      if (m.index > last) appendMathNodes(parent, str.slice(last, m.index), false);
+      var bdi = document.createElement("bdi");
+      bdi.className = "w-ltr-iso";
+      bdi.setAttribute("dir", "ltr");
+      bdi.textContent = m[0];
+      parent.appendChild(bdi);
+      last = m.index + m[0].length;
+    }
+    if (hit) {
+      if (last < str.length) appendMathNodes(parent, str.slice(last), false);
+      return;
+    }
+  }
   if (typeof window !== "undefined" && window.WisaaMath && window.WisaaMath.appendMathNodes) {
-    window.WisaaMath.appendMathNodes(parent, text, ltrPara);
-  } else if (text != null && text !== "") {
-    parent.appendChild(document.createTextNode(String(text)));
+    window.WisaaMath.appendMathNodes(parent, str, ltrPara);
+  } else {
+    parent.appendChild(document.createTextNode(str));
   }
 }
 function keyIndexes(q) {
@@ -1589,7 +1610,7 @@ function renderSchoolPortfolio(pack, opts) {
       tr.appendChild(el("td", "cp-kt-n", ex && ex.duration ? digits(ex.duration, mode) : "—"));
       var codeTd = el("td", "cp-kt-n");
       var codeVal = String((ex && (ex.shareCode || ex.code)) || "—");
-      var codeSp = el("span", "cp-sp-code", codeVal);
+      var codeSp = el("span", "cp-sp-code w-ltr-iso", codeVal);
       codeSp.setAttribute("dir", "ltr");
       codeTd.appendChild(codeSp);
       tr.appendChild(codeTd);
@@ -1632,7 +1653,7 @@ function renderSchoolPortfolio(pack, opts) {
     var qrWrap = el("div", "cp-sp-qr");
     qrWrap.appendChild(buildQrSvgEl(cfg.url, 132, cfg.qrAlt));
     card.appendChild(qrWrap);
-    var urlLine = el("p", "cp-sp-url");
+    var urlLine = el("p", "cp-sp-url w-ltr-iso");
     urlLine.setAttribute("dir", "ltr");
     var link = el("a", "", cfg.url);
     link.setAttribute("href", cfg.url);
@@ -1641,7 +1662,7 @@ function renderSchoolPortfolio(pack, opts) {
     if (cfg.code) {
       var cLine = el("p", "cp-sp-code-line");
       cLine.appendChild(el("span", "", "رمز الدعوة: "));
-      var bCode = el("strong", "cp-sp-code", cfg.code);
+      var bCode = el("strong", "cp-sp-code w-ltr-iso", cfg.code);
       bCode.setAttribute("dir", "ltr");
       cLine.appendChild(bCode);
       card.appendChild(cLine);
