@@ -214,44 +214,151 @@ function extractValidPrePostPercent(r, defaultMax) {
   return (parsed.numeric / rawMax) * 100;
 }
 
+function normalizeExplicitStudentId(r) {
+  const raw = r?.studentRef !== undefined && r?.studentRef !== null && String(r.studentRef).trim() !== ''
+    ? String(r.studentRef).trim()
+    : (r?.studentId !== undefined && r?.studentId !== null && String(r.studentId).trim() !== ''
+      ? String(r.studentId).trim()
+      : '');
+  if (!raw) return { rawId: null, normId: null };
+  return { rawId: raw, normId: normalizeArabicDigits(raw).trim().toLowerCase() };
+}
+
 export function analyzePrePostMatched(preRecords, postRecords, options = {}) {
   const preList = Array.isArray(preRecords) ? preRecords : [];
   const postList = Array.isArray(postRecords) ? postRecords : [];
-  const preMap = new Map();
-  const postMap = new Map();
-  for (const r of preList) {
-    if (!r?.studentId) continue;
-    const pct = extractValidPrePostPercent(r, options.preMaxScore);
-    if (pct !== null && Number.isFinite(pct)) preMap.set(r.studentId, { ...r, percent: pct });
-  }
-  for (const r of postList) {
-    if (!r?.studentId) continue;
-    const pct = extractValidPrePostPercent(r, options.postMaxScore ?? options.preMaxScore);
-    if (pct !== null && Number.isFinite(pct)) postMap.set(r.studentId, { ...r, percent: pct });
-  }
+
+  const prepare = (list, defaultMax) => {
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i];
+      if (!r || typeof r !== 'object') continue;
+      const pct = extractValidPrePostPercent(r, defaultMax);
+      if (pct === null || !Number.isFinite(pct)) continue;
+      const { rawId, normId } = normalizeExplicitStudentId(r);
+      const name = String(r.name ?? r.studentName ?? '').trim();
+      const normName = name ? normalizeArabicName(name) : '';
+      if (!normId && !normName) continue;
+      out.push({
+        idx: i,
+        rawRef: r.studentRef ? String(r.studentRef).trim() : null,
+        rawId,
+        normId,
+        name,
+        normName,
+        percent: pct,
+        assisted: Boolean(r.assisted),
+      });
+    }
+    return out;
+  };
+
+  const preValid = prepare(preList, options.preMaxScore);
+  const postValid = prepare(postList, options.postMaxScore ?? options.preMaxScore);
+
+  const preNameCount = new Map();
+  const postNameCount = new Map();
+  for (const r of preValid) if (r.normName) preNameCount.set(r.normName, (preNameCount.get(r.normName) || 0) + 1);
+  for (const r of postValid) if (r.normName) postNameCount.set(r.normName, (postNameCount.get(r.normName) || 0) + 1);
+
+  const preById = new Map();
+  const postById = new Map();
+  for (const r of preValid) if (r.normId) preById.set(r.normId, r);
+  for (const r of postValid) if (r.normId) postById.set(r.normId, r);
 
   const matched = [];
   const missingPost = [];
   const missingPre = [];
+  const ambiguousStudents = [];
+  const matchedPre = new Set();
+  const matchedPost = new Set();
+  const flaggedAmbiguousNames = new Set();
 
-  for (const [id, pre] of preMap.entries()) {
-    if (postMap.has(id)) {
-      const post = postMap.get(id);
-      matched.push({
-        studentId: id,
-        name: post.name || pre.name || id,
-        prePercent: round2(pre.percent),
-        postPercent: round2(post.percent),
-        deltaPercentagePoints: round2(post.percent - pre.percent),
-        preAssisted: Boolean(pre.assisted),
-        postAssisted: Boolean(post.assisted),
-      });
-    } else {
-      missingPost.push({ studentId: id, name: pre.name || id });
+  const pushMatched = (pre, post, matchStrategy) => {
+    const prePct = round2(pre.percent);
+    const postPct = round2(post.percent);
+    const id = pre.rawId || post.rawId || pre.normName || post.normName;
+    matched.push({
+      studentId: id,
+      studentRef: pre.rawRef || post.rawRef || null,
+      name: post.name || pre.name || id,
+      matchStrategy,
+      prePercent: prePct,
+      postPercent: postPct,
+      prePct,
+      postPct,
+      deltaPercentagePoints: round2(postPct - prePct),
+      preAssisted: pre.assisted,
+      postAssisted: post.assisted,
+    });
+    matchedPre.add(pre);
+    matchedPost.add(post);
+  };
+
+  // Pass 1: Strict studentRef / studentId match first
+  for (const [normId, pre] of preById.entries()) {
+    if (postById.has(normId)) {
+      pushMatched(pre, postById.get(normId), 'student_id');
     }
   }
-  for (const [id, post] of postMap.entries()) {
-    if (!preMap.has(id)) missingPre.push({ studentId: id, name: post.name || id });
+
+  // Pass 2: Name fallback ONLY when at least one side lacks an explicit studentRef/studentId
+  // AND the normalized name appears uniquely in each cohort; duplicate names without IDs go to ambiguousStudents.
+  const remainingPreByName = new Map();
+  const remainingPostByName = new Map();
+  for (const r of preValid) {
+    if (matchedPre.has(r) || !r.normName) continue;
+    if (!remainingPreByName.has(r.normName)) remainingPreByName.set(r.normName, []);
+    remainingPreByName.get(r.normName).push(r);
+  }
+  for (const r of postValid) {
+    if (matchedPost.has(r) || !r.normName) continue;
+    if (!remainingPostByName.has(r.normName)) remainingPostByName.set(r.normName, []);
+    remainingPostByName.get(r.normName).push(r);
+  }
+
+  const allUnmatchedNames = new Set([...remainingPreByName.keys(), ...remainingPostByName.keys()]);
+  for (const normName of allUnmatchedNames) {
+    const pList = remainingPreByName.get(normName) || [];
+    const qList = remainingPostByName.get(normName) || [];
+    const preHasNoId = pList.some(r => !r.normId);
+    const postHasNoId = qList.some(r => !r.normId);
+    const totalPre = preNameCount.get(normName) || 0;
+    const totalPost = postNameCount.get(normName) || 0;
+
+    if ((preHasNoId || postHasNoId) && (totalPre > 1 || totalPost > 1)) {
+      flaggedAmbiguousNames.add(normName);
+      const displayName = pList[0]?.name || qList[0]?.name || normName;
+      ambiguousStudents.push({
+        name: displayName,
+        normalizedName: normName,
+        preCount: totalPre,
+        postCount: totalPost,
+        reason: 'duplicate_name_without_student_id',
+        messageAr: `الاسم «${displayName}» مكرر دون معرّف طالب مميز؛ لم يُطابَق تلقائيًا تجنبًا للخلط.`,
+      });
+      continue;
+    }
+
+    if (pList.length === 1 && qList.length === 1 && totalPre === 1 && totalPost === 1) {
+      const pre = pList[0];
+      const post = qList[0];
+      // Never match by name when BOTH sides carry distinct explicit studentIds!
+      if (!pre.normId || !post.normId) {
+        pushMatched(pre, post, 'unique_name');
+      }
+    }
+  }
+
+  for (const pre of preValid) {
+    if (matchedPre.has(pre)) continue;
+    if (!pre.normId && pre.normName && flaggedAmbiguousNames.has(pre.normName)) continue;
+    missingPost.push({ studentId: pre.rawId || pre.normName, studentRef: pre.rawRef, name: pre.name || pre.rawId });
+  }
+  for (const post of postValid) {
+    if (matchedPost.has(post)) continue;
+    if (!post.normId && post.normName && flaggedAmbiguousNames.has(post.normName)) continue;
+    missingPre.push({ studentId: post.rawId || post.normName, studentRef: post.rawRef, name: post.name || post.rawId });
   }
 
   const preMeanPercent = matched.length ? round2(matched.reduce((s, m) => s + m.prePercent, 0) / matched.length) : null;
@@ -262,10 +369,14 @@ export function analyzePrePostMatched(preRecords, postRecords, options = {}) {
     matchedCount: matched.length,
     missingPreCount: missingPre.length,
     missingPostCount: missingPost.length,
+    ambiguousCount: ambiguousStudents.length,
     missingPre,
     missingPost,
+    ambiguousStudents,
     preMeanPercent,
     postMeanPercent,
+    prePct: preMeanPercent,
+    postPct: postMeanPercent,
     deltaPercentagePoints,
     deltaUnitAr: 'نقطة مئوية',
     preDate: options.preDate || null,

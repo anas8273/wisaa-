@@ -11,7 +11,7 @@ import {
   MANUAL_RUBRIC_TYPES, TEACHER_CHECK_TYPES, PATH_TYPES,
 } from './content-engine.mjs';
 
-const round2 = n => Math.round(n * 100) / 100;
+const round2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 function isEmptyResponse(response) {
@@ -21,7 +21,15 @@ function isEmptyResponse(response) {
   return false;
 }
 
-// Accepts option id or option text on either side (key may be stored as id or as text).
+function normalizeOptionChoice(question, value) {
+  const s = String(value ?? '').trim();
+  const opts = Array.isArray(question?.options)
+    ? question.options.map((o, i) => (typeof o === 'string' ? { id: `opt_${i + 1}`, text: o } : o))
+    : [];
+  if (!opts.length) return s;
+  const hit = opts.find(o => String(o.id).trim() === s) || opts.find(o => String(o.text ?? '').trim() === s);
+  return hit ? String(hit.id).trim() : s;
+}
 function optionEquals(question, response, key) {
   const r = String(response).trim();
   const k = String(key).trim();
@@ -127,7 +135,7 @@ function gradePath(question, response, base) {
 }
 
 export function gradeResponse(question, response, policy = {}) {
-  const maxPoints = Number(question?.points ?? 1);
+  const maxPoints = round2(Number(question?.points ?? 1));
   const policyVersion = policy.policyVersion || 'wisaa-grading-v1.1';
   const type = question?.type || 'mcq';
   const manual = MANUAL_RUBRIC_TYPES.includes(type) || TEACHER_CHECK_TYPES.includes(type);
@@ -137,7 +145,7 @@ export function gradeResponse(question, response, policy = {}) {
 
   if (isEmptyResponse(response)) {
     const maxAll = composite && Array.isArray(question?.subQuestions)
-      ? question.subQuestions.reduce((s, sq) => s + Number(sq.points ?? 1), 0) : maxPoints;
+      ? round2(question.subQuestions.reduce((s, sq) => s + Number(sq.points ?? 1), 0)) : maxPoints;
     return { ...base, maxPoints: maxAll, status: 'omitted', earnedPoints: 0, isCorrect: false };
   }
 
@@ -147,23 +155,33 @@ export function gradeResponse(question, response, policy = {}) {
   }
 
   if (type === 'multi_select') {
-    const expected = new Set((Array.isArray(question.answerKey) ? question.answerKey : [question.answerKey]).map(String));
-    const chosen = new Set((Array.isArray(response) ? response : [response]).map(String));
+    const rawExpected = Array.isArray(question.answerKey) ? question.answerKey : [question.answerKey];
+    const expected = new Set(rawExpected.filter(v => v !== null && v !== undefined && v !== '').map(v => normalizeOptionChoice(question, v)));
+    const rawChosen = Array.isArray(response) ? response : [response];
+    const chosen = new Set(rawChosen.filter(v => v !== null && v !== undefined && v !== '').map(v => normalizeOptionChoice(question, v)));
     let correctHits = 0;
     let wrongHits = 0;
     for (const c of chosen) {
       if (expected.has(c)) correctHits++;
       else wrongHits++;
     }
-    if (policy.partialCredit !== false && expected.size > 0) {
-      const rawFrac = Math.max(0, (correctHits - wrongHits) / expected.size);
-      return {
-        ...base, status: 'graded', scoringType: 'partial', earnedPoints: round2(rawFrac * maxPoints),
-        isCorrect: correctHits === expected.size && wrongHits === 0,
-      };
+    const totalOptions = Array.isArray(question.options) ? question.options.length : 0;
+    const allOptionsSelected = totalOptions > 0 && chosen.size >= totalOptions && expected.size < totalOptions;
+    const exact = expected.size > 0 && correctHits === expected.size && wrongHits === 0;
+    const exactOnly = policy.scoringMode === 'exact' || question.scoringMode === 'exact' || policy.partialCredit === false;
+    if (exact) {
+      return { ...base, status: 'graded', scoringType: exactOnly ? 'exact' : 'partial', earnedPoints: maxPoints, isCorrect: true };
     }
-    const exact = correctHits === expected.size && wrongHits === 0;
-    return { ...base, status: 'graded', scoringType: 'binary', earnedPoints: exact ? maxPoints : 0, isCorrect: exact };
+    if (allOptionsSelected || wrongHits > 0 || exactOnly || expected.size === 0) {
+      return { ...base, status: 'graded', scoringType: exactOnly ? 'exact' : 'partial', earnedPoints: 0, isCorrect: false };
+    }
+    return {
+      ...base,
+      status: 'graded',
+      scoringType: 'partial',
+      earnedPoints: round2((correctHits / expected.size) * maxPoints),
+      isCorrect: false,
+    };
   }
 
   if (NUMERIC_TYPES.includes(type)) return gradeNumeric(question, response, policy, base);
@@ -364,21 +382,29 @@ export function applyRubricGrade(submission, rubricScores, actor, reason = '') {
     maxScore += max;
   }
 
+  const finalAfter = round2(afterScore);
+  const finalMax = round2(maxScore);
+  const nowIso = new Date().toISOString();
+  const actorId = actor || 'teacher';
   const auditEntry = {
-    at: new Date().toISOString(),
-    actor: actor || 'teacher',
+    at: nowIso,
+    timestamp: nowIso,
+    actor: actorId,
+    actorId,
     reason: reason || 'اعتماد سلم التقدير',
     beforeScore,
-    afterScore,
-    maxScore,
+    oldScore: beforeScore,
+    afterScore: finalAfter,
+    newScore: finalAfter,
+    maxScore: finalMax,
     criteria,
     policyVersion: submission?.policyVersion || 'wisaa-rubric-v1.0',
   };
 
   return {
     ok: true,
-    totalEarned: afterScore,
-    totalPossible: maxScore,
+    totalEarned: finalAfter,
+    totalPossible: finalMax,
     status: 'graded_approved',
     auditTrail: [...(submission?.auditTrail || []), auditEntry],
   };

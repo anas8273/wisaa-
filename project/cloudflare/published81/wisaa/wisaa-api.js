@@ -825,11 +825,19 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const a = await teacher(request, env, ctx, previous, true);
       return jsonRes({assessment: await assessments.createSavedAssessment(requireDb(env), a, await readJson(request, 512 * 1024), nowMs(request, env))}, 201);
     }
-    m = /^\/api\/wisaa\/assessments\/join\/([A-Za-z0-9_-]{4,40})(?:\/(submit))?$/.exec(path);
+    m = /^\/api\/wisaa\/assessments\/join\/([A-Za-z0-9_-]{4,40})(?:\/(start|draft|submit))?$/.exec(path);
     if (m) {
       const [, code, sub] = m;
       const db = requireDb(env);
       if (!sub && method === 'GET') return jsonRes(await assessments.getAssessmentByShareCode(db, code, {formCode: url.searchParams.get('form') || undefined}));
+      if (sub === 'start' && method === 'POST') {
+        sameOriginCookieWrite(request);
+        return jsonRes(await assessments.startAssessmentSession(db, code, await readJson(request, 16384), nowMs(request, env)));
+      }
+      if (sub === 'draft' && method === 'POST') {
+        sameOriginCookieWrite(request);
+        return jsonRes(await assessments.saveAssessmentDraft(db, code, await readJson(request, 128 * 1024), nowMs(request, env)));
+      }
       if (sub === 'submit' && method === 'POST') {
         sameOriginCookieWrite(request);
         return jsonRes(await assessments.submitAssessmentAttempt(db, code, await readJson(request, 128 * 1024), nowMs(request, env), {shareCodeOnly: true}), 201);
@@ -841,12 +849,37 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const db = requireDb(env);
       if (!subId && method === 'GET') {
         const a = await teacher(request, env, ctx, previous, false);
-        return jsonRes(await assessments.listAssessmentSubmissions(db, a, asmId));
+        if (url.searchParams.get('format') === 'csv') {
+          const allData = await assessments.listAssessmentSubmissions(db, a, asmId);
+          return binaryRes(new TextEncoder().encode(assessments.formatAssessmentSubmissionsCsv(allData)), 'text/csv; charset=utf-8', `wisaa-submissions-${asmId.slice(-8)}.csv`);
+        }
+        return jsonRes(await assessments.listAssessmentSubmissions(db, a, asmId, {
+          limit: url.searchParams.get('limit'),
+          cursor: url.searchParams.get('cursor'),
+        }));
       }
       if (subId && method === 'POST') {
         const a = await teacher(request, env, ctx, previous, true);
         return jsonRes(await assessments.gradeAssessmentSubmissionManual(db, a, asmId, subId, await readJson(request, 32768), nowMs(request, env)));
       }
+    }
+    m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/external-results$/.exec(path);
+    if (m && method === 'POST') {
+      const a = await teacher(request, env, ctx, previous, true);
+      const b = await readJson(request, 256 * 1024);
+      return jsonRes(await assessments.ingestExternalResults(requireDb(env), a, {...b, assessmentId: m[1]}, nowMs(request, env)));
+    }
+    if (path === '/api/wisaa/external-results/ingest' && method === 'POST') {
+      const a = await teacher(request, env, ctx, previous, true);
+      return jsonRes(await assessments.ingestExternalResults(requireDb(env), a, await readJson(request, 256 * 1024), nowMs(request, env)));
+    }
+    if (path === '/api/wisaa/render-jobs' && method === 'GET') {
+      const a = await teacher(request, env, ctx, previous, false);
+      return jsonRes({renderJobs: await assessments.listRenderJobs(requireDb(env), a, Object.fromEntries(url.searchParams))});
+    }
+    if (path === '/api/wisaa/render-jobs' && method === 'POST') {
+      const a = await teacher(request, env, ctx, previous, true);
+      return jsonRes({renderJob: await assessments.recordRenderJob(requireDb(env), a, await readJson(request, 65536), nowMs(request, env))}, 201);
     }
     m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/rekey$/.exec(path);
     if (m && method === 'POST') {

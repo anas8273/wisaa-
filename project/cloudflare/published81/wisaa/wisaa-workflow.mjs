@@ -3,7 +3,7 @@
 // operation; a different input under the same id is a conflict; a deliberate copy needs a new id.
 import {WisaaError, sha256Hex, newId, actorStillAuthorized} from './wisaa-http.mjs';
 import {resolveEntitlements} from './wisaa-entitlements.mjs';
-import {MODELS as CATALOG_MODELS, fullItem as catalogFullItem, normAr as catalogNormAr} from './catalog-lib.mjs';
+import {MODELS as CATALOG_MODELS, SUBJECTS as CATALOG_SUBJECTS, EXAM_TYPES as CATALOG_EXAM_TYPES, fullItem as catalogFullItem, normAr as catalogNormAr, passageById, normImgUrl} from './catalog-lib.mjs';
 import {extractSearchIntent} from './wisaa-search-engine.mjs';
 
 export const WORKFLOW_STEPS = [
@@ -293,7 +293,72 @@ function normalizeRequestedTypes(rawTypes) {
   return out.length ? out : ['mcq', 'true_false', 'short_answer'];
 }
 
-function normalizeGeneratedQuestions(rawList, fallbackSkill, maxCount) {
+const toAsciiDigits = s => String(s ?? '').replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776)).replace(/٫/g, '.').replace(/[−–]/g, '-');
+
+const TF_TRUE_KEYS = new Set(['صواب', 'صح', 'صحيح', 'صحيحه', 'true', 't', '1', 'yes', 'نعم']);
+const TF_FALSE_KEYS = new Set(['خطا', 'خاطي', 'خاطيه', 'خاطئه', 'false', 'f', '0', 'no', 'لا', 'غير صحيح', 'غير صحيحه']);
+const MCQ_LETTER_MAP = {'أ': 0, 'ا': 0, 'إ': 0, 'آ': 0, a: 0, 'ب': 1, b: 1, 'ج': 2, c: 2, 'د': 3, d: 3, 'هـ': 4, 'ه': 4, e: 4, 'و': 5, f: 5};
+const PLACEHOLDER_KEY_RE = /^[؟?….\-—_/\s]+$/;
+
+function computeSimpleArithmetic(stem) {
+  let s = toAsciiDigits(stem).replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').trim();
+  s = s.replace(/[؟?=:._\s]+$/g, '').trim();
+  s = s.replace(/^(?:كم\s+يساوي|ما\s+ناتج|ما\s+حاصل|احسب(?:\s+ناتج)?|اوجد(?:\s+ناتج)?|ناتج|قيمة|what\s+is)\s+/i, '').trim();
+  const m = /^(-?\d+(?:\.\d+)?)\s*([+\-×*÷])\s*(-?\d+(?:\.\d+)?)$/.exec(s);
+  if (!m) return null;
+  const a = Number(m[1]), op = m[2], b = Number(m[3]);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  let res;
+  if (op === '+') res = a + b;
+  else if (op === '-') res = a - b;
+  else if (op === '×' || op === '*') res = a * b;
+  else if (op === '÷') { if (b === 0) return null; res = a / b; }
+  else return null;
+  return Number.isFinite(res) ? Math.round(res * 1e9) / 1e9 : null;
+}
+
+function resolveMcqAnswerIndex(answerKey, cleanOpts, rawOptIds) {
+  if (!answerKey || PLACEHOLDER_KEY_RE.test(answerKey)) return -1;
+  let idx = cleanOpts.indexOf(answerKey);
+  if (idx >= 0) return idx;
+  idx = rawOptIds.indexOf(answerKey);
+  if (idx >= 0) return idx;
+  const optM = /^opt_([1-6])$/i.exec(answerKey);
+  if (optM) {
+    const oi = Number(optM[1]) - 1;
+    if (oi >= 0 && oi < cleanOpts.length) return oi;
+  }
+  const akAscii = toAsciiDigits(answerKey).trim().toLowerCase();
+  const asciiHits = [];
+  for (let i = 0; i < cleanOpts.length; i++) {
+    if (toAsciiDigits(cleanOpts[i]).trim().toLowerCase() === akAscii) asciiHits.push(i);
+  }
+  if (asciiHits.length === 1) return asciiHits[0];
+
+  const akNorm = catalogNormAr(answerKey);
+  if (akNorm) {
+    const akNeg = /(?:^|[\s(])-/.test(akAscii);
+    const normHits = [];
+    for (let i = 0; i < cleanOpts.length; i++) {
+      const oAscii = toAsciiDigits(cleanOpts[i]).trim();
+      if (catalogNormAr(cleanOpts[i]) === akNorm && /(?:^|[\s(])-/.test(oAscii) === akNeg) normHits.push(i);
+    }
+    if (normHits.length === 1) return normHits[0];
+  }
+
+  const cleanedLetter = answerKey.replace(/^[\(\[\s]+|[\)\]\.\-:\s]+$/g, '').toLowerCase();
+  if (Object.hasOwn(MCQ_LETTER_MAP, cleanedLetter) && MCQ_LETTER_MAP[cleanedLetter] < cleanOpts.length) {
+    return MCQ_LETTER_MAP[cleanedLetter];
+  }
+  const cleanedDigit = toAsciiDigits(cleanedLetter);
+  if (/^[1-6]$/.test(cleanedDigit)) {
+    const di = Number(cleanedDigit) - 1;
+    if (di >= 0 && di < cleanOpts.length) return di;
+  }
+  return -1;
+}
+
+export function normalizeGeneratedQuestions(rawList, fallbackSkill, maxCount) {
   const arr = Array.isArray(rawList) ? rawList : [];
   const seenStems = new Set();
   const out = [];
@@ -307,37 +372,70 @@ function normalizeGeneratedQuestions(rawList, fallbackSkill, maxCount) {
     const stemKey = stem.replace(/\s+/g, ' ').toLowerCase();
     if (seenStems.has(stemKey)) continue;
 
+    const rawAk = q.answerKey ?? q.answer ?? q.correctAnswer;
+    if (Array.isArray(rawAk) || (rawAk && typeof rawAk === 'object')) continue;
     let options = [];
-    let answerKey = clip(q.answerKey ?? q.answer ?? q.correctAnswer, 300);
+    let answerKey = clip(rawAk, 300);
+    let correctIndex = null;
 
     if (type === 'true_false') {
       options = [{id: 'opt_1', text: 'صواب'}, {id: 'opt_2', text: 'خطأ'}];
-      const low = answerKey.toLowerCase();
-      answerKey = (low === 'false' || low === '0' || low.includes('خطأ') || low === 'خاطئة') ? 'خطأ' : 'صواب';
+      if (rawAk === true) {
+        answerKey = 'صواب';
+        correctIndex = 0;
+      } else if (rawAk === false) {
+        answerKey = 'خطأ';
+        correctIndex = 1;
+      } else {
+        const akNorm = catalogNormAr(answerKey);
+        if (!akNorm) continue;
+        if (TF_TRUE_KEYS.has(akNorm)) {
+          answerKey = 'صواب';
+          correctIndex = 0;
+        } else if (TF_FALSE_KEYS.has(akNorm)) {
+          answerKey = 'خطأ';
+          correctIndex = 1;
+        } else {
+          continue;
+        }
+      }
     } else if (type === 'mcq') {
       const rawOpts = Array.isArray(q.options) ? q.options : (Array.isArray(q.o) ? q.o : []);
+      const rawClean = [];
       const cleanOpts = [];
-      for (const opt of rawOpts) {
-        const txt = clip(typeof opt === 'object' && opt ? opt.text : opt, 240);
-        if (txt && !cleanOpts.includes(txt)) cleanOpts.push(txt);
-        if (cleanOpts.length >= 4) break;
+      const rawOptIds = [];
+      for (const opt of rawOpts.slice(0, 6)) {
+        const txt = clip(typeof opt === 'object' && opt ? (opt.text ?? opt.label) : opt, 240);
+        if (!txt) continue;
+        rawClean.push(txt);
+        if (!cleanOpts.includes(txt)) {
+          cleanOpts.push(txt);
+          rawOptIds.push(typeof opt === 'object' && opt && opt.id ? clip(opt.id, 32) : `opt_${cleanOpts.length}`);
+        }
       }
-      if (cleanOpts.length < 2) continue;
-      if (!answerKey) answerKey = cleanOpts[0];
-      // Resolve letter keys (أ/ب/ج/د or A/B/C/D) to exact option text for seamless rendering & grading
-      const letterMap = {'أ': 0, 'ا': 0, 'a': 0, 'ب': 1, 'b': 1, 'ج': 2, 'c': 2, 'د': 3, 'd': 3};
-      const cleanedLetter = answerKey.replace(/^[\(\[]+|[\)\]\.\-:\s]+$/g, '').toLowerCase();
-      if (!cleanOpts.includes(answerKey) && Object.hasOwn(letterMap, cleanedLetter) && cleanOpts[letterMap[cleanedLetter]]) {
-        answerKey = cleanOpts[letterMap[cleanedLetter]];
-      } else if (!cleanOpts.includes(answerKey)) {
-        answerKey = cleanOpts[0];
-      }
+      if (cleanOpts.length < 2 || rawClean.length !== cleanOpts.length) continue;
+      const resolvedIdx = resolveMcqAnswerIndex(answerKey, cleanOpts, rawOptIds);
+      if (resolvedIdx < 0) continue;
+      answerKey = cleanOpts[resolvedIdx];
+      correctIndex = resolvedIdx;
       options = cleanOpts.map((text, idx) => ({id: `opt_${idx + 1}`, text}));
     } else {
+      if (!answerKey || PLACEHOLDER_KEY_RE.test(answerKey)) continue;
       if (type === 'fill_blank' && !stem.includes('____')) {
         stem = `${stem.replace(/[؟?.\s]+$/, '')}: ____`;
       }
-      if (!answerKey) answerKey = fallbackSkill || 'إجابة نموذجية مختصرة';
+    }
+
+    // Independent arithmetic verifier for simple two-operand stems
+    if (type !== 'true_false') {
+      const expectedNum = computeSimpleArithmetic(stem);
+      if (expectedNum !== null) {
+        const akNumStr = toAsciiDigits(answerKey).trim();
+        if (/^-?\d+(?:\.\d+)?$/.test(akNumStr)) {
+          const parsedAk = Number(akNumStr);
+          if (!Number.isFinite(parsedAk) || Math.abs(parsedAk - expectedNum) > 1e-6) continue;
+        }
+      }
     }
 
     seenStems.add(stemKey);
@@ -347,6 +445,7 @@ function normalizeGeneratedQuestions(rawList, fallbackSkill, maxCount) {
       stem,
       options,
       answerKey,
+      ...(correctIndex !== null ? {correctIndex} : {}),
       explanation: clip(q.explanation ?? q.e, 500),
       skillId: clip(q.skillId ?? q.skill, 120) || fallbackSkill || 'فهم وتطبيق',
       difficulty: 'medium',
@@ -442,124 +541,409 @@ async function tryGeminiGenerate(apiKey, params, modelName = GEN_GEMINI_DEFAULT_
   }
 }
 
-function collectCatalogBankQuestions({subject, grade, topic, count, types}) {
-  const combined = [subject, grade, topic].filter(Boolean).join(' ');
-  const intent = extractSearchIntent(combined);
-  const rawGrade = String(grade || '').trim().toLowerCase();
-  const rawSubj = String(subject || '').trim().toLowerCase();
-  const targetGradeId = /^[pms][1-6]$/.test(rawGrade) ? rawGrade : (intent.gradeId || '');
-  const targetSubjectId = /^[a-z_]{2,20}$/.test(rawSubj) ? rawSubj : (intent.subjectId || '');
+const KNOWN_SUBJECT_IDS = new Set(CATALOG_SUBJECTS.map(s => s.id));
+const KNOWN_EXAM_TYPES = new Set(CATALOG_EXAM_TYPES.map(t => t.id));
+const OPTION_DEPENDENT_RE = /أيّ?\s*مما|ما\s*يلي|الآتي|التالي|الشكل|الرسم|النص|الفقرة|القطعة|الجدول|الصورة|المجاور|المقابل|أعلاه|أدناه|العبارات|الخيارات|which\s+of\s+the\s+following|according\s+to\s+the\s+(?:passage|text|figure|table)/i;
+const AR_ORD_NUM = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
-  const qTokens = catalogNormAr(combined)
+function parseOrd123(v) {
+  if (v === undefined || v === null || v === '') return 0;
+  const n = Number(v);
+  if (n === 1 || n === 2 || n === 3) return n;
+  const s = catalogNormAr(v);
+  if (/^(?:1|اول|الاول|اولي|الاولي)$/.test(s) || /(?:فصل|فتره)\s*(?:ال)?اول/.test(s)) return 1;
+  if (/^(?:2|ثاني|الثاني|ثانيه|الثانيه)$/.test(s) || /(?:فصل|فتره)\s*(?:ال)?ثان/.test(s)) return 2;
+  if (/^(?:3|ثالث|الثالث|ثالثه|الثالثه)$/.test(s) || /(?:فصل|فتره)\s*(?:ال)?ثالث/.test(s)) return 3;
+  return 0;
+}
+
+function inferSpecialSubject(normText) {
+  if (!normText) return '';
+  if (/(?:^|\s)كمي(?:\s|$)/.test(normText)) return 'qudrat_quant';
+  if (/(?:^|\s)لفظي(?:\s|$)/.test(normText)) return 'qudrat_verbal';
+  if (/تحصيلي/.test(normText) && /ادبي/.test(normText)) return 'tahsili_lit';
+  if (/تحصيلي/.test(normText) && /علمي/.test(normText)) return 'tahsili_sci';
+  if (/(?:^|\s)(?:step|ستيب)(?:\s|$)/.test(normText)) return 'step_en';
+  if (/تربوي|رخصه/.test(normText)) return 'pedagogy';
+  if (/موهبه|مرونه/.test(normText)) return 'mawhiba_logic';
+  return '';
+}
+
+function resolveExamTypeInput(rawExamType, combinedNorm, intentExamType) {
+  const raw = clip(rawExamType, 32).toLowerCase();
+  if (raw) {
+    if (KNOWN_EXAM_TYPES.has(raw)) return raw;
+    const rn = catalogNormAr(raw);
+    if (/دور\s*ثان|مكمل|second/.test(rn)) return 'second_round';
+    if (/استماع|listening/.test(rn)) return 'listening';
+    const ei = extractSearchIntent(raw);
+    return ei.examType || raw;
+  }
+  if (/دور\s*ثان|مكمل/.test(combinedNorm)) return 'second_round';
+  if (/(?:^|\s)استماع(?:\s|$)/.test(combinedNorm) && !/(?:^|\s)(?:step|ستيب)(?:\s|$)/.test(combinedNorm)) return 'listening';
+  return intentExamType || '';
+}
+
+function subjectMatchesScope(modelSubj, targetSubj, targetExamType) {
+  if (!targetSubj) return true;
+  if (modelSubj === targetSubj) return true;
+  if (targetExamType === 'step' && ((targetSubj === 'english' && modelSubj === 'step_en') || (targetSubj === 'step_en' && modelSubj === 'english'))) return true;
+  if (targetExamType === 'qudrat' && ((targetSubj === 'math' && modelSubj === 'qudrat_quant') || (targetSubj === 'qudrat_quant' && modelSubj === 'math'))) return true;
+  if (targetExamType === 'qudrat' && ((targetSubj === 'reading' && modelSubj === 'qudrat_verbal') || (targetSubj === 'qudrat_verbal' && modelSubj === 'reading'))) return true;
+  return false;
+}
+
+function collectCatalogBankResult(params = {}) {
+  const {
+    subject = '', grade = '', gradeId = '', subjectId = '', topic = '', count = 5,
+    types = ['mcq'], examType = '', term = 0, period = 0, semester = 0,
+    unitId = '', unitIds = [], stage = '', track = '',
+  } = params;
+  const combined = [subject, grade, topic].filter(Boolean).join(' ');
+  const combinedNorm = catalogNormAr(combined);
+  const intent = extractSearchIntent(combined);
+
+  // Resolve stage & grade strictly (explicit grade never silently overridden by topic)
+  const rawStage = clip(stage, 24).toLowerCase();
+  const stageNorm = catalogNormAr(stage);
+  let targetStage = ['primary', 'middle', 'secondary'].includes(rawStage) ? rawStage
+    : (/ابتدايي/.test(stageNorm) ? 'primary' : /متوسط/.test(stageNorm) ? 'middle' : /ثانوي|مسارات/.test(stageNorm) ? 'secondary' : '');
+
+  const rawGradeStr = clip(gradeId || grade, 64);
+  const rawGradeLow = rawGradeStr.toLowerCase();
+  const isWildcardGrade = !rawGradeStr || /^(?:all|any|عام|الكل|جميع الصفوف|كل الصفوف)$/.test(rawGradeLow);
+  let targetGradeId = '';
+  let unrecognizedScope = false;
+  if (!isWildcardGrade) {
+    if (/^[pms][1-6]$/.test(rawGradeLow)) {
+      targetGradeId = rawGradeLow;
+    } else {
+      const gi = extractSearchIntent(rawGradeStr);
+      if (gi.gradeId) targetGradeId = gi.gradeId;
+      else if (gi.stageId) targetStage = targetStage || gi.stageId;
+      else unrecognizedScope = true;
+    }
+  } else if (intent.gradeId) {
+    targetGradeId = intent.gradeId;
+  }
+  if (!targetStage && !targetGradeId && intent.stageId) targetStage = intent.stageId;
+
+  // Resolve subject strictly
+  const rawSubjStr = clip(subjectId || subject, 64);
+  const rawSubjLow = rawSubjStr.toLowerCase();
+  const isWildcardSubj = !rawSubjStr || /^(?:all|any|عام|الكل|جميع المواد)$/.test(rawSubjLow);
+  let targetSubjectId = '';
+  if (!isWildcardSubj) {
+    if (KNOWN_SUBJECT_IDS.has(rawSubjLow)) {
+      targetSubjectId = rawSubjLow;
+    } else {
+      const subjNorm = catalogNormAr(rawSubjStr);
+      targetSubjectId = inferSpecialSubject(subjNorm) || extractSearchIntent(rawSubjStr).subjectId || '';
+      if (!targetSubjectId) unrecognizedScope = true;
+    }
+  } else {
+    targetSubjectId = inferSpecialSubject(combinedNorm) || intent.subjectId || '';
+  }
+
+  const targetExamType = resolveExamTypeInput(examType, combinedNorm, intent.examType);
+  const targetTrack = clip(track, 24).toLowerCase();
+  const targetUnitSet = new Set([
+    ...(unitId ? [clip(unitId, 64)] : []),
+    ...(Array.isArray(unitIds) ? unitIds.map(u => clip(u, 64)) : []),
+  ].filter(Boolean));
+
+  // Separate explicit period, explicit semester, and legacy term (never conflate period with semester!)
+  const topicNorm = catalogNormAr(topic);
+  let explicitPeriod = parseOrd123(period);
+  if (!explicitPeriod && /(?:^|\s)(?:ال)?فتره\s*(?:ال)?(?:اولي|ثانيه|ثالثه|1|2|3)(?:\s|$)/.test(topicNorm)) {
+    explicitPeriod = parseOrd123(topicNorm);
+  }
+  let explicitSemester = parseOrd123(semester);
+  if (!explicitSemester && /(?:^|\s)(?:ال)?فصل\s*(?:ال)?(?:اول|ثاني|ثالث|1|2|3)(?:\s|$)/.test(topicNorm)) {
+    explicitSemester = parseOrd123(topicNorm);
+  }
+  const legacyTerm = (!explicitPeriod && !explicitSemester) ? parseOrd123(term) : 0;
+
+  const hasHardScope = Boolean(
+    targetGradeId || targetSubjectId || targetExamType || targetStage
+    || (targetTrack && targetTrack !== 'all') || targetUnitSet.size
+    || explicitPeriod || explicitSemester || legacyTerm || unrecognizedScope
+  );
+
+  const scope = {
+    gradeId: targetGradeId || null,
+    stage: targetStage || null,
+    subject: targetSubjectId || null,
+    examType: targetExamType || null,
+    track: (targetTrack && targetTrack !== 'all') ? targetTrack : null,
+    unitIds: [...targetUnitSet],
+    period: explicitPeriod || null,
+    semester: explicitSemester || null,
+    ...(legacyTerm ? {legacyTerm} : {}),
+  };
+
+  const emptyResult = (extra = {}) => ({
+    questions: [],
+    matchedCount: 0,
+    requestedCount: count,
+    deficit: count,
+    complete: false,
+    isPartial: true,
+    hasHardScope,
+    excludedMissingPassage: 0,
+    ...(legacyTerm ? {termInterpretedAs: 'period'} : {}),
+    ...(explicitSemester ? {semesterUnverified: true} : {}),
+    scope,
+    ...extra,
+  });
+
+  if (unrecognizedScope) return emptyResult();
+
+  const qTokens = combinedNorm
     .split(' ')
     .filter(t => t && t.length >= 2 && !AR_STOPWORDS.has(t))
     .map(t => (t.length > 4 && t.startsWith('ال') ? t.slice(2) : t));
-  if (!qTokens.length && !targetGradeId && !targetSubjectId) return [];
-  const subjNorm = catalogNormAr(subject);
-  const gradeNorm = catalogNormAr(grade);
-  const topicTokens = catalogNormAr(topic).split(' ').filter(t => t.length >= 2 && !AR_STOPWORDS.has(t)).map(t => (t.length > 4 && t.startsWith('ال') ? t.slice(2) : t));
+  if (!qTokens.length && !hasHardScope) return emptyResult();
+  const topicTokens = topicNorm
+    .split(' ')
+    .filter(t => t.length >= 2 && !AR_STOPWORDS.has(t))
+    .map(t => (t.length > 4 && t.startsWith('ال') ? t.slice(2) : t));
+
+  // HARD FILTER before scoring — zero cross-grade, cross-subject, wrong-examType, or reassessment leaks
+  let eligible = [];
+  let semesterUnverified = false;
+  for (const m of CATALOG_MODELS) {
+    if (!m || m.source === 'reassessment' || /reassess/i.test(String(m.id || ''))) continue;
+    if (targetGradeId && m.gradeId !== targetGradeId) continue;
+    if (targetStage && !targetGradeId && m.stage !== targetStage) continue;
+    if (targetSubjectId && !subjectMatchesScope(m.subject, targetSubjectId, targetExamType)) continue;
+    if (targetExamType && m.examType !== targetExamType) continue;
+    if (targetTrack && targetTrack !== 'all' && m.track !== targetTrack) continue;
+    if (targetUnitSet.size && !targetUnitSet.has(m.unitId)) continue;
+    if (explicitPeriod && Number(m.term) !== explicitPeriod) continue;
+    if (explicitSemester) {
+      if (m.semester !== undefined && m.semester !== null && m.semester !== '') {
+        if (Number(m.semester) !== explicitSemester) continue;
+      } else {
+        semesterUnverified = true;
+      }
+    }
+    eligible.push(m);
+  }
+
+  let periodMismatch = false;
+  let availablePeriods = [];
+  if (legacyTerm && eligible.length) {
+    const exactTermModels = eligible.filter(m => Number(m.term) === legacyTerm);
+    if (exactTermModels.length) {
+      eligible = exactTermModels;
+    } else {
+      periodMismatch = true;
+      availablePeriods = [...new Set(eligible.map(m => Number(m.term)).filter(Boolean))].sort((a, b) => a - b);
+    }
+  }
+
+  if (!eligible.length) return emptyResult();
 
   const scoredModels = [];
-  for (const m of CATALOG_MODELS) {
+  for (const m of eligible) {
     const hay = catalogNormAr([m.title, m.subjectAr, m.gradeAr, m.unitAr, ...(m.skills || [])].join(' '));
-    let sc = 0;
-    const subjMatch = (targetSubjectId && (m.subject === targetSubjectId || (targetSubjectId === 'english' && m.subject === 'step_en')))
-      || (subjNorm && catalogNormAr(m.subjectAr).includes(subjNorm.replace(/^ال/, '')));
-    const gradeMatch = (targetGradeId && m.gradeId === targetGradeId)
-      || (gradeNorm && catalogNormAr(m.gradeAr).includes(gradeNorm.replace(/^(?:ال)?صف\s+/, '').replace(/^ال/, '')));
-    if (subjMatch) sc += 12;
-    else if (targetSubjectId) sc -= 6;
-    if (gradeMatch) sc += 12;
-    else if (targetGradeId) sc -= 4;
-    for (const tk of topicTokens) if (hay.includes(tk)) sc += 5;
+    const unitNorm = catalogNormAr(m.unitAr);
+    let sc = hasHardScope ? 10 : 0;
+    if (legacyTerm && Number(m.term) === legacyTerm) sc += 6;
+    if (topicNorm && unitNorm && (unitNorm.includes(topicNorm) || topicNorm.includes(unitNorm))) sc += 16;
+    for (const tk of topicTokens) {
+      if (unitNorm.includes(tk)) sc += 7;
+      else if (hay.includes(tk)) sc += 4;
+    }
     for (const tk of qTokens) if (hay.includes(tk)) sc += 1;
-    if (sc > 0) scoredModels.push({m, sc, exact: Boolean((!targetSubjectId || subjMatch) && (!targetGradeId || gradeMatch))});
+    if (sc > 0) scoredModels.push({m, sc});
   }
-  scoredModels.sort((a, b) => Number(b.exact) - Number(a.exact) || b.sc - a.sc || a.m.id.localeCompare(b.m.id));
+  scoredModels.sort((a, b) => b.sc - a.sc || a.m.id.localeCompare(b.m.id));
 
-  const out = [];
+  // Collect verified catalog items while preserving passages/media and keeping passage siblings grouped
+  const rawPicked = [];
   const seen = new Set();
+  let excludedMissingPassage = 0;
+
+  const tryTakeItem = (m, itemId) => {
+    if (rawPicked.length >= count) return;
+    const it = catalogFullItem(itemId, m);
+    if (!it || !it.q || !Array.isArray(it.o) || it.o.length < 2) return;
+    if (!Number.isInteger(it.c) || it.c < 0 || it.c >= it.o.length) return;
+    const key = `${it.p || ''}|${it.q.replace(/\s+/g, ' ').trim()}`;
+    if (seen.has(key)) return;
+    let ps = null;
+    if (it.p) {
+      ps = passageById(it.p, m);
+      if (!ps || !String(ps.text || '').trim()) {
+        excludedMissingPassage += 1;
+        return;
+      }
+    }
+    seen.add(key);
+    rawPicked.push({m, itemId, it, ps});
+  };
+
+  for (const {m} of scoredModels.slice(0, 30)) {
+    const ids = Array.isArray(m.items) ? m.items : [];
+    for (let idx = 0; idx < ids.length && rawPicked.length < count; idx++) {
+      const itemId = ids[idx];
+      const before = rawPicked.length;
+      tryTakeItem(m, itemId);
+      if (rawPicked.length > before) {
+        const taken = rawPicked[rawPicked.length - 1];
+        if (taken.it.p) {
+          for (let j = idx + 1; j < ids.length && rawPicked.length < count; j++) {
+            const sib = catalogFullItem(ids[j], m);
+            if (sib && sib.p === taken.it.p) tryTakeItem(m, ids[j]);
+          }
+        }
+      }
+    }
+    if (rawPicked.length >= count) break;
+  }
+
+  // Ensure any items sharing the same passageId across models are strictly consecutive
+  const grouped = [];
+  const placed = new Set();
+  for (let i = 0; i < rawPicked.length; i++) {
+    if (placed.has(i)) continue;
+    placed.add(i);
+    grouped.push(rawPicked[i]);
+    const pid = rawPicked[i].it.p;
+    if (pid) {
+      for (let j = i + 1; j < rawPicked.length; j++) {
+        if (!placed.has(j) && rawPicked[j].it.p === pid) {
+          placed.add(j);
+          grouped.push(rawPicked[j]);
+        }
+      }
+    }
+  }
+
   const wantsMcq = types.includes('mcq');
   const wantsTf = types.includes('true_false');
   const wantsShort = types.includes('short_answer');
   const wantsFill = types.includes('fill_blank');
-  for (const {m} of scoredModels.slice(0, 14)) {
-    for (const itemId of (m.items || [])) {
-      if (out.length >= count) break;
-      const it = catalogFullItem(itemId, m);
-      if (!it || !it.q || !Array.isArray(it.o) || it.o.length < 2) continue;
-      const key = it.q.replace(/\s+/g, ' ').trim();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const ansText = String(it.o[it.c] ?? it.o[0]);
-      const targetType = types[out.length % types.length];
-      if (targetType === 'fill_blank' && wantsFill) {
-        out.push({
-          id: `bank_q_${out.length + 1}_${itemId}`,
-          type: 'fill_blank',
-          stem: `أكمل الفراغ بالإجابة الدقيقة: ${it.q.replace(/[؟?]\s*$/, '')} = ____`,
-          options: [],
-          answerKey: ansText,
-          explanation: it.e || `من بنك وِساع (${m.gradeAr} — ${m.subjectAr}).`,
-          skillId: it.s || topic || m.unitAr || m.subjectAr,
-          difficulty: 'medium',
-          sourceType: 'catalog_bank',
-        });
-      } else if (targetType === 'short_answer' && wantsShort) {
-        out.push({
-          id: `bank_q_${out.length + 1}_${itemId}`,
-          type: 'short_answer',
-          stem: it.q,
-          options: [],
-          answerKey: ansText,
-          explanation: it.e || `من بنك وِساع (${m.gradeAr} — ${m.subjectAr}).`,
-          skillId: it.s || topic || m.unitAr || m.subjectAr,
-          difficulty: 'medium',
-          sourceType: 'catalog_bank',
-        });
-      } else if (targetType === 'true_false' && wantsTf) {
-        const isTrue = out.length % 2 === 0;
-        const shownAns = isTrue ? ansText : String(it.o[(it.c + 1) % it.o.length] ?? it.o[0]);
-        out.push({
-          id: `bank_q_${out.length + 1}_${itemId}`,
-          type: 'true_false',
-          stem: `العبارة الآتية صحيحة: إجابة «${it.q.replace(/[؟?]\s*$/, '')}» هي «${shownAns}».`,
-          options: [{id: 'opt_1', text: 'صواب'}, {id: 'opt_2', text: 'خطأ'}],
-          answerKey: isTrue ? 'صواب' : 'خطأ',
-          explanation: it.e || `الإجابة الصحيحة هي: ${ansText}.`,
-          skillId: it.s || topic || m.unitAr || m.subjectAr,
-          difficulty: 'medium',
-          sourceType: 'catalog_bank',
-        });
-      } else if (targetType === 'mcq' || wantsMcq) {
-        out.push({
-          id: `bank_q_${out.length + 1}_${itemId}`,
-          type: 'mcq',
-          stem: it.q,
-          options: it.o.slice(0, 4).map((text, idx) => ({id: `opt_${idx + 1}`, text: String(text)})),
-          answerKey: ansText,
-          explanation: it.e || `سؤال موثّق من بنك وِساع (${m.gradeAr} — ${m.subjectAr}).`,
-          skillId: it.s || topic || m.unitAr || m.subjectAr,
-          difficulty: 'medium',
-          sourceType: 'catalog_bank',
-        });
-      } else {
-        out.push({
-          id: `bank_q_${out.length + 1}_${itemId}`,
-          type: 'short_answer',
-          stem: it.q,
-          options: [],
-          answerKey: ansText,
-          explanation: it.e || `من بنك وِساع (${m.gradeAr} — ${m.subjectAr}).`,
-          skillId: it.s || topic || m.unitAr || m.subjectAr,
-          difficulty: 'medium',
-          sourceType: 'catalog_bank',
-        });
-      }
+  const out = [];
+
+  for (let idx = 0; idx < grouped.length; idx++) {
+    const {m, itemId, it, ps} = grouped[idx];
+    const ansText = String(it.o[it.c]);
+    const canConvert = !it.p && !it.img && !OPTION_DEPENDENT_RE.test(it.q);
+    const targetType = canConvert ? types[out.length % types.length] : 'mcq';
+    const baseMeta = {
+      catalogItemId: itemId,
+      modelId: m.id,
+      gradeId: m.gradeId || '',
+      subject: m.subject || '',
+      examType: m.examType || '',
+      term: Number(m.term) || 0,
+      skillId: it.s || topic || m.unitAr || m.subjectAr,
+      difficulty: 'medium',
+      sourceType: 'catalog_bank',
+      ...(ps ? {passageId: it.p, passageTitle: ps.title || '', passage: ps.text} : {}),
+      ...(it.img ? {media: {type: 'image', src: normImgUrl(it.img), alt: it.alt || 'شكل توضيحي'}} : {}),
+    };
+
+    if (canConvert && targetType === 'fill_blank' && wantsFill && ansText.length <= 40) {
+      out.push({
+        id: `bank_q_${out.length + 1}_${itemId}`,
+        type: 'fill_blank',
+        stem: `أكمل الفراغ بالإجابة الدقيقة: ${it.q.replace(/[؟?]\s*$/, '')} = ____`,
+        options: [],
+        answerKey: ansText,
+        explanation: it.e || `من بنك وِساع (${m.gradeAr} — ${m.subjectAr}).`,
+        ...baseMeta,
+      });
+    } else if (canConvert && targetType === 'short_answer' && wantsShort) {
+      out.push({
+        id: `bank_q_${out.length + 1}_${itemId}`,
+        type: 'short_answer',
+        stem: it.q,
+        options: [],
+        answerKey: ansText,
+        explanation: it.e || `من بنك وِساع (${m.gradeAr} — ${m.subjectAr}).`,
+        ...baseMeta,
+      });
+    } else if (canConvert && targetType === 'true_false' && wantsTf && it.o.length >= 2) {
+      const altAns = String(it.o[(it.c + 1) % it.o.length]);
+      const isTrue = out.length % 2 === 0 || altAns === ansText;
+      const shownAns = isTrue ? ansText : altAns;
+      out.push({
+        id: `bank_q_${out.length + 1}_${itemId}`,
+        type: 'true_false',
+        stem: `العبارة الآتية صحيحة: إجابة «${it.q.replace(/[؟?]\s*$/, '')}» هي «${shownAns}».`,
+        options: [{id: 'opt_1', text: 'صواب'}, {id: 'opt_2', text: 'خطأ'}],
+        answerKey: isTrue ? 'صواب' : 'خطأ',
+        correctIndex: isTrue ? 0 : 1,
+        explanation: it.e || `الإجابة الصحيحة هي: ${ansText}.`,
+        ...baseMeta,
+      });
+    } else if (!canConvert || targetType === 'mcq' || wantsMcq) {
+      out.push({
+        id: `bank_q_${out.length + 1}_${itemId}`,
+        type: 'mcq',
+        stem: it.q,
+        options: it.o.slice(0, 6).map((text, oi) => ({id: `opt_${oi + 1}`, text: String(text)})),
+        answerKey: ansText,
+        correctIndex: it.c,
+        explanation: it.e || `سؤال موثّق من بنك وِساع (${m.gradeAr} — ${m.subjectAr}).`,
+        ...baseMeta,
+      });
+    } else {
+      out.push({
+        id: `bank_q_${out.length + 1}_${itemId}`,
+        type: 'short_answer',
+        stem: it.q,
+        options: [],
+        answerKey: ansText,
+        explanation: it.e || `من بنك وِساع (${m.gradeAr} — ${m.subjectAr}).`,
+        ...baseMeta,
+      });
     }
-    if (out.length >= count) break;
   }
-  return out;
+
+  return {
+    questions: out,
+    matchedCount: out.length,
+    requestedCount: count,
+    deficit: Math.max(0, count - out.length),
+    complete: out.length >= count,
+    isPartial: out.length < count,
+    hasHardScope,
+    excludedMissingPassage,
+    ...(legacyTerm ? {termInterpretedAs: 'period'} : {}),
+    ...(periodMismatch ? {periodMismatch: true, availablePeriods} : {}),
+    ...(semesterUnverified ? {semesterUnverified: true} : {}),
+    scope,
+  };
+}
+
+export function collectCatalogBankQuestions(params) {
+  return collectCatalogBankResult(params).questions;
+}
+
+function buildBankNote(res) {
+  const parts = [];
+  if (res.matchedCount === 0) {
+    parts.push(`لم نجد أسئلة مطابقة لهذا النطاق في بنك وِساع (العجز ${AR_ORD_NUM(res.deficit)} من أصل ${AR_ORD_NUM(res.requestedCount)}) — لم يُستبدل النطاق بصف أو مادة أو نوع آخر.`);
+  } else if (res.deficit > 0) {
+    parts.push(`وجدنا ${AR_ORD_NUM(res.matchedCount)} أسئلة مطابقة من بنك وِساع — ينقصك ${AR_ORD_NUM(res.deficit)} سؤالًا لاستكمال الطلب.`);
+  } else {
+    parts.push(`تم التجميع الدقيق لـ ${AR_ORD_NUM(res.matchedCount)} سؤالًا مطابقًا من بنك وِساع — يمكنك مراجعة وتعديل أي سؤال فورًا.`);
+  }
+  if (res.semesterUnverified) {
+    parts.push('ملاحظة: النماذج التدريبية في البنك غير مصنفة رسميًا حسب الفصل الدراسي (حقل term يمثّل الفترة فقط) ويحتاج توافقها مع الفصل المحدد إلى مراجعة.');
+  }
+  if (res.periodMismatch && res.availablePeriods?.length) {
+    parts.push(`ملاحظة: فُسّر term كفترة؛ النماذج المتوفرة في هذا النطاق مصنفة للفترة (${res.availablePeriods.map(AR_ORD_NUM).join('، ')}).`);
+  }
+  if (res.excludedMissingPassage > 0) {
+    parts.push(`تم استبعاد ${AR_ORD_NUM(res.excludedMissingPassage)} سؤالًا لعدم توفر النص القرائي المرتبط به.`);
+  }
+  return parts.join(' ');
 }
 
 async function tryWorkersAiGenerate(aiBinding, params) {
@@ -653,49 +1037,17 @@ function buildFallbackQuestions({subject, grade, topic, sourceText, count, types
           sourceType: 'ai_generated_draft',
         });
       } else {
-        const templates = [
-          {
-            stem: `أيّ مما يلي يعبّر بأدق صورة عن الفهم الصحيح لمفهوم «${concept}»${ctxLine ? ` في ${ctxLine}` : ''}؟`,
-            ans: `تطبيق قواعد ${concept} والتحقق من صحة الناتج بالخطوات المنظمة`,
-            wrong: [
-              `الاعتماد على التخمين دون التحقق من خطوات ${concept}`,
-              `تجاهل المعطيات والوحدات المرتبطة بـ ${concept}`,
-              `الاكتفاء بحفظ العنوان دون فهم التطبيق العملي`,
-            ],
-            exp: `الفهم المتقن لـ «${concept}» يجمع بين استيعاب القاعدة والتطبيق الدقيق والتحقق من الناتج.`,
-          },
-          {
-            stem: `عند حل مسألة تطبيقية حول «${concept}»، ما الخطوة الأولى الأنسب للوصول إلى إجابة دقيقة؟`,
-            ans: `تحديد المعطيات والمطلوب وربطها بقاعدة ${concept}`,
-            wrong: [
-              `اختيار أقرب رقم عشوائيًا قبل قراءة المطلوب`,
-              `حذف الشروط الواردة في نص السؤال`,
-              `البدء بالناتج النهائي دون خطوات منظمة`,
-            ],
-            exp: `تحديد المعطيات والمطلوب يضمن اختيار الاستراتيجية الصحيحة في «${concept}».`,
-          },
-          {
-            stem: `ما المؤشر الأوضح على إتقان الطالب لمهارة «${concept}»${grade ? ` في الصف ${grade}` : ''}؟`,
-            ans: `قدرته على حل مواقف جديدة وتبرير خطوات الحل بوضوح`,
-            wrong: [
-              `نقل الإجابة النهائية دون معرفة سبب صحتها`,
-              `تكرار مثال واحد فقط دون تنويع`,
-              `السرعة العشوائية مع كثرة الأخطاء المفاهيمية`,
-            ],
-            exp: `الإتقان الحقيقي يظهر عند توظيف «${concept}» في مواقف جديدة مع تبرير منطقي.`,
-          },
-        ];
-        const tpl = templates[i % templates.length];
-        const opts = [tpl.ans, ...tpl.wrong];
+        const ans = `تطبيق قواعد ${concept} والتحقق من صحة الناتج بالخطوات المنظمة`;
+        const opts = [ans, `التخمين دون التحقق من خطوات ${concept}`, `تجاهل المعطيات المرتبطة بـ ${concept}`, `حفظ العنوان دون فهم التطبيق`];
         const rot = i % opts.length;
         const rotated = opts.slice(rot).concat(opts.slice(0, rot));
         questions.push({
           id: `tpl_q_${idxNum}_${i.toString(36)}`,
           type: 'mcq',
-          stem: tpl.stem,
+          stem: `أيّ مما يلي يعبّر بدقة عن الفهم الصحيح لـ «${concept}»${ctxLine ? ` في ${ctxLine}` : ''}؟`,
           options: rotated.map((text, oi) => ({id: `opt_${oi + 1}`, text})),
-          answerKey: tpl.ans,
-          explanation: tpl.exp,
+          answerKey: ans,
+          explanation: `الفهم المتقن لـ «${concept}» يجمع بين القاعدة والتطبيق والتحقق.`,
           skillId: concept,
           difficulty: 'medium',
           sourceType: 'ai_generated_draft',
@@ -758,33 +1110,57 @@ function buildFallbackQuestions({subject, grade, topic, sourceText, count, types
   return questions;
 }
 
+function bankResponsePayload(bankRes) {
+  return {
+    ok: true,
+    questions: bankRes.questions,
+    source: 'catalog_bank',
+    matchedCount: bankRes.matchedCount,
+    requestedCount: bankRes.requestedCount,
+    deficit: bankRes.deficit,
+    complete: bankRes.complete,
+    isPartial: bankRes.isPartial,
+    ...(bankRes.excludedMissingPassage ? {excludedMissingPassage: bankRes.excludedMissingPassage} : {}),
+    ...(bankRes.termInterpretedAs ? {termInterpretedAs: bankRes.termInterpretedAs} : {}),
+    ...(bankRes.periodMismatch ? {periodMismatch: true, availablePeriods: bankRes.availablePeriods} : {}),
+    ...(bankRes.semesterUnverified ? {semesterUnverified: true} : {}),
+    scope: bankRes.scope,
+    note: buildBankNote(bankRes),
+  };
+}
+
 export async function generateWisaaQuestions(env, body = {}) {
   try {
     const safeBody = body && typeof body === 'object' ? body : {};
     const subject = clip(safeBody.subject, 80);
     const grade = clip(safeBody.grade, 80);
+    const gradeId = clip(safeBody.gradeId, 24);
+    const subjectId = clip(safeBody.subjectId, 32);
     const topic = clip(safeBody.topic, 300);
     const sourceText = clip(safeBody.sourceText, 6000);
     const mode = clip(safeBody.mode, 24).toLowerCase();
+    const examType = clip(safeBody.examType, 32);
+    const term = safeBody.term;
+    const period = safeBody.period;
+    const semester = safeBody.semester;
+    const unitId = clip(safeBody.unitId, 64);
+    const unitIds = Array.isArray(safeBody.unitIds) ? safeBody.unitIds.slice(0, 40).map(u => clip(u, 64)).filter(Boolean) : [];
+    const stage = clip(safeBody.stage, 32);
+    const track = clip(safeBody.track, 32);
     const rawCount = Number(safeBody.count);
     const count = Number.isFinite(rawCount) && rawCount >= 1 ? Math.min(30, Math.round(rawCount)) : 5;
     const types = normalizeRequestedTypes(safeBody.types);
-    const params = {subject, grade, topic, sourceText, count, types};
+    const params = {subject, grade, gradeId, subjectId, topic, sourceText, count, types, examType, term, period, semester, unitId, unitIds, stage, track};
 
-    // Fast free Smart Bank Assembly mode (explicit bank request — never calls external LLM)
+    const mkResult = (questions, source, note) => ({
+      ok: true, questions, source, matchedCount: questions.length, requestedCount: count,
+      deficit: Math.max(0, count - questions.length), complete: questions.length >= count,
+      isPartial: questions.length < count, note,
+    });
+
+    // Fast free Smart Bank Assembly mode (explicit bank request — never calls external LLM or fabricates padding)
     if (mode === 'bank') {
-      const bankQs = collectCatalogBankQuestions(params);
-      const merged = bankQs.length >= count
-        ? bankQs.slice(0, count)
-        : [...bankQs, ...buildFallbackQuestions({...params, count: count - bankQs.length})];
-      return {
-        ok: true,
-        questions: merged,
-        source: bankQs.length ? 'catalog_bank' : 'bank_template',
-        note: bankQs.length
-          ? `تم التجميع الذكي لـ ${bankQs.length} سؤالًا حقيقيًا من بنك وِساع (${CATALOG_MODELS.length} نموذجًا) — يمكنك تعديل أي سؤال فورًا.`
-          : 'تم التوليد محليًا ويمكن تعديل أي سؤال فورًا',
-      };
+      return bankResponsePayload(collectCatalogBankResult(params));
     }
 
     // Attempt 1: Official Gemini REST endpoint with 3-key automatic fallback (GEMINI_API_KEY -> GEMINI_API_KEY_2 -> GEMINI_API_KEY_3)
@@ -795,12 +1171,7 @@ export async function generateWisaaQuestions(env, body = {}) {
     for (const geminiKey of geminiKeys) {
       const attempt = await tryGeminiGenerate(geminiKey, params, geminiModel);
       if (attempt?.questions && attempt.questions.length) {
-        return {
-          ok: true,
-          questions: attempt.questions,
-          source: 'gemini',
-          note: 'تم التوليد بالذكاء الاصطناعي داخل وِساع — راجع الأسئلة ويمكنك تعديل أي سؤال فورًا.',
-        };
+        return mkResult(attempt.questions, 'gemini', 'تم التوليد بالذكاء الاصطناعي داخل وِساع — راجع الأسئلة ويمكنك تعديل أي سؤال فورًا.');
       }
       if (!attempt?.retryNextKey) break;
     }
@@ -809,44 +1180,34 @@ export async function generateWisaaQuestions(env, body = {}) {
     if (env && env.AI && typeof env.AI.run === 'function') {
       const aiQs = await tryWorkersAiGenerate(env.AI, params);
       if (aiQs && aiQs.length) {
-        return {
-          ok: true,
-          questions: aiQs,
-          source: 'workers_ai',
-          note: 'تم التوليد بالذكاء السحابي داخل وِساع — راجع الأسئلة ويمكنك تعديل أي سؤال فورًا.',
-        };
+        return mkResult(aiQs, 'workers_ai', 'تم التوليد بالذكاء السحابي داخل وِساع — راجع الأسئلة ويمكنك تعديل أي سؤال فورًا.');
       }
     }
 
-    // Attempt 3: Real catalog questions from the 3,086-item Saudi bank (when no custom sourceText overrides)
-    const bankQs = !sourceText ? collectCatalogBankQuestions(params) : [];
-    if (bankQs.length) {
-      const merged = bankQs.length >= count
-        ? bankQs.slice(0, count)
-        : [...bankQs, ...buildFallbackQuestions({...params, count: count - bankQs.length})];
-      return {
-        ok: true,
-        questions: merged,
-        source: 'catalog_bank',
-        note: 'تم سحب أسئلة منهجية مطابقة من بنك وِساع — راجعها ويمكن تعديل أي سؤال فورًا.',
-      };
+    // Attempt 3: Strict scoped catalog retrieval (zero cross-scope leaks, zero silent padding)
+    const bankRes = !sourceText ? collectCatalogBankResult(params) : null;
+    if (bankRes && (bankRes.matchedCount > 0 || bankRes.hasHardScope || !sourceText)) {
+      return bankResponsePayload(bankRes);
     }
 
-    // Fallback: deterministic structured curriculum questions built from topic / sourceText
-    const fallbackQs = buildFallbackQuestions(params);
-    return {
-      ok: true,
-      questions: fallbackQs,
-      source: 'bank_template',
-      note: 'تم التوليد محليًا ويمكن تعديل أي سؤال فورًا',
-    };
+    // Source-text draft fallback ONLY when user supplied sourceText and no hard catalog scope matched
+    if (sourceText) {
+      return mkResult(buildFallbackQuestions(params), 'source_text_draft', 'تم إعداد مسودة أسئلة من النص المرجعي — راجعها وعدّلها قبل الاعتماد.');
+    }
+
+    return bankResponsePayload(collectCatalogBankResult(params));
   } catch {
-    const safeFallback = buildFallbackQuestions({subject: '', grade: '', topic: 'مراجعة عامة', sourceText: '', count: 3, types: ['mcq', 'true_false', 'short_answer']});
     return {
-      ok: true,
-      questions: safeFallback,
-      source: 'bank_template',
-      note: 'تم التوليد محليًا ويمكن تعديل أي سؤال فورًا',
+      ok: false,
+      error: 'generation_failed',
+      questions: [],
+      source: 'error',
+      matchedCount: 0,
+      requestedCount: 0,
+      deficit: 0,
+      complete: false,
+      isPartial: true,
+      note: 'تعذّر إتمام التوليد حاليًا؛ أعد المحاولة أو اختر نطاقًا من بنك وِساع.',
     };
   }
 }

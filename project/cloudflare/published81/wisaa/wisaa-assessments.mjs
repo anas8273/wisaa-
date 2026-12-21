@@ -2,7 +2,7 @@
 // Submissions, and Connected Analytics -> Intervention Plan + Locked Computed Report Engine.
 // Pure ESM (Cloudflare Workers + Node 22+, zero node: imports).
 
-import { WisaaError, newId, randomToken } from './wisaa-http.mjs';
+import { WisaaError, newId, randomToken, sha256Hex } from './wisaa-http.mjs';
 import {
   WISAA_TRACKS,
   QUESTION_TYPES,
@@ -10,7 +10,7 @@ import {
   buildMultiFormAssessment,
 } from './content-engine.mjs';
 import { gradeResponse } from './grading-engine.mjs';
-import { analyzeCohortScores, analyzePrePostMatched, normalizeArabicName } from './analytics-engine.mjs';
+import { analyzeCohortScores, analyzePrePostMatched, analyzeItemsAndSkills, normalizeArabicName, normalizeArabicDigits } from './analytics-engine.mjs';
 import { buildArabicDocx, buildExamSheetDocx, buildExamKeyDocx, normalizeSaudiPrintOpts, fetchLocalSvgAssets, DOCX_MIME } from './docx-export.mjs';
 import { WISAA_MONO_PRINT_SVG, isEnglishModel } from './doc-math-qr.mjs';
 import { buildZip } from './zip.mjs';
@@ -34,6 +34,27 @@ const round2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 const safeNow = now => (Number.isFinite(Number(now)) && Number(now) > 0 ? Math.trunc(Number(now)) : Date.now());
 const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const LATE_GRACE_MS = 15000;
+const ensuredV6Dbs = new WeakSet();
+
+async function ensureV6Tables(db) {
+  if (!db || ensuredV6Dbs.has(db)) return;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS wisaa_exam_sessions (assessment_id TEXT NOT NULL, student_key TEXT NOT NULL, student_name TEXT NOT NULL, student_ref TEXT, form_code TEXT NOT NULL, started_at INTEGER NOT NULL, ends_at INTEGER NOT NULL, extra_minutes INTEGER NOT NULL DEFAULT 0, submitted_at INTEGER, last_draft_json TEXT, late_payload_json TEXT, PRIMARY KEY(assessment_id, student_key))`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS wisaa_render_jobs (render_job_id TEXT PRIMARY KEY, scope_id TEXT NOT NULL, content_version_id TEXT NOT NULL, template TEXT NOT NULL, format TEXT NOT NULL, beneficiary TEXT NOT NULL, lang TEXT NOT NULL, settings_json TEXT NOT NULL, sha256 TEXT, created_at INTEGER NOT NULL)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS wisaa_external_result_links (school_scope TEXT NOT NULL, channel TEXT NOT NULL, external_form_id TEXT NOT NULL, response_id TEXT NOT NULL, content_version_id TEXT NOT NULL, student_id TEXT NOT NULL, submission_id TEXT NOT NULL, source_updated_at INTEGER NOT NULL, payload_hash TEXT NOT NULL, PRIMARY KEY(school_scope, channel, external_form_id, response_id))`),
+  ]);
+  ensuredV6Dbs.add(db);
+}
+
+async function deriveStudentKey(studentRef, studentName, clientToken = '') {
+  const rawRef = studentRef ? normalizeArabicDigits(String(studentRef)).trim().toLowerCase() : '';
+  if (rawRef) return `ref:${rawRef}`;
+  const normName = normalizeArabicName(studentName);
+  const tok = clip(clientToken, 120);
+  const h = await sha256Hex(`${normName}|${tok}`);
+  return `stu:${h.slice(0, 32)}`;
+}
 
 function safeJsonParse(str, fallback = null) {
   try {
@@ -395,7 +416,12 @@ export async function createSavedAssessment(db, actor, body, now = Date.now()) {
   const trackMeta = TRACK_BY_ID.get(trackId);
   const rawPolicy = isPlainObject(body.policy) ? body.policy : {};
   const gradingPolicyVersion = clip(rawPolicy.policyVersion || rawPolicy.gradingPolicyVersion || body.gradingPolicyVersion, 60) || 'wisaa-grading-v1.1';
-  const durationMinutes = Math.max(1, Math.min(300, Number(rawPolicy.durationMinutes ?? body.durationMinutes ?? body.blueprint?.durationMinutes ?? 30) || 30));
+  const rawDuration = rawPolicy.durationMinutes ?? body.durationMinutes ?? body.blueprint?.durationMinutes ?? rawPolicy.duration ?? body.duration ?? 30;
+  const durationMinutes = Math.max(1, Math.min(300, Number(rawDuration) || 30));
+  const rawMaxExtra = rawPolicy.maxExtraMinutes ?? body.maxExtraMinutes;
+  const allowExtraMinutes = Boolean(rawPolicy.allowExtraMinutes ?? body.allowExtraMinutes ?? (Number(rawMaxExtra || 0) > 0));
+  const maxExtraMinutes = allowExtraMinutes ? Math.max(0, Math.min(60, Math.trunc(Number(rawMaxExtra ?? 60) || 60))) : 0;
+  const rawScoringMode = rawPolicy.scoringMode ?? body.scoringMode;
 
   const policy = {
     gradingPolicyVersion,
@@ -403,7 +429,12 @@ export async function createSavedAssessment(db, actor, body, now = Date.now()) {
     revealKeyAfterSubmit: Boolean(rawPolicy.revealKeyAfterSubmit ?? false),
     revealScoreOnSubmit: rawPolicy.revealScoreOnSubmit !== false,
     durationMinutes,
+    allowExtraMinutes,
+    maxExtraMinutes,
     shuffleOptions: body.blueprint?.shuffleOptions !== false && rawPolicy.shuffleOptions !== false,
+    ...(rawPolicy.allowRepeats !== undefined || body.allowRepeats !== undefined ? { allowRepeats: Boolean(rawPolicy.allowRepeats ?? body.allowRepeats) } : {}),
+    ...(rawPolicy.latePolicy || body.latePolicy ? { latePolicy: clip(rawPolicy.latePolicy || body.latePolicy, 60) } : {}),
+    ...(rawScoringMode === 'exact' || rawScoringMode === 'partial' ? { scoringMode: rawScoringMode } : {}),
     ...(rawPolicy.partialCredit !== undefined ? { partialCredit: Boolean(rawPolicy.partialCredit) } : {}),
     ...(rawPolicy.adjacentPairCredit !== undefined ? { adjacentPairCredit: Boolean(rawPolicy.adjacentPairCredit) } : {}),
     ...(rawPolicy.numericTolerance !== undefined && Number.isFinite(Number(rawPolicy.numericTolerance)) ? { numericTolerance: Number(rawPolicy.numericTolerance) } : {}),
@@ -432,10 +463,35 @@ export async function createSavedAssessment(db, actor, body, now = Date.now()) {
   const built = buildMultiFormAssessment(blueprint, pool, formCount);
   const poolById = new Map(pool.map(q => [q.id, q]));
 
-  const enrichedForms = built.forms.map(form => ({
-    ...form,
-    items: form.items.map(item => enrichFormItemWithFrozenQuestion(item, poolById.get(item.questionId))),
-  }));
+  const enrichedForms = built.forms.map(form => {
+    const items = form.items.map(item => {
+      const src = poolById.get(item.questionId);
+      const enriched = enrichFormItemWithFrozenQuestion(item, src);
+      const rawPts = src?.points ?? item.points ?? 1;
+      enriched.points = Number.isFinite(Number(rawPts)) && Number(rawPts) > 0 ? round2(Number(rawPts)) : 1;
+      return enriched;
+    });
+    const totalPoints = computeFormMaxPoints({ items }) ?? round2(items.reduce((s, it) => s + Number(it.points ?? 1), 0));
+    return { ...form, items, totalPoints };
+  });
+
+  const rawExpectedTotal = body.expectedTotalPoints ?? body.blueprint?.expectedTotalPoints ?? rawPolicy.expectedTotalPoints;
+  if (rawExpectedTotal !== undefined && rawExpectedTotal !== null && rawExpectedTotal !== '') {
+    const expectedTotal = round2(Number(rawExpectedTotal));
+    if (!Number.isFinite(expectedTotal) || expectedTotal <= 0) {
+      throw new WisaaError(422, 'invalid_expected_total_points', 'مجموع الدرجات المتوقع غير صالح.');
+    }
+    const actualSum = round2(enrichedForms[0]?.totalPoints ?? computeFormMaxPoints(enrichedForms[0]) ?? 0);
+    const diff = round2(actualSum - expectedTotal);
+    if (Math.abs(diff) >= 0.005) {
+      throw new WisaaError(
+        422,
+        'points_sum_mismatch',
+        `مجموع درجات الأسئلة الفعلي (${actualSum}) لا يطابق المجموع المتوقع (${expectedTotal}) بفارق (${diff}).`,
+        { actualSum, expectedTotal, diff }
+      );
+    }
+  }
 
   const gaps = [...built.gaps];
   if (missingQuestionIds.length) {
@@ -454,6 +510,7 @@ export async function createSavedAssessment(db, actor, body, now = Date.now()) {
     version: 1,
     title,
     durationMinutes,
+    totalPoints: enrichedForms[0]?.totalPoints ?? 0,
     formCount: enrichedForms.length,
     hasGaps: gaps.length > 0,
     gaps,
@@ -486,6 +543,7 @@ export async function createSavedAssessment(db, actor, body, now = Date.now()) {
     version: 1,
     policy,
     durationMinutes,
+    totalPoints: enrichedForms[0]?.totalPoints ?? 0,
     formCount: enrichedForms.length,
     questionCount: enrichedForms[0]?.questionCount || 0,
     hasGaps: gaps.length > 0,
@@ -537,6 +595,8 @@ export async function listSavedAssessments(db, actor, { trackId, status, limit =
       status: row.status,
       version: Number(row.version) || 1,
       policy,
+      durationMinutes: Number(policy.durationMinutes || formsData.durationMinutes || 30),
+      totalPoints: forms[0]?.totalPoints ?? computeFormMaxPoints(forms[0]) ?? 0,
       formCount: forms.length,
       questionCount: forms[0]?.questionCount || 0,
       hasGaps: Boolean(formsData.hasGaps),
@@ -568,7 +628,7 @@ export function stripQuestionForStudent(item) {
     questionVersion: String(item.questionVersion || item.version || '1.0'),
     type: item.type,
     stem: String(item.stem || ''),
-    points: Number(item.points ?? 1),
+    points: round2(Number(item.points ?? 1)),
     optionBased: Boolean(item.optionBased),
   };
   if (item.skillId) out.skillId = item.skillId;
@@ -649,7 +709,7 @@ function stripFormForStudent(form) {
     formCode: form.formCode,
     labelAr: form.labelAr,
     version: form.version,
-    totalPoints: form.totalPoints,
+    totalPoints: round2(Number(form.totalPoints ?? computeFormMaxPoints(form) ?? 0)),
     questionCount: form.questionCount,
     items: (Array.isArray(form.items) ? form.items : []).map(stripQuestionForStudent),
   };
@@ -689,6 +749,7 @@ export async function getAssessmentByShareCode(db, shareCode, { formCode } = {})
     selectedForm = match;
   }
 
+  const durationMinutes = Number(policy.durationMinutes || formsData.durationMinutes || 30);
   return {
     id: row.id,
     title: row.title,
@@ -696,16 +757,176 @@ export async function getAssessmentByShareCode(db, shareCode, { formCode } = {})
     shareCode: row.share_code,
     version: Number(row.version) || 1,
     status: row.status,
-    durationMinutes: Number(policy.durationMinutes || formsData.durationMinutes || 30),
+    durationMinutes,
+    totalPoints: selectedForm?.totalPoints ?? 0,
     policy: {
       gradingPolicyVersion: policy.gradingPolicyVersion || 'wisaa-grading-v1.1',
       restricted: Boolean(policy.restricted),
-      durationMinutes: Number(policy.durationMinutes || formsData.durationMinutes || 30),
+      durationMinutes,
+      allowExtraMinutes: Boolean(policy.allowExtraMinutes),
+      maxExtraMinutes: Number(policy.maxExtraMinutes || 0),
       revealKeyAfterSubmit: Boolean(!policy.restricted && policy.revealKeyAfterSubmit),
       revealScoreOnSubmit: Boolean(!policy.restricted && policy.revealScoreOnSubmit !== false),
     },
     formCount: forms.length,
     selectedForm,
+  };
+}
+
+async function loadAssignedAssessmentByCode(db, shareCode) {
+  const cleanCode = clip(shareCode, 32).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!cleanCode) throw new WisaaError(400, 'share_code_required', 'أدخل رمز الاختبار.');
+  const row = await db.prepare('SELECT * FROM wisaa_saved_assessments WHERE share_code=?').bind(cleanCode).first();
+  if (!row) throw new WisaaError(404, 'assessment_not_found', 'رمز الاختبار غير صحيح أو غير موجود.');
+  if (row.status === 'draft') throw new WisaaError(404, 'assessment_not_published', 'هذا الاختبار ما زال مسودة ولم يُسند للطلاب بعد.');
+  if (row.status !== 'assigned') throw new WisaaError(409, 'assessment_closed', 'أُغلق هذا الاختبار ولم يعد يستقبل إجابات جديدة.');
+  return row;
+}
+
+/**
+ * Server-authoritative exam session start/resume:
+ * - Deterministically derives studentKey and assigns formCode via hash (never always index 0).
+ * - Locks started_at and ends_at = started_at + (durationMinutes + extraMinutes) * 60000 on first call.
+ * - Reloading returns the exact same formCode, startedAt, endsAt, serverNow, and lastDraft.
+ */
+export async function startAssessmentSession(db, shareCode, body, now = Date.now()) {
+  if (!isPlainObject(body)) throw new WisaaError(400, 'invalid_request', 'بيانات بدء الاختبار غير صالحة.');
+  const row = await loadAssignedAssessmentByCode(db, shareCode);
+  await ensureV6Tables(db);
+
+  const studentName = clip(body.studentName || body.name, 120);
+  if (studentName.length < 2) throw new WisaaError(400, 'student_name_required', 'اكتب اسم الطالب قبل بدء الاختبار.');
+  const studentRef = body.studentRef ? clip(body.studentRef, 120) : null;
+  const clientToken = body.clientToken ? clip(body.clientToken, 120) : '';
+  const policy = safeJsonParse(row.policy_json, {}) || {};
+  const formsData = safeJsonParse(row.forms_json, {}) || {};
+  const forms = Array.isArray(formsData.forms) ? formsData.forms : [];
+  if (!forms.length) throw new WisaaError(422, 'assessment_has_no_forms', 'الاختبار لا يحتوي على نماذج صالحة.');
+
+  let extraMinutes = 0;
+  if (body.extraMinutes !== undefined && body.extraMinutes !== null && body.extraMinutes !== '') {
+    const parsedExtra = Number(body.extraMinutes);
+    if (!Number.isFinite(parsedExtra) || parsedExtra < 0 || parsedExtra > 60 || Math.trunc(parsedExtra) !== parsedExtra) {
+      throw new WisaaError(422, 'invalid_extra_minutes', 'الوقت الإضافي يجب أن يكون عددًا صحيحًا بين 0 و 60 دقيقة.');
+    }
+    if (parsedExtra > 0) {
+      const cap = policy.allowExtraMinutes ? Math.min(60, Math.max(0, Number(policy.maxExtraMinutes ?? 60) || 60)) : 0;
+      if (!policy.allowExtraMinutes || parsedExtra > cap) {
+        throw new WisaaError(403, 'extra_minutes_not_permitted', 'سياسة الاختبار لا تسمح بهذا الوقت الإضافي.');
+      }
+      extraMinutes = parsedExtra;
+    }
+  }
+
+  const ts = safeNow(now);
+  const durationMinutes = Math.max(1, Math.min(300, Number(policy.durationMinutes || formsData.durationMinutes || 30) || 30));
+  const studentKey = await deriveStudentKey(studentRef, studentName, clientToken);
+  const formHashHex = await sha256Hex(`${row.id}|${studentKey}`);
+  const assignedForm = forms[parseInt(formHashHex.slice(0, 8), 16) % forms.length] || forms[0];
+  const endsAt = ts + (durationMinutes + extraMinutes) * 60000;
+
+  const ins = await db.prepare(
+    `INSERT INTO wisaa_exam_sessions
+     (assessment_id, student_key, student_name, student_ref, form_code, started_at, ends_at, extra_minutes, submitted_at, last_draft_json, late_payload_json)
+     VALUES (?,?,?,?,?,?,?,?,NULL,NULL,NULL)
+     ON CONFLICT(assessment_id, student_key) DO NOTHING`
+  ).bind(row.id, studentKey, studentName, studentRef, assignedForm.formCode, ts, endsAt, extraMinutes).run();
+
+  const sess = await db.prepare(
+    'SELECT * FROM wisaa_exam_sessions WHERE assessment_id=? AND student_key=?'
+  ).bind(row.id, studentKey).first();
+  const resolvedForm = forms.find(f => f.formCode === sess.form_code) || assignedForm;
+  const sessEndsAt = Number(sess.ends_at);
+  const lastDraft = safeJsonParse(sess.last_draft_json, null);
+
+  return {
+    assessmentId: row.id,
+    title: row.title,
+    trackId: row.track_id,
+    shareCode: row.share_code,
+    version: Number(row.version) || 1,
+    studentKey,
+    studentName: sess.student_name,
+    studentRef: sess.student_ref,
+    formCode: sess.form_code,
+    formId: resolvedForm?.formId || null,
+    durationMinutes,
+    extraMinutes: Number(sess.extra_minutes || 0),
+    startedAt: Number(sess.started_at),
+    endsAt: sessEndsAt,
+    serverNow: ts,
+    remainingMs: Math.max(0, sessEndsAt - ts),
+    expired: ts > sessEndsAt,
+    submittedAt: sess.submitted_at ? Number(sess.submitted_at) : null,
+    lastDraft,
+    reloaded: Number(ins.meta?.changes || 0) === 0,
+    formCount: forms.length,
+    policy: {
+      gradingPolicyVersion: policy.gradingPolicyVersion || 'wisaa-grading-v1.1',
+      restricted: Boolean(policy.restricted),
+      durationMinutes,
+      allowExtraMinutes: Boolean(policy.allowExtraMinutes),
+      maxExtraMinutes: Number(policy.maxExtraMinutes || 0),
+      revealKeyAfterSubmit: Boolean(!policy.restricted && policy.revealKeyAfterSubmit),
+      revealScoreOnSubmit: Boolean(!policy.restricted && policy.revealScoreOnSubmit !== false),
+    },
+    selectedForm: stripFormForStudent(resolvedForm),
+  };
+}
+
+/**
+ * Saves confirmed partial answers for an active server exam session before the deadline (+15s grace).
+ * Past deadline, preserves last_draft_json untouched and records the late payload separately.
+ */
+export async function saveAssessmentDraft(db, shareCode, body, now = Date.now()) {
+  if (!isPlainObject(body)) throw new WisaaError(400, 'invalid_request', 'بيانات حفظ المسودة غير صالحة.');
+  const row = await loadAssignedAssessmentByCode(db, shareCode);
+  await ensureV6Tables(db);
+
+  const studentRef = body.studentRef ? clip(body.studentRef, 120) : null;
+  const studentName = clip(body.studentName || body.name, 120);
+  const studentKey = body.studentKey
+    ? clip(body.studentKey, 120)
+    : (studentRef || studentName.length >= 2 ? await deriveStudentKey(studentRef, studentName, body.clientToken || '') : '');
+  if (!studentKey) throw new WisaaError(400, 'student_key_required', 'معرّف جلسة الطالب مطلوب لحفظ المسودة.');
+
+  const sess = await db.prepare('SELECT * FROM wisaa_exam_sessions WHERE assessment_id=? AND student_key=?').bind(row.id, studentKey).first();
+  if (!sess) throw new WisaaError(404, 'session_not_found', 'لا توجد جلسة اختبار نشطة لهذا الطالب؛ ابدأ الجلسة أولًا.');
+  if (sess.submitted_at) throw new WisaaError(409, 'session_already_submitted', 'سُلّمت هذه الجلسة بالفعل ولا يمكن تعديل مسودتها.');
+
+  const ts = safeNow(now);
+  const sessEndsAt = Number(sess.ends_at);
+  const draftPayload = { savedAt: ts, answers: body.answers ?? body.responses ?? {} };
+  const serialized = JSON.stringify(draftPayload);
+  if (serialized.length > 90000) throw new WisaaError(413, 'draft_too_large', 'حجم المسودة يتجاوز الحد المسموح.');
+
+  if (ts > sessEndsAt + LATE_GRACE_MS) {
+    await db.prepare('UPDATE wisaa_exam_sessions SET late_payload_json=? WHERE assessment_id=? AND student_key=? AND submitted_at IS NULL')
+      .bind(serialized, row.id, studentKey).run();
+    return {
+      saved: false,
+      lateDraft: true,
+      acceptedForScoring: false,
+      studentKey,
+      formCode: sess.form_code,
+      serverNow: ts,
+      endsAt: sessEndsAt,
+      remainingMs: 0,
+      messageAr: 'انتهى وقت الاختبار؛ بقيت آخر مسودة معتمدة قبل المهلة دون تعديل وحُفظ الإرسال المتأخر للمراجعة.',
+    };
+  }
+
+  await db.prepare('UPDATE wisaa_exam_sessions SET last_draft_json=? WHERE assessment_id=? AND student_key=? AND submitted_at IS NULL')
+    .bind(serialized, row.id, studentKey).run();
+  return {
+    saved: true,
+    lateDraft: false,
+    studentKey,
+    formCode: sess.form_code,
+    savedAt: ts,
+    serverNow: ts,
+    endsAt: sessEndsAt,
+    remainingMs: Math.max(0, sessEndsAt - ts),
   };
 }
 
@@ -749,10 +970,131 @@ function extractAnswersMap(rawAnswers, formItems) {
   return resolved;
 }
 
+function buildSubmissionReceipt(subRow, { row, policy, forms, formsData, replayed = false, session = null, serverNow = null } = {}) {
+  const mp = safeJsonParse(subRow.answers_json, {}) || {};
+  const mSum = isPlainObject(mp.summary) ? mp.summary : {};
+  const mItems = Array.isArray(mp.items) ? mp.items : [];
+  const restricted = Boolean(policy.restricted);
+  const allowRevealKey = !restricted && policy.revealKeyAfterSubmit === true;
+  const hideScore = restricted || policy.revealScoreOnSubmit === false;
+  const mForm = forms.find(f => f.formCode === subRow.form_code || f.formId === mp.formId) || forms[0];
+  const byQid = new Map((Array.isArray(mForm?.items) ? mForm.items : []).map(it => [String(it.questionId), it]));
+  const mPending = Number(subRow.pending_manual ?? mSum.pendingManualCount ?? 0);
+  const mAutoEarned = round2(Number(mSum.autoGradedPoints ?? subRow.earned ?? 0));
+  const mManualEarned = round2(Number(mSum.manualGradedPoints ?? 0));
+  const mTotalEarned = round2(mAutoEarned + mManualEarned);
+  const mAutoMax = round2(Number(mSum.autoGradedMaxPoints ?? 0));
+  const mTotalMax = round2(Number(subRow.max_points ?? mSum.totalMaxPoints ?? 0));
+  const mFinal = mPending > 0 ? null : mTotalEarned;
+  const durationMinutes = Number(policy.durationMinutes || formsData?.durationMinutes || 30);
+  const lateSubmission = Boolean(mp.lateSubmission);
+  const latePolicy = lateSubmission ? (mp.latePolicy || 'confirmed_before_deadline_saved_late_for_review') : null;
+
+  const pendingManualItems = [];
+  for (const it of mItems) {
+    if (Array.isArray(it.subResults) && it.subResults.length) {
+      for (const sr of it.subResults) {
+        if (isPendingManualItem(sr)) {
+          pendingManualItems.push({ slot: it.slot, questionId: it.questionId, subQuestionId: sr.subQuestionId, type: sr.type, maxPoints: sr.maxPoints, status: sr.status });
+        }
+      }
+    } else if (isPendingManualItem(it)) {
+      pendingManualItems.push({ slot: it.slot, questionId: it.questionId, type: it.type, maxPoints: it.maxPoints, status: it.status });
+    }
+  }
+
+  return {
+    ...(replayed ? { replayed: true } : {}),
+    submissionId: subRow.id,
+    assessmentId: row.id,
+    shareCode: row.share_code,
+    formId: mp.formId || mForm?.formId || null,
+    formCode: subRow.form_code,
+    studentName: subRow.student_name,
+    studentRef: subRow.student_ref,
+    submittedAt: Number(subRow.submitted_at),
+    durationMinutes,
+    policyVersion: mp.gradingPolicyVersion || policy.gradingPolicyVersion || 'wisaa-grading-v1.1',
+    restricted,
+    keyHidden: !allowRevealKey,
+    status: mPending > 0 ? 'partially_graded_pending_manual' : 'graded',
+    scoreStatus: mPending > 0 ? 'pending_manual' : 'final',
+    certificateEligible: mPending === 0,
+    lateSubmission,
+    latePolicy,
+    ...(lateSubmission ? { usedConfirmedDraft: Boolean(mp.usedConfirmedDraft), latePayloadSaved: Boolean(mp.latePayloadSaved) } : {}),
+    ...(session ? {
+      session: {
+        studentKey: session.student_key,
+        formCode: session.form_code,
+        startedAt: Number(session.started_at),
+        endsAt: Number(session.ends_at),
+        extraMinutes: Number(session.extra_minutes || 0),
+        ...(serverNow ? { serverNow } : {}),
+      },
+    } : {}),
+    autoGradedPoints: hideScore ? null : mAutoEarned,
+    autoGradedMaxPoints: mAutoMax,
+    autoItemCount: Number(mSum.autoItemCount ?? 0),
+    pendingManualCount: mPending,
+    pendingManualMaxPoints: round2(Number(mSum.pendingManualMaxPoints ?? 0)),
+    pendingManualItems,
+    earned: hideScore ? null : mFinal,
+    finalEarned: hideScore ? null : mFinal,
+    provisionalEarned: hideScore ? null : mTotalEarned,
+    maxPoints: mTotalMax,
+    percent: (!hideScore && mPending === 0 && mTotalMax > 0) ? round2((mTotalEarned / mTotalMax) * 100) : null,
+    autoPercent: (!hideScore && mAutoMax > 0) ? round2((mAutoEarned / mAutoMax) * 100) : null,
+    items: mItems.map(it => {
+      const orig = byQid.get(String(it.questionId));
+      const out = {
+        slot: it.slot,
+        questionId: it.questionId,
+        type: it.type,
+        gradingMode: it.gradingMode,
+        status: it.status,
+        maxPoints: it.maxPoints,
+        earnedPoints: hideScore ? null : it.earnedPoints,
+        isCorrect: hideScore ? null : it.isCorrect,
+      };
+      if (it.provisionalEarnedPoints !== null && it.provisionalEarnedPoints !== undefined) {
+        out.provisionalEarnedPoints = hideScore ? null : it.provisionalEarnedPoints;
+      }
+      if (Array.isArray(it.subResults)) {
+        out.subResults = it.subResults.map(sr => ({
+          subQuestionId: sr.subQuestionId,
+          type: sr.type,
+          gradingMode: sr.gradingMode,
+          status: sr.status,
+          maxPoints: sr.maxPoints,
+          earnedPoints: hideScore ? null : sr.earnedPoints,
+          isCorrect: hideScore ? null : sr.isCorrect,
+        }));
+      }
+      if (it.noteAr) out.noteAr = it.noteAr;
+      if (allowRevealKey && orig) {
+        out.answerKey = orig.answerKey ?? null;
+        if (orig.correctOptionText) out.correctOptionText = orig.correctOptionText;
+        if (orig.explanation) out.explanation = orig.explanation;
+      }
+      return out;
+    }),
+    noteAr: replayed
+      ? 'تم استلام تسليمك السابق بنجاح دون تكرار المحاولة.'
+      : (lateSubmission
+        ? 'وصل التسليم بعد انتهاء الوقت المحدد؛ اعتُمدت آخر إجابات مؤكدة قبل المهلة وحُفظ التسليم المتأخر للمعلم للمراجعة.'
+        : (restricted
+          ? 'سُجّلت إجاباتك وفق سياسة الاختبار المقيد؛ مفاتيح الإجابة والتعليل محجوبة.'
+          : (mPending > 0
+            ? `تم تصحيح ${Number(mSum.autoItemCount ?? 0)} بندًا آليًا (${mAutoEarned} من ${mAutoMax})، ويوجد ${mPending} بندًا بانتظار التصحيح اليدوي للمعلم (${round2(Number(mSum.pendingManualMaxPoints ?? 0))} درجة).`
+            : 'تم تسليم الاختبار وتصحيحه آليًا بالكامل.'))),
+  };
+}
+
 /**
  * Deterministically grades a student assessment submission via gradeResponse(), persists it
  * to `wisaa_assessment_submissions` separating auto-graded points from `pending_manual` items,
- * and returns a policy-compliant student result (strictly hiding keys under restricted policy).
+ * enforces server exam sessions & late policy, and returns a policy-compliant student result.
  */
 export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now = Date.now(), {shareCodeOnly = false} = {}) {
   if (!isPlainObject(body)) {
@@ -780,7 +1122,9 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
     throw new WisaaError(400, 'student_name_required', 'اكتب اسم الطالب قبل تسليم الاختبار.');
   }
   const studentRef = body.studentRef ? clip(body.studentRef, 120) : null;
-  const rawClientSubId = typeof body.clientSubmissionId === 'string' ? body.clientSubmissionId.trim() : '';
+  const rawClientSubId = typeof body.clientSubmissionId === 'string' && body.clientSubmissionId.trim()
+    ? body.clientSubmissionId.trim()
+    : (typeof body.clientAttemptId === 'string' ? body.clientAttemptId.trim() : '');
   const clientSubmissionId = /^[A-Za-z0-9_-]{8,80}$/.test(rawClientSubId) ? rawClientSubId : null;
   const ts = safeNow(now);
 
@@ -788,9 +1132,14 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
   const formsData = safeJsonParse(row.forms_json, {}) || {};
   const forms = Array.isArray(formsData.forms) ? formsData.forms : [];
 
-  // Idempotent retry for interrupted digital submissions: if this exact student already committed
-  // the same `clientSubmissionId`, replay the policy-compliant receipt instead of duplicating rows
-  // or returning a spurious 409 already_submitted on restricted exams.
+  await ensureV6Tables(db);
+  const studentKey = body.studentKey
+    ? clip(body.studentKey, 120)
+    : await deriveStudentKey(studentRef, studentName, body.clientToken || '');
+  const sess = await db.prepare('SELECT * FROM wisaa_exam_sessions WHERE assessment_id=? AND student_key=?')
+    .bind(row.id, studentKey).first();
+
+  // 1. Idempotent retry via clientSubmissionId / clientAttemptId
   if (clientSubmissionId) {
     const candRes = await db.prepare(
       `SELECT * FROM wisaa_assessment_submissions
@@ -807,69 +1156,20 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
       return rRef === normIncomingRef;
     });
     if (matchedRow) {
-      const mp = safeJsonParse(matchedRow.answers_json, {}) || {};
-      const mSum = isPlainObject(mp.summary) ? mp.summary : {};
-      const mItems = Array.isArray(mp.items) ? mp.items : [];
-      const restricted = Boolean(policy.restricted);
-      const allowRevealKey = !restricted && policy.revealKeyAfterSubmit === true;
-      const hideScore = restricted || policy.revealScoreOnSubmit === false;
-      const mForm = forms.find(f => f.formCode === matchedRow.form_code || f.formId === mp.formId) || forms[0];
-      const byQid = new Map((Array.isArray(mForm?.items) ? mForm.items : []).map(it => [String(it.questionId), it]));
-      const mPending = Number(matchedRow.pending_manual ?? mSum.pendingManualCount ?? 0);
-      const mAutoEarned = Number(mSum.autoGradedPoints ?? matchedRow.earned ?? 0);
-      const mAutoMax = Number(mSum.autoGradedMaxPoints ?? 0);
-      const mTotalMax = Number(matchedRow.max_points ?? mSum.totalMaxPoints ?? 0);
-      const mFinal = mPending > 0 ? null : mAutoEarned;
-      return {
-        replayed: true,
-        submissionId: matchedRow.id,
-        assessmentId: row.id,
-        shareCode: row.share_code,
-        formId: mp.formId || mForm?.formId || null,
-        formCode: matchedRow.form_code,
-        studentName: matchedRow.student_name,
-        studentRef: matchedRow.student_ref,
-        submittedAt: Number(matchedRow.submitted_at),
-        policyVersion: mp.gradingPolicyVersion || policy.gradingPolicyVersion || 'wisaa-grading-v1.1',
-        restricted,
-        keyHidden: !allowRevealKey,
-        status: mPending > 0 ? 'partially_graded_pending_manual' : 'graded',
-        autoGradedPoints: hideScore ? null : mAutoEarned,
-        autoGradedMaxPoints: mAutoMax,
-        autoItemCount: Number(mSum.autoItemCount ?? 0),
-        pendingManualCount: mPending,
-        pendingManualMaxPoints: Number(mSum.pendingManualMaxPoints ?? 0),
-        pendingManualItems: mItems.filter(isPendingManualItem).map(it => ({ slot: it.slot, questionId: it.questionId, type: it.type, maxPoints: it.maxPoints, status: it.status })),
-        earned: hideScore ? null : mFinal,
-        provisionalEarned: hideScore ? null : mAutoEarned,
-        maxPoints: mTotalMax,
-        percent: (!hideScore && mPending === 0 && mTotalMax > 0) ? round2((mAutoEarned / mTotalMax) * 100) : null,
-        autoPercent: (!hideScore && mAutoMax > 0) ? round2((mAutoEarned / mAutoMax) * 100) : null,
-        items: mItems.map(it => {
-          const orig = byQid.get(String(it.questionId));
-          const out = {
-            slot: it.slot,
-            questionId: it.questionId,
-            type: it.type,
-            gradingMode: it.gradingMode,
-            status: it.status,
-            maxPoints: it.maxPoints,
-            earnedPoints: hideScore ? null : it.earnedPoints,
-            isCorrect: hideScore ? null : it.isCorrect,
-          };
-          if (it.provisionalEarnedPoints !== null && it.provisionalEarnedPoints !== undefined) {
-            out.provisionalEarnedPoints = hideScore ? null : it.provisionalEarnedPoints;
-          }
-          if (it.noteAr) out.noteAr = it.noteAr;
-          if (allowRevealKey && orig) {
-            out.answerKey = orig.answerKey ?? null;
-            if (orig.correctOptionText) out.correctOptionText = orig.correctOptionText;
-            if (orig.explanation) out.explanation = orig.explanation;
-          }
-          return out;
-        }),
-        noteAr: 'تم استلام تسليمك السابق بنجاح دون تكرار المحاولة.',
-      };
+      return buildSubmissionReceipt(matchedRow, { row, policy, forms, formsData, replayed: true, session: sess, serverNow: ts });
+    }
+  }
+
+  // 2. Idempotent double-submit when server session already committed submitted_at (unless repeats allowed)
+  if (sess && sess.submitted_at && policy.allowRepeats !== true) {
+    const prevRow = await db.prepare(
+      `SELECT * FROM wisaa_assessment_submissions
+       WHERE assessment_id=? AND scope_id=?
+         AND (json_extract(answers_json, '$.studentKey')=? OR submitted_at=?)
+       ORDER BY submitted_at DESC LIMIT 1`
+    ).bind(row.id, row.scope_id, studentKey, Number(sess.submitted_at)).first();
+    if (prevRow) {
+      return buildSubmissionReceipt(prevRow, { row, policy, forms, formsData, replayed: true, session: sess, serverNow: ts });
     }
   }
 
@@ -885,7 +1185,7 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
     throw new WisaaError(422, 'assessment_has_no_forms', 'الاختبار لا يحتوي على نماذج صالحة للتصحيح.');
   }
 
-  const requestedForm = clip(body.formCode || body.formId, 80);
+  const requestedForm = sess?.form_code || clip(body.formCode || body.formId, 80);
   const form = requestedForm
     ? forms.find(f => f.formCode === requestedForm || f.formId === requestedForm)
     : forms[0];
@@ -896,14 +1196,40 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
   const policyVersion = policy.gradingPolicyVersion || 'wisaa-grading-v1.1';
   const gradingPolicy = {
     policyVersion,
+    ...(policy.scoringMode ? { scoringMode: policy.scoringMode } : {}),
     ...(policy.partialCredit !== undefined ? { partialCredit: policy.partialCredit } : {}),
     ...(policy.adjacentPairCredit !== undefined ? { adjacentPairCredit: policy.adjacentPairCredit } : {}),
     ...(policy.numericTolerance !== undefined ? { numericTolerance: policy.numericTolerance } : {}),
     ...(policy.requireUnit !== undefined ? { requireUnit: policy.requireUnit } : {}),
   };
 
+  const incomingAnswers = body.answers ?? body.responses ?? {};
+  const isLate = Boolean(sess && ts > Number(sess.ends_at) + LATE_GRACE_MS);
+  const latePolicy = isLate ? (policy.latePolicy || 'confirmed_before_deadline_saved_late_for_review') : null;
+  let scoringRawAnswers = incomingAnswers;
+  let usedConfirmedDraft = false;
+  let latePayloadJson = null;
+
+  if (isLate) {
+    const savedDraft = safeJsonParse(sess.last_draft_json, null);
+    if (savedDraft && (isPlainObject(savedDraft.answers) || Array.isArray(savedDraft.answers))) {
+      scoringRawAnswers = savedDraft.answers;
+      usedConfirmedDraft = true;
+    } else {
+      scoringRawAnswers = {};
+      usedConfirmedDraft = false;
+    }
+    const rawLate = JSON.stringify({
+      submittedAt: ts,
+      endsAt: Number(sess.ends_at),
+      delayMs: ts - Number(sess.ends_at),
+      answers: incomingAnswers,
+    });
+    latePayloadJson = rawLate.length <= 90000 ? rawLate : JSON.stringify({ submittedAt: ts, endsAt: Number(sess.ends_at), truncated: true });
+  }
+
   const formItems = Array.isArray(form.items) ? form.items : [];
-  const answerMap = extractAnswersMap(body.answers ?? body.responses ?? {}, formItems);
+  const answerMap = extractAnswersMap(scoringRawAnswers, formItems);
 
   let autoEarned = 0;
   let autoMaxPoints = 0;
@@ -911,7 +1237,6 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
   let pendingManualCount = 0;
   let pendingManualMaxPoints = 0;
   let totalMaxPoints = 0;
-  const pendingManualItems = [];
   const internalItems = [];
 
   for (const item of formItems) {
@@ -934,26 +1259,18 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
           pendingManualCount += 1;
           compPending += 1;
           pendingManualMaxPoints += Number(sr.maxPoints || 0);
-          pendingManualItems.push({
-            slot: item.slot,
-            questionId: item.questionId,
-            subQuestionId: sr.subQuestionId,
-            type: sr.type,
-            maxPoints: Number(sr.maxPoints || 0),
-            status: sr.status,
-          });
           return {
             subQuestionId: sr.subQuestionId,
             type: sr.type,
             gradingMode: sr.gradingMode,
             status: sr.status,
             earnedPoints: null,
-            maxPoints: sr.maxPoints,
+            maxPoints: round2(Number(sr.maxPoints || 0)),
             isCorrect: null,
           };
         }
         autoItemCount += 1;
-        const pts = Number(sr.earnedPoints || 0);
+        const pts = round2(Number(sr.earnedPoints || 0));
         autoEarned += pts;
         compAutoEarned += pts;
         autoMaxPoints += Number(sr.maxPoints || 0);
@@ -962,8 +1279,8 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
           type: sr.type,
           gradingMode: sr.gradingMode,
           status: sr.status,
-          earnedPoints: sr.earnedPoints,
-          maxPoints: sr.maxPoints,
+          earnedPoints: pts,
+          maxPoints: round2(Number(sr.maxPoints || 0)),
           isCorrect: sr.isCorrect,
         };
       });
@@ -979,13 +1296,6 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
       pendingManualMaxPoints += Number(graded.maxPoints || 0);
       normalizedItemEarned = null;
       normalizedItemCorrect = null;
-      pendingManualItems.push({
-        slot: item.slot,
-        questionId: item.questionId,
-        type: item.type,
-        maxPoints: Number(graded.maxPoints || 0),
-        status: graded.status,
-      });
     } else {
       autoItemCount += 1;
       autoEarned += Number(graded.earnedPoints || 0);
@@ -1000,19 +1310,13 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
       type: item.type,
       gradingMode: graded.gradingMode,
       status: normalizedItemStatus,
-      earnedPoints: normalizedItemEarned,
-      provisionalEarnedPoints: graded.provisionalEarnedPoints ?? null,
-      maxPoints: graded.maxPoints,
+      earnedPoints: normalizedItemEarned === null ? null : round2(Number(normalizedItemEarned)),
+      provisionalEarnedPoints: graded.provisionalEarnedPoints !== undefined && graded.provisionalEarnedPoints !== null ? round2(Number(graded.provisionalEarnedPoints)) : null,
+      maxPoints: round2(Number(graded.maxPoints || 0)),
       isCorrect: normalizedItemCorrect,
       response: rawResp ?? null,
       ...(normalizedSubResults ? { subResults: normalizedSubResults } : {}),
       ...(graded.noteAr ? { noteAr: graded.noteAr } : {}),
-      // Internal-only reference (stripped before returning to students under restricted policy)
-      _reveal: {
-        answerKey: item.answerKey ?? null,
-        correctOptionText: item.correctOptionText ?? null,
-        explanation: item.explanation || null,
-      },
     });
   }
 
@@ -1027,11 +1331,13 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
 
   const persistedPayload = {
     ...(clientSubmissionId ? { clientSubmissionId } : {}),
+    ...(sess ? { studentKey } : {}),
     submissionKind: 'digital',
     attendanceStatus: pendingManualCount > 0 ? 'grading' : 'graded',
     gradingPolicyVersion: policyVersion,
     formId: form.formId,
     formCode: form.formCode,
+    ...(isLate ? { lateSubmission: true, latePolicy, usedConfirmedDraft, latePayloadSaved: Boolean(latePayloadJson) } : {}),
     responses: answerMap,
     summary: {
       autoGradedPoints: autoEarned,
@@ -1042,7 +1348,7 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
       totalMaxPoints,
       finalEarned,
     },
-    items: internalItems.map(({ _reveal, ...rest }) => rest),
+    items: internalItems,
   };
 
   const answersJson = JSON.stringify(persistedPayload);
@@ -1058,76 +1364,27 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
     submissionId, row.id, row.scope_id, studentName, studentRef, form.formCode, answersJson, dbEarned, totalMaxPoints, pendingManualCount, ts
   ).run();
 
-  const restricted = Boolean(policy.restricted);
-  const allowRevealKey = !restricted && policy.revealKeyAfterSubmit === true;
-  // Restricted assessments NEVER expose per-item correctness or immediate scores (prevents answer-key oracle).
-  const hideScore = restricted || policy.revealScoreOnSubmit === false;
+  if (sess) {
+    await db.prepare(
+      `UPDATE wisaa_exam_sessions SET submitted_at=?, late_payload_json=COALESCE(?, late_payload_json)
+       WHERE assessment_id=? AND student_key=?`
+    ).bind(ts, latePayloadJson, row.id, studentKey).run();
+  }
 
-  const studentItems = internalItems.map(it => {
-    const out = {
-      slot: it.slot,
-      questionId: it.questionId,
-      type: it.type,
-      gradingMode: it.gradingMode,
-      status: it.status,
-      maxPoints: it.maxPoints,
-      earnedPoints: hideScore ? null : it.earnedPoints,
-      isCorrect: hideScore ? null : it.isCorrect,
-    };
-    if (it.provisionalEarnedPoints !== null) {
-      out.provisionalEarnedPoints = hideScore ? null : it.provisionalEarnedPoints;
-    }
-    if (Array.isArray(it.subResults)) {
-      out.subResults = it.subResults.map(sr => ({
-        subQuestionId: sr.subQuestionId,
-        type: sr.type,
-        gradingMode: sr.gradingMode,
-        status: sr.status,
-        maxPoints: sr.maxPoints,
-        earnedPoints: hideScore ? null : sr.earnedPoints,
-        isCorrect: hideScore ? null : sr.isCorrect,
-      }));
-    }
-    if (it.noteAr) out.noteAr = it.noteAr;
-    if (allowRevealKey) {
-      out.answerKey = it._reveal.answerKey;
-      if (it._reveal.correctOptionText) out.correctOptionText = it._reveal.correctOptionText;
-      if (it._reveal.explanation) out.explanation = it._reveal.explanation;
-    }
-    return out;
-  });
-
-  return {
-    submissionId,
-    assessmentId: row.id,
-    shareCode: row.share_code,
-    formId: form.formId,
-    formCode: form.formCode,
-    studentName,
-    studentRef,
-    submittedAt: ts,
-    policyVersion,
-    restricted,
-    keyHidden: !allowRevealKey,
-    status: pendingManualCount > 0 ? 'partially_graded_pending_manual' : 'graded',
-    autoGradedPoints: hideScore ? null : autoEarned,
-    autoGradedMaxPoints: autoMaxPoints,
-    autoItemCount,
-    pendingManualCount,
-    pendingManualMaxPoints,
-    pendingManualItems,
-    earned: hideScore ? null : finalEarned,
-    provisionalEarned: hideScore ? null : autoEarned,
-    maxPoints: totalMaxPoints,
-    percent: (!hideScore && pendingManualCount === 0 && totalMaxPoints > 0) ? round2((autoEarned / totalMaxPoints) * 100) : null,
-    autoPercent: (!hideScore && autoMaxPoints > 0) ? round2((autoEarned / autoMaxPoints) * 100) : null,
-    items: studentItems,
-    noteAr: restricted
-      ? 'سُجّلت إجاباتك وفق سياسة الاختبار المقيد؛ مفاتيح الإجابة والتعليل محجوبة.'
-      : (pendingManualCount > 0
-        ? `تم تصحيح ${autoItemCount} بندًا آليًا (${autoEarned} من ${autoMaxPoints})، ويوجد ${pendingManualCount} بندًا بانتظار التصحيح اليدوي للمعلم (${pendingManualMaxPoints} درجة).`
-        : 'تم تسليم الاختبار وتصحيحه آليًا بالكامل.'),
+  const syntheticRow = {
+    id: submissionId,
+    assessment_id: row.id,
+    scope_id: row.scope_id,
+    student_name: studentName,
+    student_ref: studentRef,
+    form_code: form.formCode,
+    answers_json: answersJson,
+    earned: dbEarned,
+    max_points: totalMaxPoints,
+    pending_manual: pendingManualCount,
+    submitted_at: ts,
   };
+  return buildSubmissionReceipt(syntheticRow, { row, policy, forms, formsData, replayed: false, session: sess, serverNow: ts });
 }
 
 function isPendingManualItem(item) {
@@ -1297,27 +1554,48 @@ function buildQuestionMetaLookup(formsData) {
  * ready for the Connected Analytics -> Intervention Plan & Report engine.
  * Ungraded manual submissions are marked 'grading' and NEVER coerced to 0.
  */
-export async function listAssessmentSubmissions(db, actor, assessmentId) {
+export async function listAssessmentSubmissions(db, actor, assessmentId, { limit, cursor } = {}) {
   const row = await requireOwnedAssessment(db, actor, assessmentId);
   const formsData = safeJsonParse(row.forms_json, {}) || {};
   const policy = safeJsonParse(row.policy_json, {}) || {};
   const lookupMeta = buildQuestionMetaLookup(formsData);
 
-  const subRes = await db.prepare(
-    `SELECT * FROM wisaa_assessment_submissions
-     WHERE assessment_id=? AND scope_id=?
-     ORDER BY submitted_at DESC
-     LIMIT 200`
-  ).bind(row.id, actor.scopeId).all();
-  const rows = subRes.results || [];
+  // Keyset pagination loop (LIMIT 500 batches up to 5000) — never silently truncates at 200!
+  const rows = [];
+  let lastSubAt = null;
+  let lastId = '';
+  for (let page = 0; page < 10; page++) {
+    const subRes = lastSubAt === null
+      ? await db.prepare(
+          `SELECT * FROM wisaa_assessment_submissions
+           WHERE assessment_id=? AND scope_id=?
+           ORDER BY submitted_at DESC, id DESC
+           LIMIT 500`
+        ).bind(row.id, actor.scopeId).all()
+      : await db.prepare(
+          `SELECT * FROM wisaa_assessment_submissions
+           WHERE assessment_id=? AND scope_id=?
+             AND (submitted_at < ? OR (submitted_at = ? AND id < ?))
+           ORDER BY submitted_at DESC, id DESC
+           LIMIT 500`
+        ).bind(row.id, actor.scopeId, lastSubAt, lastSubAt, lastId).all();
+    const chunk = subRes.results || [];
+    if (!chunk.length) break;
+    rows.push(...chunk);
+    const tail = chunk[chunk.length - 1];
+    lastSubAt = Number(tail.submitted_at);
+    lastId = String(tail.id);
+    if (chunk.length < 500) break;
+  }
 
-  const submissions = [];
+  const allSubmissions = [];
   const cohortRecords = [];
   const supportStudents = [];
   const averageStudents = [];
   const excellenceStudents = [];
   const nonGradedStudents = [];
   const missedSkillMap = new Map();
+  const itemResponses = [];
   let pendingManualSubmissionsCount = 0;
   let absentCount = 0;
   let unrecordedCount = 0;
@@ -1373,7 +1651,7 @@ export async function listAssessmentSubmissions(db, actor, assessmentId) {
       ? attStatus
       : (pendingManualCount > 0 ? 'partially_graded_pending_manual' : 'graded');
 
-    submissions.push({
+    allSubmissions.push({
       id: r.id,
       assessmentId: r.assessment_id,
       studentName: r.student_name,
@@ -1382,7 +1660,12 @@ export async function listAssessmentSubmissions(db, actor, assessmentId) {
       submissionKind,
       attendanceStatus: attStatus || (pendingManualCount > 0 ? 'grading' : 'graded'),
       status: subStatus,
+      scoreStatus: isNonGradedRoster ? attStatus : (pendingManualCount > 0 ? 'pending_manual' : 'final'),
+      certificateEligible: !isNonGradedRoster && pendingManualCount === 0,
+      lateSubmission: Boolean(payload.lateSubmission),
+      latePolicy: payload.latePolicy || null,
       earned: finalEarned,
+      finalEarned,
       provisionalEarned: provisionalEarned !== null && Number.isFinite(provisionalEarned) ? round2(provisionalEarned) : null,
       maxPoints: round2(maxPoints),
       percent,
@@ -1437,6 +1720,14 @@ export async function listAssessmentSubmissions(db, actor, assessmentId) {
         score: finalEarned,
         maxScore: maxPoints || null,
       });
+      const scoresByItem = {};
+      const answersByItem = {};
+      for (const it of enrichedItems) {
+        if (!it?.questionId) continue;
+        if (it.earnedPoints !== null && it.earnedPoints !== undefined) scoresByItem[String(it.questionId)] = Number(it.earnedPoints);
+        if (it.response !== undefined) answersByItem[String(it.questionId)] = it.response;
+      }
+      if (Object.keys(scoresByItem).length) itemResponses.push({ scores: scoresByItem, answers: answersByItem });
       const snap = {
         name: r.student_name,
         studentRef: r.student_ref || null,
@@ -1488,8 +1779,25 @@ export async function listAssessmentSubmissions(db, actor, assessmentId) {
     }))
     .sort((a, b) => (b.affectedStudentCount - a.affectedStudentCount) || (b.missedCount - a.missedCount));
 
+  const firstFormItems = Array.isArray(formsData.forms?.[0]?.items) ? formsData.forms[0].items : [];
+  const itemDefs = firstFormItems.map(it => {
+    const maxP = Array.isArray(it.subQuestions) && it.subQuestions.length
+      ? round2(it.subQuestions.reduce((s, sq) => s + Number(sq?.points ?? 1), 0))
+      : round2(Number(it.points ?? 1));
+    return {
+      id: String(it.questionId),
+      version: it.questionVersion || '1',
+      scoringType: (it.type === 'multi_select' || maxP !== 1 || Array.isArray(it.subQuestions)) ? 'partial' : 'binary',
+      maxPoints: maxP,
+      skills: Array.isArray(it.skills) && it.skills.length ? it.skills : (it.skillId ? [it.skillId] : []),
+    };
+  });
+  const itemAnalysis = itemDefs.length && itemResponses.length
+    ? analyzeItemsAndSkills(itemDefs, itemResponses)
+    : { allowed: false, itemStats: [], skillStats: [] };
+
   const defaultMax = computeFormMaxPoints(formsData.forms?.[0])
-    || (submissions.length && submissions[0].maxPoints > 0 ? submissions[0].maxPoints : null);
+    || (allSubmissions.length && allSubmissions[0].maxPoints > 0 ? allSubmissions[0].maxPoints : null);
   const cohortSummary = cohortRecords.length
     ? analyzeCohortScores(cohortRecords, {
         maxScore: defaultMax,
@@ -1506,8 +1814,28 @@ export async function listAssessmentSubmissions(db, actor, assessmentId) {
         },
       };
 
+  const totalCount = allSubmissions.length;
+  let pagedSubmissions = allSubmissions;
+  let nextCursor = null;
+  let hasMore = false;
+  const pageLimit = limit !== undefined && limit !== null && String(limit).trim() !== ''
+    ? Math.max(1, Math.min(500, Math.trunc(Number(limit)) || 50))
+    : null;
+  if (pageLimit !== null) {
+    let startIdx = 0;
+    const cleanCursor = cursor ? String(cursor).trim() : '';
+    if (cleanCursor) {
+      const idx = allSubmissions.findIndex(s => s.id === cleanCursor);
+      startIdx = idx >= 0 ? idx + 1 : totalCount;
+    }
+    const endIdx = Math.min(totalCount, startIdx + pageLimit);
+    pagedSubmissions = allSubmissions.slice(startIdx, endIdx);
+    hasMore = endIdx < totalCount;
+    nextCursor = hasMore && pagedSubmissions.length ? pagedSubmissions[pagedSubmissions.length - 1].id : null;
+  }
+
   const partialSampleWarningAr = (pendingManualSubmissionsCount > 0 && gradedSubmissionsCount > 0)
-    ? `تنبيه عينة جزئية: التقرير/المتوسط الحالي مبني على ${gradedSubmissionsCount} تسليمًا مصححًا فقط من أصل ${submissions.length} سجلًا (${pendingManualSubmissionsCount} قيد التصحيح اليدوي${absentCount ? `، ${absentCount} غائب` : ''}) — ولا تمثل هذه النتيجة الصف كاملًا بعد.`
+    ? `تنبيه عينة جزئية: التقرير/المتوسط الحالي مبني على ${gradedSubmissionsCount} تسليمًا مصححًا فقط من أصل ${totalCount} سجلًا (${pendingManualSubmissionsCount} قيد التصحيح اليدوي${absentCount ? `، ${absentCount} غائب` : ''}) — ولا تمثل هذه النتيجة الصف كاملًا بعد.`
     : null;
 
   return {
@@ -1519,6 +1847,7 @@ export async function listAssessmentSubmissions(db, actor, assessmentId) {
       status: row.status,
       version: Number(row.version) || 1,
       restricted: Boolean(policy.restricted),
+      durationMinutes: Number(policy.durationMinutes || formsData.durationMinutes || 30),
       maxPoints: defaultMax,
       formCount: Array.isArray(formsData.forms) ? formsData.forms.length : 0,
       formsMeta: (Array.isArray(formsData.forms) ? formsData.forms : []).map((f, idx) => ({
@@ -1529,7 +1858,10 @@ export async function listAssessmentSubmissions(db, actor, assessmentId) {
       })),
       rekeyHistory: Array.isArray(policy.rekeyHistory) ? policy.rekeyHistory : [],
     },
-    totalSubmissions: submissions.length,
+    totalCount,
+    totalSubmissions: totalCount,
+    nextCursor,
+    hasMore,
     gradedSubmissionsCount,
     pendingManualSubmissionsCount,
     absentCount,
@@ -1537,6 +1869,7 @@ export async function listAssessmentSubmissions(db, actor, assessmentId) {
     exemptCount,
     partialSampleWarningAr,
     cohortSummary,
+    itemAnalysis,
     supportStudents,
     averageStudents,
     excellenceStudents,
@@ -1552,12 +1885,28 @@ export async function listAssessmentSubmissions(db, actor, assessmentId) {
       excellenceStudents,
       nonGradedStudents,
     },
-    submissions,
+    submissions: pagedSubmissions,
     noteAr: partialSampleWarningAr
       || (pendingManualSubmissionsCount > 0
         ? `يوجد ${pendingManualSubmissionsCount} تسليمًا يتضمن بنودًا بانتظار التصحيح اليدوي؛ فُصلت عن المتوسطات ولم تُحتسب صفرًا.`
-        : (submissions.length ? 'جميع التسليمات المرصودة جاهزة لبناء الخطة العلاجية والتقرير المرتبط مع فصل الغياب وغير المرصود.' : 'لا توجد تسليمات طلاب بعد لهذا الاختبار.')),
+        : (totalCount ? 'جميع التسليمات المرصودة جاهزة لبناء الخطة العلاجية والتقرير المرتبط مع فصل الغياب وغير المرصود.' : 'لا توجد تسليمات طلاب بعد لهذا الاختبار.')),
   };
+}
+
+function csvSafeCell(v) {
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+export function formatAssessmentSubmissionsCsv(subData) {
+  const headers = ['معرف التسليم', 'اسم الطالب', 'معرف الطالب', 'النموذج', 'حالة الدرجة', 'الدرجة النهائية', 'الدرجة الأولية', 'الدرجة العظمى', 'النسبة %', 'متأخر', 'وقت التسليم'];
+  const rows = (subData?.submissions || []).map(s => [
+    s.id, s.studentName, s.studentRef || '', s.formCode, s.scoreStatus || s.status,
+    s.finalEarned ?? '', s.provisionalEarned ?? '', s.maxPoints ?? '', s.percent ?? '',
+    s.lateSubmission ? 'نعم' : 'لا', s.submittedAt ? new Date(s.submittedAt).toISOString() : '',
+  ]);
+  return '\uFEFF' + [headers, ...rows].map(r => r.map(csvSafeCell).join(',')).join('\r\n');
 }
 
 /**
@@ -1879,7 +2228,19 @@ export async function gradeAssessmentSubmissionManual(db, actor, assessmentId, s
     if (reason.length < 3) {
       throw new WisaaError(400, 'rubric_reason_required', 'اكتب تعليل/سبب التقدير اليدوي (3 أحرف على الأقل) لحفظ سجل التدقيق.');
     }
-    const rawPts = entry.earnedPoints ?? entry.points;
+    let rawPts = entry.earnedPoints ?? entry.points ?? entry.newScore;
+    if (rawPts === undefined && Array.isArray(entry.rubricScores) && entry.rubricScores.length) {
+      let sumR = 0;
+      for (const rc of entry.rubricScores) {
+        const re = Number(rc?.earned);
+        const rm = Number(rc?.max);
+        if (!isPlainObject(rc) || rc.earned === null || rc.earned === '' || typeof rc.earned === 'boolean' || !Number.isFinite(re) || !Number.isFinite(rm) || rm < 0 || re < 0 || re > rm) {
+          throw new WisaaError(422, 'invalid_rubric_score', 'درجة أحد معايير سلم التقدير خارج النطاق الصالح.');
+        }
+        sumR += re;
+      }
+      rawPts = round2(sumR);
+    }
     const validRawPts = (typeof rawPts === 'number' && Number.isFinite(rawPts))
       || (typeof rawPts === 'string' && rawPts.trim() !== '' && Number.isFinite(Number(rawPts.trim())));
     if (!validRawPts) {
@@ -1921,12 +2282,16 @@ export async function gradeAssessmentSubmissionManual(db, actor, assessmentId, s
       if (!Array.isArray(sr.auditTrail)) sr.auditTrail = [];
       const auditEntry = {
         by: actor.teacherId,
+        actorId: actor.teacherId,
         byName: actor.name || '',
         at: ts,
+        timestamp: ts,
         questionId: qid,
         subQuestionId: subQid,
         previousPoints: prev,
+        oldScore: prev,
         earnedPoints: sr.earnedPoints,
+        newScore: sr.earnedPoints,
         maxPoints: maxPts,
         reason,
       };
@@ -1953,11 +2318,15 @@ export async function gradeAssessmentSubmissionManual(db, actor, assessmentId, s
       if (!Array.isArray(item.auditTrail)) item.auditTrail = [];
       const auditEntry = {
         by: actor.teacherId,
+        actorId: actor.teacherId,
         byName: actor.name || '',
         at: ts,
+        timestamp: ts,
         questionId: qid,
         previousPoints: prev,
+        oldScore: prev,
         earnedPoints: item.earnedPoints,
+        newScore: item.earnedPoints,
         maxPoints: maxPts,
         reason,
       };
@@ -1969,6 +2338,7 @@ export async function gradeAssessmentSubmissionManual(db, actor, assessmentId, s
   const recalc = recalculateSubmissionSummary(items);
   payload.items = items;
   payload.summary = recalc.summary;
+  payload.attendanceStatus = recalc.pendingManualCount > 0 ? 'grading' : 'graded';
 
   const answersJson = JSON.stringify(payload);
   if (answersJson.length > 100000) {
@@ -1998,7 +2368,10 @@ export async function gradeAssessmentSubmissionManual(db, actor, assessmentId, s
       studentRef: subRow.student_ref,
       formCode: subRow.form_code,
       status: recalc.pendingManualCount > 0 ? 'partially_graded_pending_manual' : 'graded',
+      scoreStatus: recalc.pendingManualCount > 0 ? 'pending_manual' : 'final',
+      certificateEligible: recalc.pendingManualCount === 0,
       earned: recalc.finalEarned,
+      finalEarned: recalc.finalEarned,
       provisionalEarned: recalc.totalEarned,
       maxPoints: recalc.totalMax,
       percent,
@@ -2096,7 +2469,7 @@ function extractDeterministicMetrics(cohortSummary, supportCount, excellenceCoun
 
 function sanitizeStudentSnapshotList(list, { defaultGroup = null, includeSkills = false } = {}) {
   if (!Array.isArray(list)) return [];
-  return list.slice(0, 200).map(s => {
+  return list.slice(0, 2000).map(s => {
     const name = clip(s?.name, 120);
     if (!name) return null;
     const score = finiteOrNull(s?.score);
@@ -2135,7 +2508,7 @@ function sanitizeExcellenceStudents(list) {
 function sanitizeNonGradedStudents(list) {
   if (!Array.isArray(list)) return [];
   const validStatuses = new Set(['absent', 'unrecorded', 'exempt', 'grading', 'incomplete', 'needsReview']);
-  return list.slice(0, 200).map(s => {
+  return list.slice(0, 2000).map(s => {
     const name = clip(s?.name, 120);
     if (!name) return null;
     const status = validStatuses.has(String(s?.status || '')) ? String(s.status) : 'unrecorded';
@@ -2178,7 +2551,7 @@ function buildStudentTraceTable(studentSnapshots) {
   return {
     caption: 'سجل نتائج الطلاب المفصل (مقفل من مصدر البيانات)',
     headers: ['الطالب', 'المعرّف', 'الدرجة', 'النسبة المئوية', 'الحالة / التصنيف', 'المهارات المستهدفة'],
-    rows: list.slice(0, 200).map(st => {
+    rows: list.slice(0, 2000).map(st => {
       const isGraded = st.status === 'graded' || (!st.status && st.score !== null && st.score !== undefined);
       const scoreText = isGraded && st.score !== null && st.score !== undefined
         ? (st.maxScore ? `${st.score} من ${st.maxScore}` : String(st.score))
@@ -3313,13 +3686,14 @@ export async function remeasureRemedialPlan(db, actor, planId, body, now = Date.
       : fallback
   );
 
-  // Build baseline preRecords from plan groups (or explicit preRecords override when baseline had no individual scores)
+  // Build baseline preRecords strictly preserving studentRef/studentId first (no blind name overwrite!)
   const baselineMax = Number(payload.baseline?.metrics?.maxScore || body.preMaxScore || 100) || 100;
   let preRecords = [];
   if (Array.isArray(body.preRecords) && body.preRecords.length) {
-    preRecords = body.preRecords.slice(0, 200).filter(isPlainObject).map(r => ({
+    preRecords = body.preRecords.slice(0, 2000).filter(isPlainObject).map(r => ({
       ...r,
-      studentId: r.studentId || normalizeArabicName(r.name),
+      studentRef: r.studentRef ?? null,
+      studentId: r.studentId ?? r.studentRef ?? null,
       maxScore: normalizeRecMax(r.maxScore, baselineMax),
     }));
   } else {
@@ -3331,10 +3705,11 @@ export async function remeasureRemedialPlan(db, actor, planId, body, now = Date.
           ...(Array.isArray(payload.groups?.excellence) ? payload.groups.excellence : []),
         ];
     for (const st of groupList) {
-      if (st?.name && st.score !== null && st.score !== undefined && st.score !== '' && typeof st.score !== 'boolean' && Number.isFinite(Number(st.score))) {
+      if ((st?.studentRef || st?.name) && st.score !== null && st.score !== undefined && st.score !== '' && typeof st.score !== 'boolean' && Number.isFinite(Number(st.score))) {
         preRecords.push({
-          studentId: normalizeArabicName(st.name),
-          name: st.name,
+          studentRef: st.studentRef || null,
+          studentId: st.studentRef || st.studentId || null,
+          name: st.name || '',
           score: Number(st.score),
           maxScore: normalizeRecMax(st.maxScore, baselineMax),
         });
@@ -3354,16 +3729,18 @@ export async function remeasureRemedialPlan(db, actor, planId, body, now = Date.
         ? s.status
         : (s.pendingManualCount > 0 ? 'grading' : s.earned);
       postRecords.push({
-        studentId: normalizeArabicName(s.studentName),
+        studentRef: s.studentRef || null,
+        studentId: s.studentRef || null,
         name: s.studentName,
         score: scoreVal,
         maxScore: s.maxPoints || postMax,
       });
     }
   } else if (Array.isArray(body.postRecords) && body.postRecords.length) {
-    postRecords = body.postRecords.slice(0, 200).filter(isPlainObject).map(r => ({
+    postRecords = body.postRecords.slice(0, 2000).filter(isPlainObject).map(r => ({
       ...r,
-      studentId: r.studentId || normalizeArabicName(r.name),
+      studentRef: r.studentRef ?? null,
+      studentId: r.studentId ?? r.studentRef ?? null,
       maxScore: normalizeRecMax(r.maxScore, postMax),
     }));
   }
@@ -3444,6 +3821,7 @@ function formatAnswerKeyDisplay(item, ak) {
 export async function buildAssessmentVariantPack(db, actor, assessmentId, { form, part = 'meta', schoolName = '', includeExplain = true, printOpts = {}, request = null, env = null } = {}) {
   const row = await requireOwnedAssessment(db, actor, assessmentId);
   const formsData = safeJsonParse(row.forms_json, {}) || {};
+  const policy = safeJsonParse(row.policy_json, {}) || {};
   const forms = Array.isArray(formsData.forms) ? formsData.forms : [];
   if (!forms.length) {
     throw new WisaaError(422, 'assessment_has_no_forms', 'الاختبار لا يحتوي على نماذج محفوظة.');
@@ -3469,7 +3847,7 @@ export async function buildAssessmentVariantPack(db, actor, assessmentId, { form
       slot: it.slot ?? (idx + 1),
       questionId: it.questionId,
       type: it.type,
-      points: Number(it.points || 1),
+      points: round2(Number(it.points ?? 1)),
       skillId: it.skillId || null,
       displayKey: formatAnswerKeyDisplay(it, ak),
       explanation: includeExplain && it.explanation ? clip(it.explanation, 500) : null,
@@ -3501,13 +3879,14 @@ export async function buildAssessmentVariantPack(db, actor, assessmentId, { form
   if (part === 'meta') return { meta };
 
   const issuedAt = new Date(Number(row.updated_at || Date.now())).toISOString().slice(0, 10);
+  const asmDuration = Number(policy.durationMinutes || formsData.durationMinutes || 0);
   const resolvedPrint = normalizeSaudiPrintOpts({
     ...(printOpts || {}),
     hdr: printOpts?.hdr || 'saudi',
     schoolName: cleanSchool || printOpts?.schoolName || '',
     explain: includeExplain,
     total: maxPoints,
-  }, { defaultHdr: 'saudi', duration: '٤٥ دقيقة' });
+  }, { defaultHdr: 'saudi', duration: asmDuration > 0 ? `${asmDuration} دقيقة` : '٤٥ دقيقة' });
 
   const studentQuestions = formItems.map(rawIt => {
     const safeIt = stripQuestionForStudent(rawIt);
@@ -3690,5 +4069,305 @@ export async function extractAssessmentLivePayload(db, actor, assessmentId, { ti
   return {
     title: clip(title || row.title || 'جلسة صفية حية', 120),
     questions,
+  };
+}
+
+/**
+ * Records a render/export job in `wisaa_render_jobs` with a distinct `renderJobId`
+ * pointing to an immutable `contentVersionId` (rendering/format never mutates content).
+ */
+export async function recordRenderJob(db, actor, body, now = Date.now()) {
+  if (!isPlainObject(body)) throw new WisaaError(400, 'invalid_request', 'بيانات مهمة التصدير غير صالحة.');
+  await ensureV6Tables(db);
+  const contentVersionId = clip(body.contentVersionId || body.assessmentId, 120);
+  if (!contentVersionId) throw new WisaaError(400, 'content_version_id_required', 'معرّف إصدار المحتوى (contentVersionId) مطلوب.');
+  const template = clip(body.template, 60) || 'official';
+  const format = clip(body.format, 30) || 'docx';
+  const beneficiary = clip(body.beneficiary, 40) || 'student';
+  const lang = clip(body.lang, 16) || 'ar';
+  const settings = isPlainObject(body.settings) ? body.settings : {};
+  const settingsJson = JSON.stringify(settings);
+  if (settingsJson.length > 32000) throw new WisaaError(413, 'settings_too_large', 'حجم إعدادات التصدير يتجاوز الحد المسموح.');
+  const sha256 = body.sha256 ? clip(body.sha256, 128) : null;
+  const renderJobId = newId('rj');
+  const ts = safeNow(now);
+
+  await db.prepare(
+    `INSERT INTO wisaa_render_jobs
+     (render_job_id, scope_id, content_version_id, template, format, beneficiary, lang, settings_json, sha256, created_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?)`
+  ).bind(renderJobId, actor.scopeId, contentVersionId, template, format, beneficiary, lang, settingsJson, sha256, ts).run();
+
+  return {
+    renderJobId,
+    scopeId: actor.scopeId,
+    contentVersionId,
+    template,
+    format,
+    beneficiary,
+    lang,
+    settings,
+    sha256,
+    createdAt: ts,
+  };
+}
+
+export async function listRenderJobs(db, actor, { contentVersionId, limit = 50 } = {}) {
+  await ensureV6Tables(db);
+  const where = ['scope_id=?'];
+  const vals = [actor.scopeId];
+  const cv = clip(contentVersionId, 120);
+  if (cv) { where.push('content_version_id=?'); vals.push(cv); }
+  const cap = Math.max(1, Math.min(200, Math.trunc(Number(limit)) || 50));
+  vals.push(cap);
+  const { results } = await db.prepare(
+    `SELECT * FROM wisaa_render_jobs WHERE ${where.join(' AND ')} ORDER BY created_at DESC LIMIT ?`
+  ).bind(...vals).all();
+  return (results || []).map(r => ({
+    renderJobId: r.render_job_id,
+    scopeId: r.scope_id,
+    contentVersionId: r.content_version_id,
+    template: r.template,
+    format: r.format,
+    beneficiary: r.beneficiary,
+    lang: r.lang,
+    settings: safeJsonParse(r.settings_json, {}) || {},
+    sha256: r.sha256,
+    createdAt: Number(r.created_at),
+  }));
+}
+
+/**
+ * Composite-key external result ingestion (`schoolScope + channel + externalFormId + responseId + contentVersionId + studentId`):
+ * - Missing `responseId` (or `studentId`) -> `needsHumanMatching: true` (never guessed/inserted)
+ * - Identical replay (same payloadHash) -> `noop_identical_replay` (0 duplicates)
+ * - Older/stale import (`sourceUpdatedAt <= existing.source_updated_at`) -> `ignored_stale_older_import` (never overwrites newer score)
+ * - Newer update (`sourceUpdatedAt > existing.source_updated_at`) -> `updated_audited_revision` (in-place update + audit trail)
+ */
+export async function ingestExternalResults(db, actor, body, now = Date.now()) {
+  if (!isPlainObject(body)) throw new WisaaError(400, 'invalid_request', 'بيانات استيراد النتائج الخارجية غير صالحة.');
+  await ensureV6Tables(db);
+  const ts = safeNow(now);
+  const schoolScope = actor.scopeId;
+  const rowsInput = Array.isArray(body.rows) ? body.rows.slice(0, 500) : [body];
+  if (!rowsInput.length) throw new WisaaError(400, 'rows_required', 'أرسل سجل نتيجة خارجي واحدًا على الأقل.');
+
+  const assessmentCache = new Map();
+  const loadAsm = async asmId => {
+    const clean = clip(asmId, 80);
+    if (!clean) return null;
+    if (!assessmentCache.has(clean)) assessmentCache.set(clean, await requireOwnedAssessment(db, actor, clean));
+    return assessmentCache.get(clean);
+  };
+
+  const results = [];
+  const needsHumanMatching = [];
+  const counts = { inserted: 0, noop: 0, updated: 0, staleIgnored: 0, needsHumanMatching: 0 };
+
+  for (let i = 0; i < rowsInput.length; i++) {
+    const item = rowsInput[i];
+    if (!isPlainObject(item)) {
+      const rec = { index: i, status: 'needs_human_matching', needsHumanMatching: true, reason: 'invalid_row' };
+      results.push(rec); needsHumanMatching.push(rec); counts.needsHumanMatching++;
+      continue;
+    }
+    const channel = clip(item.channel || body.channel, 40);
+    const externalFormId = clip(item.externalFormId || body.externalFormId, 120);
+    const responseId = clip(item.responseId, 120);
+    const studentId = clip(item.studentId || item.studentRef, 120);
+    const studentName = clip(item.studentName || item.name || studentId, 120) || 'طالب خارجي';
+    const asmId = clip(item.assessmentId || body.assessmentId, 80);
+    const asmRow = asmId ? await loadAsm(asmId) : null;
+    const contentVersionId = clip(
+      item.contentVersionId || body.contentVersionId || (asmRow ? `${asmRow.id}:v${asmRow.version}` : ''),
+      120
+    );
+
+    if (!channel || !externalFormId) {
+      throw new WisaaError(400, 'external_channel_and_form_required', 'القناة الخارجية ومعرّف النموذج الخارجي (channel, externalFormId) مطلوبان.');
+    }
+    if (!responseId) {
+      const rec = {
+        index: i, status: 'needs_human_matching', needsHumanMatching: true, reason: 'missing_response_id',
+        studentId: studentId || null, studentName,
+        messageAr: 'ينقص السجل معرّف الاستجابة الخارجي (responseId)؛ أُحيل للمطابقة البشرية ولم يُسجل تلقائيًا.',
+      };
+      results.push(rec); needsHumanMatching.push(rec); counts.needsHumanMatching++;
+      continue;
+    }
+    if (!studentId) {
+      const rec = {
+        index: i, status: 'needs_human_matching', needsHumanMatching: true, reason: 'missing_student_id',
+        responseId, studentName,
+        messageAr: 'ينقص السجل معرّف الطالب (studentId)؛ أُحيل للمطابقة البشرية ولم يُسجل تلقائيًا.',
+      };
+      results.push(rec); needsHumanMatching.push(rec); counts.needsHumanMatching++;
+      continue;
+    }
+    if (!contentVersionId) {
+      throw new WisaaError(400, 'content_version_id_required', 'معرّف إصدار المحتوى (contentVersionId) مطلوب.');
+    }
+
+    const rawScore = item.score ?? item.earned;
+    const score = rawScore !== undefined && rawScore !== null && rawScore !== '' ? round2(Number(rawScore)) : null;
+    const maxPoints = round2(Number(item.maxPoints ?? item.maxScore ?? body.maxPoints ?? 10) || 10);
+    if (score !== null && (!Number.isFinite(score) || score < 0 || score > maxPoints)) {
+      throw new WisaaError(422, 'invalid_external_score', `الدرجة (${rawScore}) خارج النطاق (0..${maxPoints}).`);
+    }
+    const rawUpd = item.sourceUpdatedAt ?? item.updatedAt ?? body.sourceUpdatedAt;
+    const parsedUpd = typeof rawUpd === 'number' ? rawUpd : (typeof rawUpd === 'string' && rawUpd.trim() ? (Number.isFinite(Number(rawUpd)) ? Number(rawUpd) : Date.parse(rawUpd)) : ts);
+    const sourceUpdatedAt = Number.isFinite(parsedUpd) && parsedUpd > 0 ? Math.trunc(parsedUpd) : ts;
+
+    const payloadHash = await sha256Hex(JSON.stringify({
+      contentVersionId,
+      studentId: normalizeArabicDigits(studentId).trim().toLowerCase(),
+      score,
+      maxPoints,
+      answers: item.answers ?? null,
+      attendanceStatus: item.attendanceStatus ?? null,
+    }));
+    const compositeKey = `${schoolScope}|${channel}|${externalFormId}|${responseId}|${contentVersionId}|${studentId}`;
+
+    const existing = await db.prepare(
+      `SELECT * FROM wisaa_external_result_links
+       WHERE school_scope=? AND channel=? AND external_form_id=? AND response_id=?`
+    ).bind(schoolScope, channel, externalFormId, responseId).first();
+
+    if (existing) {
+      if (existing.payload_hash === payloadHash) {
+        counts.noop++;
+        results.push({
+          index: i, status: 'noop_identical_replay', action: 'noop', replayed: true,
+          submissionId: existing.submission_id, sourceUpdatedAt: Number(existing.source_updated_at),
+          compositeKey, needsHumanMatching: false,
+        });
+        continue;
+      }
+      if (sourceUpdatedAt <= Number(existing.source_updated_at)) {
+        counts.staleIgnored++;
+        results.push({
+          index: i, status: 'ignored_stale_older_import', action: 'ignored_stale', staleIgnored: true, overwritten: false,
+          submissionId: existing.submission_id,
+          existingSourceUpdatedAt: Number(existing.source_updated_at),
+          incomingSourceUpdatedAt: sourceUpdatedAt,
+          compositeKey, needsHumanMatching: false,
+          messageAr: 'تجاهل الاستيراد الأقدم؛ لا تكتب نسخة أقدم فوق درجة أحدث.',
+        });
+        continue;
+      }
+
+      // Newer update -> audited revision in place
+      let auditEntry = {
+        type: 'external_revision',
+        actorId: actor.teacherId,
+        by: actor.teacherId,
+        timestamp: ts,
+        at: ts,
+        channel,
+        externalFormId,
+        responseId,
+        contentVersionId,
+        oldScore: null,
+        newScore: score,
+        previousSourceUpdatedAt: Number(existing.source_updated_at),
+        sourceUpdatedAt,
+        reason: clip(item.reason || body.reason, 300) || 'تحديث نتيجة خارجية أحدث',
+      };
+
+      if (asmRow) {
+        const subRow = await db.prepare(
+          'SELECT * FROM wisaa_assessment_submissions WHERE id=? AND assessment_id=? AND scope_id=?'
+        ).bind(existing.submission_id, asmRow.id, schoolScope).first();
+        if (subRow) {
+          const prevPayload = safeJsonParse(subRow.answers_json, {}) || {};
+          auditEntry.oldScore = subRow.earned !== null && subRow.earned !== undefined ? Number(subRow.earned) : null;
+          if (!Array.isArray(prevPayload.auditTrail)) prevPayload.auditTrail = [];
+          prevPayload.auditTrail.push(auditEntry);
+          prevPayload.externalSource = { channel, externalFormId, responseId, contentVersionId, sourceUpdatedAt, payloadHash };
+          prevPayload.summary = {
+            ...(isPlainObject(prevPayload.summary) ? prevPayload.summary : {}),
+            autoGradedPoints: score,
+            autoGradedMaxPoints: maxPoints,
+            totalMaxPoints: maxPoints,
+            finalEarned: score,
+          };
+          await db.prepare(
+            `UPDATE wisaa_assessment_submissions SET student_name=?, student_ref=?, answers_json=?, earned=?, max_points=?, submitted_at=?
+             WHERE id=? AND assessment_id=? AND scope_id=?`
+          ).bind(studentName, studentId, JSON.stringify(prevPayload), score, maxPoints, sourceUpdatedAt, subRow.id, asmRow.id, schoolScope).run();
+          await flagImpactedReportsForAssessment(db, actor, asmRow.id, `تحديث نتيجة خارجية (${channel}:${responseId})`, ts);
+        }
+      }
+
+      await db.prepare(
+        `UPDATE wisaa_external_result_links
+         SET content_version_id=?, student_id=?, source_updated_at=?, payload_hash=?
+         WHERE school_scope=? AND channel=? AND external_form_id=? AND response_id=?`
+      ).bind(contentVersionId, studentId, sourceUpdatedAt, payloadHash, schoolScope, channel, externalFormId, responseId).run();
+
+      counts.updated++;
+      results.push({
+        index: i, status: 'updated_audited_revision', action: 'updated', revised: true,
+        submissionId: existing.submission_id, previousSourceUpdatedAt: Number(existing.source_updated_at),
+        sourceUpdatedAt, auditEntry, compositeKey, needsHumanMatching: false,
+      });
+      continue;
+    }
+
+    // Fresh insert
+    const submissionId = newId(asmRow ? 'sub' : 'extsub');
+    if (asmRow) {
+      const persistedPayload = {
+        submissionKind: `external_${channel}`,
+        attendanceStatus: score === null ? 'unrecorded' : 'graded',
+        externalSource: { channel, externalFormId, responseId, contentVersionId, sourceUpdatedAt, payloadHash },
+        formCode: clip(item.formCode, 60) || 'EXT',
+        summary: {
+          autoGradedPoints: score,
+          autoGradedMaxPoints: maxPoints,
+          autoItemCount: score === null ? 0 : 1,
+          pendingManualCount: 0,
+          pendingManualMaxPoints: 0,
+          totalMaxPoints: maxPoints,
+          finalEarned: score,
+        },
+        items: [],
+        auditTrail: [{
+          type: 'external_ingest',
+          actorId: actor.teacherId,
+          by: actor.teacherId,
+          timestamp: ts,
+          at: ts,
+          oldScore: null,
+          newScore: score,
+          reason: 'استيراد نتيجة خارجية',
+        }],
+      };
+      await db.prepare(
+        `INSERT INTO wisaa_assessment_submissions
+         (id, assessment_id, scope_id, student_name, student_ref, form_code, answers_json, earned, max_points, pending_manual, submitted_at)
+         VALUES (?,?,?,?,?,?,?,?,?,0,?)`
+      ).bind(submissionId, asmRow.id, schoolScope, studentName, studentId, persistedPayload.formCode, JSON.stringify(persistedPayload), score, maxPoints, sourceUpdatedAt).run();
+    }
+
+    await db.prepare(
+      `INSERT INTO wisaa_external_result_links
+       (school_scope, channel, external_form_id, response_id, content_version_id, student_id, submission_id, source_updated_at, payload_hash)
+       VALUES (?,?,?,?,?,?,?,?,?)`
+    ).bind(schoolScope, channel, externalFormId, responseId, contentVersionId, studentId, submissionId, sourceUpdatedAt, payloadHash).run();
+
+    counts.inserted++;
+    results.push({
+      index: i, status: 'inserted', action: 'inserted', replayed: false,
+      submissionId, sourceUpdatedAt, compositeKey, needsHumanMatching: false,
+    });
+  }
+
+  return {
+    schoolScope,
+    counts,
+    needsHumanMatchingCount: needsHumanMatching.length,
+    needsHumanMatching,
+    results,
   };
 }

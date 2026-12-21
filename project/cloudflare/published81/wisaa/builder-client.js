@@ -26,6 +26,123 @@
     return AR(s).replace('.', '٫');
   }
 
+  function round2(n) {
+    return Math.round(Number(n) * 100) / 100;
+  }
+
+  function toLatinDigits(s) {
+    return String(s == null ? '' : s)
+      .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+      .replace(/٫/g, '.');
+  }
+
+  function parseDurationMinutes(raw, fallback = 45) {
+    const def = Number.isFinite(Number(fallback)) && Number(fallback) > 0 ? Math.round(Number(fallback)) : 45;
+    let s = toLatinDigits(raw).trim().toLowerCase();
+    if (!s) return def;
+    s = s.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
+    let totalMin = 0;
+    let matched = false;
+    const clk = /^(\d{1,2})\s*:\s*(\d{2})$/.exec(s);
+    if (clk) {
+      totalMin = Number(clk[1]) * 60 + Number(clk[2]);
+      matched = true;
+    }
+    if (!matched) {
+      let hours = 0;
+      let mins = 0;
+      if (/^(?:نصف|نص)\s*ساعه$/.test(s)) {
+        mins += 30;
+        matched = true;
+      } else if (/^ربع\s*ساعه$/.test(s)) {
+        mins += 15;
+        matched = true;
+      } else if (/^ثلث\s*ساعه$/.test(s)) {
+        mins += 20;
+        matched = true;
+      } else if (/(?:ساعتان|ساعتين)/.test(s)) {
+        hours += 2;
+        matched = true;
+      } else {
+        const hNum = /(\d+(?:\.\d+)?)\s*(?:ساعات|ساعه|hr|hrs|hour|hours|h\b)/.exec(s);
+        if (hNum) {
+          hours += Number(hNum[1]);
+          matched = true;
+        } else if (/ثلاث\s*ساعات/.test(s)) {
+          hours += 3;
+          matched = true;
+        } else if (/اربع\s*ساعات/.test(s)) {
+          hours += 4;
+          matched = true;
+        } else if (/(?:^|\s)ساعه(?:\s|$|و)/.test(s)) {
+          hours += 1;
+          matched = true;
+        }
+      }
+      if (hours > 0) {
+        if (/و\s*(?:نصف|نص)/.test(s)) mins += 30;
+        else if (/الا\s*ربع/.test(s)) mins -= 15;
+        else if (/و\s*ربع/.test(s)) mins += 15;
+        else if (/و\s*ثلث/.test(s)) mins += 20;
+      }
+      const mNum = /(\d+(?:\.\d+)?)\s*(?:دقائق|دقيقه|د|min|mins|minute|minutes|m\b)/.exec(s);
+      if (mNum) {
+        mins += Number(mNum[1]);
+        matched = true;
+      }
+      if (hours > 0 && !mNum) {
+        const trailMin = /و\s*(\d+(?:\.\d+)?)\b/.exec(s);
+        if (trailMin) mins += Number(trailMin[1]);
+      }
+      if (matched) {
+        totalMin = Math.round(hours * 60 + mins);
+      } else {
+        const bare = /(\d+(?:\.\d+)?)/.exec(s);
+        if (bare) {
+          totalMin = Math.round(Number(bare[1]));
+          matched = true;
+        }
+      }
+    }
+    if (!matched || !Number.isFinite(totalMin) || totalMin <= 0) return def;
+    return Math.max(5, Math.min(300, totalMin));
+  }
+
+  function distributeItemPoints(items, totalMarks) {
+    const list = Array.isArray(items) ? items : [];
+    const n = list.length;
+    if (!n) return {list: [], byId: {}};
+    const hasExplicit = list.some(it => it && it.points != null && it.points !== '' && Number.isFinite(Number(it.points)) && Number(it.points) > 0);
+    const out = [];
+    if (hasExplicit) {
+      for (const it of list) {
+        const p = it && it.points != null && Number.isFinite(Number(it.points)) && Number(it.points) > 0 ? round2(it.points) : 1;
+        out.push(p);
+      }
+    } else {
+      const raw = Number(totalMarks);
+      const tgt = Number.isFinite(raw) && raw > 0 ? round2(raw) : n;
+      const base = round2(tgt / n);
+      let running = 0;
+      for (let i = 0; i < n; i++) {
+        if (i === n - 1) {
+          const rem = round2(tgt - running);
+          out.push(rem > 0 ? rem : Math.max(0.25, base));
+        } else {
+          const p = base > 0 ? base : 0.25;
+          out.push(p);
+          running = round2(running + p);
+        }
+      }
+    }
+    const byId = {};
+    list.forEach((it, idx) => {
+      if (it && it.id) byId[it.id] = out[idx];
+    });
+    return {list: out, byId};
+  }
+
   function safeLocalImg(src) {
     const s = String(src || '');
     return /^\/(?!\/)[A-Za-z0-9/_.\-]{1,200}\.(?:svg|png|jpe?g|webp|gif)$/i.test(s) ? s : '';
@@ -111,6 +228,27 @@
   const hdrEl = $('bld-hdr');
   const termEl = $('bld-term');
   const printBtn = $('bld-print-btn');
+
+  function ensureDurationInput() {
+    let inp = $('bld-duration');
+    if (inp) return inp;
+    const field = el('div', 'bp-field');
+    const lbl = el('label', 'wisaa-label', 'زمن الاختبار');
+    lbl.setAttribute('for', 'bld-duration');
+    inp = el('input', 'wisaa-input');
+    inp.id = 'bld-duration';
+    inp.type = 'text';
+    inp.maxLength = 40;
+    inp.value = '٤٥ دقيقة';
+    inp.placeholder = 'مثال: ٤٥ دقيقة أو ساعة ونصف';
+    field.append(lbl, inp);
+    const titleField = titleEl && titleEl.closest('.bp-field');
+    if (titleField && titleField.parentElement) {
+      titleField.insertAdjacentElement('afterend', field);
+    }
+    return inp;
+  }
+  const durationEl = ensureDurationInput();
 
   const unitsListEl = $('bld-units-list');
   const quickWrapEl = $('bld-quick-wrap');
@@ -549,6 +687,10 @@
       const headers = {'Content-Type': 'application/json'};
       const hdrMode = (hdrEl && hdrEl.value) || 'saudi';
       const isSaudi = hdrMode === 'saudi';
+      const totalMarks = Math.max(1, Math.min(200, round2(Number(marksEl.value) || assembled.selectedIds.length)));
+      const ptsInfo = distributeItemPoints(assembled.items || [], totalMarks);
+      const durationText = String(durationEl?.value || '').trim() || '٤٥ دقيقة';
+      const durationMinutes = parseDurationMinutes(durationText, 45);
       const body = {
         title: currentTitle(),
         subtitle: currentSubtitle(),
@@ -558,12 +700,16 @@
         header: hdrMode,
         term: (termEl && termEl.value) || 'الفصل الدراسي الأول',
         year: '١٤٤٨ هـ',
+        duration: durationText,
+        durationMinutes,
         ministry: isSaudi,
         border: isSaudi,
         sigTable: isSaudi,
         basmala: isSaudi,
         forms: Math.max(1, Math.min(4, Number(formsEl.value) || 1)),
-        totalMarks: Math.max(1, Math.min(200, Number(marksEl.value) || assembled.selectedIds.length)),
+        totalMarks,
+        itemPoints: ptsInfo.byId,
+        perItemPoints: ptsInfo.list,
         seed: assembled.seed || currentSeed,
         itemIds: assembled.selectedIds,
       };
@@ -619,13 +765,19 @@
       const sel = selectedSchool();
       if (sel) headers['X-Wisaa-School'] = sel;
 
+      const totalMarks = Math.max(1, Math.min(200, round2(Number(marksEl.value) || assembled.selectedIds.length)));
+      const ptsInfo = distributeItemPoints(assembled.items || [], totalMarks);
+      const durationMinutes = parseDurationMinutes(durationEl ? durationEl.value : '', 45);
+
       const payload = {
         title: currentTitle(),
         gradeId: gradeEl.value,
         subject: subjectEl.value,
         forms: Math.max(1, Math.min(4, Number(formsEl.value) || 1)),
-        totalMarks: Math.max(1, Math.min(200, Number(marksEl.value) || assembled.selectedIds.length)),
-        durationMinutes: 30,
+        totalMarks,
+        durationMinutes,
+        itemPoints: ptsInfo.byId,
+        perItemPoints: ptsInfo.list,
         seed: assembled.seed || currentSeed,
         itemIds: assembled.selectedIds,
       };
@@ -806,6 +958,9 @@
       const hdrMode = (hdrEl && hdrEl.value) || 'saudi';
       const isSaudi = hdrMode === 'saudi';
       const fCount = Math.max(1, Math.min(4, Number(formsEl.value) || 1));
+      const totalMarks = Math.max(1, Math.min(200, round2(Number(marksEl.value) || assembled.items.length)));
+      const ptsInfo = distributeItemPoints(assembled.items, totalMarks);
+      const durationText = String(durationEl?.value || '').trim() || '٤٥ دقيقة';
       const sheets = [];
       for (let fi = 0; fi < fCount; fi++) {
         const formItems = buildPrintFormItems(assembled.items, fi, assembled.seed || currentSeed);
@@ -820,6 +975,7 @@
             type: 'mcq',
             stem: it.q,
             options: (it.o || []).map((t, oi) => ({id: 'opt_' + (oi + 1), text: t})),
+            ...(ptsInfo.byId[it.id] != null ? {points: ptsInfo.byId[it.id]} : {}),
             ...(it.p && assembled.passages && assembled.passages[it.p] ? {passage: (assembled.passages[it.p].title ? assembled.passages[it.p].title + '\n' : '') + (assembled.passages[it.p].text || '')} : {}),
             ...(it.img ? {media: {type: 'image', src: it.img, alt: it.alt || ''}} : {}),
           })),
@@ -837,6 +993,7 @@
           teacher: String(teacherEl.value || '').trim(),
           term: (termEl && termEl.value) || 'الفصل الدراسي الأول',
           year: '١٤٤٨ هـ',
+          duration: durationText,
           ministry: isSaudi,
           border: isSaudi,
           sigTable: isSaudi,
@@ -845,7 +1002,7 @@
           studentInfo: true,
           grades: true,
           gradeTable: true,
-          total: Math.max(1, Math.min(200, Number(marksEl.value) || assembled.items.length)),
+          total: totalMarks,
           forms: fCount,
           showFormBadge: fCount > 1,
           digits: 'ar',
@@ -889,6 +1046,8 @@
         if (Array.isArray(parsed)) handoffQuotas = parsed.slice(0, 30);
       } catch { /* ignore */ }
     }
+    const durRaw = sp.get('duration');
+    if (durRaw && durationEl) durationEl.value = durRaw.slice(0, 40);
     if (fromBlueprint) {
       try {
         const st = JSON.parse(sessionStorage.getItem('wisaa_blueprint_handoff_v1') || 'null');
@@ -897,6 +1056,7 @@
           if (!handoffBloom && st.bloom) handoffBloom = st.bloom;
           if (st.school && schoolEl && !schoolEl.value) schoolEl.value = st.school;
           if (st.teacher && teacherEl && !teacherEl.value) teacherEl.value = st.teacher;
+          if (st.duration && durationEl && !durRaw) durationEl.value = String(st.duration).slice(0, 40);
         }
       } catch { /* ignore */ }
     }

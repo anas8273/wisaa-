@@ -163,8 +163,86 @@ function cleanFormCode(raw, idx) {
 }
 
 const SAFE_MEDIA_DATA_RE = /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=\r\n]+$/;
+const OBJECTIVE_KEY_TYPES = new Set([
+  'mcq', 'true_false', 'multi_select', 'numeric', 'fill_blank',
+  'matching', 'classification', 'word_order', 'sentence_order',
+  'missing_letter', 'word_image_match', 'counting', 'harakat_practice',
+]);
+const CREATE_LETTER_IDX = {'أ': 0, 'ا': 0, 'إ': 0, 'آ': 0, a: 0, 'ب': 1, b: 1, 'ج': 2, c: 2, 'د': 3, d: 3, 'هـ': 4, 'ه': 4, e: 4, 'و': 5, f: 5};
+const CREATE_TF_SET = new Set(['true', 'false', '1', '0', 't', 'f', 'yes', 'no', 'صواب', 'صح', 'صحيح', 'صحيحة', 'صحيحه', 'خطأ', 'خطا', 'خاطئ', 'خاطئة', 'خاطئه', 'نعم', 'لا', '✓', '✗']);
+const BLANK_KEY_RE = /^[؟?….\-—_/\s]+$/;
 
-function sanitizeCreateItem(q, includeKey) {
+function sanitizeRubric(raw) {
+  if (!Array.isArray(raw) || !raw.length) return null;
+  const out = raw.slice(0, 12).map(r => {
+    if (!r || typeof r !== 'object') return null;
+    const criterion = clip(r.criterion ?? r.name ?? r.title, 200);
+    const descriptor = clip(r.descriptor ?? r.description ?? r.notes, 300);
+    const rawMax = Number(r.max ?? r.points ?? r.score);
+    const max = Number.isFinite(rawMax) && rawMax >= 0 && rawMax <= 1000 ? Math.round(rawMax * 100) / 100 : 0;
+    if (!criterion && !descriptor) return null;
+    return {criterion, max, descriptor};
+  }).filter(Boolean);
+  return out.length ? out : null;
+}
+
+function sanitizeAcceptedAnswers(raw) {
+  if (!Array.isArray(raw) || !raw.length) return null;
+  const out = raw.slice(0, 10).map(a => clip(a, 300)).filter(Boolean);
+  return out.length ? out : null;
+}
+
+function optionMatchesKey(opts, rawKey) {
+  const ks = String(rawKey ?? '').trim();
+  if (!ks || BLANK_KEY_RE.test(ks)) return false;
+  if (opts.some((o, i) => (o.id || `opt_${i + 1}`) === ks || o.text.trim() === ks)) return true;
+  const optM = /^opt_([1-9]\d?)$/i.exec(ks);
+  if (optM && Number(optM[1]) <= opts.length) return true;
+  const c = ks.replace(/^[\(\[\s]+|[\)\]\.\-:\s]+$/g, '').toLowerCase();
+  return Object.hasOwn(CREATE_LETTER_IDX, c) && CREATE_LETTER_IDX[c] < opts.length;
+}
+
+function isObjectiveKeyResolved(q) {
+  if (!OBJECTIVE_KEY_TYPES.has(q.type)) return true;
+  const opts = Array.isArray(q.options) ? q.options : [];
+  const validIdx = Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && (!opts.length || q.correctIndex < opts.length);
+  if (validIdx && ['mcq', 'true_false', 'missing_letter', 'harakat_practice'].includes(q.type)) return true;
+  const ak = q.answerKey;
+  if (ak === undefined || ak === null) return false;
+  if (q.type === 'mcq') {
+    if (typeof ak !== 'string') return false;
+    return opts.length ? optionMatchesKey(opts, ak) : (ak.trim() !== '' && !BLANK_KEY_RE.test(ak));
+  }
+  if (q.type === 'true_false') {
+    if (typeof ak === 'boolean') return true;
+    if (typeof ak !== 'string') return false;
+    const s = ak.trim().toLowerCase();
+    return CREATE_TF_SET.has(s) || (opts.length > 0 && optionMatchesKey(opts, ak));
+  }
+  if (q.type === 'multi_select') {
+    const list = Array.isArray(ak) ? ak : (typeof ak === 'string' && ak.trim() ? [ak] : []);
+    return list.length > 0 && list.every(k => (opts.length ? optionMatchesKey(opts, k) : (String(k).trim() !== '' && !BLANK_KEY_RE.test(String(k)))));
+  }
+  if (q.type === 'matching' || q.type === 'classification' || q.type === 'word_image_match') {
+    if (ak && typeof ak === 'object' && !Array.isArray(ak)) {
+      const ks = Object.keys(ak);
+      return ks.length > 0 && ks.some(k => String(ak[k] ?? '').trim() !== '' && !BLANK_KEY_RE.test(String(ak[k])));
+    }
+    return typeof ak === 'string' && ak.trim() !== '' && !BLANK_KEY_RE.test(ak);
+  }
+  if (q.type === 'word_order' || q.type === 'sentence_order') {
+    if (Array.isArray(ak)) return ak.length > 0 && ak.every(x => String(x ?? '').trim() !== '' && !BLANK_KEY_RE.test(String(x)));
+    return typeof ak === 'string' && ak.trim() !== '' && !BLANK_KEY_RE.test(ak);
+  }
+  if (q.type === 'numeric' || q.type === 'counting') {
+    const s = String(ak).trim();
+    return s !== '' && /[0-9٠-٩۰-۹]/.test(s);
+  }
+  if (Array.isArray(ak)) return ak.length > 0 && ak.every(x => String(x ?? '').trim() !== '' && !BLANK_KEY_RE.test(String(x)));
+  return typeof ak === 'string' && ak.trim() !== '' && !BLANK_KEY_RE.test(ak);
+}
+
+export function sanitizeCreateItem(q, includeKey) {
   if (!q || typeof q !== 'object') return null;
   const type = clip(q.type, 32) || 'mcq', stem = clipM(q.stem ?? q.q, 2000);
   if (!stem) return null;
@@ -194,8 +272,21 @@ function sanitizeCreateItem(q, includeKey) {
         o && typeof o === 'object' ? {id: clip(o.id, 32) || `opt_${j + 1}`, text: clip(o.text, 400)} : {id: `opt_${j + 1}`, text: clip(o, 400)}
       ).filter(o => o.text !== '');
       const sqClean = {id: clip(sq.id, 64) || `sq_${si + 1}`, type: clip(sq.type, 32) || (sqOpts.length ? 'mcq' : 'short_answer'), stem: sqStem, options: sqOpts, o: sqOpts.map(x => x.text)};
-      if (includeKey && sq.answerKey !== undefined && sq.answerKey !== null && sq.answerKey !== '') {
-        sqClean.answerKey = typeof sq.answerKey === 'string' ? clip(sq.answerKey, 400) : sq.answerKey;
+      if (includeKey) {
+        const sqIdx = Number.isInteger(sq.key) ? sq.key : (Number.isInteger(sq.correctIndex) ? sq.correctIndex : -1);
+        if (sqIdx >= 0 && sqIdx < 12 && (!sqOpts.length || sqIdx < sqOpts.length)) {
+          sqClean.key = sqIdx;
+          sqClean.correctIndex = sqIdx;
+        }
+        if (sq.answerKey !== undefined && sq.answerKey !== null && sq.answerKey !== '') {
+          sqClean.answerKey = typeof sq.answerKey === 'string' ? clip(sq.answerKey, 400) : sq.answerKey;
+        }
+        const sqExp = clipM(sq.explanation ?? sq.e, 1000);
+        if (sqExp) { sqClean.explanation = sqExp; sqClean.e = sqExp; }
+        const sqRub = sanitizeRubric(sq.rubric);
+        if (sqRub) sqClean.rubric = sqRub;
+        const sqAcc = sanitizeAcceptedAnswers(sq.acceptedAnswers);
+        if (sqAcc) sqClean.acceptedAnswers = sqAcc;
       }
       return sqClean;
     }).filter(Boolean);
@@ -211,7 +302,11 @@ function sanitizeCreateItem(q, includeKey) {
     clean.options = options; clean.o = options.map(x => x.text);
   }
   if (includeKey) {
-    if (Number.isInteger(q.key) && q.key >= 0 && q.key < 12) clean.key = q.key;
+    const rawIdx = Number.isInteger(q.key) ? q.key : (Number.isInteger(q.correctIndex) ? q.correctIndex : -1);
+    if (rawIdx >= 0 && rawIdx < 12 && (!options.length || rawIdx < options.length)) {
+      clean.key = rawIdx;
+      clean.correctIndex = rawIdx;
+    }
     const ak = q.answerKey;
     if (ak !== undefined && ak !== null) {
       clean.answerKey = Array.isArray(ak) ? ak.slice(0, 16).map(x => clip(x, 300))
@@ -220,6 +315,10 @@ function sanitizeCreateItem(q, includeKey) {
     }
     const exp = clipM(q.explanation ?? q.e, 1500);
     if (exp) { clean.explanation = exp; clean.e = exp; }
+    const rubric = sanitizeRubric(q.rubric);
+    if (rubric) clean.rubric = rubric;
+    const acceptedAnswers = sanitizeAcceptedAnswers(q.acceptedAnswers);
+    if (acceptedAnswers) clean.acceptedAnswers = acceptedAnswers;
   }
   return clean;
 }
@@ -264,6 +363,28 @@ export async function handleApi(request, env, ctx, helpers) {
   const metaLine = [opts.grade || gradeLabel, opts.subject || subjectLabel, termLabel].filter(Boolean).join(' · ');
   const mime = helpers.DOCX || DOCX_MIME;
   if (isKey) {
+    const missingKeyItems = [];
+    for (const f of forms) {
+      f.questions.forEach((q, qi) => {
+        if (q.type === 'reading_comprehension' && Array.isArray(q.subQuestions) && q.subQuestions.length) {
+          q.subQuestions.forEach((sq, si) => {
+            if (!isObjectiveKeyResolved(sq)) {
+              missingKeyItems.push({form: f.label, index: qi + 1, subIndex: si + 1, id: sq.id || q.id || '', type: sq.type});
+            }
+          });
+        } else if (!isObjectiveKeyResolved(q)) {
+          missingKeyItems.push({form: f.label, index: qi + 1, id: q.id || '', type: q.type});
+        }
+      });
+    }
+    if (missingKeyItems.length) {
+      throw new WisaaError(
+        422,
+        'incomplete_answer_key',
+        'لا يمكن تصدير مفتاح إجابة ناقص؛ أصلح مفاتيح الأسئلة المحددة أولًا.',
+        {missingKeyItems}
+      );
+    }
     return binaryRes(buildExamKeyDocx({
       title, metaLine, modelId: 'create', forms, opts: {...opts, isLtr},
       contentStatus: 'مفتاح إجابة من إعداد المعلم — للمعلم فقط', templateOrigin: 'معالج الإنشاء في وِساع',

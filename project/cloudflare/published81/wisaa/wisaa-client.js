@@ -377,19 +377,56 @@
       return raw && Date.now() - Number(raw.at) < 30 * 60 * 1000 ? safeNext(raw.next) : '';
     } catch { return ''; }
   }
+  const LAST_ACTOR_KEY = 'wisaa_last_actor_v1';
+  function clearTransientTeacherState() {
+    try {
+      const explicitKeys = [
+        LOGIN_NEXT_KEY,
+        'wisaa_create_print_v1',
+        'wisaa_create_v1',
+        'wisaa_blueprint_generated_v1',
+        'wisaa_blueprint_handoff_v1',
+        'wisaa_omr_batch_v1',
+      ];
+      for (const k of explicitKeys) sessionStorage.removeItem(k);
+      for (const k of Object.keys(sessionStorage)) {
+        if (/^wisaa_.*(?:key|teacher|print|studio|review)/i.test(k)) sessionStorage.removeItem(k);
+      }
+    } catch {}
+    try { localStorage.removeItem('wisaa_create_print_v1'); } catch {}
+    document.querySelectorAll('[data-teacher-only]').forEach(el => { el.hidden = true; });
+    document.querySelectorAll('[data-wisaa-key-panel], .wisaa-key-reveal').forEach(el => { el.replaceChildren(); el.hidden = true; });
+    const gEl = $('wc-guest');
+    if (gEl) delete gEl.dataset.wisaaSignedIn;
+  }
   async function loadAccount(retried = false) {
     try {
       // Guests: one always-200 probe, so ordinary page loads never fire 401s.
       const s = await fetch('/api/wisaa/catalog/session', {credentials: 'same-origin'});
       const sess = s.ok ? await s.json() : null;
-      if (!sess || !sess.signedIn) { me = null; csrf = null; }
-      else {
+      if (!sess || !sess.signedIn) {
+        me = null; csrf = null;
+        try {
+          if (sessionStorage.getItem(LAST_ACTOR_KEY)) {
+            sessionStorage.removeItem(LAST_ACTOR_KEY);
+            clearTransientTeacherState();
+          }
+        } catch {}
+      } else {
         const r = await fetch('/api/classroom/me', {credentials: 'same-origin'});
         if (r.ok) csrf = (await r.json()).csrf;
         const sel = selectedSchool();
         const m = await fetch('/api/wisaa/me', {credentials: 'same-origin', headers: sel ? {'X-Wisaa-School': sel} : {}});
         if (m.status === 403 && sel && !retried) { try { localStorage.removeItem(scopeKey); } catch {} return loadAccount(true); }
         me = m.ok ? await m.json() : null;
+        if (me) {
+          const actorSig = String(me.teacherId || '') + ':' + String(me.scopeId || '');
+          try {
+            const prevSig = sessionStorage.getItem(LAST_ACTOR_KEY);
+            if (prevSig && prevSig !== actorSig) clearTransientTeacherState();
+            sessionStorage.setItem(LAST_ACTOR_KEY, actorSig);
+          } catch {}
+        }
       }
     } catch { me = null; }
     if (me) {
@@ -409,14 +446,20 @@
     } catch {}
     busy(btn, false);
     if (ok) {
-      try { sessionStorage.removeItem(LOGIN_NEXT_KEY); localStorage.removeItem(scopeKey); } catch {}
+      me = null; csrf = null;
+      clearTransientTeacherState();
+      try { sessionStorage.removeItem(LAST_ACTOR_KEY); localStorage.removeItem(scopeKey); } catch {}
       location.replace('/wisaa/login');
     } else if (fallbackOut) {
       show(fallbackOut, alertBox('تعذّر إكمال تسجيل الخروج. حدّث الصفحة ثم حاول مرة أخرى.'));
     }
   }
   function renderAccount() {
-    document.querySelectorAll('[data-teacher-only]').forEach(el => { el.hidden = !me; });
+    const isStudentExam = page === 'exam';
+    document.querySelectorAll('[data-teacher-only]').forEach(el => { el.hidden = isStudentExam || !me; });
+    if (isStudentExam || !me) {
+      document.querySelectorAll('[data-wisaa-key-panel], .wisaa-key-reveal').forEach(el => { el.replaceChildren(); el.hidden = true; });
+    }
     document.querySelectorAll('.wisaa-account-btn').forEach(a => {
       a.setAttribute('href', me ? '/wisaa/library' : loginHref());
       a.setAttribute('aria-label', me ? 'مكتبتي — ' + (me.name || 'حسابي') : 'دخول المعلم');
@@ -457,13 +500,17 @@
         h('option', {value: ''}, 'مساحتي الشخصية'),
         ...(me.memberships || []).map(x => h('option', {value: x.schoolId}, SCHOOL_LABEL(x))));
       select.value = me.schoolId || '';
-      select.addEventListener('change', () => { try { localStorage.setItem(scopeKey, select.value); } catch {} location.reload(); });
+      select.addEventListener('change', () => {
+        clearTransientTeacherState();
+        try { localStorage.setItem(scopeKey, select.value); } catch {}
+        location.reload();
+      });
       const tierBadge = ent ? h('span', {class: 'wisaa-badge ' + (ent.tier === 'expired' ? 'wisaa-badge--amber' : 'wisaa-badge--teal'), title: ent.overlapNoteAr || ''}, TIER_AR[ent.tier] || ent.tier) : null;
       const offlineUi = queued.length ? h('div', {class: 'wisaa-offline-bar'},
         h('span', {class: 'wisaa-badge wisaa-badge--amber'}, (queued.some(x => x.state === 'pending_send') ? 'بانتظار الإرسال' : 'حُفظ على الجهاز') + ' (' + arNum(queued.length) + ')'),
         h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: syncOfflineNow}, 'مزامنة'),
         h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: clearAllOfflineDrafts}, 'مسح')) : null;
-      const switchLink = h('a', {href: '/wisaa/login', class: 'wisaa-btn wisaa-btn-ghost'}, 'تبديل الحساب');
+      const switchLink = h('a', {href: '/wisaa/login', class: 'wisaa-btn wisaa-btn-ghost', onclick: () => clearTransientTeacherState()}, 'تبديل الحساب');
       const barLogout = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost wisaa-bar-logout', ...(bar.id === 'wisaa-account-bar' ? {id: 'wisaa-bar-logout'} : {}), onclick: e => logoutNow(e.currentTarget)}, 'خروج');
       show(bar,
         h('div', {class: 'wisaa-acct-user'},
@@ -2577,7 +2624,7 @@
 
   // ---------- learn & exam shared 25-type interactive question engine ----------
   let items = [], current = null, assisted = false, pendingAttempt = null;
-  let activeCollector = null;
+  let activeCollector = null, activeControl = null;
   async function learnerHelp() {
     if (page === 'exam') return show('wisaa-ai-output', h('p', {class: 'wisaa-muted'}, 'المساعدة والتلميحات غير متاحة أثناء الاختبار للحفاظ على عدالة التقييم.'));
     if (page !== 'learn' || !current) return show('wisaa-ai-output', h('p', {class: 'wisaa-muted'}, 'افتح سؤالًا أولًا لطلب تلميح.'));
@@ -2595,157 +2642,569 @@
     if (!m || !m.src || !/^data:image\/svg\+xml|^\/(?!\/)/.test(String(m.src))) return null;
     return h('img', {class: 'wisaa-media-img', src: m.src, alt: m.alt || 'صورة السؤال'});
   }
-  function createQuestionInput(q, prefix = 'q') {
+  function createQuestionInput(q, prefix = 'q', onChange = null) {
     const t = q.type;
+    const notify = () => { if (typeof onChange === 'function') onChange(); };
+
     if (t === 'matching' || t === 'classification' || t === 'word_image_match') {
       const map = {};
+      const selects = new Map();
       const el = h('div', {class: 'wisaa-match-list'}, (q.items || []).map(it => {
-        const sel = h('select', {class: 'wisaa-input', 'aria-label': it.text || it.id, onchange: e => { map[it.id] = e.target.value; }},
-          h('option', {value: ''}, '— اختر المطابق —'),
-          ...(q.targets || []).map(tg => h('option', {value: tg.id}, tg.text || tg.id)));
+        map[it.id] = '';
+        const sel = h('select', {
+          class: 'wisaa-input',
+          'aria-label': it.text || it.id,
+          onchange: e => { map[it.id] = e.target.value; notify(); },
+        },
+        h('option', {value: ''}, '— اختر المطابق —'),
+        ...(q.targets || []).map(tg => h('option', {value: tg.id}, tg.text || tg.id)));
+        selects.set(String(it.id), sel);
         return h('div', {class: 'wisaa-match-row'}, h('div', {}, it.media ? mediaImg(it.media) : null, it.text ? h('strong', {}, it.text) : null), sel);
       }));
-      return {el, collect: () => { const ks = Object.keys(map).filter(k => map[k]); return ks.length ? {...map} : ''; }};
+      const isAnswered = () => Object.values(map).some(v => v !== '' && v !== null && v !== undefined);
+      const collect = () => {
+        const out = {};
+        for (const [k, v] of Object.entries(map)) {
+          if (v !== '' && v !== null && v !== undefined) out[k] = v;
+        }
+        return Object.keys(out).length ? out : null;
+      };
+      const restore = savedMap => {
+        if (!savedMap || typeof savedMap !== 'object' || Array.isArray(savedMap)) return false;
+        let restored = false;
+        for (const [id, sel] of selects.entries()) {
+          const raw = Object.hasOwn(savedMap, id) ? savedMap[id] : '';
+          const v = raw === null || raw === undefined ? '' : String(raw);
+          const valid = v === '' || [...sel.options].some(o => o.value === v);
+          const finalVal = valid ? v : '';
+          map[id] = finalVal;
+          sel.value = finalVal;
+          if (finalVal !== '') restored = true;
+        }
+        return restored;
+      };
+      return {el, collect, restore, isAnswered};
     }
+
     if (t === 'word_order' || t === 'sentence_order' || t === 'image_sequence') {
-      const order = (q.items || []).map(it => typeof it === 'string' ? {id: it, text: it} : it);
+      const order = (q.items || []).map(it => (typeof it === 'string' ? {id: it, text: it} : it));
+      let touched = false;
       const wrap = h('div', {class: 'wisaa-order-list'});
-      const drawOrder = () => {
-        show(wrap, order.map((it, idx) => h('div', {class: 'wisaa-order-row'},
+      const moveItem = (fromIdx, toIdx) => {
+        if (toIdx < 0 || toIdx >= order.length || fromIdx === toIdx) return;
+        [order[fromIdx], order[toIdx]] = [order[toIdx], order[fromIdx]];
+        touched = true;
+        drawOrder(toIdx);
+        notify();
+      };
+      const drawOrder = (focusIdx = -1) => {
+        const rows = order.map((it, idx) => {
+          const upBtn = h('button', {
+            type: 'button',
+            class: 'wisaa-btn wisaa-btn-ghost',
+            disabled: idx === 0,
+            'aria-label': 'تحريك العنصر ' + (idx + 1) + ' لأعلى',
+            onclick: () => moveItem(idx, idx - 1),
+          }, '▲');
+          const downBtn = h('button', {
+            type: 'button',
+            class: 'wisaa-btn wisaa-btn-ghost',
+            disabled: idx === order.length - 1,
+            'aria-label': 'تحريك العنصر ' + (idx + 1) + ' لأسفل',
+            onclick: () => moveItem(idx, idx + 1),
+          }, '▼');
+          const row = h('div', {
+            class: 'wisaa-order-row',
+            tabindex: '0',
+            onkeydown: ev => {
+              if (ev.key === 'ArrowUp' && idx > 0) { ev.preventDefault(); moveItem(idx, idx - 1); }
+              else if (ev.key === 'ArrowDown' && idx < order.length - 1) { ev.preventDefault(); moveItem(idx, idx + 1); }
+            },
+          },
           h('div', {}, h('span', {class: 'wisaa-badge'}, String(idx + 1)), ' ', it.media ? mediaImg(it.media) : null, it.text ? h('span', {}, it.text) : null),
-          h('div', {class: 'wisaa-order-controls'},
-            h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', disabled: idx === 0, onclick: () => { [order[idx - 1], order[idx]] = [order[idx], order[idx - 1]]; drawOrder(); }}, '▲'),
-            h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', disabled: idx === order.length - 1, onclick: () => { [order[idx + 1], order[idx]] = [order[idx], order[idx + 1]]; drawOrder(); }}, '▼')))));
+          h('div', {class: 'wisaa-order-controls'}, upBtn, downBtn));
+          return row;
+        });
+        const confirmBar = h('div', {class: 'wisaa-actions-row wisaa-mt'},
+          touched
+            ? h('span', {class: 'wisaa-badge wisaa-badge--teal', role: 'status'}, 'تم تأكيد الترتيب ✓')
+            : h('button', {
+                type: 'button',
+                class: 'wisaa-btn wisaa-btn-secondary wisaa-order-confirm',
+                onclick: () => { touched = true; drawOrder(); notify(); },
+              }, 'تأكيد هذا الترتيب'));
+        show(wrap, ...rows, confirmBar);
+        if (focusIdx >= 0 && rows[focusIdx]) rows[focusIdx].focus();
       };
       drawOrder();
-      return {el: wrap, collect: () => order.map(it => it.id)};
+      const isAnswered = () => touched && order.length > 0;
+      const collect = () => (touched ? order.map(it => it.id) : null);
+      const restore = arr => {
+        if (!Array.isArray(arr) || !arr.length) return false;
+        const byId = new Map(order.map(it => [String(it.id), it]));
+        const next = [];
+        const used = new Set();
+        for (const rawId of arr) {
+          const key = String(rawId);
+          if (byId.has(key) && !used.has(key)) {
+            next.push(byId.get(key));
+            used.add(key);
+          }
+        }
+        if (!next.length) return false;
+        for (const it of order) {
+          if (!used.has(String(it.id))) next.push(it);
+        }
+        order.length = 0;
+        order.push(...next);
+        touched = true;
+        drawOrder();
+        return true;
+      };
+      return {el: wrap, collect, restore, isAnswered};
     }
+
     if (t === 'image_labeling') {
       const map = {};
+      const selects = new Map();
       const el = h('div', {class: 'wisaa-match-list'},
         ...(q.targets || []).map(tg => {
-          const sel = h('select', {class: 'wisaa-input', 'aria-label': 'الجزء ' + tg.id, onchange: e => { map[tg.id] = e.target.value; }},
-            h('option', {value: ''}, '— اختر التسمية —'),
-            ...(q.labelBank || []).map(lbl => h('option', {value: lbl}, lbl)));
+          map[tg.id] = '';
+          const sel = h('select', {
+            class: 'wisaa-input',
+            'aria-label': 'الجزء ' + tg.id,
+            onchange: e => { map[tg.id] = e.target.value; notify(); },
+          },
+          h('option', {value: ''}, '— اختر التسمية —'),
+          ...(q.labelBank || []).map(lbl => h('option', {value: lbl}, lbl)));
+          selects.set(String(tg.id), sel);
           return h('div', {class: 'wisaa-match-row'}, h('strong', {}, 'الموضع ' + tg.id), sel);
         }));
-      return {el, collect: () => { const ks = Object.keys(map).filter(k => map[k]); return ks.length ? {...map} : ''; }};
+      const isAnswered = () => Object.values(map).some(v => v !== '' && v !== null && v !== undefined);
+      const collect = () => {
+        const out = {};
+        for (const [k, v] of Object.entries(map)) {
+          if (v !== '' && v !== null && v !== undefined) out[k] = v;
+        }
+        return Object.keys(out).length ? out : null;
+      };
+      const restore = savedMap => {
+        if (!savedMap || typeof savedMap !== 'object' || Array.isArray(savedMap)) return false;
+        let restored = false;
+        for (const [id, sel] of selects.entries()) {
+          const raw = Object.hasOwn(savedMap, id) ? savedMap[id] : '';
+          const v = raw === null || raw === undefined ? '' : String(raw);
+          const valid = v === '' || [...sel.options].some(o => o.value === v);
+          const finalVal = valid ? v : '';
+          map[id] = finalVal;
+          sel.value = finalVal;
+          if (finalVal !== '') restored = true;
+        }
+        return restored;
+      };
+      return {el, collect, restore, isAnswered};
     }
+
     if (t === 'color_quantity') {
       const picked = new Set();
+      let touched = false;
+      const cellBtns = new Map();
       const counter = h('p', {class: 'wisaa-muted'}, 'المختار: 0');
-      const grid = h('div', {class: 'wisaa-color-grid'}, (q.cells || []).map(cid => h('button', {
-        type: 'button', class: 'wisaa-color-cell', 'aria-pressed': 'false', onclick: e => {
-          if (picked.has(cid)) picked.delete(cid); else picked.add(cid);
-          e.currentTarget.setAttribute('aria-pressed', picked.has(cid) ? 'true' : 'false');
-          counter.textContent = 'المختار: ' + picked.size;
-        },
-      }, cid)));
-      return {el: h('div', {}, counter, grid), collect: () => [...picked]};
+      const syncCells = () => {
+        counter.textContent = 'المختار: ' + picked.size;
+        for (const [cid, btn] of cellBtns.entries()) {
+          btn.setAttribute('aria-pressed', picked.has(cid) ? 'true' : 'false');
+        }
+      };
+      const grid = h('div', {class: 'wisaa-color-grid'}, (q.cells || []).map(cid => {
+        const idStr = String(cid);
+        const btn = h('button', {
+          type: 'button',
+          class: 'wisaa-color-cell',
+          'aria-pressed': 'false',
+          onclick: () => {
+            if (picked.has(idStr)) picked.delete(idStr); else picked.add(idStr);
+            touched = true;
+            syncCells();
+            notify();
+          },
+        }, idStr);
+        cellBtns.set(idStr, btn);
+        return btn;
+      }));
+      const isAnswered = () => touched && picked.size > 0;
+      const collect = () => (touched && picked.size > 0 ? [...picked] : null);
+      const restore = val => {
+        if (!Array.isArray(val) || !val.length) return false;
+        picked.clear();
+        let restored = false;
+        for (const v of val) {
+          const s = String(v);
+          if (cellBtns.has(s)) { picked.add(s); restored = true; }
+        }
+        if (restored) touched = true;
+        syncCells();
+        return restored;
+      };
+      return {el: h('div', {}, counter, grid), collect, restore, isAnswered};
     }
+
     if (t === 'branching_story') {
-      const path = [q.startNode || 'start'];
+      const startNode = q.startNode || 'start';
+      const path = [startNode];
       const box = h('div', {class: 'wisaa-stack'});
       const drawBranch = () => {
         const curKey = path[path.length - 1];
         const node = (q.nodes || {})[curKey] || {};
         show(box,
           h('div', {class: 'wisaa-subcard'}, h('p', {}, node.text || ''), node.terminal ? h('span', {class: 'wisaa-badge wisaa-badge--teal'}, 'نهاية المسار — يمكنك الاعتماد') : null),
-          !node.terminal && Array.isArray(node.choices) ? h('div', {class: 'wisaa-stack'}, node.choices.map(ch => h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: () => { path.push(ch.next); drawBranch(); }}, ch.label))) : null,
-          path.length > 1 ? h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: () => { path.length = 1; drawBranch(); }}, 'إعادة المسار من البداية') : null);
+          !node.terminal && Array.isArray(node.choices) ? h('div', {class: 'wisaa-stack'}, node.choices.map(ch => h('button', {
+            type: 'button',
+            class: 'wisaa-btn wisaa-btn-secondary',
+            onclick: () => { path.push(ch.next); drawBranch(); notify(); },
+          }, ch.label))) : null,
+          path.length > 1 ? h('button', {
+            type: 'button',
+            class: 'wisaa-btn wisaa-btn-ghost',
+            onclick: () => { path.length = 1; drawBranch(); notify(); },
+          }, 'إعادة المسار من البداية') : null);
       };
       drawBranch();
-      return {el: box, collect: () => [...path]};
+      const isAnswered = () => path.length > 1;
+      const collect = () => (path.length > 1 ? path.slice() : null);
+      const restore = savedPath => {
+        if (!Array.isArray(savedPath) || savedPath.length <= 1) return false;
+        const nodes = q.nodes || {};
+        const valid = [startNode];
+        const startIdx = String(savedPath[0]) === String(startNode) ? 1 : 0;
+        for (let i = startIdx; i < savedPath.length; i++) {
+          const key = String(savedPath[i]);
+          if (Object.hasOwn(nodes, key)) valid.push(key);
+          else break;
+        }
+        if (valid.length <= 1) return false;
+        path.length = 0;
+        path.push(...valid);
+        drawBranch();
+        return true;
+      };
+      return {el: box, collect, restore, isAnswered};
     }
+
     if ((t === 'reading_comprehension' || t === 'listening') && Array.isArray(q.subQuestions)) {
       const subMap = {};
+      const subCtrls = new Map();
+      const hasSubVal = v => (Array.isArray(v) ? v.length > 0 : Boolean(String(v ?? '').trim()));
       const el = h('div', {class: 'wisaa-stack'},
         q.audio?.ttsText ? h('div', {class: 'wisaa-actions-row'}, h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: () => speak(q.audio.ttsText)}, 'استمع إلى المقطع'), h('span', {class: 'wisaa-muted'}, q.audio.note || '')) : null,
         ...q.subQuestions.map((sq, idx) => {
           const isManualSub = sq.type === 'essay' || sq.type === 'guided_writing' || sq.type === 'rewrite';
           const isMultiSub = sq.type === 'multi_select';
-          const subBox = Array.isArray(sq.options) && sq.options.length
-            ? h('div', {class: 'wisaa-options'}, sq.options.map((o, i) => {
-                const val = o.id || String(i);
-                return h('label', {class: 'wisaa-option'}, h('input', {
-                  type: isMultiSub ? 'checkbox' : 'radio',
-                  name: prefix + '-sub-' + sq.id,
-                  value: val,
-                  onchange: ev => {
-                    if (isMultiSub) {
-                      const arr = Array.isArray(subMap[sq.id]) ? subMap[sq.id] : [];
-                      subMap[sq.id] = ev.currentTarget.checked ? [...new Set([...arr, val])] : arr.filter(x => x !== val);
-                    } else {
-                      subMap[sq.id] = val;
-                    }
-                  },
-                }), h('span', {}, o.text ?? o));
-              }))
-            : isManualSub
-              ? h('textarea', {class: 'wisaa-textarea', rows: '3', placeholder: 'اكتب إجابتك المقالية ليصححها المعلم…', oninput: e => { subMap[sq.id] = e.target.value; }})
-              : h('input', {class: 'wisaa-input', placeholder: 'اكتب إجابتك', oninput: e => { subMap[sq.id] = e.target.value; }});
+          let subBox;
+          if (Array.isArray(sq.options) && sq.options.length) {
+            const inputs = [];
+            subBox = h('div', {class: 'wisaa-options'}, sq.options.map((o, i) => {
+              const val = o.id || String(i);
+              const inp = h('input', {
+                type: isMultiSub ? 'checkbox' : 'radio',
+                name: prefix + '-sub-' + sq.id,
+                value: val,
+                onchange: ev => {
+                  if (isMultiSub) {
+                    const arr = Array.isArray(subMap[sq.id]) ? subMap[sq.id] : [];
+                    subMap[sq.id] = ev.currentTarget.checked ? [...new Set([...arr, val])] : arr.filter(x => x !== val);
+                  } else {
+                    subMap[sq.id] = val;
+                  }
+                  notify();
+                },
+              });
+              inputs.push(inp);
+              return h('label', {class: 'wisaa-option'}, inp, h('span', {}, mathFrag(o.text ?? o)));
+            }));
+            subCtrls.set(String(sq.id), {kind: isMultiSub ? 'multi' : 'single', inputs, options: sq.options});
+          } else if (isManualSub) {
+            const ta = h('textarea', {
+              class: 'wisaa-textarea',
+              rows: '3',
+              placeholder: 'اكتب إجابتك المقالية ليصححها المعلم…',
+              oninput: e => { subMap[sq.id] = e.target.value; notify(); },
+              onchange: e => { subMap[sq.id] = e.target.value; notify(); },
+            });
+            subBox = ta;
+            subCtrls.set(String(sq.id), {kind: 'text', el: ta});
+          } else {
+            const inp = h('input', {
+              class: 'wisaa-input',
+              placeholder: 'اكتب إجابتك',
+              oninput: e => { subMap[sq.id] = e.target.value; notify(); },
+              onchange: e => { subMap[sq.id] = e.target.value; notify(); },
+            });
+            subBox = inp;
+            subCtrls.set(String(sq.id), {kind: 'text', el: inp});
+          }
           return h('fieldset', {class: 'wisaa-subcard'},
             h('legend', {}, (idx + 1) + '. ' + sq.stem + (isManualSub ? ' (تصحيح يدوي)' : '')),
             subBox);
         }));
-      return {
-        el,
-        collect: () => {
-          const ks = Object.keys(subMap).filter(k => Array.isArray(subMap[k]) ? subMap[k].length > 0 : Boolean(String(subMap[k] || '').trim()));
-          return ks.length ? {...subMap} : '';
-        },
+      const isAnswered = () => Object.values(subMap).some(hasSubVal);
+      const collect = () => {
+        const out = {};
+        for (const [k, v] of Object.entries(subMap)) {
+          if (hasSubVal(v)) out[k] = Array.isArray(v) ? v.slice() : v;
+        }
+        return Object.keys(out).length ? out : null;
       };
+      const restore = savedSubMap => {
+        if (!savedSubMap || typeof savedSubMap !== 'object' || Array.isArray(savedSubMap)) return false;
+        let restored = false;
+        for (const sq of q.subQuestions) {
+          const key = String(sq.id);
+          if (!Object.hasOwn(savedSubMap, key)) continue;
+          const raw = savedSubMap[key];
+          const ctrl = subCtrls.get(key);
+          if (!ctrl || raw === undefined || raw === null) continue;
+          if (ctrl.kind === 'multi') {
+            const want = new Set((Array.isArray(raw) ? raw : [raw]).map(String));
+            const matched = [];
+            for (const inp of ctrl.inputs) {
+              const on = want.has(String(inp.value));
+              inp.checked = on;
+              if (on) matched.push(inp.value);
+            }
+            subMap[key] = matched;
+            if (matched.length) restored = true;
+          } else if (ctrl.kind === 'single') {
+            const target = String(raw);
+            let found = '';
+            for (let i = 0; i < ctrl.inputs.length; i++) {
+              const inp = ctrl.inputs[i];
+              const optTxt = String(ctrl.options?.[i]?.text ?? ctrl.options?.[i] ?? '').trim();
+              const on = String(inp.value) === target || (optTxt && optTxt === target);
+              inp.checked = on && !found;
+              if (inp.checked) found = inp.value;
+            }
+            if (found) { subMap[key] = found; restored = true; }
+          } else if (ctrl.kind === 'text') {
+            const str = String(raw);
+            ctrl.el.value = str;
+            subMap[key] = str;
+            if (str.trim()) restored = true;
+          }
+        }
+        return restored;
+      };
+      return {el, collect, restore, isAnswered};
     }
+
     if (t === 'essay' || t === 'guided_writing' || t === 'rewrite') {
-      const ta = h('textarea', {class: 'wisaa-textarea', rows: '5', placeholder: 'اكتب إجابتك هنا (تُحفظ للتصحيح اليدوي بواسطة المعلم ولا تُحتسب صفرًا)…'});
+      const ta = h('textarea', {
+        class: 'wisaa-textarea',
+        rows: '5',
+        placeholder: 'اكتب إجابتك هنا (تُحفظ للتصحيح اليدوي بواسطة المعلم ولا تُحتسب صفرًا)…',
+        oninput: () => notify(),
+        onchange: () => notify(),
+      });
       const el = h('div', {class: 'wisaa-stack'},
         h('span', {class: 'wisaa-badge wisaa-badge--amber'}, 'تصحيح يدوي وفق معيار معلن'),
         Array.isArray(q.rubric) && q.rubric.length ? h('p', {class: 'wisaa-muted'}, 'معايير التقييم: ' + q.rubric.map(r => r.criterion + ' (' + r.max + ')').join(' · ')) : null,
         ta);
-      return {el, collect: () => ta.value};
+      const isAnswered = () => Boolean(ta.value.trim());
+      const collect = () => (ta.value.trim() ? ta.value : '');
+      const restore = val => {
+        if (typeof val !== 'string' || !val) return false;
+        ta.value = val;
+        return Boolean(val.trim());
+      };
+      return {el, collect, restore, isAnswered};
     }
+
     if (t === 'letter_tracing') {
-      const cv = h('canvas', {width: '280', height: '140', class: 'wisaa-trace-canvas', 'aria-label': 'لوحة تتبع الحرف'});
-      let strokes = 0, drawing = false;
+      const cv = h('canvas', {width: '280', height: '140', class: 'wisaa-trace-canvas', tabindex: '0', 'aria-label': 'لوحة تتبع الحرف'});
+      const paths = [];
+      let legacyStrokes = 0, drawing = false, curStroke = null;
       const ctx = cv.getContext('2d');
+      const clamp01 = v => Math.max(0, Math.min(1, Math.round(v * 10000) / 10000));
+      const normPt = e => {
+        const r = cv.getBoundingClientRect();
+        const w = r.width || cv.width || 280;
+        const ht = r.height || cv.height || 140;
+        return [clamp01((e.clientX - r.left) / w), clamp01((e.clientY - r.top) / ht)];
+      };
+      const redraw = () => {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1D4ED8';
+        for (const stroke of paths) {
+          if (!Array.isArray(stroke) || !stroke.length) continue;
+          ctx.beginPath();
+          const [x0, y0] = stroke[0];
+          ctx.moveTo(x0 * cv.width, y0 * cv.height);
+          if (stroke.length === 1) {
+            ctx.lineTo(x0 * cv.width + 0.1, y0 * cv.height + 0.1);
+          } else {
+            for (let i = 1; i < stroke.length; i++) {
+              const [xi, yi] = stroke[i];
+              ctx.lineTo(xi * cv.width, yi * cv.height);
+            }
+          }
+          ctx.stroke();
+        }
+      };
       if (ctx) {
-        ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.strokeStyle = '#1D4ED8';
-        const pt = e => { const r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height}; };
-        cv.addEventListener('pointerdown', e => { drawing = true; strokes++; cv.setPointerCapture(e.pointerId); const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-        cv.addEventListener('pointermove', e => { if (!drawing) return; const p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
-        cv.addEventListener('pointerup', () => { drawing = false; });
+        ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1D4ED8';
+        cv.addEventListener('pointerdown', e => {
+          drawing = true;
+          try { if (e.pointerId !== undefined) cv.setPointerCapture(e.pointerId); } catch {}
+          const np = normPt(e);
+          curStroke = [np];
+          if (paths.length < 60) paths.push(curStroke);
+          ctx.beginPath();
+          ctx.moveTo(np[0] * cv.width, np[1] * cv.height);
+          ctx.lineTo(np[0] * cv.width + 0.1, np[1] * cv.height + 0.1);
+          ctx.stroke();
+        });
+        cv.addEventListener('pointermove', e => {
+          if (!drawing || !curStroke) return;
+          const np = normPt(e);
+          const last = curStroke[curStroke.length - 1];
+          const dx = np[0] - last[0], dy = np[1] - last[1];
+          if (curStroke.length < 150 && (dx * dx + dy * dy) >= 0.000064) curStroke.push(np);
+          ctx.lineTo(np[0] * cv.width, np[1] * cv.height);
+          ctx.stroke();
+        });
+        const endStroke = () => {
+          if (!drawing) return;
+          drawing = false;
+          curStroke = null;
+          notify();
+        };
+        cv.addEventListener('pointerup', endStroke);
+        cv.addEventListener('pointercancel', endStroke);
         cv.style.touchAction = 'none';
       }
-      const note = h('input', {class: 'wisaa-input', placeholder: 'ملاحظة اختيارية أو تأكيد إتمام التتبع'});
+      const note = h('input', {
+        class: 'wisaa-input',
+        placeholder: 'ملاحظة اختيارية أو تأكيد إتمام التتبع',
+        oninput: () => notify(),
+        onchange: () => notify(),
+      });
       const el = h('div', {class: 'wisaa-stack'},
         q.letter ? h('p', {}, 'الحرف المستهدف: ', h('strong', {}, q.letter), q.strokeHint ? ' — ' + q.strokeHint : '') : null,
         cv,
-        h('div', {class: 'wisaa-actions-row'}, h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: () => { ctx?.clearRect(0, 0, cv.width, cv.height); strokes = 0; }}, 'مسح اللوحة')),
+        h('div', {class: 'wisaa-actions-row'}, h('button', {
+          type: 'button',
+          class: 'wisaa-btn wisaa-btn-ghost',
+          onclick: () => { paths.length = 0; legacyStrokes = 0; ctx?.clearRect(0, 0, cv.width, cv.height); notify(); },
+        }, 'مسح اللوحة')),
         note);
-      return {el, collect: () => ({completed: strokes > 0 || Boolean(note.value.trim()), strokes, note: note.value.trim()})};
+      const isAnswered = () => paths.length > 0 || legacyStrokes > 0 || Boolean(note.value.trim());
+      const collect = () => {
+        const count = paths.length || legacyStrokes;
+        const noteText = note.value.trim();
+        if (!count && !noteText) return null;
+        return {completed: true, strokes: count, paths: paths.map(st => st.map(pt => [pt[0], pt[1]])), note: noteText};
+      };
+      const restore = val => {
+        if (!val) return false;
+        let restored = false;
+        const rawPaths = Array.isArray(val) ? val : (Array.isArray(val.paths) ? val.paths : (Array.isArray(val.strokes) ? val.strokes : null));
+        if (rawPaths && rawPaths.length) {
+          paths.length = 0;
+          for (const st of rawPaths.slice(0, 60)) {
+            if (!Array.isArray(st) || !st.length) continue;
+            const cleanSt = [];
+            for (const p of st.slice(0, 150)) {
+              if (Array.isArray(p) && p.length >= 2 && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1]))) {
+                cleanSt.push([clamp01(Number(p[0])), clamp01(Number(p[1]))]);
+              } else if (p && typeof p === 'object' && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y))) {
+                cleanSt.push([clamp01(Number(p.x)), clamp01(Number(p.y))]);
+              }
+            }
+            if (cleanSt.length) paths.push(cleanSt);
+          }
+          if (paths.length) { redraw(); restored = true; }
+        } else if (typeof val === 'object' && Number(val.strokes) > 0) {
+          legacyStrokes = Number(val.strokes);
+          restored = true;
+        }
+        if (typeof val === 'object' && !Array.isArray(val) && typeof val.note === 'string' && val.note.trim()) {
+          note.value = val.note;
+          restored = true;
+        }
+        return restored;
+      };
+      return {el, collect, restore, isAnswered};
     }
+
     if (Array.isArray(q.options) && q.options.length) {
       const name = prefix + '-opt';
+      const inputs = [];
       const fs = h('fieldset', {class: 'wisaa-options'},
         h('legend', {class: 'wisaa-sr-only'}, 'الخيارات'),
         q.audio?.ttsText ? h('div', {class: 'wisaa-actions-row'}, h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: () => speak(q.audio.ttsText)}, 'استمع إلى المقطع')) : null,
-        ...q.options.map((o, i) => h('label', {class: 'wisaa-option'}, h('input', {type: q.type === 'multi_select' ? 'checkbox' : 'radio', name, value: o.id || String(i)}), h('span', {}, mathFrag(o.text ?? o)))));
-      return {
-        el: fs,
-        collect: () => {
-          const sel = [...fs.querySelectorAll('input:checked')].map(i => i.value);
-          return q.type === 'multi_select' ? sel : sel[0];
-        },
+        ...q.options.map((o, i) => {
+          const inp = h('input', {
+            type: q.type === 'multi_select' ? 'checkbox' : 'radio',
+            name,
+            value: o.id || String(i),
+            onchange: () => notify(),
+          });
+          inputs.push(inp);
+          return h('label', {class: 'wisaa-option'}, inp, h('span', {}, mathFrag(o.text ?? o)));
+        }));
+      const isAnswered = () => inputs.some(i => i.checked);
+      const collect = () => {
+        const sel = inputs.filter(i => i.checked).map(i => i.value);
+        return q.type === 'multi_select' ? (sel.length ? sel : null) : (sel[0] ?? null);
       };
+      const restore = val => {
+        if (val === undefined || val === null || val === '') return false;
+        const want = Array.isArray(val) ? new Set(val.map(String)) : new Set([String(val)]);
+        if (!want.size) return false;
+        let restored = false;
+        for (const inp of inputs) {
+          const on = want.has(String(inp.value));
+          inp.checked = on;
+          if (on) restored = true;
+        }
+        if (!restored && Array.isArray(q.options)) {
+          for (let i = 0; i < inputs.length; i++) {
+            const optTxt = String(q.options[i]?.text ?? q.options[i] ?? '').trim();
+            if (optTxt && want.has(optTxt)) { inputs[i].checked = true; restored = true; }
+          }
+        }
+        return restored;
+      };
+      return {el: fs, collect, restore, isAnswered};
     }
-    const inp = h('input', {class: 'wisaa-input', autocomplete: 'off', placeholder: q.unit ? 'أدخل الإجابة (' + q.unit + ')' : 'اكتب إجابتك'});
-    return {el: h('label', {}, 'إجابتك' + (q.unit ? ' (الوحدة: ' + q.unit + ')' : ''), inp), collect: () => inp.value};
+
+    const inpAttrs = {
+      class: 'wisaa-input',
+      autocomplete: 'off',
+      placeholder: q.unit ? 'أدخل الإجابة (' + q.unit + ')' : 'اكتب إجابتك',
+      oninput: () => notify(),
+      onchange: () => notify(),
+    };
+    if (t === 'counting') inpAttrs.inputmode = 'numeric';
+    const inp = h('input', inpAttrs);
+    const isAnswered = () => Boolean(inp.value.trim());
+    const collect = () => inp.value;
+    const restore = val => {
+      if (val === undefined || val === null) return false;
+      const str = String(val);
+      if (!str.trim()) return false;
+      inp.value = str;
+      return true;
+    };
+    return {el: h('label', {}, 'إجابتك' + (q.unit ? ' (الوحدة: ' + q.unit + ')' : ''), inp), collect, restore, isAnswered};
   }
   function openItem(id) {
     current = items.find(q => q.id === id) || items[0]; assisted = false; pendingAttempt = null;
     if (!current) return show('learn-question', h('p', {}, 'لا توجد أسئلة متاحة.'));
     try { localStorage.setItem('wisaa_learn_last', JSON.stringify({itemId: current.id, at: Date.now()})); } catch {}
     const ctrl = createQuestionInput(current, 'learn-' + current.id);
+    activeControl = ctrl;
     activeCollector = ctrl.collect;
     show('learn-question', h('p', {class: 'wisaa-muted'}, (current.nameAr || current.type) + ' (' + (items.findIndex(x => x.id === current.id) + 1) + ' / ' + items.length + ')'),
       h('h2', {class: 'wisaa-question-stem'}, mathFrag(current.stem)),
@@ -2777,7 +3236,10 @@
     $('learn-skip-btn').addEventListener('click', () => { const i = items.findIndex(q => q.id === current.id); openItem(items[(i + 1) % items.length].id); });
     $('learn-submit-btn').addEventListener('click', async e => {
       const response = activeCollector ? activeCollector() : '';
-      if (response === undefined || response === '' || (Array.isArray(response) && !response.length)) return show('learn-feedback', alertBox('اختر أو اكتب إجابة أولًا.'));
+      const hasAnswer = activeControl && typeof activeControl.isAnswered === 'function'
+        ? activeControl.isAnswered()
+        : !(response === undefined || response === null || response === '' || (Array.isArray(response) && !response.length));
+      if (!hasAnswer || response === undefined || response === null || response === '' || (Array.isArray(response) && !response.length)) return show('learn-feedback', alertBox('اختر أو اكتب إجابة أولًا.'));
       pendingAttempt = pendingAttempt || {id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)};
       const btn = e.currentTarget;
       busy(btn, true);
@@ -2848,13 +3310,20 @@
 
   // ---------- student exam (/wisaa/exam) ----------
   if (page === 'exam') {
+    document.querySelectorAll('[data-teacher-only]').forEach(el => { el.hidden = true; });
+    document.querySelectorAll('[data-wisaa-key-panel], .wisaa-key-reveal').forEach(el => { el.replaceChildren(); el.hidden = true; });
+    try { sessionStorage.removeItem('wisaa_create_print_v1'); } catch {}
+
     const qs = new URLSearchParams(location.search);
     const urlCode = (qs.get('code') || '').trim().toUpperCase();
     const urlForm = (qs.get('form') || '').trim();
     if (urlCode && $('exam-code')) $('exam-code').value = urlCode;
-    let activeExam = null, collectors = [], timerId = null, submitted = false, activeClientSubId = null, activeDraftKey = null, examJumpBtns = [], currentExamIdx = 0;
+    let activeExam = null, collectors = [], timerId = null, draftSyncTimer = null, submitted = false;
+    let activeClientSubId = null, activeDraftKey = null, activeStartedAt = null, activeEndsAt = null, activeStudentKey = null;
+    let serverSkewMs = 0, serverSyncAvailable = false, examJumpBtns = [], currentExamIdx = 0;
 
     function isExamAnswered(c) {
+      if (c && typeof c.isAnswered === 'function') return Boolean(c.isAnswered());
       const v = c.collect();
       if (v === undefined || v === null || v === '') return false;
       if (Array.isArray(v)) return v.length > 0;
@@ -2864,6 +3333,32 @@
       }
       return Boolean(String(v).trim());
     }
+
+    function ensureExamSyncBadge() {
+      let badge = $('exam-sync-badge');
+      if (badge) return badge;
+      const chipsRow = $('exam-form-badge')?.parentElement;
+      if (!chipsRow) return null;
+      badge = h('span', {id: 'exam-sync-badge', class: 'wisaa-badge', role: 'status', 'aria-live': 'polite'});
+      chipsRow.append(badge);
+      return badge;
+    }
+    function setExamSyncState(state) {
+      const badge = ensureExamSyncBadge();
+      if (!badge) return;
+      if (state === 'submitted') {
+        badge.className = 'wisaa-badge wisaa-badge--emerald';
+        badge.textContent = 'تم التسليم المؤكد';
+      } else if (state === 'synced') {
+        badge.className = 'wisaa-badge wisaa-badge--teal';
+        badge.textContent = 'متزامن مع الخادم';
+      } else {
+        badge.className = 'wisaa-badge wisaa-badge--amber';
+        badge.textContent = 'محفوظ محليًا على جهازك';
+      }
+      badge.dataset.syncState = state;
+    }
+
     function syncExamProgress() {
       const wrap = $('exam-progress-wrap');
       const rail = $('exam-jump-rail');
@@ -2889,51 +3384,89 @@
     function examDraftStorageKey(code, studentName, formCode) {
       return 'wisaa_exam_draft_v1:' + String(code || '').toUpperCase() + ':' + String(formCode || '') + ':' + String(studentName || '').trim().toLowerCase();
     }
-    function persistExamDraft() {
+    function collectExamAnswers() {
+      const answers = {};
+      for (const c of collectors) answers[c.questionId] = c.collect();
+      return answers;
+    }
+    async function syncDraftToServer() {
+      if (!activeExam || submitted || !serverSyncAvailable) return;
+      const studentName = ($('exam-student-name')?.value || '').trim();
+      const studentRef = ($('exam-student-ref')?.value || '').trim() || undefined;
+      if (studentName.length < 2) return;
+      const r = await api('/api/wisaa/assessments/join/' + encodeURIComponent(activeExam.shareCode) + '/draft', {
+        method: 'POST',
+        body: {
+          studentName,
+          studentRef,
+          studentKey: activeStudentKey || undefined,
+          formCode: activeExam.selectedForm.formCode,
+          clientAttemptId: activeClientSubId,
+          answers: collectExamAnswers(),
+          savedAt: Date.now(),
+        },
+      });
+      if (submitted) return;
+      if (r.ok && r.data?.lateDraft) {
+        setExamSyncState('local');
+      } else if (r.ok) {
+        setExamSyncState('synced');
+      } else if (r.status === 404 || r.status === 405 || r.status === 501) {
+        serverSyncAvailable = false;
+      } else {
+        setExamSyncState('local');
+      }
+    }
+    function persistExamDraft(skipServerSync = false) {
       syncExamProgress();
       if (!activeDraftKey || submitted) return;
+      const savedAt = Date.now();
       try {
-        const answers = {};
-        for (const c of collectors) answers[c.questionId] = c.collect();
         localStorage.setItem(activeDraftKey, JSON.stringify({
+          clientAttemptId: activeClientSubId,
           clientSubmissionId: activeClientSubId,
-          answers,
-          savedAt: Date.now(),
+          formCode: activeExam?.selectedForm?.formCode || '',
+          startedAt: activeStartedAt,
+          endsAt: activeEndsAt,
+          answers: collectExamAnswers(),
+          savedAt,
         }));
       } catch {}
+      if (!skipServerSync) {
+        setExamSyncState('local');
+        if (serverSyncAvailable) {
+          clearTimeout(draftSyncTimer);
+          draftSyncTimer = setTimeout(syncDraftToServer, 1200);
+        }
+      }
     }
     function restoreExamDraftIntoDom(container, savedAnswers) {
-      if (!container || !savedAnswers || typeof savedAnswers !== 'object') return false;
+      if (!savedAnswers || typeof savedAnswers !== 'object') return false;
       let restoredAny = false;
       for (const c of collectors) {
         if (!Object.hasOwn(savedAnswers, c.questionId)) continue;
         const val = savedAnswers[c.questionId];
         if (val === undefined || val === null || val === '') continue;
-        const root = c.el;
-        if (!root) continue;
-        const radios = [...root.querySelectorAll('input[type="radio"], input[type="checkbox"]')];
-        if (radios.length) {
-          const want = Array.isArray(val) ? new Set(val.map(String)) : new Set([String(val)]);
-          radios.forEach(inp => { if (want.has(String(inp.value))) { inp.checked = true; restoredAny = true; } });
-        } else {
-          const field = root.querySelector('textarea, input:not([type="radio"]):not([type="checkbox"])');
-          if (field && typeof val === 'string') { field.value = val; restoredAny = true; }
-        }
+        if (typeof c.restore === 'function' && c.restore(val)) restoredAny = true;
       }
+      syncExamProgress();
       return restoredAny;
     }
 
-    function startCountdown(minutes) {
+    function startCountdown(endsAtMs, skewMs = 0) {
       clearInterval(timerId);
       const timerEl = $('exam-timer');
       if (!timerEl) return;
-      let remSec = Math.max(60, Math.round(Number(minutes || 30) * 60));
+      const targetEnd = Number.isFinite(Number(endsAtMs)) && Number(endsAtMs) > 0
+        ? Number(endsAtMs)
+        : (Date.now() + skewMs + 30 * 60 * 1000);
       const tick = () => {
+        const nowServer = Date.now() + (Number.isFinite(Number(skewMs)) ? Number(skewMs) : 0);
+        const remSec = Math.max(0, Math.ceil((targetEnd - nowServer) / 1000));
         const m = String(Math.floor(remSec / 60)).padStart(2, '0');
         const s = String(remSec % 60).padStart(2, '0');
         timerEl.textContent = 'الوقت المتبقي: ' + m + ':' + s;
-        if (remSec <= 0) { clearInterval(timerId); timerEl.textContent = 'انتهى الوقت المقترح — يمكنك التسليم الآن'; return; }
-        remSec -= 1;
+        if (remSec <= 0) { clearInterval(timerId); timerEl.textContent = 'انتهى الوقت المقترح — يمكنك التسليم الآن'; }
       };
       tick();
       timerId = setInterval(tick, 1000);
@@ -2942,25 +3475,75 @@
     $('exam-load-btn')?.addEventListener('click', async e => {
       const code = ($('exam-code')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       const studentName = ($('exam-student-name')?.value || '').trim();
+      const studentRef = ($('exam-student-ref')?.value || '').trim() || undefined;
       if (!code) return show('exam-status', alertBox('أدخل رمز الاختبار أولًا.'));
       if (studentName.length < 2) return show('exam-status', alertBox('اكتب اسم الطالب (حرفان على الأقل) قبل فتح الاختبار.'));
       const btn = e.currentTarget;
       busy(btn, true);
       show('exam-status', h('p', {class: 'wisaa-muted'}, 'جارٍ تحميل ورقة الاختبار…'));
       const path = '/api/wisaa/assessments/join/' + encodeURIComponent(code) + (urlForm ? '?form=' + encodeURIComponent(urlForm) : '');
-      let r;
+      let r, startRes = null;
       try {
-        r = await api(path);
+        startRes = await api('/api/wisaa/assessments/join/' + encodeURIComponent(code) + '/start', {
+          method: 'POST',
+          body: {studentName, studentRef, formCode: urlForm || undefined},
+        });
+        if (startRes.ok && startRes.data?.selectedForm) {
+          r = {ok: true, status: startRes.status, data: startRes.data};
+        } else if (startRes.ok) {
+          const formQ = startRes.data?.formCode ? ('?form=' + encodeURIComponent(startRes.data.formCode)) : (urlForm ? '?form=' + encodeURIComponent(urlForm) : '');
+          r = await api('/api/wisaa/assessments/join/' + encodeURIComponent(code) + formQ);
+        } else if (startRes.status === 404 && (startRes.data?.error === 'assessment_not_found' || startRes.data?.error === 'assessment_not_published')) {
+          r = startRes;
+        } else if (startRes.status === 404 || startRes.status === 405 || startRes.status === 501 || startRes.status === 0) {
+          r = await api(path);
+        } else {
+          r = startRes;
+        }
       } finally {
         busy(btn, false);
       }
       if (!r.ok) return show('exam-status', fail(r));
       activeExam = r.data;
       submitted = false;
+      clearTimeout(draftSyncTimer);
       const form = activeExam.selectedForm;
       if (!form || !Array.isArray(form.items) || !form.items.length) {
         return show('exam-status', alertBox('لا توجد أسئلة متاحة في هذا النموذج.'));
       }
+      const durationMs = Math.max(60000, Math.round(Number(activeExam.durationMinutes || 30) * 60 * 1000));
+      serverSyncAvailable = Boolean(startRes && startRes.ok && startRes.data && Number.isFinite(Number(startRes.data.endsAt)));
+      const sd = serverSyncAvailable ? startRes.data : null;
+      activeStudentKey = sd?.studentKey || null;
+      serverSkewMs = sd && Number.isFinite(Number(sd.serverNow)) ? (Number(sd.serverNow) - Date.now()) : 0;
+
+      activeDraftKey = examDraftStorageKey(activeExam.shareCode, studentName, form.formCode);
+      let localDraft = null;
+      try { localDraft = JSON.parse(localStorage.getItem(activeDraftKey) || 'null'); } catch {}
+
+      const srvEndsAt = sd && Number.isFinite(Number(sd.endsAt)) && Number(sd.endsAt) > 0 ? Number(sd.endsAt) : null;
+      const srvStartedAt = sd && Number.isFinite(Number(sd.startedAt)) && Number(sd.startedAt) > 0 ? Number(sd.startedAt) : null;
+      const locEndsAt = localDraft && Number.isFinite(Number(localDraft.endsAt)) && Number(localDraft.endsAt) > 0 ? Number(localDraft.endsAt) : null;
+      const locStartedAt = localDraft && Number.isFinite(Number(localDraft.startedAt)) && Number(localDraft.startedAt) > 0 ? Number(localDraft.startedAt) : null;
+
+      if (srvEndsAt) {
+        activeEndsAt = srvEndsAt;
+        activeStartedAt = srvStartedAt || (srvEndsAt - durationMs);
+      } else if (locEndsAt) {
+        activeEndsAt = locEndsAt;
+        activeStartedAt = locStartedAt || (locEndsAt - durationMs);
+        serverSkewMs = 0;
+      } else {
+        activeStartedAt = Date.now();
+        activeEndsAt = activeStartedAt + durationMs;
+        serverSkewMs = 0;
+      }
+
+      const candId = (localDraft && (localDraft.clientAttemptId || localDraft.clientSubmissionId)) || (sd && (sd.clientAttemptId || sd.attemptId)) || '';
+      activeClientSubId = (typeof candId === 'string' && /^[A-Za-z0-9_-]{8,80}$/.test(candId))
+        ? candId
+        : ('esub_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10));
+
       show('exam-status');
       $('exam-join-card').hidden = true;
       $('exam-paper').hidden = false;
@@ -2968,13 +3551,13 @@
       $('exam-form-badge').textContent = form.labelAr || form.formCode;
       $('exam-count-badge').textContent = form.questionCount + ' سؤال · ' + form.totalPoints + ' درجة';
       $('exam-restricted-note').hidden = !activeExam.policy?.restricted;
-      startCountdown(activeExam.durationMinutes);
+      startCountdown(activeEndsAt, serverSkewMs);
       collectors = [];
       examJumpBtns = [];
       currentExamIdx = 0;
       const cards = form.items.map((item, idx) => {
-        const ctrl = createQuestionInput(item, 'exam-' + idx);
-        collectors.push({questionId: item.questionId, collect: ctrl.collect, el: ctrl.el});
+        const ctrl = createQuestionInput(item, 'exam-' + idx, () => persistExamDraft());
+        collectors.push({questionId: item.questionId, collect: ctrl.collect, restore: ctrl.restore, isAnswered: ctrl.isAnswered, el: ctrl.el});
         const card = h('article', {class: 'wisaa-subcard wisaa-exam-item', id: 'exam-q-' + idx},
           h('p', {class: 'wisaa-muted'}, 'السؤال ' + item.slot + ' من ' + form.questionCount + ' · ' + item.points + ' درجة'),
           h('h3', {class: 'wisaa-question-stem'}, mathFrag(item.stem)),
@@ -3010,58 +3593,81 @@
         show(jumpRail, examJumpBtns);
         jumpRail.hidden = false;
       }
-      activeDraftKey = examDraftStorageKey(activeExam.shareCode, studentName, form.formCode);
-      let restoredDraft = null;
-      try { restoredDraft = JSON.parse(localStorage.getItem(activeDraftKey) || 'null'); } catch {}
-      activeClientSubId = (restoredDraft && typeof restoredDraft.clientSubmissionId === 'string' && /^[A-Za-z0-9_-]{8,80}$/.test(restoredDraft.clientSubmissionId))
-        ? restoredDraft.clientSubmissionId
-        : ('esub_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10));
-      const didRestore = restoredDraft ? restoreExamDraftIntoDom($('exam-questions'), restoredDraft.answers) : false;
-      const qWrap = $('exam-questions');
-      if (qWrap) {
-        qWrap.oninput = persistExamDraft;
-        qWrap.onchange = persistExamDraft;
-        qWrap.onclick = () => setTimeout(syncExamProgress, 0);
+
+      const srvDraftObj = sd && sd.lastDraft && typeof sd.lastDraft === 'object' ? sd.lastDraft : null;
+      const srvAnswers = srvDraftObj ? (srvDraftObj.answers && typeof srvDraftObj.answers === 'object' ? srvDraftObj.answers : srvDraftObj) : null;
+      const locAnswers = localDraft && localDraft.answers && typeof localDraft.answers === 'object' ? localDraft.answers : null;
+      const srvTs = Number(srvDraftObj?.savedAt || 0);
+      const locTs = Number(localDraft?.savedAt || 0);
+      let mergedAnswers = null;
+      if (srvAnswers && locAnswers) {
+        mergedAnswers = locTs >= srvTs ? {...srvAnswers, ...locAnswers} : {...locAnswers, ...srvAnswers};
+      } else {
+        mergedAnswers = locAnswers || srvAnswers || null;
+      }
+      const didRestore = mergedAnswers ? restoreExamDraftIntoDom($('exam-questions'), mergedAnswers) : false;
+      persistExamDraft(true);
+      setExamSyncState(serverSyncAvailable && (!locAnswers || srvTs >= locTs) ? 'synced' : 'local');
+      if (didRestore && serverSyncAvailable && locAnswers && locTs > srvTs) {
+        draftSyncTimer = setTimeout(syncDraftToServer, 800);
       }
       syncExamProgress();
-      show('exam-result', didRestore ? alertBox('تمت استعادة إجاباتك المحفوظة محليًا بعد انقطاع الجلسة؛ راجعها ثم اضغط تسليم.', 'ok') : null);
+      show('exam-result', didRestore
+        ? alertBox(serverSyncAvailable ? 'تمت استعادة إجاباتك المحفوظة ومتابعة الوقت المتبقي دون إعادة ضبط؛ راجعها ثم اضغط تسليم.' : 'تمت استعادة إجاباتك المحفوظة محليًا بعد انقطاع الجلسة؛ راجعها ثم اضغط تسليم.', 'ok')
+        : null);
       $('exam-submit-btn').disabled = false;
     });
 
     $('exam-submit-btn')?.addEventListener('click', async e => {
       if (!activeExam || submitted) return;
+      clearTimeout(draftSyncTimer);
       const studentName = ($('exam-student-name')?.value || '').trim();
       const studentRef = ($('exam-student-ref')?.value || '').trim() || undefined;
-      const answers = {};
-      for (const c of collectors) answers[c.questionId] = c.collect();
-      persistExamDraft();
+      const answers = collectExamAnswers();
+      persistExamDraft(true);
       const btn = e.currentTarget;
       busy(btn, true);
       let r;
       try {
         r = await api('/api/wisaa/assessments/join/' + encodeURIComponent(activeExam.shareCode) + '/submit', {
           method: 'POST',
-          body: {studentName, studentRef, formCode: activeExam.selectedForm.formCode, clientSubmissionId: activeClientSubId, answers},
+          body: {
+            studentName,
+            studentRef,
+            studentKey: activeStudentKey || undefined,
+            formCode: activeExam.selectedForm.formCode,
+            clientSubmissionId: activeClientSubId,
+            clientAttemptId: activeClientSubId,
+            startedAt: activeStartedAt,
+            answers,
+          },
         });
       } finally {
         busy(btn, false);
       }
       if (!r.ok) {
+        setExamSyncState('local');
         return show('exam-result', fail(r), r.status === 0 ? alertBox('إجاباتك محفوظة محليًا على جهازك؛ اضغط «تسليم» مجددًا عند عودة الاتصال ولن تتكرر المحاولة.', 'warn') : null);
       }
       submitted = true;
+      clearTimeout(draftSyncTimer);
       if (activeDraftKey) { try { localStorage.removeItem(activeDraftKey); } catch {} }
       clearInterval(timerId);
+      setExamSyncState('submitted');
       $('exam-submit-btn').disabled = true;
       const d = r.data;
+      const isPendingManual = d.scoreStatus === 'pending_manual' || d.status === 'partially_graded_pending_manual' || Number(d.pendingManualCount || 0) > 0;
       const lines = [
         alertBox((d.replayed ? 'تم تأكيد استلام تسليمك السابق دون تكرار. رقم التسليم: ' : 'تم تسليم الاختبار بنجاح. رقم التسليم: ') + d.submissionId, 'ok'),
         h('p', {}, d.noteAr),
       ];
-      if (!d.restricted && d.earned !== null) {
-        lines.push(h('p', {}, h('strong', {}, 'الدرجة النهائية: ' + d.earned + ' / ' + d.maxPoints + (d.percent !== null ? ' (' + d.percent + '%)' : ''))));
-      } else if (!d.restricted && d.pendingManualCount > 0) {
-        lines.push(h('p', {}, (d.autoGradedPoints !== null ? ('المصحح آليًا: ' + d.autoGradedPoints + ' / ' + d.autoGradedMaxPoints + ' · ') : '') + 'بانتظار التصحيح اليدوي للمعلم: ' + d.pendingManualCount + ' بند (' + d.pendingManualMaxPoints + ' درجة — لا تُحتسب صفرًا).'));
+      if (isPendingManual) {
+        lines.push(alertBox('بانتظار التصحيح اليدوي — النتيجة المعروضة للأجزاء المصححة آليًا مؤقتة وليست الدرجة النهائية حتى يعتمد المعلم تصحيح الأسئلة المقالية.', 'warn'));
+        if (!d.restricted) {
+          lines.push(h('p', {}, (d.autoGradedPoints !== null && d.autoGradedPoints !== undefined ? ('المصحح آليًا (مؤقت): ' + d.autoGradedPoints + ' / ' + d.autoGradedMaxPoints + ' · ') : '') + 'بانتظار التصحيح اليدوي للمعلم: ' + (d.pendingManualCount || 0) + ' بند (' + (d.pendingManualMaxPoints ?? 0) + ' درجة — لا تُحتسب صفرًا).'));
+        }
+      } else if (!d.restricted && d.earned !== null && d.earned !== undefined) {
+        lines.push(h('p', {}, h('strong', {}, 'الدرجة النهائية: ' + d.earned + ' / ' + d.maxPoints + (d.percent !== null && d.percent !== undefined ? ' (' + d.percent + '%)' : ''))));
       }
       show('exam-result', lines);
     });

@@ -538,7 +538,16 @@ export function assembleBankItems(params = {}) {
     return {
       ok: true,
       title,
+      gradeId: gradeId || '',
+      gradeAr: gradeObj?.ar || '',
+      stage: stage || gradeObj?.stage || '',
+      subject: subject || '',
+      subjectAr: subjObj?.ar || '',
+      examType,
+      term,
+      matchedCount: 0,
       requestedCount,
+      deficit: requestedCount,
       assembledCount: 0,
       availableCount: 0,
       forms,
@@ -708,10 +717,25 @@ export function assembleBankItems(params = {}) {
     ? `المتاح في البنك للنطاق المختار هو ${AR(availableCount)} سؤالًا فقط من أصل ${AR(requestedCount)} مطلوبًا (نقص ${AR(requestedCount - availableCount)}). لم يُضَف أي سؤال وهمي — يمكنك توسيع الوحدات أو إكمال النقص من معالج الإنشاء.`
     : null;
 
+  const firstMeta = items.length ? idx.itemMeta.get(items[0].id) : null;
+  const resolvedGradeId = gradeId || firstMeta?.gradeId || '';
+  const resolvedGradeObj = resolvedGradeId ? gradeById(resolvedGradeId) : null;
+  const resolvedSubject = subject || firstMeta?.subject || '';
+  const resolvedSubjObj = resolvedSubject ? subjectById(resolvedSubject) : null;
+
   return {
     ok: true,
     title,
+    gradeId: resolvedGradeId,
+    gradeAr: resolvedGradeObj?.ar || firstMeta?.gradeAr || '',
+    stage: stage || resolvedGradeObj?.stage || firstMeta?.stage || '',
+    subject: resolvedSubject,
+    subjectAr: resolvedSubjObj?.ar || firstMeta?.subjectAr || '',
+    examType,
+    term: term || firstMeta?.term || 0,
+    matchedCount: items.length,
     requestedCount,
+    deficit: Math.max(0, requestedCount - items.length),
     assembledCount: items.length,
     availableCount,
     forms,
@@ -1063,6 +1087,34 @@ export async function handleApi(request, env, ctx, helpers) {
     const body = await readJson(request, 320 * 1024);
     const bytes = await keyDocxBytes(body, helpers);
     return binaryRes(bytes, docxMime, 'wisaa-assembled-answer-key.docx');
+  }
+
+  if (path === '/api/wisaa/builder/resolve-keys' && method === 'POST') {
+    sameOrigin(request, url, WisaaError);
+    await requireTeacherRead(helpers, 'مفاتيح الإجابات');
+    const body = await readJson(request, 32 * 1024);
+    const rawIds = Array.isArray(body?.itemIds) ? body.itemIds : [];
+    const idx = getCatalogIndex();
+    const keys = {};
+    const seen = new Set();
+    for (const raw of rawIds) {
+      const id = clip(raw, 120);
+      if (!id || seen.has(id) || isReassessmentRef(id)) continue;
+      seen.add(id);
+      if (seen.size > 120) break;
+      const it = fullItem(id);
+      if (!it || !idx.itemMeta.has(id) || !Array.isArray(it.o)) continue;
+      const ci = Number.isInteger(it.c) && it.c >= 0 && it.c < it.o.length ? it.c : -1;
+      if (ci < 0) continue;
+      keys[id] = {
+        answerKey: 'opt_' + (ci + 1),
+        answerText: String(it.o[ci]),
+        correctIndex: ci,
+        explanation: it.e || '',
+        rubric: Array.isArray(it.rubric) ? it.rubric : null,
+      };
+    }
+    return jsonRes({ok: true, keys}, 200, {'Cache-Control': 'no-store'});
   }
 
   if (path === '/api/wisaa/builder/save-assessment' && method === 'POST') {
