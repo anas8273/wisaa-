@@ -2036,12 +2036,17 @@ else headerSec.append(studio);
 
 let psTimer = 0;
 let psReq = 0;
-const formatIntentSummary = (intent) => {
+const SUBJ_AR_MAP = { math: "الرياضيات", reading: "لغتي", science: "العلوم", english: "اللغة الإنجليزية", islamic: "الدراسات الإسلامية", social: "الدراسات الاجتماعية", digital: "المهارات الرقمية", physics: "الفيزياء", chemistry: "الكيمياء", biology: "الأحياء", business: "إدارة الأعمال", critical: "التفكير الناقد", art: "التربية الفنية", step_en: "كفايات STEP" };
+const GRADE_AR_MAP = { p1: "أول ابتدائي", p2: "ثاني ابتدائي", p3: "ثالث ابتدائي", p4: "رابع ابتدائي", p5: "خامس ابتدائي", p6: "سادس ابتدائي", m1: "أول متوسط", m2: "ثاني متوسط", m3: "ثالث متوسط", s1: "أول ثانوي", s2: "ثاني ثانوي", s3: "ثالث ثانوي" };
+const formatIntentSummary = (intent, filters) => {
 if (!intent || typeof intent !== "object") return "";
+const f = filters && typeof filters === "object" ? filters : {};
 const parts = [];
 if (intent.examType) parts.push(EXAM_TYPE_LABELS[intent.examType] || intent.examType);
-if (intent.subject) parts.push(String(intent.subject));
-if (intent.grade) parts.push(String(intent.grade));
+const subjLbl = f.subject || SUBJ_AR_MAP[String(intent.subject || "").toLowerCase()] || "";
+if (subjLbl) parts.push(String(subjLbl));
+const gradeLbl = f.grade || GRADE_AR_MAP[String(intent.grade || "").toLowerCase()] || "";
+if (gradeLbl) parts.push(String(gradeLbl));
 if (intent.semester) parts.push("الفصل " + AR(intent.semester));
 if (intent.totalPoints) parts.push("من " + AR(intent.totalPoints) + " درجة");
 if (intent.questionCount) parts.push(nQ(intent.questionCount));
@@ -2061,7 +2066,7 @@ const res = await getJson("/api/wisaa/search?q=" + encodeURIComponent(q) + "&lim
 if (my !== psReq) return;
 const data = res.ok && res.data ? res.data : {};
 const models = Array.isArray(data.models) ? data.models.slice(0, 4) : (Array.isArray(data.results) ? data.results.filter((x) => x && x.href && x.href.includes("/wisaa/model/")).slice(0, 4) : []);
-const intentLine = formatIntentSummary(data.intent);
+const intentLine = formatIntentSummary(data.intent, data.filters);
 previewBox.replaceChildren();
 const topBar = el("div", "wh-ps-preview-head");
 const headLabel = el("span", "wh-ps-preview-title", models.length ? "نماذج جاهزة مطابقة (" + AR(data.matchedCount || models.length) + ")" : "جاهز للإنشاء المخصّص");

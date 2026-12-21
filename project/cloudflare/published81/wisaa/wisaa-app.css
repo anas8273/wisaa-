@@ -533,9 +533,26 @@ html[data-theme="dark"] .wisaa-mbadge--tag { background: #16223a; color: #f8fafc
   .wisaa-chips button, .wisaa-chips a, .wisaa-seg button { min-block-size: 44px; min-inline-size: 44px; }
 }
 @media (max-width: 380px) {
-  .wisaa-app .wisaa-brand-badge { inline-size: 28px; block-size: 28px; }
-  .wisaa-app .wisaa-brand-link .wisaa-brand-name { font-size: 1rem; }
-  .wisaa-app .wisaa-header-tools { gap: 3px; }
+  .wisaa-app-top .wisaa-container { padding-inline: 8px; }
+  .wisaa-app-top .wisaa-header-inner { gap: 4px; }
+  .wisaa-app .wisaa-brand-badge { inline-size: 26px; block-size: 26px; }
+  .wisaa-app .wisaa-brand-link .wisaa-brand-name { font-size: 0.96rem; }
+  .wisaa-app .wisaa-header-tools { gap: 3px; min-inline-size: 0; flex-shrink: 1; }
+  .wisaa-app .wisaa-icon-btn,
+  .wisaa-app .wisaa-cmd-search,
+  .wisaa-app .wisaa-ai-fab.wisaa-ai-docked {
+    min-inline-size: 40px;
+    inline-size: 40px;
+  }
+}
+@media (max-width: 340px) {
+  .wisaa-app .wisaa-brand-link .wisaa-brand-name { font-size: 0.88rem; }
+  .wisaa-app .wisaa-icon-btn,
+  .wisaa-app .wisaa-cmd-search,
+  .wisaa-app .wisaa-ai-fab.wisaa-ai-docked {
+    min-inline-size: 36px;
+    inline-size: 36px;
+  }
 }
 @media print {
   .wisaa-app-top, .wisaa-bnav, .wisaa-drawer, .wisaa-search-dialog, .wisaa-app-foot { display: none !important; }

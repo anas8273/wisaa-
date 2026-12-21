@@ -2878,6 +2878,7 @@ html[data-theme="dark"] .cw-share-shield { background: rgba(52, 211, 153, 0.14);
   .cw-prompt-form { flex-direction: column; align-items: stretch; }
   .cw-prompt-submit { inline-size: 100%; justify-content: center; }
   .cw-inline-paper-bar { grid-template-columns: minmax(0, 1fr); }
+  .cw-step-btn { min-inline-size: 44px; min-block-size: 44px; }
   .cw-bottom-in { gap: 8px; }
   .cw-summary { flex: 1 1 0; }
   body[data-wisaa-page="create-wizard"] #cw-app #cw-mobile-preview-btn {

@@ -1173,15 +1173,15 @@ function finishExamDocx(bodyParts, env, { title, subject, headerText, footerNote
       ? [{ text: `${base} · رمز المطابقة: `, bold: isKey, color: isKey ? 'DC2626' : '64748B', rtl: true }, ...pairTagRuns(singleTag, { size: 15, color: isKey ? 'DC2626' : '475569', font: env.font, csFont: env.csFont }), ...(singleName ? [{ text: ` · ${singleName}`, color: '64748B', rtl: true }] : [])]
       : base;
   }
-  const hfTop = env.isDetailed ? 300 : ((env.isSaudi || env.hasBorder) ? 560 : 520);
-  const hfBot = env.isDetailed ? 520 : ((env.isSaudi || env.hasBorder) ? 560 : 520);
+  const hfTop = env.isDetailed ? 340 : ((env.isSaudi || env.hasBorder) ? 560 : 520);
+  const hfBot = env.isDetailed ? 460 : ((env.isSaudi || env.hasBorder) ? 560 : 520);
   const effHdr = env.isSaudi ? (env.isLtr ? `Continued: ${headerText}` : `تابع اختبار: ${headerText}`) : headerText;
   const keyBadge = env.isSaudi && isKey ? (env.isLtr ? 'Answer Key — Teacher Copy' : 'للمعلّم فقط') : '';
   const firstBadge = env.isSaudi && (inPlaceKey || isKey) ? (env.isLtr ? 'Answer Key — Teacher Copy' : 'للمعلّم فقط — نموذج الإجابة') : '';
   return buildDocxPackage(bodyParts.join(''), {
     title, subject, headerText: effHdr, footerNote: effFoot, margins: env.margins, headerDist: hfTop, footerDist: hfBot,
     pageBorder: env.hasBorder ? (env.isSaudi && env.colorKey === 'bw' ? '111827' : env.pal.border) : false,
-    borderSpace: env.isDetailed ? 16 : 20, differentFirstPage: env.isSaudi, headerFooter: true, media: env.media,
+    borderSpace: env.isDetailed ? 10 : 20, differentFirstPage: env.isSaudi, headerFooter: true, media: env.media,
     rtlSection: !(env.isSaudi && env.isLtr), isLtr: env.isLtr,
     font: env.font, csFont: env.csFont, perFormSections,
     firstHeaderBadge: firstBadge, headerKeyBadge: keyBadge, isKey,

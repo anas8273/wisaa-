@@ -1685,7 +1685,7 @@ rerender(false);
 }
 function buildDeficitCard(reqCount, availCount, gapAr) {
 var box = h("div", { class: "cw-deficit-card", id: "cw-deficit-card", role: "alert" });
-box.appendChild(
+add(box, [
 h("div", { class: "cw-deficit-head" },
 h("span", { class: "cw-deficit-pill" }, "طلب " + ar(reqCount) + " · متاح " + ar(availCount) + " فقط — دون حشو"),
 h("span", { class: "w-ltr-iso cw-deficit-ratio", dir: "ltr", text: fmtMathNum(availCount) + " / " + fmtMathNum(reqCount) })
@@ -1708,7 +1708,7 @@ S.phase = 2;
 rerender(true);
 } }, "إضافة أسئلة يدويًا")
 )
-);
+]);
 return box;
 }
 var PROMPT_SUBJECT_MAP = [
@@ -1744,17 +1744,21 @@ S.promptIntent = intent;
 if (!S.kind || S.kind === "text") {
 S.kind = intent.examType === "worksheet" ? "worksheet" : /علاج|إثرائ|خط[ةه]/.test(q) ? "plan" : "test";
 }
-var gid = filters.grade || "";
+var rawGid = String(intent.grade || intent.gradeId || "").trim().toLowerCase();
+var gid = /^[pms][1-6]$/.test(rawGid) ? rawGid : (/^[pms][1-6]$/.test(String(filters.grade || "").trim().toLowerCase()) ? String(filters.grade).trim().toLowerCase() : "");
 if (!gid) {
+var gSrc = q + " " + String(filters.grade || "");
 for (var gi = 0; gi < PROMPT_GRADE_MAP.length; gi++) {
-if (PROMPT_GRADE_MAP[gi][1].test(q)) { gid = PROMPT_GRADE_MAP[gi][0]; break; }
+if (PROMPT_GRADE_MAP[gi][1].test(gSrc)) { gid = PROMPT_GRADE_MAP[gi][0]; break; }
 }
 }
 if (gid) applyGradeIdToState(gid, "");
-var subj = filters.subject || "";
+var rawSubj = String(intent.subject || "").trim().toLowerCase();
+var subj = SUBJECTS.some(function(sb) { return sb.id === rawSubj; }) ? rawSubj : (SUBJECTS.some(function(sb) { return sb.id === String(filters.subject || "").trim().toLowerCase(); }) ? String(filters.subject).trim().toLowerCase() : "");
 if (!subj) {
+var sSrc = q + " " + String(filters.subject || "");
 for (var si = 0; si < PROMPT_SUBJECT_MAP.length; si++) {
-if (PROMPT_SUBJECT_MAP[si][1].test(q)) { subj = PROMPT_SUBJECT_MAP[si][0]; break; }
+if (PROMPT_SUBJECT_MAP[si][1].test(sSrc)) { subj = PROMPT_SUBJECT_MAP[si][0]; break; }
 }
 }
 if (subj && SUBJECTS.some(function(sb) { return sb.id === subj; })) S.subject = subj;
@@ -2316,7 +2320,7 @@ rerender(false);
 row.appendChild(head);
 if (n) {
 var wBar = h("div", { class: "cw-weight-bar" });
-wBar.appendChild(
+add(wBar, [
 h("span", { class: "cw-weight-label", text: "درجة السؤال:" }),
 stepper(fmtMathNum(w), function() {
 setWeight(id, w - 0.5);
@@ -2326,7 +2330,7 @@ setWeight(id, w + 0.5);
 rerender(false);
 }, "وزن السؤال لـ " + t.nameAr, w <= 0.5),
 h("span", { class: "w-ltr-iso cw-math-pill", dir: "ltr", text: fmtMathNum(n) + " × " + fmtMathNum(w) + " = " + fmtMathNum(subPts) })
-);
+]);
 row.appendChild(wBar);
 var det = h("details", { class: "cw-type-more" });
 det.open = !!openTypePanels[id];
@@ -2446,10 +2450,10 @@ var sumBox = h("div", { class: "cw-total" + (isDeficit ? " cw-total--deficit" : 
 if (isDeficit) {
 sumBox.appendChild(h("span", { class: "cw-total-badge cw-total-badge--amber", text: "طلب " + ar(reqCnt) + " · متاح " + ar(knownAvail) + " فقط — دون حشو" }));
 } else {
-sumBox.appendChild(
+add(sumBox, [
 h("span", {}, "المجموع: ", h("strong", { text: nQuestions(reqCnt) })),
-knownAvail !== null ? h("span", { class: "cw-total-avail", text: " · متاح في البنك " + ar(knownAvail) }) : null
-);
+knownAvail !== null ? h("span", { class: "cw-total-avail", id: "cw-types-avail-tag", text: " · متاح في البنك " + ar(knownAvail) }) : null
+]);
 }
 sumBox.appendChild(h("span", { class: "cw-total-pts" }, "الإجمالي: ", h("span", { class: "w-ltr-iso", dir: "ltr", text: fmtMathNum(totalPts) }), " درجة"));
 wrap.appendChild(sumBox);
@@ -2502,11 +2506,20 @@ return ((TYPES[id] || {}).nameAr || id) + " (" + ar(countOf(id)) + ")";
 return rows;
 }
 function seg(options, value, onPick, label) {
-return h("div", { class: "cw-seg", role: "group", "aria-label": label }, options.map(function(o) {
-return h("button", { type: "button", class: value === o[0] ? "is-on" : "", "aria-pressed": value === o[0] ? "true" : "false", onclick: function() {
+var grp = h("div", { class: "cw-seg", role: "group", "aria-label": label });
+var btns = options.map(function(o) {
+var b = h("button", { type: "button", class: value === o[0] ? "is-on" : "", "aria-pressed": value === o[0] ? "true" : "false", onclick: function() {
+btns.forEach(function(item) {
+var active = item === b;
+item.classList.toggle("is-on", active);
+item.setAttribute("aria-pressed", active ? "true" : "false");
+});
 onPick(o[0]);
 } }, o[1]);
-}));
+return b;
+});
+add(grp, btns);
+return grp;
 }
 function toggle(label, value, onChange, id) {
 return h(
@@ -2873,7 +2886,7 @@ runNlCommand(c, "");
 } }, c);
 })
 );
-cardEl.appendChild(
+add(cardEl, [
 h("div", { class: "cw-card-head" },
 tile("wand", "indigo", 20),
 h("div", {}, h("h2", { class: "cw-h2", text: "تعديل فوري بالعربية" }), h("p", { class: "cw-opt-sub", text: "عدّل الصعوبة، أعد توزيع الدرجات، أنشئ نسخة بترتيب مختلف، أو راجع الحلول مع زر التراجع." }))
@@ -2882,7 +2895,7 @@ nlForm,
 quickCmds,
 clarifyBox,
 statusEl
-);
+]);
 return cardEl;
 }
 function viewQuestions() {
