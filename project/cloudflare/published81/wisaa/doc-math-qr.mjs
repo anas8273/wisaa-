@@ -190,7 +190,8 @@ export function tokenizeMathAndBidi(input) {
       const rows = parseMatrixLiteral(matStr);
       if (rows) tokens.push({ type: 'matrix', lhs, rows, raw });
       else tokens.push({ type: 'math', value: raw });
-    } else if (m[5] || ((m[4] || m[6] || m[7] || m[8] || m[9]) && HAS_FRAC_RE.test(raw) && !/https?:/.test(raw))) {
+    } else if ((m[5] || ((m[4] || m[6] || m[7] || m[8] || m[9]) && HAS_FRAC_RE.test(raw) && !/https?:/.test(raw)))
+      && !(m[5] && /^\s*(?:options?|choices?|items?|questions?|marks?|points?|pages?|bubble|خيار|خيارات|فقر|أسئلة|اسئلة|درج|صفح)/i.test(s.slice(m.index + raw.length)))) {
       tokens.push({ type: 'fraction_expr', parts: parseFractionExpr(raw), raw });
     } else if (m[4] || m[6] || m[7] || m[8] || m[9]) {
       const simpleMul = /^\d+\s*×\s*\d+$/.test(raw);
@@ -293,10 +294,13 @@ export function renderMathHtml(text, { ltrParagraph = false } = {}) {
 function ommlRun(text, { size = 22, color = '0A1628', bold = false, upright = false, csFont = 'Arial' } = {}) {
   const s = String(text ?? '');
   const hasArLetter = /[\u0621-\u064A]/.test(s);
-  const useNor = upright || hasArLetter;
-  const rFonts = hasArLetter
-    ? `<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="${XML_ESC(csFont)}"/>`
-    : `<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Cambria Math"/>`;
+  const hasArDigit = /[\u0660-\u0669\u066B\u066C]/.test(s);
+  const useNor = upright || hasArLetter || hasArDigit;
+  const rFonts = hasArDigit
+    ? `<w:rFonts w:ascii="${XML_ESC(csFont)}" w:hAnsi="${XML_ESC(csFont)}" w:cs="${XML_ESC(csFont)}"/>`
+    : hasArLetter
+      ? `<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="${XML_ESC(csFont)}"/>`
+      : `<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Cambria Math"/>`;
   const langXml = hasArLetter
     ? '<w:rtl/><w:lang w:val="en-US" w:bidi="ar-SA"/>'
     : '<w:rtl w:val="0"/><w:lang w:val="en-US"/>';

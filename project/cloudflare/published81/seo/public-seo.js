@@ -1,7 +1,3 @@
-import previousShareImage from './nafes-share-v1.jpg';
-import shareImage from './nafes-share-v7.jpg';
-import siteIcon from './nafes-icon-96.png';
-
 const origin = 'https://upgrade-nafes.top';
 const siteName = 'منصة نافس';
 const imagePath = '/brand/nafes-share-v7.jpg';
@@ -110,9 +106,9 @@ function buildWisaaDomainRobots(publicOrigin) {
 const seoAssets = new Map([
   ['/robots.txt', { body: robots, type: 'text/plain; charset=utf-8', maxAge: 3600 }],
   ['/sitemap.xml', { body: sitemap, type: 'application/xml; charset=utf-8', maxAge: 3600 }],
-  [imagePath, { body: shareImage, type: 'image/jpeg', maxAge: 31536000, immutable: true }],
-  ['/brand/nafes-share-v1.jpg', { body: previousShareImage, type: 'image/jpeg', maxAge: 31536000, immutable: true }],
-  [iconPath, { body: siteIcon, type: 'image/png', maxAge: 86400 }],
+  [imagePath, { assetPath: imagePath, type: 'image/jpeg', maxAge: 31536000, immutable: true }],
+  ['/brand/nafes-share-v1.jpg', { assetPath: '/brand/nafes-share-v1.jpg', type: 'image/jpeg', maxAge: 31536000, immutable: true }],
+  [iconPath, { assetPath: iconPath, type: 'image/png', maxAge: 86400 }],
 ]);
 
 const escapeHtml = value => value.replace(/[&<>"']/g, char => ({
@@ -268,11 +264,27 @@ export function withPublicSeo(worker) {
 
       const asset = seoAssets.get(path);
       if (asset) {
-        return new Response(request.method === 'HEAD' ? null : asset.body, { headers: {
+        const headers = {
           'Content-Type': asset.type,
           'Cache-Control': `public, max-age=${asset.maxAge}${asset.immutable ? ', immutable' : ''}`,
           'X-Content-Type-Options': 'nosniff',
-        } });
+        };
+        if (asset.assetPath) {
+          if (!env?.ASSETS || typeof env.ASSETS.fetch !== 'function') {
+            return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+          }
+          const assetRes = await env.ASSETS.fetch(new Request(new URL(asset.assetPath, request.url), { method: request.method }));
+          if (!assetRes.ok) {
+            await assetRes.body?.cancel?.();
+            return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+          }
+          if (request.method === 'HEAD') {
+            await assetRes.body?.cancel?.();
+            return new Response(null, { status: 200, headers });
+          }
+          return new Response(assetRes.body, { status: 200, headers });
+        }
+        return new Response(request.method === 'HEAD' ? null : asset.body, { headers });
       }
 
       if (path === homeScriptPath) return serveHomeScript(worker, request, env, ctx, url);

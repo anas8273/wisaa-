@@ -65,6 +65,8 @@ export function renderInitiativesHubPage(initiatives = [], {signedIn = false, te
     ? '<p class="wisaa-muted">اختر المبادرة واضغط «تحديث شواهد النشاط» لعرض مشاركات فصلك وتوليد التقرير الفوري.</p>'
     : '<p class="wisaa-muted">سجّل الدخول بحساب المعلم ثم اضغط «تحديث شواهد النشاط» لعرض الشواهد الحقيقية لفصلك.</p>';
 
+  const inp = (lbl, id, ph, smp, ex = '') => `<label>${lbl}<input id="${id}" class="wisaa-input"${ex} placeholder="${ph}" data-sample="${smp}"></label>`;
+  const ta = (lbl, id, rows, ph, smp) => `<label>${lbl}<textarea id="${id}" class="wisaa-textarea" rows="${rows}" required placeholder="${ph}" data-sample="${smp}"></textarea></label>`;
   const body = `
 ${breadcrumbs([['/wisaa/home', 'الرئيسية'], ['/wisaa/learn', 'التدريب'], [null, 'المبادرات التفاعلية']], '/wisaa/home')}
 <div class="wi-hub" id="wi-hub" data-wi-page="hub" data-signed-in="${signedIn ? '1' : '0'}">
@@ -73,9 +75,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], ['/wisaa/learn', 'التدر
    <span class="wi-kicker">المبادرات التفاعلية · وِساع</span>
    <details class="wi-resume-disclosure" id="wi-resume-disclosure">
     <summary class="wi-resume-pill" aria-label="إدخال رمز استكمال محفوظ">
-     ${svg('spark', 15)}
-     <span>لدي رمز استكمال <b dir="ltr">RES-…</b></span>
-     <span class="wi-resume-caret" aria-hidden="true">▾</span>
+     ${svg('spark', 15)}<span>لدي رمز استكمال <b dir="ltr">RES-…</b></span><span class="wi-resume-caret" aria-hidden="true">▾</span>
     </summary>
     <div class="wi-resume-panel">
      <form id="wi-hub-resume-form" class="wi-resume-form">
@@ -120,13 +120,10 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], ['/wisaa/learn', 'التدر
 
   <div class="ws-tab-panel" id="wi-panel-evidence" role="tabpanel" aria-labelledby="wi-tab-evidence" data-tab-id="evidence" aria-hidden="true">
    <section class="wi-panel wi-panel--wide" id="wi-evidence-sec" aria-labelledby="wi-ev-h">
-    <div class="wi-panel-head">
-     <h2 id="wi-ev-h">لوحة شواهد النشاط وتوليد تقرير المبادرة</h2>
-     ${teacherCueHtml}
-    </div>
+    <div class="wi-panel-head"><h2 id="wi-ev-h">لوحة شواهد النشاط وتوليد تقرير المبادرة</h2>${teacherCueHtml}</div>
     <div class="wi-form-row">
      <label>اختر المبادرة<select id="wi-ev-select" class="wisaa-input">${optionsHtml}</select></label>
-     <label>اسم الفصل للمشاركة<input id="wi-assign-class" class="wisaa-input" placeholder="مثال: سادس ابتدائي أ" data-sample="سادس ابتدائي أ" maxlength="80"></label>
+     ${inp('اسم الفصل للمشاركة', 'wi-assign-class', 'مثال: سادس ابتدائي أ', 'سادس ابتدائي أ', ' maxlength="80"')}
     </div>
     <div class="wi-actions-row">
      <button type="button" id="wi-create-assign-btn" class="wisaa-btn wisaa-btn-secondary">إنشاء رابط مشاركة للفصل</button>
@@ -143,43 +140,38 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], ['/wisaa/learn', 'التدر
   <div class="ws-tab-panel" id="wi-panel-create" role="tabpanel" aria-labelledby="wi-tab-create" data-tab-id="create" aria-hidden="true">
    <section class="wi-panel wi-panel--wide" id="wi-generator-sec" aria-labelledby="wi-gen-h">
     <div class="wi-panel-head wi-panel-head--split">
-     <div>
-      <h2 id="wi-gen-h">صمّم مبادرة تفاعلية جديدة لفصلك</h2>
-      <p class="wisaa-muted">أنشئ نشاطًا تفاعليًا خاصًا بمدرستك يبدأ بموقف قصير، ثم قرار يرى الطالب أثره، فموقف تطبيقي مستقل ورابط مشاركة فوري.</p>
-     </div>
+     <div><h2 id="wi-gen-h">صمّم مبادرة تفاعلية جديدة لفصلك</h2><p class="wisaa-muted">أنشئ نشاطًا تفاعليًا خاصًا بمدرستك يبدأ بموقف قصير، ثم قرار يرى الطالب أثره، فموقف تطبيقي مستقل ورابط مشاركة فوري.</p></div>
      <button type="button" class="wisaa-btn wisaa-btn-ghost" data-fill-sample="wi-generator-form">تعبئة مثال جاهز</button>
     </div>
     <form id="wi-generator-form" class="wi-gen-form">
      <div class="wi-gen-group">
       <h3 class="wi-gen-group-h">١ · هوية المبادرة والمهارة المستهدفة</h3>
-      <label>عنوان المبادرة<input id="wig-title" class="wisaa-input" required minlength="4" placeholder="مبادرة ترشيد الورق وإعادة التدوير" data-sample="مبادرة ترشيد الورق وإعادة التدوير"></label>
+      ${inp('عنوان المبادرة', 'wig-title', 'مبادرة ترشيد الورق وإعادة التدوير', 'مبادرة ترشيد الورق وإعادة التدوير', ' required minlength="4"')}
       <div class="wi-form-row">
-       <label>المادة / المجال<input id="wig-subject" class="wisaa-input" placeholder="العلوم والنشاط الطلابي" data-sample="العلوم والنشاط الطلابي"></label>
-       <label>الصف<input id="wig-grade" class="wisaa-input" placeholder="الخامس الابتدائي" data-sample="الخامس الابتدائي"></label>
+       ${inp('المادة / المجال', 'wig-subject', 'العلوم والنشاط الطلابي', 'العلوم والنشاط الطلابي')}
+       ${inp('الصف', 'wig-grade', 'الخامس الابتدائي', 'الخامس الابتدائي')}
       </div>
       <div class="wi-form-row">
        <label>الطابع البصري والصوتي<select id="wig-theme" class="wisaa-input"><option value="civic">المواطنة والمبادرات المدرسية</option><option value="water">محاكاة العلوم والبيئة</option><option value="manuscript">أرشيف القراءة والاستدلال</option></select></label>
-       <label>المهارة المستهدفة<input id="wig-skill" class="wisaa-input" placeholder="اقتراح حل عملي قابل للقياس" data-sample="اقتراح حل عملي قابل للقياس وتطبيقه في موقف جديد"></label>
+       ${inp('المهارة المستهدفة', 'wig-skill', 'اقتراح حل عملي قابل للقياس', 'اقتراح حل عملي قابل للقياس وتطبيقه في موقف جديد')}
       </div>
      </div>
      <div class="wi-gen-group">
       <h3 class="wi-gen-group-h">٢ · مشهد البداية والقرار التفرّعي</h3>
-      <label>مشهد البداية (يُقرأ صوتيًا مع ترجمة نصية)<textarea id="wig-opening" class="wisaa-textarea" rows="3" required placeholder="صف الموقف القصير للطلاب…" data-sample="يستهلك فصلنا مئتي ورقة مطبوعة أسبوعيًا ويُلقى نصفها بعد استخدام وجه واحد فقط. مهمتك اختيار حل يقلّل الهدر فورًا."></textarea></label>
-      <label>سؤال القرار التفرّعي<textarea id="wig-prompt" class="wisaa-textarea" rows="2" required placeholder="أي إجراء تبدأ به خلال هذا الأسبوع؟" data-sample="أي إجراء تبدأ به مع زملائك خلال هذا الأسبوع؟"></textarea></label>
-      <label>الخيار الأمثل (أثر مرتفع)<input id="wig-opt-label" class="wisaa-input" required placeholder="تخصيص صندوق مسودات والطباعة على الوجهين" data-sample="تخصيص صندوق مسودات والطباعة على الوجهين"></label>
-      <label>تفسير الخيار الأمثل<input id="wig-opt-exp" class="wisaa-input" placeholder="أثر القرار الأمثل على الفصل…" data-sample="يخفض استهلاك الورق إلى النصف فورًا ويعزّز عادة يومية قابلة للقياس."></label>
-      <label>الخيار البديل (مسار تصحيحي)<input id="wig-alt-label" class="wisaa-input" required placeholder="كتابة لافتة فقط دون صناديق فرز" data-sample="كتابة لافتة واحدة فقط دون توفير صناديق فرز"></label>
-      <label>تفسير الخيار البديل<input id="wig-alt-exp" class="wisaa-input" placeholder="لماذا يحتاج هذا القرار إلى تعديل؟" data-sample="اللافتة وحدها لا تتيح آلية عملية لإعادة استخدام الورق."></label>
+      ${ta('مشهد البداية (يُقرأ صوتيًا مع ترجمة نصية)', 'wig-opening', 3, 'صف الموقف القصير للطلاب…', 'يستهلك فصلنا مئتي ورقة مطبوعة أسبوعيًا ويُلقى نصفها بعد استخدام وجه واحد فقط. مهمتك اختيار حل يقلّل الهدر فورًا.')}
+      ${ta('سؤال القرار التفرّعي', 'wig-prompt', 2, 'أي إجراء تبدأ به خلال هذا الأسبوع؟', 'أي إجراء تبدأ به مع زملائك خلال هذا الأسبوع؟')}
+      ${inp('الخيار الأمثل (أثر مرتفع)', 'wig-opt-label', 'تخصيص صندوق مسودات والطباعة على الوجهين', 'تخصيص صندوق مسودات والطباعة على الوجهين', ' required')}
+      ${inp('تفسير الخيار الأمثل', 'wig-opt-exp', 'أثر القرار الأمثل على الفصل…', 'يخفض استهلاك الورق إلى النصف فورًا ويعزّز عادة يومية قابلة للقياس.')}
+      ${inp('الخيار البديل (مسار تصحيحي)', 'wig-alt-label', 'كتابة لافتة فقط دون صناديق فرز', 'كتابة لافتة واحدة فقط دون توفير صناديق فرز', ' required')}
+      ${inp('تفسير الخيار البديل', 'wig-alt-exp', 'لماذا يحتاج هذا القرار إلى تعديل؟', 'اللافتة وحدها لا تتيح آلية عملية لإعادة استخدام الورق.')}
      </div>
      <div class="wi-gen-group">
       <h3 class="wi-gen-group-h">٣ · مهمة التطبيق المستقل (موقف جديد دون تلميحات)</h3>
-      <label>سؤال التطبيق المستقل<input id="wig-tr-stem" class="wisaa-input" required placeholder="سؤال موقف جديد لتطبيق المهارة…" data-sample="في مكتبة المنزل تتراكم أوراق مطبوعة من وجه واحد؛ ما التصرف الأكثر فاعلية؟"></label>
-      <label>الإجابة الصحيحة للتطبيق المستقل<input id="wig-tr-ok" class="wisaa-input" required placeholder="التصرف الأكثر فاعلية…" data-sample="تدبيسها كدفتر مسودات للواجبات والطباعة على الوجهين مستقبلًا"></label>
-      <label>خيار مشتّت مقنع<input id="wig-tr-bad1" class="wisaa-input" required placeholder="خيار بديل غير دقيق…" data-sample="شراء طابعة أكبر دون تغيير طريقة الطباعة"></label>
+      ${inp('سؤال التطبيق المستقل', 'wig-tr-stem', 'سؤال موقف جديد لتطبيق المهارة…', 'في مكتبة المنزل تتراكم أوراق مطبوعة من وجه واحد؛ ما التصرف الأكثر فاعلية؟', ' required')}
+      ${inp('الإجابة الصحيحة للتطبيق المستقل', 'wig-tr-ok', 'التصرف الأكثر فاعلية…', 'تدبيسها كدفتر مسودات للواجبات والطباعة على الوجهين مستقبلًا', ' required')}
+      ${inp('خيار مشتّت مقنع', 'wig-tr-bad1', 'خيار بديل غير دقيق…', 'شراء طابعة أكبر دون تغيير طريقة الطباعة', ' required')}
      </div>
-     <div class="wi-actions-row">
-      <button type="submit" id="wig-submit-btn" class="wisaa-btn wisaa-btn-primary">إنشاء ونشر المبادرة مع رابط الفصل</button>
-     </div>
+     <div class="wi-actions-row"><button type="submit" id="wig-submit-btn" class="wisaa-btn wisaa-btn-primary">إنشاء ونشر المبادرة مع رابط الفصل</button></div>
      <div id="wig-out" class="wi-result-box" aria-live="polite"></div>
     </form>
    </section>

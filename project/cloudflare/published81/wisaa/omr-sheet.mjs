@@ -283,7 +283,7 @@ export function renderOmrPrintHtml(opts = {}) {
     + `.omr-half svg{width:148mm;height:209.3mm}`
     + `.omr-cut{height:100%;border-inline-start:1px dashed #94a3b8}`
     + `@media print{html,body{background:#fff${perPage === 2 ? ';height:210mm;overflow:hidden' : ';height:297mm;overflow:hidden'}}.omr-bar{display:none!important}.omr-stage{padding:0;display:block}.omr-wrap{margin:0;box-shadow:none}}`
-    + `</style><script src="/wisaa/catalog-sheet.js?v=20261221a" defer></script></head>`
+    + `</style><script src="/wisaa/catalog-sheet.js?v=20261221b" defer></script></head>`
     + `<body data-auto-print="0"><header class="omr-bar"><div class="omr-scale-note"><span class="omr-scale-badge">مقياس ١٠٠٪</span><span>${escapeXml(scaleBanner)}</span></div>`
     + `<div class="omr-bar-actions"><button type="button" id="sh-print" class="omr-btn omr-btn--primary">طباعة / حفظ PDF</button><a href="/wisaa/grading" class="omr-btn">العودة للتصحيح</a></div></header>`
     + `<main class="omr-stage">${bodySheets}</main></body></html>`;

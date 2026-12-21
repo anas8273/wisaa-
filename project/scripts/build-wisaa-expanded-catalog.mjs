@@ -7,6 +7,8 @@ import zlib from 'node:zlib';
 import {PRIMARY_MODELS} from './wisaa-bank/pack-primary.mjs';
 import {MIDDLE_SECONDARY_MODELS} from './wisaa-bank/pack-middle-secondary.mjs';
 import {QIYAS_NATIONAL_MODELS, QIYAS_NATIONAL_PASSAGES} from './wisaa-bank/pack-qiyas-national.mjs';
+import {PAIRED_FORM_A_MAP, PAIRED_VARIANTS_B_MODELS} from './wisaa-bank/pack-paired-variants-b.mjs';
+import {compareExamVariants} from '../cloudflare/published81/wisaa/wisaa-workflow.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const outPath = path.join(root, 'cloudflare/published81/wisaa/catalog-expanded.mjs');
@@ -60,7 +62,7 @@ const TRACK_GRADE_AR = {
 const VALID_TRACKS = new Set(['general-ed', 'central-exams', 'qudrat', 'tahsili', 'step', 'professional-license', 'mawhiba', 'foundational']);
 const VALID_EXAM_TYPES = new Set(['diagnostic', 'quiz', 'unit', 'midterm', 'final', 'central', 'qudrat', 'tahsili', 'step', 'license', 'mawhiba']);
 
-const rawModels = [...PRIMARY_MODELS, ...MIDDLE_SECONDARY_MODELS, ...QIYAS_NATIONAL_MODELS];
+const rawModels = [...PRIMARY_MODELS, ...MIDDLE_SECONDARY_MODELS, ...QIYAS_NATIONAL_MODELS, ...PAIRED_VARIANTS_B_MODELS];
 const passages = QIYAS_NATIONAL_PASSAGES || {};
 
 const seenModelIds = new Set();
@@ -146,6 +148,10 @@ for (const m of rawModels) {
     items[iid] = tuple;
   });
 
+  const pairMeta = PAIRED_FORM_A_MAP[m.id] || null;
+  const verifiedVariantPairId = m.verifiedVariantPairId || pairMeta?.pairId || '';
+  const variantCode = m.variantCode || pairMeta?.variantCode || '';
+  const secondaryTrack = m.secondaryTrack || pairMeta?.secondaryTrack || '';
   models.push({
     id: m.id,
     title: String(m.title).trim(),
@@ -164,11 +170,51 @@ for (const m of rawModels) {
     skills: [...modelSkills],
     items: itemIds,
     count: itemIds.length,
+    humanExpertVerified: false,
+    ...(verifiedVariantPairId ? {verifiedVariantPairId, variantCode} : {}),
+    ...(secondaryTrack ? {secondaryTrack} : {}),
   });
 
   trackCounts[m.track] = (trackCounts[m.track] || 0) + itemIds.length;
   gradeCounts[m.gradeId || m.track] = (gradeCounts[m.gradeId || m.track] || 0) + 1;
   examTypeCounts[m.examType] = (examTypeCounts[m.examType] || 0) + 1;
+}
+
+// Verify every declared A/B independent variant pair with compareExamVariants + rejected weight-swap check.
+const pairGroups = new Map();
+for (const m of models) {
+  if (!m.verifiedVariantPairId) continue;
+  const arr = pairGroups.get(m.verifiedVariantPairId) || [];
+  arr.push(m);
+  pairGroups.set(m.verifiedVariantPairId, arr);
+}
+const verifiedPairsSummary = [];
+for (const [pairId, grp] of pairGroups.entries()) {
+  const mA = grp.find(x => x.variantCode === 'A');
+  const mB = grp.find(x => x.variantCode === 'B');
+  if (!mA || !mB) { errors.push(`pair ${pairId}: missing Form A or Form B`); continue; }
+  const toForm = (mod, code) => ({
+    formCode: code,
+    questions: mod.items.map((iid, idx) => {
+      const t = items[iid];
+      return {id: iid, type: 'mcq', stem: t[0], options: t[1], correctIndex: t[2], answerKey: t[1][t[2]], skillId: t[4], difficulty: 'medium', points: 1, sectionId: 'sec_1', slot: idx + 1, ...(t[6] ? {passageId: t[6]} : {})};
+    }),
+  });
+  const fA = toForm(mA, 'أ');
+  const fB = toForm(mB, 'ب');
+  const cmp = compareExamVariants(fA, fB);
+  if (!cmp.equivalent || cmp.verdict !== 'approved_blueprint_equivalent' || cmp.overlapCount !== 0) {
+    errors.push(`pair ${pairId}: failed equivalence (${cmp.verdict}, overlap=${cmp.overlapCount}, mismatched=${JSON.stringify(cmp.mismatchedSlots.slice(0, 3))})`);
+  }
+  const fBSwap = {
+    formCode: 'ب',
+    questions: fB.questions.map((q, idx) => idx === 0 ? {...q, points: 1.5} : idx === 1 ? {...q, points: 0.5} : q),
+  };
+  const swapCmp = compareExamVariants(fA, fBSwap);
+  if (swapCmp.equivalent || swapCmp.verdict !== 'rejected_item_weight_mismatch') {
+    errors.push(`pair ${pairId}: weight-swap negative check did not reject (${swapCmp.verdict})`);
+  }
+  verifiedPairsSummary.push({pairId, formA: mA.id, formB: mB.id, itemsPerForm: mA.count, overlapCount: cmp.overlapCount, verdict: cmp.verdict, weightSwapVerdict: swapCmp.verdict});
 }
 
 if (errors.length) {
@@ -225,4 +271,6 @@ console.log(JSON.stringify({
   trackSummary,
   gradeCounts,
   examTypeCounts,
+  verifiedVariantPairs: verifiedPairsSummary.length,
+  verifiedPairsSummary,
 }, null, 2));

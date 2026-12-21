@@ -3521,6 +3521,33 @@ export async function rekeyAssessmentQuestion(db, actor, assessmentId, body, now
     'UPDATE wisaa_saved_assessments SET forms_json=?, policy_json=?, version=?, updated_at=? WHERE id=? AND scope_id=?'
   ).bind(formsJson, policyJson, nextVersion, ts, row.id, actor.scopeId).run();
 
+  const newContentVersionId = computeAssessmentContentVersionId(formsData);
+  let smeAccreditationInvalidated = false;
+  try {
+    const smeOpId = `sme_asm:${row.id}`;
+    const existingAcc = await db.prepare(
+      'SELECT result_json FROM wisaa_operations WHERE scope_id=? AND operation_id=? AND kind=?'
+    ).bind(actor.scopeId, smeOpId, 'sme_assessment_accreditation').first();
+    const prevAcc = safeJsonParse(existingAcc?.result_json, null);
+    if (prevAcc && (prevAcc.accreditationValid === true || prevAcc.decision === 'approved')) {
+      const invalidatedRec = {
+        ...prevAcc,
+        accreditationValid: false,
+        status: 'invalidated_needs_rereview',
+        invalidatedOnEdit: true,
+        invalidatedAt: new Date(ts).toISOString(),
+        invalidatedAtMs: ts,
+        invalidationReason: 'rekey_edit',
+        invalidationReasonAr: 'أُلغي الاعتماد البشري تلقائيًا بعد تعديل مفتاح السؤال؛ يلزم إعادة التحكيم للإصدار الجديد.',
+        currentContentVersionId: newContentVersionId,
+      };
+      await db.prepare(
+        'UPDATE wisaa_operations SET result_json=?, updated_at=? WHERE scope_id=? AND operation_id=?'
+      ).bind(JSON.stringify(invalidatedRec), ts, actor.scopeId, smeOpId).run();
+      smeAccreditationInvalidated = true;
+    }
+  } catch {}
+
   // Execute pre-validated submission updates in D1 batches of 50
   for (let i = 0; i < pendingUpdates.length; i += 50) {
     const slice = pendingUpdates.slice(i, i + 50);
@@ -3547,6 +3574,8 @@ export async function rekeyAssessmentQuestion(db, actor, assessmentId, body, now
   return {
     assessmentId: row.id,
     assessmentVersion: nextVersion,
+    contentVersionId: newContentVersionId,
+    smeAccreditationInvalidated,
     policy: policyMode,
     questionId: qid,
     affectedCount: affectedSubmissions.length,
@@ -4362,5 +4391,153 @@ export async function ingestExternalResults(db, actor, body, now = Date.now()) {
     needsHumanMatchingCount: needsHumanMatching.length,
     needsHumanMatching,
     results,
+  };
+}
+
+// ---------- Human SME Assessment Accreditation with Automatic Edit Invalidation ----------
+const SME_ROLES = new Set([
+  'curriculum_specialist', 'subject_supervisor', 'senior_teacher', 'department_head',
+  'director', 'owner', 'teacher', 'sme_reviewer',
+]);
+const SME_DECISIONS = new Set(['approved', 'needs_revision', 'rejected']);
+const SME_CHECK_KEYS = ['scientificAccuracy', 'curriculumAlignment', 'languageIntegrity', 'distractorQuality'];
+
+export function computeAssessmentContentVersionId(formsData) {
+  const forms = Array.isArray(formsData?.forms) ? formsData.forms : (Array.isArray(formsData) ? formsData : []);
+  const canon = JSON.stringify(forms.map(f => ({
+    c: String(f?.formCode || f?.label || ''),
+    items: (Array.isArray(f?.items) ? f.items : (Array.isArray(f?.questions) ? f.questions : [])).map(it => ({
+      id: String(it?.questionId || it?.id || ''),
+      t: String(it?.type || 'mcq'),
+      s: String(it?.stem ?? it?.q ?? '').trim(),
+      o: Array.isArray(it?.options) ? it.options.map(o => (typeof o === 'object' ? String(o?.text ?? '') : String(o ?? ''))) : [],
+      k: it?.answerKey ?? null,
+      p: Number(it?.points ?? 1),
+      r: Array.isArray(it?.rubric) ? it.rubric : null,
+    })),
+  })));
+  let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+  for (let i = 0; i < canon.length; i++) {
+    const ch = canon.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b) >>> 0;
+  }
+  return `cv_asm_${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}_${canon.length.toString(36)}`;
+}
+
+export async function getAssessmentAccreditation(db, actor, assessmentId) {
+  const row = await requireOwnedAssessment(db, actor, assessmentId);
+  const formsData = safeJsonParse(row.forms_json, {}) || {};
+  const currentContentVersionId = computeAssessmentContentVersionId(formsData);
+  const op = await db.prepare(
+    'SELECT result_json, updated_at FROM wisaa_operations WHERE scope_id=? AND operation_id=? AND kind=?'
+  ).bind(actor.scopeId, `sme_asm:${row.id}`, 'sme_assessment_accreditation').first();
+  const rec = safeJsonParse(op?.result_json, null);
+  if (!rec) {
+    return {
+      assessmentId: row.id,
+      assessmentVersion: Number(row.version) || 1,
+      currentContentVersionId,
+      accredited: false,
+      status: 'pending_human_review',
+      invalidatedOnEdit: false,
+      record: null,
+      honestNoticeAr: 'لم يُعتمد هذا الاختبار بشريًا بعد؛ يلزم مراجعة واعتماد مختص بشري بتوقيع الدور والتاريخ والإصدار.',
+    };
+  }
+  const versionMismatch = Boolean(rec.contentVersionId && rec.contentVersionId !== currentContentVersionId);
+  const invalidatedOnEdit = Boolean(rec.invalidatedOnEdit || versionMismatch);
+  const accredited = rec.decision === 'approved' && !invalidatedOnEdit;
+  return {
+    assessmentId: row.id,
+    assessmentVersion: Number(row.version) || 1,
+    currentContentVersionId,
+    accreditedContentVersionId: rec.contentVersionId || null,
+    accredited,
+    status: invalidatedOnEdit ? 'invalidated_needs_rereview' : rec.decision,
+    invalidatedOnEdit,
+    ...(invalidatedOnEdit ? {
+      invalidationReason: rec.invalidationReason || 'content_modified_since_review',
+      invalidationReasonAr: rec.invalidationReasonAr || 'تغيّر محتوى الاختبار بعد الاعتماد؛ أُلغي الاعتماد تلقائيًا حتى إعادة المراجعة البشرية.',
+    } : {}),
+    record: {...rec, accreditationValid: accredited, invalidatedOnEdit},
+  };
+}
+
+export async function accreditSavedAssessment(db, actor, assessmentId, body, now = Date.now()) {
+  if (!isPlainObject(body)) throw new WisaaError(400, 'invalid_request', 'بيانات الاعتماد غير صالحة.');
+  const ts = safeNow(now);
+  const row = await requireOwnedAssessment(db, actor, assessmentId);
+  const decision = clip(body.decision, 32).toLowerCase();
+  if (!SME_DECISIONS.has(decision)) {
+    throw new WisaaError(422, 'invalid_decision', 'قرار التحكيم يجب أن يكون: approved أو needs_revision أو rejected.');
+  }
+  const reviewerRole = clip(body.reviewerRole || actor.role || 'sme_reviewer', 40).toLowerCase();
+  if (!SME_ROLES.has(reviewerRole)) {
+    throw new WisaaError(422, 'invalid_reviewer_role', 'دور المحكّم البشري غير معتمد.');
+  }
+  const rawChecklist = isPlainObject(body.checklist) ? body.checklist : {};
+  const checklist = {};
+  let checkedCount = 0;
+  for (const k of SME_CHECK_KEYS) {
+    checklist[k] = rawChecklist[k] === true;
+    if (checklist[k]) checkedCount += 1;
+  }
+  if (decision === 'approved' && checkedCount !== SME_CHECK_KEYS.length) {
+    throw new WisaaError(422, 'checklist_incomplete', 'يلزم استيفاء جميع معايير التحكيم الأربعة (٤/٤) قبل منح الاعتماد البشري.');
+  }
+  const note = clip(body.note, 1000);
+  if ((decision === 'needs_revision' || decision === 'rejected') && note.length < 10) {
+    throw new WisaaError(422, 'note_too_short', 'اكتب سبب القرار أو التعديلات المطلوبة (١٠ أحرف على الأقل).');
+  }
+  const formsData = safeJsonParse(row.forms_json, {}) || {};
+  const contentVersionId = computeAssessmentContentVersionId(formsData);
+  const reviewedAt = new Date(ts).toISOString();
+  const reviewerName = clip(actor.name, 100) || `محكّم ${clip(actor.teacherId, 16)}`;
+  const reviewerSpecialty = clip(body.reviewerSpecialty || body.specialty, 120) || 'مختص مناهج / معلم محكّم';
+  const signatureHash = await sha256Hex(JSON.stringify({
+    v: 1, assessmentId: row.id, contentVersionId, decision, reviewerId: actor.teacherId, reviewerRole, reviewedAt, checklist, note,
+  }));
+
+  const record = {
+    assessmentId: row.id,
+    assessmentVersion: Number(row.version) || 1,
+    contentVersionId,
+    decision,
+    accreditationValid: decision === 'approved',
+    invalidatedOnEdit: false,
+    reviewerId: actor.teacherId,
+    reviewerName,
+    reviewerRole,
+    reviewerSpecialty,
+    reviewedAt,
+    reviewedAtMs: ts,
+    checklist,
+    checkedCount,
+    note,
+    signatureHash,
+  };
+  const json = JSON.stringify(record);
+  const opId = `sme_asm:${row.id}`;
+  const auditId = `sme_asm_aud:${row.id}:${ts}:${newId('a').slice(-6)}`;
+  await db.batch([
+    db.prepare(
+      `INSERT INTO wisaa_operations (scope_id, operation_id, owner_id, kind, input_hash, status, provider, result_json, last_error, created_at, updated_at)
+       VALUES (?,?,?,'sme_assessment_accreditation',?,'completed','human_sme_v1',?,NULL,?,?)
+       ON CONFLICT(scope_id, operation_id) DO UPDATE SET owner_id=excluded.owner_id, input_hash=excluded.input_hash, result_json=excluded.result_json, updated_at=excluded.updated_at`
+    ).bind(actor.scopeId, opId, actor.teacherId, signatureHash, json, ts, ts),
+    db.prepare(
+      `INSERT INTO wisaa_operations (scope_id, operation_id, owner_id, kind, input_hash, status, provider, result_json, last_error, created_at, updated_at)
+       VALUES (?,?,?,'sme_assessment_accreditation_audit',?,'completed','human_sme_v1',?,NULL,?,?)`
+    ).bind(actor.scopeId, auditId, actor.teacherId, signatureHash, json, ts, ts),
+  ]);
+  return {
+    ok: true,
+    accredited: decision === 'approved',
+    contentVersionId,
+    record,
+    messageAr: decision === 'approved'
+      ? 'تم تسجيل الاعتماد البشري المرتبط بإصدار المحتوى الحالي؛ وأي تعديل لاحق سيلغي الاعتماد تلقائيًا حتى إعادة المراجعة.'
+      : 'تم توثيق قرار المراجعة البشرية في سجل التدقيق.',
   };
 }

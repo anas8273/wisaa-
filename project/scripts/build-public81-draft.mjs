@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {build, transform} from 'esbuild';
+import {CLIENT_MATH_INIT} from '../cloudflare/published81/wisaa/doc-math-qr.mjs';
 import {buildSchoolReportFilters} from './build-school-report-filters.mjs';
 import {buildPortfolioAssets} from './build-portfolio-assets.mjs';
 import {copyVerifiedAssets} from './copy-verified-assets.mjs';
@@ -101,6 +102,11 @@ try{
  }
 }catch(err){if(err?.code!=='ENOENT')throw err;}
 const wisaaVisualsSrc=path.join(source,'wisaa/visual-assets');
+const seoBrandDst=path.join(output,'assets/brand');
+await fs.mkdir(seoBrandDst,{recursive:true});
+for(const seoImg of ['nafes-share-v1.jpg','nafes-share-v7.jpg','nafes-icon-96.png']){
+ await fs.copyFile(path.join(source,'seo',seoImg),path.join(seoBrandDst,seoImg));
+}
 const wisaaVisualsDsts=[path.join(output,'assets/wisaa-visuals'),path.join(output,'assets/assets/wisaa-visuals')];
 try{
  const visualEntries=(await fs.readdir(wisaaVisualsSrc,{withFileTypes:true})).filter(e=>e.isFile()&&/\.(?:webp|png|svg|css|js|webmanifest)$/i.test(e.name));
@@ -112,8 +118,8 @@ try{
  }
 }catch(err){if(err?.code!=='ENOENT')throw err;}
 export const WISAA_OFFLOADED_ASSETS=[
- // Pure-browser JS served standalone via /wisaa/*.js (wisaa-shell.js stays inline because wisaa-app-router prepends CLIENT_MATH_INIT)
- 'wordlab-client.js','create-wizard.js','catalog-play.js',
+ // Pure-browser JS served standalone via /wisaa/*.js (wisaa-shell.js is pre-prefixed with CLIENT_MATH_INIT at build time)
+ 'wisaa-shell.js','wordlab-client.js','create-wizard.js','catalog-play.js',
  'wisaa-client.js','catalog-app.js','initiatives-client.js',
  'review-client.js','create-paper.js','builder-client.js',
  'blueprint-client.js','site-client.js','create-print.js','catalog-sheet.js',
@@ -125,7 +131,8 @@ export const WISAA_OFFLOADED_ASSETS=[
 const wisaaOffloadedSet=new Set(WISAA_OFFLOADED_ASSETS);
 for(const dst of wisaaVisualsDsts)await fs.mkdir(dst,{recursive:true});
 for(const assetName of WISAA_OFFLOADED_ASSETS){
- const raw=await fs.readFile(path.join(source,'wisaa',assetName),'utf8');
+ const rawBody=await fs.readFile(path.join(source,'wisaa',assetName),'utf8');
+ const raw=assetName==='wisaa-shell.js'?(CLIENT_MATH_INIT+'\n'+rawBody):rawBody;
  const loader=assetName.toLowerCase().endsWith('.css')?'css':'js';
  const out=await transform(raw,{loader,minify:true,charset:'utf8',target:'es2022'});
  for(const dst of wisaaVisualsDsts)await fs.writeFile(path.join(dst,assetName),out.code,'utf8');
@@ -146,7 +153,8 @@ const plugins=[
    return {contents:'',loader:'text'};
   }
   const raw=await fs.readFile(args.path,'utf8');
-  if(norm.includes('/cloudflare/published81/wisaa/')&&/\.(?:js|css)$/i.test(norm)){
+  const base=path.basename(norm);
+  if(norm.includes('/cloudflare/published81/')&&/\.(?:js|css)$/i.test(norm)&&base!=='learning-followup.js'&&base!=='mobile-layout.css'&&base!=='school-plan.css'){
    const loader=norm.toLowerCase().endsWith('.css')?'css':'js';
    const out=await transform(raw,{loader,minify:true,charset:'utf8',target:'es2022'});
    return {contents:out.code,loader:'text'};

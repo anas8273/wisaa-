@@ -8,7 +8,7 @@ import {OMR_MAX_QUESTIONS} from './omr-sheet.mjs';
 import {MODELS as CATALOG_MODELS} from './catalog-lib.mjs';
 
 const VISUALS_BASE = '/assets/wisaa-visuals';
-const ASSET_VER = '20261218a';
+const ASSET_VER = '20261221b';
 
 export const SITE_FACTS = Object.freeze({
   questionTypes: QUESTION_TYPES.length,
@@ -532,7 +532,7 @@ function heroAndPlayground() {
    </div>
   </div>
 
-  <!-- BAND 1: Borderless Architectural Metric Rail (E2E-09b: MUST contain ٢٥ & ٣٢٦) -->
+  <!-- BAND 1: Borderless Architectural Metric Rail (E2E-09b: dynamic ٢٥ & TOTAL_MODELS) -->
   <div class="ws-stats" aria-label="أرقام فعلية من المنصة">
    <div class="ws-stat-col"><b>${N(f.questionTypes)}</b><span>نوع سؤال مدعوم في الإنشاء والمعاينة</span></div>
    <div class="ws-stat-col"><b>${N(f.catalogModels)}</b><span>نموذجًا جاهزًا عبر المنهج ومسارات قياس</span></div>

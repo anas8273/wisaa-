@@ -3,6 +3,8 @@
 import {appLayout, breadcrumbs} from './wisaa-shell.mjs';
 import {QUESTION_TYPES} from './content-engine.mjs';
 import {REPORT_FAMILIES} from './wisaa-reports.mjs';
+import {TOTAL_MODELS} from './catalog-lib.mjs';
+const MODELS_COUNT_AR = String(TOTAL_MODELS).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
 const FAMILY_AR = {
   learning_outcomes: 'نتائج التعلّم', improvement_plan: 'التحسين والخطط', national_exams: 'الاختبارات الوطنية والتقويم',
@@ -280,7 +282,7 @@ export function renderWisaaGradingPage() {
 
   const livePanel = `<section class="wisaa-card" id="grading-live-card">
   ${cardHead('radio', 'teal', 'الجلسات الصفية الحية وبطاقات الكاميرا')}
-  <p class="wisaa-muted">ثلاث واجهات متكاملة للدرس التفاعلي: لوحة تحكم المعلم بإطلاق فوري من بنك ٣٢٦ نموذجًا، وشاشة عرض صافية للسبورة دون أسماء طلاب، وأجهزة الطلاب برمز دخول — أو بطاقات كاميرا صفية بلا أجهزة.</p>
+  <p class="wisaa-muted">ثلاث واجهات متكاملة للدرس التفاعلي: لوحة تحكم المعلم بإطلاق فوري من بنك ${MODELS_COUNT_AR} نموذجًا، وشاشة عرض صافية للسبورة دون أسماء طلاب، وأجهزة الطلاب برمز دخول — أو بطاقات كاميرا صفية بلا أجهزة.</p>
   <div class="wisaa-card-grid-3 wisaa-mt">
    <a href="/wisaa/live/host" class="wisaa-list-card">${ico('radio', 'soft-teal', 'sm')}<div><strong>لوحة المعلم (إطلاق فوري)</strong><small>أنشئ جلسة أو أطلق نموذجًا من البنك وتابع الإجابات لحظيًا.</small></div></a>
    <a href="/wisaa/live/display" class="wisaa-list-card">${ico('chart', 'soft-emerald', 'sm')}<div><strong>شاشة السبورة الصفية</strong><small>عرض داكن عالي التباين مع QR وتوزيع الإجابات بلا أسماء.</small></div></a>
@@ -768,12 +770,12 @@ ${pageHead('users', 'teal', 'بوابة متابعة الأسرة — موجز �
 
 export function renderWisaaLiveHostPage() {
   return layout('/wisaa/live/host', 'لوحة الجلسة الصفية الحية', `
-${pageHead('radio', 'teal', 'لوحة تحكم الجلسة الصفية الحية', 'أطلق جلسة تفاعلية فورًا من أي نموذج في بنك وِساع (٣٢٦ نموذجًا) أو من اختباراتك المحفوظة، أو اكتب أسئلتك المباشرة.', [['/wisaa/home', 'الرئيسية'], ['/wisaa/grading', 'التصحيح والجلسات'], [null, 'لوحة الجلسة']], '/wisaa/grading')}
+${pageHead('radio', 'teal', 'لوحة تحكم الجلسة الصفية الحية', `أطلق جلسة تفاعلية فورًا من أي نموذج في بنك وِساع (${MODELS_COUNT_AR} نموذجًا) أو من اختباراتك المحفوظة، أو اكتب أسئلتك المباشرة.`, [['/wisaa/home', 'الرئيسية'], ['/wisaa/grading', 'التصحيح والجلسات'], [null, 'لوحة الجلسة']], '/wisaa/grading')}
 <div class="wisaa-split-2">
  <section class="wisaa-card" id="live-create-card">
   ${cardHead('spark', 'teal', 'إطلاق فوري من البنك أو إنشاء جلسة')}
   <div class="wisaa-subcard" id="live-picker-box">
-   <strong>إطلاق بنقرة واحدة من بنك النماذج (٣٢٦ نموذجًا)</strong>
+   <strong>إطلاق بنقرة واحدة من بنك النماذج (${MODELS_COUNT_AR} نموذجًا)</strong>
    <div class="wisaa-form-grid wisaa-mt">
     <label>ابحث في البنك<input id="live-model-search" class="wisaa-input" placeholder="مثال: الكسور، ثالث متوسط، القدرات…"></label>
     <label>اختر النموذج<select id="live-model-select" class="wisaa-input"><option value="">جارٍ تحميل النماذج…</option></select></label>

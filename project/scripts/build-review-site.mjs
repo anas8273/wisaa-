@@ -42,7 +42,8 @@ const plugins=[
    return {contents:'',loader:'text'};
   }
   const raw=await fs.readFile(args.path,'utf8');
-  if(norm.includes('/cloudflare/published81/wisaa/')&&/\.(?:js|css)$/i.test(norm)){
+  const base=path.basename(norm);
+  if(norm.includes('/cloudflare/published81/')&&/\.(?:js|css)$/i.test(norm)&&base!=='learning-followup.js'&&base!=='mobile-layout.css'&&base!=='school-plan.css'){
    const loader=norm.toLowerCase().endsWith('.css')?'css':'js';
    const out=await transform(raw,{loader,minify:true,charset:'utf8',target:'es2022'});
    return {contents:out.code,loader:'text'};

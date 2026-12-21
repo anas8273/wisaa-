@@ -91,7 +91,7 @@ export async function consumeContentGenerateQuota(db, scopeId, limit, now, {isGu
     if (!res.meta?.changes) {
       throw new WisaaError(429, 'quota_exhausted', isGuest
         ? `استُنفدت محاولات التوليد بالذكاء للضيف اليوم (${limit} محاولات/يوم). يمكنك استخدام «التجميع الذكي من بنك وِساع» مجانًا بلا قيود أو تسجيل الدخول لحصة أكبر.`
-        : `استُنفدت حصة التوليد اليومية (${limit} عملية/يوم)؛ يمكنك التجميع الفوري من بنك الـ ٣٢٦ نموذجًا بلا قيود وتتجدد الحصة غدًا.`, {limit, isGuest});
+        : `استُنفدت حصة التوليد اليومية (${limit} عملية/يوم)؛ يمكنك التجميع الفوري من بنك وِساع (${CATALOG_MODELS.length} نموذجًا) بلا قيود وتتجدد الحصة غدًا.`, {limit, isGuest});
     }
     return;
   }
@@ -247,7 +247,7 @@ export async function listEntities(db, actor) {
 const GEN_SUPPORTED_TYPES = new Set(['mcq', 'true_false', 'short_answer', 'fill_blank']);
 const GEN_GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const GEN_WORKERS_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct';
-const GEN_TIMEOUT_MS = 12_000;
+const GEN_TIMEOUT_MS = 18_000;
 
 const GEMINI_QUESTIONS_SCHEMA = {
   type: 'OBJECT',
@@ -1314,7 +1314,22 @@ export function applyNaturalLanguageEdit(draft, command, opts = {}) {
   if ((/صعب/.test(cn) && /سهل/.test(cn)) || (mTot && +mTot[1] <= 0 && /توزيع|درج|اجعله/.test(cn)) || (mTot && per > 0 && Math.abs(+mTot[1] - per * (mCnt ? +mCnt[1] : sl0.filter(s => !s[0]).length)) > 1e-6)) return fail('contradictory_command', 'أمر متعارض.');
 
   const next = cp(draft), bump = v => S0(v || '1.0').replace(/\.(\d+)$/, (_, n) => '.' + (+n + 1));
-  const pushUndo = () => { const {history: _, ...snap} = cp(next); snap.version ||= '1.0'; next.history = [...hist.slice(-19), {version: snap.version, full: true, snapshot: snap}]; next.version = bump(snap.version); };
+  const pushUndo = () => {
+    const {history: _, ...snap} = cp(next);
+    snap.version ||= '1.0';
+    next.history = [...hist.slice(-19), {version: snap.version, full: true, snapshot: snap}];
+    next.version = bump(snap.version);
+    if (next.smeAccreditation && (next.smeAccreditation.valid === true || next.smeAccreditation.status === 'approved')) {
+      next.smeAccreditation = {
+        ...next.smeAccreditation,
+        valid: false,
+        status: 'invalidated_needs_rereview',
+        invalidatedAt: new Date().toISOString(),
+        invalidationReason: 'content_modified_since_review',
+        invalidationReasonAr: 'أُلغي الاعتماد البشري تلقائيًا لتعديل محتوى الاختبار؛ يلزم إعادة المراجعة البشرية.',
+      };
+    }
+  };
   const ok = ex => ({ok: true, ...ex, draft: next});
   const ff = opts.targetFormCode ? fCode(opts.targetFormCode) : ((m => m ? fCode(m[1] || m[2] || m[3]) : '')(/(?:^|\s)(?:(?:في|من|نموذج) ([ابج])|([ابج]) فقط|form ?([abc]))(?:\s|$)/i.exec(cn)));
 
@@ -1322,7 +1337,30 @@ export function applyNaturalLanguageEdit(draft, command, opts = {}) {
     pushUndo();
     if (!isA(next.forms) || !next.forms.length) next.forms = [{formCode: 'أ', kind: 'primary', questions: cp(FQ(next))}];
     const seed = (+opts.seed || 20261221) + next.forms.length * 7919;
-    const qs = perm(cp(FQ(next.forms[0])), seed).map((q, qi) => {
+    const baseQs = cp(FQ(next.forms[0]));
+    // Preserve section structure & passage clusters so shuffled Form C never shatters sections or duplicates passages.
+    const secBuckets = [], secMap = new Map();
+    for (const q of baseQs) {
+      const sk = S0(q.sectionId || q.sectionTitle || q.type || 'sec_1');
+      let b = secMap.get(sk);
+      if (!b) { b = []; secMap.set(sk, b); secBuckets.push(b); }
+      b.push(q);
+    }
+    const shuffledBase = secBuckets.flatMap((items, bi) => {
+      const clusters = [], pMap = new Map();
+      for (const it of items) {
+        const pid = S0(it.passageId || it.p || (it.passage ? 'p:' + S0(it.passage).slice(0, 48) : ''));
+        if (pid) {
+          let g = pMap.get(pid);
+          if (!g) { g = []; pMap.set(pid, g); clusters.push(g); }
+          g.push(it);
+        } else {
+          clusters.push([it]);
+        }
+      }
+      return perm(clusters, seed + (bi + 1) * 313).flatMap((g, gi) => g.length > 1 ? perm(g, seed + (bi + 1) * 521 + gi * 37) : g);
+    });
+    const qs = shuffledBase.map((q, qi) => {
       const os = nOpts(q.options); if (os.length < 2) return {...q, slot: qi + 1};
       const cor = os[optIdx(q, os)], no = os.length > 2 ? perm(os, seed + (qi + 1) * 97) : os, ni = cor ? no.findIndex(o => o.id === cor.id) : -1;
       return {...q, slot: qi + 1, options: no, ...(ni >= 0 ? {correctIndex: ni, correctOptionId: no[ni].id, correctSlotLetter: OPTL[ni], answerKey: S0(q.answerKey) === cor.id ? no[ni].id : no[ni].text} : {})};

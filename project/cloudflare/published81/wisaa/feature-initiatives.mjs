@@ -40,47 +40,27 @@ export function staticAsset(path) {
 }
 
 const clip = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-
-function safeJson(raw) {
-  if (typeof raw !== 'string' || !raw) return null;
-  try {
-    const val = JSON.parse(raw);
-    return val && typeof val === 'object' ? val : null;
-  } catch {
-    return null;
-  }
-}
-
+const safeJson = raw => { if (typeof raw !== 'string' || !raw) return null; try { const v = JSON.parse(raw); return v && typeof v === 'object' ? v : null; } catch { return null; } };
 function randomCode(len = 8) {
-  const bytes = crypto.getRandomValues(new Uint8Array(len));
-  let out = '';
-  for (let i = 0; i < len; i++) out += CODE_ALPHABET[bytes[i] % CODE_ALPHABET.length];
-  return out;
+  const b = crypto.getRandomValues(new Uint8Array(len));
+  let s = ''; for (let i = 0; i < len; i++) s += CODE_ALPHABET[b[i] % CODE_ALPHABET.length];
+  return s;
 }
-
-function makeResumeCode() {
-  return `RES-${randomCode(4)}-${randomCode(4)}`;
-}
-
-function makeAssignCode() {
-  return `INI-${randomCode(6)}`;
-}
-
-function normalizeResumeCode(raw) {
-  return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
-}
-
+const makeResumeCode = () => `RES-${randomCode(4)}-${randomCode(4)}`;
+const makeAssignCode = () => `INI-${randomCode(6)}`;
+const normalizeResumeCode = raw => String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
 function sameOriginWrite(request, WisaaError) {
   const origin = request.headers.get('Origin');
-  if (!origin || origin !== new URL(request.url).origin) {
-    throw new WisaaError(403, 'origin_rejected', 'رُفض الطلب لأن مصدره غير مطابق لعنوان المنصة.');
-  }
-  if (request.headers.get('Sec-Fetch-Site') === 'cross-site') {
+  if (!origin || origin !== new URL(request.url).origin || request.headers.get('Sec-Fetch-Site') === 'cross-site') {
     throw new WisaaError(403, 'origin_rejected', 'رُفض الطلب لأن مصدره غير مطابق لعنوان المنصة.');
   }
 }
-
-// ---------- Lookup helpers ----------
+const OP_INSERT = `INSERT INTO wisaa_operations (scope_id, operation_id, owner_id, kind, input_hash, status, provider, result_json, last_error, created_at, updated_at) VALUES (?,?,?,?,?,?,'initiatives_v1',?,NULL,?,?)`;
+const putOp = (db, scopeId, opId, ownerId, kind, hash, status, json, cAt, uAt, upsert = false) => db.prepare(
+  upsert ? `${OP_INSERT} ON CONFLICT(scope_id, operation_id) DO UPDATE SET input_hash=excluded.input_hash, status=excluded.status, result_json=excluded.result_json, updated_at=excluded.updated_at` : OP_INSERT
+).bind(scopeId, opId, ownerId, kind, hash, status, json, cAt, uAt).run();
+const getOpJson = async (db, scopeId, opId, kind) => safeJson((await db.prepare('SELECT result_json FROM wisaa_operations WHERE scope_id=? AND operation_id=? AND kind=?').bind(scopeId, opId, kind).first())?.result_json);
+const listOpJsons = async (db, scopeId, kind) => (scopeId && db ? ((await db.prepare('SELECT result_json FROM wisaa_operations WHERE scope_id=? AND kind=? ORDER BY updated_at DESC LIMIT 60').bind(scopeId, kind).all()).results || []).map(r => safeJson(r.result_json)).filter(Boolean) : []);
 
 export async function findInitiativeById(db, id, {actor = null} = {}) {
   const cleanId = String(id || '').trim();
@@ -89,99 +69,47 @@ export async function findInitiativeById(db, id, {actor = null} = {}) {
   const bySlug = FLAGSHIP_INITIATIVES.find(x => x.slug === cleanId);
   if (bySlug) return bySlug;
   if (!db) return null;
-
-  // Prefer teacher's scope if authenticated, otherwise allow lookup of published custom initiative by ID
   const opId = `initdef:${cleanId}`;
-  if (actor?.scopeId) {
-    const own = await db.prepare(
-      'SELECT result_json FROM wisaa_operations WHERE scope_id=? AND operation_id=? AND kind=?'
-    ).bind(actor.scopeId, opId, KIND_DEF).first();
-    const parsed = safeJson(own?.result_json);
-    if (parsed) return parsed;
-  }
-  const pubRow = await db.prepare(
-    'SELECT result_json FROM wisaa_operations WHERE operation_id=? AND kind=? LIMIT 1'
-  ).bind(opId, KIND_DEF).first();
-  const pub = safeJson(pubRow?.result_json);
-  if (pub && pub.status === 'published') return pub;
-  return null;
+  if (actor?.scopeId) { const own = await getOpJson(db, actor.scopeId, opId, KIND_DEF); if (own) return own; }
+  const pub = safeJson((await db.prepare('SELECT result_json FROM wisaa_operations WHERE operation_id=? AND kind=? LIMIT 1').bind(opId, KIND_DEF).first())?.result_json);
+  return pub?.status === 'published' ? pub : null;
 }
 
-async function listCustomInitiativesForActor(db, actor) {
-  if (!db || !actor?.scopeId) return [];
-  const {results} = await db.prepare(
-    'SELECT result_json FROM wisaa_operations WHERE scope_id=? AND kind=? ORDER BY updated_at DESC LIMIT 60'
-  ).bind(actor.scopeId, KIND_DEF).all();
-  return (results || []).map(r => safeJson(r.result_json)).filter(Boolean);
-}
-
-async function findAssignmentByCode(db, code) {
-  const clean = normalizeResumeCode(code);
-  if (!clean || !db) return null;
-  const row = await db.prepare(
-    'SELECT result_json FROM wisaa_operations WHERE scope_id=? AND operation_id=? AND kind=?'
-  ).bind(SCOPE_ASSIGNMENTS, `assign:${clean}`, KIND_ASSIGN).first();
-  return safeJson(row?.result_json);
-}
-
-async function listAssignmentsForActor(db, actor) {
-  if (!db || !actor?.scopeId) return [];
-  const {results} = await db.prepare(
-    'SELECT result_json FROM wisaa_operations WHERE scope_id=? AND kind=? ORDER BY updated_at DESC LIMIT 60'
-  ).bind(actor.scopeId, KIND_ASSIGN).all();
-  return (results || []).map(r => safeJson(r.result_json)).filter(Boolean);
-}
+const listCustomInitiativesForActor = (db, actor) => listOpJsons(db, actor?.scopeId, KIND_DEF);
+const findAssignmentByCode = (db, code) => { const c = normalizeResumeCode(code); return c && db ? getOpJson(db, SCOPE_ASSIGNMENTS, `assign:${c}`, KIND_ASSIGN) : null; };
+const listAssignmentsForActor = (db, actor) => listOpJsons(db, actor?.scopeId, KIND_ASSIGN);
 
 async function createAssignmentRecord(db, actor, initiative, {className = '', labelAr = ''} = {}, now = Date.now()) {
   const assignCode = makeAssignCode();
   const rec = {
-    assignCode,
-    initiativeId: initiative.id,
-    initiativeTitleAr: initiative.titleAr,
-    scopeId: actor.scopeId,
-    schoolId: actor.schoolId || null,
-    teacherId: actor.teacherId,
-    teacherName: actor.name || '',
-    className: clip(className, 120) || 'الصف النشط',
+    assignCode, initiativeId: initiative.id, initiativeTitleAr: initiative.titleAr, scopeId: actor.scopeId, schoolId: actor.schoolId || null,
+    teacherId: actor.teacherId, teacherName: actor.name || '', className: clip(className, 120) || 'الصف النشط',
     labelAr: clip(labelAr, 160) || `${initiative.titleAr}${className ? ' — ' + clip(className, 80) : ''}`,
-    sharePath: `/wisaa/initiative/${encodeURIComponent(initiative.id)}?assign=${encodeURIComponent(assignCode)}`,
-    createdAt: now,
+    sharePath: `/wisaa/initiative/${encodeURIComponent(initiative.id)}?assign=${encodeURIComponent(assignCode)}`, createdAt: now,
   };
-  const json = JSON.stringify(rec);
-  const hash = (await sha256Hex(json)).slice(0, 32);
-  // Global lookup by assignment code (learner opens share URL without teacher session)
-  await db.prepare(
-    `INSERT INTO wisaa_operations (scope_id, operation_id, owner_id, kind, input_hash, status, provider, result_json, last_error, created_at, updated_at)
-     VALUES (?,?,?,?,?,'completed','initiatives_v1',?,NULL,?,?)`
-  ).bind(SCOPE_ASSIGNMENTS, `assign:${assignCode}`, actor.teacherId, KIND_ASSIGN, hash, json, now, now).run();
-  // Scope-local index for teacher listing
-  await db.prepare(
-    `INSERT INTO wisaa_operations (scope_id, operation_id, owner_id, kind, input_hash, status, provider, result_json, last_error, created_at, updated_at)
-     VALUES (?,?,?,?,?,'completed','initiatives_v1',?,NULL,?,?)`
-  ).bind(actor.scopeId, `assign:${assignCode}`, actor.teacherId, KIND_ASSIGN, hash, json, now, now).run();
+  const json = JSON.stringify(rec), hash = (await sha256Hex(json)).slice(0, 32), opId = `assign:${assignCode}`;
+  await putOp(db, SCOPE_ASSIGNMENTS, opId, actor.teacherId, KIND_ASSIGN, hash, 'completed', json, now, now);
+  await putOp(db, actor.scopeId, opId, actor.teacherId, KIND_ASSIGN, hash, 'completed', json, now, now);
   return rec;
 }
 
-// ---------- Run & Evidence Persistence ----------
-
-async function loadRun(db, runId) {
-  if (!db || !runId) return null;
-  const row = await db.prepare(
-    'SELECT result_json FROM wisaa_operations WHERE scope_id=? AND operation_id=? AND kind=?'
-  ).bind(SCOPE_RUNS, String(runId), KIND_RUN).first();
-  return safeJson(row?.result_json);
-}
+const loadRun = (db, runId) => (db && runId ? getOpJson(db, SCOPE_RUNS, String(runId), KIND_RUN) : null);
 
 async function resolveRunByResumeCode(db, resumeCode) {
   const clean = normalizeResumeCode(resumeCode);
   if (!db || !clean) return null;
-  const hashKey = `rc:${(await sha256Hex(clean)).slice(0, 40)}`;
-  const idxRow = await db.prepare(
-    'SELECT result_json FROM wisaa_operations WHERE scope_id=? AND operation_id=? AND kind=?'
-  ).bind(SCOPE_RESUME, hashKey, KIND_RESUME_IDX).first();
-  const idx = safeJson(idxRow?.result_json);
-  if (!idx?.runId) return null;
-  return loadRun(db, idx.runId);
+  const idx = await getOpJson(db, SCOPE_RESUME, `rc:${(await sha256Hex(clean)).slice(0, 40)}`, KIND_RESUME_IDX);
+  return idx?.runId ? loadRun(db, idx.runId) : null;
+}
+
+async function resolveActiveRun(db, request, body, rawId, now) {
+  let run = body.resumeCode ? await resolveRunByResumeCode(db, body.resumeCode) : null;
+  if (!run && body.runId) {
+    const lrn = await learning.learner(db, request, now, {create: false});
+    const cand = await loadRun(db, body.runId);
+    if (cand && cand.learnerId === lrn.id) run = cand;
+  }
+  return run && run.initiativeId === rawId ? run : null;
 }
 
 function buildEvidenceSnapshot(run, initiative) {
@@ -231,25 +159,11 @@ function buildEvidenceSnapshot(run, initiative) {
 }
 
 async function saveRunAndEvidence(db, run, initiative, now) {
-  const runJson = JSON.stringify(run);
-  const runHash = (await sha256Hex(runJson)).slice(0, 32);
-  const opStatus = run.status === 'completed' ? 'completed' : 'partial';
-  await db.prepare(
-    `INSERT INTO wisaa_operations (scope_id, operation_id, owner_id, kind, input_hash, status, provider, result_json, last_error, created_at, updated_at)
-     VALUES (?,?,?,?,?,?, 'initiatives_v1', ?, NULL, ?, ?)
-     ON CONFLICT(scope_id, operation_id) DO UPDATE SET input_hash=excluded.input_hash, status=excluded.status, result_json=excluded.result_json, updated_at=excluded.updated_at`
-  ).bind(SCOPE_RUNS, run.runId, run.learnerId, KIND_RUN, runHash, opStatus, runJson, run.startedAt, now).run();
-
+  const runJson = JSON.stringify(run), opStatus = run.status === 'completed' ? 'completed' : 'partial';
+  await putOp(db, SCOPE_RUNS, run.runId, run.learnerId, KIND_RUN, (await sha256Hex(runJson)).slice(0, 32), opStatus, runJson, run.startedAt, now, true);
   if (run.targetScopeId) {
-    const ev = buildEvidenceSnapshot(run, initiative);
-    const evJson = JSON.stringify(ev);
-    const evHash = (await sha256Hex(evJson)).slice(0, 32);
-    const evOpId = `initevd:${run.initiativeId}:${run.runId}`;
-    await db.prepare(
-      `INSERT INTO wisaa_operations (scope_id, operation_id, owner_id, kind, input_hash, status, provider, result_json, last_error, created_at, updated_at)
-       VALUES (?,?,?,?,?,?, 'initiatives_v1', ?, NULL, ?, ?)
-       ON CONFLICT(scope_id, operation_id) DO UPDATE SET input_hash=excluded.input_hash, status=excluded.status, result_json=excluded.result_json, updated_at=excluded.updated_at`
-    ).bind(run.targetScopeId, evOpId, run.targetTeacherId || run.learnerId, KIND_EVIDENCE, evHash, opStatus, evJson, run.startedAt, now).run();
+    const evJson = JSON.stringify(buildEvidenceSnapshot(run, initiative));
+    await putOp(db, run.targetScopeId, `initevd:${run.initiativeId}:${run.runId}`, run.targetTeacherId || run.learnerId, KIND_EVIDENCE, (await sha256Hex(evJson)).slice(0, 32), opStatus, evJson, run.startedAt, now, true);
   }
 }
 
@@ -385,81 +299,15 @@ export async function generateInitiativeTeacherReport(db, actor, initiative, bod
     }] : []),
   ];
 
-  // Compatible with @logic-ops's locked `createInitiativeEvidenceReport` if exported in wisaa-reports.mjs,
-  // with identical fallback using `createReport(..., { allowComputed: true })` + `addEvidence(...)`.
-  if (typeof reports.createInitiativeEvidenceReport === 'function') {
-    const out = await reports.createInitiativeEvidenceReport(db, actor, {
-      initiativeId: initiative.id,
-      title,
-      subject: initiative.subjectAr,
-      grade: initiative.gradeAr,
-      assignmentCode: agg.assignCode || undefined,
-      schoolName: clip(body.schoolName, 140) || undefined,
-      completedCount: c.completedCount,
-      inProgressCount: c.inProgressCount,
-      transferMasteryCount: c.transferPassedCount,
-      participantSnapshots: agg.participants.map(p => ({
-        name: p.name,
-        studentRef: p.studentRef || undefined,
-        status: p.status,
-        stepsCompleted: p.stepsCompleted,
-        totalSteps: p.totalSteps,
-        note: p.note,
-      })),
-      observations,
-      evidenceItems,
-    }, now);
-    const rep = out?.report || out;
-    const evList = out?.evidence || await reports.listEvidence(db, actor, rep.id);
-    return {report: rep, evidence: evList, summary: agg};
-  }
-
-  const metricLines = [
-    `المبادرة التفاعلية: ${initiative.titleAr} (${initiative.subjectAr} — ${initiative.gradeAr})`,
-    `المهارة المستهدفة: ${initiative.skillAr}`,
-    'مصدر التقرير: شواهد النشاط التفاعلي المسجّلة في وِساع (تقرير مبادرة بدون الحاجة إلى اختبار).',
-    `إجمالي المشاركين الذين بدؤوا النشاط: ${c.startedCount}`,
-    `المكتملون حتى مهمة النقل المستقلة: ${c.completedCount}`,
-    `قيد التنفيذ (توقف مؤقت مع حفظ الاستكمال — غير محتسبين رسوبًا): ${c.inProgressCount}`,
-    `إتقان مهمة النقل المستقلة (من المكتملين فقط): ${c.completedCount > 0 ? `${c.transferPassedCount} / ${c.completedCount} (${c.transferMasteryPct}%)` : 'لا يوجد مكتملون بعد'}`,
-    `التفاعل الصوتي الفعلي: ${c.audioEngagedCount} · الاستكمال من نقطة توقف: ${c.resumedCount}`,
-    agg.misconceptionsObserved.length
-      ? 'التصورات الخاطئة المرصودة: ' + agg.misconceptionsObserved.map(m => `${m.textAr} (${m.count})`).join('؛ ')
-      : 'التصورات الخاطئة المرصودة: لم تُسجّل مسارات تعثر بارزة.',
-    'سجل المشاركين:',
-    ...agg.participants.slice(0, 30).map((p, idx) => `${idx + 1}. ${p.name}${p.studentRef ? ` (${p.studentRef})` : ''} — ${p.statusAr} — ${p.note}`),
-  ];
-
-  const report = await reports.createReport(db, actor, {
-    family: 'programs_initiatives',
-    entryMode: 'data',
-    title,
-    documentIdentity: clip(body.schoolName, 140) || undefined,
-    templateOrigin: body.templateOrigin || 'platform',
-    proofType: c.completedCount > 0 ? 'impact' : 'execution',
-    facts: `تقرير نشاط مبادرة «${initiative.titleAr}» مُعدّ آليًا من شواهد تعلم تفاعلية فعلية دون اختبار (المشاركون: ${c.startedCount}، المكتملون: ${c.completedCount}، إتقان النقل المستقل: ${c.transferPassedCount}/${c.completedCount}).`,
-    sections: [
-      {
-        id: 'initiative_metrics',
-        heading: 'مؤشرات نشاط المبادرة المحسوبة من الشواهد (مقفلة ضد التعديل اليدوي — بدون اختبار)',
-        body: metricLines.join('\n'),
-        computed: true,
-        sourceRef: `initiative:${initiative.id}`,
-      },
-      {
-        id: 'observations',
-        heading: 'ملاحظات المعلم والخطوة التربوية التالية',
-        body: observations,
-        computed: false,
-      },
-    ],
-  }, now, {allowComputed: true});
-
-  const savedEv = [];
-  for (const item of evidenceItems) {
-    savedEv.push(await reports.addEvidence(db, actor, report.id, item, now));
-  }
-  return {report, evidence: savedEv, summary: agg};
+  const out = await reports.createInitiativeEvidenceReport(db, actor, {
+    initiativeId: initiative.id, title, subject: initiative.subjectAr, grade: initiative.gradeAr,
+    assignmentCode: agg.assignCode || undefined, schoolName: clip(body.schoolName, 140) || undefined,
+    completedCount: c.completedCount, inProgressCount: c.inProgressCount, transferMasteryCount: c.transferPassedCount,
+    participantSnapshots: agg.participants.map(p => ({name: p.name, studentRef: p.studentRef || undefined, status: p.status, stepsCompleted: p.stepsCompleted, totalSteps: p.totalSteps, note: p.note})),
+    observations, evidenceItems,
+  }, now);
+  const rep = out?.report || out;
+  return {report: rep, evidence: out?.evidence || await reports.listEvidence(db, actor, rep.id), summary: agg};
 }
 
 // ---------- Page Router ----------
@@ -531,10 +379,7 @@ export async function handleApi(request, env, _ctx, helpers) {
     const json = JSON.stringify(init);
     if (json.length > 150000) throw new WisaaError(413, 'initiative_too_large', 'حجم المبادرة يتجاوز الحد المسموح.');
     const hash = (await sha256Hex(json)).slice(0, 32);
-    await db.prepare(
-      `INSERT INTO wisaa_operations (scope_id, operation_id, owner_id, kind, input_hash, status, provider, result_json, last_error, created_at, updated_at)
-       VALUES (?,?,?,?,?,'completed','initiatives_v1',?,NULL,?,?)`
-    ).bind(actor.scopeId, `initdef:${init.id}`, actor.teacherId, KIND_DEF, hash, json, now, now).run();
+    await putOp(db, actor.scopeId, `initdef:${init.id}`, actor.teacherId, KIND_DEF, hash, 'completed', json, now, now);
     const assignment = await createAssignmentRecord(db, actor, init, {className: body.className, labelAr: body.titleAr}, now);
     return jsonRes({ok: true, initiative: publicInitiativeView(init), assignment}, 201, NO_STORE);
   }
@@ -634,12 +479,8 @@ export async function handleApi(request, env, _ctx, helpers) {
       completedAt: null,
     };
 
-    // Write cross-profile resume index (hashed code -> runId)
     const idxJson = JSON.stringify({runId, initiativeId: init.id, createdAt: now});
-    await db.prepare(
-      `INSERT INTO wisaa_operations (scope_id, operation_id, owner_id, kind, input_hash, status, provider, result_json, last_error, created_at, updated_at)
-       VALUES (?,?,?,?,?,'completed','initiatives_v1',?,NULL,?,?)`
-    ).bind(SCOPE_RESUME, resumeHashKey, lrn.id, KIND_RESUME_IDX, resumeHashKey, idxJson, now, now).run();
+    await putOp(db, SCOPE_RESUME, resumeHashKey, lrn.id, KIND_RESUME_IDX, resumeHashKey, 'completed', idxJson, now, now);
 
     await saveRunAndEvidence(db, run, init, now);
 
@@ -706,18 +547,8 @@ export async function handleApi(request, env, _ctx, helpers) {
     sameOriginWrite(request, WisaaError);
     const db = requireDb(env);
     const body = await readJson(request, 32768);
-    let run = null;
-    if (body.resumeCode) {
-      run = await resolveRunByResumeCode(db, body.resumeCode);
-    }
-    if (!run && body.runId) {
-      const lrn = await learning.learner(db, request, now, {create: false});
-      const cand = await loadRun(db, body.runId);
-      if (cand && cand.learnerId === lrn.id) run = cand;
-    }
-    if (!run || run.initiativeId !== rawId) {
-      throw new WisaaError(404, 'run_not_found', 'جلسة المبادرة غير موجودة أو انتهت.');
-    }
+    const run = await resolveActiveRun(db, request, body, rawId, now);
+    if (!run) throw new WisaaError(404, 'run_not_found', 'جلسة المبادرة غير موجودة أو انتهت.');
     const init = await findInitiativeById(db, run.initiativeId);
     if (!init) throw new WisaaError(404, 'initiative_not_found', 'المبادرة التفاعلية غير موجودة.');
 
@@ -799,18 +630,8 @@ export async function handleApi(request, env, _ctx, helpers) {
     sameOriginWrite(request, WisaaError);
     const db = requireDb(env);
     const body = await readJson(request, 16384);
-    let run = null;
-    if (body.resumeCode) {
-      run = await resolveRunByResumeCode(db, body.resumeCode);
-    }
-    if (!run && body.runId) {
-      const lrn = await learning.learner(db, request, now, {create: false});
-      const cand = await loadRun(db, body.runId);
-      if (cand && cand.learnerId === lrn.id) run = cand;
-    }
-    if (!run || run.initiativeId !== rawId) {
-      throw new WisaaError(404, 'run_not_found', 'جلسة المبادرة غير موجودة.');
-    }
+    const run = await resolveActiveRun(db, request, body, rawId, now);
+    if (!run) throw new WisaaError(404, 'run_not_found', 'جلسة المبادرة غير موجودة.');
     const init = await findInitiativeById(db, run.initiativeId);
     if (!init) throw new WisaaError(404, 'initiative_not_found', 'المبادرة التفاعلية غير موجودة.');
 

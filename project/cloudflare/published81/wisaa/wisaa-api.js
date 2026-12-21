@@ -136,7 +136,8 @@ async function teacher(request, env, ctx, previous, write) {
 }
 
 const OFFLOADED_WISAA_ASSETS = {
-  // Pure-browser JS (wisaa-shell.js remains inline because wisaa-app-router prepends CLIENT_MATH_INIT)
+  // Pure-browser JS (wisaa-shell.js is pre-prefixed with CLIENT_MATH_INIT at build time)
+  '/wisaa/wisaa-shell.js': 'wisaa-shell.js',
   '/wisaa/wordlab-client.js': 'wordlab-client.js',
   '/wisaa/create-wizard.js': 'create-wizard.js',
   '/wisaa/catalog-play.js': 'catalog-play.js',
@@ -215,7 +216,7 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
         headers: {...SECURITY_HEADERS, 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600'},
       });
     }
-    if (Object.hasOwn(OFFLOADED_WISAA_ASSETS, path)) return serveWisaaVisualAsset(request, env, OFFLOADED_WISAA_ASSETS[path]);
+    if (env?.ASSETS && Object.hasOwn(OFFLOADED_WISAA_ASSETS, path)) return serveWisaaVisualAsset(request, env, OFFLOADED_WISAA_ASSETS[path]);
     if (path === '/wisaa/sw.js') return serveWisaaVisualAsset(request, env, 'wisaa-sw.js', {'Service-Worker-Allowed': '/wisaa/', 'Cache-Control': 'no-cache'});
 
     const boundHtmlRes = (html, status = 200) => htmlRes(html, status, {url, path});
@@ -245,16 +246,30 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     // ---------- Public, stateless computation (no stored data is read or written) ----------
     if (path === '/api/wisaa/tracks' && method === 'GET') return jsonRes({tracks: WISAA_TRACKS, questionTypes: QUESTION_TYPES});
     if (path === '/api/wisaa/coverage' && method === 'GET') {
-      const byType = {}, byGrade = {}, periods = {}, pairs = {};
+      const byType = {}, byGrade = {}, periods = {}, pairs = {}, pairDetails = {};
       let expertVerified = 0;
       for (const m of CATALOG_MODELS) {
         const et = m.examType || 'unknown', gk = m.gradeId || 'unscoped', pk = Number(m.term) ? `period_${Number(m.term)}` : 'unassigned';
         byType[et] = (byType[et] || 0) + 1;
         (byGrade[gk] ||= {})[et] = (byGrade[gk][et] || 0) + 1;
         periods[pk] = (periods[pk] || 0) + 1;
-        if (m.verifiedVariantPairId) pairs[m.verifiedVariantPairId] = (pairs[m.verifiedVariantPairId] || 0) + 1;
+        if (m.verifiedVariantPairId) {
+          pairs[m.verifiedVariantPairId] = (pairs[m.verifiedVariantPairId] || 0) + 1;
+          const pd = (pairDetails[m.verifiedVariantPairId] ||= {
+            pairId: m.verifiedVariantPairId,
+            gradeId: m.gradeId || '',
+            gradeAr: m.gradeAr || '',
+            subject: m.subject || '',
+            subjectAr: m.subjectAr || '',
+            examType: m.examType || '',
+            secondaryTrack: m.secondaryTrack || null,
+            models: [],
+          });
+          pd.models.push({id: m.id, variantCode: m.variantCode || (pd.models.length ? 'B' : 'A'), itemCount: m.count || (m.items || []).length});
+        }
         if (m.humanExpertVerified === true) expertVerified += 1;
       }
+      const verifiedVariantPairs = Object.values(pairDetails).filter(p => p.models.length >= 2);
       return jsonRes({
         fullCoverageClaimed: false,
         coverageStatusAr: 'التغطية الكاملة غير مثبتة — تُعرض التغطية الفعلية المثبتة فقط',
@@ -265,8 +280,18 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
         catalogModelsByExamType: byType,
         catalogModelsByGradeAndType: byGrade,
         catalogPeriodDistribution: {field: 'term', semantics: 'period', isSemester: false, counts: periods},
-        twoIndependentVariantsReadyCount: Object.values(pairs).filter(c => c >= 2).length,
+        twoIndependentVariantsReadyCount: verifiedVariantPairs.length,
+        verifiedVariantPairs,
         humanExpertVerifiedCount: expertVerified,
+        smeAccreditationWorkflow: {
+          supported: true,
+          workbenchPath: '/wisaa/review',
+          catalogDecisionEndpoint: '/api/wisaa/review/decision',
+          assessmentAccreditationEndpoints: ['/api/wisaa/assessments/:id/accreditation', '/api/wisaa/assessments/:id/accredit'],
+          requiredFields: ['reviewerRole', 'reviewedAt', 'contentVersionId'],
+          invalidatesOnEdit: true,
+          honestNoticeAr: 'مسار التحكيم والاعتماد البشري جاهز ومرتبط بإصدار المحتوى ويُلغى تلقائيًا عند أي تعديل؛ رصيد الاعتماد البشري للبنك العام يبدأ بـ (٠) دون أي اعتماد اصطناعي.',
+        },
         questionTypeMatrix: QUESTION_TYPES,
       });
     }
@@ -950,6 +975,17 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const a = await teacher(request, env, ctx, previous, true);
       return jsonRes(await assessments.rekeyAssessmentQuestion(requireDb(env), a, m[1], await readJson(request, 16384), nowMs(request, env)));
     }
+    m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/(accreditation|accredit)$/.exec(path);
+    if (m) {
+      if (m[2] === 'accreditation' && method === 'GET') {
+        const a = await teacher(request, env, ctx, previous, false);
+        return jsonRes(await assessments.getAssessmentAccreditation(requireDb(env), a, m[1]));
+      }
+      if (m[2] === 'accredit' && method === 'POST') {
+        const a = await teacher(request, env, ctx, previous, true);
+        return jsonRes(await assessments.accreditSavedAssessment(requireDb(env), a, m[1], await readJson(request, 16384), nowMs(request, env)));
+      }
+    }
     m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/paper-submission$/.exec(path);
     if (m && method === 'POST') {
       const a = await teacher(request, env, ctx, previous, true);
@@ -1255,6 +1291,6 @@ function renderPrintView(model) {
     issuedAt: model.issuedAt || '',
     monochromePrint: true,
   });
-  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escHtml(model.title)}</title><link rel="stylesheet" href="/wisaa/wisaa-ui.css?v=20261221a"><script src="/wisaa/catalog-sheet.js?v=20261221a" defer></script></head>
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escHtml(model.title)}</title><link rel="stylesheet" href="/wisaa/wisaa-ui.css?v=20261221b"><script src="/wisaa/catalog-sheet.js?v=20261221b" defer></script></head>
 <body class="wisaa-print-doc" data-auto-print="0"><div class="wisaa-print-bar" role="region" aria-label="أدوات الطباعة"><button type="button" id="sh-print" class="wisaa-btn wisaa-btn-primary">اطبع / احفظ PDF</button><a href="/wisaa/reports" class="wisaa-btn wisaa-btn-ghost">العودة للتقارير</a></div>${docHeader}${model.subtitle ? `<p class="wisaa-muted">${renderMathHtml(model.subtitle)}</p>` : ''}${sections}${tables}</body></html>`;
 }

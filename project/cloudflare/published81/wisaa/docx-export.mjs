@@ -229,23 +229,32 @@ export function docxParagraph(text, opts = {}) {
       return runXml(r?.text ?? '', rOpts);
     }).join('');
   } else if (rich && text) {
-    const richFn = s => buildDocxRichContent(s, (t, o) => runXml(t, { ...o, underline, shading: runShading, forceLtr: (o.forceLtr ?? forceLtr) && !o.rtl }), {
+    const richFn = (s, uFlag = underline) => buildDocxRichContent(s, (t, o) => runXml(t, { ...o, underline: uFlag || o.underline, shading: runShading, forceLtr: (o.forceLtr ?? forceLtr) && !o.rtl }), {
       rtlParagraph: rtl, bold, size: sz, color: col, font: f, csFont: cf, enableOmml, richMode,
     });
-    if (rtl && enableOmml && AR_VAR_EQ_RE.test(text)) {
-      AR_VAR_EQ_RE.lastIndex = 0;
-      const segs = [];
-      let last = 0, m;
-      while ((m = AR_VAR_EQ_RE.exec(text)) !== null) {
-        if (m.index > last) segs.push(richFn(text.slice(last, m.index)));
-        const eq = m[0].replace(/\s+$/, '');
-        segs.push(runXml(eq, { bold, italic, underline, shading: runShading, size: sz, color: col, font: f, csFont: cf, rtl: true }));
-        last = m.index + eq.length;
+    const renderRichSeg = seg => {
+      if (rtl && enableOmml && AR_VAR_EQ_RE.test(seg)) {
+        AR_VAR_EQ_RE.lastIndex = 0;
+        const segs = [];
+        let last = 0, m;
+        while ((m = AR_VAR_EQ_RE.exec(seg)) !== null) {
+          if (m.index > last) segs.push(richFn(seg.slice(last, m.index)));
+          const eq = m[0].replace(/\s+$/, '');
+          segs.push(runXml(eq, { bold, italic, underline, shading: runShading, size: sz, color: col, font: f, csFont: cf, rtl: true }));
+          last = m.index + eq.length;
+        }
+        if (last < seg.length) segs.push(richFn(seg.slice(last)));
+        return segs.join('');
       }
-      if (last < text.length) segs.push(richFn(text.slice(last)));
-      innerRuns = segs.join('');
+      return richFn(seg);
+    };
+    if (/<u>[^<]{1,80}<\/u>/.test(text)) {
+      innerRuns = text.split(/(<u>[^<]{1,80}<\/u>)/g).filter(Boolean).map(part => {
+        if (part.startsWith('<u>') && part.endsWith('</u>')) return richFn(part.slice(3, -4), true);
+        return renderRichSeg(part);
+      }).join('');
     } else {
-      innerRuns = richFn(text);
+      innerRuns = renderRichSeg(text);
     }
     // Prevent Word 16 from promoting a standalone <m:oMath> (no sibling <w:r>) into centered display math
     if (innerRuns.startsWith('<m:oMath>') && !innerRuns.includes('<w:r>')) {
@@ -265,13 +274,14 @@ export function docxParagraph(text, opts = {}) {
     + `</w:pPr>${innerRuns}</w:p>`;
 }
 
-/** Genuine ruled handwriting space lines (bottom+between bordered paragraphs with comfortable ~8mm height). */
-export function docxWritingLines(count = 3, { rtl = true, color = '94A3B8', spacingBefore = 200, spacingAfter = 80, indentStart = 200, val = 'dotted', font = 'Arial', csFont = font } = {}) {
+/** Genuine ruled handwriting space lines (bottom+between bordered paragraphs with comfortable ~6.5mm height). */
+export function docxWritingLines(count = 3, { rtl = true, color = '94A3B8', spacingBefore = 200, spacingAfter = 80, indentStart = 200, val = 'dotted', font = 'Arial', csFont = font, size = 21, keepLinesTogether = true } = {}) {
   const n = Math.max(1, Math.min(20, Math.round(Number(count) || 3)));
   const out = [];
   for (let i = 0; i < n; i++) {
     out.push(docxParagraph('', {
-      rtl, size: 22, font, csFont, spacingBefore, spacingAfter, indentStart,
+      rtl, size, font, csFont, spacingBefore, spacingAfter, indentStart,
+      keepNext: keepLinesTogether && i < n - 1,
       borderBottom: { color, sz: 6, val, between: true }, rich: false,
     }));
   }
@@ -995,9 +1005,19 @@ const questionFamily = q => {
 const groupQuestionSections = qs => {
   const gs = [];
   (Array.isArray(qs) ? qs : []).forEach((q, idx) => {
-    const family = questionFamily(q), last = gs[gs.length - 1];
-    if (last && last.family === family) last.items.push({ q, idx });
-    else gs.push({ family, items: [{ q, idx }] });
+    const family = questionFamily(q), sid = q?.sectionId ? String(q.sectionId).trim() : '', last = gs[gs.length - 1];
+    if (last && (sid ? last.sectionId === sid : (!last.sectionId && last.family === family))) {
+      last.items.push({ q, idx });
+    } else {
+      gs.push({
+        family,
+        sectionId: sid,
+        title: q?.sectionTitle ? String(q.sectionTitle).trim() : '',
+        instructions: q?.sectionInstructions ? String(q.sectionInstructions).trim() : '',
+        wordBank: Array.isArray(q?.sectionWordBank) && q.sectionWordBank.length ? q.sectionWordBank : null,
+        items: [{ q, idx }],
+      });
+    }
   });
   return gs;
 };
@@ -1340,7 +1360,8 @@ function buildSaudiOfficialBlock(env, { title, isKey, showFormBadge, formLabel, 
       );
       (secs.length ? secs : [{ family: 'mcq' }]).forEach((sec, si) => {
         const [tAr, tEn] = SEC_META[sec.family] || SEC_META.written;
-        rows.push({ h: 330, cells: [{ w: 30.6, xml: p(isLtr ? `Q${num(si + 1)}: ${tEn}` : `س${num(si + 1)}: ${tAr}`, { bold: true, size: 17, align: 'start', spacingAfter: 4 }), padV: 26, padH: 45 }, { w: 9.3, xml: slashP(fmtMark(secMarks[si] ?? totalMarks), 17, '\u00A0\u00A0'), padV: 26, padH: 20 }, { w: 25.3, xml: '', padV: 26, padH: 40 }, ...sig3('FFFFFF', si === 0 ? 'restart' : 'continue')] });
+        const secLbl = sec.title || (isLtr ? tEn : tAr);
+        rows.push({ h: 330, cells: [{ w: 30.6, xml: p(isLtr ? `Q${num(si + 1)}: ${secLbl}` : `س${num(si + 1)}: ${secLbl}`, { bold: true, size: 17, align: 'start', spacingAfter: 4 }), padV: 26, padH: 45 }, { w: 9.3, xml: slashP(fmtMark(secMarks[si] ?? totalMarks), 17, '\u00A0\u00A0'), padV: 26, padH: 20 }, { w: 25.3, xml: '', padV: 26, padH: 40 }, ...sig3('FFFFFF', si === 0 ? 'restart' : 'continue')] });
       });
       rows.push({ h: 350, cells: [{ w: 30.6, fill: HDR, xml: p(isLtr ? 'Total' : 'المجموع', { bold: true, size: 18, align: 'center', spacingAfter: 4 }), padV: 26, padH: 40 }, { w: 9.3, fill: HDR, xml: slashP(fmtMark(totalMarks), 17, '\u00A0\u00A0'), padV: 26, padH: 20 }, { w: 25.3, fill: HDR, xml: '', padV: 26, padH: 40 }, ...sig3('FFFFFF', 'continue')] });
     } else {
@@ -1373,11 +1394,13 @@ function formatSaudiMarkLabel(val, isLtr, fmtMark) {
   return `${fmtMark(n)} درجة`;
 }
 
-function buildSaudiSectionBanner(env, secIdx, family, secMark, secItems = []) {
+function buildSaudiSectionBanner(env, secIdx, family, secMark, secItems = [], secMeta = null) {
   const { usable, pal, colorKey, isLtr, num, fmtMark, font, csFont } = env;
   const [tAr, tEn, iAr, iEn] = SEC_META[family] || SEC_META.written;
   const isClassic = colorKey === 'bw', barFill = isClassic ? 'F3F4F6' : pal.tint, barBorder = isClassic ? '111827' : pal.border;
-  const titleText = isLtr ? `Question ${num(secIdx + 1)}: ${tEn}` : `السؤال ${SAUDI_ORD[secIdx] || AR_D(secIdx + 1)} : ${tAr}`;
+  const customTitle = secMeta?.title ? String(secMeta.title).trim() : '';
+  const customInstr = secMeta?.instructions ? String(secMeta.instructions).trim() : '';
+  const titleText = isLtr ? `Question ${num(secIdx + 1)}: ${customTitle || tEn}` : `السؤال ${SAUDI_ORD[secIdx] || AR_D(secIdx + 1)} : ${customTitle || tAr}`;
   const base = formatSaudiMarkLabel(secMark, isLtr, fmtMark), cnt = secItems.length;
   const pts = secItems.map(({ q }) => itemPts(q));
   const u0 = pts.every(p => p > 0) ? (new Set(pts).size === 1 ? pts[0] : 0) : round2(secMark / (cnt || 1));
@@ -1385,16 +1408,24 @@ function buildSaudiSectionBanner(env, secIdx, family, secMark, secItems = []) {
   const markLabel = unit
     ? (isLtr ? `${cnt} items × ${fmtMark(unit)} = ${base}` : `${cnt === 2 ? 'فقرتان' : (cnt <= 10 ? `${num(cnt)} فقرات` : `${num(cnt)} فقرة`)} × ${fmtMark(unit)} = ${base}`)
     : base;
-  return docxTable([], [
+  const bannerTbl = docxTable([], [
     [
       { xml: docxParagraph(titleText, { bold: true, size: 21, color: '111827', font, csFont, rtl: !isLtr, forceLtr: isLtr, keepNext: true, spacingBefore: 14, spacingAfter: 14, enableOmml: false }), fill: barFill },
       { xml: docxParagraph('', { size: 19, font, csFont, align: 'center', keepNext: true, spacingBefore: 14, spacingAfter: 14, rich: false }), fill: 'FFFFFF' },
       { xml: docxParagraph(markLabel, { bold: true, size: unit ? 18 : 19, color: '111827', font, csFont, rtl: !isLtr, forceLtr: isLtr, align: 'center', keepNext: true, spacingBefore: 14, spacingAfter: 14, rich: false }), fill: barFill },
     ],
-    [{ xml: docxParagraph(isLtr ? iEn : iAr, { size: 18, color: '1F2937', font, csFont, rtl: !isLtr, forceLtr: isLtr, keepNext: true, spacingBefore: 10, spacingAfter: 10, enableOmml: false }), fill: 'FFFFFF', span: 3 }],
+    [{ xml: docxParagraph(customInstr || (isLtr ? iEn : iAr), { size: 18, color: '1F2937', font, csFont, rtl: !isLtr, forceLtr: isLtr, keepNext: true, spacingBefore: 10, spacingAfter: 10, enableOmml: false }), fill: 'FFFFFF', span: 3 }],
   ], {
     width: usable, rtl: !isLtr, font, csFont, outerBorderSz: 8, insideBorderSz: 4, borderColor: barBorder, insideColor: barBorder,
-    colWidths: unit ? [5.6, 0.9, 3.5] : [7.0, 1.3, 1.7], repeatHeader: false, zebra: false, cellPadV: 36, cellPadH: 65, keepTogether: true,
+    colWidths: unit ? [5.6, 0.9, 3.5] : [7.0, 1.3, 1.7], repeatHeader: false, zebra: false, cellPadV: 30, cellPadH: 60, keepTogether: true,
+  });
+  if (!Array.isArray(secMeta?.wordBank) || !secMeta.wordBank.length) return bannerTbl;
+  const wbLbl = isLtr ? 'Word Bank: ' : 'بنك الكلمات: ';
+  const wbTxt = secMeta.wordBank.map(w => String(w || '').trim()).filter(Boolean).join('   ·   ');
+  return bannerTbl + docxParagraph('', {
+    align: 'center', size: 19, color: '111827', font, csFont, rtl: !isLtr, forceLtr: isLtr, keepNext: true,
+    shadingFill: 'F8FAFC', borderBox: { color: barBorder, sz: 4 }, spacingBefore: 40, spacingAfter: 45, enableOmml: false,
+    runs: [{ text: wbLbl, bold: true }, { text: wbTxt, bold: false }],
   });
 }
 
@@ -1490,31 +1521,34 @@ function renderQuestionBlock(q, qi, ctx) {
   const qLets = qLtr === isLtr ? letters : optionLettersFor(qLtr);
   const ansStr = (item, lets, ltr) => { const k = resolveKeyEntry(item, lets, ltr, D); return k.text !== '—' ? k.text : k.code; };
   const imgPath = q.img || q.media?.src || '', svgText = (svgByPath && imgPath && svgByPath.get(imgPath)) || q.media?.svg || '';
+  const mMaxW = Number(q.media?.maxW) > 0 ? Number(q.media.maxW) : (q.media?.compact ? 44 : 86);
+  const mMaxH = Number(q.media?.maxH) > 0 ? Number(q.media.maxH) : (q.media?.compact ? 25 : 48);
   const dataImg = (!svgText && typeof imgPath === 'string' && imgPath.startsWith('data:image/'))
-    ? parseLogoDataUrl(imgPath, { maxW: 86, maxH: 48 })
+    ? parseLogoDataUrl(imgPath, { maxW: mMaxW, maxH: mMaxH })
     : null;
   let pushedMedia = false;
   const pushMedia = () => {
     if (pushedMedia) return;
-    const alt = q.alt || q.media?.alt || 'شكل توضيحي', figName = `fig-${pageIdx}-${qi + 1}`;
-    const drw = (svgText && svgText.includes('<svg')) ? media.addSvg(svgText, { ...parseSvgAspectMm(svgText, 86, 48), name: figName, alt })
+    const alt = q.alt || q.media?.alt || (qLtr ? 'Illustration' : 'شكل توضيحي'), figName = `fig-${pageIdx}-${qi + 1}`;
+    const drw = (svgText && svgText.includes('<svg')) ? media.addSvg(svgText, { ...parseSvgAspectMm(svgText, mMaxW, mMaxH), name: figName, alt })
       : dataImg ? media.addImage(dataImg.bytes, { ...dataImg, name: figName, alt, cacheKey: imgPath }) : '';
-    if (drw) { out.push(docxParagraph('', { rawRunXml: drw, align: 'center', keepNext: true, spacingBefore: 40, spacingAfter: 50 })); pushedMedia = true; }
-    else if (imgPath || q.alt || q.media?.alt) { out.push(docxParagraph(`[شكل توضيحي: ${q.alt || q.media?.alt || imgPath}]`, { italic: true, size: 18, color: '475569', font, csFont, align: 'center', keepNext: true, spacingAfter: 40, enableOmml: false })); pushedMedia = true; }
+    if (drw) { out.push(docxParagraph('', { rawRunXml: drw, align: 'center', keepNext: true, spacingBefore: 24, spacingAfter: 30 })); pushedMedia = true; }
+    else if (imgPath || q.alt || q.media?.alt) { out.push(docxParagraph(`[شكل توضيحي: ${q.alt || q.media?.alt || imgPath}]`, { italic: true, size: 18, color: '475569', font, csFont, align: 'center', keepNext: true, spacingAfter: 30, enableOmml: false })); pushedMedia = true; }
   };
   const qP = (t, o = {}) => docxParagraph(t, { font, csFont, rtl: !qLtr, forceLtr: qLtr, ...o });
   const qT = (h, r, o = {}) => docxTable(h, r, { width: usable, rtl: !qLtr, font, csFont, repeatHeader: false, zebra: false, ...o });
   const pillCell = (kn = false) => ({ xml: qP(num(qi + 1), { bold: true, size: 19, color: 'FFFFFF', align: 'center', keepNext: kn, spacingAfter: 0, enableOmml: false }), fill: pal.main });
   const stemCell = (fill = '', kn = false) => ({ xml: qP(qStem, { bold: true, size: 22, color: '0A1628', keepNext: kn, keepLines: true, spacingBefore: 10, spacingAfter: 10, richMode: 'full' }), fill });
-  const keyAnsP = (txt, rtlDir, sp = { before: 40, after: 40 }, indent = 0) => docxParagraph(txt, {
+  const keyAnsP = (txt, rtlDir, sp = { before: 40, after: 40 }, indent = 0, kn = false) => docxParagraph(txt, {
     bold: true, underline: true, size: 21, color: KEY_RED, shadingFill: KEY_BG, font, csFont,
-    rtl: rtlDir, forceLtr: !rtlDir, indentStart: indent, spacingBefore: sp.before, spacingAfter: sp.after, richMode: 'full',
+    rtl: rtlDir, forceLtr: !rtlDir, indentStart: indent, keepNext: kn, spacingBefore: sp.before, spacingAfter: sp.after, richMode: 'full',
   });
   const keyWrite = (item, lets, ltr, nW, indent = 200) => {
-    if (!inPlaceKey) return docxWritingLines(nW, { rtl: !ltr, font, csFont, spacingBefore: 160, spacingAfter: 40, indentStart: indent });
+    const sb = 120, sa = 36;
+    if (!inPlaceKey) return docxWritingLines(nW, { rtl: !ltr, font, csFont, spacingBefore: sb, spacingAfter: sa, indentStart: indent, size: 21 });
     const t = ansStr(item, lets, ltr);
-    return keyAnsP(t, !(ltr || isMostlyLatin(t)), { before: 50, after: 40 }, indent)
-      + (nW > 1 ? docxWritingLines(nW - 1, { rtl: !ltr, font, csFont, spacingBefore: 120, spacingAfter: 40, indentStart: indent }) : '');
+    return keyAnsP(t, !(ltr || isMostlyLatin(t)), { before: sb, after: sa }, indent, nW > 1)
+      + (nW > 1 ? docxWritingLines(nW - 1, { rtl: !ltr, font, csFont, spacingBefore: sb, spacingAfter: sa, indentStart: indent, size: 21 }) : '');
   };
 
   const optGrid = (opts, rawList, item, ltr, saudiBox, tblW, sz, padV, padH) => {
@@ -1552,8 +1586,8 @@ function renderQuestionBlock(q, qi, ctx) {
       rows.push(row);
     }
     return qT([], rows, saudiBox
-      ? { width: tblW, rtl: !ltr, borderColor: '94A3B8', insideColor: 'CBD5E1', colWidths: Array.from({ length: cols * 2 }, (_, i) => (i % 2 ? valW : tabW)), cellPadV: padV, cellPadH: padH }
-      : { width: tblW, rtl: !ltr, borders: false, colWidths: new Array(cols).fill(1), cellPadV: padV, cellPadH: padH });
+      ? { width: tblW, rtl: !ltr, borderColor: '94A3B8', insideColor: 'CBD5E1', colWidths: Array.from({ length: cols * 2 }, (_, i) => (i % 2 ? valW : tabW)), cellPadV: padV, cellPadH: padH, keepTogether: totalRows <= 4 }
+      : { width: tblW, rtl: !ltr, borders: false, colWidths: new Array(cols).fill(1), cellPadV: padV, cellPadH: padH, keepTogether: totalRows <= 4 });
   };
 
   if (isSaudi && fam === 'tf') {
@@ -1573,30 +1607,30 @@ function renderQuestionBlock(q, qi, ctx) {
       const subTag = sqLtr ? `${String.fromCharCode(97 + si)}) ` : `${letters[si] || num(si + 1)}) `;
       out.push(docxParagraph(`${subTag}${sqStem}`, { bold: true, size: 21, color: '0A1628', font, csFont, rtl: !sqLtr, forceLtr: sqLtr, indentStart: 220, keepNext: true, spacingBefore: 45, spacingAfter: 30, richMode: 'full' }));
       if (sqOpts.length) out.push(optGrid(sqOpts, rawSqOpts, sq, sqLtr, false, usable - 260, 20, 20, 50));
-      else out.push(keyWrite(sq, optionLettersFor(sqLtr), sqLtr, 2, 260));
+      else out.push(keyWrite(sq, optionLettersFor(sqLtr), sqLtr, Number(sq.lines) > 0 ? Number(sq.lines) : 1, 260));
     });
     return out.join('');
   }
   if (isSaudi && (fam === 'written' || fam === 'fill')) {
     const qType = String(q.type || '');
-    const nLines = LONG_TYPES.has(qType) ? 5 : qType === 'short_answer' ? 3 : qType === 'fill_blank' || qType === 'numeric' ? 1 : 4;
-    const dashed = cnt => Array.from({ length: cnt }, () => qP('', { size: 22, spacingBefore: 220, spacingAfter: 60, borderBottom: { color: '64748B', sz: 4, val: 'dashed', between: true }, rich: false })).join('');
+    const nLines = LONG_TYPES.has(qType) ? 4 : qType === 'short_answer' ? 2 : qType === 'fill_blank' || qType === 'numeric' ? 1 : 3;
+    const dashed = cnt => Array.from({ length: cnt }, () => qP('', { size: 21, spacingBefore: 140, spacingAfter: 45, borderBottom: { color: '64748B', sz: 4, val: 'dashed', between: true }, rich: false })).join('');
     let innerXml;
     if (inPlaceKey) {
       const ansTxt = ansStr(q, qLets, qLtr), ansRtl = !(qLtr || isMostlyLatin(ansTxt));
       innerXml = qType === 'numeric'
         ? qP('', {
-          bold: true, size: 20, color: '334155', spacingBefore: 100, spacingAfter: 80, enableOmml: false,
+          bold: true, size: 20, color: '334155', spacingBefore: 90, spacingAfter: 70, enableOmml: false,
           runs: [{ text: qLtr ? 'Answer:   ' : 'الإجابة:   ' }, { text: ` ${ansTxt} `, underline: true, shading: KEY_BG, size: 21, color: KEY_RED, rtl: ansRtl, forceLtr: !ansRtl }, ...(q.unit ? [{ text: `   ${q.unit}` }] : [])],
         })
-        : keyAnsP(ansTxt, ansRtl, { before: 50, after: 50 }) + dashed(Math.max(0, nLines - Math.max(1, Math.ceil(ansTxt.length / 72))));
+        : keyAnsP(ansTxt, ansRtl, { before: 140, after: 45 }) + dashed(Math.max(0, nLines - Math.max(1, Math.ceil(ansTxt.length / 72))));
     } else {
       innerXml = qType === 'numeric'
-        ? qP(qLtr ? `Answer:   ____________________   ${q.unit || ''}` : `الإجابة:   ____________________   ${q.unit || ''}`, { bold: true, size: 20, color: '334155', spacingBefore: 100, spacingAfter: 80, enableOmml: false })
+        ? qP(qLtr ? `Answer:   ____________________   ${q.unit || ''}` : `الإجابة:   ____________________   ${q.unit || ''}`, { bold: true, size: 20, color: '334155', spacingBefore: 90, spacingAfter: 70, enableOmml: false })
         : dashed(nLines);
     }
-    const wBox = { outerBorderSz: 6, borderColor: '94A3B8', insideColor: '94A3B8', cellPadV: 42, cellPadH: 70, keepTogether: true };
-    out.push(spP(50, 0, true, fOpts), qT([], [[pillCell(true), stemCell(pal.soft, true)]], { ...wBox, colWidths: [480, usable - 480] }));
+    const wBox = { outerBorderSz: 6, borderColor: '94A3B8', insideColor: '94A3B8', cellPadV: 32, cellPadH: 65, keepTogether: true };
+    out.push(spP(36, 0, true, fOpts), qT([], [[pillCell(true), stemCell(pal.soft, true)]], { ...wBox, colWidths: [480, usable - 480] }));
     pushMedia();
     out.push(qT([], [[{ xml: innerXml, fill: 'FFFFFF', vAlign: 'top' }]], { ...wBox, colWidths: [usable] }));
     return out.join('');
@@ -1726,11 +1760,59 @@ function renderExamFormsDocx({
     const qCtx = { ...env, tpl, pageIdx, svgByPath, passageLookup, state: qState, inPlaceKey };
     if (isSaudi) {
       secs.forEach((sec, si) => {
-        if (si > 0) bodyParts.push(spP(55, 30, false, env));
-        bodyParts.push(buildSaudiSectionBanner(env, si, sec.family, secMarks[si], sec.items));
+        if (si > 0) bodyParts.push(spP(45, 25, false, env));
+        bodyParts.push(buildSaudiSectionBanner(env, si, sec.family, secMarks[si], sec.items, sec));
         const secPts = sec.items.map(({ q }) => itemPts(q));
         const mixedPts = secPts.some(p => p > 0) && new Set(secPts.filter(p => p > 0)).size > 1;
-        sec.items.forEach(({ q, idx }) => bodyParts.push(renderQuestionBlock(q, idx, { ...qCtx, showItemPts: mixedPts })));
+        // Compact 2-column picture/prompt card grid for short fill_blank sections (Vocabulary / Orthography) -> exact Student/Key height parity + eliminates 9-page bloat!
+        const useFillGrid = opts.compactFillGrid !== false && sec.items.length >= 4
+          && sec.items.every(({ q }) => q.type === 'fill_blank' && !q.passage && !q.p && !q.noGrid && String(q.q || q.stem || '').length <= 105);
+        if (useFillGrid) {
+          const gridRows = [];
+          for (let i = 0; i < sec.items.length; i += 2) {
+            const pair = [sec.items[i], sec.items[i + 1] || null];
+            gridRows.push(pair.map(entry => {
+              if (!entry) return { xml: spP(0, 0, false, env), fill: 'FFFFFF' };
+              const { q, idx } = entry;
+              const baseStem = D(q.q || q.stem || ''), qLtr = isLtr || isMostlyLatin(baseStem);
+              const qPts = mixedPts ? itemPts(q) : 0;
+              const qStem = qPts > 0 ? `${baseStem} (${formatSaudiMarkLabel(qPts, qLtr, fmtMark)})` : baseStem;
+              const qLets = qLtr === isLtr ? letters : optionLettersFor(qLtr);
+              const cellParts = [];
+              cellParts.push(docxParagraph(`${num(idx + 1)}. ${qStem}`, {
+                bold: true, size: 19, color: '0A1628', font, csFont, rtl: !qLtr, forceLtr: qLtr,
+                spacingBefore: 16, spacingAfter: 24, keepNext: true, richMode: 'full',
+              }));
+              const imgPath = q.img || q.media?.src || '', svgText = (svgByPath && imgPath && svgByPath.get(imgPath)) || q.media?.svg || '';
+              if (svgText && svgText.includes('<svg')) {
+                const alt = q.alt || q.media?.alt || (qLtr ? 'Picture clue' : 'شكل توضيحي');
+                const drw = env.media.addSvg(svgText, { ...parseSvgAspectMm(svgText, 30, 19), name: `fig-${pageIdx}-${idx + 1}`, alt });
+                cellParts.push(docxParagraph('', { rawRunXml: drw, align: 'center', keepNext: true, spacingBefore: 12, spacingAfter: 20 }));
+              }
+              if (inPlaceKey) {
+                const k = resolveKeyEntry(q, qLets, qLtr, D);
+                const ansTxt = k.text !== '—' ? k.text : k.code;
+                const ansRtl = !(qLtr || isMostlyLatin(ansTxt));
+                cellParts.push(docxParagraph(ansTxt, {
+                  bold: true, underline: true, size: 19, color: KEY_RED, shadingFill: KEY_BG, font, csFont,
+                  rtl: ansRtl, forceLtr: !ansRtl, align: 'center', spacingBefore: 44, spacingAfter: 24, richMode: 'full',
+                }));
+              } else {
+                cellParts.push(docxParagraph('______________________', {
+                  size: 19, color: '64748B', font, csFont, rtl: !qLtr, forceLtr: qLtr,
+                  align: 'center', spacingBefore: 44, spacingAfter: 24, enableOmml: false,
+                }));
+              }
+              return { xml: cellParts.join(''), fill: 'FFFFFF', vAlign: 'top' };
+            }));
+          }
+          bodyParts.push(spP(24, 0, true, env), docxTable([], gridRows, {
+            width: usable, rtl: !isLtr, font, csFont, borderColor: '94A3B8', insideColor: 'CBD5E1',
+            colWidths: [1, 1], repeatHeader: false, zebra: false, cellPadV: 32, cellPadH: 60,
+          }));
+        } else {
+          sec.items.forEach(({ q, idx }) => bodyParts.push(renderQuestionBlock(q, idx, { ...qCtx, showItemPts: mixedPts })));
+        }
       });
     } else {
       const inst = tpl === 'worksheet' ? (isLtr ? 'Read each question carefully, show your working in the space provided, and circle the correct choice.' : 'اقرأ كل سؤال بعناية، واستخدم المساحة المخصصة للحل والتفكير قبل اختيار الإجابة الصحيحة.')
