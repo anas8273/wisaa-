@@ -137,13 +137,13 @@ export function renderPage(path) {
 <link rel="icon" type="image/svg+xml" href="${WISAA_FAVICON_DATA_URI}">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/arabic-400.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/arabic-700.woff2" crossorigin>
-<link rel="stylesheet" href="/wisaa/create-print.css?v=20261218a">
+<link rel="stylesheet" href="/wisaa/create-print.css?v=20261221a">
 </head>
 <body class="cp-body">
 ${printBody()}
-<script src="/wisaa/wisaa-shell.js?v=20261218a" defer></script>
-<script src="/wisaa/create-paper.js?v=20261218a" defer></script>
-<script src="/wisaa/create-print.js?v=20261218a" defer></script>
+<script src="/wisaa/wisaa-shell.js?v=20261221a" defer></script>
+<script src="/wisaa/create-paper.js?v=20261221a" defer></script>
+<script src="/wisaa/create-print.js?v=20261221a" defer></script>
 </body></html>`;
   }
   return null;

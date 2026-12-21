@@ -34,6 +34,7 @@ html[data-theme="light"],
   color-scheme: light;
   /* Core Material Palette — Warm Saudi Architectural Paper */
   --wisaa-bg: #f8fafc;
+  --wisaa-bg-warm: #fffdf9;
   --wisaa-surface: #ffffff;
   --wisaa-surface-elevated: #ffffff;
   --wisaa-surface-subtle: #f1f5f9;
@@ -62,21 +63,23 @@ html[data-theme="light"],
   --wisaa-mint: #dbeafe;
 
   --wisaa-emerald: #047857;
-  --wisaa-emerald-light: #10b981;
+  --wisaa-emerald-ink: #047857;
+  --wisaa-emerald-deep: #065f46;
+  --wisaa-emerald-light: #047857;
   --wisaa-emerald-soft: #ecfdf5;
   --wisaa-forest: #047857;
   --wisaa-forest-soft: #ecfdf5;
 
-  --wisaa-ochre: #d97706;
-  --wisaa-ochre-ink: #92400e;
-  --wisaa-ochre-soft: #fef3c7;
-  --wisaa-gold: #d97706;
-  --wisaa-gold-hover: #b45309;
-  --wisaa-gold-soft: #fef3c7;
-  --wisaa-gold-ink: #92400e;
-  --wisaa-amber: #d97706;
-  --wisaa-amber-ink: #92400e;
-  --wisaa-amber-soft: #fef3c7;
+  --wisaa-ochre: #b45309;
+  --wisaa-ochre-ink: #78350f;
+  --wisaa-ochre-soft: #fffbeb;
+  --wisaa-gold: #b45309;
+  --wisaa-gold-hover: #92400e;
+  --wisaa-gold-soft: #fffbeb;
+  --wisaa-gold-ink: #78350f;
+  --wisaa-amber: #b45309;
+  --wisaa-amber-ink: #78350f;
+  --wisaa-amber-soft: #fffbeb;
 
   --wisaa-danger: #b91c1c;
   --wisaa-danger-soft: #fef2f2;
@@ -130,7 +133,10 @@ html[data-theme="light"],
   --wisaa-shadow-lg: 0 10px 24px rgba(10, 22, 40, 0.075), 0 28px 64px rgba(10, 22, 40, 0.10);
   --wisaa-shadow-teal: 0 4px 12px rgba(29, 78, 216, 0.18), 0 10px 24px rgba(29, 78, 216, 0.12);
   --wisaa-focus-ring: 0 0 0 3px rgba(29, 78, 216, 0.30);
-  --wisaa-transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --wisaa-dur-fast: 160ms;
+  --wisaa-dur-med: 200ms;
+  --wisaa-dur-slow: 240ms;
+  --wisaa-transition: 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --wisaa-mobile-bar-offset: 0px;
 }
 
@@ -1116,6 +1122,37 @@ html[data-theme="dark"] .wisaa-ico--soft-sapphire-gold { background: rgba(29, 78
   .wisaa-btn { padding-inline: 14px; font-size: 0.9rem; }
   .wisaa-doc-governance-bar { gap: 6px; }
   .wisaa-doc-pill { font-size: 0.74rem; padding: 3px 8px; }
+}
+
+/* ---------- BiDi Isolation, Native Dialog Scroll Containment & Reduced Motion ---------- */
+.w-ltr-iso {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2.5px solid var(--wisaa-teal, #1d4ed8);
+  outline-offset: 2px;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ---------- Print Document Base & Dark-Theme Print Override (Pure #000 on #FFF) ---------- */

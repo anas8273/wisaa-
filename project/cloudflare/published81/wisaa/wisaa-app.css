@@ -4,6 +4,7 @@
 html[data-theme="light"],
 :root[data-theme="light"] {
   --w-bg: var(--wisaa-bg);
+  --w-bg-warm: var(--wisaa-bg-warm, #fffdf9);
   --w-card: var(--wisaa-surface);
   --w-elevated: var(--wisaa-surface-elevated);
   --w-soft: var(--wisaa-surface-subtle);
@@ -19,8 +20,10 @@ html[data-theme="light"],
   --w-sky: var(--wisaa-teal);
   --w-deep: var(--wisaa-deep);
   --w-forest: var(--wisaa-forest);
+  --w-forest-deep: var(--wisaa-emerald-deep, #065f46);
   --w-forest-soft: var(--wisaa-forest-soft);
   --w-gold: var(--wisaa-ochre);
+  --w-amber-ink: var(--wisaa-amber-ink, #78350f);
   --w-r: 14px;
   --w-shadow: var(--wisaa-shadow-md);
   --w-shadow-sm: var(--wisaa-shadow-sm);
@@ -498,12 +501,41 @@ html[data-theme="dark"] .wisaa-mbadge--tag { background: #16223a; color: #f8fafc
 @media (max-width: 1020px) { .wisaa-card-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .wisaa-card-grid-3 { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
+  .wisaa-app-top .wisaa-container { padding-inline: 12px; }
+  .wisaa-app-top .wisaa-header-inner {
+    min-block-size: 56px;
+    max-block-size: 64px;
+    block-size: 56px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .wisaa-app .wisaa-brand-link .wisaa-brand-sub,
+  .wisaa-top-ctx,
+  .wisaa-cmd-search-lbl,
+  .wisaa-kbd,
+  .wisaa-ai-fab.wisaa-ai-docked span { display: none; }
+  .wisaa-app .wisaa-icon-btn,
+  .wisaa-app .wisaa-cmd-search,
+  .wisaa-app .wisaa-ai-fab.wisaa-ai-docked {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    justify-content: center;
+  }
   .wisaa-card-grid-2, .wisaa-card-grid-4 { grid-template-columns: minmax(0, 1fr); }
   .wisaa-banner { padding: 18px; }
   .wisaa-banner-ico { inline-size: 48px; block-size: 48px; }
 }
 @media (max-width: 768px), (pointer: coarse) {
   .wisaa-chips button, .wisaa-chips a, .wisaa-seg button { min-block-size: 44px; min-inline-size: 44px; }
+}
+@media (max-width: 380px) {
+  .wisaa-app .wisaa-brand-badge { inline-size: 28px; block-size: 28px; }
+  .wisaa-app .wisaa-brand-link .wisaa-brand-name { font-size: 1rem; }
+  .wisaa-app .wisaa-header-tools { gap: 3px; }
 }
 @media print {
   .wisaa-app-top, .wisaa-bnav, .wisaa-drawer, .wisaa-search-dialog, .wisaa-app-foot { display: none !important; }
