@@ -277,8 +277,8 @@ try {
     assert.ok(pkg.body.excludedWithNotice.length >= 1);
     assert.equal(pkg.body.manifest.usesUndocumentedGraphApi, false);
 
-    // ZIP format download
-    const zRes = await req('/api/wisaa/forms/export-package?format=zip', {method: 'POST', data: {title: 'اختبار Forms', questions: sampleSubset}});
+    // ZIP format download (requires explicit teacherChoice for partial/converted subsets per FORM-01)
+    const zRes = await req('/api/wisaa/forms/export-package?format=zip', {method: 'POST', data: {title: 'اختبار Forms', questions: sampleSubset, teacherChoice: 'proceed_partial_acknowledge_loss'}});
     assert.equal(zRes.status, 200);
     const zFiles = await readZip(zRes.body);
     assert.ok(zFiles.has('wisaa-forms-quick-import.docx') && zFiles.has('wisaa-forms-manifest.json'));

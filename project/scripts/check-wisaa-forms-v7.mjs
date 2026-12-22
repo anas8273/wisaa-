@@ -432,27 +432,118 @@ try {
     return {suppDocxBytes: suppDocx.length, qiDocxBytes: pkg.docxBytes.length, mappingRows: m.supplementaryMappingTable.length};
   });
 
-  await check('FORM-01c Worker /api/wisaa/forms/export-package (json, docx, zip) exposes honest partial-export metadata', async () => {
+  await check('FORM-01c Worker /api/wisaa/forms/export-package (json, zip gate, supplementary-paper.docx) & /api/wisaa/forms/supplementary-paper.docx', async () => {
     const faithful = buildSchemaFaithful25At2Pts();
+    // 1. JSON impact preview works without teacherChoice and surfaces full partial-export metadata
     const resJson = await req('/api/wisaa/forms/export-package', {
       method: 'POST', data: {title: 'حزمة اختبار 25 نوعًا', questions: faithful, format: 'json'},
     });
     assert.equal(resJson.status, 200);
     assert.equal(resJson.body.manifest.partialExport, true);
     assert.equal(resJson.body.manifest.exportLabelAr, 'تصدير جزئي');
+    assert.equal(resJson.body.manifest.teacherDecisionRequired, true);
+    assert.equal(resJson.body.manifest.teacherDecision, 'pending_teacher_choice');
     assert.equal(resJson.body.manifest.artifactKind, 'import_ready_package');
     assert.equal(resJson.body.manifest.liveVerified, false);
     assert.equal(resJson.body.manifest.externalVerificationStatus, FORMS_EXTERNAL_PENDING_STATUS);
 
-    const resZip = await req('/api/wisaa/forms/export-package?format=zip', {
-      method: 'POST', data: {title: 'حزمة اختبار 25 نوعًا', questions: faithful}, binary: true,
+    // 2. ZIP download on partial exam MUST reject missing/non-proceeding teacherChoice with 422 teacher_choice_required
+    const resZipMissing = await req('/api/wisaa/forms/export-package?format=zip', {
+      method: 'POST', data: {title: 'حزمة اختبار 25 نوعًا', questions: faithful},
     });
-    assert.equal(resZip.status, 200);
-    const zipEntries = await readZip(resZip.bytes);
-    const zipNames = [...zipEntries.keys()];
-    assert.ok(zipNames.some(n => n.endsWith('.docx')));
-    assert.ok(zipNames.some(n => n === 'wisaa-forms-manifest.json'));
-    return {zipFiles: zipNames, zipBytes: resZip.bytes.length};
+    assert.equal(resZipMissing.status, 422, `missing teacherChoice on partial ZIP must fail 422, got ${resZipMissing.status}`);
+    assert.equal(resZipMissing.body.error, 'teacher_choice_required');
+    assert.equal(resZipMissing.body.teacherDecisionRequired, true);
+    assert.equal(resZipMissing.body.partialExport, true);
+
+    const resZipWisaaAlt = await req('/api/wisaa/forms/export-package?format=zip', {
+      method: 'POST', data: {title: 'حزمة اختبار 25 نوعًا', questions: faithful, teacherChoice: 'use_wisaa_online_exam'},
+    });
+    assert.equal(resZipWisaaAlt.status, 422);
+    assert.equal(resZipWisaaAlt.body.error, 'teacher_choice_required');
+
+    const resZipConvOnlyOnPartial = await req('/api/wisaa/forms/export-package?format=zip', {
+      method: 'POST', data: {title: 'حزمة اختبار 25 نوعًا', questions: faithful, teacherChoice: 'converted_review_acknowledged'},
+    });
+    assert.equal(resZipConvOnlyOnPartial.status, 422);
+    assert.equal(resZipConvOnlyOnPartial.body.error, 'teacher_choice_required');
+
+    // 3. ZIP download with alias teacherChoice='partial_plus_supplementary_paper' returns 200 application/zip WITH supplementary-paper.docx & ZERO answer leaks!
+    const resZipAlias = await req('/api/wisaa/forms/export-package?format=zip', {
+      method: 'POST', data: {title: 'حزمة اختبار 25 نوعًا', questions: faithful, teacherChoice: 'partial_plus_supplementary_paper'}, binary: true,
+    });
+    assert.equal(resZipAlias.status, 200);
+    assert.ok((resZipAlias.headers.get('content-type') || '').includes('application/zip'));
+    const zipAliasEntries = await readZip(resZipAlias.bytes);
+    const zipAliasNames = [...zipAliasEntries.keys()];
+    assert.ok(zipAliasNames.includes('wisaa-forms-quick-import.docx'));
+    assert.ok(zipAliasNames.includes('wisaa-forms-manifest.json'));
+    assert.ok(zipAliasNames.includes('supplementary-paper.docx'), 'ZIP must include supplementary-paper.docx when partial_plus_supplementary_paper chosen');
+    const manifestInZip = JSON.parse(new TextDecoder().decode(zipAliasEntries.get('wisaa-forms-manifest.json')));
+    assert.equal(manifestInZip.teacherDecision, 'proceed_partial_with_supplementary_paper');
+    const suppXmlInZip = await readDocxXmlText(zipAliasEntries.get('supplementary-paper.docx'));
+    assert.ok(suppXmlInZip.includes('ورقة مكملة'));
+    assert.ok(suppXmlInZip.includes('جدول الربط والتصحيح الموحّد'));
+    assert.ok(suppXmlInZip.includes('النحل') && suppXmlInZip.includes('العسل'));
+    assert.ok(!suppXmlInZip.includes('مفتاح الإجابة'), 'supplementary-paper.docx in ZIP must NEVER leak answer keys');
+    assert.ok(!suppXmlInZip.includes('answerKey'), 'supplementary-paper.docx in ZIP must NEVER leak raw answerKey');
+
+    // 4. Canonical teacherChoice='proceed_partial_with_supplementary_paper' ALSO packs supplementary-paper.docx; acknowledge_loss omits it by default
+    const resZipCanon = await req('/api/wisaa/forms/export-package?format=zip', {
+      method: 'POST', data: {title: 'حزمة اختبار 25 نوعًا', questions: faithful, teacherChoice: 'proceed_partial_with_supplementary_paper'}, binary: true,
+    });
+    assert.equal(resZipCanon.status, 200);
+    assert.ok((await readZip(resZipCanon.bytes)).has('supplementary-paper.docx'));
+
+    const resZipAckLoss = await req('/api/wisaa/forms/export-package?format=zip', {
+      method: 'POST', data: {title: 'حزمة اختبار 25 نوعًا', questions: faithful, teacherChoice: 'proceed_partial_acknowledge_loss'}, binary: true,
+    });
+    assert.equal(resZipAckLoss.status, 200);
+    const ackEntries = await readZip(resZipAckLoss.bytes);
+    assert.ok(!ackEntries.has('supplementary-paper.docx'), 'proceed_partial_acknowledge_loss omits supplementary paper unless requested');
+    assert.equal(JSON.parse(new TextDecoder().decode(ackEntries.get('wisaa-forms-manifest.json'))).teacherDecision, 'proceed_partial_acknowledge_loss');
+
+    // 5. Converted-only exam (excluded=0, converted>0) rejects missing teacherChoice on ZIP, accepts converted_review_acknowledged; full_direct passes without choice
+    const convertedOnly = [faithful.find(q => q.type === 'numeric')];
+    const resConvBlock = await req('/api/wisaa/forms/export-package?format=zip', {
+      method: 'POST', data: {title: 'اختبار عددي محول', questions: convertedOnly},
+    });
+    assert.equal(resConvBlock.status, 422);
+    assert.equal(resConvBlock.body.error, 'teacher_choice_required');
+    assert.equal(resConvBlock.body.partialExport, false);
+    const resConvOk = await req('/api/wisaa/forms/export-package?format=zip', {
+      method: 'POST', data: {title: 'اختبار عددي محول', questions: convertedOnly, teacherChoice: 'converted_review_acknowledged'}, binary: true,
+    });
+    assert.equal(resConvOk.status, 200);
+
+    const directOnly = [faithful.find(q => q.type === 'mcq')];
+    const resDirectOk = await req('/api/wisaa/forms/export-package?format=zip', {
+      method: 'POST', data: {title: 'اختبار مباشر فقط', questions: directOnly}, binary: true,
+    });
+    assert.equal(resDirectOk.status, 200);
+
+    // 6. Stage 1 critical-error export gate STILL blocks ZIP even when valid teacherChoice is provided!
+    const badMathQ = {id: 'bad_q1', type: 'mcq', stem: 'ما العدد الذي إذا قسمناه على 5 كان الناتج العدد نفسه؟', points: 2, options: [{id: 'opt_1', text: '10'}, {id: 'opt_2', text: '15'}, {id: 'opt_3', text: '20'}, {id: 'opt_4', text: '25'}], answerKey: '20'};
+    const resCritZip = await req('/api/wisaa/forms/export-package?format=zip', {
+      method: 'POST', data: {title: 'اختبار بخطأ حسابي', subject: 'رياضيات', questions: [badMathQ, faithful.find(q => q.type === 'matching')], teacherChoice: 'partial_plus_supplementary_paper'},
+    });
+    assert.equal(resCritZip.status, 422);
+    assert.equal(resCritZip.body.error, 'critical_question_errors');
+
+    // 7. Standalone POST /api/wisaa/forms/supplementary-paper.docx returns valid DOCX (0 leaks) & enforces critical-error gate
+    const resSuppDirect = await req('/api/wisaa/forms/supplementary-paper.docx', {
+      method: 'POST', data: {title: 'ملحق مستقل', questions: faithful}, binary: true,
+    });
+    assert.equal(resSuppDirect.status, 200);
+    const suppDirectXml = await readDocxXmlText(resSuppDirect.bytes);
+    assert.ok(suppDirectXml.includes('ورقة مكملة') && !suppDirectXml.includes('مفتاح الإجابة'));
+    const resSuppCrit = await req('/api/wisaa/forms/supplementary-paper.docx', {
+      method: 'POST', data: {title: 'ملحق معيب', subject: 'رياضيات', questions: [badMathQ]},
+    });
+    assert.equal(resSuppCrit.status, 422);
+    assert.equal(resSuppCrit.body.error, 'critical_question_errors');
+
+    return {zipFiles: zipAliasNames, zipBytes: resZipAlias.bytes.length, suppDocxBytes: zipAliasEntries.get('supplementary-paper.docx').length};
   });
 
   // =========================================================================
@@ -666,7 +757,44 @@ try {
     assert.equal(optDrift.hasDrift, true);
     assert.ok(optDrift.optionOrderChanged.some(o => o.questionId === 'q1'));
     assert.ok(optDrift.optionTextDrifted.some(o => o.questionId === 'q2'));
-    return {status: drift.status, idDrift: drift.idDrift.length, optionOrderChanged: optDrift.optionOrderChanged.length, optionTextDrifted: optDrift.optionTextDrifted.length};
+
+    // Test 3: HTTP POST /api/wisaa/forms/drift-check forwards expectedVersion/importedVersion/importedQuestionIds/importedOptions!
+    const httpDrift = await req('/api/wisaa/forms/drift-check', {
+      method: 'POST',
+      data: {
+        questionMap: map,
+        headers: ['عاصمة المملكة العربية؟', 'ما ناتج 7 × 8؟', 'يغلي الماء عند 100؟', 'يغلي الماء عند 100؟', 'عمود إضافي جديد'],
+        expectedVersion: '3',
+        importedVersion: '2',
+        importedQuestionIds: {'ما ناتج 7 × 8؟': 'q1_drifted'},
+        importedOptions: {q1: ['56', '54']},
+      },
+    });
+    assert.equal(httpDrift.status, 200);
+    assert.equal(httpDrift.body.status, 'version_mismatch_blocked');
+    assert.equal(httpDrift.body.versionDrift, true);
+    assert.equal(httpDrift.body.idDrift.length, 1);
+    assert.ok(httpDrift.body.optionOrderChanged.some(o => o.questionId === 'q1'));
+
+    // Test 4: HTTP POST /api/wisaa/assessments/:id/external-results forwards optional drift guard cleanly
+    const driftAsm = await req('/api/wisaa/assessments', {
+      method: 'POST', session: T1S, data: {
+        title: 'اختبار فحص الانحراف عند الاستيراد', status: 'assigned', formCount: 1,
+        questions: [{id: 'q1', type: 'mcq', stem: 'ما ناتج 7 × 8؟', points: 2, options: [{id: 'a', text: '54'}, {id: 'b', text: '56'}], answerKey: 'b'}],
+      },
+    });
+    assert.equal(driftAsm.status, 201);
+    const driftBlockRes = await req(`/api/wisaa/assessments/${driftAsm.body.assessment.id}/external-results`, {
+      method: 'POST', session: T1S, data: {
+        channel: 'ms_forms', externalFormId: 'ms-drift-1', enforceDriftGuard: true,
+        questionMap: map, headers: ['ما ناتج 7 × 8؟'], expectedVersion: '3', importedVersion: '2',
+        rows: [{responseId: 'dr-1', studentName: 'سالم', studentRef: 'DR-1', score: '2/2'}],
+      },
+    });
+    assert.equal(driftBlockRes.status, 409);
+    assert.equal(driftBlockRes.body.error, 'forms_map_drift_blocked');
+    assert.equal(driftBlockRes.body.driftCheck.versionDrift, true);
+    return {status: drift.status, idDrift: drift.idDrift.length, optionOrderChanged: optDrift.optionOrderChanged.length, optionTextDrifted: optDrift.optionTextDrifted.length, httpDriftForwarded: true};
   });
 
   // =========================================================================
@@ -785,7 +913,68 @@ try {
     });
     assert.equal(forgedSchool.status, 403);
     await assert.rejects(() => updateAssessmentShareState(db, TB_ACTOR, asmId, {action: 'revoke'}), e => e.status === 404);
-    return {guest: 401, peerTeacher: 404, crossSchoolForged: 403};
+
+    // HTTP route verification: /share-state, /share-bundle-index, /supplementary-paper.docx (auth, school isolation, lifecycle, Stage-1 critical gate)
+    assert.equal((await req(`/api/wisaa/assessments/${asmId}/share-state`, {method: 'POST', data: {action: 'revoke'}})).status, 401);
+    assert.equal((await req(`/api/wisaa/assessments/${asmId}/share-bundle-index`)).status, 401);
+    assert.equal((await req(`/api/wisaa/assessments/${asmId}/supplementary-paper.docx`)).status, 401);
+    assert.equal((await req(`/api/wisaa/assessments/${asmId}/share-state`, {method: 'POST', session: T2S, data: {action: 'revoke'}})).status, 404);
+    assert.equal((await req(`/api/wisaa/assessments/${asmId}/share-bundle-index`, {session: T2S})).status, 404);
+    assert.equal((await req(`/api/wisaa/assessments/${asmId}/supplementary-paper.docx`, {session: T2S})).status, 404);
+    assert.equal((await req(`/api/wisaa/assessments/${asmId}/share-state`, {method: 'POST', session: TBS, data: {action: 'revoke'}})).status, 404);
+    assert.equal((await req(`/api/wisaa/assessments/${asmId}/share-bundle-index`, {cookie: T_OTHER_SCHOOL.cookie, headers: {'X-Wisaa-School': schoolA}})).status, 403);
+
+    // Owner T1S can query share-bundle-index and mutate share-state (revoke -> 410 on join & shareActive=false on listings; assign + rotate_code -> old 404, new 200)
+    const bundleRes = await req(`/api/wisaa/assessments/${asmId}/share-bundle-index`, {session: T1S});
+    assert.equal(bundleRes.status, 200);
+    assert.equal(bundleRes.body.schemaVersion, 'wisaa-share-bundle-index-v1');
+    assert.equal(bundleRes.body.containsAnswerKeys, false);
+    assert.equal(bundleRes.body.containsPii, false);
+
+    const revRes = await req(`/api/wisaa/assessments/${asmId}/share-state`, {method: 'POST', session: T1S, data: {action: 'revoke', reason: 'انتهاء الحصة'}});
+    assert.equal(revRes.status, 200);
+    assert.equal(revRes.body.shareActive, false);
+    assert.equal((await req(`/api/wisaa/assessments/join/${asm.body.assessment.shareCode}`)).status, 410);
+    const listAfterRev = await req('/api/wisaa/assessments', {session: T1S});
+    assert.equal(listAfterRev.body.assessments.find(x => x.id === asmId)?.shareActive, false);
+
+    const rotRes = await req(`/api/wisaa/assessments/${asmId}/share-state`, {method: 'POST', session: T1S, data: {action: 'assign', rotateShareCode: true}});
+    assert.equal(rotRes.status, 200);
+    assert.equal(rotRes.body.shareActive, true);
+    assert.notEqual(rotRes.body.shareCode, asm.body.assessment.shareCode);
+    assert.equal((await req(`/api/wisaa/assessments/join/${asm.body.assessment.shareCode}`)).status, 404);
+    assert.equal((await req(`/api/wisaa/assessments/join/${rotRes.body.shareCode}`)).status, 200);
+
+    // GET /api/wisaa/assessments/:id/supplementary-paper.docx returns valid student DOCX (0 leaks) on valid partial exam
+    const faithfulPartial = buildSchemaFaithful25At2Pts().filter(q => ['mcq', 'matching'].includes(q.type));
+    const partAsm = await req('/api/wisaa/assessments', {
+      method: 'POST', session: T1S, data: {title: 'اختبار بملحق ورقي', status: 'assigned', formCount: 1, questions: faithfulPartial},
+    });
+    assert.equal(partAsm.status, 201);
+    const asmSupp = await req(`/api/wisaa/assessments/${partAsm.body.assessment.id}/supplementary-paper.docx`, {session: T1S, binary: true});
+    assert.equal(asmSupp.status, 200);
+    const asmSuppXml = await readDocxXmlText(asmSupp.bytes);
+    assert.ok(asmSuppXml.includes('ورقة مكملة') && asmSuppXml.includes('جدول الربط والتصحيح الموحّد') && !asmSuppXml.includes('مفتاح الإجابة'));
+
+    // Stage 1 critical-error gate blocks BOTH share-state assign AND supplementary-paper.docx on a draft with critical errors!
+    const badDraft = await req('/api/wisaa/assessments', {
+      method: 'POST', session: T1S, data: {
+        title: 'مسودة بخطأ حسابي', status: 'draft', formCount: 1, subject: 'رياضيات',
+        questions: [{id: 'bd1', type: 'mcq', stem: 'ما العدد الذي إذا قسمناه على 5 كان الناتج العدد نفسه؟', points: 2, options: [{id: 'opt_1', text: '10'}, {id: 'opt_2', text: '15'}, {id: 'opt_3', text: '20'}, {id: 'opt_4', text: '25'}], answerKey: '20'}],
+      },
+    });
+    assert.equal(badDraft.status, 201);
+    const badDraftId = badDraft.body.assessment.id;
+    const assignBlocked = await req(`/api/wisaa/assessments/${badDraftId}/share-state`, {method: 'POST', session: T1S, data: {action: 'assign'}});
+    assert.equal(assignBlocked.status, 422);
+    assert.equal(assignBlocked.body.error, 'critical_question_errors');
+    const suppBlocked = await req(`/api/wisaa/assessments/${badDraftId}/supplementary-paper.docx`, {session: T1S});
+    assert.equal(suppBlocked.status, 422);
+    assert.equal(suppBlocked.body.error, 'critical_question_errors');
+    const suppPreviewOk = await req(`/api/wisaa/assessments/${badDraftId}/supplementary-paper.docx?preview=1`, {session: T1S, binary: true});
+    assert.equal(suppPreviewOk.status, 200);
+
+    return {guest: 401, peerTeacher: 404, crossSchoolForged: 403, httpShareLifecycle: true, stage1GatePreserved: true};
   });
 
   await check('SHARE-02 Share Bundle Index (invitation/poster/Word/PDF/forms codes), strict student vs colleague separation, zero PII/keys & mobile clipboard audit', async () => {
