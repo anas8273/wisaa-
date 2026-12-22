@@ -965,7 +965,7 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     }
     if (path === '/api/wisaa/assessments' && method === 'GET') {
       const a = await teacher(request, env, ctx, previous, false);
-      return jsonRes({assessments: await assessments.listSavedAssessments(requireDb(env), a, Object.fromEntries(url.searchParams))});
+      return jsonRes({assessments: await assessments.listSavedAssessments(requireDb(env), a, {...Object.fromEntries(url.searchParams), now: nowMs(request, env)})});
     }
     if (path === '/api/wisaa/assessments' && method === 'POST') {
       const a = await teacher(request, env, ctx, previous, true);
@@ -998,7 +998,7 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     if (m) {
       const [, code, sub] = m;
       const db = requireDb(env);
-      if (!sub && method === 'GET') return jsonRes(await assessments.getAssessmentByShareCode(db, code, {formCode: url.searchParams.get('form') || undefined}));
+      if (!sub && method === 'GET') return jsonRes(await assessments.getAssessmentByShareCode(db, code, {formCode: url.searchParams.get('form') || undefined, now: nowMs(request, env)}));
       if (sub === 'start' && method === 'POST') {
         sameOriginCookieWrite(request);
         return jsonRes(await assessments.startAssessmentSession(db, code, await readJson(request, 16384), nowMs(request, env)));
@@ -1018,13 +1018,15 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const db = requireDb(env);
       if (!subId && method === 'GET') {
         const a = await teacher(request, env, ctx, previous, false);
+        const now = nowMs(request, env);
         if (url.searchParams.get('format') === 'csv') {
-          const allData = await assessments.listAssessmentSubmissions(db, a, asmId);
+          const allData = await assessments.listAssessmentSubmissions(db, a, asmId, {now});
           return binaryRes(new TextEncoder().encode(assessments.formatAssessmentSubmissionsCsv(allData)), 'text/csv; charset=utf-8', `wisaa-submissions-${asmId.slice(-8)}.csv`);
         }
         return jsonRes(await assessments.listAssessmentSubmissions(db, a, asmId, {
           limit: url.searchParams.get('limit'),
           cursor: url.searchParams.get('cursor'),
+          now,
         }));
       }
       if (subId && method === 'POST') {
@@ -1036,11 +1038,26 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     if (m && method === 'POST') {
       const a = await teacher(request, env, ctx, previous, true);
       const b = await readJson(request, 256 * 1024);
-      return jsonRes(await assessments.ingestExternalResults(requireDb(env), a, {...b, assessmentId: m[1]}, nowMs(request, env)));
+      const driftCheck = (Array.isArray(b.questionMap) && Array.isArray(b.headers))
+        ? formsBridge.detectFormsMapDrift(b.questionMap, b.headers, {expectedVersion: b.expectedVersion, importedVersion: b.importedVersion, importedQuestionIds: b.importedQuestionIds, importedOptions: b.importedOptions})
+        : null;
+      if (driftCheck && b.enforceDriftGuard === true && driftCheck.hasDrift) {
+        throw new WisaaError(409, 'forms_map_drift_blocked', driftCheck.summaryAr || 'تم رصد انحراف في خريطة أسئلة Forms.', {driftCheck});
+      }
+      const res = await assessments.ingestExternalResults(requireDb(env), a, {...b, assessmentId: m[1]}, nowMs(request, env));
+      return jsonRes(driftCheck ? {...res, driftCheck} : res);
     }
     if (path === '/api/wisaa/external-results/ingest' && method === 'POST') {
       const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes(await assessments.ingestExternalResults(requireDb(env), a, await readJson(request, 256 * 1024), nowMs(request, env)));
+      const b = await readJson(request, 256 * 1024);
+      const driftCheck = (Array.isArray(b.questionMap) && Array.isArray(b.headers))
+        ? formsBridge.detectFormsMapDrift(b.questionMap, b.headers, {expectedVersion: b.expectedVersion, importedVersion: b.importedVersion, importedQuestionIds: b.importedQuestionIds, importedOptions: b.importedOptions})
+        : null;
+      if (driftCheck && b.enforceDriftGuard === true && driftCheck.hasDrift) {
+        throw new WisaaError(409, 'forms_map_drift_blocked', driftCheck.summaryAr || 'تم رصد انحراف في خريطة أسئلة Forms.', {driftCheck});
+      }
+      const res = await assessments.ingestExternalResults(requireDb(env), a, b, nowMs(request, env));
+      return jsonRes(driftCheck ? {...res, driftCheck} : res);
     }
     if (path === '/api/wisaa/render-jobs' && method === 'GET') {
       const a = await teacher(request, env, ctx, previous, false);
@@ -1130,6 +1147,81 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       });
       if (part === 'meta') return jsonRes(pack.meta);
       return binaryRes(pack.bytes, pack.mime, pack.filename);
+    }
+    m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/(share-state|share-bundle-index|supplementary-paper\.docx)$/.exec(path);
+    if (m) {
+      const [, asmId, sub] = m;
+      const db = requireDb(env);
+      const loadOwnedAsm = async actor => {
+        const row = await db.prepare('SELECT * FROM wisaa_saved_assessments WHERE id=? AND scope_id=?').bind(asmId, actor.scopeId).first();
+        if (!row || (row.owner_id !== actor.teacherId && actor.role !== 'director')) {
+          throw new WisaaError(404, 'assessment_not_found', 'الاختبار غير موجود في مساحتك.');
+        }
+        return row;
+      };
+      const checkRowReadiness = (row, errMsg, form = '') => {
+        let fd = null, pol = null;
+        try { fd = row.forms_json ? JSON.parse(row.forms_json) : null; } catch {}
+        try { pol = row.policy_json ? JSON.parse(row.policy_json) : null; } catch {}
+        const qs = collectAssessmentQuestions(fd, form ? {form} : undefined);
+        if (qs.length) {
+          const vr = evaluateAssessmentReadiness(qs, {
+            subject: pol?.subject || fd?.subject || row.title || '',
+            subjectId: pol?.subjectId || fd?.subjectId || '',
+            grade: pol?.grade || fd?.grade || '',
+            gradeId: pol?.gradeId || fd?.gradeId || '',
+            language: pol?.language || fd?.language || '',
+            sourceText: pol?.sourceText || fd?.sourceText || '',
+          });
+          if (vr.hasCriticalErrors) {
+            throw new WisaaError(422, 'critical_question_errors', errMsg, {exportReady: false, criticalErrors: vr.criticalErrors});
+          }
+        }
+        return {fd: fd || {}, pol: pol || {}};
+      };
+      if (sub === 'share-state' && method === 'POST') {
+        const a = await teacher(request, env, ctx, previous, true);
+        const b = await readJson(request, 8192);
+        const act = String(b?.action || '').trim().toLowerCase();
+        if (act === 'assign' || act === 'publish' || b?.status === 'assigned') {
+          checkRowReadiness(await loadOwnedAsm(a), 'لا يمكن إسناد الاختبار للطلاب لوجود أخطاء حرجة في الأسئلة؛ صحّح الأخطاء أولًا.');
+        }
+        return jsonRes(await assessments.updateAssessmentShareState(db, a, asmId, b, nowMs(request, env)));
+      }
+      if (sub === 'share-bundle-index' && method === 'GET') {
+        const a = await teacher(request, env, ctx, previous, false);
+        const row = await loadOwnedAsm(a);
+        let fd = {}, pol = {};
+        try { fd = row.forms_json ? JSON.parse(row.forms_json) : {}; } catch {}
+        try { pol = row.policy_json ? JSON.parse(row.policy_json) : {}; } catch {}
+        return jsonRes(assessments.buildShareBundleIndex({
+          id: row.id, title: row.title, shareCode: row.share_code, status: row.status,
+          version: Number(row.version) || 1,
+          durationMinutes: Number(pol.durationMinutes || fd.durationMinutes || 30),
+          policy: pol, forms: Array.isArray(fd.forms) ? fd.forms : [],
+        }, {origin: url.origin, now: nowMs(request, env)}));
+      }
+      if (sub === 'supplementary-paper.docx' && method === 'GET') {
+        const a = await teacher(request, env, ctx, previous, false);
+        const row = await loadOwnedAsm(a);
+        const formCode = url.searchParams.get('form') || '';
+        let fd = {}, pol = {};
+        if (url.searchParams.get('preview') !== '1') {
+          ({fd, pol} = checkRowReadiness(row, 'لا يمكن تصدير الورقة المكملة النهائية لوجود أخطاء حرجة في الأسئلة؛ صحّح الأخطاء أولًا.', formCode));
+        } else {
+          try { fd = row.forms_json ? JSON.parse(row.forms_json) : {}; } catch {}
+          try { pol = row.policy_json ? JSON.parse(row.policy_json) : {}; } catch {}
+        }
+        const pkg = formsBridge.buildFormsInterchangePackage(fd, {
+          title: row.title || '', subject: pol.subject || fd.subject || '', grade: pol.grade || fd.grade || '',
+          formCode, teacherChoice: 'proceed_partial_with_supplementary_paper',
+        });
+        const bytes = formsBridge.buildSupplementaryPaperDocx(pkg, {
+          title: url.searchParams.get('title') || '',
+          schoolName: url.searchParams.get('schoolName') || '',
+        });
+        return binaryRes(bytes, DOCX, `wisaa-supplementary-paper-${row.id.slice(-8)}.docx`);
+      }
     }
     if (path === '/api/wisaa/analytics/connect-intervention' && method === 'POST') {
       const a = await teacher(request, env, ctx, previous, true);
@@ -1246,10 +1338,16 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     }
 
     // ---------- Microsoft Forms Bridge & Drift Guard (J07) ----------
-    if (path === '/api/wisaa/forms/export-package' && method === 'POST') {
+    if ((path === '/api/wisaa/forms/export-package' || path === '/api/wisaa/forms/supplementary-paper.docx') && method === 'POST') {
       const b = await readJson(request, 512 * 1024);
+      const rawChoice = String(b.teacherChoice || '').trim();
+      const normChoice = rawChoice === 'partial_plus_supplementary_paper'
+        ? 'proceed_partial_with_supplementary_paper'
+        : rawChoice;
+      const isSuppRoute = path === '/api/wisaa/forms/supplementary-paper.docx';
       const pkg = formsBridge.buildFormsInterchangePackage(b.assessment || b.questions || b, {
         title: b.title || '', subject: b.subject || '', grade: b.grade || '', formCode: b.formCode || '',
+        teacherChoice: normChoice || (isSuppRoute ? 'proceed_partial_with_supplementary_paper' : ''),
       });
       const isDraftPreview = b.preview === true || b.draftPreview === true || b.allowDraftPreview === true;
       const srcQs = collectAssessmentQuestions(b);
@@ -1265,14 +1363,56 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
           throw new WisaaError(422, 'critical_question_errors', 'لا يمكن تصدير حزمة Forms النهائية لوجود أخطاء حرجة في الأسئلة؛ صحّحها أولًا.', {exportReady: false, criticalErrors: readiness.criticalErrors});
         }
       }
+      if (isSuppRoute) {
+        const bytes = formsBridge.buildSupplementaryPaperDocx(pkg, {
+          title: b.supplementaryTitle || '', schoolName: b.schoolName || '', includeMappingTable: b.includeMappingTable !== false,
+        });
+        return binaryRes(bytes, DOCX, 'supplementary-paper.docx');
+      }
       const fmt = url.searchParams.get('format') || b.format || 'json';
       if (fmt === 'docx') return binaryRes(pkg.docxBytes, DOCX, pkg.docxFilename);
       if (fmt === 'zip') {
-        const z = buildZip([
+        const man = pkg.manifest;
+        const isPartial = Boolean(man.partialExport || (man.counts?.excludedWithNotice || 0) > 0);
+        const needsChoice = Boolean(man.teacherDecisionRequired || isPartial || (man.counts?.convertedWithReview || 0) > 0);
+        const allowedZipChoices = isPartial
+          ? ['proceed_partial_with_supplementary_paper', 'proceed_partial_acknowledge_loss']
+          : ['converted_review_acknowledged', 'proceed_partial_with_supplementary_paper', 'proceed_partial_acknowledge_loss'];
+        if (needsChoice && !allowedZipChoices.includes(normChoice)) {
+          throw new WisaaError(
+            422,
+            'teacher_choice_required',
+            isPartial
+              ? 'هذا التصدير جزئي ويستبعد أسئلة غير مدعومة في Forms؛ يلزم اختيار المعلم الصريح (teacherChoice) قبل تنزيل حزمة ZIP.'
+              : 'يحتوي الاختبار على أسئلة محوّلة تتطلب مراجعة في Forms؛ يلزم تأكيد المعلم الصريح (teacherChoice) قبل تنزيل حزمة ZIP.',
+            {
+              teacherDecisionRequired: true,
+              partialExport: isPartial,
+              allowedChoices: isPartial
+                ? ['proceed_partial_with_supplementary_paper', 'partial_plus_supplementary_paper', 'proceed_partial_acknowledge_loss']
+                : ['converted_review_acknowledged'],
+              counts: man.counts,
+              pointsImpact: man.pointsImpact,
+            }
+          );
+        }
+        const suppMode = String(b.supplementaryMode || '').trim().toLowerCase();
+        const wantSupp = normChoice === 'proceed_partial_with_supplementary_paper'
+          || b.includeSupplementaryPaper === true
+          || suppMode === 'paper'
+          || suppMode === 'supplementary_paper'
+          || suppMode === 'include';
+        const zipFiles = [
           {name: pkg.docxFilename, content: pkg.docxBytes},
           {name: 'wisaa-forms-manifest.json', content: new TextEncoder().encode(JSON.stringify(pkg.manifest, null, 2))},
-        ]);
-        return binaryRes(z, 'application/zip', 'wisaa-forms-package.zip');
+        ];
+        if (wantSupp) {
+          const supplementaryPaperDocxBytes = formsBridge.buildSupplementaryPaperDocx(pkg, {
+            title: b.supplementaryTitle || '', schoolName: b.schoolName || '', includeMappingTable: b.includeMappingTable !== false,
+          });
+          zipFiles.push({name: 'supplementary-paper.docx', content: supplementaryPaperDocxBytes});
+        }
+        return binaryRes(buildZip(zipFiles), 'application/zip', 'wisaa-forms-package.zip');
       }
       return jsonRes({
         manifest: pkg.manifest,
@@ -1300,7 +1440,12 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     }
     if (path === '/api/wisaa/forms/drift-check' && method === 'POST') {
       const b = await readJson(request, 128 * 1024);
-      return jsonRes(formsBridge.detectFormsMapDrift(b.questionMap || [], b.headers || []));
+      return jsonRes(formsBridge.detectFormsMapDrift(b.questionMap || [], b.headers || [], {
+        expectedVersion: b.expectedVersion,
+        importedVersion: b.importedVersion,
+        importedQuestionIds: b.importedQuestionIds,
+        importedOptions: b.importedOptions,
+      }));
     }
 
     // ---------- Language Lab, 6-Stage Writing Coach & 3-Tier Differentiation (J10, J19) ----------
