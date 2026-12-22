@@ -5,11 +5,22 @@
 // Answer keys (`c`) never leave this module except via answerFor() (single-item check) and keyFor() (teacher export).
 import {CATALOG_UNITS, CATALOG_MODELS, CATALOG_ITEMS, CATALOG_PASSAGES} from './catalog-data.mjs';
 import {loadExpandedCatalog} from './catalog-expanded.mjs';
+import {
+  DEFAULT_SEMESTER_INDEX, ACTIVE_EDITION, SEMESTER_PROVEN, SEMESTER_UNKNOWN, SEMESTER_STALE,
+  SEMESTER_UNKNOWN_TAG, SEMESTER_STALE_TAG, SEMESTER_AR, PERIOD_AR,
+  buildSemesterIndex, semesterInfo, semesterMatch, semesterMatchLabel, migrateModel, revertModel,
+} from './catalog-semester.mjs';
 
 const EXP = loadExpandedCatalog();
 const NAFES_MODELS_NORM = CATALOG_MODELS.map(m => ({...m, examType: m.examType || 'nafes', durationMin: m.durationMin || Math.max(15, (m.count || 10) * 2)}));
-const ALL_MODELS = [...NAFES_MODELS_NORM, ...EXP.models];
+const RAW_ALL_MODELS = [...NAFES_MODELS_NORM, ...EXP.models];
+const ALL_MODELS = RAW_ALL_MODELS.map(m => migrateModel(m, DEFAULT_SEMESTER_INDEX));
 const ALL_UNITS = [...CATALOG_UNITS, ...EXP.units];
+export {
+  ACTIVE_EDITION, SEMESTER_PROVEN, SEMESTER_UNKNOWN, SEMESTER_STALE, SEMESTER_UNKNOWN_TAG, SEMESTER_STALE_TAG,
+  SEMESTER_AR, PERIOD_AR, DEFAULT_SEMESTER_INDEX, buildSemesterIndex, semesterInfo, semesterMatch, semesterMatchLabel,
+  migrateModel, revertModel,
+};
 
 export const STAGES = [
   {id: 'primary', ar: 'ابتدائي', full: 'المرحلة الابتدائية', tone: 'emerald', icon: 'star'},
@@ -182,7 +193,13 @@ export function modelSummary(m) {
     id: m.id, title: m.title, track: m.track || 'nafes', examType: m.examType || 'nafes', examTypeAr: EXAM_TYPE_AR[m.examType || 'nafes'] || '',
     durationMin: m.durationMin || Math.max(15, (m.count || 10) * 2), source: m.source || 'nafes_training_bank',
     gradeId: m.gradeId, gradeAr: m.gradeAr, stage: m.stage, subject: m.subject, subjectAr: m.subjectAr,
-    unitId: m.unitId, unitAr: m.unitAr, term: m.term, termAr: TERM_AR[m.term] || '', skills: m.skills || [], count: m.count,
+    unitId: m.unitId, unitAr: m.unitAr, term: m.term, termAr: TERM_AR[m.term] || '',
+    semester: m.semester ?? null, semesterStatus: m.semesterStatus || SEMESTER_UNKNOWN,
+    semesterTag: m.semesterTag || SEMESTER_UNKNOWN_TAG, semesterEdition: m.semesterEdition || null,
+    period: m.period ?? null, legacyTerm: m.legacyTerm ?? (Number(m.term) || null),
+    legacyTermMeaning: m.legacyTermMeaning || 'period_unverified',
+    humanExpertVerified: m.humanExpertVerified === true, isOfficialExam: false,
+    skills: m.skills || [], count: m.count,
     href: '/wisaa/model/' + encodeURIComponent(m.id),
   };
 }
@@ -386,4 +403,621 @@ export function buildForms(m, selectedIds, formCount = 1, {withKeys = false} = {
     forms.push({label: FORM_LABELS[f], questions});
   }
   return forms;
+}
+
+// ---------- Strict Scoped Bank Assembly (BANK-02 / BANK-03 / BANK-05) ----------
+const KNOWN_SUBJ_SET = new Set(SUBJECTS.map(s => s.id));
+const KNOWN_ET_SET = new Set(EXAM_TYPES.map(t => t.id));
+const BANK_STOP = new Set(['في', 'من', 'الي', 'علي', 'عن', 'مع', 'هذا', 'هذه', 'التي', 'الذي', 'اختبار', 'اختبارات', 'نموذج', 'نماذج', 'تدريب', 'سؤال', 'اسئله', 'ماده', 'الصف', 'صف'].map(normAr));
+const OPT_DEP_RE = /أيّ?\s*مما|ما\s*يلي|الآتي|التالي|الشكل|الرسم|النص|الفقرة|القطعة|الجدول|الصورة|المجاور|المقابل|أعلاه|أدناه|العبارات|الخيارات|which\s+of\s+the\s+following|according\s+to\s+the\s+(?:passage|text|figure|table)/i;
+const AR_NUM = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const clipS = (v, n) => String(v ?? '').trim().slice(0, n);
+
+function parseOrd123(v) {
+  if (v === undefined || v === null || v === '') return 0;
+  const n = Number(v);
+  if (n === 1 || n === 2 || n === 3) return n;
+  const s = normAr(v);
+  if (/^(?:1|اول|الاول|اولي|الاولي)$/.test(s) || /(?:فصل|فتره)\s*(?:ال)?اول/.test(s) || /(?:^|\s)ف\s*1(?:\s|$)/.test(s)) return 1;
+  if (/^(?:2|ثاني|الثاني|ثانيه|الثانيه)$/.test(s) || /(?:فصل|فتره)\s*(?:ال)?ثان/.test(s) || /(?:^|\s)ف\s*2(?:\s|$)/.test(s)) return 2;
+  if (/^(?:3|ثالث|الثالث|ثالثه|الثالثه)$/.test(s) || /(?:فصل|فتره)\s*(?:ال)?ثالث/.test(s) || /(?:^|\s)ف\s*3(?:\s|$)/.test(s)) return 3;
+  return 0;
+}
+
+function inferSpecSubj(t) {
+  if (!t) return '';
+  if (/(?:^|\s)كمي(?:\s|$)/.test(t)) return 'qudrat_quant';
+  if (/(?:^|\s)لفظي(?:\s|$)/.test(t)) return 'qudrat_verbal';
+  if (/تحصيلي/.test(t) && /ادبي/.test(t)) return 'tahsili_lit';
+  if (/تحصيلي/.test(t) && /علمي/.test(t)) return 'tahsili_sci';
+  if (/(?:^|\s)(?:step|ستيب)(?:\s|$)/.test(t)) return 'step_en';
+  if (/تربوي|رخصه/.test(t)) return 'pedagogy';
+  if (/موهبه|مرونه/.test(t)) return 'mawhiba_logic';
+  return '';
+}
+
+function inferGradeLoose(text) {
+  const g = gradeFromText(text);
+  if (g) return g;
+  const t = normAr(text);
+  if (!t) return '';
+  if (/رابع/.test(t) && !/متوسط|ثانوي/.test(t)) return 'p4';
+  if (/خامس/.test(t) && !/متوسط|ثانوي/.test(t)) return 'p5';
+  if (/سادس/.test(t) && !/متوسط|ثانوي/.test(t)) return 'p6';
+  const m = /(?:^|\s)([1-6])\s*(ب|م|ث)(?:\s|$)/.exec(t);
+  if (m) {
+    const id = (m[2] === 'ب' ? 'p' : m[2] === 'م' ? 'm' : 's') + m[1];
+    if (gradeById(id)) return id;
+  }
+  return '';
+}
+
+function inferSubjLoose(text) {
+  const t = normAr(text);
+  return inferSpecSubj(t) || subjectFromText(t) || (/(?:^|\s)انقليزيه?(?:\s|$)|(?:^|\s)انكليزيه?(?:\s|$)/.test(t) ? 'english' : '');
+}
+
+function resolveExamType(raw, combinedNorm) {
+  const r = clipS(raw, 32).toLowerCase();
+  const check = s => {
+    if (/نهايي|ختامي/.test(s)) return 'final';
+    if (/مركزي/.test(s)) return 'central';
+    if (/تشخيصي|فاقد|تاسيسي|قبلي/.test(s)) return 'diagnostic';
+    if (/فتري|نصفي|منتصف\s*الفصل/.test(s)) return 'midterm';
+    if (/قصير/.test(s)) return 'quiz';
+    if (/وحده/.test(s)) return 'unit';
+    if (/نافس/.test(s)) return 'nafes';
+    if (/قدرات|كمي|لفظي/.test(s)) return 'qudrat';
+    if (/تحصيلي/.test(s)) return 'tahsili';
+    if (/step|ستيب/.test(s)) return 'step';
+    if (/رخصه|مهنيه|تربوي/.test(s)) return 'license';
+    if (/موهبه|موهوبين/.test(s)) return 'mawhiba';
+    if (/دور\s*ثان|مكمل|second/.test(s)) return 'second_round';
+    if (/(?:^|\s)استماع(?:\s|$)|listening/.test(s) && !/step|ستيب/.test(s)) return 'listening';
+    return '';
+  };
+  if (r) return KNOWN_ET_SET.has(r) ? r : (check(normAr(r)) || r);
+  return check(combinedNorm);
+}
+
+function subjMatches(mSubj, tSubj, tEt) {
+  if (!tSubj || mSubj === tSubj) return true;
+  if (tEt === 'step' && ((tSubj === 'english' && mSubj === 'step_en') || (tSubj === 'step_en' && mSubj === 'english'))) return true;
+  if (tEt === 'qudrat' && ((tSubj === 'math' && mSubj === 'qudrat_quant') || (tSubj === 'qudrat_quant' && mSubj === 'math'))) return true;
+  if (tEt === 'qudrat' && ((tSubj === 'reading' && mSubj === 'qudrat_verbal') || (tSubj === 'qudrat_verbal' && mSubj === 'reading'))) return true;
+  return false;
+}
+
+function normBankTypes(rawTypes) {
+  const valid = new Set(['mcq', 'true_false', 'short_answer', 'fill_blank']);
+  const arr = Array.isArray(rawTypes) ? rawTypes : (typeof rawTypes === 'string' && rawTypes ? [rawTypes] : []);
+  const out = [...new Set(arr.map(t => String(t || '').trim().toLowerCase()).filter(t => valid.has(t)))];
+  return out.length ? out : ['mcq'];
+}
+
+function countUniqueCandidates(models) {
+  const seen = new Set();
+  for (const m of models) {
+    for (const id of (m.items || [])) {
+      const it = fullItem(id, m);
+      if (it?.q && Array.isArray(it.o) && it.o.length >= 2 && Number.isInteger(it.c) && it.c >= 0 && it.c < it.o.length) {
+        seen.add(`${it.p || ''}|${normAr(it.q)}`);
+      }
+    }
+  }
+  return seen.size;
+}
+
+/**
+ * Strict, semester-honest catalog bank assembly (BANK-02 / BANK-03 / BANK-05).
+ * - Never leaks grade, stage, subject, examType, track, or wrong question type.
+ * - Never infers semester from `period`, legacy `term`, or `examType: 'final'`.
+ * - When `semester` (1|2) is requested, ONLY items proven for that semester & active edition are returned
+ *   by default; unproven legacy models are reported as `unverifiedCandidatesCount` with explicit teacher
+ *   options (requiring `allowUnverifiedSemester: true` to inspect them manually).
+ */
+export function collectCatalogBankResult(params = {}, opts = {}) {
+  const {
+    subject = '', grade = '', gradeId = '', subjectId = '', topic = '', count: rawCount = 5,
+    types: rawTypes = ['mcq'], examType = '', term = 0, period = 0, semester = 0,
+    unitId = '', unitIds = [], stage = '', track = '',
+    allowUnverifiedSemester = false, includeUnverifiedSemester = false, edition = '', activeEdition = '',
+  } = params;
+  const count = Number.isFinite(Number(rawCount)) && Number(rawCount) >= 1 ? Math.min(30, Math.round(Number(rawCount))) : 5;
+  const types = normBankTypes(rawTypes);
+  const allowUnverified = Boolean(allowUnverifiedSemester || includeUnverifiedSemester || opts.allowUnverifiedSemester);
+  const effEdition = clipS(opts.activeEdition ?? (activeEdition || edition), 16);
+  const semIndex = opts.semesterIndex || (effEdition ? {byKey: DEFAULT_SEMESTER_INDEX.byKey, activeEdition: effEdition} : DEFAULT_SEMESTER_INDEX);
+  const poolModels = Array.isArray(opts.models) ? opts.models : ALL_MODELS;
+
+  const combined = [subject, grade, topic].filter(Boolean).join(' ');
+  const combinedNorm = normAr(combined);
+  const topicNorm = normAr(topic);
+
+  const rawStage = clipS(stage, 24).toLowerCase();
+  const stageNorm = normAr(stage);
+  let targetStage = ['primary', 'middle', 'secondary'].includes(rawStage) ? rawStage
+    : (/ابتدايي/.test(stageNorm) ? 'primary' : /متوسط/.test(stageNorm) ? 'middle' : /ثانوي|مسارات/.test(stageNorm) ? 'secondary' : '');
+
+  const rawGradeStr = clipS(gradeId || grade, 64);
+  const rawGradeLow = rawGradeStr.toLowerCase();
+  const isWildcardGrade = !rawGradeStr || /^(?:all|any|عام|الكل|جميع الصفوف|كل الصفوف)$/.test(rawGradeLow);
+  let targetGradeId = '';
+  let unrecognizedScope = false;
+  if (!isWildcardGrade) {
+    if (/^[pms][1-6]$/.test(rawGradeLow)) targetGradeId = rawGradeLow;
+    else {
+      const gi = inferGradeLoose(rawGradeStr);
+      if (gi) targetGradeId = gi;
+      else if (/ابتدايي/.test(normAr(rawGradeStr))) targetStage = targetStage || 'primary';
+      else if (/متوسط/.test(normAr(rawGradeStr))) targetStage = targetStage || 'middle';
+      else if (/ثانوي|مسارات/.test(normAr(rawGradeStr))) targetStage = targetStage || 'secondary';
+      else unrecognizedScope = true;
+    }
+  } else {
+    targetGradeId = inferGradeLoose(combined);
+  }
+  if (!targetStage && !targetGradeId) {
+    if (/ابتدايي/.test(combinedNorm)) targetStage = 'primary';
+    else if (/متوسط/.test(combinedNorm)) targetStage = 'middle';
+    else if (/ثانوي|مسارات/.test(combinedNorm)) targetStage = 'secondary';
+  }
+
+  const rawSubjStr = clipS(subjectId || subject, 64);
+  const rawSubjLow = rawSubjStr.toLowerCase();
+  const isWildcardSubj = !rawSubjStr || /^(?:all|any|عام|الكل|جميع المواد)$/.test(rawSubjLow);
+  let targetSubjectId = '';
+  if (!isWildcardSubj) {
+    if (KNOWN_SUBJ_SET.has(rawSubjLow)) targetSubjectId = rawSubjLow;
+    else {
+      targetSubjectId = inferSubjLoose(rawSubjStr);
+      if (!targetSubjectId) unrecognizedScope = true;
+    }
+  } else {
+    targetSubjectId = inferSubjLoose(combined);
+  }
+
+  const targetExamType = resolveExamType(examType, combinedNorm);
+  const targetTrack = clipS(track, 24).toLowerCase();
+  const targetUnitSet = new Set([
+    ...(unitId ? [clipS(unitId, 64)] : []),
+    ...(Array.isArray(unitIds) ? unitIds.map(u => clipS(u, 64)) : []),
+  ].filter(Boolean));
+
+  // Strict separation: explicitPeriod vs explicitSemester vs legacyTerm (NEVER infer semester from period, term, or "final"!)
+  let explicitPeriod = parseOrd123(period);
+  if (!explicitPeriod && /(?:^|\s)(?:ال)?فتره\s*(?:ال)?(?:اولي|ثانيه|ثالثه|1|2|3)(?:\s|$)/.test(topicNorm)) {
+    explicitPeriod = parseOrd123(topicNorm);
+  }
+  let explicitSemester = parseOrd123(semester);
+  if (explicitSemester === 3) explicitSemester = 0; // Saudi 1447H active curriculum is 2 semesters (1|2)
+  if (!explicitSemester && /(?:^|\s)(?:(?:ال)?فصل(?:\s*(?:ال)?دراسي)?\s*(?:ال)?(?:اول|ثاني|1|2)|ف\s*[12])(?:\s|$)/.test(topicNorm)) {
+    const parsed = parseOrd123(topicNorm);
+    if (parsed === 1 || parsed === 2) explicitSemester = parsed;
+  }
+  const legacyTerm = (!explicitPeriod && !explicitSemester) ? parseOrd123(term) : 0;
+
+  const hasHardScope = Boolean(
+    targetGradeId || targetSubjectId || targetExamType || targetStage
+    || (targetTrack && targetTrack !== 'all') || targetUnitSet.size
+    || explicitPeriod || explicitSemester || legacyTerm || unrecognizedScope
+  );
+
+  const scope = {
+    gradeId: targetGradeId || null,
+    stage: targetStage || null,
+    subject: targetSubjectId || null,
+    examType: targetExamType || null,
+    track: (targetTrack && targetTrack !== 'all') ? targetTrack : null,
+    unitIds: [...targetUnitSet],
+    period: explicitPeriod || null,
+    semester: explicitSemester || null,
+    edition: semIndex.activeEdition || ACTIVE_EDITION,
+    ...(legacyTerm ? {legacyTerm} : {}),
+  };
+
+  const makeTeacherOptions = (deficit, unverifiedCnt, staleCnt) => {
+    const optsOut = [];
+    if (unverifiedCnt > 0 && !allowUnverified && explicitSemester) {
+      optsOut.push({
+        action: 'review_unverified_candidates',
+        requiresTeacherApproval: true,
+        candidateCount: unverifiedCnt,
+        labelAr: `معاينة ${AR_NUM(unverifiedCnt)} سؤالًا من نماذج غير موثّقة فصليًا للمراجعة اليدوية فقط (بموافقة المعلم)`,
+      });
+    }
+    if (staleCnt > 0 && explicitSemester) {
+      optsOut.push({
+        action: 'update_curriculum_edition_mapping',
+        requiresTeacherApproval: true,
+        staleCount: staleCnt,
+        labelAr: `تحديث ربط طبعة المنهج (${AR_NUM(staleCnt)} سؤالًا مرتبطًا بطبعة أقدم)`,
+      });
+    }
+    if (deficit > 0) {
+      optsOut.push({
+        action: 'authorised_verified_completion',
+        requiresTeacherApproval: true,
+        deficit,
+        labelAr: `طلب إكمال مدقّق ومأذون للعجز (${AR_NUM(deficit)} سؤالًا) عبر التوليد الموثّق أو الاستيراد`,
+      });
+      optsOut.push({
+        action: 'adjust_constraints',
+        requiresTeacherApproval: true,
+        labelAr: 'تعديل قيود العدد أو الفصل أو الوحدات بموافقة المعلم',
+      });
+    }
+    return optsOut;
+  };
+
+  const emptyResult = (extra = {}) => {
+    const unv = extra.unverifiedCandidatesCount || 0;
+    const stl = extra.staleCandidatesCount || 0;
+    const semUnv = Boolean(explicitSemester);
+    const semSt = stl > 0 ? SEMESTER_STALE : SEMESTER_UNKNOWN;
+    return {
+      questions: [],
+      matchedCount: 0,
+      requestedCount: count,
+      deficit: count,
+      complete: false,
+      isPartial: true,
+      coverageSufficient: false,
+      coverageGapStatus: 'OPEN',
+      hasHardScope,
+      excludedMissingPassage: 0,
+      ...(legacyTerm ? {termInterpretedAs: 'period'} : {}),
+      ...(semUnv ? {semesterUnverified: true} : {}),
+      semesterStatus: semSt,
+      semesterTag: stl > 0 ? SEMESTER_STALE_TAG : SEMESTER_UNKNOWN_TAG,
+      semesterMatchLabel: null,
+      unverifiedCandidatesCount: unv,
+      unverifiedCandidateModelIds: extra.unverifiedCandidateModelIds || [],
+      staleCandidatesCount: stl,
+      teacherOverrideApplied: null,
+      teacherActionOptions: makeTeacherOptions(count, unv, stl),
+      scope,
+      ...extra,
+    };
+  };
+
+  if (unrecognizedScope) return emptyResult();
+
+  const qTokens = combinedNorm.split(' ').filter(t => t && t.length >= 2 && !BANK_STOP.has(t)).map(stripAl);
+  if (!qTokens.length && !hasHardScope) return emptyResult();
+  const topicTokens = topicNorm.split(' ').filter(t => t.length >= 2 && !BANK_STOP.has(t)).map(stripAl);
+
+  // HARD SCOPE FILTER — zero cross-grade, cross-subject, wrong-examType, or reassessment leaks
+  let scopedModels = [];
+  for (const m of poolModels) {
+    if (!m || m.source === 'reassessment' || /reassess/i.test(String(m.id || ''))) continue;
+    if (targetGradeId && m.gradeId !== targetGradeId) continue;
+    if (targetStage && !targetGradeId && m.stage !== targetStage) continue;
+    if (targetSubjectId && !subjMatches(m.subject, targetSubjectId, targetExamType)) continue;
+    if (targetExamType && m.examType !== targetExamType) continue;
+    if (targetTrack && targetTrack !== 'all' && m.track !== targetTrack) continue;
+    if (targetUnitSet.size && !targetUnitSet.has(m.unitId)) continue;
+    if (explicitPeriod && Number(m.term) !== explicitPeriod) continue;
+    scopedModels.push(m);
+  }
+
+  let periodMismatch = false;
+  let availablePeriods = [];
+  if (legacyTerm && scopedModels.length) {
+    const exactTermModels = scopedModels.filter(m => Number(m.term) === legacyTerm);
+    if (exactTermModels.length) scopedModels = exactTermModels;
+    else {
+      periodMismatch = true;
+      availablePeriods = [...new Set(scopedModels.map(m => Number(m.term)).filter(Boolean))].sort((a, b) => a - b);
+    }
+  }
+
+  if (!scopedModels.length) return emptyResult();
+
+  // Partition by proven semester when explicitSemester is requested
+  let eligible = scopedModels;
+  const provenModels = [];
+  const unverifiedModels = [];
+  const staleModels = [];
+  if (explicitSemester) {
+    for (const m of scopedModels) {
+      const mInfo = semesterInfo(m, null, semIndex);
+      const sm = semesterMatch(mInfo, explicitSemester);
+      if (sm === 'match') provenModels.push(m);
+      else if (sm === 'mismatch') continue; // strictly exclude models proven for the OTHER semester
+      else if (sm === 'stale') {
+        if (mInfo.staleSemester === explicitSemester || (Array.isArray(mInfo.staleSharedSemesters) && mInfo.staleSharedSemesters.includes(explicitSemester))) {
+          staleModels.push(m);
+        }
+      } else unverifiedModels.push(m);
+    }
+    eligible = allowUnverified ? [...provenModels, ...unverifiedModels] : provenModels;
+  }
+
+  const unverifiedCandidatesCount = countUniqueCandidates(unverifiedModels);
+  const unverifiedCandidateModelIds = unverifiedModels.map(m => m.id);
+  const staleCandidatesCount = countUniqueCandidates(staleModels);
+
+  if (!eligible.length) {
+    return emptyResult({
+      unverifiedCandidatesCount,
+      unverifiedCandidateModelIds,
+      staleCandidatesCount,
+      ...(periodMismatch ? {periodMismatch: true, availablePeriods} : {}),
+    });
+  }
+
+  const scoredModels = [];
+  for (const m of eligible) {
+    const hay = normAr([m.title, m.subjectAr, m.gradeAr, m.unitAr, ...(m.skills || [])].join(' '));
+    const unitNorm = normAr(m.unitAr);
+    const mInfo = semesterInfo(m, null, semIndex);
+    let sc = hasHardScope ? 10 : 0;
+    if (explicitSemester && semesterMatch(mInfo, explicitSemester) === 'match') sc += 30;
+    else if (!explicitSemester && mInfo.status === SEMESTER_PROVEN) sc += 4;
+    if (legacyTerm && Number(m.term) === legacyTerm) sc += 6;
+    if (topicNorm && unitNorm && (unitNorm.includes(topicNorm) || topicNorm.includes(unitNorm))) sc += 16;
+    for (const tk of topicTokens) {
+      if (unitNorm.includes(tk)) sc += 7;
+      else if (hay.includes(tk)) sc += 4;
+    }
+    for (const tk of qTokens) if (hay.includes(tk)) sc += 1;
+    if (sc > 0) scoredModels.push({m, sc});
+  }
+  scoredModels.sort((a, b) => b.sc - a.sc || a.m.id.localeCompare(b.m.id));
+
+  const wantsMcq = types.includes('mcq');
+  const wantsTf = types.includes('true_false');
+  const wantsShort = types.includes('short_answer');
+  const wantsFill = types.includes('fill_blank');
+
+  const rawPicked = [];
+  const seen = new Set();
+  let excludedMissingPassage = 0;
+
+  const tryTakeItem = (m, itemId) => {
+    if (rawPicked.length >= count) return;
+    const it = fullItem(itemId, m);
+    if (!it || !it.q || !Array.isArray(it.o) || it.o.length < 2) return;
+    if (!Number.isInteger(it.c) || it.c < 0 || it.c >= it.o.length) return;
+    const iInfo = semesterInfo(m, itemId, semIndex, it);
+    if (explicitSemester) {
+      const im = semesterMatch(iInfo, explicitSemester);
+      if (im === 'mismatch') return;
+      if (im !== 'match' && !allowUnverified) return;
+    }
+    const canConvert = !it.p && !it.img && !OPT_DEP_RE.test(it.q);
+    if (!wantsMcq && !canConvert) return; // Never leak mcq when teacher excluded mcq
+    const key = `${it.p || ''}|${normAr(it.q)}`;
+    if (seen.has(key)) return;
+    let ps = null;
+    if (it.p) {
+      ps = passageById(it.p, m);
+      if (!ps || !String(ps.text || '').trim()) {
+        excludedMissingPassage += 1;
+        return;
+      }
+    }
+    seen.add(key);
+    rawPicked.push({m, itemId, it, ps, iInfo});
+  };
+
+  for (const {m} of scoredModels.slice(0, 30)) {
+    const ids = Array.isArray(m.items) ? m.items : [];
+    for (let idx = 0; idx < ids.length && rawPicked.length < count; idx++) {
+      const itemId = ids[idx];
+      const before = rawPicked.length;
+      tryTakeItem(m, itemId);
+      if (rawPicked.length > before) {
+        const taken = rawPicked[rawPicked.length - 1];
+        if (taken.it.p) {
+          for (let j = idx + 1; j < ids.length && rawPicked.length < count; j++) {
+            const sib = fullItem(ids[j], m);
+            if (sib && sib.p === taken.it.p) tryTakeItem(m, ids[j]);
+          }
+        }
+      }
+    }
+    if (rawPicked.length >= count) break;
+  }
+
+  // Keep shared-passage items strictly consecutive
+  const grouped = [];
+  const placed = new Set();
+  for (let i = 0; i < rawPicked.length; i++) {
+    if (placed.has(i)) continue;
+    placed.add(i);
+    grouped.push(rawPicked[i]);
+    const pid = rawPicked[i].it.p;
+    if (pid) {
+      for (let j = i + 1; j < rawPicked.length; j++) {
+        if (!placed.has(j) && rawPicked[j].it.p === pid) {
+          placed.add(j);
+          grouped.push(rawPicked[j]);
+        }
+      }
+    }
+  }
+
+  const out = [];
+  let hasUnverifiedItem = false;
+  let hasStaleItem = false;
+  let firstProvenInfo = null;
+
+  for (let idx = 0; idx < grouped.length; idx++) {
+    const {m, itemId, it, ps, iInfo} = grouped[idx];
+    if (iInfo.status === SEMESTER_PROVEN) { if (!firstProvenInfo) firstProvenInfo = iInfo; }
+    else if (iInfo.status === SEMESTER_STALE) hasStaleItem = true;
+    else hasUnverifiedItem = true;
+
+    const ansText = String(it.o[it.c]);
+    const canConvert = !it.p && !it.img && !OPT_DEP_RE.test(it.q);
+    const targetType = canConvert ? types[out.length % types.length] : 'mcq';
+    const baseMeta = {
+      catalogItemId: itemId,
+      modelId: m.id,
+      gradeId: m.gradeId || '',
+      subject: m.subject || '',
+      examType: m.examType || '',
+      term: Number(m.term) || 0,
+      period: null,
+      legacyTerm: m.legacyTerm ?? (Number(m.term) || null),
+      semester: iInfo.semester,
+      semesterStatus: iInfo.status,
+      semesterTag: iInfo.tag,
+      edition: iInfo.edition,
+      lessonAr: iInfo.lessonAr,
+      outcomeAr: iInfo.outcomeAr,
+      curriculumRef: iInfo.reference,
+      skillId: it.s || topic || m.unitAr || m.subjectAr,
+      difficulty: 'medium',
+      sourceType: 'catalog_bank',
+      humanExpertVerified: m.humanExpertVerified === true,
+      isOfficialExam: false,
+      ...(ps ? {passageId: it.p, passageTitle: ps.title || '', passage: ps.text} : {}),
+      ...(it.img ? {media: {type: 'image', src: normImgUrl(it.img), alt: it.alt || 'شكل توضيحي'}} : {}),
+    };
+
+    if (canConvert && targetType === 'fill_blank' && wantsFill && ansText.length <= 40) {
+      out.push({
+        id: `bank_q_${out.length + 1}_${itemId}`, type: 'fill_blank',
+        stem: `أكمل الفراغ بالإجابة الدقيقة: ${it.q.replace(/[؟?]\s*$/, '')} = ____`,
+        options: [], answerKey: ansText,
+        explanation: it.e || `من بنك وِساع (${m.gradeAr} — ${m.subjectAr}).`,
+        ...baseMeta,
+      });
+    } else if (canConvert && targetType === 'short_answer' && wantsShort) {
+      out.push({
+        id: `bank_q_${out.length + 1}_${itemId}`, type: 'short_answer',
+        stem: it.q, options: [], answerKey: ansText,
+        explanation: it.e || `من بنك وِساع (${m.gradeAr} — ${m.subjectAr}).`,
+        ...baseMeta,
+      });
+    } else if (canConvert && targetType === 'true_false' && wantsTf && it.o.length >= 2) {
+      const altAns = String(it.o[(it.c + 1) % it.o.length]);
+      const isTrue = out.length % 2 === 0 || altAns === ansText;
+      const shownAns = isTrue ? ansText : altAns;
+      out.push({
+        id: `bank_q_${out.length + 1}_${itemId}`, type: 'true_false',
+        stem: `العبارة الآتية صحيحة: إجابة «${it.q.replace(/[؟?]\s*$/, '')}» هي «${shownAns}».`,
+        options: [{id: 'opt_1', text: 'صواب'}, {id: 'opt_2', text: 'خطأ'}],
+        answerKey: isTrue ? 'صواب' : 'خطأ', correctIndex: isTrue ? 0 : 1,
+        explanation: it.e || `الإجابة الصحيحة هي: ${ansText}.`,
+        ...baseMeta,
+      });
+    } else if (wantsMcq) {
+      out.push({
+        id: `bank_q_${out.length + 1}_${itemId}`, type: 'mcq',
+        stem: it.q,
+        options: it.o.slice(0, 6).map((text, oi) => ({id: `opt_${oi + 1}`, text: String(text)})),
+        answerKey: ansText, correctIndex: it.c,
+        explanation: it.e || `سؤال موثّق من بنك وِساع (${m.gradeAr} — ${m.subjectAr}).`,
+        ...baseMeta,
+      });
+    } else if (wantsShort && canConvert) {
+      out.push({
+        id: `bank_q_${out.length + 1}_${itemId}`, type: 'short_answer',
+        stem: it.q, options: [], answerKey: ansText,
+        explanation: it.e || `من بنك وِساع (${m.gradeAr} — ${m.subjectAr}).`,
+        ...baseMeta,
+      });
+    }
+  }
+
+  const allProven = out.length > 0 && !hasUnverifiedItem && !hasStaleItem;
+  const semesterUnverified = Boolean(explicitSemester && !allProven);
+  const semesterStatus = allProven ? SEMESTER_PROVEN : (hasStaleItem ? SEMESTER_STALE : SEMESTER_UNKNOWN);
+  const semesterTag = allProven && explicitSemester ? `semester:${explicitSemester}` : (semesterStatus === SEMESTER_STALE ? SEMESTER_STALE_TAG : SEMESTER_UNKNOWN_TAG);
+  const matchLabel = explicitSemester && allProven ? semesterMatchLabel(firstProvenInfo, explicitSemester) : null;
+  const deficit = Math.max(0, count - out.length);
+  const complete = out.length >= count;
+  const coverageSufficient = Boolean(complete && !semesterUnverified);
+  const coverageGapStatus = coverageSufficient ? 'PROVEN_COMPLETE' : (out.length > 0 ? 'PARTIAL' : 'OPEN');
+
+  return {
+    questions: out,
+    matchedCount: out.length,
+    requestedCount: count,
+    deficit,
+    complete,
+    isPartial: !complete,
+    coverageSufficient,
+    coverageGapStatus,
+    hasHardScope,
+    excludedMissingPassage,
+    ...(legacyTerm ? {termInterpretedAs: 'period'} : {}),
+    ...(periodMismatch ? {periodMismatch: true, availablePeriods} : {}),
+    ...(semesterUnverified ? {semesterUnverified: true} : {}),
+    semesterStatus,
+    semesterTag,
+    semesterMatchLabel: matchLabel,
+    unverifiedCandidatesCount,
+    unverifiedCandidateModelIds,
+    staleCandidatesCount,
+    teacherOverrideApplied: allowUnverified && hasUnverifiedItem ? 'allow_unverified_semester' : null,
+    teacherActionOptions: makeTeacherOptions(deficit, unverifiedCandidatesCount, staleCandidatesCount),
+    scope,
+  };
+}
+
+export function collectCatalogBankQuestions(params, opts) {
+  return collectCatalogBankResult(params, opts).questions;
+}
+
+export function buildBankNote(res) {
+  const parts = [];
+  if (res.matchedCount === 0) {
+    if (res.scope?.semester && res.unverifiedCandidatesCount > 0) {
+      parts.push(`لا تتوفر أسئلة مُثبَتة فصليًا لـ${SEMESTER_AR[res.scope.semester]} في هذا النطاق (العجز ${AR_NUM(res.deficit)} من أصل ${AR_NUM(res.requestedCount)}). تتوفر ${AR_NUM(res.unverifiedCandidatesCount)} أسئلة غير موثّقة فصليًا ولا تُعرض كمطابقة للفصل إلا بموافقة المعلم للمراجعة اليدوية.`);
+    } else if (res.scope?.semester && res.staleCandidatesCount > 0) {
+      parts.push(`الأسئلة المتوفرة (${AR_NUM(res.staleCandidatesCount)}) مرتبطة بطبعة منهج سابقة وتحتاج تحديثًا لطبعة ${res.scope.edition}هـ قبل اعتبارها مطابقة للفصل.`);
+    } else {
+      parts.push(`لم نجد أسئلة مطابقة لهذا النطاق في بنك وِساع (العجز ${AR_NUM(res.deficit)} من أصل ${AR_NUM(res.requestedCount)}) — لم يُستبدل النطاق بصف أو مادة أو نوع آخر.`);
+    }
+  } else if (res.deficit > 0) {
+    parts.push(`وجدنا ${AR_NUM(res.matchedCount)} أسئلة مطابقة من بنك وِساع — ينقصك ${AR_NUM(res.deficit)} سؤالًا لاستكمال الطلب (لا يُعدّ النموذج الجزئي مطابقة كاملة).`);
+  } else if (res.semesterMatchLabel) {
+    parts.push(`تم التجميع الدقيق لـ ${AR_NUM(res.matchedCount)} سؤالًا (${res.semesterMatchLabel}) من بنك وِساع التدريبي — راجعها ويمكنك التعديل فورًا.`);
+  } else {
+    parts.push(`تم التجميع الدقيق لـ ${AR_NUM(res.matchedCount)} سؤالًا مطابقًا من بنك وِساع — يمكنك مراجعة وتعديل أي سؤال فورًا.`);
+  }
+  if (res.semesterUnverified && res.matchedCount > 0) {
+    parts.push('تنبيه: النماذج المعروضة غير موثّقة فصليًا (وسم semester:unknown؛ حقل term القديم يمثّل الفترة فقط) ويحتاج توافقها مع الفصل المحدد إلى مراجعة المعلم.');
+  }
+  if (res.periodMismatch && res.availablePeriods?.length) {
+    parts.push(`ملاحظة: فُسّر term كفترة؛ النماذج المتوفرة في هذا النطاق مصنفة للفترة (${res.availablePeriods.map(AR_NUM).join('، ')}).`);
+  }
+  if (res.excludedMissingPassage > 0) {
+    parts.push(`تم استبعاد ${AR_NUM(res.excludedMissingPassage)} سؤالًا لعدم توفر النص القرائي المرتبط به.`);
+  }
+  return parts.join(' ');
+}
+
+export function bankResponsePayload(bankRes) {
+  return {
+    ok: true,
+    questions: bankRes.questions,
+    source: 'catalog_bank',
+    matchedCount: bankRes.matchedCount,
+    requestedCount: bankRes.requestedCount,
+    deficit: bankRes.deficit,
+    complete: bankRes.complete,
+    isPartial: bankRes.isPartial,
+    coverageSufficient: bankRes.coverageSufficient,
+    coverageGapStatus: bankRes.coverageGapStatus,
+    ...(bankRes.excludedMissingPassage ? {excludedMissingPassage: bankRes.excludedMissingPassage} : {}),
+    ...(bankRes.termInterpretedAs ? {termInterpretedAs: bankRes.termInterpretedAs} : {}),
+    ...(bankRes.periodMismatch ? {periodMismatch: true, availablePeriods: bankRes.availablePeriods} : {}),
+    ...(bankRes.semesterUnverified ? {semesterUnverified: true} : {}),
+    semesterStatus: bankRes.semesterStatus,
+    semesterTag: bankRes.semesterTag,
+    semesterMatchLabel: bankRes.semesterMatchLabel,
+    unverifiedCandidatesCount: bankRes.unverifiedCandidatesCount || 0,
+    ...(bankRes.unverifiedCandidateModelIds?.length ? {unverifiedCandidateModelIds: bankRes.unverifiedCandidateModelIds} : {}),
+    ...(bankRes.staleCandidatesCount ? {staleCandidatesCount: bankRes.staleCandidatesCount} : {}),
+    ...(bankRes.teacherOverrideApplied ? {teacherOverrideApplied: bankRes.teacherOverrideApplied} : {}),
+    ...(bankRes.teacherActionOptions?.length ? {teacherActionOptions: bankRes.teacherActionOptions} : {}),
+    scope: bankRes.scope,
+    note: buildBankNote(bankRes),
+  };
 }

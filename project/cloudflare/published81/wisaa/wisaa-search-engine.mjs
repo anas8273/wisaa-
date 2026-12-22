@@ -3,12 +3,15 @@
 // Lazily builds compact in-memory indexes at runtime (0 duplicated catalog JSON in worker.js).
 // Supports: full Arabic & Eastern/Persian digit normalization, short-stem-guarded prefix stripping,
 // Saudi grade/subject/term/tool synonym expansion, Damerau-Levenshtein typo tolerance + "didYouMean",
-// full 3,086-question stem search, 22-tool command search, initiatives, and WordLab topics.
+// full catalog question-stem search, 22-tool command search, initiatives, and WordLab topics.
 
 import {
   MODELS, STAGES, GRADES, SUBJECTS, EXAM_TYPES, EXAM_TYPE_AR, EXAM_TYPE_FULL_AR, TERM_AR,
-  fullItem, modelSummary, sourceLabelFor,
+  fullItem, modelSummary, sourceLabelFor, normAr,
 } from './catalog-lib.mjs';
+import {
+  DEFAULT_SEMESTER_INDEX, SEMESTER_PROVEN, semesterInfo, semesterMatch, semesterMatchLabel,
+} from './catalog-semester.mjs';
 import {FLAGSHIP_INITIATIVES} from './initiatives-data.mjs';
 import {WORD_TOPICS} from './wordlab-words.mjs';
 
@@ -208,6 +211,7 @@ function parseIntentCore(rawQuery) {
   return {
     norm, tokens, gradeId, gradeLabel, stageId, stageLabel, subjectId, subjectLabel,
     examType, term, termLabel, kind, semester, period, examRound, deliveryMode,
+    questionCount, totalPoints, variants, includeKey,
     _t: {totalPoints, questionCount, variants, includeKey, track, edition, semesters, periods, examRounds, matchedGrades, matchedExamTypes, includeKeyConflict},
   };
 }
@@ -272,19 +276,92 @@ function applyTypoCorrection(q, pairs, idx, hasDirectHit) {
   return {didYouMean: correctedStr, effQuery: correctedStr, pairs: tokenizeSearch(correctedStr, {dropGeneric: true}).map(tok => ({tok, stem: stemArToken(tok)}))};
 }
 
-function buildHonestNotices(effIntent, models) {
+const AR_DIG = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+function buildHonestNotices(effIntent, models, {requestedCount = null, poolModels = null} = {}) {
   const notices = [], hasModels = models.length > 0;
-  const semesterUnverified = Boolean(effIntent.semester && (!hasModels || models.some(m => m.semester !== effIntent.semester)));
+  const reqSem = effIntent.semester === 1 || effIntent.semester === 2 ? effIntent.semester : null;
+  const reqCount = Number(requestedCount || effIntent.questionCount) || null;
+  const allScoped = Array.isArray(poolModels) ? poolModels : models;
+
+  const provenSemModels = reqSem
+    ? allScoped.filter(m => semesterMatch(semesterInfo(m, null, DEFAULT_SEMESTER_INDEX), reqSem) === 'match')
+    : [];
+  const semesterVerified = Boolean(reqSem && provenSemModels.length > 0 && models.length > 0
+    && models.every(m => semesterMatch(semesterInfo(m, null, DEFAULT_SEMESTER_INDEX), reqSem) === 'match'));
+  const semesterUnverified = Boolean(reqSem && !semesterVerified);
+  const semMatchLbl = semesterVerified ? semesterMatchLabel(semesterInfo(provenSemModels[0], null, DEFAULT_SEMESTER_INDEX), reqSem) : null;
+
   if (semesterUnverified) {
     const scope = [shortSubj(effIntent.subjectId), shortGrade(effIntent.gradeId)].filter(Boolean).join(' ');
     const lead = hasModels ? (scope ? `وجدنا نموذج ${scope}.` : 'وجدنا نموذجًا متاحًا.') : 'لم نجد نموذجًا مطابقًا للفصل.';
-    notices.push(`${lead} لم نتحقق من مطابقته ل${SEM_AR[effIntent.semester].slice(1)}. اختر وحدات الكتاب لنجهّز مسودة، أو اعرض النموذج المتاح للمراجعة.`);
+    notices.push(`${lead} لم نتحقق من مطابقته ل${SEM_AR[reqSem].slice(1)} (وسم semester:unknown). اختر وحدات الكتاب لنجهّز مسودة، أو اعرض النموذج المتاح للمراجعة.`);
   }
+
+  // BANK-05: Never present a 9-question model as a full match for a 20-question request.
+  const countPool = reqSem ? provenSemModels : allScoped;
+  const seenStems = new Set();
+  for (const m of countPool) {
+    for (const id of (m.items || [])) {
+      const it = fullItem(id, m);
+      if (it?.q) seenStems.add(`${it.p || ''}|${normAr(it.q)}`);
+    }
+  }
+  const availableScopedItems = seenStems.size;
+  const bestSingleModelCount = countPool.reduce((mx, m) => Math.max(mx, Number(m.count) || 0), 0);
+  const singleModelFullMatch = reqCount ? bestSingleModelCount >= reqCount : null;
+  const poolCountSufficient = reqCount ? availableScopedItems >= reqCount : null;
+  const countDeficit = reqCount ? Math.max(0, reqCount - availableScopedItems) : 0;
+  let countNoticeAr = null;
+  if (reqCount) {
+    if (!poolCountSufficient) {
+      const avail = reqSem && !provenSemModels.length
+        ? 0
+        : (bestSingleModelCount || availableScopedItems);
+      countNoticeAr = avail > 0
+        ? `النموذج المتاح يضم ${AR_DIG(avail)} أسئلة فقط ولا يُعدّ مطابقة كاملة لطلب ${AR_DIG(reqCount)} سؤالًا (العجز ${AR_DIG(countDeficit)} سؤالًا). يمكنك الموافقة على تعديل القيود أو طلب إكمال مدقّق مأذون.`
+        : `لا توجد أسئلة موثّقة كافية لطلب ${AR_DIG(reqCount)} سؤالًا في هذا النطاق (العجز ${AR_DIG(countDeficit)} سؤالًا). يمكنك تعديل القيود أو طلب إكمال مدقّق بموافقة المعلم.`;
+      notices.push(countNoticeAr);
+    } else if (!singleModelFullMatch) {
+      countNoticeAr = `لا يوجد نموذج مفرد يضم ${AR_DIG(reqCount)} سؤالًا (أكبر نموذج مفرد ${AR_DIG(bestSingleModelCount)})، لكن يمكن تجميع ${AR_DIG(reqCount)} سؤالًا موثّقًا من النماذج المتاحة في النطاق نفسه.`;
+    }
+  }
+
   const listeningAudioMissing = Boolean(effIntent.deliveryMode === 'listening' && (!hasModels || models.some(m => !m.hasVerifiedAudio)));
   if (listeningAudioMissing) notices.push('تنبيه: النماذج المعروضة مكتوبة دون مقاطع صوتية محكّمة للاستماع.');
   const roundUnverified = Boolean(effIntent.examRound && effIntent.examRound !== 'first_round' && (!hasModels || models.some(m => m.examRound !== effIntent.examRound)));
   if (roundUnverified) notices.push(`تنبيه: النماذج المعروضة تدريبية وليست مُحقّقة كاختبار «${ROUND_AR[effIntent.examRound]}».`);
-  return {semesterUnverified, listeningAudioMissing, roundUnverified, noticeAr: notices.length ? notices.join(' ') : null};
+
+  // A warning never counts as coverage success!
+  const coverageSufficient = Boolean(hasModels && !semesterUnverified && (!reqCount || poolCountSufficient) && !listeningAudioMissing && !roundUnverified);
+  const teacherActionOptions = [];
+  if (countDeficit > 0 || semesterUnverified) {
+    teacherActionOptions.push(
+      {action: 'adjust_constraints', requiresTeacherApproval: true, labelAr: 'تعديل قيود العدد أو الفصل أو الوحدات بموافقة المعلم'},
+      {action: 'authorised_verified_completion', requiresTeacherApproval: true, deficit: countDeficit, labelAr: 'طلب إكمال مدقّق ومأذون للنقص قبل الاعتماد'},
+    );
+    if (hasModels) {
+      teacherActionOptions.push({action: 'review_partial_model', requiresTeacherApproval: true, labelAr: 'معاينة النماذج الجزئية المتاحة للمراجعة فقط'});
+    }
+  }
+
+  return {
+    semesterVerified,
+    semesterUnverified,
+    semesterMatchLabel: semMatchLbl,
+    requestedCount: reqCount,
+    bestSingleModelCount,
+    availableScopedItems,
+    singleModelFullMatch,
+    poolCountSufficient,
+    countDeficit,
+    countNoticeAr,
+    coverageSufficient,
+    ...(teacherActionOptions.length ? {teacherActionOptions} : {}),
+    listeningAudioMissing,
+    roundUnverified,
+    noticeAr: notices.length ? notices.join(' ') : null,
+  };
 }
 
 // ---------- Complete 22-Tool Directory for Unified Search ----------
@@ -428,11 +505,11 @@ function suggestTokenCorrection(tok, idx) {
 }
 
 /**
- * Unified model search over all 326 catalog models (+ 3,086 question stems).
+ * Unified model search over all catalog models (+ question stems).
  * Supports filters (stage, grade, subject, examType), pagination (offset/limit),
- * intent boosting, and typo tolerance with "didYouMean".
+ * semester-proof ranking, honest requested-count deficit reporting, and typo tolerance.
  */
-export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject = '', examType = '', limit = 20, offset = 0} = {}) {
+export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject = '', examType = '', requestedCount = null, limit = 20, offset = 0} = {}) {
   const idx = buildIndex();
   const q = String(rawQuery || '').trim();
   const intent = extractSearchIntent(q);
@@ -495,6 +572,11 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
       if (matchesExamTypeIntent(m, effIntent.examType)) { score += 24; hasIntentHit = true; } else score -= 6;
     }
     if (effIntent.term && m.term === effIntent.term) { score += 12; hasIntentHit = true; }
+    if (effIntent.semester) {
+      const sm = semesterMatch(semesterInfo(m, null, DEFAULT_SEMESTER_INDEX), effIntent.semester);
+      if (sm === 'match') { score += 26; hasIntentHit = true; }
+      else if (sm === 'mismatch') score -= 40;
+    }
     if (effIntent.examRound && !effIntent.examType && m.examType === 'final') score += 6;
 
     for (const {tok, stem} of contentPairs) {
@@ -513,16 +595,21 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
     }
   }
 
-  // Prefer models matching ALL requested structured constraints (e.g. math + grade 6, term 1, qudrat + math)
+  // Prefer models matching ALL requested structured constraints (and exclude proven wrong-semester models)
   const strict = scored.filter(s =>
     (!effIntent.gradeId || s.m.gradeId === effIntent.gradeId)
     && (!effIntent.stageId || effIntent.gradeId || s.m.stage === effIntent.stageId)
     && (!effIntent.subjectId || matchesSubjectIntent(s.m, effIntent.subjectId))
     && (!effIntent.examType || matchesExamTypeIntent(s.m, effIntent.examType))
     && (!effIntent.term || s.m.term === effIntent.term)
+    && (!effIntent.semester || semesterMatch(semesterInfo(s.m, null, DEFAULT_SEMESTER_INDEX), effIntent.semester) !== 'mismatch')
   );
+  // If proven models exist for the requested semester, surface ONLY proven models ahead of unverified legacy models
+  const provenStrict = effIntent.semester
+    ? strict.filter(s => semesterMatch(semesterInfo(s.m, null, DEFAULT_SEMESTER_INDEX), effIntent.semester) === 'match')
+    : [];
   const hasHardConstraint = Boolean(effIntent.gradeId || effIntent.stageId || effIntent.term);
-  let pool = strict.length ? strict : (hasHardConstraint ? [] : scored);
+  let pool = provenStrict.length ? provenStrict : (strict.length ? strict : (hasHardConstraint ? [] : scored));
 
   // Precision guard for multi-word free-text queries without structured catalog intent
   const hasStructuredIntent = Boolean(effIntent.gradeId || effIntent.stageId || effIntent.subjectId || effIntent.examType || effIntent.term);
@@ -543,7 +630,8 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
 
   const total = pool.length;
   const models = pool.slice(offset, offset + limit).map(s => s.m);
-  const honest = buildHonestNotices(effIntent, models);
+  const effReqCount = Number(requestedCount || effIntent.questionCount) || null;
+  const honest = buildHonestNotices(effIntent, models, {requestedCount: effReqCount, poolModels: pool.map(s => s.m)});
   return {
     query: q,
     total,
@@ -572,14 +660,27 @@ export function unifiedSearchHub(rawQuery) {
   const effIntent = didYouMean ? extractSearchIntent(effQuery) : intent;
 
   const parsedIntent = parseTeacherIntent(effQuery);
-  const modelSearch = q ? unifiedSearchModels(effQuery, {limit: 8}) : {models: [], total: 0, ...buildHonestNotices(effIntent, [])};
-  const {semesterUnverified, listeningAudioMissing, roundUnverified, noticeAr} = modelSearch;
-  const hubModels = modelSearch.models.map(m => ({
-    ...modelSummary(m), kind: 'نموذج', resultType: 'model', sourceAr: sourceLabelFor(m),
-    ...(semesterUnverified ? {semesterUnverified: true} : {}),
-    ...(listeningAudioMissing ? {listeningAudioMissing: true} : {}),
-    ...(roundUnverified ? {roundUnverified: true} : {}),
-  }));
+  const reqCount = parsedIntent.questionCount || null;
+  const modelSearch = q ? unifiedSearchModels(effQuery, {limit: 8, requestedCount: reqCount}) : {models: [], total: 0, ...buildHonestNotices(effIntent, [], {requestedCount: reqCount})};
+  const {
+    semesterVerified, semesterUnverified, semesterMatchLabel: semLbl,
+    requestedCount, bestSingleModelCount, availableScopedItems, singleModelFullMatch, poolCountSufficient,
+    countDeficit, countNoticeAr, coverageSufficient, teacherActionOptions,
+    listeningAudioMissing, roundUnverified, noticeAr,
+  } = modelSearch;
+  const hubModels = modelSearch.models.map(m => {
+    const sm = effIntent.semester ? semesterMatch(semesterInfo(m, null, DEFAULT_SEMESTER_INDEX), effIntent.semester) : 'not_requested';
+    const matchesReqCount = reqCount ? Number(m.count || 0) >= reqCount : null;
+    const mDeficit = reqCount ? Math.max(0, reqCount - Number(m.count || 0)) : 0;
+    return {
+      ...modelSummary(m), kind: 'نموذج', resultType: 'model', sourceAr: sourceLabelFor(m),
+      ...(effIntent.semester && sm !== 'match' ? {semesterUnverified: true} : {}),
+      ...(effIntent.semester && sm === 'match' ? {semesterVerified: true, semesterMatchLabel: semesterMatchLabel(semesterInfo(m, null, DEFAULT_SEMESTER_INDEX), effIntent.semester)} : {}),
+      ...(reqCount ? {requestedCount: reqCount, matchesRequestedCount: matchesReqCount, countDeficit: mDeficit} : {}),
+      ...(listeningAudioMissing ? {listeningAudioMissing: true} : {}),
+      ...(roundUnverified ? {roundUnverified: true} : {}),
+    };
+  });
 
   const filters = {
     kind: effIntent.kind,
@@ -635,7 +736,18 @@ export function unifiedSearchHub(rawQuery) {
     results,
     initiatives,
     wordTopics,
+    semesterVerified,
     semesterUnverified,
+    semesterMatchLabel: semLbl,
+    requestedCount,
+    bestSingleModelCount,
+    availableScopedItems,
+    singleModelFullMatch,
+    poolCountSufficient,
+    countDeficit,
+    countNoticeAr,
+    coverageSufficient,
+    ...(teacherActionOptions ? {teacherActionOptions} : {}),
     listeningAudioMissing,
     roundUnverified,
     noticeAr,
