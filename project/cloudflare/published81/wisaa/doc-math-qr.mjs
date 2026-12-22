@@ -19,6 +19,7 @@ export function isMostlyLatin(text) {
   const s = String(text || '');
   const ar = (s.match(AR_CHARS) || []).length;
   const lat = (s.match(LATIN_CHARS) || []).length;
+  if (ar === 0 && lat >= 1) return true;
   return lat >= 6 && lat > ar * 1.4;
 }
 
@@ -108,7 +109,9 @@ const AD = '\\u0660-\\u0669';
 const DG = '0-9' + AD;
 const DEC = '[\\.٫]';
 const DEC_C = '\\.٫';
-const SUP = '²³⁴⁵⁶⁷⁸⁹⁰¹⁺⁻';
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻';
+const SUB = '₀₁₂₃₄₅₆₇₈₉₊₋';
+const SS = SUP + SUB;
 const UFRAC = '½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞';
 const NUM = `[${DG}]+(?:[٬,][${DG}]{3}(?![${DG}]))*(?:${DEC}[${DG}]+)?`;
 const AR_VAR = '(?<![\\u0621-\\u064A])[سصعنهك](?![\\u0621-\\u064A])';
@@ -117,10 +120,11 @@ const FRAC_NUM = `[−-]?(?:${NUM}π?|π|(?:${NUM})?(?:${AR_VAR}|${LAT_VAR}[${SU
 const FRAC_DEN = `(?:${NUM}[${SUP}]*|${AR_VAR}|${LAT_VAR}[${SUP}]*)`;
 const MIXED_PREFIX = `[−-]?[${DG}]{1,4}[ \\t]+`;
 const NO_LAT_PAIR = `(?![−-]?(?:${NUM})?${LAT_VAR}[${SUP}]*\\s*\\/\\s*${LAT_VAR})`;
-const FRAC_ATOM = `(?<![${DG}\\/])(?:${MIXED_PREFIX}${NUM}\\/${NUM}[${SUP}]*|\\([^()]{1,40}\\)\\s*\\/\\s*(?:\\([^()]{1,40}\\)|${NUM}[A-Za-zπ]?[${SUP}]*|${AR_VAR}|${LAT_VAR}[${SUP}]*)|${FRAC_NUM}\\s*\\/\\s*\\([^()]{1,40}\\)|${NO_LAT_PAIR}${FRAC_NUM}\\s*\\/\\s*${FRAC_DEN})(?![${DG}\\/])`;
+const NO_UNIT_WORD = `(?!\\s*(?:options?|choices?|items?|questions?|marks?|points?|pages?|bubble|خيار|خيارات|فقر|أسئلة|اسئلة|درج|صفح))`;
+const FRAC_ATOM = `(?<![${DG}\\/])(?:${MIXED_PREFIX}${NUM}\\/${NUM}[${SUP}]*|\\([^()]{1,40}\\)\\s*\\/\\s*(?:\\([^()]{1,40}\\)|${NUM}[A-Za-zπ]?[${SUP}]*|${AR_VAR}|${LAT_VAR}[${SUP}]*)|${FRAC_NUM}\\s*\\/\\s*\\([^()]{1,40}\\)|${NO_LAT_PAIR}${FRAC_NUM}\\s*\\/\\s*${FRAC_DEN})(?![${DG}\\/])${NO_UNIT_WORD}`;
 const SQRT_INNER = `[^()]{0,24}(?:\\([^()]{1,20}\\)[^()]{0,24}){0,5}`;
-const MATH_ATOM = `(?:${FRAC_ATOM}|[A-Za-z][A-Za-z0-9]*\\([^()]{1,24}\\)|[±−-]?${NUM}\\([^()]{1,24}\\)|\\|[^|\\n]{1,24}\\||√\\(${SQRT_INNER}\\)|√[${DG}A-Za-zπ${SUP}${DEC_C}]+|\\(\\s*[±−-]?[${DG}A-Za-zπ${UFRAC}${SUP}${DEC_C}٬√±−\\-+×÷·/^\\s]{1,36}\\)[${SUP}°%٪]?|[±−-]?[${DG}□]+(?:[٬,][${DG}]{3}(?![${DG}]))*(?:${DEC}[${DG}]+)?(?:(?:π|[A-Za-z])[${SUP}]*)?[${SUP}°%٪]*|[±−-]?π(?:[A-Za-z][${SUP}]*|[${SUP}])*|[±−-]?[${UFRAC}][${SUP}]*|[±−-]?[A-Za-z][${DG}]*[${SUP}]*)`;
-const BIN_OP = `(?:<=|>=|≤|≥|≠|⇒|=|<|>|\\+|[−\\-]|×|÷|·|\\*|\\^)`;
+const MATH_ATOM = `(?:${FRAC_ATOM}|[A-Za-z][A-Za-z0-9]*\\([^()]{1,24}\\)|[±−-]?${NUM}\\([^()]{1,24}\\)|\\|[^|\\n]{1,24}\\||√\\(${SQRT_INNER}\\)|√[${DG}A-Za-zπ${SUP}${DEC_C}]+|\\(\\s*[±−-]?[${DG}A-Za-zπ${UFRAC}${SUP}${DEC_C}٬√±−\\-+×÷·/^\\s]{1,36}\\)[${SUP}°%٪]?|[±−-]?[${DG}□]+(?:[٬,][${DG}]{3}(?![${DG}]))*(?:${DEC}[${DG}]+)?(?:(?:π|[A-Za-z])[${SUP}]*)?[${SUP}°%٪]*|[±−-]?π(?:[A-Za-z][${SUP}]*|[${SUP}])*|[±−-]?[${UFRAC}][${SUP}]*|[±−-]?[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[${DG}]*[${SUP}]*)`;
+const BIN_OP = `(?:<=|>=|≤|≥|≠|⇒|≈|∝|=|<|>|\\+|[−\\-]|×|÷|·|\\*|\\^)`;
 const HAS_FRAC_RE = new RegExp(FRAC_ATOM);
 const AR_ALG_OP_PRE = /(?:^|[\s0-9\u0660-\u0669:،(])[سصعنهك][²³]?\s*[+−\-×÷]\s*$/;
 const AR_ALG_VAR_PRE = /(?:^|[\s0-9\u0660-\u0669:،(])[سصعنهك][²³]?\s*$/;
@@ -128,22 +132,88 @@ const AR_ALG_POST = /^(?:[سصعنهك](?![\u0621-\u064A])|\s*[<≤>≥]\s*[سص
 const AR_INDIC_RUN_RE = /[\u0660-\u0669]+(?:[٬,][\u0660-\u0669]{3}(?![\u0660-\u0669]))*(?:[\.٫][\u0660-\u0669]+)?/g;
 const W_BND = `A-Za-z0-9_${AD}`;
 
+// Scientific, chemical, physics-unit, and spreadsheet tokens (strictly linear, bounded quantifiers -> zero ReDoS).
+const SI_UNIT = `(?:kg·m\\/s[²³]?|m\\/s[²³]?|km\\/h|g\\/mol|mol\\/L|kg\\/m³|m·s[${SUP}]+|mol|kg|mg|km|cm|mm|mL|Hz|kPa|Pa|eV|kJ|m|g|s|N|J|W|V|A|L|K|Ω)`;
+const CHEM_SP = `(?:[0-9]{1,3})?(?:[${SS}]{1,6})?[A-Z][a-z]?(?:[${SS}]{1,4})?(?:(?:[A-Z][a-z]?|\\([A-Za-z${SS}]{1,12}\\))(?:[${SS}]{1,4})?){0,8}`;
+const CHEM_RXN = `${CHEM_SP}(?:\\s*\\+\\s*${CHEM_SP}){0,4}\\s*[→⇌↔⇄]\\s*${CHEM_SP}(?:\\s*\\+\\s*${CHEM_SP}){0,4}`;
+const CHEM_SPEC = `(?:[${SS}]{1,6}[A-Z][a-z]?|[0-9]{1,3}[A-Z][a-z]?(?:[${SS}]{1,4})?(?:[A-Z][a-z]?(?:[${SS}]{1,4})?){0,5}|[A-Z][a-z]?\\([A-Za-z${SS}]{1,12}\\)[${SS}]{1,4}|[A-Z][a-z]?(?:[${SS}]{1,4})(?:(?:[A-Z][a-z]?|\\([A-Za-z${SS}]{1,12}\\))(?:[${SS}]{1,4})?){0,6}|(?:[A-Z][a-z]?){1,6}[${SS}]{1,4}(?:[A-Z][a-z]?(?:[${SS}]{1,4})?){0,4})`;
+const EXCEL_TOK = `(?:=[A-Za-z]{2,16}(?:\\([A-Za-z0-9_:$.,;+\\-*\\/\\s=<>!"']{1,48}\\))?|[A-Za-z]{2,16}\\([A-Za-z]{1,3}[0-9]{1,4}:[A-Za-z]{1,3}[0-9]{1,4}\\))`;
+const CELL_REF = `(?<![${W_BND}])[A-Z]{1,2}[1-9][0-9]{0,3}(?::[A-Z]{1,2}[1-9][0-9]{0,3})?(?![${W_BND}])`;
+const SCI_ASSIGN = `(?<![${W_BND}])[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[${SUP}]?\\s*[=≈∝]\\s*[±−-]?[0-9]+(?:\\.[0-9]+)?(?:\\/[A-Za-z0-9${SUP}]+|\\s*[×·]\\s*10[${SUP}]+)?(?:\\s*,\\s*[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[${SUP}]?\\s*[=≈∝]\\s*[±−-]?[0-9]+(?:\\.[0-9]+)?){0,4}(?:\\s*${SI_UNIT})?(?![A-Za-z0-9_\\/])`;
+const SCI_NOT = `(?<![${W_BND}])(?:[±−-]?[0-9]+(?:\\.[0-9]+)?\\s*[×·]\\s*)?10[${SUP}]+(?:\\s*${SI_UNIT})?(?![A-Za-z0-9_])`;
+const SCI_QTY = `(?<![${W_BND}])[±−-]?[0-9]+(?:\\.[0-9]+)?\\s*${SI_UNIT}(?![A-Za-z0-9_])`;
+const SCI_UNIT_ONLY = `(?<![${W_BND}])(?:kg·m\\/s[²³]?|m\\/s[²³]?|km\\/h|g\\/mol|mol\\/L|kg\\/m³|m·s[${SUP}]+)(?![A-Za-z0-9_])`;
+const SCI_VAR_EQ = `(?<![${W_BND}])[A-Za-zμµ]_[A-Za-z0-9]{1,2}[${SUP}]?(?:\\s*[=≈∝+−\\-×÷·\\/]\\s*(?:[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[${SUP}]?|[0-9]+(?:\\.[0-9]+)?(?:\\s*${SI_UNIT})?|\\([^()]{1,24}\\))){1,6}(?![A-Za-z0-9_])`;
+const TECH_PATH_MAIL = `(?:[A-Za-z]:\\\\[^\\s<>()"'،؛]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+)`;
+const TECH_CODE = `(?<![${W_BND}])(?:\\d{4}-\\d{2}-\\d{2}|[${DG}]{4}\\/[${DG}]{1,2}\\/[${DG}]{1,2}|[${DG}]{1,2}\\/[${DG}]{1,2}\\/[${DG}]{4}|[A-Za-z]{2,12}-[A-Za-z0-9_-]*\\d[A-Za-z0-9_-]*|[A-Za-z]{2,12}_[A-Za-z0-9_]+|v\\d+(?:\\.\\d+)+)(?![${W_BND}])`;
+
+const SUB_MAP = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', '₊': '+', '₋': '−' };
+const SUP_MAP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−' };
+const HAS_SS_OR_PHYS_SUB_RE = new RegExp(`[${SS}]|(?<![A-Za-z0-9_])[A-Za-zμµ]_[A-Za-z0-9]{1,2}(?![A-Za-z0-9_])`);
+const STRICT_CODE_RE = new RegExp(`^(?:${TECH_CODE}|${TECH_PATH_MAIL}|${EXCEL_TOK})$`);
+
+// Capturing group indices 1..9 MUST remain stable for wisaa-shell.js CLIENT_MATH_INIT compatibility!
+// Group 1: URL; Group 2: code / Excel / chemistry / physics quantities & compound SI units; Group 3: matrix;
+// Group 4: binary math expr; Group 5: fraction; Group 6: tuple/coord; Group 7: paren/func/sqrt; Group 8: ineq; Group 9: signed/exp/deg.
 const MATH_CORE_PARTS = [
   '(https?:\\/\\/[^\\s<>()\\[\\]"\'،؛]+)',
-  `((?<![${W_BND}])(?:\\d{4}-\\d{2}-\\d{2}|[${DG}]{4}\\/[${DG}]{1,2}\\/[${DG}]{1,2}|[${DG}]{1,2}\\/[${DG}]{1,2}\\/[${DG}]{4}|[A-Za-z]{2,12}-[A-Za-z0-9_-]*\\d[A-Za-z0-9_-]*|[A-Za-z]{2,12}_[A-Za-z0-9_]+|v\\d+(?:\\.\\d+)+)(?![${W_BND}]))`,
+  `(${TECH_PATH_MAIL}|${EXCEL_TOK}|${CHEM_RXN}|${SCI_VAR_EQ}|${SCI_ASSIGN}|${SCI_NOT}|${SCI_QTY}|${SCI_UNIT_ONLY}|${CHEM_SPEC}|${CELL_REF}|${TECH_CODE})`,
   '((?:[A-Za-z][A-Za-z0-9_]*\\s*=\\s*)?\\[\\s*\\[[^\\[\\]]+\\](?:\\s*,\\s*\\[[^\\[\\]]+\\])+\\s*\\])',
   `(${MATH_ATOM}(?:\\s*${BIN_OP}\\s*${MATH_ATOM})+)`,
   `(${FRAC_ATOM})`,
   `((?:[A-Za-z]\\s*=\\s*)?[(\\[{<]\\s*[−-]?[${DG}A-Za-z]+(?:${DEC}[${DG}]+)?(?:\\s*[,،]\\s*[−-]?[${DG}A-Za-z]+(?:${DEC}[${DG}]+)?)+\\s*[)\\]}>])`,
   `((?:\\([^()]{1,24}\\)\\s*\\([^()]{1,24}\\)|\\(\\s*[±−-]\\s*${NUM}[A-Za-zπ]?\\s*\\)|\\(\\s*(?:${NUM}\\s*[+−\\-×÷]\\s*${NUM}?π|${NUM}?π\\s*[+−\\-×÷]\\s*${NUM})\\s*\\)|\\|[${DG}A-Za-z−\\-+×÷\\s]{1,24}\\||[A-Za-z]\\([A-Za-z${DG}−\\-+,\\s]{1,16}\\)|√\\(${SQRT_INNER}\\)|√${NUM}|\\([^()]{1,20}\\)°))`,
   `((?:<=|>=|<|>|≤|≥)\\s*${NUM}[%٪]?)`,
-  `((?<![${W_BND}])(?:[±−-]\\s*${NUM}[A-Za-zπ]?|[±−-]\\s*[A-Za-zπ]|[A-Za-zπ][${SUP}]+|${NUM}[${SUP}]+|${NUM}(?:[A-Za-z]+|π)[${SUP}]*|${NUM}°)(?![${W_BND}]))`,
+  `((?<![${W_BND}\\u0621-\\u064A])(?:[±−-]\\s*${NUM}[A-Za-zπ]?|[±−-]\\s*[A-Za-zπ]|[A-Za-zπ][${SUP}]+|${NUM}[${SUP}]+|${NUM}(?:[A-Za-z]+|π)[${SUP}]*|${NUM}°)(?![${W_BND}]))`,
 ];
 
 const MATH_TOKEN_RE = new RegExp([
   ...MATH_CORE_PARTS,
   '((?<![A-Za-z0-9])(?:[A-Za-z][A-Za-z0-9]*(?:\\s+[A-Za-z][A-Za-z0-9]*){0,4})(?![A-Za-z0-9]))',
 ].join('|'), 'g');
+
+/** Splits a scientific/chemical/unit string into plain, subscript, and superscript segments (linear time). */
+export function splitSciSegments(str) {
+  const s = String(str ?? '');
+  const segs = [];
+  const re = new RegExp(`([${SUB}]+)|([${SUP}]+)|(?<![A-Za-z0-9_])([A-Za-zμµ])_([A-Za-z0-9]{1,2})(?![A-Za-z0-9_])`, 'g');
+  let last = 0, m;
+  while ((m = re.exec(s)) !== null) {
+    if (m.index > last) segs.push({ kind: 'base', text: s.slice(last, m.index) });
+    if (m[1]) segs.push({ kind: 'sub', text: m[1].replace(/./gu, ch => SUB_MAP[ch] ?? ch) });
+    else if (m[2]) segs.push({ kind: 'sup', text: m[2].replace(/./gu, ch => SUP_MAP[ch] ?? ch) });
+    else if (m[3] && m[4]) {
+      segs.push({ kind: 'base', text: m[3] });
+      segs.push({ kind: 'sub', text: m[4] });
+    }
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) segs.push({ kind: 'base', text: s.slice(last) });
+  return segs;
+}
+
+/**
+ * Localizes digits to Arabic-Indic ('ar') or Western ('en') while strictly preserving Western ASCII digits
+ * inside chemical equations, formulas, physics quantities/SI units, scientific notation, spreadsheet formulas,
+ * cell references, Latin variable equations, URLs, and technical codes!
+ */
+const SCI_KEEP_WESTERN_RE = new RegExp(`[A-Za-zμµ→⇌↔⇄${SS}]`);
+
+export function localizeDigitsSmart(text, mode) {
+  const s = String(text ?? '');
+  if (!s || (mode !== 'ar' && mode !== 'en')) return s;
+  if (mode === 'en') return s.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/٫/g, '.');
+  const toAr = t => t.replace(/(\d)\.(\d)/g, '$1٫$2').replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  if (!SCI_KEEP_WESTERN_RE.test(s)) return toAr(s);
+  const toks = tokenizeMathAndBidi(s);
+  return toks.map(tok => {
+    if (tok.type === 'text') return toAr(tok.value);
+    if (tok.type === 'url' || tok.type === 'code' || tok.type === 'sci' || tok.type === 'ltr') return tok.value;
+    const raw = tok.raw ?? tok.value ?? '';
+    if (SCI_KEEP_WESTERN_RE.test(raw)) return raw;
+    return toAr(raw);
+  }).join('');
+}
 
 /**
  * Splits a string into structured tokens:
@@ -182,7 +252,7 @@ export function tokenizeMathAndBidi(input) {
     if (m[1]) {
       tokens.push({ type: 'url', value: raw });
     } else if (m[2]) {
-      tokens.push({ type: 'code', value: raw });
+      tokens.push({ type: STRICT_CODE_RE.test(raw) ? 'code' : 'sci', value: raw });
     } else if (m[3]) {
       const eqIdx = raw.indexOf('[');
       const lhs = raw.slice(0, eqIdx).trim();
@@ -252,22 +322,35 @@ function renderMathInnerHtml(val) {
   return out;
 }
 
+function renderSciInnerHtml(val) {
+  const str = String(val ?? '');
+  if (!HAS_SS_OR_PHYS_SUB_RE.test(str)) return HTML_ESC(str);
+  return splitSciSegments(str).map(seg => (seg.kind === 'sub'
+    ? `<sub>${HTML_ESC(seg.text)}</sub>`
+    : seg.kind === 'sup'
+      ? `<sup>${HTML_ESC(seg.text)}</sup>`
+      : HTML_ESC(seg.text))).join('');
+}
+
 /**
  * Formats text into safe HTML with real stacked fractions, real bracketed matrices,
- * and BiDi-isolated LTR math spans (never flips `3 × 4`, `3.25 − 1.8`, `٣٫٢٥ − ١٫٨`, `-7`, `(-2, 4)`, or equations!).
+ * crisp chemistry/physics subscripts & superscripts, and BiDi-isolated LTR spans.
  * All source characters are strictly HTML-escaped.
  */
 export function renderMathHtml(text, { ltrParagraph = false } = {}) {
   const s = String(text ?? '');
   if (!s) return '';
   if (ltrParagraph && !hasTallMath(s)) {
-    return HTML_ESC(s);
+    return HAS_SS_OR_PHYS_SUB_RE.test(s) ? renderSciInnerHtml(s) : HTML_ESC(s);
   }
   const tokens = tokenizeMathAndBidi(s);
   return tokens.map(tok => {
     if (tok.type === 'text') return HTML_ESC(tok.value);
-    if (tok.type === 'url') {
+    if (tok.type === 'url' || tok.type === 'code') {
       return `<bdi class="w-ltr" dir="ltr">${HTML_ESC(tok.value)}</bdi>`;
+    }
+    if (tok.type === 'sci') {
+      return `<bdi class="w-math w-sci" dir="ltr">${renderSciInnerHtml(tok.value)}</bdi>`;
     }
     if (tok.type === 'matrix') {
       const cols = tok.rows[0].length;
@@ -333,23 +416,38 @@ export function buildOmmlFractionExprXml(parts, runOpts = {}) {
  * - Math expressions (`3 × 4`, `(-2, 4)`, `-7`, `f(x) = |2x - 5|`, `< 60%`) -> native `<m:oMath>` (strict LTR, never flips!)
  * - URLs, serials, English phrases -> clean LTR run (`<w:rtl w:val="0"/>`, zero visible control characters!)
  */
+function renderSciDocxRuns(val, runXmlFn, { bold, size, color, font, csFont, rtlParagraph }) {
+  const segs = splitSciSegments(val);
+  if (!segs.length) return '';
+  const runs = [];
+  if (rtlParagraph) runs.push(runXmlFn('\u200E', { bold, size, color, font, csFont, rtl: false, forceLtr: true }));
+  for (const seg of segs) {
+    const vertAlign = seg.kind === 'sub' ? 'subscript' : seg.kind === 'sup' ? 'superscript' : '';
+    runs.push(runXmlFn(seg.text, { bold, size, color, font, csFont, rtl: false, forceLtr: true, vertAlign }));
+  }
+  if (rtlParagraph) runs.push(runXmlFn('\u200E', { bold, size, color, font, csFont, rtl: false, forceLtr: true }));
+  return runs.join('');
+}
+
 export function buildDocxRichContent(text, runXmlFn, { rtlParagraph = true, bold = false, size = 22, color = '0A1628', font = 'Arial', csFont = font, enableOmml = true, richMode = 'auto' } = {}) {
   const s = String(text ?? '');
   if (!s) return runXmlFn('', { bold, size, color, font, csFont, rtl: rtlParagraph });
 
-  // Pure LTR paragraph without stacked math: keep single crisp LTR run
+  // Pure LTR paragraph without stacked math: preserve native subscripts/superscripts cleanly in Word!
   if (!rtlParagraph && (!enableOmml || !hasTallMath(s))) {
+    if (HAS_SS_OR_PHYS_SUB_RE.test(s)) {
+      return renderSciDocxRuns(s, runXmlFn, { bold, size, color, font, csFont, rtlParagraph: false });
+    }
     return runXmlFn(s, { bold, size, color, font, csFont, rtl: false });
   }
 
   const tokens = tokenizeMathAndBidi(s);
   if (!tokens.length) return runXmlFn(s, { bold, size, color, font, csFont, rtl: rtlParagraph });
 
-  // In 'auto' mode, split when text contains hard math (matrices, fractions, equations,
-  // coordinates, signed numbers, inequalities, URLs, or technical IDs/codes with digits & hyphens).
+  // In 'auto' mode, split when text contains hard math, scientific/chemical/unit tokens, URLs, or codes.
   if (richMode === 'auto') {
     const hasHardMath = tokens.some(t =>
-      t.type === 'matrix' || t.type === 'fraction_expr' || t.type === 'url' || t.type === 'code'
+      t.type === 'matrix' || t.type === 'fraction_expr' || t.type === 'url' || t.type === 'code' || t.type === 'sci'
       || (t.type === 'math' && !t.simpleMul)
     );
     if (!hasHardMath) {
@@ -365,14 +463,24 @@ export function buildDocxRichContent(text, runXmlFn, { rtlParagraph = true, bold
       out.push(buildOmmlMatrixXml(tok.lhs, tok.rows, { bold, size, color, csFont }));
     } else if (enableOmml && tok.type === 'fraction_expr') {
       out.push(buildOmmlFractionExprXml(tok.parts, { bold, size, color, csFont }));
+    } else if (tok.type === 'sci') {
+      out.push(renderSciDocxRuns(tok.value, runXmlFn, { bold, size, color, font, csFont, rtlParagraph }));
     } else if (enableOmml && tok.type === 'math') {
-      const upright = !/[A-Za-z]/.test(tok.value);
-      out.push(`<m:oMath>${ommlRun(tok.value, { bold, size, color, upright, csFont })}</m:oMath>`);
+      const val = tok.value;
+      // Latin/scientific equations with subscripts, superscripts, or Greek variables render far cleaner
+      // without Word 16 OMML RTL bounding-box collisions when using native LTR WordprocessingML runs!
+      if (/[A-Za-zμµ]/.test(val) && !/[√|]/.test(val)) {
+        out.push(renderSciDocxRuns(val, runXmlFn, { bold, size, color, font, csFont, rtlParagraph }));
+      } else {
+        const upright = !/[A-Za-z]/.test(val);
+        out.push(`<m:oMath>${ommlRun(val, { bold, size, color, upright, csFont })}</m:oMath>`);
+      }
     } else if (tok.type === 'code') {
       const safeCode = rtlParagraph ? `\u200E${tok.value}\u200E` : tok.value;
       out.push(runXmlFn(safeCode, { bold, size, color, font: 'Calibri', csFont: 'Calibri', rtl: false, forceLtr: true }));
     } else {
-      out.push(runXmlFn(tok.value, { bold, size, color, font, csFont: font, rtl: false, forceLtr: true }));
+      const safeLtr = rtlParagraph && /^[^A-Za-z]|[^A-Za-z]$/.test(tok.value) ? `\u200E${tok.value}\u200E` : tok.value;
+      out.push(runXmlFn(safeLtr, { bold, size, color, font, csFont: font, rtl: false, forceLtr: true }));
     }
   }
   return out.join('');
