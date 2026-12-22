@@ -320,9 +320,9 @@ export function buildPack09ListeningExam() {
       },
       {
         id: 'lo_q2',
-        sectionId: 'sec_listen',
-        sectionTitle: 'أولًا: فهم المسموع (الاستماع)',
-        sectionInstructions: 'اقرأ العبارة الآتية بعد الاستماع للمقطع، ثم ضع دائرة حول (صواب) إذا وافقت النص أو حول (خطأ) إذا خالفته:',
+        sectionId: 'sec_listen_tf',
+        sectionTitle: 'أولًا (تابع): فهم المسموع — الصواب والخطأ',
+        sectionInstructions: 'اقرأ العبارة الآتية بعد الاستماع للمقطع، ثم ضع علامة (✓) أمام (صواب) إذا وافقت النص أو أمام (خطأ) إذا خالفته:',
         type: 'true_false',
         points: 2,
         difficulty: 'easy',
@@ -415,8 +415,24 @@ export function projectPack09ForStudent(exam = buildPack09ListeningExam()) {
  * answer keys, explanations, and scoring rubrics.
  */
 export function projectPack09ForTeacher(exam = buildPack09ListeningExam()) {
+  const teacherQuestions = exam.questions.map((q, idx) => {
+    if (idx === 0) {
+      return {
+        ...q,
+        explanation: `${q.explanation} | ${exam.teacherOnly.listeningScriptTitleAr}: «${exam.teacherOnly.listeningScript}» (${exam.teacherOnly.replayPolicyAr})`,
+      };
+    }
+    if (idx === 2) {
+      return {
+        ...q,
+        explanation: `${q.explanation} | ${exam.teacherOnly.oralReadingPassageTitleAr}: «${exam.teacherOnly.oralReadingPassage}»`,
+      };
+    }
+    return {...q};
+  });
   return {
     ...exam,
+    questions: teacherQuestions,
     role: 'teacher_key',
     confidentialTeacherGuide: true,
   };

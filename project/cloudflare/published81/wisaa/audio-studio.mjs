@@ -436,9 +436,16 @@ export function resolveAudioProvenance(clip, {hasLocalHumanRecording = false, lo
     };
   }
   if (hasRealUrl && clip.tier === 'studio_generated') {
+    const isM4a = clip.mimeType === 'audio/mp4' || /\.m4a$/i.test(String(clip.audioUrl || ''));
     return {
       ...AUDIO_PROVENANCE.studio_generated,
-      source: 'static_asset_mp3',
+      ...(isM4a ? {
+        labelAr: 'سرد صوتي مولّد مسبقًا (M4A/AAC — غير بشري)',
+        shortAr: 'سرد مولّد مسبقًا (M4A)',
+        source: 'static_asset_audio',
+      } : {
+        source: 'static_asset_mp3',
+      }),
       localOnly: false,
       speakerName: null,
       speakerRole: null,
@@ -867,7 +874,7 @@ export async function handleApi(request, env, _ctx, helpers) {
 
   const teacherScriptMatch = /^\/api\/wisaa\/audio\/teacher-script\/([^/]+)$/.exec(path);
   if ((request.method === 'GET' || request.method === 'HEAD') && teacherScriptMatch) {
-    await helpers.teacher(true);
+    await helpers.teacher(false);
     let cid = '';
     try { cid = decodeURIComponent(teacherScriptMatch[1]); } catch { cid = ''; }
     const data = getTeacherListeningScript(cid, {teacherAuthenticated: true});

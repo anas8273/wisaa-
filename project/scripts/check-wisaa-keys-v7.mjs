@@ -1,10 +1,12 @@
 // Stage 3 Verification Suite (KEY-01..KEY-05, PRE-EX-1, PRE-EX-2, PRE-EX-5).
 // Pure Node 22 ESM — zero external network calls, deterministic pass/fail.
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import {fileURLToPath} from 'node:url';
+import {Miniflare} from 'miniflare';
 
 import {
   MODELS as ALL_MODELS,
@@ -435,11 +437,82 @@ await check('KEY-02.2', 'Non-shuffleable guards pin tail anchors & lock position
       q: {id: 'g10', type: 'mcq', lockOptionOrder: true, stem: 'سؤال مقفل', options: [{id: 'o1', text: 'واحد'}, {id: 'o2', text: 'اثنان'}, {id: 'o3', text: 'ثلاثة'}], correctOptionId: 'o2'},
       expectMode: 'fixed_all',
     },
+    // Defect-3 verifier-2 probes: thousands separators, Arabic ٬, SI/counted units, diacritic & expanded anchors, standalone كلاهما vs non-positional sentence
+    {
+      name: 'numeric_commas_en',
+      q: {id: 'g11', type: 'mcq', stem: 'ما القيمة؟', options: [{id: 'o1', text: '500'}, {id: 'o2', text: '1,000'}, {id: 'o3', text: '1,500'}, {id: 'o4', text: '2,000'}], correctOptionId: 'o2'},
+      expectMode: 'fixed_all',
+    },
+    {
+      name: 'numeric_commas_ar',
+      q: {id: 'g12', type: 'mcq', stem: 'ما القيمة؟', options: [{id: 'o1', text: '٥٠٠'}, {id: 'o2', text: '١٬٠٠٠'}, {id: 'o3', text: '١٬٥٠٠'}, {id: 'o4', text: '٢٬٠٠٠'}], correctOptionId: 'o3'},
+      expectMode: 'fixed_all',
+    },
+    {
+      name: 'numeric_si_ms',
+      q: {id: 'g13', type: 'mcq', stem: 'احسب السرعة.', options: [{id: 'o1', text: '15 m/s'}, {id: 'o2', text: '25 m/s'}, {id: 'o3', text: '30 m/s'}, {id: 'o4', text: '45 m/s'}], correctOptionId: 'o3'},
+      expectMode: 'fixed_all',
+    },
+    {
+      name: 'numeric_si_mol',
+      q: {id: 'g14', type: 'mcq', stem: 'كم عدد المولات؟', options: [{id: 'o1', text: '0.5 mol'}, {id: 'o2', text: '1.0 mol'}, {id: 'o3', text: '2.0 mol'}, {id: 'o4', text: '3.0 mol'}], correctOptionId: 'o3'},
+      expectMode: 'fixed_all',
+    },
+    {
+      name: 'numeric_counted_ar',
+      q: {id: 'g15', type: 'mcq', stem: 'كم قلمًا؟', options: [{id: 'o1', text: '٣ أقلام'}, {id: 'o2', text: '٤ أقلام'}, {id: 'o3', text: '٥ أقلام'}, {id: 'o4', text: '٦ أقلام'}], correctOptionId: 'o2'},
+      expectMode: 'fixed_all',
+    },
+    {
+      name: 'tail_diacritics_dhukira',
+      q: {id: 'g16', type: 'mcq', stem: 'أيّ مما يلي؟', options: [{id: 'o1', text: 'خيار واحد'}, {id: 'o2', text: 'خيار ثانٍ'}, {id: 'o3', text: 'خيار ثالث'}, {id: 'o4', text: 'جميع ما ذُكر'}], correctOptionId: 'o4'},
+      expectMode: 'pin_tail',
+    },
+    {
+      name: 'tail_diacritics_none',
+      q: {id: 'g17', type: 'mcq', stem: 'أيّ مما يلي؟', options: [{id: 'o1', text: 'خيار واحد'}, {id: 'o2', text: 'خيار ثانٍ'}, {id: 'o3', text: 'خيار ثالث'}, {id: 'o4', text: 'لا شيء ممّا سَبق'}], correctOptionId: 'o4'},
+      expectMode: 'pin_tail',
+    },
+    {
+      name: 'tail_all_choices_correct',
+      q: {id: 'g18', type: 'mcq', stem: 'أيّ مما يلي؟', options: [{id: 'o1', text: 'خيار واحد'}, {id: 'o2', text: 'خيار ثانٍ'}, {id: 'o3', text: 'خيار ثالث'}, {id: 'o4', text: 'جميع الخيارات صحيحة'}], correctOptionId: 'o4'},
+      expectMode: 'pin_tail',
+    },
+    {
+      name: 'pos_standalone_kilahuma',
+      q: {id: 'g19', type: 'mcq', stem: 'أيّ مما يلي؟', options: [{id: 'o1', text: 'الأول'}, {id: 'o2', text: 'الثاني'}, {id: 'o3', text: 'كلاهما'}, {id: 'o4', text: 'غير مرتبط'}], correctOptionId: 'o3'},
+      expectMode: 'fixed_all',
+    },
+    {
+      name: 'pos_first_second_together',
+      q: {id: 'g20', type: 'mcq', stem: 'أيّ مما يلي؟', options: [{id: 'o1', text: 'الطاقة الشمسية'}, {id: 'o2', text: 'طاقة الرياح'}, {id: 'o3', text: 'الفحم'}, {id: 'o4', text: 'الأول والثاني معًا'}], correctOptionId: 'o4'},
+      expectMode: 'fixed_all',
+    },
+    {
+      name: 'non_pos_kilahuma_sentence_shuffleable',
+      q: {id: 'g21', type: 'mcq', stem: 'ما نوع الهمزة في (استغفر، ابن)؟', options: [{id: 'o1', text: 'كلاهما همزة وصل'}, {id: 'o2', text: 'الأولى وصل والثانية قطع'}, {id: 'o3', text: 'الأولى قطع والثانية وصل'}, {id: 'o4', text: 'كلاهما همزة قطع'}], correctOptionId: 'o1'},
+      expectMode: 'shuffle_all',
+    },
   ];
 
   for (const c of cases) {
     const g = classifyOptionShufflability(c.q);
     assert.equal(g.mode, c.expectMode, `${c.name}: expected ${c.expectMode}, got ${g.mode} (${g.reason})`);
+  }
+
+  // Verify the 5 restored bank items remain strictly ascending & guarded as numeric_logical_sequence
+  const restoredNumericIds = [
+    ['ws-s1-physics-final-2', 'ws-s1-physics-final-2-q1'],
+    ['ws-s1-physics-final-2', 'ws-s1-physics-final-2-q2'],
+    ['ws-s1-chemistry-final-2', 'ws-s1-chemistry-final-2-q8'],
+    ['ws-p3-math-final-1', 'ws-p3-math-final-1-q9'],
+    ['ws-fnd-math-1', 'ws-fnd-math-1-q10'],
+  ];
+  for (const [mid, qid] of restoredNumericIds) {
+    const it = fullItem(qid, modelById(mid));
+    const g = classifyOptionShufflability(it);
+    assert.equal(g.mode, 'fixed_all', `${qid} must be monotonic numeric fixed_all, got ${g.mode}`);
+    assert.equal(g.reason, 'numeric_logical_sequence', `${qid} must be numeric_logical_sequence, got ${g.reason}`);
   }
 
   // Shuffle across 10 seeds: verify pin_tail ALWAYS keeps o4 last, fixed_all ALWAYS keeps exact order,
@@ -448,16 +521,17 @@ await check('KEY-02.2', 'Non-shuffleable guards pin tail anchors & lock position
   for (let s = 1; s <= 10; s++) {
     const sh = shuffleExamFormDeterministic({questions: cases.map(c => c.q)}, {examId: 'guard-test', formCode: 'C', seed: s * 137, shuffleQuestions: false});
     const byId = new Map(sh.questions.map(q => [q.id, q]));
-    assert.equal(byId.get('g1').optionIds[3], 'o4', `Seed ${s}: جميع ما سبق left tail slot!`);
-    assert.equal(byId.get('g2').optionIds[3], 'o4', `Seed ${s}: None of the above left tail slot!`);
+    for (const tailId of ['g1', 'g2', 'g16', 'g17', 'g18']) {
+      assert.equal(byId.get(tailId).optionIds[3], 'o4', `Seed ${s}: ${tailId} left tail slot!`);
+    }
     tailHeadOrders.add(byId.get('g1').optionIds.slice(0, 3).join(','));
-    for (const fixedId of ['g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10']) {
+    for (const fixedId of ['g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10', 'g11', 'g12', 'g13', 'g14', 'g15', 'g19', 'g20']) {
       const origIds = cases.find(c => c.q.id === fixedId).q.options.map(o => o.id);
       assert.deepEqual(byId.get(fixedId).optionIds, origIds, `Seed ${s}: ${fixedId} was illegally shuffled!`);
     }
   }
   assert.ok(tailHeadOrders.size >= 3, 'pin_tail head options must actually shuffle across seeds');
-  return `10/10 guard categories verified across 10 seeds (tailHeadPermutations=${tailHeadOrders.size})`;
+  return `21/21 guard categories + 5 restored monotonic bank items verified across 10 seeds (tailHeadPermutations=${tailHeadOrders.size})`;
 });
 
 await check('KEY-02.3', 'Edit reconciliation preserves optionId keys; content edit invalidates accreditation without mutating frozen student snapshot', () => {
@@ -479,6 +553,38 @@ await check('KEY-02.3', 'Edit reconciliation preserves optionId keys; content ed
   // Edit stem => flags needsKeyReview
   const stemEdited = reconcileQuestionAfterEdit(reordered, {stem: 'ما ناتج ٣ × ٨؟'});
   assert.equal(stemEdited.needsKeyReview, true, 'Stem edit must flag needsKeyReview');
+
+  // Deleting single-choice correct option MUST clear/invalidate stale key fields (never point to a wrong surviving option!)
+  const deletedCor = reconcileQuestionAfterEdit(q0, {
+    options: [q0.options[0], q0.options[2], q0.options[3]], // opt_2 removed
+  });
+  assert.equal(deletedCor.needsKeyReview, true);
+  assert.equal(deletedCor.correctOptionId, null);
+  assert.deepEqual(deletedCor.correctOptionIds, []);
+  assert.equal(deletedCor.correctIndex, -1);
+  assert.equal(deletedCor.correctSlotLetter, '');
+  assert.equal(deletedCor.answerKey, '');
+
+  // multi_select reconciliation: pure reorder preserves both IDs without review; deleting one correct option strips deleted ID & flags review!
+  const qMulti = {
+    id: 'ed_m1', type: 'multi_select', version: '1.0', points: 2,
+    stem: 'اختر جميع الأعداد الأولية:',
+    options: [{id: 'opt_1', text: '2'}, {id: 'opt_2', text: '4'}, {id: 'opt_3', text: '5'}, {id: 'opt_4', text: '9'}],
+    correctOptionIds: ['opt_1', 'opt_3'], answerKey: ['opt_1', 'opt_3'],
+  };
+  const multiReordered = reconcileQuestionAfterEdit(qMulti, {
+    options: [qMulti.options[3], qMulti.options[2], qMulti.options[1], qMulti.options[0]],
+  });
+  assert.equal(multiReordered.needsKeyReview, false);
+  assert.deepEqual(multiReordered.correctOptionIds, ['opt_3', 'opt_1']);
+  assert.deepEqual(multiReordered.correctSlotLetter, ['ب', 'د']);
+  const multiDeleted = reconcileQuestionAfterEdit(qMulti, {
+    options: [qMulti.options[1], qMulti.options[2], qMulti.options[3]], // opt_1 removed
+  });
+  assert.equal(multiDeleted.needsKeyReview, true);
+  assert.deepEqual(multiDeleted.correctOptionIds, ['opt_3']);
+  assert.deepEqual(multiDeleted.answerKey, ['opt_3']);
+  assert.deepEqual(multiDeleted.correctSlotLetter, ['ب']);
 
   // Accreditation + frozen snapshot lifecycle
   const examDoc = {
@@ -566,20 +672,26 @@ await check('KEY-03.1', 'English 5th A p5 & B p6 Word Banks independent (0/10 ma
   assert.equal(repA.passed, true, `English Form A failed key/cue audit: ${JSON.stringify(repA)}`);
   assert.equal(repB.passed, true, `English Form B failed key/cue audit: ${JSON.stringify(repB)}`);
 
-  // Real DOCX XML scan on Student packs (zero comments, zero vanish hidden text, zero answer leaks in alt/descr)
+  // Real DOCX XML scan on Student packs (hdr:'saudi' renders Section 5 + ALL 12/12 Word Bank words; zero comments/vanish/alt leaks)
   for (const [label, formLbl, qs] of [['FormA', 'A', formA], ['FormB', 'B', formB]]) {
     const buf = buildExamSheetDocx({
       title: `English 5th Primary — ${label}`,
       metaLine: 'Grade 5 Primary · English Language',
       modelId: `ws-en5-${formLbl.toLowerCase()}`,
       forms: [{label: formLbl, questions: qs}],
-      opts: {tpl: 'exam', saudi: true, variant: formLbl},
+      opts: {tpl: 'exam', hdr: 'saudi', variant: formLbl},
     });
     const entries = readZipXmlEntries(buf);
     assert.ok(!entries['word/comments.xml'], `${label}: student DOCX must not contain comments.xml`);
     const docXml = entries['word/document.xml'] || '';
     assert.ok(!/<w:vanish\b/i.test(docXml), `${label}: student DOCX must not contain hidden <w:vanish> layers`);
     assert.ok(!/<w:commentRangeStart\b/i.test(docXml), `${label}: student DOCX must not contain comment markers`);
+    // Verify Section 5 Vocabulary heading + ALL 12/12 Word Bank words render inside the Student DOCX!
+    assert.ok(docXml.includes('Vocabulary'), `${label}: student DOCX missing Section 5 Vocabulary heading`);
+    const bankWords = qs.slice(25, 35)[0].sectionWordBank;
+    for (const w of bankWords) {
+      assert.ok(docXml.includes(w), `${label}: student DOCX missing Word Bank word "${w}"`);
+    }
     // Check image descr attributes contain ONLY neutral "Picture clue ..." or logo, NEVER answer words
     const descrs = [...docXml.matchAll(/descr="([^"]+)"/g)].map(m => m[1]).filter(d => !/شعار|logo/i.test(d));
     assert.ok(descrs.length >= 20, `${label}: expected >=20 embedded image descriptions, got ${descrs.length}`);
@@ -588,7 +700,7 @@ await check('KEY-03.1', 'English 5th A p5 & B p6 Word Banks independent (0/10 ma
     }
   }
 
-  return `44 unique SVGs, FormA/B wordBank posMatch=0/10 & adj=0, B04="${bQ4.answerKey}", DOCX XML leaks=0`;
+  return `44 unique SVGs, FormA/B wordBank 12/12 in DOCX & posMatch=0/10 & adj=0, B04="${bQ4.answerKey}", DOCX XML leaks=0`;
 });
 
 await check('KEY-03.2', 'Form C explicitly labeled shuffled_copy, preserves sections/passage, re-shuffles word bank & grades 40/40', async () => {
@@ -653,13 +765,24 @@ await check('KEY-03.2', 'Form C explicitly labeled shuffled_copy, preserves sect
   assert.equal(wrongScore, 0);
   assert.ok(staleSlotLetterMismatches >= 10, `Expected Form A slot letters to differ on shuffled Form C MCQs, got ${staleSlotLetterMismatches}`);
 
-  // Generate real Form C TeacherKey DOCX & verify post-shuffle key is present
+  // Generate real Form C Student DOCX (12/12 Word Bank present) & TeacherKey DOCX (post-shuffle key present)
+  const stuDocxC = buildExamSheetDocx({
+    title: 'English 5th Primary — Form C (Shuffled Copy)',
+    metaLine: 'Grade 5 Primary · English Language · Shuffled Copy',
+    modelId: 'ws-en5-c-shuffled',
+    forms: [{label: 'C', questions: formC1.questions}],
+    opts: {tpl: 'exam', hdr: 'saudi', variant: 'C'},
+  });
+  const stuXmlC = readZipXmlEntries(stuDocxC)['word/document.xml'] || '';
+  for (const w of bankC) {
+    assert.ok(stuXmlC.includes(w), `Form C Student DOCX missing Word Bank word "${w}"`);
+  }
   const keyDocxC = buildExamKeyDocx({
     title: 'English 5th Primary — Form C (Shuffled Copy)',
     metaLine: 'Grade 5 Primary · English Language · Shuffled Copy',
     modelId: 'ws-en5-c-shuffled',
     forms: [{label: 'C', questions: formC1.questions}],
-    opts: {tpl: 'exam', saudi: true, variant: 'C'},
+    opts: {tpl: 'exam', hdr: 'saudi', variant: 'C'},
   });
   const keyXml = readZipXmlEntries(keyDocxC)['word/document.xml'] || '';
   assert.ok(keyXml.includes(formC1.questions[0].answerKey), 'Form C TeacherKey DOCX missing post-shuffle answer');
@@ -848,7 +971,7 @@ await check('KEY-05.1', 'Deep slot-by-slot & skill-by-skill A vs B audit across 
     assert.ok(swapRes.mismatchedSlots.length >= 2);
   }
 
-  // Cognitive level & media presence mismatch negative checks
+  // Cognitive level, media presence & identical A/B key-pattern negative checks
   const enA = buildEnglish5FormA();
   const enB = buildEnglish5FormB();
   const cogBadB = enB.map((q, i) => (i === 0 ? {...q, cognitiveLevel: 'evaluate'} : q));
@@ -856,7 +979,21 @@ await check('KEY-05.1', 'Deep slot-by-slot & skill-by-skill A vs B audit across 
   const mediaBadB = enB.map((q, i) => (i === 0 ? {...q, media: undefined} : q));
   assert.equal(auditVariantPairDeep(enA, mediaBadB).verdict, 'rejected_blueprint_mismatch');
 
-  return `20/20 pairs equivalent (${totalSlotsAudited} paired slots), 20/20 +0.5/-0.5 weight swaps rejected, cognitive/media mismatches rejected`;
+  // Identical key vector on independent Form A & B MUST be rejected (`rejected_identical_key_pattern`)!
+  const pMathA = modelItems(modelById('ws-p5-math-final-1'));
+  const pMathB = modelItems(modelById('ws-p5-math-final-2')).map((it, idx) => {
+    const targetC = pMathA[idx].c;
+    const opts = it.o.slice();
+    const curC = it.c;
+    [opts[curC], opts[targetC]] = [opts[targetC], opts[curC]];
+    return {...it, o: opts, c: targetC};
+  });
+  const sameKeyRes = auditVariantPairDeep(pMathA, pMathB);
+  assert.equal(sameKeyRes.sameKeyPattern, true);
+  assert.equal(sameKeyRes.equivalent, false, 'Identical Form A & B key vectors MUST fail equivalence!');
+  assert.equal(sameKeyRes.verdict, 'rejected_identical_key_pattern');
+
+  return `20/20 pairs equivalent (${totalSlotsAudited} paired slots), 20/20 +0.5/-0.5 weight swaps rejected, identical-key/cognitive/media mismatches rejected`;
 });
 
 await check('KEY-05.2', 'Science 5th A Q1 & B Q1 SVGs fixed (no water-cycle ambiguity, no circuit mismatch, zero leaks, valid DOCX)', async () => {
@@ -871,8 +1008,8 @@ await check('KEY-05.2', 'Science 5th A Q1 & B Q1 SVGs fixed (no water-cycle ambi
   // Verify DOCX embedding succeeds for both Science A & B Q1
   const sciA0 = {...modelItems(modelById('ws-p5-science-final-1'))[0], media: SCI_MEDIA_A_V7, type: 'mcq'};
   const sciB0 = {...modelItems(modelById('ws-p5-science-final-2'))[0], media: SCI_MEDIA_B_V7, type: 'mcq'};
-  const docA = buildExamSheetDocx({title: 'علوم خامس أ', metaLine: 'الصف الخامس الابتدائي · العلوم', modelId: 'ws-p5-science-final-1', forms: [{label: 'أ', questions: [sciA0]}], opts: {tpl: 'exam', saudi: true}});
-  const docB = buildExamSheetDocx({title: 'علوم خامس ب', metaLine: 'الصف الخامس الابتدائي · العلوم', modelId: 'ws-p5-science-final-2', forms: [{label: 'ب', questions: [sciB0]}], opts: {tpl: 'exam', saudi: true}});
+  const docA = buildExamSheetDocx({title: 'علوم خامس أ', metaLine: 'الصف الخامس الابتدائي · العلوم', modelId: 'ws-p5-science-final-1', forms: [{label: 'أ', questions: [sciA0]}], opts: {tpl: 'exam', hdr: 'saudi'}});
+  const docB = buildExamSheetDocx({title: 'علوم خامس ب', metaLine: 'الصف الخامس الابتدائي · العلوم', modelId: 'ws-p5-science-final-2', forms: [{label: 'ب', questions: [sciB0]}], opts: {tpl: 'exam', hdr: 'saudi'}});
   assert.ok(readZipXmlEntries(docA)['word/document.xml'].includes('drawing'), 'Science A DOCX missing Q1 drawing');
   assert.ok(readZipXmlEntries(docB)['word/document.xml'].includes('drawing'), 'Science B DOCX missing Q1 drawing');
 
@@ -900,13 +1037,20 @@ await check('KEY-05.3', 'Pack 09 Listening: real audio served, replay controls, 
       },
     },
   };
-  const makeHelpers = isTeacher => ({
+  // Faithful teacher(write) helper matching wisaa-api.js:225 — enforces Origin header whenever write===true!
+  const makeHelpers = (isTeacher, req) => ({
     WisaaError,
     jsonRes,
     SECURITY_HEADERS,
-    async teacher(required) {
-      if (required && !isTeacher) throw new WisaaError(401, 'teacher_auth_required', 'يتطلب تسجيل دخول المعلم.');
-      return isTeacher ? {id: 'teacher_1'} : null;
+    async teacher(write = false) {
+      if (write) {
+        const origin = req.headers.get('Origin');
+        if (!origin || origin !== new URL(req.url).origin) {
+          throw new WisaaError(403, 'origin_rejected', 'رُفض الطلب لأن مصدره غير مطابق.');
+        }
+      }
+      if (!isTeacher) throw new WisaaError(401, 'teacher_auth_required', 'يتطلب تسجيل دخول المعلم.');
+      return {id: 'teacher_1'};
     },
     async readJson(r) { return r.json(); },
   });
@@ -918,6 +1062,7 @@ await check('KEY-05.3', 'Pack 09 Listening: real audio served, replay controls, 
   assert.ok(manifest.clips['exam-listen-09-water'], 'Manifest missing exam-listen-09-water');
   assert.equal(manifest.clips['exam-listen-09-water'].tier, 'studio_generated');
   assert.equal(manifest.clips['exam-listen-09-water'].isHuman, false);
+  assert.ok(manifest.clips['exam-listen-09-water'].provenanceLabelAr.includes('M4A'), 'M4A clip provenance should say M4A, not MP3');
   assert.equal(manifest.clips['exam-listen-09-water'].maxReplaysExam, 2);
   assert.ok(!JSON.stringify(manifest).includes(secretFrag1), 'Public audio manifest leaked listening script!');
   assert.ok(!JSON.stringify(manifest).includes(secretFrag2), 'Public audio manifest leaked reading passage!');
@@ -931,39 +1076,42 @@ await check('KEY-05.3', 'Pack 09 Listening: real audio served, replay controls, 
   assert.equal(stuMeta.replayControls.maxReplays, 2);
   assert.ok(!JSON.stringify(stuMeta).includes(secretFrag1), 'Student meta leaked listening script!');
 
-  // Unauthenticated teacher-script MUST be refused (401)
+  // Unauthenticated GET /teacher-script WITHOUT Origin header MUST throw 401 (never 403 origin_rejected!)
   assert.equal(getTeacherListeningScript('exam-listen-09-water', {teacherAuthenticated: false}).ok, false);
-  let unauthBlocked = false;
+  const reqNoOrigin = new Request('https://wisaa.test/api/wisaa/audio/teacher-script/exam-listen-09-water');
+  let unauthStatus = 0;
   try {
-    await handleAudioApi(new Request('https://wisaa.test/api/wisaa/audio/teacher-script/exam-listen-09-water'), envMock, {}, makeHelpers(false));
+    await handleAudioApi(reqNoOrigin, envMock, {}, makeHelpers(false, reqNoOrigin));
   } catch (err) {
-    unauthBlocked = err?.status === 401;
+    unauthStatus = err?.status || 0;
   }
-  assert.equal(unauthBlocked, true, 'Unauthenticated GET /teacher-script must throw 401');
+  assert.equal(unauthStatus, 401, `Unauthenticated GET /teacher-script without Origin must throw 401, got ${unauthStatus}`);
 
-  // Authenticated teacher-script MUST return full script + reading passage
-  const tRes = await handleAudioApi(new Request('https://wisaa.test/api/wisaa/audio/teacher-script/exam-listen-09-water'), envMock, {}, makeHelpers(true));
+  // Authenticated GET /teacher-script WITHOUT Origin header (real browser GET!) MUST return 200 with script + reading passage!
+  const tRes = await handleAudioApi(reqNoOrigin, envMock, {}, makeHelpers(true, reqNoOrigin));
   assert.equal(tRes.status, 200);
   const tBody = await tRes.json();
   assert.equal(tBody.listeningScript, PACK09_TEACHER_LISTENING_SCRIPT);
   assert.equal(tBody.readingPassage, PACK09_TEACHER_READING_PASSAGE);
 
   // Student clip endpoint returns audioUrl + replayControls without script
-  const sRes = await handleAudioApi(new Request('https://wisaa.test/api/wisaa/audio/student-clip/exam-listen-09-water'), envMock, {}, makeHelpers(false));
+  const reqStuClip = new Request('https://wisaa.test/api/wisaa/audio/student-clip/exam-listen-09-water');
+  const sRes = await handleAudioApi(reqStuClip, envMock, {}, makeHelpers(false, reqStuClip));
   assert.equal(sRes.status, 200);
   const sBody = await sRes.json();
   assert.equal(sBody.audioUrl, '/api/wisaa/audio/clip/exam-listen-09-water.m4a');
   assert.ok(!JSON.stringify(sBody).includes(secretFrag1));
 
   // Audio binary endpoint serves real AAC M4A
-  const binRes = await handleAudioApi(new Request('https://wisaa.test/api/wisaa/audio/clip/exam-listen-09-water.m4a'), envMock, {}, makeHelpers(false));
+  const reqBin = new Request('https://wisaa.test/api/wisaa/audio/clip/exam-listen-09-water.m4a');
+  const binRes = await handleAudioApi(reqBin, envMock, {}, makeHelpers(false, reqBin));
   assert.equal(binRes.status, 200);
   assert.equal(binRes.headers.get('Content-Type'), 'audio/mp4');
   assert.equal(binRes.headers.get('X-Wisaa-Audio-Source'), 'static-assets');
   const servedBuf = await binRes.arrayBuffer();
   assert.equal(servedBuf.byteLength, audioBytes.length);
 
-  // Pack 09 Student vs Teacher projection separation (PRE-EX-5)
+  // Pack 09 Student vs Teacher projection + real DOCX XML verification (PRE-EX-5)
   const fullPack09 = buildPack09ListeningExam();
   const stuPack = projectPack09ForStudent(fullPack09);
   const teaPack = projectPack09ForTeacher(fullPack09);
@@ -977,8 +1125,109 @@ await check('KEY-05.3', 'Pack 09 Listening: real audio served, replay controls, 
   assert.equal(teaPack.teacherOnly.oralReadingPassage, PACK09_TEACHER_READING_PASSAGE);
   assert.ok(teaPack.questions[2].rubric.length >= 2 && teaPack.questions[3].rubric.length >= 3);
 
+  // Verify real Student DOCX renders Q2 T/F instruction & zero leaks, while TeacherKey DOCX embeds full listening script + reading passage!
+  const p09StuDocx = buildExamSheetDocx({
+    title: stuPack.title, metaLine: stuPack.metaLine, modelId: stuPack.id,
+    forms: [{label: 'أ', questions: stuPack.questions}],
+    opts: {tpl: 'exam', hdr: 'saudi', marks: 10},
+  });
+  const p09StuXml = readZipXmlEntries(p09StuDocx)['word/document.xml'] || '';
+  assert.ok(p09StuXml.includes('ضع علامة (✓) أمام (صواب)'), 'Pack 09 Student DOCX missing Q2 T/F marking instruction!');
+  assert.ok(!p09StuXml.includes(secretFrag1), 'Pack 09 Student DOCX leaked listening script!');
+  assert.ok(!p09StuXml.includes(secretFrag2), 'Pack 09 Student DOCX leaked reading passage!');
+
+  const p09KeyDocx = buildExamKeyDocx({
+    title: teaPack.title, metaLine: teaPack.metaLine, modelId: teaPack.id,
+    forms: [{label: 'أ', questions: teaPack.questions}],
+    opts: {tpl: 'exam', hdr: 'saudi', marks: 10},
+  });
+  const p09KeyXml = readZipXmlEntries(p09KeyDocx)['word/document.xml'] || '';
+  assert.ok(p09KeyXml.includes(secretFrag1), 'Pack 09 TeacherKey DOCX missing teacher listening script!');
+  assert.ok(p09KeyXml.includes(secretFrag2), 'Pack 09 TeacherKey DOCX missing oral reading passage!');
+  assert.ok(p09KeyXml.includes('سلامة الضبط والنطق'), 'Pack 09 TeacherKey DOCX missing teacher rubric!');
+
   assert.ok(EXAM_LISTENING_CLIPS['exam-listen-09-water'].confidentialScript === true);
-  return `m4a=${audioBytes.length}B served 200 audio/mp4, maxReplays=2, publicLeak=0, unauthScript=401, teacherScript=200`;
+
+  // Live unmocked Miniflare Worker check against dist/public-draft/worker.js (real wisaa-api.js teacher(false) without Origin!)
+  const workerPath = path.join(PROJECT_ROOT, 'dist', 'public-draft', 'worker.js');
+  let liveWorkerDetail = 'skipped_no_build';
+  if (fs.existsSync(workerPath)) {
+    const liveOrigin = 'https://wisaa-keys-live.test';
+    const assetsDir = path.join(PROJECT_ROOT, 'dist', 'public-draft', 'assets');
+    const mf = new Miniflare({
+      modules: true,
+      script: fs.readFileSync(workerPath, 'utf8'),
+      compatibilityDate: '2026-05-22',
+      compatibilityFlags: ['nodejs_compat'],
+      cf: false,
+      telemetry: {enabled: false},
+      d1Databases: {DB: 'wisaa-keys-v7-db'},
+      serviceBindings: {
+        ASSETS: async req => {
+          const u = new URL(req.url);
+          const fp = path.join(assetsDir, u.pathname.replace(/^\/+/, ''));
+          if (fs.existsSync(fp) && fs.statSync(fp).isFile()) {
+            const d = fs.readFileSync(fp);
+            return new Response(d, {status: 200, headers: {'Content-Type': fp.endsWith('.m4a') ? 'audio/mp4' : 'audio/mpeg', 'Content-Length': String(d.length)}});
+          }
+          return new Response('missing', {status: 404});
+        },
+      },
+      bindings: {
+        CLASSROOM_ENABLED: '1',
+        CLASSROOM_SCHOOL_ENABLED: '1',
+        CLASSROOM_PLANS_ENABLED: '1',
+        CLASSROOM_ORIGIN: liveOrigin,
+        CLASSROOM_ADMIN_EMAIL: 'admin@wisaa-keys-live.test',
+        GOOGLE_CLIENT_ID: 'fixture-only',
+        GOOGLE_CLIENT_SECRET: 'fixture-only',
+      },
+    });
+    try {
+      const db = await mf.getD1Database('DB');
+      const schemaMeta = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'cloudflare/published81/schema-metadata.json'), 'utf8')).result[0].results;
+      for (const type of ['table', 'index', 'trigger']) {
+        for (const row of schemaMeta.filter(r => r.type === type && r.sql && !/^(?:sqlite_|_cf_)/.test(r.name))) {
+          await db.prepare(row.sql).run();
+        }
+      }
+      for (const sf of ['public82-content.sql', 'plans-schema.sql', 'school-readiness.sql', 'school-portfolio.sql', 'wisaa/wisaa-schema.sql', 'wisaa/wisaa-schema-v2.sql', 'wisaa/wisaa-schema-v3.sql']) {
+        const rawSql = fs.readFileSync(path.join(PROJECT_ROOT, 'cloudflare/published81', sf), 'utf8');
+        for (const stmt of rawSql.split('--> statement-breakpoint').map(x => x.trim()).filter(Boolean)) {
+          await db.prepare(stmt).run();
+        }
+      }
+      const tid = crypto.randomBytes(16).toString('hex');
+      const tok = crypto.randomBytes(32).toString('hex');
+      const tokHash = crypto.createHash('sha256').update(tok).digest('hex');
+      const csrf = crypto.randomBytes(16).toString('hex');
+      const mail = 'live-teacher@wisaa-keys-live.test';
+      const now = Date.now();
+      await db.prepare('INSERT INTO classroom_teachers(id,google_sub,email,name,school,created_at) VALUES(?,?,?,?,?,?)')
+        .bind(tid, 'fx-' + tid, mail, 'معلم اختبار', '', now).run();
+      await db.prepare('INSERT INTO classroom_sessions VALUES(?,?,?,?)').bind(tokHash, tid, csrf, now + 86_400_000).run();
+      await db.prepare('INSERT INTO classroom_access VALUES(?,?,?,?)').bind(mail, now + 86_400_000, tid, now).run();
+
+      const liveUnauth = await mf.dispatchFetch(`${liveOrigin}/api/wisaa/audio/teacher-script/exam-listen-09-water`, {method: 'GET'});
+      assert.equal(liveUnauth.status, 401, `Live worker unauth GET /teacher-script expected 401, got ${liveUnauth.status}`);
+      const liveAuth = await mf.dispatchFetch(`${liveOrigin}/api/wisaa/audio/teacher-script/exam-listen-09-water`, {
+        method: 'GET',
+        headers: {Cookie: `__Host-nafs_teacher=${tok}`}, // real browser GET omits Origin!
+      });
+      const liveAuthBody = await liveAuth.json();
+      assert.equal(liveAuth.status, 200, `Live worker auth GET /teacher-script without Origin expected 200, got ${liveAuth.status}`);
+      assert.equal(liveAuthBody.listeningScript, PACK09_TEACHER_LISTENING_SCRIPT);
+      assert.equal(liveAuthBody.readingPassage, PACK09_TEACHER_READING_PASSAGE);
+      const liveBin = await mf.dispatchFetch(`${liveOrigin}/api/wisaa/audio/clip/exam-listen-09-water.m4a`, {method: 'GET'});
+      assert.equal(liveBin.status, 200);
+      assert.equal(liveBin.headers.get('Content-Type'), 'audio/mp4');
+      assert.equal((await liveBin.arrayBuffer()).byteLength, audioBytes.length);
+      liveWorkerDetail = 'liveWorker(401/200-noOrigin/200-m4a)';
+    } finally {
+      await mf.dispose();
+    }
+  }
+  return `m4a=${audioBytes.length}B served 200 audio/mp4, maxReplays=2, publicLeak=0, unauthNoOrigin=401, authNoOrigin=200, ${liveWorkerDetail}, Pack09 Student/Key DOCX verified`;
 });
 
 console.log(`\n=== WISAA KEYS v7 SUMMARY: ${passed}/${passed + failed} PASS (failed=${failed}) ===`);

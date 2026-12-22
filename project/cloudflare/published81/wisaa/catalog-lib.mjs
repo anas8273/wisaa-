@@ -371,11 +371,16 @@ const OPT_LETTER_MAP = new Map([
   ['ب', 1], ['b', 1], ['ج', 2], ['c', 2], ['د', 3], ['d', 3],
   ['هـ', 4], ['ه', 4], ['e', 4], ['و', 5], ['f', 5],
 ]);
-const TAIL_ANCHOR_RE = /(?:جميع|كل)\s+ما\s+(?:سبق|ذكر)|لا\s+شيء\s+مما\s+(?:سبق|ذكر)|(?:جميع|كل)\s+الإجابات|كلاهما\s+صحيح|all\s+of\s+the\s+above|none\s+of\s+the\s+above|both\s+of\s+the\s+above/i;
-const POS_REF_OPT_RE = /(?:^|[\s(])(?:أ|ا|ب|ج|د)\s*و\s*(?:أ|ا|ب|ج|د)(?:$|[\s)،.])|both\s+[a-d]\s+and\s+[a-d]|(?:options?|choices?)\s+[a-d]\s+and\s+[a-d]|الخياران\s+(?:الأول|الثاني|السابقان)|الإجابتان\s+(?:الأولى|السابقتان)|كلاهما\s+معًا/i;
-const LABEL_BIND_OPT_RE = /^(?:(?:الشكل|الرسم|الجزء|الموضع|الخطوة|المنطقة|النقطة|figure|part|step|point)\s*[\(\[]?[أابجده1-6A-F][\)\]]?|[\(\[]?[أابجدهA-F][\)\]]?)$/i;
-const LABEL_BIND_STEM_RE = /(?:الشكل|الرسم|الصورة|المخطط|الجدول|النص).*(?:المشار\s+إليه|الرمز|الحرف|الرقم|الموضع)|(?:labeled|marked|indicated)\s+(?:by|with|as)/i;
-const FIXED_ORDER = /ما سبق|كلاهما|لا شيء مما|جميع الإجابات|كل ما ذكر|all of the above|none of the above|both [a-d]/i;
+const normOpt = t => String(t ?? '').trim()
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+  .replace(/[أإآ]/g, 'ا')
+  .replace(/ى/g, 'ي')
+  .replace(/ة/g, 'ه')
+  .replace(/\s+/g, ' ');
+const TAIL_ANCHOR_RE = /(?:جميع|كل)\s+ما\s+(?:سبق|ذكر)|لا\s+شيء\s+مما\s+(?:سبق|ذكر)|(?:جميع|كل)\s+(?:الاجابات|الخيارات)(?:\s+صحيحه)?|غير\s+ذلك|كلاهما\s+صحيح|all\s+of\s+the\s+above|none\s+of\s+the\s+above|all\s+(?:choices|answers)\s+are\s+correct|both\s+of\s+the\s+above/i;
+const POS_REF_OPT_RE = /(?:^|[\s(])(?:ا|ب|ج|د)\s*و\s*(?:ا|ب|ج|د)(?:$|[\s)،.])|both\s+[a-d]\s+and\s+[a-d]|(?:options?|choices?)\s+[a-d]\s+and\s+[a-d]|(?:الخياران|الاجابتان)\s+(?:الاول|الاولي|الثاني|السابقان|السابقتان)|(?:الاول|الثاني)\s+و(?:الثاني|الثالث)(?:\s+معا)?|^(?:كلاهما(?:\s+معا)?|الاثنان\s+معا|both(?:\s+of\s+the\s+above)?)$/i;
+const LABEL_BIND_OPT_RE = /^(?:(?:الشكل|الرسم|الجزء|الموضع|الخطوه|المنطقه|النقطه|figure|part|step|point)\s*[\(\[]?[ابجده1-6A-F][\)\]]?|[\(\[]?[ابجدهA-F][\)\]]?)$/i;
+const LABEL_BIND_STEM_RE = /(?:الشكل|الرسم|الصوره|المخطط|الجدول|النص).*(?:المشار\s+اليه|الرمز|الحرف|الرقم|الموضع)|(?:labeled|marked|indicated)\s+(?:by|with|as)/i;
 const ORDERED_SCALES = [
   ['الاول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'],
   ['اول', 'ثاني', 'ثالث', 'رابع', 'خامس', 'سادس'],
@@ -390,15 +395,30 @@ const ORDERED_SCALES = [
 ];
 export const FORM_LABELS = ['أ', 'ب', 'ج', 'د'];
 
-function parseNumericOption(text) {
-  const s = String(text ?? '').trim()
+function parseNumericOptionParts(text) {
+  const raw = String(text ?? '').trim()
     .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
     .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
-    .replace(/[٫,]/g, '.').replace(/[−–—]/g, '-');
-  const frac = /^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(s);
-  if (frac && Number(frac[2]) !== 0) return Number(frac[1]) / Number(frac[2]);
-  const m = /^(-?\d+(?:\.\d+)?)(?:\s*(?:%|°[سمcCfF]?|ريال(?:ًا|ا)?|سم[²³]?|م[²³]?|كم|مل|لتر(?:ًا|ات|ا)?|جم|كجم|نيوتن|جول|ث(?:انية|وانٍ)?|دقيق[ةه]|ساع[ةه]|متر(?:ًا|ا)?|هـ|م\/ث[²]?|cm|mm|m|km|kg|g|ml|l|min|sec|s))?$/i.exec(s);
-  return m ? Number(m[1]) : null;
+    .replace(/[−–—]/g, '-')
+    .replace(/\u066C/g, '')
+    .replace(/(\d),(?=\d{3}(?:\D|$))/g, '$1')
+    .replace(/٫/g, '.');
+  const m = /^(.*?)(-?\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?)(.*)$/.exec(raw);
+  if (!m) return null;
+  if (/\d/.test(m[1]) || /\d/.test(m[3])) return null;
+  const prefix = normOpt(m[1]).toLowerCase();
+  const suffix = normOpt(m[3]).toLowerCase();
+  if (prefix.length > 12 || suffix.length > 24) return null;
+  const numStr = m[2].trim();
+  let val;
+  if (numStr.includes('/')) {
+    const [a, b] = numStr.split('/').map(Number);
+    if (!Number.isFinite(a) || !Number.isFinite(b) || b === 0) return null;
+    val = a / b;
+  } else {
+    val = Number(numStr);
+  }
+  return Number.isFinite(val) ? {val, prefix, suffix} : null;
 }
 
 function isOrderedScale(texts) {
@@ -492,29 +512,35 @@ export function resolveAnswerByOptionId(q, options = null, {isEnglish = false} =
 export function classifyOptionShufflability(q, options = null) {
   const opts = Array.isArray(options) ? options : normalizeQuestionOptions(q);
   const texts = opts.map(o => o.text);
-  const stem = String(q?.stem ?? q?.q ?? '');
+  const normTexts = texts.map(normOpt);
+  const stemNorm = normOpt(q?.stem ?? q?.q ?? '');
   if (q?.shuffleOptions === false || q?.lockOptionOrder === true) {
     return {mode: 'fixed_all', reason: 'explicit_lock', pinnedTailCount: 0};
   }
   if (q?.type === 'true_false' || texts.length <= 2) {
     return {mode: 'fixed_all', reason: 'binary_or_true_false', pinnedTailCount: 0};
   }
-  if (texts.some(t => POS_REF_OPT_RE.test(t))) {
+  if (normTexts.some(t => POS_REF_OPT_RE.test(t))) {
     return {mode: 'fixed_all', reason: 'positional_option_reference', pinnedTailCount: 0};
   }
-  if ((q?.media || q?.img || q?.passage || q?.p || LABEL_BIND_STEM_RE.test(stem)) && texts.every(t => LABEL_BIND_OPT_RE.test(t))) {
+  if ((q?.media || q?.img || q?.passage || q?.p || LABEL_BIND_STEM_RE.test(stemNorm)) && normTexts.every(t => LABEL_BIND_OPT_RE.test(t))) {
     return {mode: 'fixed_all', reason: 'image_or_passage_label_binding', pinnedTailCount: 0};
   }
-  const nums = texts.map(parseNumericOption);
-  if (nums.length >= 3 && nums.every(v => v !== null)) {
-    const asc = nums.every((v, i) => i === 0 || nums[i - 1] < v);
-    const desc = nums.every((v, i) => i === 0 || nums[i - 1] > v);
-    if (asc || desc) return {mode: 'fixed_all', reason: 'numeric_logical_sequence', pinnedTailCount: 0};
+  const numParts = texts.map(parseNumericOptionParts);
+  if (numParts.length >= 3 && numParts.every(p => p !== null)) {
+    const p0 = numParts[0];
+    const sameAffix = numParts.every(p => p.prefix === p0.prefix && p.suffix === p0.suffix);
+    if (sameAffix) {
+      const vals = numParts.map(p => p.val);
+      const asc = vals.every((v, i) => i === 0 || vals[i - 1] < v);
+      const desc = vals.every((v, i) => i === 0 || vals[i - 1] > v);
+      if (asc || desc) return {mode: 'fixed_all', reason: 'numeric_logical_sequence', pinnedTailCount: 0};
+    }
   }
   if (isOrderedScale(texts)) {
     return {mode: 'fixed_all', reason: 'logical_sequence', pinnedTailCount: 0};
   }
-  const anchorFlags = texts.map(t => TAIL_ANCHOR_RE.test(t));
+  const anchorFlags = normTexts.map(t => TAIL_ANCHOR_RE.test(t));
   if (anchorFlags.some(Boolean)) {
     let tailCount = 0;
     for (let i = anchorFlags.length - 1; i >= 0 && anchorFlags[i]; i--) tailCount++;
@@ -883,7 +909,27 @@ export function reconcileQuestionAfterEdit(question, patch = {}, {isEnglish = fa
     const newOpts = normalizeQuestionOptions({id: next.id, options: patch.options});
     next.options = newOpts;
     next.optionIds = newOpts.map(o => o.id);
-    if (beforeKey.correctOptionId) {
+    const isMulti = next.type === 'multi_select' || beforeKey.correctOptionIds.length > 1;
+    if (isMulti && beforeKey.correctOptionIds.length) {
+      const surviving = [];
+      for (const cid of beforeKey.correctOptionIds) {
+        const beforeCorText = beforeOpts.find(o => o.id === cid)?.text;
+        const ni = newOpts.findIndex(o => o.id === cid);
+        if (ni >= 0) {
+          surviving.push({id: cid, idx: ni, text: newOpts[ni].text});
+          if (beforeCorText !== undefined && newOpts[ni].text !== beforeCorText) needsKeyReview = true;
+        } else {
+          needsKeyReview = true;
+        }
+      }
+      surviving.sort((a, b) => a.idx - b.idx);
+      next.correctOptionId = null;
+      next.correctOptionIds = surviving.map(s => s.id);
+      next.correctIndices = surviving.map(s => s.idx);
+      next.correctIndex = -1;
+      next.correctSlotLetter = surviving.map(s => letters[s.idx] || String(s.idx + 1));
+      next.answerKey = surviving.map(s => s.id);
+    } else if (beforeKey.correctOptionId) {
       const beforeCorText = beforeOpts.find(o => o.id === beforeKey.correctOptionId)?.text;
       const newIdx = newOpts.findIndex(o => o.id === beforeKey.correctOptionId);
       if (newIdx >= 0) {
@@ -894,6 +940,11 @@ export function reconcileQuestionAfterEdit(question, patch = {}, {isEnglish = fa
         next.answerKey = String(question.answerKey) === beforeKey.correctOptionId ? beforeKey.correctOptionId : newOpts[newIdx].text;
         if (beforeCorText !== undefined && newOpts[newIdx].text !== beforeCorText) needsKeyReview = true;
       } else {
+        next.correctOptionId = null;
+        next.correctOptionIds = [];
+        next.correctIndex = -1;
+        next.correctSlotLetter = '';
+        next.answerKey = '';
         needsKeyReview = true;
       }
     }
@@ -1251,15 +1302,16 @@ export function auditVariantPairDeep(formA, formB, {durationMinA = null, duratio
   const exactIdHits = reuse.overlaps.filter(o => o.reasons.includes('exact_id')).length;
   const isShuffledCopy = Math.min(A.length, B.length) > 0 && exactIdHits / Math.min(A.length, B.length) >= 0.8;
   const ptErr = mismatchedSlots.some(m => m.mismatches.includes('points_mismatch'));
-  const sameKeyPattern = Boolean(keyA.mcqCount >= 5 && keyA.keyVector && keyA.keyVector === keyB.keyVector);
-  const equivalent = Boolean(A.length > 0 && A.length === B.length && !mismatchedSlots.length && !durMismatch && reuse.overlapCount === 0 && !isShuffledCopy);
+  const sameKeyPattern = Boolean(keyA.mcqCount >= 4 && keyA.keyVector && keyA.keyVector === keyB.keyVector);
+  const equivalent = Boolean(A.length > 0 && A.length === B.length && !mismatchedSlots.length && !durMismatch && reuse.overlapCount === 0 && !isShuffledCopy && !sameKeyPattern);
 
   const verdict = !A.length || !B.length ? 'rejected_empty_form'
     : isShuffledCopy ? 'rejected_shuffled_copy'
       : ptErr ? 'rejected_item_weight_mismatch'
         : reuse.overlapCount > 0 ? 'rejected_item_overlap'
-          : (mismatchedSlots.length || durMismatch) ? 'rejected_blueprint_mismatch'
-            : 'approved_blueprint_equivalent';
+          : sameKeyPattern ? 'rejected_identical_key_pattern'
+            : (mismatchedSlots.length || durMismatch) ? 'rejected_blueprint_mismatch'
+              : 'approved_blueprint_equivalent';
 
   const sameCountMap = (x, y) => {
     const kx = Object.keys(x).sort();
