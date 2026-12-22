@@ -448,7 +448,7 @@ const RAW_SEMESTER_VERIFIED_V7_MODELS = [
       },
       {
         q: 'Choose the correct word: "We do not have _____ milk left in the fridge."',
-        o: ['some', 'much', 'many', 'any'],
+        o: ['some', 'these', 'many', 'any'],
         c: 3, e: 'In negative sentences with uncountable nouns ("milk"), we use "any".',
         s: 'Countable & Uncountable Nouns (some/any)', h: 'The sentence is negative ("do not have").',
         curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 4: Glorious Food', 'Uses some and any with food nouns'),
@@ -515,8 +515,8 @@ const RAW_SEMESTER_VERIFIED_V7_MODELS = [
       },
       {
         q: 'Where does a veterinarian mainly work during the day?',
-        o: ['In a quiet public library', 'At a veterinary clinic', 'Inside a local neighborhood bakery', 'On a daily school bus'],
-        c: 1, e: 'A veterinarian treats pets and farm animals at a veterinary clinic.',
+        o: ['In a quiet public library', 'At an animal hospital', 'Inside a local neighborhood bakery', 'On a daily school bus'],
+        c: 1, e: 'A veterinarian treats pets and farm animals at an animal hospital.',
         s: 'Professions and Workplaces', h: 'Veterinarians care for sick pets and farm animals.',
         curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 3: Job Paths', 'Links jobs with their workplaces'),
       },
@@ -600,8 +600,8 @@ const RAW_SEMESTER_VERIFIED_V7_MODELS = [
       },
       {
         q: 'Which luggage item do travelers pack their clothes into before boarding an airplane?',
-        o: ['A classroom blackboard', 'A cotton pillowcase', 'A travel suitcase', 'A wooden bookcase'],
-        c: 2, e: 'Travelers pack clothes and essentials in a travel suitcase.',
+        o: ['A classroom blackboard', 'A cotton pillowcase', 'A wheeled suitcase', 'A wooden bookcase'],
+        c: 2, e: 'Travelers pack clothes and essentials in a wheeled suitcase.',
         s: 'Travel and Trips Vocabulary', h: 'Look for the luggage item used on trips.',
         curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 7: Trips', 'Uses travel and packing vocabulary'),
       },
@@ -614,8 +614,8 @@ const RAW_SEMESTER_VERIFIED_V7_MODELS = [
       },
       {
         q: 'What should you wear around your neck to stay warm on a chilly winter day?',
-        o: ['Beach sandals', 'Dark sunglasses', 'Summer shorts', 'A warm scarf'],
-        c: 3, e: 'A warm scarf keeps the neck comfortable in cold weather.',
+        o: ['Beach sandals', 'Dark sunglasses', 'Summer shorts', 'A knitted scarf'],
+        c: 3, e: 'A knitted scarf keeps the neck comfortable in cold weather.',
         s: 'Outfits and Clothing Vocabulary', h: 'Which item is worn around the neck in winter?',
         curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 8: Outfits', 'Matches clothing items to seasons and uses'),
       },
