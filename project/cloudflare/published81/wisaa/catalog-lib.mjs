@@ -364,18 +364,242 @@ function shuffle(arr, r) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-const FIXED_ORDER = /ما سبق|كلاهما|لا شيء مما|جميع الإجابات|كل ما ذكر/;
+const OPTION_LETTERS_AR = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
+const OPTION_LETTERS_EN = ['A', 'B', 'C', 'D', 'E', 'F'];
+const OPT_LETTER_MAP = new Map([
+  ['أ', 0], ['ا', 0], ['إ', 0], ['آ', 0], ['a', 0],
+  ['ب', 1], ['b', 1], ['ج', 2], ['c', 2], ['د', 3], ['d', 3],
+  ['هـ', 4], ['ه', 4], ['e', 4], ['و', 5], ['f', 5],
+]);
+const normOpt = t => String(t ?? '').trim()
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+  .replace(/[أإآ]/g, 'ا')
+  .replace(/ى/g, 'ي')
+  .replace(/ة/g, 'ه')
+  .replace(/\s+/g, ' ');
+const TAIL_ANCHOR_RE = /(?:جميع|كل)\s+ما\s+(?:سبق|ذكر)|لا\s+شيء\s+مما\s+(?:سبق|ذكر)|(?:جميع|كل)\s+(?:الاجابات|الخيارات)(?:\s+صحيحه)?|غير\s+ذلك|كلاهما\s+صحيح|all\s+of\s+the\s+above|none\s+of\s+the\s+above|all\s+(?:choices|answers)\s+are\s+correct|both\s+of\s+the\s+above/i;
+const POS_REF_OPT_RE = /(?:^|[\s(])(?:ا|ب|ج|د)\s*و\s*(?:ا|ب|ج|د)(?:$|[\s)،.])|both\s+[a-d]\s+and\s+[a-d]|(?:options?|choices?)\s+[a-d]\s+and\s+[a-d]|(?:الخياران|الاجابتان)\s+(?:الاول|الاولي|الثاني|السابقان|السابقتان)|(?:الاول|الثاني)\s+و(?:الثاني|الثالث)(?:\s+معا)?|^(?:كلاهما(?:\s+معا)?|الاثنان\s+معا|both(?:\s+of\s+the\s+above)?)$/i;
+const LABEL_BIND_OPT_RE = /^(?:(?:الشكل|الرسم|الجزء|الموضع|الخطوه|المنطقه|النقطه|figure|part|step|point)\s*[\(\[]?[ابجده1-6A-F][\)\]]?|[\(\[]?[ابجدهA-F][\)\]]?)$/i;
+const LABEL_BIND_STEM_RE = /(?:الشكل|الرسم|الصوره|المخطط|الجدول|النص).*(?:المشار\s+اليه|الرمز|الحرف|الرقم|الموضع)|(?:labeled|marked|indicated)\s+(?:by|with|as)/i;
+const ORDERED_SCALES = [
+  ['الاول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'],
+  ['اول', 'ثاني', 'ثالث', 'رابع', 'خامس', 'سادس'],
+  ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'],
+  ['ابدا', 'نادرا', 'احيانا', 'غالبا', 'دايما'],
+  ['never', 'rarely', 'sometimes', 'often', 'always'],
+  ['الاحد', 'الاثنين', 'الثلاثاء', 'الاربعاء', 'الخميس', 'الجمعه', 'السبت'],
+  ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'],
+  ['الشتاء', 'الربيع', 'الصيف', 'الخريف'],
+  ['winter', 'spring', 'summer', 'autumn'],
+  ['winter', 'spring', 'summer', 'fall'],
+];
 export const FORM_LABELS = ['أ', 'ب', 'ج', 'د'];
+
+function parseNumericOptionParts(text) {
+  const raw = String(text ?? '').trim()
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[−–—]/g, '-')
+    .replace(/\u066C/g, '')
+    .replace(/(\d),(?=\d{3}(?:\D|$))/g, '$1')
+    .replace(/٫/g, '.');
+  const m = /^(.*?)(-?\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?)(.*)$/.exec(raw);
+  if (!m) return null;
+  if (/\d/.test(m[1]) || /\d/.test(m[3])) return null;
+  const prefix = normOpt(m[1]).toLowerCase();
+  const suffix = normOpt(m[3]).toLowerCase();
+  if (prefix.length > 12 || suffix.length > 24) return null;
+  const numStr = m[2].trim();
+  let val;
+  if (numStr.includes('/')) {
+    const [a, b] = numStr.split('/').map(Number);
+    if (!Number.isFinite(a) || !Number.isFinite(b) || b === 0) return null;
+    val = a / b;
+  } else {
+    val = Number(numStr);
+  }
+  return Number.isFinite(val) ? {val, prefix, suffix} : null;
+}
+
+function isOrderedScale(texts) {
+  if (texts.length < 3) return false;
+  const norms = texts.map(t => normAr(t));
+  for (const sc of ORDERED_SCALES) {
+    const idxs = norms.map(n => sc.indexOf(n));
+    if (idxs.every(i => i >= 0)) {
+      const asc = idxs.every((v, k) => k === 0 || idxs[k - 1] < v);
+      const desc = idxs.every((v, k) => k === 0 || idxs[k - 1] > v);
+      if (asc || desc) return true;
+    }
+  }
+  return false;
+}
+
+export function stableOptionId(itemId, origIndex) {
+  return `opt_${Number(origIndex) + 1}`;
+}
+
+export function normalizeQuestionOptions(q) {
+  const raw = Array.isArray(q?.options) ? q.options : (Array.isArray(q?.o) ? q.o : []);
+  const seen = new Set();
+  return raw.map((opt, idx) => {
+    const isObj = opt && typeof opt === 'object';
+    const baseId = String((isObj ? opt.id : '') || stableOptionId(q?.id || '', idx)).trim() || stableOptionId(q?.id || '', idx);
+    const id = seen.has(baseId) ? `${baseId}_${idx + 1}` : baseId;
+    seen.add(id);
+    const text = isObj ? String(opt.text ?? opt.label ?? '').trim() : String(opt ?? '').trim();
+    const origIndex = isObj && Number.isInteger(opt.origIndex) ? opt.origIndex : idx;
+    return {id, text, origIndex};
+  });
+}
+
+export function resolveAnswerByOptionId(q, options = null, {isEnglish = false} = {}) {
+  const opts = Array.isArray(options) ? options : normalizeQuestionOptions(q);
+  const letters = isEnglish ? OPTION_LETTERS_EN : OPTION_LETTERS_AR;
+  if (!opts.length) {
+    return {correctOptionId: null, correctOptionIds: [], correctIndex: -1, correctIndices: [], correctTexts: [], correctLetter: null};
+  }
+  const hitIndices = [];
+  const addIdx = idx => { if (Number.isInteger(idx) && idx >= 0 && idx < opts.length && !hitIndices.includes(idx)) hitIndices.push(idx); };
+  const matchToken = tok => {
+    if (tok === undefined || tok === null || tok === '') return -1;
+    const s = String(tok).trim();
+    let idx = opts.findIndex(o => o.id === s);
+    if (idx >= 0) return idx;
+    idx = opts.findIndex(o => o.text === s);
+    if (idx >= 0) return idx;
+    const low = normAr(s);
+    idx = opts.findIndex(o => normAr(o.text) === low);
+    if (idx >= 0) return idx;
+    const cleaned = s.replace(/^[([]+|[)\].\-:\s]+$/g, '').toLowerCase();
+    if (OPT_LETTER_MAP.has(cleaned)) {
+      const li = OPT_LETTER_MAP.get(cleaned);
+      if (li < opts.length) return li;
+    }
+    return -1;
+  };
+  if (Array.isArray(q?.correctOptionIds) && q.correctOptionIds.length) {
+    for (const cid of q.correctOptionIds) addIdx(opts.findIndex(o => o.id === String(cid)));
+  }
+  if (!hitIndices.length && q?.correctOptionId) {
+    addIdx(opts.findIndex(o => o.id === String(q.correctOptionId)));
+  }
+  if (!hitIndices.length && Array.isArray(q?.answerKey)) {
+    for (const k of q.answerKey) addIdx(matchToken(k));
+  } else if (!hitIndices.length && q?.answerKey !== undefined && q?.answerKey !== null && q?.answerKey !== '') {
+    addIdx(matchToken(q.answerKey));
+  }
+  if (!hitIndices.length) {
+    const rawIdx = Number.isInteger(q?.correctIndex) ? q.correctIndex : (Number.isInteger(q?.correct) ? q.correct : (Number.isInteger(q?.c) ? q.c : -1));
+    if (rawIdx >= 0 && rawIdx < opts.length) addIdx(rawIdx);
+  }
+  hitIndices.sort((a, b) => a - b);
+  const single = hitIndices.length === 1 && q?.type !== 'multi_select';
+  return {
+    correctOptionId: single ? opts[hitIndices[0]].id : null,
+    correctOptionIds: hitIndices.map(i => opts[i].id),
+    correctIndex: single ? hitIndices[0] : -1,
+    correctIndices: hitIndices,
+    correctTexts: hitIndices.map(i => opts[i].text),
+    correctLetter: single ? (letters[hitIndices[0]] || String(hitIndices[0] + 1)) : (hitIndices.length ? hitIndices.map(i => letters[i] || String(i + 1)) : null),
+  };
+}
+
+/**
+ * Classifies whether a question's options can be shuffled, must pin tail anchors ("جميع ما سبق"),
+ * or must remain strictly fixed (logical/numeric sequences, positional references, image/passage bindings, T/F).
+ */
+export function classifyOptionShufflability(q, options = null) {
+  const opts = Array.isArray(options) ? options : normalizeQuestionOptions(q);
+  const texts = opts.map(o => o.text);
+  const normTexts = texts.map(normOpt);
+  const stemNorm = normOpt(q?.stem ?? q?.q ?? '');
+  if (q?.shuffleOptions === false || q?.lockOptionOrder === true) {
+    return {mode: 'fixed_all', reason: 'explicit_lock', pinnedTailCount: 0};
+  }
+  if (q?.type === 'true_false' || texts.length <= 2) {
+    return {mode: 'fixed_all', reason: 'binary_or_true_false', pinnedTailCount: 0};
+  }
+  if (normTexts.some(t => POS_REF_OPT_RE.test(t))) {
+    return {mode: 'fixed_all', reason: 'positional_option_reference', pinnedTailCount: 0};
+  }
+  if ((q?.media || q?.img || q?.passage || q?.p || LABEL_BIND_STEM_RE.test(stemNorm)) && normTexts.every(t => LABEL_BIND_OPT_RE.test(t))) {
+    return {mode: 'fixed_all', reason: 'image_or_passage_label_binding', pinnedTailCount: 0};
+  }
+  const numParts = texts.map(parseNumericOptionParts);
+  if (numParts.length >= 3 && numParts.every(p => p !== null)) {
+    const p0 = numParts[0];
+    const sameAffix = numParts.every(p => p.prefix === p0.prefix && p.suffix === p0.suffix);
+    if (sameAffix) {
+      const vals = numParts.map(p => p.val);
+      const asc = vals.every((v, i) => i === 0 || vals[i - 1] < v);
+      const desc = vals.every((v, i) => i === 0 || vals[i - 1] > v);
+      if (asc || desc) return {mode: 'fixed_all', reason: 'numeric_logical_sequence', pinnedTailCount: 0};
+    }
+  }
+  if (isOrderedScale(texts)) {
+    return {mode: 'fixed_all', reason: 'logical_sequence', pinnedTailCount: 0};
+  }
+  const anchorFlags = normTexts.map(t => TAIL_ANCHOR_RE.test(t));
+  if (anchorFlags.some(Boolean)) {
+    let tailCount = 0;
+    for (let i = anchorFlags.length - 1; i >= 0 && anchorFlags[i]; i--) tailCount++;
+    const nonTailAnchor = anchorFlags.slice(0, anchorFlags.length - tailCount).some(Boolean);
+    if (!nonTailAnchor && tailCount >= 1 && texts.length - tailCount >= 2) {
+      return {mode: 'pin_tail', reason: 'tail_anchor_preserved', pinnedTailCount: tailCount};
+    }
+    return {mode: 'fixed_all', reason: 'anchor_non_tail_fixed', pinnedTailCount: 0};
+  }
+  return {mode: 'shuffle_all', reason: 'shuffleable', pinnedTailCount: 0};
+}
+
+/**
+ * Independently shuffles a vocabulary word bank so it NEVER mirrors the answer order
+ * and distributes distractor words into interior slots (not clustered at the end).
+ */
+export function shuffleWordBankIndependent(wordBank, answerOrder = [], seedStr = 'wb-v7') {
+  const bank = [...new Set((Array.isArray(wordBank) ? wordBank : []).map(w => String(w || '').trim()).filter(Boolean))];
+  if (bank.length <= 2) return bank;
+  const answers = (Array.isArray(answerOrder) ? answerOrder : []).map(w => String(w || '').trim().toLowerCase());
+  const ansSet = new Set(answers);
+  const distractors = bank.filter(w => !ansSet.has(w.toLowerCase()));
+  const countMatches = arr => answers.reduce((acc, a, i) => acc + (i < arr.length && arr[i].toLowerCase() === a ? 1 : 0), 0);
+  const countAdjSeq = arr => {
+    let adj = 0;
+    for (let i = 0; i < arr.length - 1; i++) {
+      const a = answers.indexOf(arr[i].toLowerCase());
+      const b = answers.indexOf(arr[i + 1].toLowerCase());
+      if (a >= 0 && b === a + 1) adj++;
+    }
+    return adj;
+  };
+  const distractorsClusteredAtEnd = arr => {
+    if (!distractors.length) return false;
+    const tail = arr.slice(Math.max(0, arr.length - distractors.length)).map(w => w.toLowerCase());
+    return distractors.every(d => tail.includes(d.toLowerCase()));
+  };
+  let best = null;
+  let bestScore = Infinity;
+  for (let attempt = 0; attempt < 250; attempt++) {
+    const cand = shuffle(bank, rng(hash32(`${seedStr}#${attempt}`)));
+    const m = countMatches(cand);
+    const adj = countAdjSeq(cand);
+    const tailBad = distractorsClusteredAtEnd(cand) ? 10 : 0;
+    const score = m * 100 + tailBad + adj * 5;
+    if (score < bestScore) { bestScore = score; best = cand; }
+    if (score === 0) return cand;
+  }
+  return best || bank;
+}
+
 /**
  * Builds printable forms from selected item ids. Form 1 keeps the original order; forms 2..4 shuffle
- * passage blocks/questions and options (except options that reference other options) with a seed
- * derived from the model id, so the sheet, Word file and answer key always agree.
- * Returns [{label, questions:[{id, q, o, order:[origIdx...], p, img, alt, s, key? }]}]
+ * passage blocks/questions and shuffleable options (guarding tail anchors, logical/numeric sequences,
+ * positional references, and image/passage label bindings) with a reproducible seed derived from model/version.
  */
-export function buildForms(m, selectedIds, formCount = 1, {withKeys = false} = {}) {
+export function buildForms(m, selectedIds, formCount = 1, {withKeys = false, version = '1.0', seed = ''} = {}) {
   const ids = selectedIds.filter(id => m.items.includes(id) && itemOf(m, id));
   const n = Math.max(1, Math.min(4, Number(formCount) || 1));
-  // passage blocks keep shared-text questions together
   const blocks = [];
   for (const id of ids) {
     const it = itemOf(m, id);
@@ -384,7 +608,8 @@ export function buildForms(m, selectedIds, formCount = 1, {withKeys = false} = {
   }
   const forms = [];
   for (let f = 0; f < n; f++) {
-    const r = rng(hash32(m.id + '#form' + f));
+    const seedKey = `${m.id}#form${f}${version && version !== '1.0' ? '#v' + version : ''}${seed ? '#' + seed : ''}`;
+    const r = rng(hash32(seedKey));
     const order = f === 0 ? blocks : shuffle(blocks, r);
     const questions = [];
     for (const b of order) {
@@ -392,23 +617,741 @@ export function buildForms(m, selectedIds, formCount = 1, {withKeys = false} = {
       for (const id of bIds) {
         const it = itemOf(m, id);
         const idx = it.o.map((_, i) => i);
-        const perm = f === 0 || it.o.some(o => FIXED_ORDER.test(o)) ? idx : shuffle(idx, r);
-        const q = {id, q: it.q, o: perm.map(i => it.o[i]), order: perm, s: it.s || ''};
+        const normOpts = it.o.map((text, oi) => ({id: stableOptionId(id, oi), text: String(text), origIndex: oi}));
+        const guard = classifyOptionShufflability({id, stem: it.q, p: it.p, img: it.img}, normOpts);
+        let perm = idx;
+        if (f > 0) {
+          if (guard.mode === 'shuffle_all') perm = shuffle(idx, r);
+          else if (guard.mode === 'pin_tail') {
+            const cut = idx.length - guard.pinnedTailCount;
+            perm = [...shuffle(idx.slice(0, cut), r), ...idx.slice(cut)];
+          }
+        }
+        const q = {
+          id, q: it.q, o: perm.map(i => it.o[i]), order: perm,
+          optionIds: perm.map(i => stableOptionId(id, i)),
+          shuffleGuard: guard.reason, s: it.s || '',
+        };
         if (it.p) q.p = it.p;
         if (it.img) { q.img = normImgUrl(it.img); q.alt = it.alt || ''; }
-        if (withKeys) { q.key = perm.indexOf(it.c); q.e = it.e || ''; }
+        if (withKeys) {
+          const ci = perm.indexOf(it.c);
+          q.key = ci;
+          q.correctOptionId = stableOptionId(id, it.c);
+          q.correctSlotLetter = OPTION_LETTERS_AR[ci] || String(ci + 1);
+          q.e = it.e || '';
+        }
         questions.push(q);
       }
     }
-    forms.push({label: FORM_LABELS[f], questions});
+    forms.push({
+      label: FORM_LABELS[f],
+      kind: f === 0 ? 'primary' : 'shuffled_copy',
+      independentVariant: f === 0,
+      formVersion: String(version || '1.0'),
+      questions,
+    });
   }
   return forms;
+}
+
+// ---------- Stage 3 KEY-02 / KEY-03 / KEY-04 / KEY-05 Canonical Engine ----------
+function deepCloneSafe(v) {
+  return v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+}
+function deepFreeze(obj) {
+  if (!obj || typeof obj !== 'object') return obj;
+  Object.freeze(obj);
+  for (const val of Object.values(obj)) deepFreeze(val);
+  return obj;
+}
+function hexHash64(str) {
+  const a = hash32(str).toString(16).padStart(8, '0');
+  const b = hash32(str + '|wisaa_k3_v7').toString(16).padStart(8, '0');
+  return a + b;
+}
+
+export function computeExamContentHash(exam) {
+  const qs = Array.isArray(exam?.questions) ? exam.questions : (Array.isArray(exam?.items) ? exam.items : []);
+  const canonical = qs.map((q, idx) => {
+    const opts = normalizeQuestionOptions(q);
+    const ans = resolveAnswerByOptionId(q, opts);
+    return {
+      id: String(q.id || q.questionId || `q_${idx + 1}`),
+      type: String(q.type || 'mcq'),
+      stem: String(q.stem ?? q.q ?? '').trim(),
+      points: Number(q.points || 1),
+      options: opts.map(o => [o.id, o.text]),
+      key: ans.correctOptionIds.length ? ans.correctOptionIds : (q.answerKey ?? null),
+      passageId: q.passageId || q.p || null,
+      passage: q.passage ? String(q.passage).trim() : null,
+      media: q.media?.svg ? hexHash64(q.media.svg) : (q.media?.src || q.img || null),
+      wordBank: Array.isArray(q.sectionWordBank) ? q.sectionWordBank : null,
+    };
+  });
+  return 'cv_' + hexHash64(JSON.stringify(canonical));
+}
+
+/**
+ * Deterministic, reproducible seeded shuffle for any full exam form (Form C / multi-form / print / OMR / Word / PDF / Forms).
+ * - Preserves section order, passage clusters, image/passage bindings, and non-shuffleable option anchors/sequences.
+ * - Tracks every option by stable `optionId` so post-shuffle answer keys & grading stay 100% exact.
+ * - Explicitly marks shuffled output as `kind: 'shuffled_copy'` and `independentVariant: false`.
+ */
+export function shuffleExamFormDeterministic(form, {
+  examId = 'exam',
+  formCode = 'C',
+  version = '1.0',
+  seed = 20261222,
+  shuffleQuestions = true,
+  shuffleOptions = true,
+  isEnglish = false,
+} = {}) {
+  const baseQs = deepCloneSafe(Array.isArray(form?.questions) ? form.questions : (Array.isArray(form) ? form : []));
+  const seedBase = `${examId}|${formCode}|v${version}|s${seed}`;
+  const letters = isEnglish ? OPTION_LETTERS_EN : OPTION_LETTERS_AR;
+
+  // Group strictly by section order (never shatter sections!)
+  const secBuckets = [];
+  const secMap = new Map();
+  for (const q of baseQs) {
+    const sk = String(q.sectionId || q.sectionTitle || 'sec_1');
+    let b = secMap.get(sk);
+    if (!b) { b = []; secMap.set(sk, b); secBuckets.push({sectionId: sk, items: b}); }
+    b.push(q);
+  }
+
+  const orderedQs = [];
+  for (let bi = 0; bi < secBuckets.length; bi++) {
+    const items = secBuckets[bi].items;
+    // Cluster shared-passage questions so passage items remain strictly consecutive
+    const clusters = [];
+    const pMap = new Map();
+    for (const it of items) {
+      const pid = String(it.passageId || it.p || (it.passage ? 'p:' + hexHash64(String(it.passage)) : ''));
+      if (pid) {
+        let g = pMap.get(pid);
+        if (!g) { g = []; pMap.set(pid, g); clusters.push(g); }
+        g.push(it);
+      } else {
+        clusters.push([it]);
+      }
+    }
+    const rSec = rng(hash32(`${seedBase}|sec${bi}`));
+    let orderedClusters = shuffleQuestions && clusters.length > 1 ? shuffle(clusters, rSec) : clusters;
+    if (shuffleQuestions && clusters.length > 1 && orderedClusters.every((c, k) => c === clusters[k])) {
+      orderedClusters = [...orderedClusters.slice(1), orderedClusters[0]];
+    }
+    const secOut = [];
+    for (let gi = 0; gi < orderedClusters.length; gi++) {
+      const grp = orderedClusters[gi];
+      const orderedGrp = shuffleQuestions && grp.length > 1 ? shuffle(grp, rng(hash32(`${seedBase}|sec${bi}|grp${gi}`))) : grp;
+      secOut.push(...orderedGrp);
+    }
+    // If section has a shared sectionWordBank (e.g., English Vocabulary Q26-35), shuffle it independently of shuffled answers!
+    const rawBank = secOut.find(q => Array.isArray(q.sectionWordBank) && q.sectionWordBank.length)?.sectionWordBank;
+    if (rawBank) {
+      const newAnsOrder = secOut.map(q => String(q.answerKey || '').trim());
+      const reorderedBank = shuffleWordBankIndependent(rawBank, newAnsOrder, `${seedBase}|wb${bi}`);
+      for (const q of secOut) if (Array.isArray(q.sectionWordBank)) q.sectionWordBank = reorderedBank.slice();
+    }
+    orderedQs.push(...secOut);
+  }
+
+  let bubbleCounter = 0;
+  const answerKeyMap = [];
+  const finalQuestions = orderedQs.map((q, qi) => {
+    const normOpts = normalizeQuestionOptions(q);
+    const ansBefore = resolveAnswerByOptionId(q, normOpts, {isEnglish});
+    const guard = classifyOptionShufflability(q, normOpts);
+    let finalOpts = normOpts;
+    if (shuffleOptions && normOpts.length >= 2) {
+      const rOpt = rng(hash32(`${seedBase}|opt|${q.id || qi}`));
+      if (guard.mode === 'shuffle_all') {
+        finalOpts = shuffle(normOpts, rOpt);
+        if (normOpts.length >= 3 && finalOpts.every((o, k) => o.id === normOpts[k].id)) {
+          finalOpts = [...finalOpts.slice(1), finalOpts[0]];
+        }
+      } else if (guard.mode === 'pin_tail') {
+        const cut = normOpts.length - guard.pinnedTailCount;
+        const head = shuffle(normOpts.slice(0, cut), rOpt);
+        finalOpts = [...head, ...normOpts.slice(cut)];
+      }
+    }
+    const hasOptKey = normOpts.length >= 2 && ansBefore.correctOptionIds.length > 0;
+    const newIndices = hasOptKey ? ansBefore.correctOptionIds.map(cid => finalOpts.findIndex(o => o.id === cid)).filter(i => i >= 0).sort((a, b) => a - b) : [];
+    const single = hasOptKey && newIndices.length === 1 && q.type !== 'multi_select';
+    const bubbleSlot = single && finalOpts.length <= letters.length ? ++bubbleCounter : null;
+    const correctOptionId = single ? finalOpts[newIndices[0]].id : null;
+    const correctOptionIds = hasOptKey ? newIndices.map(i => finalOpts[i].id) : [];
+    const correctIndex = single ? newIndices[0] : (hasOptKey ? -1 : q.correctIndex);
+    const correctSlotLetter = single ? (letters[newIndices[0]] || String(newIndices[0] + 1)) : (hasOptKey ? newIndices.map(i => letters[i] || String(i + 1)) : null);
+    const preservedKeyFormat = single
+      ? (String(q.answerKey) === correctOptionId ? correctOptionId : finalOpts[newIndices[0]].text)
+      : (hasOptKey && Array.isArray(q.answerKey) ? correctOptionIds : q.answerKey);
+
+    const outQ = {
+      ...q,
+      slot: qi + 1,
+      bubbleSlot,
+      ...(normOpts.length ? {
+        options: finalOpts,
+        optionIds: finalOpts.map(o => o.id),
+        optionOrder: finalOpts.map(o => o.origIndex),
+        shuffleGuard: guard.reason,
+      } : {}),
+      ...(hasOptKey ? {
+        correctOptionId,
+        correctOptionIds,
+        correctIndex,
+        correctSlotLetter,
+        answerKey: preservedKeyFormat,
+      } : {}),
+    };
+    answerKeyMap.push({
+      slot: qi + 1,
+      bubbleSlot,
+      questionId: outQ.id || `q_${qi + 1}`,
+      type: outQ.type || 'mcq',
+      points: Number(outQ.points || 1),
+      correctOptionId,
+      correctOptionIds,
+      correctIndex: single ? correctIndex : null,
+      correctSlotLetter,
+      answerKey: outQ.answerKey,
+      optionIds: outQ.optionIds || [],
+      shuffleGuard: outQ.shuffleGuard || 'non_option',
+    });
+    return outQ;
+  });
+
+  const totalPoints = Math.round(finalQuestions.reduce((s, q) => s + Number(q.points || 1), 0) * 100) / 100;
+  return {
+    formCode: String(formCode),
+    kind: 'shuffled_copy',
+    independentVariant: false,
+    derivedFromFormCode: String(form?.formCode || (isEnglish ? 'A' : 'أ')),
+    labelAr: isEnglish ? 'Shuffled Copy — Reordered Form (Not an Independent Form)' : 'نسخة خلط — ترتيب مختلف (ليست نموذجًا مستقلًا)',
+    formVersion: String(version),
+    shuffleSeed: seed,
+    contentVersionId: computeExamContentHash({questions: finalQuestions}),
+    totalPoints,
+    questionCount: finalQuestions.length,
+    bubbleSheetSlots: bubbleCounter,
+    questions: finalQuestions,
+    answerKeyMap,
+  };
+}
+
+/**
+ * Grades a student response against a shuffled or unshuffled question using stable optionId resolution.
+ * Accepts optionId, displayed slot letter (أ/ب/ج/د or A/B/C/D), displayed 0-based index, or exact text.
+ */
+export function gradeByStableOptionId(question, response, {isEnglish = false} = {}) {
+  const maxPoints = Number(question?.points || 1);
+  if (response === undefined || response === null || response === '') {
+    return {status: 'omitted', isCorrect: false, earnedPoints: 0, maxPoints, matchedOptionId: null};
+  }
+  const type = String(question?.type || 'mcq');
+  const opts = normalizeQuestionOptions(question);
+  if (opts.length >= 2 && ['mcq', 'true_false', 'multi_select', 'missing_letter', 'harakat_practice'].includes(type)) {
+    const key = resolveAnswerByOptionId(question, opts, {isEnglish});
+    const toOptId = val => {
+      if (typeof val === 'number' && Number.isInteger(val) && val >= 0 && val < opts.length) return opts[val].id;
+      const s = String(val ?? '').trim();
+      const byId = opts.find(o => o.id === s);
+      if (byId) return byId.id;
+      const byText = opts.find(o => o.text === s || normAr(o.text) === normAr(s));
+      if (byText) return byText.id;
+      const cleaned = s.replace(/^[([]+|[)\].\-:\s]+$/g, '').toLowerCase();
+      if (OPT_LETTER_MAP.has(cleaned)) {
+        const li = OPT_LETTER_MAP.get(cleaned);
+        if (li < opts.length) return opts[li].id;
+      }
+      return null;
+    };
+    if (type === 'multi_select') {
+      const chosen = [...new Set((Array.isArray(response) ? response : [response]).map(toOptId).filter(Boolean))].sort();
+      const expected = [...new Set(key.correctOptionIds)].sort();
+      const ok = chosen.length === expected.length && chosen.every((id, i) => id === expected[i]);
+      return {status: 'graded', isCorrect: ok, earnedPoints: ok ? maxPoints : 0, maxPoints, matchedOptionIds: chosen};
+    }
+    const chosenId = toOptId(response);
+    const ok = Boolean(chosenId && chosenId === key.correctOptionId);
+    return {status: 'graded', isCorrect: ok, earnedPoints: ok ? maxPoints : 0, maxPoints, matchedOptionId: chosenId, expectedOptionId: key.correctOptionId};
+  }
+  // Text / fill_blank / short_answer / word_order / sentence_order
+  const respNorm = normAr(Array.isArray(response) ? response.join(' ') : response);
+  const accepted = [question?.answerKey, ...(Array.isArray(question?.acceptedAnswers) ? question.acceptedAnswers : [])]
+    .filter(v => v !== undefined && v !== null && String(Array.isArray(v) ? v.join(' ') : v).trim() !== '')
+    .map(v => normAr(Array.isArray(v) ? v.join(' ') : v));
+  const ok = accepted.includes(respNorm);
+  return {status: 'graded', isCorrect: ok, earnedPoints: ok ? maxPoints : 0, maxPoints};
+}
+
+/**
+ * Reconciles a question after teacher edits (reordering options, editing distractor text, or editing stem/key).
+ * Moving the correct option NEVER breaks the key because it tracks stable `correctOptionId`.
+ * Editing stem or correct-option text flags `needsKeyReview: true`.
+ */
+export function reconcileQuestionAfterEdit(question, patch = {}, {isEnglish = false} = {}) {
+  const beforeOpts = normalizeQuestionOptions(question);
+  const beforeKey = resolveAnswerByOptionId(question, beforeOpts, {isEnglish});
+  const next = deepCloneSafe(question);
+  const letters = isEnglish ? OPTION_LETTERS_EN : OPTION_LETTERS_AR;
+  let needsKeyReview = Boolean(next.needsKeyReview);
+
+  if (patch.stem !== undefined && String(patch.stem).trim() !== String(question.stem ?? question.q ?? '').trim()) {
+    next.stem = String(patch.stem).trim();
+    needsKeyReview = true;
+  }
+  if (Array.isArray(patch.options)) {
+    const newOpts = normalizeQuestionOptions({id: next.id, options: patch.options});
+    next.options = newOpts;
+    next.optionIds = newOpts.map(o => o.id);
+    const isMulti = next.type === 'multi_select' || beforeKey.correctOptionIds.length > 1;
+    if (isMulti && beforeKey.correctOptionIds.length) {
+      const surviving = [];
+      for (const cid of beforeKey.correctOptionIds) {
+        const beforeCorText = beforeOpts.find(o => o.id === cid)?.text;
+        const ni = newOpts.findIndex(o => o.id === cid);
+        if (ni >= 0) {
+          surviving.push({id: cid, idx: ni, text: newOpts[ni].text});
+          if (beforeCorText !== undefined && newOpts[ni].text !== beforeCorText) needsKeyReview = true;
+        } else {
+          needsKeyReview = true;
+        }
+      }
+      surviving.sort((a, b) => a.idx - b.idx);
+      next.correctOptionId = null;
+      next.correctOptionIds = surviving.map(s => s.id);
+      next.correctIndices = surviving.map(s => s.idx);
+      next.correctIndex = -1;
+      next.correctSlotLetter = surviving.map(s => letters[s.idx] || String(s.idx + 1));
+      next.answerKey = surviving.map(s => s.id);
+    } else if (beforeKey.correctOptionId) {
+      const beforeCorText = beforeOpts.find(o => o.id === beforeKey.correctOptionId)?.text;
+      const newIdx = newOpts.findIndex(o => o.id === beforeKey.correctOptionId);
+      if (newIdx >= 0) {
+        next.correctOptionId = beforeKey.correctOptionId;
+        next.correctOptionIds = [beforeKey.correctOptionId];
+        next.correctIndex = newIdx;
+        next.correctSlotLetter = letters[newIdx] || String(newIdx + 1);
+        next.answerKey = String(question.answerKey) === beforeKey.correctOptionId ? beforeKey.correctOptionId : newOpts[newIdx].text;
+        if (beforeCorText !== undefined && newOpts[newIdx].text !== beforeCorText) needsKeyReview = true;
+      } else {
+        next.correctOptionId = null;
+        next.correctOptionIds = [];
+        next.correctIndex = -1;
+        next.correctSlotLetter = '';
+        next.answerKey = '';
+        needsKeyReview = true;
+      }
+    }
+  }
+  if (patch.points !== undefined && Number(patch.points) > 0) next.points = Number(patch.points);
+  if (patch.explanation !== undefined) next.explanation = String(patch.explanation);
+  if (patch.skillId !== undefined) next.skillId = String(patch.skillId);
+  const bumpV = v => String(v || '1.0').replace(/\.(\d+)$/, (_, n) => '.' + (Number(n) + 1));
+  next.version = bumpV(next.version);
+  next.needsKeyReview = needsKeyReview;
+  return next;
+}
+
+/**
+ * Freezes an immutable exam snapshot for a student attempt so future teacher edits
+ * NEVER mutate an exam already delivered to or completed by a student.
+ */
+export function freezeExamSnapshotForAttempt(exam, attemptId, frozenAt = new Date().toISOString()) {
+  const qs = deepCloneSafe(Array.isArray(exam?.questions) ? exam.questions : []);
+  const cvId = computeExamContentHash({questions: qs});
+  return deepFreeze({
+    snapshotId: `snap_${hexHash64(`${attemptId}|${cvId}`)}`,
+    attemptId: String(attemptId || 'att_1'),
+    examId: String(exam?.id || 'exam'),
+    contentVersion: String(exam?.contentVersion || exam?.version || '1.0'),
+    contentVersionId: cvId,
+    frozenAt,
+    immutable: true,
+    questions: qs,
+  });
+}
+
+/**
+ * Applies a content edit to a cloned exam document, bumps contentVersionId,
+ * and cleanly invalidates prior SME accreditation WITHOUT mutating the input or frozen snapshots.
+ */
+export function invalidateAccreditationOnContentEdit(exam, editReason = 'content_modified_since_review', editFn = null, nowIso = new Date().toISOString()) {
+  const beforeHash = computeExamContentHash(exam);
+  const next = deepCloneSafe(exam);
+  if (typeof editFn === 'function') editFn(next);
+  const afterHash = computeExamContentHash(next);
+  const changed = beforeHash !== afterHash;
+  next.contentVersionId = afterHash;
+  if (changed) {
+    next.contentVersion = String(next.contentVersion || next.version || '1.0').replace(/\.(\d+)$/, (_, n) => '.' + (Number(n) + 1));
+    next.version = next.contentVersion;
+    if (next.smeAccreditation) {
+      next.smeAccreditation = {
+        ...next.smeAccreditation,
+        valid: false,
+        status: 'invalidated_needs_rereview',
+        invalidatedAt: nowIso,
+        invalidationReason: String(editReason),
+        invalidatedFromContentVersionId: beforeHash,
+        invalidationReasonAr: 'أُلغي الاعتماد السابق تلقائيًا لتعديل محتوى الاختبار دون المساس بنسخ الطلاب السابقة.',
+      };
+    }
+  }
+  return {changed, beforeContentVersionId: beforeHash, afterContentVersionId: afterHash, exam: next};
+}
+
+/**
+ * Layout/template-only export record (RULE-B): changes font/template/margins and bumps exportRenderId
+ * WITHOUT changing contentVersionId or invalidating SME accreditation.
+ */
+export function recordLayoutExportRender(exam, layoutPatch = {}, nowIso = new Date().toISOString()) {
+  const next = deepCloneSafe(exam);
+  const contentVersionId = computeExamContentHash(next);
+  next.contentVersionId = contentVersionId;
+  next.layout = {...(next.layout || {}), ...layoutPatch};
+  next.exportRenderId = 'exp_' + hexHash64(`${contentVersionId}|${JSON.stringify(next.layout)}|${nowIso}`);
+  return {contentVersionId, exportRenderId: next.exportRenderId, accreditationPreserved: Boolean(next.smeAccreditation?.valid), exam: next};
+}
+
+/**
+ * Comprehensive KEY-01 answer-key fairness & anti-cue analyzer.
+ * Detects cyclic transitions from ANY start index (forward or backward), periodic-1..4 templates,
+ * dominant-letter skew, runs >= 3, option-length bias & extreme outliers, and alt-text/SVG leaks.
+ */
+export function analyzeAnswerKeyPatterns(items = []) {
+  const list = Array.isArray(items) ? items : [];
+  const mcqKeys = [];
+  let strictlyLongest = 0;
+  let strictlyShortest = 0;
+  let mcqLenTotal = 0;
+  const lengthOutliers = [];
+  const visualLeaks = [];
+
+  list.forEach((it, idx) => {
+    const opts = normalizeQuestionOptions(it);
+    if (opts.length >= 3) {
+      const key = resolveAnswerByOptionId(it, opts);
+      if (key.correctIndex >= 0) {
+        mcqKeys.push(key.correctIndex);
+        mcqLenTotal++;
+        const lens = opts.map(o => o.text.length);
+        const cl = lens[key.correctIndex];
+        const mx = Math.max(...lens);
+        const mn = Math.min(...lens);
+        const avgO = lens.filter((_, j) => j !== key.correctIndex).reduce((a, b) => a + b, 0) / Math.max(1, lens.length - 1);
+        if (cl === mx && lens.filter(x => x === mx).length === 1) strictlyLongest++;
+        if (cl === mn && lens.filter(x => x === mn).length === 1) strictlyShortest++;
+        if (avgO > 0 && cl >= avgO * 1.6 && cl >= 20) {
+          lengthOutliers.push({slot: idx + 1, id: it.id || `q_${idx + 1}`, ratio: Math.round((cl / avgO) * 100) / 100});
+        }
+      }
+    }
+    // Check visual/filename/alt/SVG comment/hidden-layer answer leak (KEY-03)
+    const resolvedKey = opts.length >= 2 ? resolveAnswerByOptionId(it, opts) : {correctTexts: []};
+    const ansText = String(resolvedKey.correctTexts[0] || it?.answerKey || '').trim();
+    const mediaSrc = String(it?.media?.src || it?.img || '');
+    const alt = String(it?.media?.alt || it?.alt || '');
+    const svg = String(it?.media?.svg || '');
+    if (ansText.length >= 3 && (alt || svg || mediaSrc)) {
+      const esc = ansText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`(?:^|[^\\p{L}\\p{N}])${esc}(?:$|[^\\p{L}\\p{N}])`, 'iu');
+      if (alt && re.test(alt)) visualLeaks.push({slot: idx + 1, id: it.id, where: 'alt'});
+      if (mediaSrc && !mediaSrc.startsWith('data:') && re.test(mediaSrc)) visualLeaks.push({slot: idx + 1, id: it.id, where: 'filename'});
+      if (svg) {
+        const comments = [...svg.matchAll(/<!--([\s\S]*?)-->/g)].map(m => m[1]).join(' ');
+        if (comments && re.test(comments)) visualLeaks.push({slot: idx + 1, id: it.id, where: 'svg_comment'});
+        const hiddenMeta = [
+          ...[...svg.matchAll(/<(?:title|desc)[^>]*>([\s\S]*?)<\/(?:title|desc)>/gi)].map(m => m[1]),
+          ...[...svg.matchAll(/data-(?:answer|key|solution)=["']([^"']+)["']/gi)].map(m => m[1]),
+          ...[...svg.matchAll(/<[^>]+(?:display\s*=\s*["']none["']|visibility\s*=\s*["']hidden["']|opacity\s*=\s*["']0["'])[^>]*>([\s\S]*?)<\/[a-z]+>/gi)].map(m => m[1]),
+        ].join(' ');
+        if (hiddenMeta && re.test(hiddenMeta)) visualLeaks.push({slot: idx + 1, id: it.id, where: 'svg_hidden_layer'});
+        const svgTexts = [...svg.matchAll(/<text[^>]*>([^<]+)<\/text>/gi)].map(m => m[1]).join(' ');
+        if (svgTexts && re.test(svgTexts)) visualLeaks.push({slot: idx + 1, id: it.id, where: 'svg_text'});
+      }
+    }
+  });
+
+  const n = mcqKeys.length;
+  const cyclicForward = n >= 5 && mcqKeys.every((e, k, a) => e === (a[0] + k) % 4);
+  const cyclicBackward = n >= 5 && mcqKeys.every((e, k, a) => e === ((a[0] - k) % 4 + 4) % 4);
+  let periodicPeriod = 0;
+  for (let p = 1; p <= 4; p++) {
+    if (n >= Math.max(5, p + 2) && mcqKeys.every((e, k, a) => e === a[k % p])) { periodicPeriod = p; break; }
+  }
+  let maxRun = n ? 1 : 0;
+  for (let i = 1, cur = 1; i < n; i++) { cur = mcqKeys[i] === mcqKeys[i - 1] ? cur + 1 : 1; if (cur > maxRun) maxRun = cur; }
+  const counts = [0, 0, 0, 0];
+  mcqKeys.forEach(c => { if (c >= 0 && c < 4) counts[c]++; });
+  const maxCount = Math.max(...counts);
+  const dominantRatio = n ? Math.round((maxCount / n) * 1000) / 1000 : 0;
+  const dominantSkew = n >= 5 && dominantRatio >= 0.5;
+  const strictlyLongestRatio = mcqLenTotal ? Math.round((strictlyLongest / mcqLenTotal) * 1000) / 1000 : 0;
+  const strictlyShortestRatio = mcqLenTotal ? Math.round((strictlyShortest / mcqLenTotal) * 1000) / 1000 : 0;
+  const passed = !cyclicForward && !cyclicBackward && periodicPeriod === 0 && maxRun < 3 && !dominantSkew && lengthOutliers.length === 0 && visualLeaks.length === 0 && !(mcqLenTotal >= 5 && strictlyLongestRatio >= 0.6);
+
+  return {
+    passed,
+    mcqCount: n,
+    keyVector: mcqKeys.join(''),
+    counts,
+    cyclicForward,
+    cyclicBackward,
+    periodicPeriod,
+    maxRun,
+    dominantRatio,
+    dominantSkew,
+    strictlyLongestRatio,
+    strictlyShortestRatio,
+    lengthOutliers,
+    visualLeaks,
+  };
+}
+
+// ---------- Stage 3 KEY-04 Reuse, Surface-Swap & Accommodation Independence ----------
+const COMMON_PERSON_NAMES = new Set([
+  'احمد', 'محمد', 'خالد', 'سالم', 'سعد', 'فهد', 'عمر', 'علي', 'طارق', 'ماجد', 'يوسف', 'ناصر', 'فيصل', 'سلمان', 'تركي', 'بدر', 'راشد', 'سعيد', 'زياد', 'وليد', 'مازن', 'سامي',
+  'ساره', 'نوره', 'هند', 'ريم', 'امل', 'هدي', 'ليان', 'سلمي', 'مني', 'عبير', 'فاطمه', 'مريم', 'دانه', 'لطيفه', 'نوف', 'نجار', 'بائع', 'تاجر', 'طالب', 'طالبه', 'معلم', 'معلمه',
+  'ali', 'omar', 'khalid', 'tariq', 'sami', 'faisal', 'majid', 'sara', 'noura', 'huda', 'reem', 'mona', 'layan', 'salma', 'amal', 'hind', 'nadia', 'ahmad',
+].map(normAr));
+const DIAGNOSIS_LABEL_RE = /توحد|عسر\s*قراءة|إعاقة|تربية\s*خاصة|تشخيص\s*طبي|صعوبات\s*تعلم|اضطراب\s*نفس|\bADHD\b|\bDyslexia\b|\bAutism\b|\bSpecial\s*Ed\b/i;
+
+function stemSkeleton(text) {
+  return normAr(text)
+    .replace(/\b\d+(?:\.\d+)?\b/g, '<N>')
+    .split(' ')
+    .filter(Boolean)
+    .map(tok => (COMMON_PERSON_NAMES.has(tok) ? '<P>' : tok))
+    .join(' ');
+}
+function tokenSet(text) {
+  const collapsed = String(text ?? '').replace(/\((?:\s*[A-Za-z_]\s*){3,14}\)/g, m => ' ' + m.replace(/[^A-Za-z_]/g, '').toLowerCase() + ' ');
+  return new Set(normAr(collapsed).split(' ').filter(t => t.length >= 2 && !BANK_STOP.has(t)));
+}
+function jaccard(a, b) {
+  if (!a.size || !b.size) return 0;
+  let inter = 0;
+  for (const x of a) if (b.has(x)) inter++;
+  return inter / (a.size + b.size - inter);
+}
+
+/**
+ * Assesses overlap & independence between two assessments (KEY-04).
+ * Catches exact ID reuse, normalized text reuse, semantic token overlap, surface name/number-only swaps,
+ * shared passages/media, and prior student exposure; separates `impact_measurement` from `accommodation_same_session`.
+ */
+export function assessItemReuseAndIndependence(sourceItems = [], targetItems = [], {
+  purpose = 'impact_measurement', // 'impact_measurement' | 'accommodation_same_session'
+  sameAdministrationId = null,
+  sourceAdministrationId = null,
+  priorExposedItemIds = [],
+  priorExposedStems = [],
+} = {}) {
+  const src = Array.isArray(sourceItems) ? sourceItems : [];
+  const tgt = Array.isArray(targetItems) ? targetItems : [];
+  const exposedIds = new Set((priorExposedItemIds || []).map(String));
+  const exposedStems = new Set((priorExposedStems || []).map(s => normAr(s)).filter(Boolean));
+  const overlaps = [];
+  const priorExposureHits = [];
+  const diagnosisLabelLeaks = [];
+
+  for (let j = 0; j < tgt.length; j++) {
+    const b = tgt[j];
+    const bId = String(b?.id || b?.catalogItemId || `t_${j + 1}`);
+    const bStem = String(b?.stem ?? b?.q ?? '');
+    const bNorm = normAr(bStem);
+    const bSkel = stemSkeleton(bStem);
+    const bTok = tokenSet(bStem);
+    if (DIAGNOSIS_LABEL_RE.test([bStem, b?.sectionTitle, b?.sectionInstructions].filter(Boolean).join(' '))) {
+      diagnosisLabelLeaks.push({slot: j + 1, id: bId});
+    }
+    if (exposedIds.has(bId) || (bNorm && exposedStems.has(bNorm))) {
+      priorExposureHits.push({slot: j + 1, id: bId, reason: 'prior_student_exposure'});
+    }
+    for (let i = 0; i < src.length; i++) {
+      const a = src[i];
+      const aId = String(a?.id || a?.catalogItemId || `s_${i + 1}`);
+      const aStem = String(a?.stem ?? a?.q ?? '');
+      const aNorm = normAr(aStem);
+      const aSkel = stemSkeleton(aStem);
+      const aTok = tokenSet(aStem);
+      const aSvg = a?.media?.svg ? hexHash64(a.media.svg) : (a?.media?.src || a?.img || '');
+      const bSvg = b?.media?.svg ? hexHash64(b.media.svg) : (b?.media?.src || b?.img || '');
+      const distinctMedia = Boolean(aSvg && bSvg && aSvg !== bSvg);
+      const aCmp = distinctMedia ? `${aStem} ${a?.answerKey || ''} ${(Array.isArray(a?.acceptedAnswers) ? a.acceptedAnswers.join(' ') : '')} ${normalizeQuestionOptions(a).map(o => o.text).join(' ')}` : aStem;
+      const bCmp = distinctMedia ? `${bStem} ${b?.answerKey || ''} ${(Array.isArray(b?.acceptedAnswers) ? b.acceptedAnswers.join(' ') : '')} ${normalizeQuestionOptions(b).map(o => o.text).join(' ')}` : bStem;
+      const aNormC = normAr(aCmp), bNormC = normAr(bCmp);
+      const aSkelC = stemSkeleton(aCmp), bSkelC = stemSkeleton(bCmp);
+      const aTokC = tokenSet(aCmp), bTokC = tokenSet(bCmp);
+      const reasons = [];
+      if (aId && aId === bId) reasons.push('exact_id');
+      if (aNormC && aNormC === bNormC) reasons.push('normalized_text');
+      else if (aSkelC && bSkelC && aSkelC.length >= 16) {
+        const skelSim = jaccard(new Set(aSkelC.split(' ')), new Set(bSkelC.split(' ')));
+        if (aSkelC === bSkelC || skelSim >= 0.72) reasons.push('surface_number_or_name_swap');
+      }
+      const semSim = jaccard(aTokC, bTokC);
+      if (!reasons.includes('normalized_text') && semSim >= 0.65) reasons.push('semantic_token_overlap');
+      if (a?.passageId && a.passageId === b?.passageId) reasons.push('shared_passage');
+      if (aSvg && aSvg === bSvg) reasons.push('shared_media');
+      if (reasons.length) {
+        overlaps.push({sourceSlot: i + 1, targetSlot: j + 1, sourceId: aId, targetId: bId, similarity: Math.round(semSim * 1000) / 1000, reasons});
+      }
+    }
+  }
+
+  const uniqueTargetHits = new Set(overlaps.map(o => o.targetSlot)).size;
+  const denominator = Math.min(src.length, tgt.length);
+  const overlapRatio = denominator ? Math.round((uniqueTargetHits / denominator) * 1000) / 1000 : 0;
+
+  if (purpose === 'accommodation_same_session') {
+    const sameAdmin = Boolean(sameAdministrationId && sourceAdministrationId && sameAdministrationId === sourceAdministrationId);
+    const legitimate = sameAdmin && priorExposureHits.length === 0 && diagnosisLabelLeaks.length === 0;
+    return {
+      purpose,
+      reusePolicy: legitimate ? 'legitimate_same_session_accommodation' : 'rejected_accommodation_policy_violation',
+      approved: legitimate,
+      validForLongitudinalImpactMeasurement: false,
+      sameAdministrationVerified: sameAdmin,
+      overlapCount: uniqueTargetHits,
+      overlapRatio,
+      overlaps,
+      priorExposureHits,
+      diagnosisLabelLeaks,
+      policyNoteAr: 'إعادة استخدام محتوى مكافئ في نسخة التكييف الميسّرة مشروعة فقط عند التطابق مع جلسة التطبيق نفسها ودون تعرض سابق أو أي وسم تشخيصي، ولا تصلح لقياس الأثر القبلي/البعدي.',
+    };
+  }
+
+  const independent = uniqueTargetHits === 0 && priorExposureHits.length === 0 && diagnosisLabelLeaks.length === 0;
+  return {
+    purpose: 'impact_measurement',
+    reusePolicy: independent ? 'independent_impact_measurement_verified' : 'rejected_reuse_corrupts_impact',
+    approved: independent,
+    independent,
+    validForLongitudinalImpactMeasurement: independent,
+    overlapCount: uniqueTargetHits,
+    overlapRatio,
+    overlaps,
+    priorExposureHits,
+    diagnosisLabelLeaks,
+  };
+}
+
+/**
+ * Deep KEY-05 A vs B equivalence auditor: compares every slot & skill across weight, difficulty,
+ * estimated time, cognitive level, unit/section distribution, passages, images, overlap (incl. surface swaps),
+ * and key-pattern independence. Explicitly rejects +0.5/-0.5 weight swaps despite equal total points.
+ */
+export function auditVariantPairDeep(formA, formB, {durationMinA = null, durationMinB = null, unitArA = '', unitArB = ''} = {}) {
+  const A = Array.isArray(formA?.questions) ? formA.questions : (Array.isArray(formA) ? formA : []);
+  const B = Array.isArray(formB?.questions) ? formB.questions : (Array.isArray(formB) ? formB : []);
+  const reuse = assessItemReuseAndIndependence(A, B, {purpose: 'impact_measurement'});
+  const keyA = analyzeAnswerKeyPatterns(A);
+  const keyB = analyzeAnswerKeyPatterns(B);
+
+  const slotComparison = [];
+  const mismatchedSlots = [];
+  const skillMapA = {};
+  const skillMapB = {};
+  const unitMapA = {};
+  const unitMapB = {};
+  const cogMapA = {};
+  const cogMapB = {};
+  let totalPointsA = 0, totalPointsB = 0, totalTimeA = 0, totalTimeB = 0;
+
+  for (let i = 0; i < Math.max(A.length, B.length); i++) {
+    const a = A[i];
+    const b = B[i];
+    const ptA = Number(a?.points || 1), ptB = Number(b?.points || 1);
+    const tmA = Number(a?.estimatedMinutes || 2), tmB = Number(b?.estimatedMinutes || 2);
+    const dfA = String(a?.difficulty || 'medium'), dfB = String(b?.difficulty || 'medium');
+    const cgA = String(a?.cognitiveLevel || 'apply'), cgB = String(b?.cognitiveLevel || 'apply');
+    const tpA = String(a?.type || 'mcq'), tpB = String(b?.type || 'mcq');
+    const skA = String(a?.skillId || a?.s || ''), skB = String(b?.skillId || b?.s || '');
+    const unA = String(a?.unitAr || a?.sectionId || 'sec_1'), unB = String(b?.unitAr || b?.sectionId || 'sec_1');
+    const hasImgA = Boolean(a?.media?.svg || a?.media?.src || a?.img), hasImgB = Boolean(b?.media?.svg || b?.media?.src || b?.img);
+    const hasPasA = Boolean(a?.passageId || a?.p || a?.passage), hasPasB = Boolean(b?.passageId || b?.p || b?.passage);
+
+    if (a) { totalPointsA += ptA; totalTimeA += tmA; skillMapA[normAr(skA)] = (skillMapA[normAr(skA)] || 0) + ptA; unitMapA[unA] = (unitMapA[unA] || 0) + ptA; cogMapA[cgA] = (cogMapA[cgA] || 0) + 1; }
+    if (b) { totalPointsB += ptB; totalTimeB += tmB; skillMapB[normAr(skB)] = (skillMapB[normAr(skB)] || 0) + ptB; unitMapB[unB] = (unitMapB[unB] || 0) + ptB; cogMapB[cgB] = (cogMapB[cgB] || 0) + 1; }
+
+    const mismatches = [];
+    if (!a || !b) mismatches.push('missing_slot');
+    else {
+      if (Math.abs(ptA - ptB) > 1e-6) mismatches.push('points_mismatch');
+      if (normAr(skA) !== normAr(skB)) mismatches.push('skill_mismatch');
+      if (dfA !== dfB) mismatches.push('difficulty_mismatch');
+      if (tpA !== tpB) mismatches.push('type_mismatch');
+      if (cgA !== cgB) mismatches.push('cognitive_level_mismatch');
+      if (Math.abs(tmA - tmB) > 1e-6) mismatches.push('time_mismatch');
+      if (unA !== unB) mismatches.push('unit_mismatch');
+      if (hasImgA !== hasImgB) mismatches.push('media_presence_mismatch');
+      if (hasPasA !== hasPasB) mismatches.push('passage_presence_mismatch');
+    }
+    if (mismatches.length) mismatchedSlots.push({slot: i + 1, mismatches, pointsA: ptA, pointsB: ptB, skillA: skA, skillB: skB});
+    slotComparison.push({slot: i + 1, skillA: skA, skillB: skB, pointsA: ptA, pointsB: ptB, difficultyA: dfA, difficultyB: dfB, cognitiveA: cgA, cognitiveB: cgB, timeA: tmA, timeB: tmB, unitA: unA, unitB: unB, hasImgA, hasImgB, hasPasA, hasPasB, matched: mismatches.length === 0});
+  }
+
+  const durMismatch = durationMinA !== null && durationMinB !== null && Number(durationMinA) !== Number(durationMinB);
+  const exactIdHits = reuse.overlaps.filter(o => o.reasons.includes('exact_id')).length;
+  const isShuffledCopy = Math.min(A.length, B.length) > 0 && exactIdHits / Math.min(A.length, B.length) >= 0.8;
+  const ptErr = mismatchedSlots.some(m => m.mismatches.includes('points_mismatch'));
+  const sameKeyPattern = Boolean(keyA.mcqCount >= 4 && keyA.keyVector && keyA.keyVector === keyB.keyVector);
+  const equivalent = Boolean(A.length > 0 && A.length === B.length && !mismatchedSlots.length && !durMismatch && reuse.overlapCount === 0 && !isShuffledCopy && !sameKeyPattern);
+
+  const verdict = !A.length || !B.length ? 'rejected_empty_form'
+    : isShuffledCopy ? 'rejected_shuffled_copy'
+      : ptErr ? 'rejected_item_weight_mismatch'
+        : reuse.overlapCount > 0 ? 'rejected_item_overlap'
+          : sameKeyPattern ? 'rejected_identical_key_pattern'
+            : (mismatchedSlots.length || durMismatch) ? 'rejected_blueprint_mismatch'
+              : 'approved_blueprint_equivalent';
+
+  const sameCountMap = (x, y) => {
+    const kx = Object.keys(x).sort();
+    const ky = Object.keys(y).sort();
+    return kx.length === ky.length && kx.every((k, idx) => k === ky[idx] && Math.abs((x[k] || 0) - (y[k] || 0)) < 1e-6);
+  };
+  return {
+    equivalent,
+    verdict,
+    variantRelation: isShuffledCopy ? 'shuffled_copy' : equivalent ? 'independent_blueprint_equivalent' : 'not_equivalent',
+    equivalenceScopeAr: 'تكافؤ مخططي فقط (المهارة والوزن والصعوبة والمستوى المعرفي والزمن والوحدة والوسائط) — لا يُعدّ معايرة إحصائية قبل التطبيق الميداني',
+    countA: A.length,
+    countB: B.length,
+    totalPointsA: Math.round(totalPointsA * 100) / 100,
+    totalPointsB: Math.round(totalPointsB * 100) / 100,
+    totalTimeA,
+    totalTimeB,
+    durationMismatch: durMismatch,
+    unitArMatched: (!unitArA && !unitArB) || normAr(unitArA) === normAr(unitArB),
+    overlapCount: reuse.overlapCount,
+    overlapRatio: reuse.overlapRatio,
+    overlaps: reuse.overlaps,
+    mismatchedSlots,
+    skillDistributionMatched: sameCountMap(skillMapA, skillMapB),
+    unitDistributionMatched: sameCountMap(unitMapA, unitMapB),
+    cognitiveDistributionMatched: sameCountMap(cogMapA, cogMapB),
+    sameKeyPattern,
+    keyFairnessA: keyA,
+    keyFairnessB: keyB,
+    slotComparison,
+  };
 }
 
 // ---------- Strict Scoped Bank Assembly (BANK-02 / BANK-03 / BANK-05) ----------
 const KNOWN_SUBJ_SET = new Set(SUBJECTS.map(s => s.id));
 const KNOWN_ET_SET = new Set(EXAM_TYPES.map(t => t.id));
-const BANK_STOP = new Set(['في', 'من', 'الي', 'علي', 'عن', 'مع', 'هذا', 'هذه', 'التي', 'الذي', 'اختبار', 'اختبارات', 'نموذج', 'نماذج', 'تدريب', 'سؤال', 'اسئله', 'ماده', 'الصف', 'صف'].map(normAr));
+const BANK_STOP = new Set([
+  'في', 'من', 'الي', 'علي', 'عن', 'مع', 'هذا', 'هذه', 'التي', 'الذي', 'اختبار', 'اختبارات', 'نموذج', 'نماذج', 'تدريب', 'سؤال', 'اسئله', 'ماده', 'الصف', 'صف',
+  'the', 'is', 'are', 'in', 'on', 'of', 'to', 'at', 'by', 'for', 'and', 'or', 'complete', 'word', 'choose', 'picture', 'below',
+].map(normAr));
 const OPT_DEP_RE = /أيّ?\s*مما|ما\s*يلي|الآتي|التالي|الشكل|الرسم|النص|الفقرة|القطعة|الجدول|الصورة|المجاور|المقابل|أعلاه|أدناه|العبارات|الخيارات|which\s+of\s+the\s+following|according\s+to\s+the\s+(?:passage|text|figure|table)/i;
 const AR_NUM = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const clipS = (v, n) => String(v ?? '').trim().slice(0, n);
@@ -915,7 +1858,7 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
         id: `bank_q_${out.length + 1}_${itemId}`, type: 'true_false',
         stem: `العبارة الآتية صحيحة: إجابة «${it.q.replace(/[؟?]\s*$/, '')}» هي «${shownAns}».`,
         options: [{id: 'opt_1', text: 'صواب'}, {id: 'opt_2', text: 'خطأ'}],
-        answerKey: isTrue ? 'صواب' : 'خطأ', correctIndex: isTrue ? 0 : 1,
+        answerKey: isTrue ? 'صواب' : 'خطأ', correctIndex: isTrue ? 0 : 1, correctOptionId: isTrue ? 'opt_1' : 'opt_2',
         explanation: it.e || `الإجابة الصحيحة هي: ${ansText}.`,
         ...baseMeta,
       });
@@ -924,7 +1867,7 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
         id: `bank_q_${out.length + 1}_${itemId}`, type: 'mcq',
         stem: it.q,
         options: it.o.slice(0, 6).map((text, oi) => ({id: `opt_${oi + 1}`, text: String(text)})),
-        answerKey: ansText, correctIndex: it.c,
+        answerKey: ansText, correctIndex: it.c, correctOptionId: `opt_${it.c + 1}`,
         explanation: it.e || `سؤال موثّق من بنك وِساع (${m.gradeAr} — ${m.subjectAr}).`,
         ...baseMeta,
       });
