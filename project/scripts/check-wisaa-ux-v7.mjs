@@ -244,15 +244,18 @@ try {
       document.getElementById('wh-prompt-submit').click();
     })()`);
     await cdp.waitFor('location.pathname === "/wisaa/create" && document.querySelector("#cw-app")?.getAttribute("data-ready") === "1"', 'create wizard hydrated from prompt');
-    await cdp.waitFor('Boolean(document.getElementById("cw-prompt-assemble-now"))', 'prompt parsed & assemble button visible');
+    await cdp.waitFor('Boolean(document.getElementById("cw-prompt-assemble-now")) && Boolean(document.getElementById("cw-prompt-honesty"))', 'prompt parsed, honesty strip & assemble button visible');
     const phase1State = await cdp.evaluate(`({
       subj: document.getElementById('cw-dp-subj')?.textContent?.trim(),
       grade: document.getElementById('cw-dp-grade')?.textContent?.trim(),
       total: document.getElementById('cw-dp-total')?.textContent?.trim(),
       status: document.getElementById('cw-prompt-status')?.textContent?.trim(),
+      honesty: document.getElementById('cw-prompt-honesty')?.textContent?.trim() || '',
     })`);
     assert.ok(phase1State.subj.includes('الإنجليزية'), `Phase 1 subject must stay English, got ${phase1State.subj}`);
     assert.ok(phase1State.grade.includes('الخامس'), `Phase 1 grade must stay 5th, got ${phase1State.grade}`);
+    assert.ok(phase1State.honesty.includes('المخرج') && phase1State.honesty.includes('المطلوب') && phase1State.honesty.includes('المتاح') && phase1State.honesty.includes('العجز'),
+      `Wizard pre-action honesty strip must surface output/requested/available/deficit; got: ${phase1State.honesty}`);
 
     // Assemble & verify zero drift across Phase 3 + reload
     await cdp.evaluate(`document.getElementById('cw-prompt-assemble-now').click()`);
@@ -268,7 +271,7 @@ try {
     assert.ok(assembled.subj.includes('الإنجليزية'), `Assembled subject drifted! ${assembled.subj}`);
     assert.ok(assembled.grade.includes('الخامس'), `Assembled grade drifted! ${assembled.grade}`);
 
-    // Reload persistence check (constraints survive reload!)
+    // Reload persistence check (BOTH constraints AND active phase survive reload!)
     await cdp.send('Page.reload', {});
     await sleep(700);
     await cdp.waitFor('document.querySelector("#cw-app")?.getAttribute("data-ready") === "1"', 'wizard rehydrated after reload');
@@ -279,6 +282,27 @@ try {
     })`);
     assert.ok(afterReload.subj.includes('الإنجليزية') && afterReload.grade.includes('الخامس'),
       `Constraints lost after reload: ${JSON.stringify(afterReload)}`);
+    assert.equal(afterReload.phase, assembled.phase,
+      `Phase dropped on reload (expected ${assembled.phase}, got ${afterReload.phase})`);
+
+    // Clean colleague template clone (?template=1) clears stale school/teacher/saved/items
+    await cdp.evaluate(`(() => {
+      const cur = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
+      cur.print = Object.assign({}, cur.print || {}, { school: 'مدرسة قديمة مسربة', teacher: 'أ. قديم' });
+      cur.saved = { shareCode: 'STALE123' };
+      sessionStorage.setItem('wisaa_create_v1', JSON.stringify(cur));
+    })()`);
+    await cdp.goto(origin + '/wisaa/create?prompt=' + encodeURIComponent('اختبار رياضيات سادس') + '&template=1');
+    await cdp.waitFor('Boolean(document.getElementById("cw-prompt-assemble-now"))', 'clean template clone hydrated');
+    const cloneCheck = await cdp.evaluate(`(() => {
+      const cur = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
+      return { school: cur.print?.school || '', teacher: cur.print?.teacher || '', saved: cur.saved || null, itemsLen: (cur.items || []).length, hasTemplateParam: location.search.includes('template=') };
+    })()`);
+    assert.equal(cloneCheck.school, '', 'clean template clone must strip stale school name');
+    assert.equal(cloneCheck.teacher, '', 'clean template clone must strip stale teacher name');
+    assert.equal(cloneCheck.saved, null, 'clean template clone must strip stale saved shareCode');
+    assert.equal(cloneCheck.itemsLen, 0, 'clean template clone must start with zero stale items');
+    assert.equal(cloneCheck.hasTemplateParam, false, 'template=1 flag should be cleaned from URL');
 
     afterMetrics.afterJourney = {
       elapsedMs: Date.now() - t0,
@@ -288,14 +312,16 @@ try {
       phase1State,
       assembled,
       afterReload,
+      cloneCheck,
     };
-    return { elapsedMs: Date.now() - t0, phase1State, assembled, afterReload };
+    return { elapsedMs: Date.now() - t0, phase1State, assembled, afterReload, cloneCheck };
   });
 
   // 3. UX-02 Duplicate Stepper Elimination + Full English Text (00:09 & 00:14) + Mobile Drawer BiDi
   await check('UX-02a', 'Single unified stepper (0 duplicate step bars) & zero English truncation on 390x844 and 1366x900', async () => {
     for (const [vpName, w, h, mob] of [['390x844', 390, 844, true], ['1366x900', 1366, 900, false]]) {
       await cdp.setViewport(w, h, mob);
+      await cdp.evaluate(`try { localStorage.removeItem('wisaa_create_v1'); sessionStorage.removeItem('wisaa_create_v1'); } catch {}`);
       await cdp.goto(origin + '/wisaa/create?prompt=' + encodeURIComponent('ابغى اختبار انقليزي خامس ف١ من ٢٠ سوال'));
       await cdp.waitFor('Boolean(document.getElementById("cw-prompt-assemble-now"))', `assemble btn (${vpName})`);
       await cdp.evaluate(`document.getElementById('cw-prompt-assemble-now').click()`);
@@ -306,25 +332,36 @@ try {
         const stepperVis = document.getElementById('cw-stepper')?.getBoundingClientRect()?.height > 0;
         const pills = document.getElementById('cw-pills');
         const pillsVis = Boolean(pills && !pills.hidden && getComputedStyle(pills).display !== 'none' && pills.getBoundingClientRect().height > 0);
-        const dupTabsVisible = Boolean(pillsVis && pills.querySelectorAll('.cw-tab').length > 0);
+        const dupTabsCount = pills ? pills.querySelectorAll('.cw-tab').length : 0;
+        const dupTabsVisible = Boolean(pillsVis && dupTabsCount > 0);
         const incList = document.querySelector('.cw-inc-list');
         const incListOverflow = incList ? (incList.scrollWidth - incList.clientWidth) : 0;
         const items = [...document.querySelectorAll('.cw-inc-t')].slice(0, 6).map(el => ({
           text: el.textContent,
+          dir: el.getAttribute('dir') || '',
+          lang: el.getAttribute('lang') || '',
           whiteSpace: getComputedStyle(el).whiteSpace,
           clipped: el.scrollWidth > el.clientWidth + 2,
         }));
-        return { stepperVis, dupTabsVisible, incListOverflow, items, overflowX: document.documentElement.scrollWidth - window.innerWidth };
+        return { stepperVis, dupTabsCount, dupTabsVisible, incListOverflow, items, overflowX: document.documentElement.scrollWidth - window.innerWidth };
       })()`);
       assert.equal(diag.stepperVis, true, `stepper must be visible (${vpName})`);
+      assert.equal(diag.dupTabsCount, 0, `duplicate .cw-tab stepper buttons MUST NOT exist in DOM (${vpName})`);
       assert.equal(diag.dupTabsVisible, false, `duplicate .cw-tab stepper bar MUST be hidden (${vpName})`);
       assert.ok(diag.incListOverflow <= 2, `checklist container must not horizontally scroll (${vpName}: ${diag.incListOverflow}px)`);
       assert.ok(diag.items.length >= 4, `expected >= 4 English items (${vpName})`);
       for (const it of diag.items) {
         assert.notEqual(it.whiteSpace, 'nowrap', `item must wrap naturally, not nowrap (${vpName})`);
         assert.equal(it.clipped, false, `item must not clip: ${it.text.slice(0, 40)} (${vpName})`);
+        assert.equal(it.dir, 'ltr', `English checklist item must isolate dir="ltr" to prevent punctuation flip (${vpName})`);
       }
       assert.ok(diag.overflowX <= 1, `zero page overflowX on phase 3 (${vpName}: ${diag.overflowX})`);
+
+      // Verify clickable single #cw-stepper navigates Phase 3 -> Phase 2 -> Phase 3 cleanly
+      await cdp.evaluate(`document.querySelector('#cw-stepper li[data-phase="2"]').click()`);
+      await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-phase") === "2"', `stepper click -> phase 2 (${vpName})`);
+      await cdp.evaluate(`document.querySelector('#cw-stepper li[data-phase="3"]').click()`);
+      await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-phase") === "3"', `stepper click -> phase 3 (${vpName})`);
     }
 
     // Verify Live Desk BiDi & zero mid-word slicing on >120 char English stem and >32 char Arabic math options
@@ -428,7 +465,7 @@ try {
     for (const p of ['/wisaa', '/wisaa/home', '/wisaa/create', '/wisaa/exam', '/wisaa/tools']) {
       await cdp.goto(origin + p);
       const small = await cdp.evaluate(`(() => {
-        return [...document.querySelectorAll('a,button,input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),select')].filter(el => {
+        return [...document.querySelectorAll('a,button,[role="button"]:not([aria-disabled="true"]),input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),select')].filter(el => {
           if (el.classList.contains('wisaa-skip-link') || el.closest('[hidden]')) return false;
           const r = el.getBoundingClientRect();
           if (r.width === 0 || r.height === 0) return false;
@@ -526,6 +563,84 @@ try {
       'STATE-13:Saving', 'STATE-14:Saved', 'STATE-15:Retry', 'STATE-16:Cancelled',
     ];
     return { stCheck, emptyStudio, count: afterMetrics.statesVerified.length };
+  });
+
+  // 6c. UX-06 Stage-6 WisaaShareGuard & Forms Pre-Export Decision Gate in /wisaa/create
+  await check('UX-06', 'Stage-6 WisaaShareGuard blocks unsaved/localhost QR & Forms decision gate enforces explicit teacherChoice', async () => {
+    await cdp.setViewport(390, 844, true);
+    await cdp.evaluate(`(() => {
+      const seed = {
+        v: 1,
+        phase: 3, step: 'final', kind: 'test', stage: 'primary', grade: 5, term: 1, subject: 'math',
+        title: 'اختبار رياضيات تجريبي', parsed: true, saved: null,
+        items: [
+          { id: 'q1', type: 'mcq', stem: 'ما ناتج 6 × 7؟', options: [{ id: 'a', text: '42' }, { id: 'b', text: '36' }, { id: 'c', text: '48' }, { id: 'd', text: '40' }], answerKey: '42', points: 2 },
+          { id: 'q2', type: 'matching', stem: 'صل كل عدد بضعفه', pairs: [{ left: '4', right: '8' }, { left: '5', right: '10' }], answerKey: { '4': '8', '5': '10' }, points: 3 },
+        ],
+        print: { header: 'saudi', forms: 1, formIdx: 0, total: 5, digits: 'ar', color: 'bw', exclude: {} },
+      };
+      sessionStorage.setItem('wisaa_create_v1', JSON.stringify(seed));
+      localStorage.setItem('wisaa_create_v1', JSON.stringify(seed));
+    })()`);
+    await cdp.goto(origin + '/wisaa/create');
+    await cdp.waitFor('document.getElementById("cw-x-smart-share") !== null && document.getElementById("cw-x-forms") !== null', 'Phase 3 export buttons ready');
+
+    // 1) Smart Share modal on unsaved local draft: must block QR, 0 <svg> inside .cw-invite-qr, disable copy/PNG
+    await cdp.evaluate(`document.getElementById('cw-x-smart-share').click()`);
+    await cdp.waitFor('Boolean(document.getElementById("cw-share-dialog")?.open)', 'Smart Share modal open');
+    const shareDiag = await cdp.evaluate(`(() => {
+      const qrBlocked = document.querySelector('#cw-share-dialog [data-qr-blocked]')?.getAttribute('data-qr-blocked') || '';
+      const qrSvgCount = document.querySelectorAll('#cw-share-dialog .cw-invite-qr svg').length;
+      const copyDisabled = Boolean(document.getElementById('cw-share-copy')?.disabled);
+      const copyUrlDisabled = Boolean(document.getElementById('cw-share-copy-url')?.disabled);
+      const pngDisabled = Boolean(document.getElementById('cw-share-png')?.disabled);
+      const bannerBlocked = document.getElementById('cw-share-guard-banner')?.getAttribute('data-share-blocked') || '';
+      return { qrBlocked, qrSvgCount, copyDisabled, copyUrlDisabled, pngDisabled, bannerBlocked };
+    })()`);
+    await cdp.shot('after-ux06-share-guard-390.png');
+    assert.equal(shareDiag.qrBlocked, 'unsaved_exam_blocked', `unsaved student QR must be blocked (${JSON.stringify(shareDiag)})`);
+    assert.equal(shareDiag.qrSvgCount, 0, 'blocked QR host must contain zero SVG QR');
+    assert.equal(shareDiag.copyDisabled, true, 'copy text button must be disabled when blocked');
+    assert.equal(shareDiag.copyUrlDisabled, true, 'copy URL button must be disabled when blocked');
+    assert.equal(shareDiag.pngDisabled, true, 'PNG invite download must be disabled when blocked');
+    // Switch to colleague tab on localhost -> must ALSO block localhost QR!
+    await cdp.evaluate(`document.getElementById('cw-tab-colleague').click()`);
+    await sleep(120);
+    const colDiag = await cdp.evaluate(`({
+      qrBlocked: document.querySelector('#cw-share-dialog [data-qr-blocked]')?.getAttribute('data-qr-blocked') || '',
+      qrSvgCount: document.querySelectorAll('#cw-share-dialog .cw-invite-qr svg').length,
+      pngDisabled: Boolean(document.getElementById('cw-share-png')?.disabled),
+    })`);
+    assert.equal(colDiag.qrBlocked, 'local_or_unreachable_origin', `localhost colleague QR must be blocked (${JSON.stringify(colDiag)})`);
+    assert.equal(colDiag.qrSvgCount, 0, 'blocked localhost colleague QR must render zero SVG');
+    assert.equal(colDiag.pngDisabled, true, 'PNG disabled on localhost colleague QR');
+    await cdp.evaluate(`document.getElementById('cw-share-cancel').click()`);
+    await sleep(100);
+    const shareClosed = await cdp.evaluate(`!document.getElementById('cw-share-dialog')`);
+    assert.equal(shareClosed, true, 'Cancel must cleanly close Smart Share dialog');
+
+    // 2) Forms pre-export decision gate on partial draft (mcq + matching)
+    await cdp.evaluate(`document.getElementById('cw-x-forms').click()`);
+    await cdp.waitFor('Boolean(document.getElementById("cw-forms-decision-dialog")?.open)', 'Forms decision gate dialog open', 10000);
+    const formsDiag = await cdp.evaluate(`(() => {
+      const extBadge = document.querySelector('#cw-forms-decision-dialog [data-forms-ext]')?.getAttribute('data-forms-ext') || '';
+      const partialBadge = Boolean(document.querySelector('#cw-forms-decision-dialog [data-partial-export="1"]'));
+      const zipInitDisabled = Boolean(document.getElementById('cw-forms-confirm-zip')?.disabled);
+      const r = document.querySelector('#cw-forms-decision-dialog input[value="proceed_partial_with_supplementary_paper"]');
+      if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+      const zipAfterChoiceDisabled = Boolean(document.getElementById('cw-forms-confirm-zip')?.disabled);
+      return { extBadge, partialBadge, zipInitDisabled, zipAfterChoiceDisabled };
+    })()`);
+    await cdp.shot('after-ux06-forms-gate-390.png');
+    assert.equal(formsDiag.extBadge, 'EXT-02', 'Forms decision modal must surface EXTERNAL/PENDING (EXT-02) badge');
+    assert.equal(formsDiag.partialBadge, true, 'Partial Forms draft must surface تصدير جزئي badge');
+    assert.equal(formsDiag.zipInitDisabled, true, 'Forms ZIP button must stay disabled until explicit teacherChoice');
+    assert.equal(formsDiag.zipAfterChoiceDisabled, false, 'Selecting explicit teacherChoice must unlock Forms ZIP button');
+    await cdp.evaluate(`document.getElementById('cw-forms-cancel').click()`);
+    await sleep(100);
+    const formsClosed = await cdp.evaluate(`!document.getElementById('cw-forms-decision-dialog')`);
+    assert.equal(formsClosed, true, 'Forms cancel must close modal cleanly without downloading');
+    return { shareDiag, colDiag, formsDiag };
   });
 
   // 7. UX-04b Runtime Zero-Error Gate

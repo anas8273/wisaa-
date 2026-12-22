@@ -184,8 +184,8 @@ async function openCdp(port) {
   throw new Error('Could not connect to Chrome CDP');
 }
 
-async function waitForServer(origin) {
-  const deadline = Date.now() + 25000;
+async function waitForServer(origin, getLogs) {
+  const deadline = Date.now() + 60000;
   while (Date.now() < deadline) {
     try {
       const r = await fetch(origin + '/wisaa');
@@ -193,7 +193,7 @@ async function waitForServer(origin) {
     } catch {}
     await sleep(250);
   }
-  throw new Error(`Dev server did not become ready at ${origin}`);
+  throw new Error(`Dev server did not become ready at ${origin}\n${getLogs ? getLogs() : ''}`);
 }
 
 await fs.mkdir(outDir, {recursive: true});
@@ -236,7 +236,7 @@ async function step(name, fn) {
 }
 
 try {
-  await waitForServer(origin);
+  await waitForServer(origin, () => serverLogs.slice(-1500));
   browser = spawn(chrome, [
     '--headless=new',
     '--disable-gpu',
