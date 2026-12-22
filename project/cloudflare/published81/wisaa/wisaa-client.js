@@ -68,15 +68,146 @@
   const uiConfirm = (msg, opts = {}) => (window.WisaaUI?.confirm ? window.WisaaUI.confirm(msg, opts) : fallbackDialog('confirm', msg, '', opts.title || 'تأكيد'));
   const uiPrompt = (msg, defVal = '', opts = {}) => (window.WisaaUI?.prompt ? window.WisaaUI.prompt(msg, {defaultValue: defVal, ...opts}) : fallbackDialog('prompt', msg, defVal, opts.title || 'إدخال'));
   async function copyText(text, okMsg = 'تم النسخ إلى الحافظة.') {
-    try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); uiToast(okMsg, 'ok'); return true; } } catch {}
+    const val = String(text ?? '');
     try {
-      const ta = h('textarea', {class: 'wisaa-sr-only', 'aria-hidden': 'true', tabindex: '-1'});
-      ta.value = text; document.body.append(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove();
+      if (window.isSecureContext && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(val);
+        uiToast(okMsg, 'ok');
+        return true;
+      }
+    } catch {}
+    try {
+      const ta = h('textarea', {
+        readonly: true,
+        'aria-hidden': 'true',
+        tabindex: '-1',
+        style: 'position:fixed;top:0;left:0;width:2px;height:2px;opacity:0;font-size:16px;',
+      });
+      ta.value = val;
+      document.body.append(ta);
+      ta.focus({preventScroll: true});
+      ta.select();
+      try { ta.setSelectionRange(0, val.length); } catch {}
+      const ok = document.execCommand('copy');
+      ta.remove();
       if (ok) { uiToast(okMsg, 'ok'); return true; }
     } catch {}
-    uiToast('تعذّر النسخ التلقائي؛ انسخ الرابط يدويًا.', 'warn');
+    uiToast('تعذّر النسخ التلقائي على هذا الجهاز؛ انسخ النص يدويًا من النافذة.', 'warn');
+    try { await fallbackDialog('prompt', 'اضغط مطولًا للنسخ اليدوي:', val, 'نسخ يدوي'); } catch {}
     return false;
   }
+
+  // Stage 6 SHARE-01/02: Shared QR & student-link privacy/origin validator (exposed on window.WisaaShareGuard)
+  const QR_FORBIDDEN_RE = /(?:^|[?&#/])(answerkey|answer_key|correctoption|correct_option|correctindex|withkey|with_key|keyonly|key_only|teacherkey|teacher_key|showkey|show_key|includekey|include_key|modelanswer|model_answer|solution|rubric|email|phone|mobile|nationalid|national_id|studentname|student_name|studentid|student_id|csrf|session|secret|password|token|key|part=key)(?:[=&/]|$)/i;
+  const LOCAL_HOST_RE = /^(?:localhost|.*\.localhost|0\.0\.0\.0|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|.*\.local|.*\.internal|.*\.test)$/i;
+  const TEACHER_PATH_RE = /^\/(?:wisaa\/(?:studio|admin|reports|grading|school|tools|analytics)|api\/wisaa\/(?:assessments\/[^/]+\/(?:submissions|rekey|variant-pack)|reports|forms))/i;
+
+  function safeDecodeSharePart(v) {
+    let out = String(v ?? '');
+    for (let i = 0; i < 2; i++) {
+      try {
+        const dec = decodeURIComponent(out);
+        if (dec === out) break;
+        out = dec;
+      } catch { break; }
+    }
+    return out;
+  }
+
+  function isPrivateOrLocalHostname(rawHost) {
+    const host = String(rawHost || '').trim().toLowerCase();
+    if (!host) return true;
+    if (LOCAL_HOST_RE.test(host)) return true;
+    const h = host.replace(/^\[|\]$/g, '');
+    if (h === '::1' || h === '::' || /^(?:0+:){1,7}0*1?$/.test(h)) return true;
+    if (/^fe[89ab][0-9a-f]:/.test(h) || /^f[cd][0-9a-f]{2}:/.test(h)) return true;
+    if (h.startsWith('::ffff:')) {
+      const tail = h.slice(7);
+      if (LOCAL_HOST_RE.test(tail)) return true;
+      const hexPair = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(tail);
+      if (hexPair) {
+        const hi = parseInt(hexPair[1], 16);
+        const a = (hi >>> 8) & 0xff, b = hi & 0xff;
+        if (a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return true;
+      }
+    }
+    return false;
+  }
+
+  function isLocalOrUnreachableOrigin(rawUrl) {
+    try {
+      const u = new URL(String(rawUrl || ''), location.origin);
+      return isPrivateOrLocalHostname(u.hostname) || u.protocol !== 'https:';
+    } catch { return true; }
+  }
+  function assertZeroKeysOrPiiInQr(rawUrl) {
+    const s = String(rawUrl ?? '').trim();
+    if (!s || s.length > 2000 || /^\s*(?:javascript|data|vbscript|file|blob):/i.test(s)) return {ok: false, code: 'invalid_url'};
+    if (QR_FORBIDDEN_RE.test(s) || QR_FORBIDDEN_RE.test(safeDecodeSharePart(s))) return {ok: false, code: 'forbidden_key_or_pii_in_qr'};
+    try {
+      const u = new URL(s, location.origin);
+      if (u.username || u.password) return {ok: false, code: 'forbidden_key_or_pii_in_qr'};
+      const decHash = safeDecodeSharePart(u.hash || '');
+      if (decHash && (QR_FORBIDDEN_RE.test(decHash) || /@/.test(decHash))) return {ok: false, code: 'forbidden_key_or_pii_in_qr'};
+      for (const [k, v] of u.searchParams.entries()) {
+        const dk = safeDecodeSharePart(k), dv = safeDecodeSharePart(v);
+        if (QR_FORBIDDEN_RE.test(dk + '=' + dv) || /@/.test(dv)) return {ok: false, code: 'forbidden_key_or_pii_in_qr'};
+      }
+      return {ok: true, url: u.toString(), parsed: u};
+    } catch { return {ok: false, code: 'invalid_url'}; }
+  }
+  function validateShareUrlForStudents(rawUrl, opts = {}) {
+    const audience = opts.audience || 'student';
+    const requireSavedCode = opts.requireSavedCode !== false;
+    const savedStatus = opts.savedStatus ?? 'assigned';
+    const sec = assertZeroKeysOrPiiInQr(rawUrl);
+    if (!sec.ok) {
+      return {allowed: false, code: sec.code, isLocalPreview: false, messageAr: 'مُنع إنشاء QR أو رابط يحتوي على مفاتيح إجابة أو بيانات شخصية.'};
+    }
+    const u = sec.parsed;
+    if ((audience === 'student' || audience === 'colleague') && TEACHER_PATH_RE.test(u.pathname)) {
+      return {allowed: false, code: 'teacher_link_in_student_channel', isLocalPreview: false, messageAr: 'رابط المعلم مفصول تمامًا ولا يُشارك عبر قناة الطالب أو الزميل.'};
+    }
+    if (audience === 'student') {
+      if (opts.saved === false || (savedStatus && savedStatus !== 'assigned')) {
+        return {allowed: false, code: 'unsaved_exam_blocked', isLocalPreview: false, messageAr: 'احفظ نسخة اختبار صالحة ومسندة أولًا قبل إظهار رمز QR أو رابط الطالب.'};
+      }
+      if (opts.revokedAt && Number(opts.revokedAt) > 0 && Date.now() >= Number(opts.revokedAt)) {
+        return {allowed: false, code: 'share_link_revoked', isLocalPreview: false, messageAr: 'أُلغي رابط هذا الاختبار ولم يعد متاحًا للمشاركة.'};
+      }
+      if (opts.expiresAt && Number(opts.expiresAt) > 0 && Date.now() > Number(opts.expiresAt)) {
+        return {allowed: false, code: 'share_link_expired', isLocalPreview: false, messageAr: 'انتهت صلاحية رابط هذا الاختبار.'};
+      }
+      const isExamPath = /^\/wisaa\/exam\/?$/i.test(u.pathname);
+      const code = (u.searchParams.get('code') || '').trim();
+      if (isExamPath && requireSavedCode && !/^[A-Za-z0-9]{6,16}$/.test(code)) {
+        return {allowed: false, code: 'missing_saved_share_code', isLocalPreview: false, messageAr: 'لا يوجد رمز اختبار محفوظ صالح؛ احفظ الاختبار أولًا قبل إظهار QR.'};
+      }
+      if (!isExamPath && !/^\/wisaa\/live\/join\/?$/i.test(u.pathname)) {
+        return {allowed: false, code: 'invalid_student_destination', isLocalPreview: false, messageAr: 'رابط الطالب محصور بمسار الاختبار أو الانضمام الحي فقط.'};
+      }
+    } else if (audience === 'colleague') {
+      if (/^\/wisaa\/exam(?:\/|$)/i.test(u.pathname)) {
+        return {allowed: false, code: 'student_link_in_colleague_channel', isLocalPreview: false, messageAr: 'رابط الزميل (قالب نظيف) مفصول عن رابط دخول الطالب.'};
+      }
+    }
+    if (!opts.allowLocalOrigin && isLocalOrUnreachableOrigin(sec.url)) {
+      return {
+        allowed: false,
+        code: 'local_or_unreachable_origin',
+        isLocalPreview: true,
+        url: sec.url,
+        messageAr: 'معاينة محلية / خاصة فقط (localhost / عنوان تجريبي غير قابل للوصول من أجهزة الطلاب) — أُوقف إنشاء رمز QR ونسخ رابط الطالب؛ انشر على نطاق HTTPS مأذون أولًا دون إنشاء نفق عام.',
+      };
+    }
+    return {allowed: true, code: 'ok', isLocalPreview: false, url: sec.url, audience};
+  }
+  window.WisaaShareGuard = Object.freeze({
+    validateShareUrlForStudents,
+    assertZeroKeysOrPiiInQr,
+    isLocalOrUnreachableOrigin,
+  });
+
   function loadQrLib() {
     if (typeof window.qrcode === 'function') return Promise.resolve(window.qrcode);
     return new Promise((res, rej) => {
@@ -88,10 +219,15 @@
   }
   async function drawQrSvg(host, text) {
     if (!host) return;
+    const sec = assertZeroKeysOrPiiInQr(text);
+    if (!sec.ok) {
+      host.replaceChildren(h('span', {class: 'wisaa-muted', 'data-qr-blocked': sec.code}, 'أُوقف إنشاء رمز QR لحماية الخصوصية.'));
+      return;
+    }
     host.replaceChildren(h('span', {class: 'wisaa-muted'}, 'جارٍ إنشاء رمز QR…'));
     try {
       const qrFactory = await loadQrLib();
-      const qr = qrFactory(0, 'M'); qr.addData(String(text), 'Byte'); qr.make();
+      const qr = qrFactory(0, 'M'); qr.addData(String(sec.url), 'Byte'); qr.make();
       const n = qr.getModuleCount(), q = 2, sz = n + q * 2, ns = 'http://www.w3.org/2000/svg';
       const svg = document.createElementNS(ns, 'svg');
       svg.setAttribute('viewBox', '0 0 ' + sz + ' ' + sz); svg.setAttribute('shape-rendering', 'crispEdges'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'رمز الاستجابة السريعة QR');
@@ -102,15 +238,41 @@
       host.replaceChildren(svg);
     } catch { host.replaceChildren(h('span', {class: 'wisaa-muted'}, 'استخدم الرابط أو الرمز أعلاه.')); }
   }
-  function makeQrCard({label, url, code, codeClass = '', copyLabel = 'نسخ الرابط'}) {
+  function makeQrCard({label, url, code, codeClass = '', copyLabel = 'نسخ الرابط', studentExamShare = false, saved = true, status = 'assigned', revokedAt = null, expiresAt = null, allowLocalSessionQr = false}) {
+    const isExamShare = studentExamShare || /\/wisaa\/exam\/?(?:$|\?)/i.test(String(url || ''));
+    const sec = assertZeroKeysOrPiiInQr(url);
+    if (!sec.ok) {
+      return h('div', {class: 'wisaa-alert-warn', role: 'alert', 'data-qr-blocked': sec.code}, 'مُنع إنشاء رمز QR لاحتواء الرابط على بيانات محظورة.');
+    }
+    if (isExamShare) {
+      const chk = validateShareUrlForStudents(url, {
+        audience: 'student',
+        requireSavedCode: true,
+        saved,
+        savedStatus: status,
+        revokedAt,
+        expiresAt,
+        allowLocalOrigin: false,
+      });
+      if (!chk.allowed) {
+        return h('div', {class: 'wlive-qr-card wlive-qr-card--blocked', 'data-qr-blocked': chk.code},
+          h('div', {class: 'wlive-qr-meta'},
+            alertBox(chk.messageAr, 'warn'),
+            chk.isLocalPreview && code ? h('p', {class: 'wisaa-muted'}, 'رمز الاختبار للمعاينة المحلية فقط (هذا الجهاز): ', h('strong', {class: codeClass || 'wisaa-code'}, bdiCode(code))) : null));
+      }
+    }
     const qrBox = h('div', {class: 'wlive-qr-box'});
-    drawQrSvg(qrBox, url);
+    drawQrSvg(qrBox, sec.url);
+    const localNote = allowLocalSessionQr && isLocalOrUnreachableOrigin(sec.url)
+      ? h('small', {class: 'wisaa-muted', 'data-local-preview-note': '1'}, 'معاينة محلية — للانضمام من أجهزة أخرى يلزم نطاق HTTPS مأذون.')
+      : null;
     return h('div', {class: 'wlive-qr-card'},
       qrBox,
       h('div', {class: 'wlive-qr-meta'},
         h('span', {class: 'wisaa-muted'}, label),
         code ? h('strong', {class: codeClass || 'wisaa-code'}, bdiCode(code)) : null,
-        h('div', {class: 'wisaa-actions-row'}, h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: () => copyText(url, 'تم نسخ الرابط: ' + url)}, copyLabel))));
+        localNote,
+        h('div', {class: 'wisaa-actions-row'}, h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: () => copyText(sec.url, 'تم نسخ الرابط: ' + sec.url)}, copyLabel))));
   }
   const LIVE_TILES = [
     {cls: 'wlive-tile--a', letter: 'أ', shape: 'triangle'},
@@ -1214,6 +1376,79 @@
         })) : h('p', {class: 'wisaa-muted'}, 'لا توجد تسليمات طلاب بعد لهذا الاختبار.'));
       sec?.scrollIntoView({behavior: 'smooth', block: 'nearest'});
     }
+    function buildStudioShareKit(a) {
+      const shareCode = String(a?.shareCode || '').trim();
+      const isSavedActive = Boolean(a?.id && shareCode && a.status === 'assigned' && !a.revokedAt && (!a.expiresAt || Date.now() <= Number(a.expiresAt)));
+      if (!isSavedActive) {
+        return alertBox('أُخفيت أدوات المشاركة ورمز QR لأن هذا الاختبار غير محفوظ كإصدار نشط مسند للطلاب (مسودة أو مغلق أو ملغى أو منتهي الصلاحية).', 'warn');
+      }
+      const studentUrl = location.origin + '/wisaa/exam?code=' + encodeURIComponent(shareCode);
+      const colleagueUrl = location.origin + '/wisaa/create?prompt=' + encodeURIComponent(a.title || 'اختبار وِساع');
+      const stuCheck = validateShareUrlForStudents(studentUrl, {
+        audience: 'student', requireSavedCode: true, saved: true, savedStatus: a.status, revokedAt: a.revokedAt, expiresAt: a.expiresAt,
+      });
+      const colCheck = validateShareUrlForStudents(colleagueUrl, {audience: 'colleague', requireSavedCode: false});
+      let audience = 'student';
+      const inviteTa = h('textarea', {class: 'wisaa-textarea', rows: '3', 'aria-label': 'نص الدعوة القابل للمراجعة'});
+      const shareStatus = h('div', {'aria-live': 'polite'});
+      const qrHost = h('div', {class: 'wisaa-mt'});
+      const copyLinkBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: () => copyText(audience === 'student' ? stuCheck.url : colCheck.url, 'تم نسخ الرابط النظيف.')}, 'نسخ الرابط');
+      const copyTextBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: () => copyText(inviteTa.value, 'تم نسخ نص الدعوة.')}, 'نسخ النص');
+      const webShareBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: async () => {
+        const chk = audience === 'student' ? stuCheck : colCheck;
+        if (!chk.allowed) return show(shareStatus, alertBox(chk.messageAr, 'warn'));
+        if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+          try {
+            await navigator.share({title: a.title || 'اختبار وِساع', text: inviteTa.value, url: chk.url});
+            show(shareStatus, alertBox('تم فتح نافذة مشاركة الجهاز بنجاح.', 'ok'));
+          } catch (err) {
+            show(shareStatus, alertBox(err?.name === 'AbortError' ? 'تم إلغاء المشاركة — لم يُرسَل أي شيء.' : 'تعذّرت المشاركة المباشرة؛ استخدم النسخ أو تنزيل الفهرس.', 'warn'));
+          }
+        } else {
+          await copyText(inviteTa.value, 'المشاركة المباشرة غير مدعومة — تم نسخ النص والرابط.');
+        }
+      }}, 'مشاركة عبر الجهاز');
+      const bundleBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: () => {
+        const bundle = {
+          schemaVersion: 'wisaa-share-bundle-index-v1',
+          assessmentId: a.id,
+          version: a.version || 1,
+          title: a.title,
+          containsAnswerKeys: false,
+          containsPii: false,
+          studentChannel: {allowed: stuCheck.allowed, code: stuCheck.code, shareCode: stuCheck.allowed ? shareCode : null, url: stuCheck.allowed ? stuCheck.url : null, warningAr: stuCheck.allowed ? null : stuCheck.messageAr},
+          colleagueChannel: {allowed: colCheck.allowed, url: colCheck.allowed ? colCheck.url : null, noteAr: 'قالب نظيف للزملاء بدون بيانات المدرسة أو مفاتيح الإجابة.'},
+          forms: (a.formsSummary || a.forms || []).map((f, idx) => ({index: idx + 1, formCode: f.formCode, questionCount: f.questionCount, studentDocxRef: '01-student-form-' + (['a', 'b', 'c', 'd'][idx] || (idx + 1)) + '.docx'})),
+        };
+        download(new Blob([JSON.stringify(bundle, null, 2)], {type: 'application/json;charset=utf-8'}), 'wisaa-share-bundle-index.json');
+        uiToast('تم تنزيل فهرس حزمة المشاركة (خالٍ من المفاتيح والبيانات الشخصية).', 'ok');
+      }}, 'تنزيل فهرس الحزمة JSON');
+      const syncAud = () => {
+        const isStu = audience === 'student';
+        const chk = isStu ? stuCheck : colCheck;
+        copyLinkBtn.disabled = !chk.allowed;
+        copyTextBtn.disabled = !chk.allowed;
+        webShareBtn.disabled = !chk.allowed;
+        inviteTa.value = chk.allowed
+          ? (isStu
+            ? ('دعوة دخول الاختبار الإلكتروني للطلاب\n' + a.title + '\nرمز الدخول: ' + shareCode + '\nالرابط: ' + chk.url + '\n(محمي: بدون مفاتيح إجابة)')
+            : ('مشاركة قالب اختبار نظيف لزميل (بدون بيانات المدرسة أو مفاتيح الحل)\n' + a.title + '\nالرابط: ' + chk.url))
+          : chk.messageAr;
+        show(qrHost, isStu
+          ? makeQrCard({label: 'مشاركة الاختبار مع الطلاب عبر رمز QR', url: studentUrl, code: shareCode, copyLabel: 'نسخ رابط الطالب', studentExamShare: true, saved: true, status: a.status, revokedAt: a.revokedAt, expiresAt: a.expiresAt})
+          : (colCheck.allowed ? makeQrCard({label: 'رابط قالب نظيف لزميل (QR)', url: colleagueUrl, copyLabel: 'نسخ رابط الزميل'}) : alertBox(colCheck.messageAr, 'warn')));
+      };
+      const stuTab = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: () => { audience = 'student'; syncAud(); }}, 'قناة الطالب (مفصولة)');
+      const colTab = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: () => { audience = 'colleague'; syncAud(); }}, 'قناة زميل (قالب نظيف)');
+      syncAud();
+      return h('div', {class: 'wisaa-subcard wisaa-mt', 'data-share-kit': '1'},
+        h('div', {class: 'wisaa-actions-row'}, stuTab, colTab, h('span', {class: 'wisaa-badge wisaa-badge--teal'}, 'محمي: بدون مفاتيح إجابة أو بيانات شخصية')),
+        qrHost,
+        h('label', {class: 'wisaa-mt'}, 'نص الدعوة والمشاركة (مراجعة قبل الإرسال — بلا إرسال تلقائي)', inviteTa),
+        h('div', {class: 'wisaa-actions-row wisaa-mt'}, copyLinkBtn, copyTextBtn, webShareBtn, bundleBtn),
+        shareStatus);
+    }
+
     $('studio-save-asm-btn')?.addEventListener('click', async e => {
       if (!parsedItems.length) return;
       const btn = e.currentTarget;
@@ -1226,12 +1461,12 @@
       }
       if (!r.ok) return show('studio-saved-out', fail(r));
       const a = r.data.assessment;
-      const examUrl = location.origin + '/wisaa/exam?code=' + encodeURIComponent(a.shareCode);
+      const isLocal = isLocalOrUnreachableOrigin(location.origin);
       show('studio-saved-out',
         alertBox('حُفظ الاختبار بـ ' + arNum(a.forms?.length || 4) + ' نماذج. رمز مشاركة الطلاب: ' + a.shareCode, 'ok'),
-        makeQrCard({label: 'مشاركة الاختبار مع الطلاب عبر رمز QR', url: examUrl, code: a.shareCode, copyLabel: 'نسخ رابط الطالب'}),
+        buildStudioShareKit(a),
         h('div', {class: 'wisaa-actions-row'},
-          h('a', {class: 'wisaa-btn wisaa-btn-secondary', href: '/wisaa/exam?code=' + encodeURIComponent(a.shareCode)}, 'افتح رابط اختبار الطالب (', bdiCode(a.shareCode), ')'),
+          h('a', {class: 'wisaa-btn wisaa-btn-secondary', href: '/wisaa/exam?code=' + encodeURIComponent(a.shareCode)}, (isLocal ? 'معاينة محلية لصفحة الطالب — هذا الجهاز فقط (' : 'افتح رابط اختبار الطالب ('), bdiCode(a.shareCode), ')'),
           h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: () => loadAssessmentSubmissions(a.id)}, 'عرض التسليمات والتصحيح اليدوي')));
     });
     function loadPaperLib() {
@@ -1255,28 +1490,85 @@
       }
       if (!r.ok) return show('studio-saved-out', fail(r));
       const m = r.data.manifest;
-      const pi = m.pointsImpact;
+      const pi = m.pointsImpact || {};
       const cap = m.capabilitySummary;
       const kb = cap && cap.docxBytes ? Math.max(1, Math.round(cap.docxBytes / 1024)) : null;
-      show('studio-saved-out', h('p', {class: 'wisaa-muted'}, r.data.disclaimerAr),
+      const needsChoice = Boolean(m.teacherDecisionRequired || (m.counts?.excludedWithNotice || 0) > 0 || (m.counts?.convertedWithReview || 0) > 0);
+      let chosenMode = needsChoice ? '' : 'full_direct';
+
+      const msBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', id: 'studio-forms-dl-zip', disabled: needsChoice, onclick: async () => {
+        const z = await api('/api/wisaa/forms/export-package?format=zip', {method: 'POST', raw: true, body: {title: valOrSample('studio-topic'), subject: valOrSample('studio-grade-subject'), questions: parsedItems, teacherChoice: chosenMode}});
+        if (z.ok) download(z.blob, m.partialExport ? 'wisaa-forms-partial-package.zip' : 'wisaa-forms-package.zip');
+      }}, m.partialExport ? 'تنزيل حزمة Microsoft Forms (تصدير جزئي — Word + Manifest)' : 'تنزيل حزمة Microsoft Forms (Word + Manifest JSON)');
+
+      const gsBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', id: 'studio-forms-dl-gs', disabled: needsChoice, onclick: async ev => {
+        const gb = ev.currentTarget; busy(gb, true);
+        try {
+          const P = await loadPaperLib();
+          const rawGsTitle = valOrSample('studio-topic') || 'اختبار وِساع';
+          const gsTitle = m.partialExport ? (rawGsTitle + ' — [تصدير جزئي]') : rawGsTitle;
+          const gs = P.buildGoogleFormsAppsScript({title: gsTitle, subjectLabel: valOrSample('studio-grade-subject'), items: parsedItems}, {});
+          download(new Blob([gs], {type: 'text/plain;charset=utf-8'}), m.partialExport ? 'wisaa-google-forms-partial.gs' : 'wisaa-google-forms.gs');
+          uiToast('تم تنزيل سكربت Google Forms (.gs) — حزمة جاهزة للاستيراد (EXTERNAL/PENDING EXT-02). تنبيه: بعد 30 يونيو 2026 يلزم النشر اليدوي أو عبر setPublishSettings.', 'ok');
+        } catch {
+          uiToast('تعذّر تحميل مولّد سكربت Google Forms.', 'warn');
+        } finally { busy(gb, false); }
+      }}, m.partialExport ? 'تصدير سكربت Google Forms (.gs — تصدير جزئي)' : 'تصدير سكربت Google Forms (.gs)');
+
+      const copyQsBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', disabled: needsChoice, onclick: () => {
+        const lines = (m.questionMap || []).map(q => q.formsIndex + '. ' + q.formsHeader + (Array.isArray(q.options) && q.options.length ? '\n' + q.options.map((o, oi) => '   ' + (OPT_LETTERS[oi] || (oi + 1)) + ') ' + o.text).join('\n') : ''));
+        copyText(lines.join('\n\n'), 'تم نسخ نص الأسئلة المنسق للحافظة.');
+      }}, 'نسخ نص الأسئلة المنسق');
+
+      const mapCsvBtn = (m.excludedWithNotice || []).length
+        ? h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', id: 'studio-forms-dl-map', onclick: () => {
+            const rows = (m.supplementaryMappingTable || []).map(x => [
+              x.channel === 'supplementary_paper' ? 'ورقة مكملة' : 'Forms',
+              x.channel === 'supplementary_paper' ? ('ورقي #' + x.paperIndex) : ('Forms #' + x.formsIndex),
+              x.questionId || '', x.type || '', x.points ?? '', x.gradingNoteAr || '',
+            ]);
+            downloadCsv('wisaa-forms-supplementary-mapping.csv', ['القناة', 'الموضع', 'معرّف السؤال', 'النوع', 'الدرجة', 'البديل / ملاحظة التصحيح'], rows);
+          }}, 'تنزيل جدول الربط للورقة المكملة (CSV)')
+        : null;
+
+      const wisaaAltBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-primary', onclick: () => {
+        $('studio-save-asm-btn')?.click();
+      }}, 'البديل الكامل: حفظ وإسناد اختبار وِساع الإلكتروني (' + arNum(pi.totalPoints) + ' درجة كاملة)');
+
+      const syncChoice = val => {
+        chosenMode = val;
+        const allowDownload = val === 'proceed_partial_with_supplementary_paper' || val === 'proceed_partial_acknowledge_loss' || val === 'converted_review_acknowledged';
+        msBtn.disabled = !allowDownload;
+        gsBtn.disabled = !allowDownload;
+        copyQsBtn.disabled = !allowDownload;
+      };
+
+      const choiceBox = needsChoice
+        ? h('fieldset', {class: 'wisaa-subcard wisaa-mt', id: 'studio-forms-decision-gate'},
+            h('legend', {}, m.partialExport
+              ? 'قرار المعلم المطلوب قبل التصدير الجزئي (لا يُحذف أي بند أو تُرفع أوزان الباقي صمتًا):'
+              : 'قرار المعلم المطلوب قبل التصدير (يوجد بنود محوَّلة تتطلب مراجعة بعد الاستيراد):'),
+            h('div', {class: 'wisaa-stack'},
+              h('label', {class: 'wisaa-check'}, h('input', {type: 'radio', name: 'forms-teacher-choice', value: 'use_wisaa_online_exam', onchange: () => syncChoice('use_wisaa_online_exam')}), 'استخدام اختبار وِساع الإلكتروني الكامل (يدعم الـ٢٥ نوعًا بـ ' + arNum(pi.totalPoints) + ' درجة دون فقد أو تحويل)'),
+              m.partialExport
+                ? h('label', {class: 'wisaa-check'}, h('input', {type: 'radio', name: 'forms-teacher-choice', value: 'proceed_partial_with_supplementary_paper', onchange: () => syncChoice('proceed_partial_with_supplementary_paper')}), 'تصدير جزئي إلى Forms (' + arNum(pi.exportedPoints) + ' درجة) مع ورقة مكملة وجدول ربط (' + arNum(pi.excludedPoints) + ' درجة) = ' + arNum(pi.totalPoints) + ' درجة')
+                : null,
+              m.partialExport
+                ? h('label', {class: 'wisaa-check'}, h('input', {type: 'radio', name: 'forms-teacher-choice', value: 'proceed_partial_acknowledge_loss', onchange: () => syncChoice('proceed_partial_acknowledge_loss')}), 'متابعة التصدير الجزئي مع الإقرار الصريح باستبعاد ' + arNum(m.counts.excludedWithNotice) + ' سؤالًا (' + arNum(pi.excludedPoints) + ' درجة) دون تضخيم أوزان الأسئلة المتبقية')
+                : h('label', {class: 'wisaa-check'}, h('input', {type: 'radio', name: 'forms-teacher-choice', value: 'converted_review_acknowledged', onchange: () => syncChoice('converted_review_acknowledged')}), 'متابعة التصدير الكامل مع الإقرار بمراجعة البنود المحوَّلة (' + arNum(m.counts.convertedWithReview) + ' سؤالًا بـ ' + arNum(pi.convertedPoints) + ' درجة) داخل Forms بعد الاستيراد')))
+        : null;
+
+      show('studio-saved-out',
+        h('div', {class: 'wisaa-chips-row'},
+          h('span', {class: 'wisaa-badge wisaa-badge--amber'}, 'حزمة جاهزة للاستيراد (ليست نموذجًا حيًا متحققًا منه — EXTERNAL/PENDING EXT-02)'),
+          m.partialExport ? h('span', {class: 'wisaa-badge wisaa-badge--amber', 'data-partial-export': '1'}, 'تصدير جزئي') : h('span', {class: 'wisaa-badge wisaa-badge--emerald'}, m.exportLabelAr || 'تصدير كامل')),
+        h('p', {class: 'wisaa-muted wisaa-mt'}, m.honestStatusAr || r.data.disclaimerAr),
         h('p', {}, 'مباشر: ' + arNum(m.counts.exportableDirect) + ' · تحويل بمراجعة: ' + arNum(m.counts.convertedWithReview) + ' · مستبعد بإشعار: ' + arNum(m.counts.excludedWithNotice)),
-        pi ? h('p', {class: 'wisaa-muted'}, 'أثر الدرجات — الإجمالي: ' + arNum(pi.totalPoints) + ' · المُصدّر: ' + arNum(pi.exportedPoints) + ' · بمراجعة: ' + arNum(pi.convertedPoints) + ' · مستبعد: ' + arNum(pi.excludedPoints) + (kb ? ' · حجم Word: ' + arNum(kb) + ' ك.ب (الحد 10 م.ب)' : '')) : null,
-        h('div', {class: 'wisaa-actions-row'},
-          h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: async () => {
-            const z = await api('/api/wisaa/forms/export-package?format=zip', {method: 'POST', raw: true, body: {title: valOrSample('studio-topic'), subject: valOrSample('studio-grade-subject'), questions: parsedItems}});
-            if (z.ok) download(z.blob, 'wisaa-forms-package.zip');
-          }}, 'تنزيل حزمة Microsoft Forms (Word + Manifest JSON)'),
-          h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: async ev => {
-            const gb = ev.currentTarget; busy(gb, true);
-            try {
-              const P = await loadPaperLib();
-              const gs = P.buildGoogleFormsAppsScript({title: valOrSample('studio-topic'), subjectLabel: valOrSample('studio-grade-subject'), items: parsedItems}, {});
-              download(new Blob([gs], {type: 'text/plain;charset=utf-8'}), 'wisaa-google-forms.gs');
-              uiToast('تم تنزيل سكربت Google Forms (.gs). تنبيه: بعد 30 يونيو 2026 يلزم النشر اليدوي أو عبر setPublishSettings.', 'ok');
-            } catch {
-              uiToast('تعذّر تحميل مولّد سكربت Google Forms.', 'warn');
-            } finally { busy(gb, false); }
-          }}, 'تصدير سكربت Google Forms (.gs)')));
+        h('p', {class: 'wisaa-muted'}, 'أثر الدرجات (بدون تضخيم آلي للباقي) — الأصلية: ' + arNum(pi.totalPoints) + ' · المتبقية المصدّرة: ' + arNum(pi.exportedPoints) + ' (منها محوّل بمراجعة: ' + arNum(pi.convertedPoints) + ') · المفقودة المستبعدة: ' + arNum(pi.excludedPoints) + (kb ? ' · حجم Word: ' + arNum(kb) + ' ك.ب (الحد 10 م.ب)' : '')),
+        m.itemIds ? h('p', {class: 'wisaa-muted'}, 'معرّفات البنود — مباشر: [' + (m.itemIds.direct || []).join('، ') + '] | بمراجعة: [' + (m.itemIds.converted || []).join('، ') + '] | مستبعد: [' + (m.itemIds.excluded || []).join('، ') + ']') : null,
+        (m.excludedWithNotice || []).length ? h('ul', {class: 'wisaa-list-compact'}, m.excludedWithNotice.map(ex => h('li', {}, ex.questionId + ' [' + ex.typeNameAr + ' · ' + arNum(ex.points) + ' درجة]: ' + (ex.equivalentAlternativeAr || ex.conversionNoteAr)))) : null,
+        choiceBox,
+        h('div', {class: 'wisaa-actions-row wisaa-mt'}, wisaaAltBtn, msBtn, gsBtn, copyQsBtn, mapCsvBtn));
     });
     async function loadBankQuestions() {
       const r = await api('/api/wisaa/bank/questions');
@@ -1365,15 +1657,17 @@
               },
             }, 'تحقق من مطابقة النموذج والمفتاح')),
           varPreview);
-        const shareUrl = location.origin + '/wisaa/exam?code=' + encodeURIComponent(a.shareCode);
+        const isShareActive = Boolean(a.id && a.shareCode && a.status === 'assigned' && !a.revokedAt && (!a.expiresAt || Date.now() <= Number(a.expiresAt)));
         const qrSlot = h('div', {class: 'wisaa-mt'});
-        const qrDetails = h('details', {class: 'wisaa-details', ontoggle: ev => { if (ev.currentTarget.open && !qrSlot.childElementCount) qrSlot.append(makeQrCard({label: 'امسح للدخول المباشر للاختبار', url: shareUrl, code: a.shareCode, copyLabel: 'نسخ رابط الطالب'})); }},
-          h('summary', {}, 'رمز QR ورابط مشاركة الطلاب'),
-          qrSlot);
+        const qrDetails = isShareActive
+          ? h('details', {class: 'wisaa-details', ontoggle: ev => { if (ev.currentTarget.open && !qrSlot.childElementCount) qrSlot.append(buildStudioShareKit(a)); }},
+              h('summary', {}, 'مشاركة الاختبار ورمز QR وفهرس الحزمة'),
+              qrSlot)
+          : h('p', {class: 'wisaa-muted', 'data-share-hidden': '1'}, 'أدوات المشاركة ورمز QR مخفية حتى حفظ وإسناد نسخة صالحة نشطة.');
         return h('div', {class: 'wisaa-subcard'},
-          h('strong', {}, a.title), ' ', h('span', {class: 'wisaa-badge'}, bdiCode(a.shareCode)), ' ', h('span', {class: 'wisaa-muted'}, '(' + (ASSESSMENT_STATUS_AR[a.status] || a.status) + (a.policy?.restricted ? ' · مقيد' : '') + ')'),
+          h('strong', {}, a.title), ' ', isShareActive ? h('span', {class: 'wisaa-badge'}, bdiCode(a.shareCode)) : null, ' ', h('span', {class: 'wisaa-muted'}, '(' + (ASSESSMENT_STATUS_AR[a.status] || a.status) + (a.policy?.restricted ? ' · مقيد' : '') + ')'),
           h('div', {class: 'wisaa-actions-row'},
-            h('a', {class: 'wisaa-btn wisaa-btn-ghost', href: '/wisaa/exam?code=' + encodeURIComponent(a.shareCode)}, 'رابط الطالب'),
+            isShareActive ? h('a', {class: 'wisaa-btn wisaa-btn-ghost', href: '/wisaa/exam?code=' + encodeURIComponent(a.shareCode)}, isLocalOrUnreachableOrigin(location.origin) ? 'معاينة محلية للطالب' : 'رابط الطالب') : null,
             h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: () => loadAssessmentSubmissions(a.id)}, 'عرض التسليمات والتصحيح')),
           qrDetails,
           varPackBox,
@@ -1438,7 +1732,11 @@
         subject: $('studio-grade-subject').value,
         questionMap: parsedItems.map((q, i) => ({formsIndex: i + 1, questionId: q.id || 'q_' + (i + 1), header: q.stem, skillId: q.skillId || 'general'})),
       }});
-      show('forms-tpl-out', r.ok ? alertBox('حُفظ قالب Forms الموثق.', 'ok') : fail(r));
+      show('forms-tpl-out', r.ok
+        ? alertBox(r.data?.template?.linkStatus === 'verified'
+          ? 'حُفظ رابط القالب مع تأكيد التحقق اليدوي.'
+          : 'حُفظ رابط القالب بحالة «غير متحقق منه حيًا — EXTERNAL/PENDING (EXT-02)»؛ جرّب النسخ بحساب معلم ثانٍ ثم أكّد الصلاحية.', 'ok')
+        : fail(r));
     });
     $('forms-tpl-list-btn')?.addEventListener('click', loadFormsTemplatesList);
     const OPT_LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي'];
@@ -2953,19 +3251,25 @@
     }
 
     if (a?.ttsText) {
+      const ttsPlayKey = 'wisaa_audio_tts_plays_' + prefix + '_' + String(q?.questionId || q?.id || 'listen').slice(-40);
       let playsUsed = 0;
-      const counterEl = h('span', {id: statusId, class: 'wisaa-badge wisaa-audio-counter', role: 'status', 'aria-live': 'polite'}, 'المتبقي: ' + maxReplays + ' من ' + maxReplays);
+      try { playsUsed = Math.max(0, Math.min(maxReplays, Number(sessionStorage.getItem(ttsPlayKey)) || 0)); } catch {}
+      const remInit = Math.max(0, maxReplays - playsUsed);
+      const counterEl = h('span', {id: statusId, class: 'wisaa-badge wisaa-audio-counter', role: 'status', 'aria-live': 'polite'}, 'المتبقي: ' + remInit + ' من ' + maxReplays);
       const fallbackEl = h('div', {class: 'wisaa-alert-warn wisaa-audio-fallback', role: 'alert', hidden: true}, '');
       const btn = h('button', {
         type: 'button',
         class: 'wisaa-btn wisaa-btn-secondary wisaa-audio-play',
         'aria-describedby': statusId,
+        disabled: remInit <= 0,
+        'aria-disabled': remInit <= 0 ? 'true' : undefined,
         onclick: () => {
           if (playsUsed >= maxReplays) return;
           playsUsed += 1;
+          try { sessionStorage.setItem(ttsPlayKey, String(playsUsed)); } catch {}
           const rem = Math.max(0, maxReplays - playsUsed);
           counterEl.textContent = 'المتبقي: ' + rem + ' من ' + maxReplays;
-          if (rem <= 0) { btn.disabled = true; btn.setAttribute('aria-disabled', 'true'); }
+          if (rem <= 0) { btn.disabled = true; btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'انتهى حد التشغيل'; }
           speak(a.ttsText, ok => {
             if (!ok) {
               fallbackEl.textContent = 'تعذر تشغيل الصوت — تواصل مع المعلم لتفعيل البديل التقني';
@@ -2973,7 +3277,7 @@
             }
           });
         },
-      }, 'تشغيل المقطع الصوتي');
+      }, remInit <= 0 ? 'انتهى حد التشغيل' : 'تشغيل المقطع الصوتي');
       return h('div', {class: 'wisaa-listening-player wisaa-stack', 'data-listening-player': 'tts'},
         h('div', {class: 'wisaa-actions-row'}, btn, counterEl, a.note ? h('span', {class: 'wisaa-muted'}, a.note) : null),
         fallbackEl);
@@ -3349,7 +3653,7 @@
       });
       const el = h('div', {class: 'wisaa-stack'},
         h('span', {class: 'wisaa-badge wisaa-badge--amber'}, 'تصحيح يدوي وفق معيار معلن'),
-        Array.isArray(q.rubric) && q.rubric.length ? h('p', {class: 'wisaa-muted'}, 'معايير التقييم: ' + q.rubric.map(r => r.criterion + ' (' + r.max + ')').join(' · ')) : null,
+        page !== 'exam' && Array.isArray(q.rubric) && q.rubric.length ? h('p', {class: 'wisaa-muted'}, 'معايير التقييم: ' + q.rubric.map(r => r.criterion + ' (' + r.max + ')').join(' · ')) : null,
         ta);
       const isAnswered = () => Boolean(ta.value.trim());
       const collect = () => (ta.value.trim() ? ta.value : '');
@@ -3662,9 +3966,86 @@
     const urlCode = (qs.get('code') || '').trim().toUpperCase();
     const urlForm = (qs.get('form') || '').trim();
     if (urlCode && $('exam-code')) $('exam-code').value = urlCode;
-    let activeExam = null, collectors = [], timerId = null, draftSyncTimer = null, submitted = false;
+    let activeExam = null, collectors = [], timerId = null, draftSyncTimer = null, submitted = false, submitting = false;
     let activeClientSubId = null, activeDraftKey = null, activeStartedAt = null, activeEndsAt = null, activeStudentKey = null;
-    let serverSkewMs = 0, serverSyncAvailable = false, examJumpBtns = [], currentExamIdx = 0;
+    let serverSkewMs = 0, serverSyncAvailable = false, examJumpBtns = [], currentExamIdx = 0, activeDraftVersion = 0, draftConflictPending = false;
+    const examDeviceId = (() => {
+      try {
+        let id = sessionStorage.getItem('wisaa_exam_device_id');
+        if (!id) { id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8); sessionStorage.setItem('wisaa_exam_device_id', id); }
+        return id;
+      } catch { return 'dev_' + Math.random().toString(36).slice(2, 8); }
+    })();
+
+    function hasNonEmptyAnswer(v) {
+      if (v === undefined || v === null || v === '') return false;
+      if (Array.isArray(v)) return v.length > 0;
+      if (typeof v === 'object') return Object.keys(v).length > 0;
+      return Boolean(String(v).trim());
+    }
+    function mergeDraftAnswers(base, overlay) {
+      const out = {...(base || {})};
+      for (const [k, v] of Object.entries(overlay || {})) {
+        if (hasNonEmptyAnswer(v) || !hasNonEmptyAnswer(out[k])) out[k] = v;
+      }
+      return out;
+    }
+
+    function lockSubmittedExamUi() {
+      const submitBtn = $('exam-submit-btn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.hidden = true;
+        submitBtn.setAttribute('aria-hidden', 'true');
+        if (submitBtn.parentElement && submitBtn.parentElement.classList.contains('wisaa-actions-row')) {
+          submitBtn.parentElement.hidden = true;
+        }
+      }
+      const qBox = $('exam-questions');
+      if (qBox) {
+        qBox.querySelectorAll('input, select, textarea, button').forEach(el => {
+          el.disabled = true;
+          el.setAttribute('aria-disabled', 'true');
+        });
+      }
+    }
+
+    function renderCommittedExamReceipt(d) {
+      submitted = true;
+      submitting = false;
+      clearTimeout(draftSyncTimer);
+      clearInterval(timerId);
+      if (activeDraftKey) { try { localStorage.removeItem(activeDraftKey); } catch {} }
+      setExamSyncState('submitted');
+      lockSubmittedExamUi();
+      const timerEl = $('exam-timer');
+      if (timerEl) timerEl.textContent = 'تم إغلاق التسليم بنجاح';
+      const isPendingManual = d.scoreStatus === 'pending_manual' || d.status === 'partially_graded_pending_manual' || Number(d.pendingManualCount || 0) > 0;
+      const submittedTimeStr = d.submittedAt ? new Date(d.submittedAt).toLocaleString('ar-SA') : '';
+      const headerMsg = (d.replayed
+        ? 'تم تأكيد استلام تسليمك السابق دون تكرار في قاعدة البيانات. رقم الإيصال: '
+        : 'تم تسليم الاختبار بنجاح. رقم التسليم: ') + (d.submissionId || '—');
+      const lines = [
+        alertBox(headerMsg, 'ok'),
+        h('p', {class: 'wisaa-muted'}, 'إيصال تسليم واحد معتمد — أُزيل إجراء التسليم لمنع التكرار.' + (submittedTimeStr ? ' وقت التسليم: ' + submittedTimeStr : '')),
+        d.noteAr ? h('p', {}, d.noteAr) : null,
+      ];
+      if (isPendingManual) {
+        lines.push(alertBox('بانتظار التصحيح اليدوي — النتيجة المعروضة للأجزاء المصححة آليًا مؤقتة وليست الدرجة النهائية حتى يعتمد المعلم تصحيح الأسئلة المقالية.', 'warn'));
+        if (!d.restricted) {
+          lines.push(h('p', {}, (d.autoGradedPoints !== null && d.autoGradedPoints !== undefined ? ('المصحح آليًا (مؤقت): ' + d.autoGradedPoints + ' / ' + d.autoGradedMaxPoints + ' · ') : '') + 'بانتظار التصحيح اليدوي للمعلم: ' + (d.pendingManualCount || 0) + ' بند (' + (d.pendingManualMaxPoints ?? 0) + ' درجة — لا تُحتسب صفرًا).'));
+        }
+      } else if (!d.restricted && d.earned !== null && d.earned !== undefined) {
+        lines.push(h('p', {}, h('strong', {}, 'الدرجة النهائية: ' + d.earned + ' / ' + d.maxPoints + (d.percent !== null && d.percent !== undefined ? ' (' + d.percent + '%)' : ''))));
+      }
+      show('exam-result', h('div', {
+        id: 'exam-receipt',
+        class: 'wisaa-subcard wisaa-exam-receipt',
+        role: 'status',
+        'data-submission-id': String(d.submissionId || ''),
+        'data-replayed': String(Boolean(d.replayed)),
+      }, ...lines));
+    }
 
     function isExamAnswered(c) {
       if (c && typeof c.isAnswered === 'function') return Boolean(c.isAnswered());
@@ -3733,8 +4114,9 @@
       for (const c of collectors) answers[c.questionId] = c.collect();
       return answers;
     }
-    async function syncDraftToServer() {
+    async function syncDraftToServer(forceOverwrite = false) {
       if (!activeExam || submitted || !serverSyncAvailable) return;
+      if (draftConflictPending && !forceOverwrite) return;
       const studentName = ($('exam-student-name')?.value || '').trim();
       const studentRef = ($('exam-student-ref')?.value || '').trim() || undefined;
       if (studentName.length < 2) return;
@@ -3744,6 +4126,9 @@
           studentName,
           studentRef,
           studentKey: activeStudentKey || undefined,
+          deviceId: examDeviceId,
+          expectedDraftVersion: activeDraftVersion,
+          forceOverwrite: forceOverwrite ? true : undefined,
           formCode: activeExam.selectedForm.formCode,
           clientAttemptId: activeClientSubId,
           answers: collectExamAnswers(),
@@ -3751,9 +4136,30 @@
         },
       });
       if (submitted) return;
-      if (r.ok && r.data?.lateDraft) {
+      if (r.ok && r.data?.conflict && r.data?.serverDraft) {
+        draftConflictPending = true;
+        clearTimeout(draftSyncTimer);
+        setExamSyncState('local');
+        const nextSrvVer = Number(r.data.serverDraftVersion || activeDraftVersion);
+        show('exam-result', alertBox(r.data.messageAr || 'توجد إجابات أحدث من جهاز آخر؛ أُوقف الحفظ التلقائي حتى تختار الإجراء المناسب لمنع فقد الإجابات.', 'warn'),
+          h('div', {class: 'wisaa-actions-row wisaa-mt'},
+            h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: () => {
+              restoreExamDraftIntoDom($('exam-questions'), r.data.serverDraft.answers || {});
+              activeDraftVersion = nextSrvVer;
+              draftConflictPending = false;
+              persistExamDraft(true);
+              show('exam-result', alertBox('تمت استعادة النسخة الأحدث من الخادم واستئناف المزامنة.', 'ok'));
+              setExamSyncState('synced');
+            }}, 'تحميل النسخة الأحدث من الخادم'),
+            h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: () => {
+              draftConflictPending = false;
+              syncDraftToServer(true);
+            }}, 'الاحتفاظ بإجابات هذا الجهاز واستبدال الخادم')));
+      } else if (r.ok && r.data?.lateDraft) {
         setExamSyncState('local');
       } else if (r.ok) {
+        draftConflictPending = false;
+        if (Number.isFinite(Number(r.data?.draftVersion))) activeDraftVersion = Number(r.data.draftVersion);
         setExamSyncState('synced');
       } else if (r.status === 404 || r.status === 405 || r.status === 501) {
         serverSyncAvailable = false;
@@ -3778,7 +4184,7 @@
       } catch {}
       if (!skipServerSync) {
         setExamSyncState('local');
-        if (serverSyncAvailable) {
+        if (serverSyncAvailable && !draftConflictPending) {
           clearTimeout(draftSyncTimer);
           draftSyncTimer = setTimeout(syncDraftToServer, 1200);
         }
@@ -3810,7 +4216,7 @@
         const m = String(Math.floor(remSec / 60)).padStart(2, '0');
         const s = String(remSec % 60).padStart(2, '0');
         timerEl.textContent = 'الوقت المتبقي: ' + m + ':' + s;
-        if (remSec <= 0) { clearInterval(timerId); timerEl.textContent = 'انتهى الوقت المقترح — يمكنك التسليم الآن'; }
+        if (remSec <= 0) { clearInterval(timerId); timerEl.textContent = 'انتهى وقت الاختبار المحدد من الخادم — سلّم الآن لتثبيت آخر إجاباتك المؤكدة'; }
       };
       tick();
       timerId = setInterval(tick, 1000);
@@ -3850,7 +4256,18 @@
       if (!r.ok) return show('exam-status', fail(r));
       activeExam = r.data;
       submitted = false;
+      submitting = false;
+      draftConflictPending = false;
+      activeDraftVersion = Number(startRes?.data?.draftVersion || startRes?.data?.lastDraft?.draftVersion || 0);
       clearTimeout(draftSyncTimer);
+      const submitBtnEl = $('exam-submit-btn');
+      if (submitBtnEl) {
+        submitBtnEl.hidden = false;
+        submitBtnEl.removeAttribute('aria-hidden');
+        if (submitBtnEl.parentElement && submitBtnEl.parentElement.classList.contains('wisaa-actions-row')) {
+          submitBtnEl.parentElement.hidden = false;
+        }
+      }
       const form = activeExam.selectedForm;
       if (!form || !Array.isArray(form.items) || !form.items.length) {
         return show('exam-status', alertBox('لا توجد أسئلة متاحة في هذا النموذج.'));
@@ -3900,7 +4317,7 @@
       examJumpBtns = [];
       currentExamIdx = 0;
       const cards = form.items.map((item, idx) => {
-        const ctrl = createQuestionInput(item, 'exam-' + idx, () => persistExamDraft());
+        const ctrl = createQuestionInput(item, 'exam-' + activeExam.shareCode + '-' + idx, () => persistExamDraft());
         collectors.push({questionId: item.questionId, collect: ctrl.collect, restore: ctrl.restore, isAnswered: ctrl.isAnswered, el: ctrl.el});
         const card = h('article', {class: 'wisaa-subcard wisaa-exam-item', id: 'exam-q-' + idx},
           h('p', {class: 'wisaa-muted'}, 'السؤال ' + item.slot + ' من ' + form.questionCount + ' · ' + item.points + ' درجة'),
@@ -3945,11 +4362,21 @@
       const locTs = Number(localDraft?.savedAt || 0);
       let mergedAnswers = null;
       if (srvAnswers && locAnswers) {
-        mergedAnswers = locTs >= srvTs ? {...srvAnswers, ...locAnswers} : {...locAnswers, ...srvAnswers};
+        mergedAnswers = locTs >= srvTs ? mergeDraftAnswers(srvAnswers, locAnswers) : mergeDraftAnswers(locAnswers, srvAnswers);
       } else {
         mergedAnswers = locAnswers || srvAnswers || null;
       }
       const didRestore = mergedAnswers ? restoreExamDraftIntoDom($('exam-questions'), mergedAnswers) : false;
+      if (sd && (sd.submittedAt || sd.submittedReceipt)) {
+        renderCommittedExamReceipt(sd.submittedReceipt || {
+          submissionId: 'committed',
+          replayed: true,
+          submittedAt: sd.submittedAt,
+          restricted: Boolean(activeExam.policy?.restricted),
+          noteAr: 'سُلّم هذا الاختبار مسبقًا في الخادم؛ لا يمكن إعادة التسليم.',
+        });
+        return;
+      }
       persistExamDraft(true);
       setExamSyncState(serverSyncAvailable && (!locAnswers || srvTs >= locTs) ? 'synced' : 'local');
       if (didRestore && serverSyncAvailable && locAnswers && locTs > srvTs) {
@@ -3963,7 +4390,8 @@
     });
 
     $('exam-submit-btn')?.addEventListener('click', async e => {
-      if (!activeExam || submitted) return;
+      if (!activeExam || submitted || submitting) return;
+      submitting = true;
       clearTimeout(draftSyncTimer);
       const studentName = ($('exam-student-name')?.value || '').trim();
       const studentRef = ($('exam-student-ref')?.value || '').trim() || undefined;
@@ -3987,33 +4415,14 @@
           },
         });
       } finally {
-        busy(btn, false);
+        submitting = false;
+        if (!submitted) busy(btn, false);
       }
       if (!r.ok) {
         setExamSyncState('local');
         return show('exam-result', fail(r), r.status === 0 ? alertBox('إجاباتك محفوظة محليًا على جهازك؛ اضغط «تسليم» مجددًا عند عودة الاتصال ولن تتكرر المحاولة.', 'warn') : null);
       }
-      submitted = true;
-      clearTimeout(draftSyncTimer);
-      if (activeDraftKey) { try { localStorage.removeItem(activeDraftKey); } catch {} }
-      clearInterval(timerId);
-      setExamSyncState('submitted');
-      $('exam-submit-btn').disabled = true;
-      const d = r.data;
-      const isPendingManual = d.scoreStatus === 'pending_manual' || d.status === 'partially_graded_pending_manual' || Number(d.pendingManualCount || 0) > 0;
-      const lines = [
-        alertBox((d.replayed ? 'تم تأكيد استلام تسليمك السابق دون تكرار. رقم التسليم: ' : 'تم تسليم الاختبار بنجاح. رقم التسليم: ') + d.submissionId, 'ok'),
-        h('p', {}, d.noteAr),
-      ];
-      if (isPendingManual) {
-        lines.push(alertBox('بانتظار التصحيح اليدوي — النتيجة المعروضة للأجزاء المصححة آليًا مؤقتة وليست الدرجة النهائية حتى يعتمد المعلم تصحيح الأسئلة المقالية.', 'warn'));
-        if (!d.restricted) {
-          lines.push(h('p', {}, (d.autoGradedPoints !== null && d.autoGradedPoints !== undefined ? ('المصحح آليًا (مؤقت): ' + d.autoGradedPoints + ' / ' + d.autoGradedMaxPoints + ' · ') : '') + 'بانتظار التصحيح اليدوي للمعلم: ' + (d.pendingManualCount || 0) + ' بند (' + (d.pendingManualMaxPoints ?? 0) + ' درجة — لا تُحتسب صفرًا).'));
-        }
-      } else if (!d.restricted && d.earned !== null && d.earned !== undefined) {
-        lines.push(h('p', {}, h('strong', {}, 'الدرجة النهائية: ' + d.earned + ' / ' + d.maxPoints + (d.percent !== null && d.percent !== undefined ? ' (' + d.percent + '%)' : ''))));
-      }
-      show('exam-result', lines);
+      renderCommittedExamReceipt(r.data);
     });
   }
 
@@ -4245,11 +4654,11 @@
       const dispUrl = location.origin + '/wisaa/live/display?pair=' + encodeURIComponent(s.displayCode);
       if (qrCache.joinCode !== s.joinCode || !qrCache.joinNode) {
         qrCache.joinCode = s.joinCode;
-        qrCache.joinNode = makeQrCard({label: 'انضمام الطلاب (QR)', url: joinUrl, code: s.joinCode, codeClass: 'wisaa-code', copyLabel: 'نسخ رابط الطلاب'});
+        qrCache.joinNode = makeQrCard({label: 'انضمام الطلاب (QR)', url: joinUrl, code: s.joinCode, codeClass: 'wisaa-code', copyLabel: 'نسخ رابط الطلاب', allowLocalSessionQr: true});
       }
       if (qrCache.dispCode !== s.displayCode || !qrCache.dispNode) {
         qrCache.dispCode = s.displayCode;
-        qrCache.dispNode = makeQrCard({label: 'ربط شاشة السبورة (QR)', url: dispUrl, code: s.displayCode, codeClass: 'wisaa-code', copyLabel: 'نسخ رابط السبورة'});
+        qrCache.dispNode = makeQrCard({label: 'ربط شاشة السبورة (QR)', url: dispUrl, code: s.displayCode, codeClass: 'wisaa-code', copyLabel: 'نسخ رابط السبورة', allowLocalSessionQr: true});
       }
       const control = action => async e => {
         const btn = e?.currentTarget || null; busy(btn, true);
@@ -4561,7 +4970,7 @@
       const joinUrl = location.origin + '/wisaa/live/join?code=' + encodeURIComponent(d.joinCode);
       if (dispQrCache.joinCode !== d.joinCode || !dispQrCache.node) {
         dispQrCache.joinCode = d.joinCode;
-        dispQrCache.node = makeQrCard({label: 'امسح للانضمام من جوالك', url: joinUrl, code: d.joinCode, codeClass: 'wisaa-display-code', copyLabel: 'نسخ رابط الطلاب'});
+        dispQrCache.node = makeQrCard({label: 'امسح للانضمام من جوالك', url: joinUrl, code: d.joinCode, codeClass: 'wisaa-display-code', copyLabel: 'نسخ رابط الطلاب', allowLocalSessionQr: true});
       }
       if (!d.question) {
         setDisplayHeading(d.title);

@@ -12,7 +12,35 @@ import { buildArabicDocx, DOCX_MIME } from './docx-export.mjs';
 import { normalizeArabicName, normalizeArabicDigits } from './analytics-engine.mjs';
 
 export const FORMS_TRANSFER_DISCLAIMER_AR =
-  'هذا التصدير يعتمد على الاستيراد السريع عبر ملف Word (Microsoft Forms Quick Import) أو النقل بمساعدة المتصفح فقط، وليس اتصالًا بواجهة Microsoft Graph غير الموثقة لإنشاء الاختبارات آليًا.';
+  'هذا التصدير يعتمد على الاستيراد السريع عبر ملف Word (Microsoft Forms Quick Import) أو النقل بمساعدة المتصفح فقط، وليس اتصالًا بواجهة Microsoft Graph غير الموثقة لإنشاء الاختبارات آليًا. هذه حزمة جاهزة للاستيراد وليست نموذجًا حيًا متحققًا منه.';
+
+export const FORMS_EXTERNAL_PENDING_STATUS = 'EXTERNAL/PENDING (EXT-02)';
+
+const EQUIVALENT_FALLBACK_AR = Object.freeze({
+  matching: 'استخدم اختبار وِساع الإلكتروني الكامل أو ورقة مكملة للتوصيل مع جدول ربط الدرجات، أو حوّله يدويًا إلى أسئلة اختيار من متعدد منفصلة.',
+  classification: 'استخدم اختبار وِساع الإلكتروني الكامل أو ورقة مكملة للتصنيف مع جدول ربط الدرجات، أو قسّمه يدويًا إلى بنود اختيار منفصلة.',
+  listening: 'استخدم اختبار وِساع الإلكتروني (يدعم الصوت بحد تشغيل محدد دون كشف النص) أو أرفق رابطًا صوتيًا مأذونًا مع ورقة مكملة.',
+  branching_story: 'استخدم اختبار وِساع الإلكتروني الكامل (تفاعلي رقمي فقط) أو استبدله بسؤال فهم قرائي بأسئلة متدرجة بعد موافقة المعلم.',
+  word_image_match: 'استخدم اختبار وِساع الإلكتروني أو ورقة مكملة مصورة مع جدول ربط الدرجات؛ أو أرفق الصور يدويًا داخل Forms.',
+  image_completion: 'استخدم اختبار وِساع الإلكتروني أو ورقة مكملة مصورة؛ أو أرفق الصورة يدويًا كسؤال نص قصير داخل Forms.',
+  image_labeling: 'استخدم اختبار وِساع الإلكتروني أو ورقة A4 مكملة لتسمية الأجزاء مع جدول ربط الدرجات.',
+  color_quantity: 'استخدم اختبار وِساع الإلكتروني أو ورقة A4 مكملة لتلوين المقدار مع جدول ربط الدرجات.',
+  image_sequence: 'استخدم اختبار وِساع الإلكتروني أو ورقة A4 مكملة لترتيب الصور مع جدول ربط الدرجات.',
+  letter_tracing: 'استخدم اختبار وِساع الإلكتروني أو ورقة A4 مكملة لتتبع الحروف مع رصد المعلم.',
+  numeric: 'تحقق من السماحية العددية ووحدة القياس داخل Forms أو استخدم اختبار وِساع الإلكتروني للتصحيح الرقمي الدقيق.',
+  counting: 'أرفق صورة العدّ يدويًا داخل Forms بعد الاستيراد وتأكد من قبول الإجابة العددية.',
+  reading_comprehension: 'تحقق من تجميع النص القرائي والأسئلة التابعة له داخل قسم واحد في Forms.',
+  word_order: 'حوّل السؤال يدويًا إلى نوع Ranking (ترتيب) داخل Forms وتحقق من الترتيب المرجعي.',
+  sentence_order: 'حوّل السؤال يدويًا إلى نوع Ranking (ترتيب) داخل Forms وتحقق من الترتيب المرجعي.',
+});
+
+const ALLOWED_TEACHER_CHOICES = new Set([
+  'pending_teacher_choice',
+  'proceed_partial_with_supplementary_paper',
+  'proceed_partial_acknowledge_loss',
+  'use_wisaa_online_exam',
+  'converted_review_acknowledged',
+]);
 
 const TYPE_META_BY_ID = new Map(QUESTION_TYPES.map(t => [t.id, t]));
 
@@ -163,7 +191,7 @@ function formatQuestionLinesForQuickImport(formsIndex, { stem, formsType, option
  *    to Wisa'a `questionId`, `skillId`, `version`, and `answerKey` for results matching + drift detection.
  *  - Builds a clean Microsoft Forms Quick-Import compatible Word `.docx` via `buildArabicDocx`.
  */
-export function buildFormsInterchangePackage(assessmentOrQuestions, { title = '', subject = '', grade = '', formCode = '', issuedAt } = {}) {
+export function buildFormsInterchangePackage(assessmentOrQuestions, { title = '', subject = '', grade = '', formCode = '', issuedAt, teacherChoice = '' } = {}) {
   const extracted = extractQuestionsInput(assessmentOrQuestions, formCode);
   const questions = extracted.questions;
   if (!questions.length) {
@@ -211,17 +239,58 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
       const exPts = ptsOf(q);
       totalPoints += exPts;
       excludedPoints += exPts;
+      const studentSpec = {};
+      if (Array.isArray(q.items) && q.items.length) {
+        studentSpec.items = q.items.map((it, idx) => (typeof it === 'string'
+          ? { id: `i${idx + 1}`, text: clip(it, 200) }
+          : { id: String(it?.id || `i${idx + 1}`), text: clip(it?.text || it?.media?.alt || '', 200) }));
+      }
+      if (Array.isArray(q.targets) && q.targets.length) {
+        studentSpec.targets = q.targets.map((tg, idx) => (typeof tg === 'string'
+          ? { id: `t${idx + 1}`, text: clip(tg, 200) }
+          : { id: String(tg?.id || `t${idx + 1}`), text: clip(tg?.text || tg?.media?.alt || '', 200) }));
+      }
+      if (Array.isArray(q.labelBank) && q.labelBank.length) studentSpec.labelBank = q.labelBank.map(l => clip(l, 120)).filter(Boolean);
+      if (Array.isArray(q.cells) && q.cells.length) studentSpec.cells = q.cells.map(c => clip(c, 80)).filter(Boolean);
+      if (q.letter) studentSpec.letter = clip(q.letter, 20);
+      if (q.strokeHint) studentSpec.strokeHint = clip(q.strokeHint, 240);
+      if (q.unit) studentSpec.unit = clip(q.unit, 40);
+      if (q.passage) studentSpec.passage = clip(q.passage, 1500);
+      if (q.audio && isPlainObject(q.audio)) {
+        studentSpec.audio = { lang: clip(q.audio.lang, 24) || null, note: clip(q.audio.note, 200) || null };
+      }
+      if (Array.isArray(q.subQuestions) && q.subQuestions.length) {
+        studentSpec.subQuestions = q.subQuestions.map((sq, sIdx) => ({
+          id: String(sq?.id || `s${sIdx + 1}`),
+          type: String(sq?.type || 'mcq'),
+          stem: clip(sq?.stem, 400),
+          points: ptsOf(sq),
+          ...(Array.isArray(sq?.options) && sq.options.length ? {
+            options: sq.options.map((o, oi) => ({ id: typeof o === 'object' ? (o.id || `opt_${oi + 1}`) : `opt_${oi + 1}`, text: clip(typeof o === 'object' ? o.text : o, 200) })),
+          } : {}),
+        }));
+      }
+      if (isPlainObject(q.nodes)) {
+        const stKey = String(q.startNode || 'start');
+        const stNode = q.nodes[stKey];
+        if (stNode) {
+          studentSpec.startScenario = clip(stNode.text, 400);
+          if (Array.isArray(stNode.choices)) studentSpec.startChoices = stNode.choices.map(c => clip(c?.label, 200)).filter(Boolean);
+        }
+      }
       excludedWithNotice.push({
         sourceIndex: i + 1,
         questionId: qid,
         type: qtype || 'unknown',
         typeNameAr: typeMeta?.nameAr || 'نوع غير معروف',
-        stem: clip(q.stem, 200),
+        stem: clip(q.stem, 600),
         points: exPts,
         skillId,
         version,
         reason: typeMeta ? 'unsupported_by_forms_quick_import' : 'unknown_question_type',
         conversionNoteAr: typeMeta?.formsConversionNote || 'نوع السؤال غير مدعوم في التصدير إلى Microsoft Forms ويُستبعد مع إشعار.',
+        equivalentAlternativeAr: EQUIVALENT_FALLBACK_AR[qtype] || 'استخدم اختبار وِساع الإلكتروني الكامل أو ورقة مكملة مع جدول ربط وتصحيح.',
+        ...(Object.keys(studentSpec).length ? { studentSpec } : {}),
       });
       continue;
     }
@@ -306,10 +375,12 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
         type: qtype,
         typeNameAr: typeMeta.nameAr,
         formsType: 'Section+SubQuestions',
+        points: r2(subPtsSum),
         stem: clip(q.stem, 200),
         skillId,
         version,
         conversionNoteAr: reviewNoteAr,
+        equivalentAlternativeAr: EQUIVALENT_FALLBACK_AR[qtype] || reviewNoteAr,
       });
       continue;
     }
@@ -362,10 +433,12 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
       type: qtype,
       typeNameAr: typeMeta.nameAr,
       formsType,
+      points: r2(qPts),
       stem: clip(q.stem, 200),
       skillId,
       version,
       conversionNoteAr: reviewNoteAr,
+      ...(needsReview ? { equivalentAlternativeAr: EQUIVALENT_FALLBACK_AR[qtype] || reviewNoteAr } : {}),
     };
 
     if (needsReview) convertedWithReview.push(bucketEntry);
@@ -395,7 +468,29 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
     throw new WisaaError(422, 'forms_export_too_large', 'إجمالي البنود المولدة يتجاوز الحد الأقصى المسموح (300 بند).');
   }
   const questionMap = Object.freeze(questionMapEntries);
+  const isPartialExport = excludedWithNotice.length > 0;
+  const hasConversions = convertedWithReview.length > 0;
+  const teacherDecisionRequired = isPartialExport || hasConversions;
+  const cleanChoice = ALLOWED_TEACHER_CHOICES.has(String(teacherChoice || '').trim())
+    ? String(teacherChoice).trim()
+    : (teacherDecisionRequired ? 'pending_teacher_choice' : 'not_required');
+  const exportStatus = isPartialExport ? 'partial_export' : (hasConversions ? 'converted_with_review' : 'full_direct');
+  const exportLabelAr = isPartialExport
+    ? 'تصدير جزئي'
+    : (hasConversions ? 'تصدير كامل مع مراجعة تحويلات' : 'تصدير كامل مباشر');
+  const exportedPtsR = r2(directPoints + convertedPoints);
+  const totalPtsR = r2(totalPoints);
+  const convertedPtsR = r2(convertedPoints);
+  const excludedPtsR = r2(excludedPoints);
+  const directPtsR = r2(directPoints);
+  const lossPercent = totalPtsR > 0 ? r2((excludedPtsR / totalPtsR) * 100) : 0;
+
+  const partialHeaderNote = isPartialExport
+    ? `تنبيه: تصدير جزئي (${exportedPtsR} من ${totalPtsR} درجة — مستبعد: ${excludedWithNotice.length} سؤالًا بـ ${excludedPtsR} درجة؛ لم تُرفع أوزان الأسئلة المتبقية آليًا).`
+    : null;
+
   const subtitleBits = [
+    partialHeaderNote,
     subject ? `المادة: ${clip(subject, 60)}` : null,
     grade ? `الصف: ${clip(grade, 60)}` : null,
     extracted.formCode ? `النموذج: ${extracted.formCode}` : null,
@@ -405,15 +500,67 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
   // showProvenance: false keeps the top of the Word file clean so Microsoft Forms Quick Import
   // does not misinterpret a metadata table as a quiz question.
   const docxBytes = buildArabicDocx({
-    title: docTitle,
+    title: isPartialExport ? `${docTitle} — [تصدير جزئي]` : docTitle,
     subtitle: subtitleBits.join(' | '),
     showProvenance: false,
     issuedAt: issuedAt || new Date().toISOString().slice(0, 10),
     sections: docxSections,
     tables: [],
-    footerNote: 'تصدير استيراد سريع لـ Microsoft Forms (ملف Word) — ليس واجهة Microsoft Graph آلية',
+    footerNote: isPartialExport
+      ? `تصدير جزئي للاستيراد السريع (${exportedPtsR}/${totalPtsR} درجة) — حزمة جاهزة للاستيراد وليست نموذجًا حيًا متحققًا منه`
+      : 'حزمة استيراد سريع لـ Microsoft Forms (ملف Word) — جاهزة للاستيراد وليست واجهة Microsoft Graph آلية',
   });
   if (docxBytes.byteLength > MAX_QUICK_IMPORT_BYTES) throw new WisaaError(413, 'forms_docx_too_large', 'حجم ملف Word يتجاوز 10MB.');
+
+  const supplementaryMappingTable = Object.freeze([
+    ...questionMapEntries.map(q => Object.freeze({
+      channel: 'forms_quick_import',
+      formsIndex: q.formsIndex,
+      paperIndex: null,
+      questionId: q.questionId,
+      subQuestionId: q.subQuestionId,
+      type: q.type,
+      points: q.points,
+      reviewRequired: q.reviewRequired,
+      gradingNoteAr: q.reviewRequired ? 'يُراجع في Forms بعد الاستيراد' : 'منقول مباشرة إلى Forms',
+    })),
+    ...excludedWithNotice.map((ex, idx) => Object.freeze({
+      channel: 'supplementary_paper',
+      formsIndex: null,
+      paperIndex: idx + 1,
+      questionId: ex.questionId,
+      subQuestionId: null,
+      type: ex.type,
+      points: ex.points,
+      reviewRequired: true,
+      gradingNoteAr: ex.equivalentAlternativeAr,
+    })),
+  ]);
+
+  const fallbackOptions = Object.freeze([
+    Object.freeze({
+      id: 'use_wisaa_online_exam',
+      labelAr: 'اختبار وِساع الإلكتروني الكامل (جميع الأنواع الـ٢٥ دون فقدان أي درجة)',
+      preservesAllPoints: true,
+      expectedPoints: totalPtsR,
+    }),
+    Object.freeze({
+      id: 'proceed_partial_with_supplementary_paper',
+      labelAr: 'تصدير جزئي إلى Forms مع ورقة مكملة وجدول ربط وتصحيح للبنود المستبعدة',
+      preservesAllPoints: true,
+      formsPoints: exportedPtsR,
+      supplementaryPaperPoints: excludedPtsR,
+      expectedPoints: totalPtsR,
+    }),
+    Object.freeze({
+      id: 'proceed_partial_acknowledge_loss',
+      labelAr: 'تصدير جزئي إلى Forms فقط مع الإقرار الصريح باستبعاد البنود غير المدعومة دون تضخيم أوزان الباقي',
+      preservesAllPoints: !isPartialExport,
+      expectedPoints: exportedPtsR,
+      missingPoints: excludedPtsR,
+    }),
+  ]);
+
   const manifest = Object.freeze({
     schemaVersion: 'wisaa-forms-interchange-v1',
     title: docTitle,
@@ -422,8 +569,22 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
     assessmentId: extracted.assessmentId,
     formCode: extracted.formCode,
     transferMode: 'file_quick_import_and_browser_assisted',
+    artifactKind: 'import_ready_package',
+    liveVerified: false,
+    externalVerificationStatus: FORMS_EXTERNAL_PENDING_STATUS,
+    honestStatusAr: 'حزمة جاهزة للاستيراد فقط وليست نموذجًا حيًا متحققًا منه — يتطلب التحقق الحي حساب معلم ثانٍ مصرحًا له (EXTERNAL/PENDING EXT-02).',
     usesUndocumentedGraphApi: false,
     disclaimerAr: FORMS_TRANSFER_DISCLAIMER_AR,
+    partialExport: isPartialExport,
+    exportStatus,
+    exportLabelAr,
+    teacherDecisionRequired,
+    teacherDecision: cleanChoice,
+    itemIds: Object.freeze({
+      direct: Object.freeze(exportableDirect.map(x => x.questionId)),
+      converted: Object.freeze(convertedWithReview.map(x => x.questionId)),
+      excluded: Object.freeze(excludedWithNotice.map(x => x.questionId)),
+    }),
     counts: Object.freeze({
       totalInput: questions.length,
       exportableDirect: exportableDirect.length,
@@ -432,10 +593,16 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
       formsQuestionsEmitted: questionMap.length,
     }),
     pointsImpact: Object.freeze({
-      totalPoints: r2(totalPoints),
-      exportedPoints: r2(directPoints + convertedPoints),
-      convertedPoints: r2(convertedPoints),
-      excludedPoints: r2(excludedPoints),
+      totalPoints: totalPtsR,
+      exportedPoints: exportedPtsR,
+      convertedPoints: convertedPtsR,
+      excludedPoints: excludedPtsR,
+      directPoints: directPtsR,
+      originalPoints: totalPtsR,
+      remainingPoints: exportedPtsR,
+      missingPoints: excludedPtsR,
+      lossPercent,
+      autoReweighted: false,
     }),
     capabilitySummary: Object.freeze({
       supported: exportableDirect.length,
@@ -445,6 +612,8 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
       maxQuickImportBytes: MAX_QUICK_IMPORT_BYTES,
       withinSizeLimit: true,
     }),
+    fallbackOptions,
+    supplementaryMappingTable,
     exportableDirect,
     convertedWithReview,
     excludedWithNotice,
@@ -462,6 +631,182 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
     mimeType: DOCX_MIME,
     disclaimerAr: FORMS_TRANSFER_DISCLAIMER_AR,
   };
+}
+
+/**
+ * Builds a printable supplementary paper sheet (.docx) for items excluded from Forms Quick Import
+ * plus a unified mapping & grading reconciliation table (student copy has ZERO answer keys).
+ */
+function formatSupplementaryItemBlock(ex, idx) {
+  const lines = [`${idx + 1}. [${ex.typeNameAr} — ${ex.points} درجة] ${ex.stem}`];
+  const sp = isPlainObject(ex.studentSpec) ? ex.studentSpec : {};
+  if (sp.passage) lines.push(`   النص: ${sp.passage}`);
+  if (sp.audio) lines.push(`   [مقطع استماع يُشغّله المعلم في الفصل${sp.audio.lang ? ` · اللغة: ${sp.audio.lang}` : ''}]`);
+  if (Array.isArray(sp.items) && sp.items.length) {
+    lines.push(`   العناصر (العمود أ): ${sp.items.map((it, i) => `(${i + 1}) ${it.text || it.id}`).join('  |  ')}`);
+  }
+  if (Array.isArray(sp.targets) && sp.targets.length) {
+    lines.push(`   المطابقات / التصنيفات (العمود ب): ${sp.targets.map((tg, i) => `(${String.fromCharCode(65 + (i % 26))}) ${tg.text || tg.id}`).join('  |  ')}`);
+  }
+  if (Array.isArray(sp.labelBank) && sp.labelBank.length) {
+    lines.push(`   بنك التسميات: ${sp.labelBank.join(' — ')}`);
+  }
+  if (Array.isArray(sp.cells) && sp.cells.length) {
+    lines.push(`   الخلايا للتلوين: ${sp.cells.join(' | ')}`);
+  }
+  if (sp.letter) {
+    lines.push(`   الحرف المستهدف للتتبع: «${sp.letter}»${sp.strokeHint ? ` — الإرشاد: ${sp.strokeHint}` : ''}`);
+  }
+  if (sp.startScenario) {
+    lines.push(`   الموقف: ${sp.startScenario}`);
+    if (Array.isArray(sp.startChoices) && sp.startChoices.length) {
+      lines.push(`   الخيارات: ${sp.startChoices.map((c, i) => `(${i + 1}) ${c}`).join('  |  ')}`);
+    }
+  }
+  if (Array.isArray(sp.subQuestions) && sp.subQuestions.length) {
+    for (let s = 0; s < sp.subQuestions.length; s++) {
+      const sq = sp.subQuestions[s];
+      lines.push(`   ${idx + 1}.${s + 1}) [${sq.points} درجة] ${sq.stem}`);
+      if (Array.isArray(sq.options) && sq.options.length) {
+        lines.push(`      ${sq.options.map((o, oi) => `${String.fromCharCode(65 + (oi % 26))}. ${o.text}`).join('   ')}`);
+      } else {
+        lines.push('      الإجابة: ....................................................');
+      }
+    }
+  } else {
+    lines.push('   الإجابة: ....................................................................................');
+  }
+  return lines.join('\n');
+}
+
+export function buildSupplementaryPaperDocx(pkg, { title = '', schoolName = '', issuedAt, includeMappingTable = true } = {}) {
+  const m = pkg?.manifest || pkg;
+  if (!isPlainObject(m)) throw new WisaaError(400, 'invalid_forms_package', 'حزمة Forms غير صالحة لبناء الورقة المكملة.');
+  const excluded = Array.isArray(m.excludedWithNotice) ? m.excludedWithNotice : [];
+  const mapping = Array.isArray(m.supplementaryMappingTable) ? m.supplementaryMappingTable : [];
+  const pi = m.pointsImpact || {};
+  const docTitle = clip(title || `ورقة مكملة للبنود المستبعدة من Forms — ${m.title || 'اختبار وِساع'}`, 200);
+  const sections = [
+    {
+      heading: 'تعليمات الورقة المكملة (نسخة الطالب — بدون مفاتيح إجابة)',
+      body: [
+        'اسم الطالب: .................................................   الفصل: ...................   التاريخ: .... / .... / ........',
+        `تُكمل هذه الورقة البنود غير المدعومة في التصدير الجزئي لـ Forms (${excluded.length} بندًا بـ ${pi.excludedPoints ?? 0} درجة) ليبلغ المجموع الكلي ${pi.totalPoints ?? 0} درجة دون تضخيم أوزان الأسئلة الإلكترونية.`,
+      ].join('\n'),
+    },
+    {
+      heading: 'الأسئلة المكملة',
+      body: excluded.length
+        ? excluded.map((ex, idx) => formatSupplementaryItemBlock(ex, idx)).join('\n\n')
+        : 'لا توجد بنود مستبعدة؛ جميع أسئلة الاختبار نُقلت ضمن حزمة Forms.',
+    },
+  ];
+  const tables = includeMappingTable && mapping.length ? [{
+    caption: `جدول الربط والتصحيح الموحّد (Forms: ${pi.exportedPoints ?? 0} + الورقة المكملة: ${pi.excludedPoints ?? 0} = ${pi.totalPoints ?? 0} درجة)`,
+    headers: ['القناة', 'الموضع', 'معرّف السؤال', 'النوع', 'الدرجة', 'ملاحظة الربط'],
+    rows: mapping.map(r => [
+      r.channel === 'supplementary_paper' ? 'ورقة مكملة' : 'Forms',
+      r.channel === 'supplementary_paper' ? `ورقي #${r.paperIndex}` : `Forms #${r.formsIndex}`,
+      String(r.questionId || ''),
+      String(r.type || ''),
+      String(r.points ?? ''),
+      clip(r.gradingNoteAr || '', 120),
+    ]),
+  }] : [];
+  return buildArabicDocx({
+    title: docTitle,
+    subtitle: [clip(schoolName, 80) || null, `تصدير جزئي مكمل (${pi.excludedPoints ?? 0} من ${pi.totalPoints ?? 0} درجة)`].filter(Boolean).join(' | '),
+    showProvenance: false,
+    issuedAt: issuedAt || new Date().toISOString().slice(0, 10),
+    sections,
+    tables,
+    footerNote: 'ورقة مكملة للتصدير الجزئي — خالية من مفاتيح الإجابة — أُعدّت عبر منصة وِساع',
+  });
+}
+
+/**
+ * Builds an honest Google Forms REST/Apps Script interchange payload (import-ready package ONLY;
+ * flags fractional point limitations, unsupported types, and post-June 30, 2026 publish policy).
+ */
+export function buildGoogleFormsInterchangePayload(assessmentOrQuestions, opts = {}) {
+  const basePkg = buildFormsInterchangePackage(assessmentOrQuestions, opts);
+  const m = basePkg.manifest;
+  const fractionalWarnings = [];
+  const requests = [];
+  const emittedMap = [];
+
+  for (const entry of m.questionMap) {
+    const pts = Number(entry.points ?? 1);
+    const isFractional = Math.abs(pts - Math.round(pts)) > 1e-6;
+    if (isFractional) {
+      fractionalWarnings.push({
+        questionId: entry.questionId,
+        formsIndex: entry.formsIndex,
+        originalPoints: pts,
+        googleIntegerPointValue: Math.round(pts),
+        messageAr: `Google Forms API يقبل درجات صحيحة فقط (pointValue integer)؛ السؤال ${entry.questionId} وزنه الكسري (${pts}) يحتاج مراجعة يدوية أو الاحتفاظ بالوزن الكسري داخل وِساع دون تقريب صامت.`,
+      });
+    }
+    const isChoice = entry.formsType === 'Choice' || entry.formsType === 'ChoiceMulti';
+    const itemSpec = isChoice && entry.options.length
+      ? {
+          choiceQuestion: {
+            type: entry.formsType === 'ChoiceMulti' ? 'CHECKBOX' : 'RADIO',
+            options: entry.options.map(o => ({ value: o.text })),
+          },
+        }
+      : { textQuestion: { paragraph: entry.formsType === 'LongText' } };
+    const reqObj = {
+      createItem: {
+        item: {
+          title: entry.formsHeader,
+          questionItem: {
+            question: {
+              required: true,
+              ...itemSpec,
+            },
+          },
+        },
+        location: { index: emittedMap.length },
+      },
+    };
+    requests.push(reqObj);
+    emittedMap.push({
+      googleItemIndex: emittedMap.length,
+      formsIndex: entry.formsIndex,
+      questionId: entry.questionId,
+      subQuestionId: entry.subQuestionId,
+      type: entry.type,
+      originalPoints: pts,
+      isFractionalPoints: isFractional,
+    });
+  }
+
+  return Object.freeze({
+    schemaVersion: 'wisaa-google-forms-interchange-v1',
+    provider: 'google_forms',
+    artifactKind: 'import_ready_package',
+    liveVerified: false,
+    externalVerificationStatus: FORMS_EXTERNAL_PENDING_STATUS,
+    honestStatusAr: 'حزمة تهيئة لـ Google Forms / Apps Script فقط — لم يُنفَّذ OAuth حي أو إنشاء نموذج فعلي على Google Workspace (EXTERNAL/PENDING EXT-02).',
+    postJune2026PublishNoticeAr: 'النماذج المُنشأة عبر Google Forms API / Apps Script بعد 30 يونيو 2026 تبدأ غير منشورة افتراضيًا؛ يلزم النشر اليدوي أو استدعاء setPublishSettings مع فصل رابط التحرير عن رابط المستجيب وعدم النشر العام.',
+    editAndResponderUrlsSeparate: true,
+    partialExport: m.partialExport,
+    exportStatus: m.exportStatus,
+    exportLabelAr: m.exportLabelAr,
+    pointsImpact: m.pointsImpact,
+    fractionalWarnings,
+    hasFractionalPointLimitation: fractionalWarnings.length > 0,
+    counts: m.counts,
+    itemIds: m.itemIds,
+    excludedWithNotice: m.excludedWithNotice,
+    convertedWithReview: m.convertedWithReview,
+    fallbackOptions: m.fallbackOptions,
+    info: { title: m.title, documentTitle: m.title },
+    settings: { quizSettings: { isQuiz: true } },
+    requests,
+    emittedMap,
+  });
 }
 
 export function validateFormsTemplateUrl(rawUrl, provider = 'auto') {
@@ -547,6 +892,8 @@ function rowToFormsTemplate(row) {
     respondentUrl: meta.respondentUrl || null,
     lastVerifiedAt: Number.isFinite(Number(meta.lastVerifiedAt)) ? Number(meta.lastVerifiedAt) : null,
     linkStatus: ALLOWED_LINK_STATUSES.has(meta.linkStatus) ? meta.linkStatus : 'unverified',
+    liveVerified: meta.linkStatus === 'verified' && Number.isFinite(Number(meta.lastVerifiedAt)),
+    externalVerificationStatus: (meta.linkStatus === 'verified' && Number.isFinite(Number(meta.lastVerifiedAt))) ? 'teacher_verified' : FORMS_EXTERNAL_PENDING_STATUS,
     visibility: row.visibility,
     reviewStatus: row.review_status || 'draft',
     questionMap: wrapped ? parsed.items : (Array.isArray(parsed) ? parsed : []),
@@ -575,6 +922,14 @@ export async function saveFormsTemplate(db, actor, body, now = Date.now()) {
   const rawResp = String(body.respondentUrl ?? body.respondent_url ?? '').trim();
   const respondentUrl = rawResp ? validateFormsTemplateUrl(rawResp, provider).url : null;
   if (respondentUrl && respondentUrl === duplicateUrl) throw new WisaaError(400, 'respondent_url_same_as_duplicate', 'رابط الطلاب يجب أن يختلف عن رابط القالب.');
+  if (respondentUrl) {
+    const ru = new URL(respondentUrl);
+    const isGoogleEdit = ru.hostname.toLowerCase() === 'docs.google.com' && /(?:\/edit(?:[/?#]|$)|\/copy(?:[/?#]|$))/i.test(ru.pathname);
+    const isMsDesign = /(?:designpage|subpage=design|origin=neoportalpage|duplicatetemplate)/i.test(respondentUrl);
+    if (isGoogleEdit || isMsDesign) {
+      throw new WisaaError(400, 'respondent_url_is_edit_link', 'رابط استجابة الطلاب لا يجوز أن يكون رابط تحرير أو تصميم أو نسخ للمعلم؛ استخدم رابط المستجيب فقط (viewform أو ResponsePage).');
+    }
+  }
   const linkStatus = String(body.linkStatus ?? body.link_status ?? 'unverified').trim() || 'unverified';
   if (!ALLOWED_LINK_STATUSES.has(linkStatus)) throw new WisaaError(400, 'invalid_link_status', 'حالة الرابط غير صالحة.');
   const rawVer = Number(body.lastVerifiedAt ?? body.last_verified_at);
@@ -789,7 +1144,7 @@ const MAX_DRIFT_ITEMS = 200;
  * Microsoft Forms Excel results sheet. Explicitly flags added, removed, renamed, reordered, and
  * duplicate question headers so skills analysis is NEVER misaligned silently.
  */
-export function detectFormsMapDrift(templateQuestionMap, importedFormsHeaders) {
+export function detectFormsMapDrift(templateQuestionMap, importedFormsHeaders, options = {}) {
   const rawMap = Array.isArray(templateQuestionMap)
     ? templateQuestionMap
     : (isPlainObject(templateQuestionMap) && Array.isArray(templateQuestionMap.questionMap) ? templateQuestionMap.questionMap : []);
@@ -797,6 +1152,10 @@ export function detectFormsMapDrift(templateQuestionMap, importedFormsHeaders) {
   if (rawMap.length > MAX_DRIFT_ITEMS || rawHeaders.length > MAX_DRIFT_ITEMS) {
     throw new WisaaError(422, 'forms_drift_input_too_large', `الحد الأقصى لفحص انجراف الأعمدة هو ${MAX_DRIFT_ITEMS} عنصرًا في كل قائمة.`);
   }
+  const opts = isPlainObject(options) ? options : {};
+  const expectedVersion = opts.expectedVersion ? String(opts.expectedVersion).trim() : null;
+  const importedVersion = opts.importedVersion ? String(opts.importedVersion).trim() : null;
+  const versionDrift = Boolean(expectedVersion && importedVersion && expectedVersion !== importedVersion);
 
   const expected = rawMap.map((item, idx) => {
     const expectedHeader = String(item?.formsHeader ?? item?.header ?? item?.stem ?? '').trim();
@@ -812,6 +1171,7 @@ export function detectFormsMapDrift(templateQuestionMap, importedFormsHeaders) {
       subQuestionId: item?.subQuestionId || null,
       skillId: item?.skillId || null,
       version: String(item?.version || '1.0'),
+      options: Array.isArray(item?.options) ? item.options.map(o => (typeof o === 'string' ? o.trim() : String(o?.text ?? '').trim())).filter(Boolean) : [],
     };
   }).filter(e => e.strictKey);
 
@@ -951,7 +1311,61 @@ export function detectFormsMapDrift(templateQuestionMap, importedFormsHeaders) {
       messageAr: `عمود سؤال جديد غير مسجل في خريطة القالب: «${imp.importedHeader}»؛ اربطه بمهارة ومفتاح إجابة قبل التحليل.`,
     }));
 
-  const hasDrift = removed.length > 0 || added.length > 0 || renamed.length > 0 || duplicateHeaders.length > 0;
+  // Optional ID drift & option-order/option-text change checks
+  const idDrift = [];
+  const optionOrderChanged = [];
+  const optionTextDrifted = [];
+  const impIds = isPlainObject(opts.importedQuestionIds) ? opts.importedQuestionIds : null;
+  const impOpts = isPlainObject(opts.importedOptions) ? opts.importedOptions : null;
+  const expByQid = new Map(expected.map(e => [e.questionId, e]));
+
+  for (const m of matched) {
+    if (impIds) {
+      const seenId = impIds[m.importedHeader] ?? impIds[m.expectedHeader] ?? impIds[String(m.columnIndex)] ?? null;
+      if (seenId && String(seenId).trim() !== String(m.questionId)) {
+        idDrift.push({
+          formsIndex: m.formsIndex,
+          expectedQuestionId: m.questionId,
+          importedQuestionId: String(seenId).trim(),
+          header: m.importedHeader,
+          messageAr: `انحراف معرّف السؤال #${m.formsIndex}: المتوقع (${m.questionId}) والمستورد (${String(seenId).trim()}) — يلزم مراجعة الربط قبل التحليل.`,
+        });
+      }
+    }
+    if (impOpts) {
+      const expItem = expByQid.get(m.questionId);
+      const rawObs = impOpts[m.questionId] ?? impOpts[m.importedHeader] ?? impOpts[m.expectedHeader] ?? null;
+      if (expItem?.options?.length && Array.isArray(rawObs)) {
+        const expNorm = expItem.options.map(strictNormalizeHeader);
+        const obsNorm = rawObs.map(o => strictNormalizeHeader(typeof o === 'string' ? o : (o?.text ?? '')));
+        const sameOrder = expNorm.length === obsNorm.length && expNorm.every((v, idx) => v === obsNorm[idx]);
+        if (!sameOrder) {
+          const expSorted = [...expNorm].sort();
+          const obsSorted = [...obsNorm].sort();
+          const sameSet = expSorted.length === obsSorted.length && expSorted.every((v, idx) => v === obsSorted[idx]);
+          if (sameSet) {
+            optionOrderChanged.push({
+              formsIndex: m.formsIndex,
+              questionId: m.questionId,
+              expectedOptions: expItem.options,
+              importedOptions: rawObs.map(o => (typeof o === 'string' ? o : String(o?.text ?? ''))),
+              messageAr: `تغيّر ترتيب خيارات السؤال #${m.formsIndex} (${m.questionId})؛ يُطابَق الحل بنص/معرّف الخيار لا بترتيبه الموضعي.`,
+            });
+          } else {
+            optionTextDrifted.push({
+              formsIndex: m.formsIndex,
+              questionId: m.questionId,
+              expectedOptions: expItem.options,
+              importedOptions: rawObs.map(o => (typeof o === 'string' ? o : String(o?.text ?? ''))),
+              messageAr: `تعدّلت نصوص أو عدد خيارات السؤال #${m.formsIndex} (${m.questionId})؛ أُوقف الربط الآلي للمفتاح والمهارة حتى المراجعة.`,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  const hasDrift = removed.length > 0 || added.length > 0 || renamed.length > 0 || duplicateHeaders.length > 0 || idDrift.length > 0 || optionTextDrifted.length > 0 || versionDrift;
   const safeForAutoSkillAnalysis = !hasDrift && expected.length > 0 && matched.length === expected.length;
 
   let status = 'aligned';
@@ -959,12 +1373,15 @@ export function detectFormsMapDrift(templateQuestionMap, importedFormsHeaders) {
   if (!expected.length) {
     status = 'empty_template_map';
     summaryAr = 'خريطة القالب فارغة؛ لا يمكن التحقق من تطابق الأعمدة لتحليل المهارات.';
+  } else if (versionDrift) {
+    status = 'version_mismatch_blocked';
+    summaryAr = `تعارض إصدار الاختبار بين خريطة القالب (${expectedVersion}) وملف النتائج (${importedVersion}) — مُنع إسناد ردود إصدار قديم إلى الإصدار الجديد.`;
   } else if (hasDrift) {
     status = 'drift_detected_review_required';
-    summaryAr = `تم رصد انحراف في خريطة أسئلة Forms (محذوف: ${removed.length}، مضاف: ${added.length}، معدّل الصياغة: ${renamed.length}، مكرر: ${duplicateHeaders.length}) — أُوقف الربط الآلي للمهارات حتى مراجعة المعلم.`;
-  } else if (reordered.length) {
+    summaryAr = `تم رصد انحراف في خريطة أسئلة Forms (محذوف: ${removed.length}، مضاف: ${added.length}، معدّل الصياغة: ${renamed.length}، مكرر: ${duplicateHeaders.length}${idDrift.length ? `، انحراف معرّف: ${idDrift.length}` : ''}${optionTextDrifted.length ? `، تعديل خيارات: ${optionTextDrifted.length}` : ''}) — أُوقف الربط الآلي للمهارات حتى مراجعة المعلم.`;
+  } else if (reordered.length || optionOrderChanged.length) {
     status = 'matched_with_reorder';
-    summaryAr = `تطابقت جميع الأسئلة (${matched.length}) مع تغيّر ترتيب ${reordered.length} منها؛ تم ربط كل عمود بمعرّف سؤاله الصحيح دون انحراف.`;
+    summaryAr = `تطابقت جميع الأسئلة (${matched.length}) مع تغيّر ترتيب ${reordered.length} سؤالًا و${optionOrderChanged.length} قائمة خيارات؛ يُربط كل عمود وخيار بمعرّفه ونصه دون انحراف.`;
   }
 
   return {
@@ -972,6 +1389,9 @@ export function detectFormsMapDrift(templateQuestionMap, importedFormsHeaders) {
     safeForAutoSkillAnalysis,
     status,
     summaryAr,
+    versionDrift,
+    expectedVersion,
+    importedVersion,
     expectedCount: expected.length,
     importedQuestionHeaderCount: importedCols.length,
     ignoredMetadataHeaders,
@@ -981,6 +1401,9 @@ export function detectFormsMapDrift(templateQuestionMap, importedFormsHeaders) {
     added,
     reordered,
     duplicateHeaders,
+    idDrift,
+    optionOrderChanged,
+    optionTextDrifted,
   };
 }
 

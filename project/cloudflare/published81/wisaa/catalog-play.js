@@ -423,6 +423,31 @@
   // ---------------- STEP Listening Audio Engine ----------------
   let audioManifest = null;
   const localAudioMeta = new Map(); // clipId -> {clipId, durationSec, mimeType, speakerName, recordedAt, tier}
+  const AUDIO_PLAYS_PREFIX = 'wisaa_play_audio_v1:';
+  function loadPersistedPlayCounts(mId) {
+    const map = new Map();
+    if (!mId) return map;
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(AUDIO_PLAYS_PREFIX + mId) || 'null');
+      if (raw && typeof raw === 'object') {
+        for (const [k, v] of Object.entries(raw)) {
+          const n = Math.max(0, Math.trunc(Number(v) || 0));
+          if (n > 0) map.set(k, n);
+        }
+      }
+    } catch {}
+    return map;
+  }
+  function persistPlayCounts(mId, map) {
+    if (!mId || mode !== 'exam') return;
+    try {
+      sessionStorage.setItem(AUDIO_PLAYS_PREFIX + mId, JSON.stringify(Object.fromEntries(map.entries())));
+    } catch {}
+  }
+  function clearPersistedPlayCounts(mId) {
+    if (!mId) return;
+    try { sessionStorage.removeItem(AUDIO_PLAYS_PREFIX + mId); } catch {}
+  }
   let clipPlayCounts = new Map();   // clipId -> listens started during this run
   let transcriptOpen = new Set();   // clipId -> whether post-answer drawer is open
   let endTranscriptsOpen = true;
@@ -841,9 +866,13 @@
     stopActiveAudio();
     const nextCount = used + 1;
     clipPlayCounts.set(spec.clipId, nextCount);
+    persistPlayCounts(model?.id || modelId, clipPlayCounts);
     const rollbackCount = () => {
       const c = clipPlayCounts.get(spec.clipId) || 0;
-      if (c > used) clipPlayCounts.set(spec.clipId, used);
+      if (c > used) {
+        clipPlayCounts.set(spec.clipId, used);
+        persistPlayCounts(model?.id || modelId, clipPlayCounts);
+      }
     };
 
     // Tier 1: Local human recording in IndexedDB
@@ -1296,7 +1325,7 @@
     if (!document.fullscreenElement && presentMode) { presentMode = false; paintPresent(); }
   });
 
-  function startRun(targetModel, {isMistakes = false, nextMode = mode} = {}) {
+  function startRun(targetModel, {isMistakes = false, nextMode = mode, resetAudioCounts = false} = {}) {
     stopTimer();
     stopActiveAudio();
     model = targetModel;
@@ -1317,7 +1346,8 @@
     practiceStreak = 0;
     bestStreak = 0;
     lastRenderedCur = -1;
-    clipPlayCounts = new Map();
+    if (resetAudioCounts) clearPersistedPlayCounts(model?.id || modelId);
+    clipPlayCounts = mode === 'exam' && !resetAudioCounts ? loadPersistedPlayCounts(model?.id || modelId) : new Map();
     transcriptOpen = new Set();
     endTranscriptsOpen = true;
     calcOpen = false;
@@ -1915,6 +1945,8 @@
     checking = true;
     const mainBtn = document.getElementById('wc-pmain');
     if (mainBtn) { mainBtn.disabled = true; mainBtn.textContent = 'جارٍ تصحيح المحاكاة…'; }
+    const earlyBtn = document.getElementById('wc-psubmit-now');
+    if (earlyBtn) { earlyBtn.disabled = true; earlyBtn.hidden = true; }
     try {
       const r = await fetch('/api/wisaa/catalog/grade-batch', {
         method: 'POST',
@@ -2058,7 +2090,7 @@
     const retryBtn = el('button', missedIndices.length > 0 && missedIndices.length < total ? 'wisaa-btn wisaa-btn-secondary' : 'wisaa-btn wisaa-btn-primary', mistakesOnly ? 'أعد النموذج الكامل' : 'أعد الاختبار');
     retryBtn.type = 'button';
     retryBtn.id = 'wc-play-retry';
-    retryBtn.addEventListener('click', () => startRun(fullModel, {isMistakes: false, nextMode: mode}));
+    retryBtn.addEventListener('click', () => startRun(fullModel, {isMistakes: false, nextMode: mode, resetAudioCounts: true}));
 
     const backBtn = el('a', 'wisaa-btn wisaa-btn-secondary', 'العودة للنموذج');
     backBtn.href = backHref;
