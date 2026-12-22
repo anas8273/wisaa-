@@ -12,6 +12,7 @@ import {
   buildFormsInterchangePackage,
   buildSupplementaryPaperDocx,
   buildGoogleFormsInterchangePayload,
+  saveFormsTemplate,
   detectFormsMapDrift,
   FORMS_EXTERNAL_PENDING_STATUS,
 } from '../cloudflare/published81/wisaa/wisaa-forms-bridge.mjs';
@@ -398,6 +399,10 @@ try {
     const suppXml = await readDocxXmlText(suppDocx);
     assert.ok(suppXml.includes('ورقة مكملة'));
     assert.ok(suppXml.includes('جدول الربط والتصحيح الموحّد'));
+    assert.ok(suppXml.includes('النحل') && suppXml.includes('العسل'), 'supplementary paper must render matching items & targets');
+    assert.ok(suppXml.includes('كتاب') && suppXml.includes('يكتبُ'), 'supplementary paper must render classification items');
+    assert.ok(suppXml.includes('الزهرة') && suppXml.includes('الساق'), 'supplementary paper must render image_labeling labelBank');
+    assert.ok(suppXml.includes('When does the library open?'), 'supplementary paper must render listening subQuestions');
     assert.ok(!suppXml.includes('مفتاح الإجابة'), 'student supplementary paper must NEVER contain answer keys');
 
     // Quick-Import DOCX must clearly warn about partial export
@@ -485,6 +490,26 @@ try {
     assert.equal(tplRes.status, 201, JSON.stringify(tplRes.body));
     assert.equal(tplRes.body.template.liveVerified, false);
     assert.equal(tplRes.body.template.externalVerificationStatus, 'EXTERNAL/PENDING (EXT-02)');
+
+    // Reject Google /edit & MS DesignPageV2 edit URLs passed as student respondentUrl
+    await assert.rejects(
+      () => saveFormsTemplate(db, T1_ACTOR, {
+        title: 'قالب مرفوض رابط تحرير',
+        duplicateUrl: 'https://docs.google.com/forms/d/1ABC123/edit',
+        respondentUrl: 'https://docs.google.com/forms/d/1ABC123/edit?usp=sharing',
+        visibility: 'private',
+      }),
+      e => e.status === 400 && e.code === 'respondent_url_is_edit_link'
+    );
+    await assert.rejects(
+      () => saveFormsTemplate(db, T1_ACTOR, {
+        title: 'قالب مرفوض رابط تصميم MS',
+        duplicateUrl: 'https://forms.office.com/Pages/DesignPageV2.aspx?id=AAA',
+        respondentUrl: 'https://forms.office.com/Pages/DesignPageV2.aspx?id=BBB&subpage=design',
+        visibility: 'private',
+      }),
+      e => e.status === 400 && e.code === 'respondent_url_is_edit_link'
+    );
 
     // Verify Apps Script builder inside create-paper.js produces valid Google Forms script syntax
     const createPaperSrc = await fs.readFile(path.join(root, 'cloudflare/published81/wisaa/create-paper.js'), 'utf8');
@@ -574,7 +599,26 @@ try {
     }, Date.now() + 1000);
     assert.equal(ing2.counts.inserted, 0);
     assert.equal(ing2.counts.noop, 3);
-    return {matchedCsv: 3, d1Inserted: 3, d1Noop: 3, versionRejected: 1};
+
+    // Reject score "0/0" (422) and non-:vN explicit contentVersionId mismatch
+    await assert.rejects(
+      () => ingestExternalResults(db, T1_ACTOR, {
+        assessmentId: asmId,
+        channel: 'google_forms',
+        externalFormId: 'gf-form-zero',
+        rows: [{responseId: 'gf-zero', studentName: 'طالب صفر', studentRef: 'ID-0', score: '0/0'}],
+      }, Date.now() + 2000),
+      e => e.status === 422 && e.code === 'invalid_external_max_points'
+    );
+    const badVerTag = await ingestExternalResults(db, T1_ACTOR, {
+      assessmentId: asmId,
+      channel: 'google_forms',
+      externalFormId: 'gf-form-ver',
+      rows: [{responseId: 'gf-v-bad', studentName: 'طالب إصدار خاطئ', studentRef: 'ID-99', score: '20/26', contentVersionId: `${asmId}_v0`}],
+    }, Date.now() + 3000);
+    assert.equal(badVerTag.counts.inserted, 0, 'non-:vN mismatched explicit contentVersionId must be rejected');
+    assert.equal(badVerTag.counts.needsHumanMatching, 1);
+    return {matchedCsv: 3, d1Inserted: 3, d1Noop: 3, versionRejected: 2, zeroRejected: true};
   });
 
   await check('FORM-02c detectFormsMapDrift detects renamed/removed/added/reordered/duplicate headers, ID drift, version mismatch & option-order changes', async () => {
@@ -634,12 +678,21 @@ try {
       ['http://127.0.0.1:51708/wisaa/exam?code=ABCD1234', 'local_or_unreachable_origin'],
       ['http://localhost:8787/wisaa/exam?code=ABCD1234', 'local_or_unreachable_origin'],
       ['http://[::1]:8787/wisaa/exam?code=ABCD1234', 'local_or_unreachable_origin'],
+      ['https://[::ffff:127.0.0.1]/wisaa/exam?code=ABCD1234', 'local_or_unreachable_origin'],
+      ['https://[::ffff:192.168.1.1]/wisaa/exam?code=ABCD1234', 'local_or_unreachable_origin'],
+      ['https://[fe80::1]/wisaa/exam?code=ABCD1234', 'local_or_unreachable_origin'],
+      ['https://[fc00::1]/wisaa/exam?code=ABCD1234', 'local_or_unreachable_origin'],
+      ['https://[fd12:3456::1]/wisaa/exam?code=ABCD1234', 'local_or_unreachable_origin'],
+      ['https://[::]/wisaa/exam?code=ABCD1234', 'local_or_unreachable_origin'],
       ['http://192.168.1.50/wisaa/exam?code=ABCD1234', 'local_or_unreachable_origin'],
       ['http://wisaa.sa/wisaa/exam?code=ABCD1234', 'local_or_unreachable_origin'],
       ['https://wisaa.sa/wisaa/exam', 'missing_saved_share_code'],
       ['https://wisaa.sa/wisaa/studio?code=ABCD1234', 'teacher_link_in_student_channel'],
       ['https://wisaa.sa/wisaa/model/nf-1/key?code=ABCD1234', 'invalid_student_destination'],
       ['https://wisaa.sa/wisaa/exam?code=ABCD1234&answerKey=opt_1', 'forbidden_key_or_pii_in_qr'],
+      ['https://wisaa.sa/wisaa/exam?code=ABCD1234#%61nswerKey=opt_1', 'forbidden_key_or_pii_in_qr'],
+      ['https://wisaa.sa/wisaa/exam?code=ABCD1234&showKey=1', 'forbidden_key_or_pii_in_qr'],
+      ['https://wisaa.sa/wisaa/exam?code=ABCD1234&modelAnswer=42', 'forbidden_key_or_pii_in_qr'],
       ['https://wisaa.sa/wisaa/exam?code=ABCD1234&studentName=Ahmed', 'forbidden_key_or_pii_in_qr'],
       ['https://wisaa.sa/wisaa/exam?code=ABCD1234&email=test@school.sa', 'forbidden_key_or_pii_in_qr'],
       ['https://wisaa.sa/wisaa/exam?code=ABCD1234&nationalId=1012345678', 'forbidden_key_or_pii_in_qr'],
@@ -847,7 +900,42 @@ try {
     const countRow = await db.prepare('SELECT COUNT(*) AS c, MAX(earned) AS maxEarned FROM wisaa_assessment_submissions WHERE assessment_id=?').bind(asmId).first();
     assert.equal(Number(countRow.c), 1, 'D1 must contain EXACTLY 1 submission row after double-click + refresh + network retry + Device B');
     assert.equal(Number(countRow.maxEarned), 4, 'D1 committed row must preserve original score 4/4 (not overwritten by Device B retry b/b)');
-    return {submissionId: sub1.submissionId, dbCount: Number(countRow.c), dbEarned: Number(countRow.maxEarned), conflictGuarded: true};
+
+    // 8. Same-millisecond cross-student receipt isolation (Student A earned=4, Student B earned=0 at identical ts)
+    const asmSameMs = await req('/api/wisaa/assessments', {
+      method: 'POST', session: T1S, data: {
+        title: 'اختبار تصادم الملي ثانية', status: 'assigned', formCount: 1,
+        questions: [{id: 'msq1', type: 'mcq', stem: '2 + 2 يساوي؟', points: 10, options: [{id: 'a', text: '4'}, {id: 'b', text: '5'}], answerKey: 'a'}],
+      },
+    });
+    const codeMs = asmSameMs.body.assessment.shareCode;
+    await startAssessmentSession(db, codeMs, {studentName: 'طالب أ', studentRef: 'MS-A'}, t0 + 100);
+    await startAssessmentSession(db, codeMs, {studentName: 'طالب ب', studentRef: 'MS-B'}, t0 + 100);
+    const sameTs = t0 + 5000;
+    const subA = await submitAssessmentAttempt(db, codeMs, {studentName: 'طالب أ', studentRef: 'MS-A', answers: {msq1: 'a'}}, sameTs);
+    const subB = await submitAssessmentAttempt(db, codeMs, {studentName: 'طالب ب', studentRef: 'MS-B', answers: {msq1: 'b'}}, sameTs);
+    const reloadB = await startAssessmentSession(db, codeMs, {studentName: 'طالب ب', studentRef: 'MS-B'}, sameTs + 1000);
+    const replayB = await submitAssessmentAttempt(db, codeMs, {studentName: 'طالب ب', studentRef: 'MS-B', answers: {msq1: 'b'}}, sameTs + 2000);
+    assert.equal(reloadB.submittedReceipt?.submissionId, subB.submissionId, 'Student B reload must never leak Student A receipt');
+    assert.equal(reloadB.submittedReceipt?.earned, 0);
+    assert.equal(replayB.submissionId, subB.submissionId, 'Student B replay must never leak Student A receipt');
+    assert.equal(replayB.earned, 0);
+
+    // 9. Concurrent sessionless double-submit (no prior /start) -> COUNT(*) === 1
+    const asmDirect = await req('/api/wisaa/assessments', {
+      method: 'POST', session: T1S, data: {
+        title: 'اختبار تسليم متزامن بدون جلسة', status: 'assigned', formCount: 1, policy: {restricted: true},
+        questions: [{id: 'dir1', type: 'mcq', stem: '3 + 3 يساوي؟', points: 5, options: [{id: 'a', text: '6'}, {id: 'b', text: '7'}], answerKey: 'a'}],
+      },
+    });
+    const codeDir = asmDirect.body.assessment.shareCode;
+    await Promise.allSettled([
+      submitAssessmentAttempt(db, codeDir, {studentName: 'طالب مباشر', studentRef: 'DIR-1', answers: {dir1: 'a'}, clientSubmissionId: 'direct-key-123456'}, t0 + 7000),
+      submitAssessmentAttempt(db, codeDir, {studentName: 'طالب مباشر', studentRef: 'DIR-1', answers: {dir1: 'a'}, clientSubmissionId: 'direct-key-123456'}, t0 + 7001),
+    ]);
+    const dirCount = await db.prepare('SELECT COUNT(*) AS c FROM wisaa_assessment_submissions WHERE assessment_id=?').bind(asmDirect.body.assessment.id).first();
+    assert.equal(Number(dirCount.c), 1, 'concurrent sessionless submit must yield COUNT(*) === 1');
+    return {submissionId: sub1.submissionId, dbCount: Number(countRow.c), dbEarned: Number(countRow.maxEarned), sameMsIsolated: true, sessionlessCount: Number(dirCount.c)};
   });
 
   await check('STUDENT-01b server timer & +15s deadline enforcement (grace accepted; late submit grades confirmed draft & archives late payload)', async () => {
@@ -1297,6 +1385,29 @@ try {
         assert.equal(afterReload.receiptCount, 1);
         assert.equal(afterReload.submitHidden, true, 'reloaded submitted exam must keep submit hidden');
         assert.equal(afterReload.submitDisabled, true, 'reloaded submitted exam must keep submit disabled');
+
+        // Verify client window.WisaaShareGuard live in real Chrome (destination allowlist, colleague separation, IPv6, encoded hash)
+        const liveGuard = await cdp.runJs(`(() => {
+          const g = window.WisaaShareGuard;
+          return {
+            hasGuard: Boolean(g),
+            phishBlocked: !g.validateShareUrlForStudents('https://evil.example/phish', {audience: 'student'}).allowed,
+            browseBlocked: !g.validateShareUrlForStudents('https://wisaa.sa/wisaa/browse', {audience: 'student'}).allowed,
+            colleagueExamBlocked: !g.validateShareUrlForStudents('https://wisaa.sa/wisaa/exam?code=ABCD1234', {audience: 'colleague'}).allowed,
+            ipv6MappedBlocked: !g.validateShareUrlForStudents('https://[::ffff:127.0.0.1]/wisaa/exam?code=ABCD1234', {audience: 'student'}).allowed,
+            encodedHashBlocked: !g.validateShareUrlForStudents('https://wisaa.sa/wisaa/exam?code=ABCD1234#%61nswerKey=1', {audience: 'student'}).allowed,
+            validHttpsAllowed: g.validateShareUrlForStudents('https://wisaa.sa/wisaa/exam?code=ABCD1234', {audience: 'student'}).allowed,
+          };
+        })()`);
+        assert.deepEqual(liveGuard, {
+          hasGuard: true,
+          phishBlocked: true,
+          browseBlocked: true,
+          colleagueExamBlocked: true,
+          ipv6MappedBlocked: true,
+          encodedHashBlocked: true,
+          validHttpsAllowed: true,
+        }, 'Live Chrome WisaaShareGuard parity check failed: ' + JSON.stringify(liveGuard));
 
         assert.deepEqual(cdp.exceptions, [], 'zero uncaught browser exceptions');
         assert.deepEqual(cdp.consoleErrors, [], 'zero browser console errors');

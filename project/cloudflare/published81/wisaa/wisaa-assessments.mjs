@@ -563,7 +563,8 @@ export async function createSavedAssessment(db, actor, body, now = Date.now()) {
 /**
  * Lists saved assessments in `actor.scopeId`.
  */
-export async function listSavedAssessments(db, actor, { trackId, status, limit = 100 } = {}) {
+export async function listSavedAssessments(db, actor, { trackId, status, limit = 100, now = Date.now() } = {}) {
+  const tsNow = safeNow(now);
   const where = ['scope_id=?'];
   const values = [actor.scopeId];
   if (actor.role !== 'director') {
@@ -601,8 +602,8 @@ export async function listSavedAssessments(db, actor, { trackId, status, limit =
       expiresAt: policy.expiresAt !== null && policy.expiresAt !== undefined && Number(policy.expiresAt) > 0 ? Number(policy.expiresAt) : null,
       revokedAt: policy.revokedAt !== null && policy.revokedAt !== undefined && Number(policy.revokedAt) > 0 ? Number(policy.revokedAt) : null,
       shareActive: row.status === 'assigned'
-        && !(policy.revokedAt !== null && policy.revokedAt !== undefined && Number(policy.revokedAt) > 0)
-        && (!(policy.expiresAt !== null && policy.expiresAt !== undefined && Number(policy.expiresAt) > 0) || Date.now() <= Number(policy.expiresAt)),
+        && !(policy.revokedAt !== null && policy.revokedAt !== undefined && Number(policy.revokedAt) > 0 && tsNow >= Number(policy.revokedAt))
+        && (!(policy.expiresAt !== null && policy.expiresAt !== undefined && Number(policy.expiresAt) > 0) || tsNow <= Number(policy.expiresAt)),
       version: Number(row.version) || 1,
       policy,
       durationMinutes: Number(policy.durationMinutes || formsData.durationMinutes || 30),
@@ -795,6 +796,36 @@ async function loadAssignedAssessmentByCode(db, shareCode, now = Date.now()) {
   return row;
 }
 
+async function findSessionSubmissionRow(db, row, studentKey, sess, studentRef, studentName) {
+  const exact = await db.prepare(
+    `SELECT * FROM wisaa_assessment_submissions
+     WHERE assessment_id=? AND scope_id=? AND json_extract(answers_json, '$.studentKey')=?
+     ORDER BY submitted_at DESC, id DESC LIMIT 1`
+  ).bind(row.id, row.scope_id, studentKey).first();
+  if (exact) return exact;
+  // Identity-scoped legacy fallback ONLY for rows without studentKey matching BOTH timestamp AND student identity
+  const effRef = studentRef || sess?.student_ref || null;
+  const effName = studentName || sess?.student_name || '';
+  if (sess?.submitted_at && (effRef || effName)) {
+    return effRef
+      ? await db.prepare(
+          `SELECT * FROM wisaa_assessment_submissions
+           WHERE assessment_id=? AND scope_id=? AND submitted_at=?
+             AND json_extract(answers_json, '$.studentKey') IS NULL
+             AND LOWER(TRIM(COALESCE(student_ref,'')))=LOWER(TRIM(?))
+           ORDER BY id DESC LIMIT 1`
+        ).bind(row.id, row.scope_id, Number(sess.submitted_at), effRef).first()
+      : await db.prepare(
+          `SELECT * FROM wisaa_assessment_submissions
+           WHERE assessment_id=? AND scope_id=? AND submitted_at=?
+             AND json_extract(answers_json, '$.studentKey') IS NULL
+             AND LOWER(TRIM(student_name))=LOWER(TRIM(?))
+           ORDER BY id DESC LIMIT 1`
+        ).bind(row.id, row.scope_id, Number(sess.submitted_at), effName).first();
+  }
+  return null;
+}
+
 /**
  * Server-authoritative exam session start/resume:
  * - Deterministically derives studentKey and assigns formCode via hash (never always index 0).
@@ -853,12 +884,7 @@ export async function startAssessmentSession(db, shareCode, body, now = Date.now
   const lastDraft = safeJsonParse(sess.last_draft_json, null);
   let submittedReceipt = null;
   if (sess.submitted_at && policy.allowRepeats !== true) {
-    const prevRow = await db.prepare(
-      `SELECT * FROM wisaa_assessment_submissions
-       WHERE assessment_id=? AND scope_id=?
-         AND (json_extract(answers_json, '$.studentKey')=? OR submitted_at=?)
-       ORDER BY submitted_at DESC LIMIT 1`
-    ).bind(row.id, row.scope_id, studentKey, Number(sess.submitted_at)).first();
+    const prevRow = await findSessionSubmissionRow(db, row, studentKey, sess, studentRef, studentName);
     if (prevRow) {
       submittedReceipt = buildSubmissionReceipt(prevRow, { row, policy, forms, formsData, replayed: true, session: sess, serverNow: ts });
     }
@@ -1215,12 +1241,7 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
 
   // 2. Idempotent double-submit when server session already committed submitted_at (unless repeats allowed)
   if (sess && sess.submitted_at && policy.allowRepeats !== true) {
-    const prevRow = await db.prepare(
-      `SELECT * FROM wisaa_assessment_submissions
-       WHERE assessment_id=? AND scope_id=?
-         AND (json_extract(answers_json, '$.studentKey')=? OR submitted_at=?)
-       ORDER BY submitted_at DESC LIMIT 1`
-    ).bind(row.id, row.scope_id, studentKey, Number(sess.submitted_at)).first();
+    const prevRow = await findSessionSubmissionRow(db, row, studentKey, sess, studentRef, studentName);
     if (prevRow) {
       return buildSubmissionReceipt(prevRow, { row, policy, forms, formsData, replayed: true, session: sess, serverNow: ts });
     }
@@ -1409,9 +1430,47 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
     throw new WisaaError(413, 'submission_too_large', 'حجم إجابات التسليم يتجاوز الحد المسموح (100 كيلوبايت).');
   }
 
-  // Atomic CAS claim on wisaa_exam_sessions BEFORE inserting submission so concurrent double-click
-  // or simultaneous multi-device submit NEVER produces duplicate rows in wisaa_assessment_submissions.
+  // Atomic CAS claim on wisaa_exam_sessions BEFORE inserting submission so concurrent double-click,
+  // simultaneous multi-device submit, OR concurrent sessionless submit NEVER produces duplicate D1 rows.
   let casClaimed = false;
+  const syntheticLocks = [];
+  const releaseLocks = async () => {
+    if (casClaimed) {
+      try {
+        await db.prepare('UPDATE wisaa_exam_sessions SET submitted_at=NULL WHERE assessment_id=? AND student_key=? AND submitted_at=?')
+          .bind(row.id, studentKey, ts).run();
+      } catch {}
+    }
+    for (const lk of syntheticLocks) {
+      try {
+        await db.prepare('DELETE FROM wisaa_exam_sessions WHERE assessment_id=? AND student_key=? AND submitted_at=?')
+          .bind(row.id, lk, ts).run();
+      } catch {}
+    }
+  };
+  const pollClientSubMatch = async () => {
+    if (!clientSubmissionId) return null;
+    const normIncomingName = normalizeArabicName(studentName);
+    const normIncomingRef = studentRef ? studentRef.toLowerCase() : null;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const candRes = await db.prepare(
+        `SELECT * FROM wisaa_assessment_submissions
+         WHERE assessment_id=? AND scope_id=? AND json_extract(answers_json, '$.clientSubmissionId')=?
+         ORDER BY submitted_at DESC LIMIT 10`
+      ).bind(row.id, row.scope_id, clientSubmissionId).all();
+      const hit = (candRes.results || []).find(r => {
+        const p = safeJsonParse(r.answers_json, {}) || {};
+        if (p.clientSubmissionId !== clientSubmissionId) return false;
+        if (normalizeArabicName(r.student_name) !== normIncomingName) return false;
+        const rRef = r.student_ref ? String(r.student_ref).trim().toLowerCase() : null;
+        return rRef === normIncomingRef;
+      });
+      if (hit) return hit;
+      await new Promise(r => setTimeout(r, 15));
+    }
+    return null;
+  };
+
   if (sess && policy.allowRepeats !== true) {
     const cas = await db.prepare(
       `UPDATE wisaa_exam_sessions
@@ -1420,21 +1479,45 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
     ).bind(ts, latePayloadJson, row.id, studentKey).run();
     if (Number(cas.meta?.changes || 0) === 0) {
       let existingRow = null;
-      for (let attempt = 0; attempt < 5 && !existingRow; attempt++) {
-        existingRow = await db.prepare(
-          `SELECT * FROM wisaa_assessment_submissions
-           WHERE assessment_id=? AND scope_id=?
-             AND (json_extract(answers_json, '$.studentKey')=? OR (? IS NOT NULL AND json_extract(answers_json, '$.clientSubmissionId')=?))
-           ORDER BY submitted_at DESC LIMIT 1`
-        ).bind(row.id, row.scope_id, studentKey, clientSubmissionId, clientSubmissionId).first();
+      for (let attempt = 0; attempt < 6 && !existingRow; attempt++) {
+        existingRow = await findSessionSubmissionRow(db, row, studentKey, sess, studentRef, studentName);
         if (!existingRow) await new Promise(r => setTimeout(r, 15));
       }
+      if (!existingRow && clientSubmissionId) existingRow = await pollClientSubMatch();
       if (existingRow) {
         return buildSubmissionReceipt(existingRow, { row, policy, forms, formsData, replayed: true, session: sess, serverNow: ts });
       }
       throw new WisaaError(409, 'already_submitted', 'تم استلام تسليمك بالفعل؛ حدّث الصفحة لعرض إيصال التسليم.');
     }
     casClaimed = true;
+  } else if (!sess && policy.allowRepeats !== true && (clientSubmissionId || policy.restricted)) {
+    // Sessionless atomic claim: serialize concurrent retries (by clientSubmissionId) and restricted single-attempt races.
+    const claimAtomicLock = async lk => {
+      const ins = await db.prepare(
+        `INSERT INTO wisaa_exam_sessions
+         (assessment_id, student_key, student_name, student_ref, form_code, started_at, ends_at, extra_minutes, submitted_at, last_draft_json, late_payload_json)
+         VALUES (?,?,?,?,?,?,?,?,?,NULL,NULL)
+         ON CONFLICT(assessment_id, student_key) DO NOTHING`
+      ).bind(row.id, lk, studentName, studentRef, form.formCode, ts, ts, 0, ts).run();
+      return Number(ins.meta?.changes || 0) > 0;
+    };
+    if (clientSubmissionId) {
+      const csubLockKey = 'csub:' + await sha256Hex(`${row.id}|${clientSubmissionId}|${normalizeArabicName(studentName)}|${studentRef ? studentRef.toLowerCase() : ''}`);
+      if (!(await claimAtomicLock(csubLockKey))) {
+        const hit = await pollClientSubMatch();
+        if (hit) return buildSubmissionReceipt(hit, { row, policy, forms, formsData, replayed: true, session: null, serverNow: ts });
+        throw new WisaaError(409, 'already_submitted', 'تم استلام تسليمك بالفعل؛ حدّث الصفحة لعرض إيصال التسليم.');
+      }
+      syntheticLocks.push(csubLockKey);
+    }
+    if (policy.restricted) {
+      const rstLockKey = 'rst:' + await sha256Hex(`${row.id}|${studentRef ? 'ref:' + studentRef.toLowerCase() : 'name:' + studentName.trim().toLowerCase()}`);
+      if (!(await claimAtomicLock(rstLockKey))) {
+        await releaseLocks();
+        throw new WisaaError(409, 'already_submitted', 'سُجّل تسليم لهذا الطالب بالفعل في هذا الاختبار المقيد.');
+      }
+      syntheticLocks.push(rstLockKey);
+    }
   }
 
   try {
@@ -1446,12 +1529,7 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
       submissionId, row.id, row.scope_id, studentName, studentRef, form.formCode, answersJson, dbEarned, totalMaxPoints, pendingManualCount, ts
     ).run();
   } catch (err) {
-    if (casClaimed) {
-      try {
-        await db.prepare('UPDATE wisaa_exam_sessions SET submitted_at=NULL WHERE assessment_id=? AND student_key=? AND submitted_at=?')
-          .bind(row.id, studentKey, ts).run();
-      } catch {}
-    }
+    await releaseLocks();
     throw err;
   }
 
@@ -1645,7 +1723,8 @@ function buildQuestionMetaLookup(formsData) {
  * ready for the Connected Analytics -> Intervention Plan & Report engine.
  * Ungraded manual submissions are marked 'grading' and NEVER coerced to 0.
  */
-export async function listAssessmentSubmissions(db, actor, assessmentId, { limit, cursor } = {}) {
+export async function listAssessmentSubmissions(db, actor, assessmentId, { limit, cursor, now = Date.now() } = {}) {
+  const tsNow = safeNow(now);
   const row = await requireOwnedAssessment(db, actor, assessmentId);
   const formsData = safeJsonParse(row.forms_json, {}) || {};
   const policy = safeJsonParse(row.policy_json, {}) || {};
@@ -1939,8 +2018,8 @@ export async function listAssessmentSubmissions(db, actor, assessmentId, { limit
       expiresAt: policy.expiresAt !== null && policy.expiresAt !== undefined && Number(policy.expiresAt) > 0 ? Number(policy.expiresAt) : null,
       revokedAt: policy.revokedAt !== null && policy.revokedAt !== undefined && Number(policy.revokedAt) > 0 ? Number(policy.revokedAt) : null,
       shareActive: row.status === 'assigned'
-        && !(policy.revokedAt !== null && policy.revokedAt !== undefined && Number(policy.revokedAt) > 0)
-        && (!(policy.expiresAt !== null && policy.expiresAt !== undefined && Number(policy.expiresAt) > 0) || Date.now() <= Number(policy.expiresAt)),
+        && !(policy.revokedAt !== null && policy.revokedAt !== undefined && Number(policy.revokedAt) > 0 && tsNow >= Number(policy.revokedAt))
+        && (!(policy.expiresAt !== null && policy.expiresAt !== undefined && Number(policy.expiresAt) > 0) || tsNow <= Number(policy.expiresAt)),
       version: Number(row.version) || 1,
       restricted: Boolean(policy.restricted),
       durationMinutes: Number(policy.durationMinutes || formsData.durationMinutes || 30),
@@ -4304,10 +4383,8 @@ export async function ingestExternalResults(db, actor, body, now = Date.now()) {
     const studentName = clip(item.studentName || item.name || studentId, 120) || 'طالب خارجي';
     const asmId = clip(item.assessmentId || body.assessmentId, 80);
     const asmRow = asmId ? await loadAsm(asmId) : null;
-    const contentVersionId = clip(
-      item.contentVersionId || body.contentVersionId || (asmRow ? `${asmRow.id}:v${asmRow.version}` : ''),
-      120
-    );
+    const explicitContentVer = clip(item.contentVersionId || body.contentVersionId, 120);
+    const contentVersionId = explicitContentVer || (asmRow ? `${asmRow.id}:v${Number(asmRow.version) || 1}` : '');
 
     if (!channel || !externalFormId) {
       throw new WisaaError(400, 'external_channel_and_form_required', 'القناة الخارجية ومعرّف النموذج الخارجي (channel, externalFormId) مطلوبان.');
@@ -4333,14 +4410,14 @@ export async function ingestExternalResults(db, actor, body, now = Date.now()) {
     if (!contentVersionId) {
       throw new WisaaError(400, 'content_version_id_required', 'معرّف إصدار المحتوى (contentVersionId) مطلوب.');
     }
-    if (asmRow) {
+    if (asmRow && explicitContentVer) {
       const currentVerTag = `${asmRow.id}:v${Number(asmRow.version) || 1}`;
-      const explicitVerMatch = /:v(\d+)$/i.exec(contentVersionId);
-      if (explicitVerMatch && contentVersionId !== currentVerTag) {
+      const currentHashTag = computeAssessmentContentVersionId(safeJsonParse(asmRow.forms_json, {}) || {});
+      if (explicitContentVer !== currentVerTag && explicitContentVer !== currentHashTag) {
         const rec = {
           index: i, status: 'rejected_version_mismatch', needsHumanMatching: true, reason: 'assessment_version_mismatch',
-          responseId, studentId, studentName, incomingContentVersionId: contentVersionId, expectedContentVersionId: currentVerTag,
-          messageAr: `رد يعود لإصدار قديم (${contentVersionId}) ولا يطابق الإصدار الحالي للاختبار (${currentVerTag})؛ مُنع إسناده تلقائيًا.`,
+          responseId, studentId, studentName, incomingContentVersionId: explicitContentVer, expectedContentVersionId: currentVerTag,
+          messageAr: `رد يعود لإصدار مختلف (${explicitContentVer}) ولا يطابق الإصدار الحالي للاختبار (${currentVerTag})؛ مُنع إسناده تلقائيًا.`,
         };
         results.push(rec); needsHumanMatching.push(rec); counts.needsHumanMatching++;
         continue;
@@ -4349,16 +4426,24 @@ export async function ingestExternalResults(db, actor, body, now = Date.now()) {
 
     const rawScore = item.score ?? item.earned;
     const rawStr = rawScore !== undefined && rawScore !== null ? normalizeArabicDigits(String(rawScore).trim()).replace(/٫/g, '.') : '';
-    const fracMatch = /^([+-]?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(rawStr);
+    const fracMatch = /^([+-]?\d+(?:\.\d+)?)\s*\/\s*([+-]?\d+(?:\.\d+)?)$/.exec(rawStr);
     const explicitMaxRaw = item.maxPoints ?? item.maxScore ?? body.maxPoints;
     const score = fracMatch
       ? round2(Number(fracMatch[1]))
       : (rawStr !== '' ? round2(Number(rawStr)) : null);
     const fracMax = fracMatch ? round2(Number(fracMatch[2])) : null;
-    if (fracMax !== null && explicitMaxRaw !== undefined && explicitMaxRaw !== null && explicitMaxRaw !== '' && Math.abs(fracMax - round2(Number(explicitMaxRaw))) >= 0.01) {
-      throw new WisaaError(422, 'external_max_points_mismatch', `مقام الدرجة الكسرية (${fracMax}) لا يطابق الدرجة العظمى المتوقعة (${explicitMaxRaw}).`);
+    if (fracMatch && (!Number.isFinite(fracMax) || fracMax <= 0)) {
+      throw new WisaaError(422, 'invalid_external_max_points', `مقام الدرجة الكسرية (${fracMatch[2]}) غير صالح؛ يجب أن يكون أكبر من الصفر.`);
     }
-    const maxPoints = round2(Number(fracMax ?? explicitMaxRaw ?? 10) || 10);
+    const hasExplicitMax = explicitMaxRaw !== undefined && explicitMaxRaw !== null && String(explicitMaxRaw).trim() !== '';
+    const explicitMaxNum = hasExplicitMax ? round2(Number(explicitMaxRaw)) : null;
+    if (hasExplicitMax && (!Number.isFinite(explicitMaxNum) || explicitMaxNum <= 0)) {
+      throw new WisaaError(422, 'invalid_external_max_points', `الدرجة العظمى (${explicitMaxRaw}) غير صالحة؛ يجب أن تكون أكبر من الصفر.`);
+    }
+    if (fracMax !== null && explicitMaxNum !== null && Math.abs(fracMax - explicitMaxNum) >= 0.01) {
+      throw new WisaaError(422, 'external_max_points_mismatch', `مقام الدرجة الكسرية (${fracMax}) لا يطابق الدرجة العظمى المتوقعة (${explicitMaxNum}).`);
+    }
+    const maxPoints = fracMax !== null ? fracMax : (explicitMaxNum !== null ? explicitMaxNum : 10);
     if (score !== null && (!Number.isFinite(score) || score < 0 || score > maxPoints)) {
       throw new WisaaError(422, 'invalid_external_score', `الدرجة (${rawScore}) خارج النطاق (0..${maxPoints}).`);
     }
@@ -4669,9 +4754,41 @@ export async function accreditSavedAssessment(db, actor, assessmentId, body, now
 }
 
 // ---------- Stage 6 SHARE-01 / SHARE-02: Student Share URL Guard, Revocation/Expiry & Bundle Index ----------
-const QR_FORBIDDEN_PARAM_RE = /(?:^|[?&#/])(answerkey|answer_key|correctoption|correct_option|correctindex|withkey|with_key|keyonly|key_only|teacherkey|teacher_key|rubric|email|phone|mobile|nationalid|national_id|studentname|student_name|studentid|student_id|csrf|session|secret|password|token|part=key)(?:[=&/]|$)/i;
-const LOCAL_OR_PRIVATE_HOST_RE = /^(?:localhost|.*\.localhost|0\.0\.0\.0|\[?::1\]?|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|.*\.local|.*\.internal|.*\.test)$/i;
+const QR_FORBIDDEN_PARAM_RE = /(?:^|[?&#/])(answerkey|answer_key|correctoption|correct_option|correctindex|withkey|with_key|keyonly|key_only|teacherkey|teacher_key|showkey|show_key|includekey|include_key|modelanswer|model_answer|solution|rubric|email|phone|mobile|nationalid|national_id|studentname|student_name|studentid|student_id|csrf|session|secret|password|token|key|part=key)(?:[=&/]|$)/i;
+const LOCAL_OR_PRIVATE_HOST_RE = /^(?:localhost|.*\.localhost|0\.0\.0\.0|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|.*\.local|.*\.internal|.*\.test)$/i;
 const TEACHER_ONLY_PATH_RE = /^\/(?:wisaa\/(?:studio|admin|reports|grading|school|tools|analytics)|api\/wisaa\/(?:assessments\/[^/]+\/(?:submissions|rekey|variant-pack)|reports|forms))/i;
+
+function safeDecodeSharePart(v) {
+  let out = String(v ?? '');
+  for (let i = 0; i < 2; i++) {
+    try {
+      const dec = decodeURIComponent(out);
+      if (dec === out) break;
+      out = dec;
+    } catch { break; }
+  }
+  return out;
+}
+
+function isPrivateOrLocalHostname(rawHost) {
+  const host = String(rawHost || '').trim().toLowerCase();
+  if (!host) return true;
+  if (LOCAL_OR_PRIVATE_HOST_RE.test(host)) return true;
+  const h = host.replace(/^\[|\]$/g, '');
+  if (h === '::1' || h === '::' || /^(?:0+:){1,7}0*1?$/.test(h)) return true;
+  if (/^fe[89ab][0-9a-f]:/.test(h) || /^f[cd][0-9a-f]{2}:/.test(h)) return true;
+  if (h.startsWith('::ffff:')) {
+    const tail = h.slice(7);
+    if (LOCAL_OR_PRIVATE_HOST_RE.test(tail)) return true;
+    const hexPair = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(tail);
+    if (hexPair) {
+      const hi = parseInt(hexPair[1], 16);
+      const a = (hi >>> 8) & 0xff, b = hi & 0xff;
+      if (a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return true;
+    }
+  }
+  return false;
+}
 
 export function validateShareUrlForStudents(rawUrl, {
   audience = 'student',
@@ -4687,7 +4804,7 @@ export function validateShareUrlForStudents(rawUrl, {
   if (!s || s.length > 2000 || /^\s*(?:javascript|data|vbscript|file|blob):/i.test(s)) {
     return { allowed: false, code: 'invalid_url', isLocalPreview: false, messageAr: 'الرابط غير صالح للمشاركة.' };
   }
-  if (QR_FORBIDDEN_PARAM_RE.test(s)) {
+  if (QR_FORBIDDEN_PARAM_RE.test(s) || QR_FORBIDDEN_PARAM_RE.test(safeDecodeSharePart(s))) {
     return { allowed: false, code: 'forbidden_key_or_pii_in_qr', isLocalPreview: false, messageAr: 'مُنع إنشاء QR أو رابط يحتوي على مفاتيح إجابة أو بيانات شخصية.' };
   }
   let u;
@@ -4697,8 +4814,13 @@ export function validateShareUrlForStudents(rawUrl, {
   if (u.username || u.password) {
     return { allowed: false, code: 'forbidden_key_or_pii_in_qr', isLocalPreview: false, messageAr: 'يُمنع تضمين بيانات دخول في رابط المشاركة.' };
   }
+  const decodedHash = safeDecodeSharePart(u.hash || '');
+  if (decodedHash && (QR_FORBIDDEN_PARAM_RE.test(decodedHash) || /@/.test(decodedHash))) {
+    return { allowed: false, code: 'forbidden_key_or_pii_in_qr', isLocalPreview: false, messageAr: 'يُمنع تضمين مفاتيح إجابة أو بيانات شخصية في جزء الرابط (#).' };
+  }
   for (const [k, v] of u.searchParams.entries()) {
-    if (QR_FORBIDDEN_PARAM_RE.test(`${k}=${v}`) || /@/.test(v)) {
+    const dk = safeDecodeSharePart(k), dv = safeDecodeSharePart(v);
+    if (QR_FORBIDDEN_PARAM_RE.test(`${dk}=${dv}`) || /@/.test(dv)) {
       return { allowed: false, code: 'forbidden_key_or_pii_in_qr', isLocalPreview: false, messageAr: 'يُمنع تضمين بريد إلكتروني أو بيانات شخصية أو مفاتيح في رمز QR.' };
     }
   }
@@ -4727,12 +4849,11 @@ export function validateShareUrlForStudents(rawUrl, {
       return { allowed: false, code: 'invalid_student_destination', isLocalPreview: false, messageAr: 'رابط الطالب محصور بمسار الاختبار أو الانضمام الحي فقط.' };
     }
   } else if (audience === 'colleague') {
-    if (/^\/wisaa\/exam/i.test(u.pathname)) {
+    if (/^\/wisaa\/exam(?:\/|$)/i.test(u.pathname)) {
       return { allowed: false, code: 'student_link_in_colleague_channel', isLocalPreview: false, messageAr: 'رابط الزميل (قالب نظيف) مفصول عن رابط دخول الطالب.' };
     }
   }
-  const host = u.hostname.toLowerCase();
-  const isLocal = LOCAL_OR_PRIVATE_HOST_RE.test(host) || u.protocol !== 'https:';
+  const isLocal = isPrivateOrLocalHostname(u.hostname) || u.protocol !== 'https:';
   if (isLocal) {
     return {
       allowed: false,

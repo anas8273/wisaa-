@@ -98,25 +98,60 @@
   }
 
   // Stage 6 SHARE-01/02: Shared QR & student-link privacy/origin validator (exposed on window.WisaaShareGuard)
-  const QR_FORBIDDEN_RE = /(?:^|[?&#/])(answerkey|answer_key|correctoption|correct_option|correctindex|withkey|with_key|keyonly|key_only|teacherkey|teacher_key|rubric|email|phone|mobile|nationalid|national_id|studentname|student_name|studentid|student_id|csrf|session|secret|password|token|part=key)(?:[=&/]|$)/i;
-  const LOCAL_HOST_RE = /^(?:localhost|.*\.localhost|0\.0\.0\.0|\[?::1\]?|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|.*\.local|.*\.internal|.*\.test)$/i;
+  const QR_FORBIDDEN_RE = /(?:^|[?&#/])(answerkey|answer_key|correctoption|correct_option|correctindex|withkey|with_key|keyonly|key_only|teacherkey|teacher_key|showkey|show_key|includekey|include_key|modelanswer|model_answer|solution|rubric|email|phone|mobile|nationalid|national_id|studentname|student_name|studentid|student_id|csrf|session|secret|password|token|key|part=key)(?:[=&/]|$)/i;
+  const LOCAL_HOST_RE = /^(?:localhost|.*\.localhost|0\.0\.0\.0|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|.*\.local|.*\.internal|.*\.test)$/i;
   const TEACHER_PATH_RE = /^\/(?:wisaa\/(?:studio|admin|reports|grading|school|tools|analytics)|api\/wisaa\/(?:assessments\/[^/]+\/(?:submissions|rekey|variant-pack)|reports|forms))/i;
+
+  function safeDecodeSharePart(v) {
+    let out = String(v ?? '');
+    for (let i = 0; i < 2; i++) {
+      try {
+        const dec = decodeURIComponent(out);
+        if (dec === out) break;
+        out = dec;
+      } catch { break; }
+    }
+    return out;
+  }
+
+  function isPrivateOrLocalHostname(rawHost) {
+    const host = String(rawHost || '').trim().toLowerCase();
+    if (!host) return true;
+    if (LOCAL_HOST_RE.test(host)) return true;
+    const h = host.replace(/^\[|\]$/g, '');
+    if (h === '::1' || h === '::' || /^(?:0+:){1,7}0*1?$/.test(h)) return true;
+    if (/^fe[89ab][0-9a-f]:/.test(h) || /^f[cd][0-9a-f]{2}:/.test(h)) return true;
+    if (h.startsWith('::ffff:')) {
+      const tail = h.slice(7);
+      if (LOCAL_HOST_RE.test(tail)) return true;
+      const hexPair = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(tail);
+      if (hexPair) {
+        const hi = parseInt(hexPair[1], 16);
+        const a = (hi >>> 8) & 0xff, b = hi & 0xff;
+        if (a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return true;
+      }
+    }
+    return false;
+  }
 
   function isLocalOrUnreachableOrigin(rawUrl) {
     try {
       const u = new URL(String(rawUrl || ''), location.origin);
-      return LOCAL_HOST_RE.test(u.hostname.toLowerCase()) || u.protocol !== 'https:';
+      return isPrivateOrLocalHostname(u.hostname) || u.protocol !== 'https:';
     } catch { return true; }
   }
   function assertZeroKeysOrPiiInQr(rawUrl) {
     const s = String(rawUrl ?? '').trim();
     if (!s || s.length > 2000 || /^\s*(?:javascript|data|vbscript|file|blob):/i.test(s)) return {ok: false, code: 'invalid_url'};
-    if (QR_FORBIDDEN_RE.test(s)) return {ok: false, code: 'forbidden_key_or_pii_in_qr'};
+    if (QR_FORBIDDEN_RE.test(s) || QR_FORBIDDEN_RE.test(safeDecodeSharePart(s))) return {ok: false, code: 'forbidden_key_or_pii_in_qr'};
     try {
       const u = new URL(s, location.origin);
       if (u.username || u.password) return {ok: false, code: 'forbidden_key_or_pii_in_qr'};
+      const decHash = safeDecodeSharePart(u.hash || '');
+      if (decHash && (QR_FORBIDDEN_RE.test(decHash) || /@/.test(decHash))) return {ok: false, code: 'forbidden_key_or_pii_in_qr'};
       for (const [k, v] of u.searchParams.entries()) {
-        if (QR_FORBIDDEN_RE.test(k + '=' + v) || /@/.test(v)) return {ok: false, code: 'forbidden_key_or_pii_in_qr'};
+        const dk = safeDecodeSharePart(k), dv = safeDecodeSharePart(v);
+        if (QR_FORBIDDEN_RE.test(dk + '=' + dv) || /@/.test(dv)) return {ok: false, code: 'forbidden_key_or_pii_in_qr'};
       }
       return {ok: true, url: u.toString(), parsed: u};
     } catch { return {ok: false, code: 'invalid_url'}; }
@@ -137,16 +172,23 @@
       if (opts.saved === false || (savedStatus && savedStatus !== 'assigned')) {
         return {allowed: false, code: 'unsaved_exam_blocked', isLocalPreview: false, messageAr: 'احفظ نسخة اختبار صالحة ومسندة أولًا قبل إظهار رمز QR أو رابط الطالب.'};
       }
-      if (opts.revokedAt && Date.now() >= Number(opts.revokedAt)) {
+      if (opts.revokedAt && Number(opts.revokedAt) > 0 && Date.now() >= Number(opts.revokedAt)) {
         return {allowed: false, code: 'share_link_revoked', isLocalPreview: false, messageAr: 'أُلغي رابط هذا الاختبار ولم يعد متاحًا للمشاركة.'};
       }
-      if (opts.expiresAt && Date.now() > Number(opts.expiresAt)) {
+      if (opts.expiresAt && Number(opts.expiresAt) > 0 && Date.now() > Number(opts.expiresAt)) {
         return {allowed: false, code: 'share_link_expired', isLocalPreview: false, messageAr: 'انتهت صلاحية رابط هذا الاختبار.'};
       }
       const isExamPath = /^\/wisaa\/exam\/?$/i.test(u.pathname);
       const code = (u.searchParams.get('code') || '').trim();
       if (isExamPath && requireSavedCode && !/^[A-Za-z0-9]{6,16}$/.test(code)) {
         return {allowed: false, code: 'missing_saved_share_code', isLocalPreview: false, messageAr: 'لا يوجد رمز اختبار محفوظ صالح؛ احفظ الاختبار أولًا قبل إظهار QR.'};
+      }
+      if (!isExamPath && !/^\/wisaa\/live\/join\/?$/i.test(u.pathname)) {
+        return {allowed: false, code: 'invalid_student_destination', isLocalPreview: false, messageAr: 'رابط الطالب محصور بمسار الاختبار أو الانضمام الحي فقط.'};
+      }
+    } else if (audience === 'colleague') {
+      if (/^\/wisaa\/exam(?:\/|$)/i.test(u.pathname)) {
+        return {allowed: false, code: 'student_link_in_colleague_channel', isLocalPreview: false, messageAr: 'رابط الزميل (قالب نظيف) مفصول عن رابط دخول الطالب.'};
       }
     }
     if (!opts.allowLocalOrigin && isLocalOrUnreachableOrigin(sec.url)) {
@@ -197,7 +239,7 @@
     } catch { host.replaceChildren(h('span', {class: 'wisaa-muted'}, 'استخدم الرابط أو الرمز أعلاه.')); }
   }
   function makeQrCard({label, url, code, codeClass = '', copyLabel = 'نسخ الرابط', studentExamShare = false, saved = true, status = 'assigned', revokedAt = null, expiresAt = null, allowLocalSessionQr = false}) {
-    const isExamShare = studentExamShare || /\/wisaa\/exam(?:$|\?)/i.test(String(url || ''));
+    const isExamShare = studentExamShare || /\/wisaa\/exam\/?(?:$|\?)/i.test(String(url || ''));
     const sec = assertZeroKeysOrPiiInQr(url);
     if (!sec.ok) {
       return h('div', {class: 'wisaa-alert-warn', role: 'alert', 'data-qr-blocked': sec.code}, 'مُنع إنشاء رمز QR لاحتواء الرابط على بيانات محظورة.');
@@ -1463,13 +1505,15 @@
         const gb = ev.currentTarget; busy(gb, true);
         try {
           const P = await loadPaperLib();
-          const gs = P.buildGoogleFormsAppsScript({title: valOrSample('studio-topic'), subjectLabel: valOrSample('studio-grade-subject'), items: parsedItems}, {});
-          download(new Blob([gs], {type: 'text/plain;charset=utf-8'}), 'wisaa-google-forms.gs');
+          const rawGsTitle = valOrSample('studio-topic') || 'اختبار وِساع';
+          const gsTitle = m.partialExport ? (rawGsTitle + ' — [تصدير جزئي]') : rawGsTitle;
+          const gs = P.buildGoogleFormsAppsScript({title: gsTitle, subjectLabel: valOrSample('studio-grade-subject'), items: parsedItems}, {});
+          download(new Blob([gs], {type: 'text/plain;charset=utf-8'}), m.partialExport ? 'wisaa-google-forms-partial.gs' : 'wisaa-google-forms.gs');
           uiToast('تم تنزيل سكربت Google Forms (.gs) — حزمة جاهزة للاستيراد (EXTERNAL/PENDING EXT-02). تنبيه: بعد 30 يونيو 2026 يلزم النشر اليدوي أو عبر setPublishSettings.', 'ok');
         } catch {
           uiToast('تعذّر تحميل مولّد سكربت Google Forms.', 'warn');
         } finally { busy(gb, false); }
-      }}, 'تصدير سكربت Google Forms (.gs)');
+      }}, m.partialExport ? 'تصدير سكربت Google Forms (.gs — تصدير جزئي)' : 'تصدير سكربت Google Forms (.gs)');
 
       const copyQsBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', disabled: needsChoice, onclick: () => {
         const lines = (m.questionMap || []).map(q => q.formsIndex + '. ' + q.formsHeader + (Array.isArray(q.options) && q.options.length ? '\n' + q.options.map((o, oi) => '   ' + (OPT_LETTERS[oi] || (oi + 1)) + ') ' + o.text).join('\n') : ''));
@@ -1501,11 +1545,17 @@
 
       const choiceBox = needsChoice
         ? h('fieldset', {class: 'wisaa-subcard wisaa-mt', id: 'studio-forms-decision-gate'},
-            h('legend', {}, 'قرار المعلم المطلوب قبل التصدير (لا يُحذف أي بند أو تُرفع أوزان الباقي صمتًا):'),
+            h('legend', {}, m.partialExport
+              ? 'قرار المعلم المطلوب قبل التصدير الجزئي (لا يُحذف أي بند أو تُرفع أوزان الباقي صمتًا):'
+              : 'قرار المعلم المطلوب قبل التصدير (يوجد بنود محوَّلة تتطلب مراجعة بعد الاستيراد):'),
             h('div', {class: 'wisaa-stack'},
-              h('label', {class: 'wisaa-check'}, h('input', {type: 'radio', name: 'forms-teacher-choice', value: 'use_wisaa_online_exam', onchange: () => syncChoice('use_wisaa_online_exam')}), 'استخدام اختبار وِساع الإلكتروني الكامل (يدعم الـ٢٥ نوعًا بـ ' + arNum(pi.totalPoints) + ' درجة دون فقد)'),
-              h('label', {class: 'wisaa-check'}, h('input', {type: 'radio', name: 'forms-teacher-choice', value: 'proceed_partial_with_supplementary_paper', onchange: () => syncChoice('proceed_partial_with_supplementary_paper')}), 'تصدير جزئي إلى Forms (' + arNum(pi.exportedPoints) + ' درجة) مع ورقة مكملة وجدول ربط (' + arNum(pi.excludedPoints) + ' درجة) = ' + arNum(pi.totalPoints) + ' درجة'),
-              h('label', {class: 'wisaa-check'}, h('input', {type: 'radio', name: 'forms-teacher-choice', value: 'proceed_partial_acknowledge_loss', onchange: () => syncChoice('proceed_partial_acknowledge_loss')}), 'متابعة التصدير الجزئي مع الإقرار الصريح باستبعاد ' + arNum(m.counts.excludedWithNotice) + ' سؤالًا (' + arNum(pi.excludedPoints) + ' درجة) دون تضخيم أوزان الأسئلة المتبقية')))
+              h('label', {class: 'wisaa-check'}, h('input', {type: 'radio', name: 'forms-teacher-choice', value: 'use_wisaa_online_exam', onchange: () => syncChoice('use_wisaa_online_exam')}), 'استخدام اختبار وِساع الإلكتروني الكامل (يدعم الـ٢٥ نوعًا بـ ' + arNum(pi.totalPoints) + ' درجة دون فقد أو تحويل)'),
+              m.partialExport
+                ? h('label', {class: 'wisaa-check'}, h('input', {type: 'radio', name: 'forms-teacher-choice', value: 'proceed_partial_with_supplementary_paper', onchange: () => syncChoice('proceed_partial_with_supplementary_paper')}), 'تصدير جزئي إلى Forms (' + arNum(pi.exportedPoints) + ' درجة) مع ورقة مكملة وجدول ربط (' + arNum(pi.excludedPoints) + ' درجة) = ' + arNum(pi.totalPoints) + ' درجة')
+                : null,
+              m.partialExport
+                ? h('label', {class: 'wisaa-check'}, h('input', {type: 'radio', name: 'forms-teacher-choice', value: 'proceed_partial_acknowledge_loss', onchange: () => syncChoice('proceed_partial_acknowledge_loss')}), 'متابعة التصدير الجزئي مع الإقرار الصريح باستبعاد ' + arNum(m.counts.excludedWithNotice) + ' سؤالًا (' + arNum(pi.excludedPoints) + ' درجة) دون تضخيم أوزان الأسئلة المتبقية')
+                : h('label', {class: 'wisaa-check'}, h('input', {type: 'radio', name: 'forms-teacher-choice', value: 'converted_review_acknowledged', onchange: () => syncChoice('converted_review_acknowledged')}), 'متابعة التصدير الكامل مع الإقرار بمراجعة البنود المحوَّلة (' + arNum(m.counts.convertedWithReview) + ' سؤالًا بـ ' + arNum(pi.convertedPoints) + ' درجة) داخل Forms بعد الاستيراد')))
         : null;
 
       show('studio-saved-out',
@@ -3918,7 +3968,7 @@
     if (urlCode && $('exam-code')) $('exam-code').value = urlCode;
     let activeExam = null, collectors = [], timerId = null, draftSyncTimer = null, submitted = false, submitting = false;
     let activeClientSubId = null, activeDraftKey = null, activeStartedAt = null, activeEndsAt = null, activeStudentKey = null;
-    let serverSkewMs = 0, serverSyncAvailable = false, examJumpBtns = [], currentExamIdx = 0, activeDraftVersion = 0;
+    let serverSkewMs = 0, serverSyncAvailable = false, examJumpBtns = [], currentExamIdx = 0, activeDraftVersion = 0, draftConflictPending = false;
     const examDeviceId = (() => {
       try {
         let id = sessionStorage.getItem('wisaa_exam_device_id');
@@ -4064,8 +4114,9 @@
       for (const c of collectors) answers[c.questionId] = c.collect();
       return answers;
     }
-    async function syncDraftToServer() {
+    async function syncDraftToServer(forceOverwrite = false) {
       if (!activeExam || submitted || !serverSyncAvailable) return;
+      if (draftConflictPending && !forceOverwrite) return;
       const studentName = ($('exam-student-name')?.value || '').trim();
       const studentRef = ($('exam-student-ref')?.value || '').trim() || undefined;
       if (studentName.length < 2) return;
@@ -4077,6 +4128,7 @@
           studentKey: activeStudentKey || undefined,
           deviceId: examDeviceId,
           expectedDraftVersion: activeDraftVersion,
+          forceOverwrite: forceOverwrite ? true : undefined,
           formCode: activeExam.selectedForm.formCode,
           clientAttemptId: activeClientSubId,
           answers: collectExamAnswers(),
@@ -4085,18 +4137,28 @@
       });
       if (submitted) return;
       if (r.ok && r.data?.conflict && r.data?.serverDraft) {
+        draftConflictPending = true;
+        clearTimeout(draftSyncTimer);
         setExamSyncState('local');
-        activeDraftVersion = Number(r.data.serverDraftVersion || activeDraftVersion);
-        show('exam-result', alertBox(r.data.messageAr || 'توجد إجابات أحدث من جهاز آخر؛ لم يُستبدل حفظ الخادم صمتًا.', 'warn'),
+        const nextSrvVer = Number(r.data.serverDraftVersion || activeDraftVersion);
+        show('exam-result', alertBox(r.data.messageAr || 'توجد إجابات أحدث من جهاز آخر؛ أُوقف الحفظ التلقائي حتى تختار الإجراء المناسب لمنع فقد الإجابات.', 'warn'),
           h('div', {class: 'wisaa-actions-row wisaa-mt'},
             h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: () => {
               restoreExamDraftIntoDom($('exam-questions'), r.data.serverDraft.answers || {});
-              show('exam-result', alertBox('تمت استعادة النسخة الأحدث من الخادم.', 'ok'));
+              activeDraftVersion = nextSrvVer;
+              draftConflictPending = false;
+              persistExamDraft(true);
+              show('exam-result', alertBox('تمت استعادة النسخة الأحدث من الخادم واستئناف المزامنة.', 'ok'));
               setExamSyncState('synced');
-            }}, 'تحميل النسخة الأحدث من الخادم')));
+            }}, 'تحميل النسخة الأحدث من الخادم'),
+            h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', onclick: () => {
+              draftConflictPending = false;
+              syncDraftToServer(true);
+            }}, 'الاحتفاظ بإجابات هذا الجهاز واستبدال الخادم')));
       } else if (r.ok && r.data?.lateDraft) {
         setExamSyncState('local');
       } else if (r.ok) {
+        draftConflictPending = false;
         if (Number.isFinite(Number(r.data?.draftVersion))) activeDraftVersion = Number(r.data.draftVersion);
         setExamSyncState('synced');
       } else if (r.status === 404 || r.status === 405 || r.status === 501) {
@@ -4122,7 +4184,7 @@
       } catch {}
       if (!skipServerSync) {
         setExamSyncState('local');
-        if (serverSyncAvailable) {
+        if (serverSyncAvailable && !draftConflictPending) {
           clearTimeout(draftSyncTimer);
           draftSyncTimer = setTimeout(syncDraftToServer, 1200);
         }
@@ -4195,6 +4257,7 @@
       activeExam = r.data;
       submitted = false;
       submitting = false;
+      draftConflictPending = false;
       activeDraftVersion = Number(startRes?.data?.draftVersion || startRes?.data?.lastDraft?.draftVersion || 0);
       clearTimeout(draftSyncTimer);
       const submitBtnEl = $('exam-submit-btn');
