@@ -668,18 +668,21 @@ export function solveMathStem(stem) {
 }
 
 function hasInconsistentExplanationMath(explanation) {
-  const s = toAsciiDigits(String(explanation ?? ''));
+  const s = toAsciiDigits(String(explanation ?? '')).replace(/(?<=\d)[٬,](?=\d{3}(?!\d))/g, '');
   if (!s) return false;
-  // Boundary-anchored standalone numeric equality (supports ^, ², ³, √, /, parentheses; skips sub-expressions of algebraic/longer chains)
+  // Boundary-anchored standalone numeric equality (supports ^, ², ³, √, /, parentheses; skips sub-expressions & remainder divisions)
   const re = /((?:√?\(?\s*-?\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?\s*\)?(?:[²³]|\^\d+)?\s*[+\-*×÷]\s*)+√?\(?\s*-?\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?\s*\)?(?:[²³]|\^\d+)?)\s*=\s*(-?\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?)/g;
   let m;
   while ((m = re.exec(s)) !== null) {
     const before = s.slice(0, m.index).trimEnd();
     const prevCh = before ? before[before.length - 1] : '';
     if (prevCh && /[\dسصxnA-Za-z+\-*×÷/^²³√=]/.test(prevCh)) continue;
-    const after = s.slice(m.index + m[0].length).trimStart();
+    const afterRaw = s.slice(m.index + m[0].length);
+    const after = afterRaw.trimStart();
     const nextCh = after ? after[0] : '';
-    if (nextCh && /[\dسصxn+\-*×÷/^²³√=]/.test(nextCh)) continue;
+    if (nextCh && (/[\dسصxn+\-*×÷/^²³√=]/.test(nextCh) || (nextCh === '.' && /\d/.test(after[1] || '')))) continue;
+    // Skip Euclidean division with remainder (e.g. "11 ÷ 4 = 2 والباقي 3", "50 ÷ 7 = 7 أسابيع كاملة والباقي 1")
+    if (/[÷/]/.test(m[1]) && /(?:والباقي|الباقي|باقي|remainder)/i.test(afterRaw.slice(0, 32))) continue;
     const lhs = evalArithExpr(m[1]);
     const rhs = evalArithExpr(m[2]);
     if (lhs !== null && rhs !== null && Math.abs(lhs - rhs) > 1e-4) return true;
@@ -687,7 +690,14 @@ function hasInconsistentExplanationMath(explanation) {
   return false;
 }
 
-export function resolveOptionIndex(answerKey, options, rawItem = null) {
+function optionNormKey(raw) {
+  return toAsciiDigits(String(raw ?? ''))
+    .replace(/\u0640/g, '')
+    .replace(/\s+/g, ' ').trim()
+    .replace(/\s*([+\-*×÷/=<>≤≥≠±^²³√{}()\[\]|:,%])\s*/g, '$1');
+}
+
+export function resolveOptionIndex(answerKey, options, rawItem = null, {strict = true} = {}) {
   const texts = options.map(o => (typeof o === 'object' && o ? String(o.text ?? o.label ?? '') : String(o ?? '')).trim());
   const ids = options.map((o, i) => (typeof o === 'object' && o && o.id ? String(o.id) : `opt_${i + 1}`));
   if (rawItem) {
@@ -698,6 +708,7 @@ export function resolveOptionIndex(answerKey, options, rawItem = null) {
       if (ci >= 0 && (answerKey == null || answerKey === '')) return ci;
     }
   }
+  if (!strict && typeof answerKey === 'number' && Number.isInteger(answerKey) && answerKey >= 0 && answerKey < texts.length) return answerKey;
   const ak = String(answerKey ?? '').trim();
   if (!ak || PLACEHOLDER_RE.test(ak)) return -1;
   let idx = texts.indexOf(ak);
@@ -710,18 +721,16 @@ export function resolveOptionIndex(answerKey, options, rawItem = null) {
     const oi = Number(optM[1]) - 1;
     if (oi >= 0 && oi < texts.length) return oi;
   }
-  const akAscii = toAsciiDigits(ak).trim().toLowerCase();
-  const hits = [];
-  for (let i = 0; i < texts.length; i++) if (toAsciiDigits(texts[i]).trim().toLowerCase() === akAscii) hits.push(i);
-  if (hits.length === 1) return hits[0];
-
+  const akKey = optionNormKey(ak);
+  if (akKey) {
+    const kHits = [];
+    for (let i = 0; i < texts.length; i++) if (optionNormKey(texts[i]) === akKey) kHits.push(i);
+    if (kHits.length === 1) return kHits[0];
+  }
   const akNorm = normAr(ak);
-  if (akNorm) {
-    const akNeg = /(?:^|[\s(])-/.test(akAscii);
+  if (akNorm && !/[+\-*×÷/=<>≤≥≠±^²³√{}()]/.test(toAsciiDigits(ak))) {
     const nHits = [];
-    for (let i = 0; i < texts.length; i++) {
-      if (normAr(texts[i]) === akNorm && /(?:^|[\s(])-/.test(toAsciiDigits(texts[i]).trim()) === akNeg) nHits.push(i);
-    }
+    for (let i = 0; i < texts.length; i++) if (normAr(texts[i]) === akNorm) nHits.push(i);
     if (nHits.length === 1) return nHits[0];
   }
   const cl = ak.replace(/^[\(\[\s]+|[\)\]\.\-:\s]+$/g, '').toLowerCase();
@@ -790,8 +799,10 @@ export function verifyMathItem(item) {
 // ============================================================================
 const TEXT_STIMULUS_REF_RE = /(?:هذا\s+الكتاب|هذه\s+القصه|هذا\s+النص|هذه\s+الفقره|هذه\s+القطعه|النص\s+السابق|النص\s+المرفق|القطعه\s+السابقه|الفقره\s+السابقه|الشخص\s+الذي\s+يقرا|الولد\s+الذي\s+يقرا|الشخص\s+في\s+هذا|في\s+هذا\s+الكتاب|في\s+هذه\s+القصه|في\s+النص\s+اعلاه|حسب\s+النص|وفقا\s+للنص)|\b(?:in\s+this\s+(?:book|story|passage|text)|in\s+the\s+(?:story|passage|text)|according\s+to\s+the\s+(?:passage|text|story|book))\b/i;
 const MEDIA_STIMULUS_REF_RE = /(?:الشكل\s+(?:المجاور|المقابل|اعلاه|ادناه)|الصوره\s+(?:المجاوره|المقابله|اعلاه|ادناه)|الرسم\s+(?:المجاور|البياني\s+المجاور)|الجدول\s+(?:المجاور|المقابل)|استمع\s+(?:الي|ل)المقطع|المقطع\s+الصوتي)|\b(?:in\s+the\s+(?:figure|diagram|image|chart|graph|table)\s*(?:above|below|shown)?|listen\s+to\s+the\s+(?:audio|recording|clip))\b/i;
-const PERSON_NAME_ASK_RE = /(?:ما\s+(?:هو\s+)?اسم\s+(?:الشخص|الولد|البنت|الطالب|الطالبه|الرجل|المراه|الصديق|البطل|القاري))|\bwhat\s+is\s+the\s+name\s+of\s+the\s+(?:boy|girl|person|man|woman|student|reader|character)\b/i;
-const MORPHOLOGY_STEM_RE = /(?:جمع|مفرد|مثني|مضاد|مرادف|ضد|معني|اعراب|وزن|جذر\s+كلمه|صيغه|حركه|تشكيل|\bplural\b|\bsingular\b|\bantonym\b|\bsynonym\b|\bpast\s+tense\b)/i;
+const PERSON_NAME_ASK_RE = /(?:ما\s+(?:هو\s+)?اسم\s+(?:الشخص|الولد|البنت|الطالب|الطالبه|الرجل|المراه|الصديق|البطل|القاري)(?=$|[\s؟?.!،]))|\bwhat\s+is\s+the\s+name\s+of\s+the\s+(?:boy|girl|person|man|woman|student|reader|character)\b/i;
+const MORPHOLOGY_STEM_RE = /(?:جمع|مفرد|مثني|مضاد|مرادف|ضد|معني|اعراب|وزن|جذر\s+كلمه|صيغه|حركه|تشكيل|تكتب\s+كلمه|الكتابه\s+الاملاييه|تنوين|لام\s+قمريه|لام\s+شمسيه|\bplural\b|\bsingular\b|\bantonym\b|\bsynonym\b|\bpast\s+tense\b)/i;
+const INLINE_PASSAGE_RE = /«[^»]{18,}»|"[^"]{24,}"|(?:^|\s)(?:اقرا|اقرأ|read)\s*(?:النص|الفقره|القطعه)?\s*[:«"]/i;
+const DIRECTION_AK_RE = /^(?:الي|الى|نحو|باتجاه)?\s*(?:ال)?(?:يمين|يسار|امام|خلف|اعلي|اسفل|شرق|غرب|شمال|جنوب)$/;
 const NON_MATH_DOMAIN_RE = /(?:اشجار|شجره|نبات|جذور\s+سنويه|اوراق\s+النبات|بناء\s+ضويي|غلاف\s+جوي|صحراء|كوكب|حيوان|خليه\s+حيه|لون\s+السماء|غزوه|سوره|تاريخ\s+الدوله)/;
 const MATH_SIGNAL_RE = /\d|(?:عدد|اعداد|جمع|طرح|ضرب|قسمه|كسر|كسور|نسبه|معادله|متباينه|زاويه|مثلث|مربع|مستطيل|دايره|مساحه|محيط|حجم|احتمال|متوسط|وسيط|منوال|داله|مصفوفه|اس|جذر\s+تربيعي|اولي|مضاعف|قاسم|احداثي|ميل|هندسه|قياس|سنتيمتر|متر|كيلو|ريال|ساعه|دقيقه|درجه|ناتج|حاصل|مجموع|فرق|يساوي|اكبر|اصغر|number|equation|angle|area|fraction|sum|product|triangle|circle|percent|ratio|algebra|geometry)/i;
 const COLLOQUIAL_OR_JARGON_RE = /(?:^|\s)(?:الجاز|الايمان\s+البييي|الايتمام\s+البييي|الايتمان\s+البييي)(?:\s|$)/;
@@ -815,11 +826,13 @@ function arConsonantBase(w) {
   return s;
 }
 
-function hasAnswerLeakedInStem(stem, answerKey, explanation) {
+function hasAnswerLeakedInStem(stem, answerKey, explanation, options = []) {
   const sNorm = normAr(stem);
   const aNorm = normAr(answerKey);
   if (!sNorm || !aNorm || MORPHOLOGY_STEM_RE.test(sNorm)) return false;
-  if (/^-?\d+(?:\.\d+)?$/.test(toAsciiDigits(aNorm))) return false;
+  // Numeric / fraction / time / measurement / trig answers are not lexical tautologies
+  if (/\d/.test(toAsciiDigits(answerKey)) || /\b(?:sin|cos|tan|csc|sec|cot|log|ln)\b|[θπ]/i.test(String(answerKey))) return false;
+  if (DIRECTION_AK_RE.test(aNorm)) return false;
 
   // Circular explanation check: "يحتوي الماء على 100% من الماء" / "يتكون الماء من الماء"
   const eNorm = normAr(explanation);
@@ -828,10 +841,32 @@ function hasAnswerLeakedInStem(stem, answerKey, explanation) {
     if (circM && stripArAffix(circM[1]) === stripArAffix(circM[2]) && stripArAffix(circM[1]).length >= 2) return true;
   }
 
-  const akWords = aNorm.split(' ').filter(w => w.length >= 2 && !['في', 'من', 'الي', 'علي', 'عن', 'هو', 'هي', 'ان', 'the', 'of', 'in', 'to', 'and', 'a'].includes(w));
-  if (!akWords.length || akWords.length > 2) return false;
+  // Inline passage / reading comprehension questions legitimately quote the answer inside the passage
+  if (INLINE_PASSAGE_RE.test(String(stem))) return false;
+
   const stemWords = sNorm.split(' ').filter(Boolean);
   const stemStripped = stemWords.map(stripArAffix);
+
+  // If >=2 MCQ options appear in the stem (data set / scenario / food chain / sentence analysis), it is not an answer leak
+  if (Array.isArray(options) && options.length >= 2) {
+    let optMatches = 0;
+    for (const o of options) {
+      const ot = normAr(typeof o === 'object' && o ? (o.text ?? o.label ?? '') : o);
+      if (!ot) continue;
+      const ows = ot.split(' ').filter(w => w.length >= 2 && !['في', 'من', 'الي', 'علي', 'عن', 'هو', 'هي', 'ان', 'فقط', 'دايما'].includes(w));
+      if (!ows.length) continue;
+      const firstBase = stripArAffix(ows[0]);
+      if (firstBase.length >= 2 && stemStripped.some(sw => sw === firstBase || (firstBase.length >= 3 && sw.startsWith(firstBase)))) optMatches++;
+    }
+    if (optMatches >= 2) return false;
+  }
+
+  // Scenario label references (e.g. "النقطة س", "الطبقة س") and proper geographic/mine names ("منجم مهد الذهب")
+  const rawAkWords = aNorm.split(' ').filter(w => w && !['في', 'من', 'الي', 'علي', 'عن', 'هو', 'هي', 'ان', 'the', 'of', 'in', 'to', 'and', 'a'].includes(w));
+  if (rawAkWords.some(w => w.length === 1 && !/\d/.test(w))) return false;
+  const akWords = rawAkWords.filter(w => w.length >= 2 || /\d/.test(w));
+  if (!akWords.length || akWords.length > 2) return false;
+  if (akWords.length === 1 && new RegExp(`(?:منجم|مدينه|جبل|وادي|بحر|نهر|مضيق|جزيره)\\s+(?:\\S+\\s+)?(?:ال)?${stripArAffix(akWords[0])}`).test(sNorm)) return false;
 
   // Trigger only when ALL content words of the short answerKey are leaked in the stem
   let matchedAll = true;
@@ -930,7 +965,7 @@ export function validateQuestionItem(rawItem, spec = {}, opts = {}) {
       const txt = clip(typeof o === 'object' && o ? (o.text ?? o.label) : o, 300);
       if (!txt || PLACEHOLDER_RE.test(txt)) continue;
       const numVal = strict ? parseMathNumber(txt) : null;
-      const key = numVal !== null ? `num:${Math.round(numVal * 1e6)}` : `txt:${normAr(toAsciiDigits(txt))}`;
+      const key = numVal !== null ? `num:${Math.round(numVal * 1e6)}` : `txt:${optionNormKey(txt)}`;
       if (seenNorm.has(key)) dupOpt = true;
       seenNorm.add(key);
       clean.push({id: typeof o === 'object' && o && o.id ? clip(o.id, 32) : `opt_${clean.length + 1}`, text: txt});
@@ -938,7 +973,7 @@ export function validateQuestionItem(rawItem, spec = {}, opts = {}) {
     if (dupOpt) structuralErrors.push('duplicate_options');
     if (clean.length < (strict ? 3 : 2)) structuralErrors.push('invalid_options');
     normalizedOpts = clean;
-    const idx = resolveOptionIndex(rawAk, clean, rawItem);
+    const idx = resolveOptionIndex(rawAk, clean, rawItem, {strict});
     if (idx < 0) structuralErrors.push('missing_answer_key');
     else {
       correctIndex = idx;
@@ -995,8 +1030,10 @@ export function validateQuestionItem(rawItem, spec = {}, opts = {}) {
   for (const e of mathCheck.errors) semanticErrors.push(e);
 
   // 2. Missing stimulus (text or media)
+  const hasInlinePassage = INLINE_PASSAGE_RE.test(stem) && stem.length >= 48;
   const hasTextStimulus = Boolean(
-    (rawItem.passage && (typeof rawItem.passage === 'string' ? rawItem.passage.trim().length >= 12 : String(rawItem.passage.text || rawItem.passage.body || '').trim().length >= 12))
+    hasInlinePassage
+    || (rawItem.passage && (typeof rawItem.passage === 'string' ? rawItem.passage.trim().length >= 12 : String(rawItem.passage.text || rawItem.passage.body || '').trim().length >= 12))
     || rawItem.passageId
     || (spec.sourceText && spec.sourceText.trim().length >= 20)
     || (Array.isArray(spec.passages) && spec.passages.length > 0)
@@ -1007,7 +1044,8 @@ export function validateQuestionItem(rawItem, spec = {}, opts = {}) {
     || (Array.isArray(spec.media) && spec.media.length > 0)
   );
   const sNorm = normAr(stem);
-  if (!hasTextStimulus && TEXT_STIMULUS_REF_RE.test(sNorm)) semanticErrors.push('missing_stimulus');
+  const isPsychometricItemRef = /(?:معامل\s+(?:السهوله|الصعوبه|التمييز)|اجاب\s+\d+\s+طالبا)/.test(sNorm);
+  if (!hasTextStimulus && !isPsychometricItemRef && TEXT_STIMULUS_REF_RE.test(sNorm)) semanticErrors.push('missing_stimulus');
   if (!hasMediaStimulus && MEDIA_STIMULUS_REF_RE.test(sNorm)) semanticErrors.push('missing_stimulus');
 
   // 3. Unsupported proper-name recall without passage
@@ -1018,7 +1056,7 @@ export function validateQuestionItem(rawItem, spec = {}, opts = {}) {
 
   // 4. Tautology / answer-in-stem
   if (rawType !== 'true_false' && !OPEN_KEY_TYPES.has(rawType) && !STRUCTURED_KEY_TYPES.has(rawType) && typeof normalizedAk === 'string') {
-    if (hasAnswerLeakedInStem(stem, normalizedAk, explanation)) {
+    if (hasAnswerLeakedInStem(stem, normalizedAk, explanation, normalizedOpts.length ? normalizedOpts : rawOpts)) {
       semanticErrors.push('answer_in_stem');
       if (normAr(explanation) && /(?:100|هو|من)/.test(normAr(explanation))) semanticErrors.push('tautology');
     }

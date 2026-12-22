@@ -17,6 +17,7 @@ import {parseTeacherIntent} from '../cloudflare/published81/wisaa/wisaa-search-e
 import {parseExternalAiResponse} from '../cloudflare/published81/wisaa/content-engine.mjs';
 import {analyzeItemsAndSkills} from '../cloudflare/published81/wisaa/analytics-engine.mjs';
 import {QUESTION_TYPE_SAMPLES} from '../cloudflare/published81/wisaa/question-samples.mjs';
+import {MODELS as CATALOG_MODELS, fullItem as catalogFullItem, passageById} from '../cloudflare/published81/wisaa/catalog-lib.mjs';
 import {SYNTH_BATCHES, SOUND_ITEMS, UNSOUND_ITEMS} from './fixtures/ai-v7/synthetic-batches.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -206,6 +207,45 @@ await runCheck('AI-03b all 15 sound new items ACCEPTED + all 25 QUESTION_TYPE_SA
   const qts = evaluateAssessmentReadiness(QUESTION_TYPE_SAMPLES);
   assert.equal(qts.criticalErrors.length, 0, `Official samples had critical errors: ${JSON.stringify(qts.criticalErrors)}`);
   return {soundAccepted: `${SOUND_ITEMS.length}/${SOUND_ITEMS.length}`, officialSamplesClean: `${QUESTION_TYPE_SAMPLES.length}/${QUESTION_TYPE_SAMPLES.length}`};
+});
+
+await runCheck('AI-03c full catalog sweep (0 false positives across all 3,194 catalog items + sign/case/remainder/inline-passage edge cases)', async () => {
+  // Explicit verifier R2 edge cases (distinct signs, operators, genetics case, strict fraction equiv, remainder & thousands sep, Scratch sprite)
+  const mSp = normalizeGenerationSpec({subjectId: 'math', types: ['mcq'], count: 1});
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'ما مجموعة حل المعادلة |س| = 3؟', options: ['{3}', '{-3}', '{3, -3}', '{0}'], answerKey: '{3, -3}'}, mSp).valid, true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'قارن بين الكسرين 3/8 و 5/8.', options: ['3/8 > 5/8', '3/8 = 5/8', '3/8 < 5/8', 'لا يمكن المقارنة'], answerKey: '3/8 < 5/8'}, mSp).valid, true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'أي تركيب وراثي يمثل صفة نقية سائدة؟', options: ['AA', 'Aa', 'aa', 'aA'], answerKey: 'AA'}, normalizeGenerationSpec({subjectId: 'science', types: ['mcq'], count: 1})).valid, true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'ما الكسر المكافئ؟', options: ['4/6', '2/3', '1/2', '3/4'], answerKey: '2/3'}, mSp, {strict: true}).criticalErrors.includes('duplicate_options'), true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'حوّل 11/4 إلى عدد كسري.', options: ['2 و1/4', '2 و3/4', '3 و1/4', '4 و1/11'], answerKey: '2 و3/4', explanation: '11 ÷ 4 = 2 والباقي 3.'}, mSp).valid, true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'قدّر مجموع 398 + 604 لأقرب مئة.', options: ['٩٠٠', '١٬٠٠٠', '١٬١٠٠', '١٬٢٠٠'], answerKey: '١٬٠٠٠', explanation: '٤٠٠ + ٦٠٠ = ١٬٠٠٠.'}, mSp).valid, true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'في بيئة البرمجة باللبنات (Scratch)، ما اسم الشخصية التي تنفّذ الأوامر؟', options: ['المجلد', 'الشريحة', 'الكائن (Sprite)', 'الجدول'], answerKey: 'الكائن (Sprite)'}, normalizeGenerationSpec({subjectId: 'digital', types: ['mcq'], count: 1})).valid, true);
+
+  let total = 0;
+  const failures = [];
+  for (const m of CATALOG_MODELS) {
+    const ctx = {subjectId: m.subject, gradeId: m.gradeId, language: m.subject === 'english' || m.subject === 'step_en' ? 'en' : ''};
+    for (const id of (m.items || [])) {
+      const it = catalogFullItem(id, m);
+      if (!it) continue;
+      total++;
+      const opts = Array.isArray(it.o) ? it.o : (Array.isArray(it.options) ? it.options : []);
+      const baseQ = {
+        id: it.id || id, type: it.type || 'mcq', stem: it.q || it.stem || '', options: opts,
+        explanation: it.e || it.explanation || '',
+        passage: it.passage || (it.p ? passageById(it.p) : null),
+        passageId: it.p || it.passageId || null,
+        img: it.img || null, media: it.media || null,
+      };
+      const rIdx = validateQuestionItem({...baseQ, answerKey: Number.isInteger(it.c) ? it.c : it.answerKey}, ctx, {strict: false});
+      if (!rIdx.valid) failures.push({mode: 'idx', id: baseQ.id, errs: rIdx.criticalErrors});
+      if (Number.isInteger(it.c) && opts[it.c] !== undefined) {
+        const rStr = validateQuestionItem({...baseQ, answerKey: opts[it.c]}, ctx, {strict: false});
+        if (!rStr.valid) failures.push({mode: 'str', id: baseQ.id, errs: rStr.criticalErrors});
+      }
+    }
+  }
+  assert.equal(failures.length, 0, `Catalog sweep had ${failures.length} false positives (first 5): ${JSON.stringify(failures.slice(0, 5))}`);
+  return {catalogItemsSwept: total, falsePositives: 0};
 });
 
 // ============================================================================
