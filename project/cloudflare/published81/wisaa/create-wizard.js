@@ -1634,13 +1634,38 @@ var reqTypes = opts.types || (S.aiChooses ? ["mcq", "true_false", "short_answer"
 var reqTopic = String(opts.topic !== void 0 ? opts.topic : topicText() || S.extraTopic || S.topic || subjectLabel() || "").trim();
 var reqSource = String(opts.sourceText !== void 0 ? opts.sourceText : S.sourceText || "").trim();
 if (!reqTopic && !reqSource) reqTopic = "مهارات الفهم والتطبيق";
+var typeQuotas = {};
+if (!S.aiChooses && activeTypes().length) {
+activeTypes().forEach(function(tid) {
+var c = countOf(tid);
+if (c > 0) typeQuotas[tid] = c;
+});
+}
+var reqCount = Math.max(1, Number(opts.count || total() || 6));
+var pinnedQs = Array.isArray(opts.pinnedQuestions) ? opts.pinnedQuestions : (Array.isArray(S.items) ? S.items.filter(function(it) { return it && (it.pinned || it.locked); }) : []);
 var payload = {
-subject: opts.subject !== void 0 ? opts.subject : S.kind === "text" ? "" : subjectLabel(),
+stage: opts.stage !== void 0 ? opts.stage : (S.stage || ""),
 grade: opts.grade !== void 0 ? opts.grade : S.kind === "text" ? "" : gradeLabel(),
+gradeId: opts.gradeId !== void 0 ? opts.gradeId : (S.kind === "text" ? "" : gradeId()),
+subject: opts.subject !== void 0 ? opts.subject : S.kind === "text" ? "" : subjectLabel(),
+subjectId: opts.subjectId !== void 0 ? opts.subjectId : (S.kind === "text" ? "" : S.subject || ""),
+semester: opts.semester !== void 0 ? opts.semester : (S.term || null),
+period: opts.period !== void 0 ? opts.period : (S.print && S.print.period ? S.print.period : null),
+track: opts.track !== void 0 ? opts.track : (S.trackId || ""),
+unitIds: opts.unitIds !== void 0 ? opts.unitIds : (Array.isArray(S.units) && S.units.length ? S.units.slice() : []),
+skills: opts.skills !== void 0 ? opts.skills : (Array.isArray(S.skills) && S.skills.length ? S.skills.slice() : []),
+examType: opts.examType !== void 0 ? opts.examType : (S.preset || (S.promptIntent && S.promptIntent.examType) || ""),
 topic: reqTopic,
 sourceText: reqSource,
-count: Math.max(3, Math.min(20, Number(opts.count || total() || 6))),
-types: reqTypes
+count: reqCount,
+types: reqTypes,
+typeQuotas: Object.keys(typeQuotas).length ? typeQuotas : void 0,
+totalPoints: opts.totalPoints !== void 0 ? opts.totalPoints : (Number(S.print && S.print.total) > 0 ? Number(S.print.total) : (weightedTotalPoints() || void 0)),
+durationMinutes: opts.durationMinutes !== void 0 ? opts.durationMinutes : parseDurationMinutes(S.print && S.print.duration, 45),
+formCount: opts.formCount !== void 0 ? opts.formCount : (Number(S.print && S.print.forms) || 1),
+includeKey: S.print ? S.print.keyStyle !== "none" : true,
+pinnedQuestions: pinnedQs.length ? pinnedQs : void 0,
+operationId: opts.operationId || ("cw_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8))
 };
 var r = await api("/api/wisaa/content/generate", payload, ctrl ? { signal: ctrl.signal } : {});
 if (r.aborted) {
@@ -1648,9 +1673,14 @@ showInlineStatus(statusEl, "تم إلغاء التوليد — مسودتك لم
 return;
 }
 var list = r.ok && r.data ? Array.isArray(r.data.questions) ? r.data.questions : Array.isArray(r.data.items) ? r.data.items : [] : [];
+S.genSpec = r.data && r.data.spec || null;
+S.genDraft = r.data && r.data.draft || null;
+S.genQuality = r.data && r.data.quality || null;
+S.genProvider = r.data && r.data.provider || null;
+S.exportReady = Boolean(r.data && r.data.exportReady);
 if (!r.ok || !list.length) {
 var retryAi = h("button", { type: "button", class: "cw-btn cw-btn--sm cw-status-act", onclick: function() { generateInApp(btn, statusEl, opts); } }, "إعادة المحاولة");
-showInlineStatus(statusEl, r.message || "تعذر توليد الأسئلة حاليًا؛ يمكنك اللصق أو التجميع من البنك.", true, [retryAi]);
+showInlineStatus(statusEl, (r.data && r.data.note) || r.message || "تعذر توليد الأسئلة حاليًا؛ يمكنك اللصق أو التجميع من البنك.", true, [retryAi]);
 return;
 }
 S.items = list.map(function(q, idx) {
