@@ -173,17 +173,52 @@ for (const m of rawModels) {
     items[iid] = tuple;
   });
 
+  // KEY-01 build-time guardrails across ALL 167 models (not only curriculumMeta models):
+  // zero cyclic/periodic patterns (from any start index), zero runs >= 3, zero dominant-letter skew >= 50%,
+  // distinct key vectors across all finals, and zero extreme option-length giveaways on finals.
+  const keys = (m.items || []).map(x => Number(x.c));
+  if (keys.length >= 5) {
+    const cycFwd = keys.every((e, k, a) => e === (a[0] + k) % 4);
+    const cycBwd = keys.every((e, k, a) => e === ((a[0] - k) % 4 + 4) % 4);
+    const periodic = [1, 2, 3, 4].some(p => keys.length >= Math.max(5, p + 2) && keys.every((e, k, a) => e === a[k % p]));
+    if (cycFwd || cycBwd || periodic) {
+      errors.push(`${ctx}: cyclic/periodic answer key sequence detected (${keys.join('')})`);
+    }
+    let bestRun = 1;
+    let curRun = 1;
+    for (let k = 1; k < keys.length; k++) {
+      curRun = keys[k] === keys[k - 1] ? curRun + 1 : 1;
+      if (curRun > bestRun) bestRun = curRun;
+    }
+    if (bestRun >= 3) errors.push(`${ctx}: answer-key run length ${bestRun} >= 3 (${keys.join('')})`);
+    const keyCounts = [0, 0, 0, 0];
+    keys.forEach(k => { if (k >= 0 && k < 4) keyCounts[k]++; });
+    if (Math.max(...keyCounts) / keys.length >= 0.5) {
+      errors.push(`${ctx}: dominant-letter skew (${keyCounts.join('/')})`);
+    }
+  }
+  if (m.examType === 'final') {
+    const keySig = keys.join(',');
+    if (seenKeySigs.has(keySig)) errors.push(`${ctx}: duplicates final answer-key template of ${seenKeySigs.get(keySig)}`);
+    else seenKeySigs.set(keySig, m.id);
+    let longestCnt = 0;
+    for (const it of (m.items || [])) {
+      const lens = (it.o || []).map(x => String(x || '').trim().length);
+      const cl = lens[it.c] || 0;
+      const mx = Math.max(...lens);
+      const avgO = lens.filter((_, j) => j !== it.c).reduce((a, b) => a + b, 0) / Math.max(1, lens.length - 1);
+      if (cl === mx && lens.filter(x => x === mx).length === 1) longestCnt++;
+      if (avgO > 0 && cl >= avgO * 1.6 && cl >= 20) {
+        errors.push(`${ctx}: extreme option-length cue (${cl} vs avg ${avgO.toFixed(1)}) on "${String(it.o[it.c]).slice(0, 40)}"`);
+      }
+    }
+    if ((m.items || []).length >= 5 && longestCnt / m.items.length >= 0.6) {
+      errors.push(`${ctx}: strictly-longest correct answer skew (${longestCnt}/${m.items.length})`);
+    }
+  }
   if (m.curriculumMeta) {
     const mv = validateMapEntry({...m.curriculumMeta, _inline: true});
     if (!mv.ok) errors.push(`${ctx}: invalid model curriculumMeta (${mv.errors.join(',')})`);
-    // Enforce non-cyclic balanced & distinct keys across all newly authored semester-verified models
-    const keys = (m.items || []).map(x => Number(x.c));
-    if (keys.length >= 5 && keys.every((e, k, a) => e === (a[0] + k) % 4)) {
-      errors.push(`${ctx}: cyclic answer key sequence detected`);
-    }
-    const keySig = keys.join(',');
-    if (seenKeySigs.has(keySig)) errors.push(`${ctx}: duplicates answer-key template of ${seenKeySigs.get(keySig)}`);
-    else seenKeySigs.set(keySig, m.id);
   }
 
   const pairMeta = PAIRED_FORM_A_MAP[m.id] || null;
