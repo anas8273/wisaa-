@@ -133,23 +133,26 @@ const AR_INDIC_RUN_RE = /[\u0660-\u0669]+(?:[٬,][\u0660-\u0669]{3}(?![\u0660-\u
 const W_BND = `A-Za-z0-9_${AD}`;
 
 // Scientific, chemical, physics-unit, and spreadsheet tokens (strictly linear, bounded quantifiers -> zero ReDoS).
-const SI_UNIT = `(?:kg·m\\/s[²³]?|m\\/s[²³]?|km\\/h|g\\/mol|mol\\/L|kg\\/m³|m·s[${SUP}]+|mol|kg|mg|km|cm|mm|mL|Hz|kPa|Pa|eV|kJ|m|g|s|N|J|W|V|A|L|K|Ω)`;
-const CHEM_SP = `(?:[0-9]{1,3})?(?:[${SS}]{1,6})?[A-Z][a-z]?(?:[${SS}]{1,4})?(?:(?:[A-Z][a-z]?|\\([A-Za-z${SS}]{1,12}\\))(?:[${SS}]{1,4})?){0,8}`;
+const ANY_SUP = `(?:[${SUP}]+|\\^[±−-]?[0-9]+)`;
+const SI_UNIT = `(?:kg·m\\/s(?:[²³]|\\^[23])?|m\\/s(?:[²³]|\\^[23])?|km\\/h|kJ\\/mol|J\\/mol|g\\/mol|mol\\/L|kg\\/m(?:³|\\^3)|m·s${ANY_SUP}|°[CF]|mol|kg|mg|km|cm|mm|mL|Hz|kPa|Pa|eV|kJ|m|g|s|N|J|W|V|A|L|K|Ω)`;
+const CHEM_STATE = '(?:\\((?:aq|s|l|g)\\))?';
+const CHEM_SP = `(?:[0-9]{1,3})?(?:[${SS}]{1,6})?[A-Z][a-z]?(?:[${SS}]{1,4})?(?:(?:[A-Z][a-z]?|\\([A-Za-z${SS}]{1,12}\\))(?:[${SS}]{1,4})?){0,8}${CHEM_STATE}`;
 const CHEM_RXN = `${CHEM_SP}(?:\\s*\\+\\s*${CHEM_SP}){0,4}\\s*[→⇌↔⇄]\\s*${CHEM_SP}(?:\\s*\\+\\s*${CHEM_SP}){0,4}`;
-const CHEM_SPEC = `(?:[${SS}]{1,6}[A-Z][a-z]?|[0-9]{1,3}[A-Z][a-z]?(?:[${SS}]{1,4})?(?:[A-Z][a-z]?(?:[${SS}]{1,4})?){0,5}|[A-Z][a-z]?\\([A-Za-z${SS}]{1,12}\\)[${SS}]{1,4}|[A-Z][a-z]?(?:[${SS}]{1,4})(?:(?:[A-Z][a-z]?|\\([A-Za-z${SS}]{1,12}\\))(?:[${SS}]{1,4})?){0,6}|(?:[A-Z][a-z]?){1,6}[${SS}]{1,4}(?:[A-Z][a-z]?(?:[${SS}]{1,4})?){0,4})`;
+const CHEM_SPEC = `(?:[${SS}]{1,6}[A-Z][a-z]?|[0-9]{1,3}[A-Z][a-z]?(?:[${SS}]{1,4})?(?:(?:[A-Z][a-z]?|\\([A-Za-z${SS}]{1,12}\\))(?:[${SS}]{1,4})?){0,6}|[A-Z][a-z]?\\([A-Za-z${SS}]{1,12}\\)[${SS}]{1,4}|[A-Z][a-z]?(?:[${SS}]{1,4})(?:(?:[A-Z][a-z]?|\\([A-Za-z${SS}]{1,12}\\))(?:[${SS}]{1,4})?){0,6}|(?:[A-Z][a-z]?){1,6}[${SS}]{1,4}(?:(?:[A-Z][a-z]?|\\([A-Za-z${SS}]{1,12}\\))(?:[${SS}]{1,4})?){0,4})${CHEM_STATE}`;
 const EXCEL_TOK = `(?:=[A-Za-z]{2,16}(?:\\([A-Za-z0-9_:$.,;+\\-*\\/\\s=<>!"']{1,48}\\))?|[A-Za-z]{2,16}\\([A-Za-z]{1,3}[0-9]{1,4}:[A-Za-z]{1,3}[0-9]{1,4}\\))`;
 const CELL_REF = `(?<![${W_BND}])[A-Z]{1,2}[1-9][0-9]{0,3}(?::[A-Z]{1,2}[1-9][0-9]{0,3})?(?![${W_BND}])`;
-const SCI_ASSIGN = `(?<![${W_BND}])[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[${SUP}]?\\s*[=≈∝]\\s*[±−-]?[0-9]+(?:\\.[0-9]+)?(?:\\/[A-Za-z0-9${SUP}]+|\\s*[×·]\\s*10[${SUP}]+)?(?:\\s*,\\s*[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[${SUP}]?\\s*[=≈∝]\\s*[±−-]?[0-9]+(?:\\.[0-9]+)?){0,4}(?:\\s*${SI_UNIT})?(?![A-Za-z0-9_\\/])`;
-const SCI_NOT = `(?<![${W_BND}])(?:[±−-]?[0-9]+(?:\\.[0-9]+)?\\s*[×·]\\s*)?10[${SUP}]+(?:\\s*${SI_UNIT})?(?![A-Za-z0-9_])`;
+const SCI_ASSIGN = `(?<![${W_BND}])Δ?[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[${SUP}]?\\s*[=≈∝]\\s*[±−-]?[0-9]+(?:\\.[0-9]+)?(?:\\/[A-Za-z0-9${SUP}]+|\\s*[×·]\\s*10${ANY_SUP})?(?:\\s*,\\s*Δ?[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[${SUP}]?\\s*[=≈∝]\\s*[±−-]?[0-9]+(?:\\.[0-9]+)?){0,4}(?:\\s*${SI_UNIT})?(?![A-Za-z0-9_\\/])`;
+const SCI_NOT = `(?<![${W_BND}])(?:[±−-]?[0-9]+(?:\\.[0-9]+)?\\s*[×·]\\s*)?10${ANY_SUP}(?:\\s*${SI_UNIT})?(?![A-Za-z0-9_])`;
+const SCI_CARET = `(?<![${W_BND}])[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?\\^[±−-]?[0-9]+(?:\\s*[×·÷\\/+−\\-=≈]\\s*(?:[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?${ANY_SUP}?|[0-9]+(?:\\.[0-9]+)?${ANY_SUP}?)){0,6}(?![A-Za-z0-9_])`;
 const SCI_QTY = `(?<![${W_BND}])[±−-]?[0-9]+(?:\\.[0-9]+)?\\s*${SI_UNIT}(?![A-Za-z0-9_])`;
-const SCI_UNIT_ONLY = `(?<![${W_BND}])(?:kg·m\\/s[²³]?|m\\/s[²³]?|km\\/h|g\\/mol|mol\\/L|kg\\/m³|m·s[${SUP}]+)(?![A-Za-z0-9_])`;
-const SCI_VAR_EQ = `(?<![${W_BND}])[A-Za-zμµ]_[A-Za-z0-9]{1,2}[${SUP}]?(?:\\s*[=≈∝+−\\-×÷·\\/]\\s*(?:[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[${SUP}]?|[0-9]+(?:\\.[0-9]+)?(?:\\s*${SI_UNIT})?|\\([^()]{1,24}\\))){1,6}(?![A-Za-z0-9_])`;
+const SCI_UNIT_ONLY = `(?<![${W_BND}])(?:kg·m\\/s(?:[²³]|\\^[23])?|m\\/s(?:[²³]|\\^[23])?|km\\/h|kJ\\/mol|J\\/mol|g\\/mol|mol\\/L|kg\\/m(?:³|\\^3)|m·s${ANY_SUP})(?![A-Za-z0-9_])`;
+const SCI_VAR_EQ = `(?<![${W_BND}])Δ?[A-Za-zμµ]_[A-Za-z0-9]{1,2}[${SUP}]?(?:\\s*[=≈∝+−\\-×÷·\\/]\\s*(?:Δ?[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[${SUP}]?|[0-9]+(?:\\.[0-9]+)?(?:\\s*${SI_UNIT})?|\\([^()]{1,24}\\))){1,6}(?![A-Za-z0-9_])`;
 const TECH_PATH_MAIL = `(?:[A-Za-z]:\\\\[^\\s<>()"'،؛]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+)`;
 const TECH_CODE = `(?<![${W_BND}])(?:\\d{4}-\\d{2}-\\d{2}|[${DG}]{4}\\/[${DG}]{1,2}\\/[${DG}]{1,2}|[${DG}]{1,2}\\/[${DG}]{1,2}\\/[${DG}]{4}|[A-Za-z]{2,12}-[A-Za-z0-9_-]*\\d[A-Za-z0-9_-]*|[A-Za-z]{2,12}_[A-Za-z0-9_]+|v\\d+(?:\\.\\d+)+)(?![${W_BND}])`;
 
 const SUB_MAP = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', '₊': '+', '₋': '−' };
 const SUP_MAP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−' };
-const HAS_SS_OR_PHYS_SUB_RE = new RegExp(`[${SS}]|(?<![A-Za-z0-9_])[A-Za-zμµ]_[A-Za-z0-9]{1,2}(?![A-Za-z0-9_])`);
+const HAS_SS_OR_PHYS_SUB_RE = new RegExp(`[${SS}]|\\^[±−-]?[0-9]+|(?<![A-Za-z0-9_])[A-Za-zμµ]_[A-Za-z0-9]{1,2}(?![A-Za-z0-9_])`);
 const STRICT_CODE_RE = new RegExp(`^(?:${TECH_CODE}|${TECH_PATH_MAIL}|${EXCEL_TOK})$`);
 
 // Capturing group indices 1..9 MUST remain stable for wisaa-shell.js CLIENT_MATH_INIT compatibility!
@@ -157,7 +160,7 @@ const STRICT_CODE_RE = new RegExp(`^(?:${TECH_CODE}|${TECH_PATH_MAIL}|${EXCEL_TO
 // Group 4: binary math expr; Group 5: fraction; Group 6: tuple/coord; Group 7: paren/func/sqrt; Group 8: ineq; Group 9: signed/exp/deg.
 const MATH_CORE_PARTS = [
   '(https?:\\/\\/[^\\s<>()\\[\\]"\'،؛]+)',
-  `(${TECH_PATH_MAIL}|${EXCEL_TOK}|${CHEM_RXN}|${SCI_VAR_EQ}|${SCI_ASSIGN}|${SCI_NOT}|${SCI_QTY}|${SCI_UNIT_ONLY}|${CHEM_SPEC}|${CELL_REF}|${TECH_CODE})`,
+  `(${TECH_PATH_MAIL}|${EXCEL_TOK}|${CHEM_RXN}|${SCI_VAR_EQ}|${SCI_ASSIGN}|${SCI_NOT}|${SCI_CARET}|${SCI_QTY}|${SCI_UNIT_ONLY}|${CHEM_SPEC}|${CELL_REF}|${TECH_CODE})`,
   '((?:[A-Za-z][A-Za-z0-9_]*\\s*=\\s*)?\\[\\s*\\[[^\\[\\]]+\\](?:\\s*,\\s*\\[[^\\[\\]]+\\])+\\s*\\])',
   `(${MATH_ATOM}(?:\\s*${BIN_OP}\\s*${MATH_ATOM})+)`,
   `(${FRAC_ATOM})`,
@@ -176,15 +179,16 @@ const MATH_TOKEN_RE = new RegExp([
 export function splitSciSegments(str) {
   const s = String(str ?? '');
   const segs = [];
-  const re = new RegExp(`([${SUB}]+)|([${SUP}]+)|(?<![A-Za-z0-9_])([A-Za-zμµ])_([A-Za-z0-9]{1,2})(?![A-Za-z0-9_])`, 'g');
+  const re = new RegExp(`([${SUB}]+)|([${SUP}]+)|\\^([±−-]?[0-9]+)|(?<![A-Za-z0-9_])([A-Za-zμµ])_([A-Za-z0-9]{1,2})(?![A-Za-z0-9_])`, 'g');
   let last = 0, m;
   while ((m = re.exec(s)) !== null) {
     if (m.index > last) segs.push({ kind: 'base', text: s.slice(last, m.index) });
     if (m[1]) segs.push({ kind: 'sub', text: m[1].replace(/./gu, ch => SUB_MAP[ch] ?? ch) });
     else if (m[2]) segs.push({ kind: 'sup', text: m[2].replace(/./gu, ch => SUP_MAP[ch] ?? ch) });
-    else if (m[3] && m[4]) {
-      segs.push({ kind: 'base', text: m[3] });
-      segs.push({ kind: 'sub', text: m[4] });
+    else if (m[3]) segs.push({ kind: 'sup', text: m[3].replace(/-/g, '−') });
+    else if (m[4] && m[5]) {
+      segs.push({ kind: 'base', text: m[4] });
+      segs.push({ kind: 'sub', text: m[5] });
     }
     last = m.index + m[0].length;
   }
@@ -197,7 +201,7 @@ export function splitSciSegments(str) {
  * inside chemical equations, formulas, physics quantities/SI units, scientific notation, spreadsheet formulas,
  * cell references, Latin variable equations, URLs, and technical codes!
  */
-const SCI_KEEP_WESTERN_RE = new RegExp(`[A-Za-zμµ→⇌↔⇄${SS}]`);
+const SCI_KEEP_WESTERN_RE = new RegExp(`[A-Za-zμµΔ→⇌↔⇄^${SS}]`);
 
 export function localizeDigitsSmart(text, mode) {
   const s = String(text ?? '');

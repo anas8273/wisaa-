@@ -1047,9 +1047,14 @@ const allocateSectionMarks = (secs, totalMarks) => {
     return m;
   });
 };
-const INTERNAL_ID_RE = /\b(?:cv_asm|rj|asm|ver|op)_[A-Za-z0-9_-]{4,}\b/g;
-const stripInternalIds = s => String(s ?? '').replace(/\s*[·|—-]\s*(?:معرّف النسخة\s*:\s*)?(?:cv_asm|rj|asm|ver|op)_[A-Za-z0-9_-]{4,}/g, '').replace(INTERNAL_ID_RE, '').replace(/\s{2,}/g, ' ').trim();
-const isInternalId = id => /^(?:cv_asm|rj|asm|ver|op)_[A-Za-z0-9_-]{4,}$/i.test(String(id || '').trim());
+const INTERNAL_ID_RE = /\b(?:cv_asm|rj|asm|ver|op)_[A-Za-z0-9_-]+\b/g;
+const stripInternalIds = s => String(s ?? '')
+  .replace(/(?:^|\s*[·|—-]\s*)(?:معرّف النسخة\s*:\s*)?(?:cv_asm|rj|asm|ver|op)_[A-Za-z0-9_-]+/g, '')
+  .replace(/(?:معرّف النسخة\s*:\s*)?\b(?:cv_asm|rj|asm|ver|op)_[A-Za-z0-9_-]+\b/g, '')
+  .replace(/^[\s·|—-]+|[\s·|—-]+$/g, '')
+  .replace(/\s{2,}/g, ' ')
+  .trim();
+const isInternalId = id => /^(?:cv_asm|rj|asm|ver|op)_[A-Za-z0-9_-]+$/i.test(String(id || '').trim());
 const pairTagObj = (id, lbl) => {
   const cleanId = id && !isInternalId(id) ? String(id) : '';
   return { id: cleanId, lbl: String(lbl || 'أ') };
@@ -1763,6 +1768,8 @@ function renderExamFormsDocx({
   title = 'ورقة أسئلة', metaLine = '', modelId = '', forms = [], opts = {},
   svgByPath = null, passageLookup = null, footerNote = '', brandLogoSvg = WISAA_MONO_PRINT_SVG,
 }, inPlaceKey = false) {
+  title = stripInternalIds(title) || 'ورقة أسئلة';
+  metaLine = stripInternalIds(metaLine);
   const env = examEnv(opts, forms, metaLine);
   const { isSaudi, usable, isLtr, letters, num, fmtMark, D, pal, totalMarks, font, csFont } = env;
   const tpl = opts.tpl === 'worksheet' || opts.tpl === 'booklet' ? opts.tpl : 'exam';
@@ -1939,6 +1946,8 @@ export function buildExamKeyDocx({
   contentStatus = 'مفتاح إجابة — للمعلم فقط', templateOrigin = 'بنك وِساع', approvalStatus = 'للاستخدام المدرسي الداخلي',
   footerNote = '', brandLogoSvg = WISAA_MONO_PRINT_SVG,
 } = {}) {
+  title = stripInternalIds(title) || 'مفتاح الإجابة';
+  metaLine = stripInternalIds(metaLine);
   if (isInPlaceOpt(opts)) {
     return renderExamFormsDocx({ title, metaLine, modelId, forms, opts, svgByPath, passageLookup, footerNote, brandLogoSvg }, true);
   }

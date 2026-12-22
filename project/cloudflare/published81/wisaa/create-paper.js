@@ -116,11 +116,32 @@ function cleanFormLabel(raw, isLtr) {
 }
 var SCI_SUB_MAP = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "₊": "+", "₋": "−" };
 var SCI_SUP_MAP = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁺": "+", "⁻": "−" };
-var SCI_KEEP_RE = /[A-Za-zμµ→⇌↔⇄₀₁₂₃₄₅₆₇₈₉₊₋⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/;
-var SCI_SPAN_RE = /(?:https?:\/\/[^\s<>()\[\]"'،؛]+|[A-Za-z]:\\[^\s<>()"'،؛]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+|=[A-Za-z]{2,16}(?:\([A-Za-z0-9_:$.,;+\-*\/\s]{1,40}\))?|[A-Za-z]{2,16}\([A-Za-z]{1,3}[0-9]{1,4}:[A-Za-z]{1,3}[0-9]{1,4}\)|(?:[0-9]{1,3})?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,6})?[A-Z][a-z]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4})?(?:[A-Z][a-z]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4})?){0,5}(?:\s*\+\s*(?:[0-9]{1,3})?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,6})?[A-Z][a-z]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4})?(?:[A-Z][a-z]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4})?){0,5}){0,4}\s*[→⇌↔⇄]\s*(?:[0-9]{1,3})?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,6})?[A-Z][a-z]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4})?(?:[A-Z][a-z]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4})?){0,5}(?:\s*\+\s*(?:[0-9]{1,3})?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,6})?[A-Z][a-z]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4})?(?:[A-Z][a-z]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4})?){0,5}){0,4}|[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]?\s*[=≈∝]\s*[±−-]?[0-9]+(?:\.[0-9]+)?(?:\/[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+|\s*[×·]\s*10[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)?(?:\s*,\s*[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]?\s*[=≈∝]\s*[±−-]?[0-9]+(?:\.[0-9]+)?){0,4}(?:\s*(?:kg·m\/s[²³]?|m\/s[²³]?|km\/h|g\/mol|mol\/L|kg\/m³|m·s[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+|mol|kg|mg|km|cm|mm|mL|Hz|kPa|Pa|eV|kJ|m|g|s|N|J|W|V|A|L|K|Ω))?|(?:[±−-]?[0-9]+(?:\.[0-9]+)?\s*[×·]\s*)?10[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+(?:\s*(?:m\/s[²³]?|g\/mol|mol|kg|g|m|s|N|J|W))?|[±−-]?[0-9]+(?:\.[0-9]+)?\s*(?:kg·m\/s[²³]?|m\/s[²³]?|km\/h|g\/mol|mol\/L|kg\/m³|m·s[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+|mol|kg|mg|km|cm|mm|mL|Hz|kPa|Pa|eV|kJ|m|g|s|N|J|W|V|A|L|K|Ω)(?![A-Za-z0-9_])|(?:kg·m\/s[²³]?|m\/s[²³]?|km\/h|g\/mol|mol\/L|kg\/m³|m·s[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)|(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,6}[A-Z][a-z]?|[0-9]{1,3}[A-Z][a-z]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4})?(?:[A-Z][a-z]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4})?){0,5}|[A-Z][a-z]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4})(?:[A-Z][a-z]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4})?){0,6}|(?:[A-Z][a-z]?){1,6}[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4}(?:[A-Z][a-z]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]{1,4})?){0,4})|\b[A-Z]{1,2}[1-9][0-9]{0,3}(?::[A-Z]{1,2}[1-9][0-9]{0,3})?\b|\b[A-Za-z]{2,12}-[A-Za-z0-9_-]*\d[A-Za-z0-9_-]*\b)/g;
-var INTERNAL_ID_STRIP_RE = /\s*[·|—-]\s*(?:معرّف النسخة\s*:\s*)?(?:cv_asm|rj|asm|ver|op)_[A-Za-z0-9_-]{4,}|\b(?:cv_asm|rj|asm|ver|op)_[A-Za-z0-9_-]{4,}\b/g;
+var _SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻", _SUB = "₀₁₂₃₄₅₆₇₈₉₊₋", _SS = _SUP + _SUB;
+var _ANY_SUP = "(?:[" + _SUP + "]+|\\^[±−-]?[0-9]+)";
+var _SI = "(?:kg·m\\/s(?:[²³]|\\^[23])?|m\\/s(?:[²³]|\\^[23])?|km\\/h|kJ\\/mol|J\\/mol|g\\/mol|mol\\/L|kg\\/m(?:³|\\^3)|m·s" + _ANY_SUP + "|°[CF]|mol|kg|mg|km|cm|mm|mL|Hz|kPa|Pa|eV|kJ|m|g|s|N|J|W|V|A|L|K|Ω)";
+var _CST = "(?:\\((?:aq|s|l|g)\\))?";
+var _CSP = "(?:[0-9]{1,3})?(?:[" + _SS + "]{1,6})?[A-Z][a-z]?(?:[" + _SS + "]{1,4})?(?:(?:[A-Z][a-z]?|\\([A-Za-z" + _SS + "]{1,12}\\))(?:[" + _SS + "]{1,4})?){0,8}" + _CST;
+var _CRXN = _CSP + "(?:\\s*\\+\\s*" + _CSP + "){0,4}\\s*[→⇌↔⇄]\\s*" + _CSP + "(?:\\s*\\+\\s*" + _CSP + "){0,4}";
+var _CSPEC = "(?:[" + _SS + "]{1,6}[A-Z][a-z]?|[0-9]{1,3}[A-Z][a-z]?(?:[" + _SS + "]{1,4})?(?:(?:[A-Z][a-z]?|\\([A-Za-z" + _SS + "]{1,12}\\))(?:[" + _SS + "]{1,4})?){0,6}|[A-Z][a-z]?\\([A-Za-z" + _SS + "]{1,12}\\)[" + _SS + "]{1,4}|[A-Z][a-z]?(?:[" + _SS + "]{1,4})(?:(?:[A-Z][a-z]?|\\([A-Za-z" + _SS + "]{1,12}\\))(?:[" + _SS + "]{1,4})?){0,6}|(?:[A-Z][a-z]?){1,6}[" + _SS + "]{1,4}(?:(?:[A-Z][a-z]?|\\([A-Za-z" + _SS + "]{1,12}\\))(?:[" + _SS + "]{1,4})?){0,4})" + _CST;
+var _EXCEL = "(?:=[A-Za-z]{2,16}(?:\\([A-Za-z0-9_:$.,;+\\-*\\/\\s=<>!\"']{1,48}\\))?|[A-Za-z]{2,16}\\([A-Za-z]{1,3}[0-9]{1,4}:[A-Za-z]{1,3}[0-9]{1,4}\\))";
+var _SASSIGN = "Δ?[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[" + _SUP + "]?\\s*[=≈∝]\\s*[±−-]?[0-9]+(?:\\.[0-9]+)?(?:\\/[A-Za-z0-9" + _SUP + "]+|\\s*[×·]\\s*10" + _ANY_SUP + ")?(?:\\s*,\\s*Δ?[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[" + _SUP + "]?\\s*[=≈∝]\\s*[±−-]?[0-9]+(?:\\.[0-9]+)?){0,4}(?:\\s*" + _SI + ")?(?![A-Za-z0-9_\\/])";
+var _SNOT = "(?:[±−-]?[0-9]+(?:\\.[0-9]+)?\\s*[×·]\\s*)?10" + _ANY_SUP + "(?:\\s*" + _SI + ")?(?![A-Za-z0-9_])";
+var _SCARET = "[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?\\^[±−-]?[0-9]+(?:\\s*[×·÷\\/+−\\-=≈]\\s*(?:[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?" + _ANY_SUP + "?|[0-9]+(?:\\.[0-9]+)?" + _ANY_SUP + "?)){0,6}(?![A-Za-z0-9_])";
+var _SQTY = "[±−-]?[0-9]+(?:\\.[0-9]+)?\\s*" + _SI + "(?![A-Za-z0-9_])";
+var _SUNIT = "(?:kg·m\\/s(?:[²³]|\\^[23])?|m\\/s(?:[²³]|\\^[23])?|km\\/h|kJ\\/mol|J\\/mol|g\\/mol|mol\\/L|kg\\/m(?:³|\\^3)|m·s" + _ANY_SUP + ")(?![A-Za-z0-9_])";
+var _SVAREQ = "Δ?[A-Za-zμµ]_[A-Za-z0-9]{1,2}[" + _SUP + "]?(?:\\s*[=≈∝+−\\-×÷·\\/]\\s*(?:Δ?[A-Za-zμµ](?:_[A-Za-z0-9]{1,2})?[" + _SUP + "]?|[0-9]+(?:\\.[0-9]+)?(?:\\s*" + _SI + ")?|\\([^()]{1,24}\\))){1,6}(?![A-Za-z0-9_])";
+var SCI_KEEP_RE = /[A-Za-zμµΔ→⇌↔⇄^₀₁₂₃₄₅₆₇₈₉₊₋⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/;
+var SCI_SPAN_RE = new RegExp("(?:" + [
+  "https?:\\/\\/[^\\s<>()\\[\\]\"'،؛]+",
+  "[A-Za-z]:\\\\[^\\s<>()\"'،؛]+",
+  "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+",
+  _EXCEL, _CRXN, _SVAREQ, _SASSIGN, _SNOT, _SCARET, _SQTY, _SUNIT, _CSPEC,
+  "\\b[A-Z]{1,2}[1-9][0-9]{0,3}(?::[A-Z]{1,2}[1-9][0-9]{0,3})?\\b",
+  "\\b[A-Za-z]{2,12}-[A-Za-z0-9_-]*\\d[A-Za-z0-9_-]*\\b"
+].join("|") + ")", "g");
+var INTERNAL_ID_STRIP_RE = /(?:^|\s*[·|—-]\s*)(?:معرّف النسخة\s*:\s*)?(?:cv_asm|rj|asm|ver|op)_[A-Za-z0-9_-]+|(?:معرّف النسخة\s*:\s*)?\b(?:cv_asm|rj|asm|ver|op)_[A-Za-z0-9_-]+\b/g;
 function stripInternalIds(s) {
-  return String(s == null ? "" : s).replace(INTERNAL_ID_STRIP_RE, "").replace(/\s{2,}/g, " ").trim();
+  return String(s == null ? "" : s).replace(INTERNAL_ID_STRIP_RE, "").replace(/^[\s·|—-]+|[\s·|—-]+$/g, "").replace(/\s{2,}/g, " ").trim();
 }
 function digits(v, mode) {
   var s = String(v);
@@ -571,7 +592,11 @@ function buildMonoBrandEl() {
 }
 function appendSciInnerDom(target, val) {
   var s = String(val == null ? "" : val);
-  var re = /([₀₁₂₃₄₅₆₇₈₉₊₋]+)|([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)|(?<![A-Za-z0-9_])([A-Za-zμµ])_([A-Za-z0-9]{1,2})(?![A-Za-z0-9_])/g;
+  if (s.charAt(0) === "=") {
+    target.appendChild(document.createTextNode(s));
+    return;
+  }
+  var re = /([₀₁₂₃₄₅₆₇₈₉₊₋]+)|([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)|\^([±−-]?[0-9]+)|(?<![A-Za-z0-9_])([A-Za-zμµ])_([A-Za-z0-9]{1,2})(?![A-Za-z0-9_])/g;
   var last = 0, m;
   while ((m = re.exec(s)) !== null) {
     if (m.index > last) target.appendChild(document.createTextNode(s.slice(last, m.index)));
@@ -583,9 +608,11 @@ function appendSciInnerDom(target, val) {
       var supTxt = "";
       for (var j = 0; j < m[2].length; j++) supTxt += SCI_SUP_MAP[m[2][j]] || m[2][j];
       target.appendChild(el("sup", "", supTxt));
-    } else if (m[3] && m[4]) {
-      target.appendChild(document.createTextNode(m[3]));
-      target.appendChild(el("sub", "", m[4]));
+    } else if (m[3]) {
+      target.appendChild(el("sup", "", m[3].replace(/-/g, "−")));
+    } else if (m[4] && m[5]) {
+      target.appendChild(document.createTextNode(m[4]));
+      target.appendChild(el("sub", "", m[5]));
     }
     last = m.index + m[0].length;
   }
@@ -594,7 +621,7 @@ function appendSciInnerDom(target, val) {
 function appendMathPlain(parent, str, ltrPara) {
   if (!str) return;
   if (ltrPara && !/\[\s*\[/.test(str)) {
-    if (/[₀₁₂₃₄₅₆₇₈₉₊₋⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]|(?<![A-Za-z0-9_])[A-Za-zμµ]_[A-Za-z0-9]{1,2}(?![A-Za-z0-9_])/.test(str)) {
+    if (/[₀₁₂₃₄₅₆₇₈₉₊₋⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]|\^[±−-]?[0-9]+|(?<![A-Za-z0-9_])[A-Za-zμµ]_[A-Za-z0-9]{1,2}(?![A-Za-z0-9_])/.test(str)) {
       var lbdi = document.createElement("bdi");
       lbdi.className = "w-math w-sci";
       lbdi.setAttribute("dir", "ltr");
@@ -1180,7 +1207,7 @@ function renderSheetInternal(sheet, opts, inPlaceKey) {
       r.appendChild(el("span", "", sheet.termLabel || (isLtr ? "Academic Term: .................." : "الفصل الدراسي: ..................")));
       r.appendChild(buildMonoBrandEl());
       var m = el("div", "cp-head-col cp-head-mid");
-      m.appendChild(el("h2", "cp-title", sheet.title || (isLtr ? "Exam Sheet" : "ورقة أسئلة")));
+      m.appendChild(el("h2", "cp-title", cleanTitle));
       if (cleanForm) m.appendChild(el("span", "cp-form", cleanForm));
       var l = el("div", "cp-head-col");
       l.appendChild(field(isLtr ? "Subject" : "المادة", o.subject || sheet.subjectLabel || ""));
@@ -1192,7 +1219,7 @@ function renderSheetInternal(sheet, opts, inPlaceKey) {
     } else {
       var topRow = el("div", "cp-head-top");
       var tWrap = el("div", "cp-head-title");
-      tWrap.appendChild(el("h2", "cp-title", sheet.title || "ورقة أسئلة"));
+      tWrap.appendChild(el("h2", "cp-title", cleanTitle));
       var meta = [tplTag, sheet.subjectLabel, sheet.gradeLabel, sheet.termLabel].filter(Boolean).join(" · ");
       if (meta) tWrap.appendChild(el("p", "cp-meta", meta));
       if (cleanForm) tWrap.appendChild(el("span", "cp-form", cleanForm));
@@ -1353,10 +1380,11 @@ function renderKey(sheet, opts) {
     paper.appendChild(frame);
   }
   var target = mountTarget(paper, ctx.border);
+  var cleanKeyTitle = stripInternalIds(sheet.title || (isLtr ? "Exam Sheet" : "ورقة أسئلة"));
   var total = resolveItemPoints(items, o.total).total;
   var bias = checkKeyDistributionBias(items);
   if (ctx.isSaudi) {
-    target.appendChild(buildSaudiCliche(ctx, { title: sheet.title || "ورقة أسئلة", formBadge: formBadge, tplTag: "", isKey: true, inPlaceKey: false, isLtr: isLtr, showStudent: false, sections: [], count: items.length, pages: 1, total: total, mode: mode }));
+    target.appendChild(buildSaudiCliche(ctx, { title: cleanKeyTitle, formBadge: formBadge, tplTag: "", isKey: true, inPlaceKey: false, isLtr: isLtr, showStudent: false, sections: [], count: items.length, pages: 1, total: total, mode: mode }));
     if (bias.flagged) target.appendChild(el("p", "cp-bias-warn", bias.warningAr));
     var strip = el("div", "cp-key-strip");
     if (isLtr) strip.setAttribute("dir", "ltr");
@@ -1402,7 +1430,7 @@ function renderKey(sheet, opts) {
   var head = el("header", "cp-head");
   var topRow = el("div", "cp-head-top");
   var tWrap = el("div", "cp-head-title");
-  tWrap.appendChild(el("h2", "cp-title", (isLtr ? "Answer Key — " : "مفتاح الإجابة — ") + (sheet.title || "")));
+  tWrap.appendChild(el("h2", "cp-title", (isLtr ? "Answer Key — " : "مفتاح الإجابة — ") + cleanKeyTitle));
   if (cleanForm) tWrap.appendChild(el("span", "cp-form", cleanForm));
   topRow.appendChild(tWrap);
   topRow.appendChild(buildMonoBrandEl());

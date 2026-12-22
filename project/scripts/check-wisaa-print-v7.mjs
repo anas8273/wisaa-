@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -29,8 +30,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORD_EXE = 'C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE';
 const CHROME_EXE = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const args = process.argv.slice(2);
-const evIdx = args.indexOf('--evidence-dir');
-const EVIDENCE_DIR = evIdx >= 0 && args[evIdx + 1] ? path.resolve(args[evIdx + 1]) : null;
+const getArg = flag => {
+  const i = args.indexOf(flag);
+  return i >= 0 && args[i + 1] ? path.resolve(args[i + 1]) : null;
+};
+const EVIDENCE_DIR = getArg('--evidence-dir');
+const EN5_DATA_PATH = getArg('--en5-data') || (process.env.WISAA_EN5_DATA ? path.resolve(process.env.WISAA_EN5_DATA) : null);
+const CROSSWALK_SEED_PATH = getArg('--crosswalk-seed') || (process.env.WISAA_CROSSWALK_SEED ? path.resolve(process.env.WISAA_CROSSWALK_SEED) : null);
 const FULL_PACKS = args.includes('--full-packs');
 const WORK_DIR = EVIDENCE_DIR ? path.join(EVIDENCE_DIR, 'after') : fs.mkdtempSync(path.join(os.tmpdir(), 'wisaa-print-v7-'));
 fs.mkdirSync(WORK_DIR, { recursive: true });
@@ -526,7 +532,18 @@ await check('PRINT-02-UNIT: Chemistry, Physics, Middle Science, Digital Skills, 
     { in: '=AVERAGE(A1:A5)', mustKeep: ['=AVERAGE(A1:A5)'], mustTok: 'code:=AVERAGE(A1:A5)' },
     { in: '=COUNT(A1:A5)', mustKeep: ['=COUNT(A1:A5)'], mustTok: 'code:=COUNT(A1:A5)' },
     { in: '=IF(A1>10,"Pass","Fail")', mustKeep: ['=IF(A1>10,"Pass","Fail")'], mustTok: 'code:=IF(A1>10,"Pass","Fail")' },
+    { in: '=COUNTIF(C1:C12,">=60")', mustKeep: ['=COUNTIF(C1:C12,">=60")'], mustTok: 'code:=COUNTIF(C1:C12,">=60")' },
+    { in: '=VLOOKUP(B2,A1:D10,3,FALSE)', mustKeep: ['=VLOOKUP(B2,A1:D10,3,FALSE)'], mustTok: 'code:=VLOOKUP(B2,A1:D10,3,FALSE)' },
     { in: 'هيدروكسيد الكالسيوم Ca(OH)₂ وكبريتات الحديد Fe₂(SO₄)₃', mustKeep: ['Ca(OH)₂', 'Fe₂(SO₄)₃'], mustTok: 'sci:Ca(OH)₂' },
+    { in: 'وازن المعادلة: Ca(OH)₂ + 2HCl → CaCl₂ + 2H₂O', mustKeep: ['Ca(OH)₂ + 2HCl → CaCl₂ + 2H₂O'], mustTok: 'sci:Ca(OH)₂ + 2HCl → CaCl₂ + 2H₂O' },
+    { in: 'تفاعل الاحتراق: CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(l)', mustKeep: ['CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(l)'], mustTok: 'sci:CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(l)' },
+    { in: 'تفكك حمض الخليك: CH₃COOH ⇌ CH₃COO⁻ + H⁺', mustKeep: ['CH₃COOH ⇌ CH₃COO⁻ + H⁺'], mustTok: 'sci:CH₃COOH ⇌ CH₃COO⁻ + H⁺' },
+    { in: 'التغير في المحتوى الحراري ΔH = -285.8 kJ/mol', mustKeep: ['ΔH = -285.8 kJ/mol'], mustTok: 'sci:ΔH = -285.8 kJ/mol' },
+    { in: 'ما قيمة 10^-3 بوحدة المتر؟', mustKeep: ['10^-3'], mustTok: 'sci:10^-3' },
+    { in: 'تركيز أيون الهيدروجين يساوي 2.5 × 10^-4 mol/L عند 25°C', mustKeep: ['2.5 × 10^-4 mol/L', '25°C'], mustTok: 'sci:2.5 × 10^-4 mol/L' },
+    { in: 'وحدة التسارع هي m·s^-2 أو m/s^2', mustKeep: ['m·s^-2', 'm/s^2'], mustTok: 'sci:m·s^-2' },
+    { in: 'تركيز المحلول 10⁻³ mol/L وقيمة الثابت 6.02 × 10⁻²³', mustKeep: ['10⁻³ mol/L', '6.02 × 10⁻²³'], mustTok: 'sci:10⁻³ mol/L' },
+    { in: 'بسّط المقدار x^-2 × x^5', mustKeep: ['x^-2 × x^5'], mustTok: 'sci:x^-2 × x^5' },
   ];
   for (const c of cases) {
     const loc = localizeDigitsSmart(c.in, 'ar');
@@ -544,7 +561,72 @@ await check('PRINT-02-UNIT: Chemistry, Physics, Middle Science, Digital Skills, 
   assert.ok(renderMathHtml('ما ناتج 1/3 + 1/6؟').includes('w-frac'), 'Math fractions must render as stacked fractions');
   assert.ok(buildDocxRichContent('C₆H₁₂O₆', runXml, { rtlParagraph: false }).includes('<w:vertAlign w:val="subscript"/>'), 'Native OOXML subscript required');
   assert.ok(buildDocxRichContent('m·s⁻²', runXml, { rtlParagraph: false }).includes('<w:vertAlign w:val="superscript"/>'), 'Native OOXML superscript required');
-  return { verifiedCases: cases.length };
+  assert.ok(buildDocxRichContent('ما قيمة 10^-3 بوحدة المتر؟', runXml, { rtlParagraph: true, richMode: 'full' }).includes('<w:vertAlign w:val="superscript"/>'), 'Caret negative exponent 10^-3 must emit native OOXML superscript');
+  assert.ok(renderMathHtml('ما قيمة 10^-3 بوحدة المتر؟').includes('10<sup>−3</sup>'), 'Caret negative exponent 10^-3 must render HTML <sup>');
+
+  // Verify Chrome create-paper.js scientific/Excel/caret/internal-ID parity & ReDoS budget (<50ms)
+  class MiniNode {
+    constructor(tag, text = '') { this.tag = tag; this.text = text; this.className = ''; this.attrs = {}; this.children = []; this.style = { setProperty() {} }; }
+    setAttribute(k, v) { this.attrs[k] = String(v); }
+    getAttribute(k) { return this.attrs[k] ?? null; }
+    set textContent(v) { this.text = String(v ?? ''); this.children = []; }
+    get textContent() { return this.children.length ? this.children.map(c => c.textContent).join('') : this.text; }
+    appendChild(c) { this.children.push(c); return c; }
+    toHtml() {
+      if (this.tag === '#text') return this.text;
+      const cls = this.className ? ` class="${this.className}"` : '';
+      const at = Object.entries(this.attrs).map(([k, v]) => ` ${k}="${v}"`).join('');
+      return `<${this.tag}${cls}${at}>${this.children.length ? this.children.map(c => c.toHtml()).join('') : this.text}</${this.tag}>`;
+    }
+  }
+  const fakeDoc = { createElement: t => new MiniNode(t), createElementNS: (_, t) => new MiniNode(t), createTextNode: s => new MiniNode('#text', String(s)) };
+  const sb = { window: null, document: fakeDoc, TextEncoder };
+  sb.window = sb;
+  vm.runInNewContext(CLIENT_MATH_INIT, sb);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'cloudflare/published81/wisaa/create-paper.js'), 'utf8'), sb);
+  const cpChecks = [
+    { stem: 'ما قيمة 10^-3 بوحدة المتر؟', expectHtml: '<bdi class="w-math w-sci" dir="ltr">10<sup>−3</sup></bdi>' },
+    { stem: 'تركيز أيون الهيدروجين 2.5 × 10^-4 mol/L عند 25°C', expectHtml: '2.5 × 10<sup>−4</sup> mol/L' },
+    { stem: 'وحدة التسارع m·s^-2 أو m/s^2', expectHtml: 'm·s<sup>−2</sup>' },
+    { stem: 'تركيز المحلول 10⁻³ mol/L', expectHtml: '<bdi class="w-math w-sci" dir="ltr">10<sup>−3</sup> mol/L</bdi>' },
+    { stem: 'بسّط x^-2 × x^5', expectHtml: 'x<sup>−2</sup> × x<sup>5</sup>' },
+    { stem: 'التغير في المحتوى الحراري ΔH = -285.8 kJ/mol', expectHtml: '<bdi class="w-math w-sci" dir="ltr">ΔH = -285.8 kJ/mol</bdi>' },
+    { stem: 'وازن المعادلة: Ca(OH)₂ + 2HCl → CaCl₂ + 2H₂O', expectHtml: 'Ca(OH)<sub>2</sub> + 2HCl → CaCl<sub>2</sub> + 2H<sub>2</sub>O' },
+    { stem: 'تفاعل الاحتراق: CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(l)', expectHtml: 'CH<sub>4</sub>(g) + 2O<sub>2</sub>(g) → CO<sub>2</sub>(g) + 2H<sub>2</sub>O(l)' },
+    { stem: 'ما ناتج =COUNTIF(C1:C12,">=60") و =IF(A1>10,"Pass","Fail") و =VLOOKUP(B2,A1:D10,3,FALSE)؟', expectHtml: '=COUNTIF(C1:C12,">=60")' },
+  ];
+  for (const cp of cpChecks) {
+    const out = sb.WisaaPaper.render({ title: 'اختبار', items: [{ id: 'q1', type: 'mcq', stem: cp.stem, options: ['أ', 'ب'], correctIndex: 0 }] }, { hdr: 'saudi', digits: 'ar' }).toHtml();
+    assert.ok(out.includes(cp.expectHtml), `create-paper.js parity mismatch for "${cp.stem}": expected "${cp.expectHtml}"`);
+  }
+  // Short internal IDs + leading label must be stripped across BOTH Word (sheet + key) and Chrome (render + renderKey)
+  for (const idCase of [
+    { id: 'cv_asm_999', title: 'اختبار العلوم — cv_asm_999', meta: 'العلوم · rj_123', footer: 'معرّف النسخة: cv_asm_999' },
+    { id: 'rj_123', title: 'اختبار الفيزياء | rj_123', meta: 'الفيزياء · asm_42 · ver_1 · op_9', footer: 'rj_123' },
+  ]) {
+    const q1 = [{ id: 'q1', type: 'mcq', stem: 'سؤال؟', options: ['أ', 'ب'], correctIndex: 0 }];
+    for (const buf of [
+      buildExamSheetDocx({ title: idCase.title, metaLine: idCase.meta, modelId: idCase.id, footerNote: idCase.footer, forms: [{ label: 'أ', questions: q1 }], opts: { hdr: 'saudi', digits: 'ar' } }),
+      buildExamKeyDocx({ title: idCase.title, metaLine: idCase.meta, modelId: idCase.id, footerNote: idCase.footer, forms: [{ label: 'أ', questions: q1 }], opts: { hdr: 'saudi', digits: 'ar' } }),
+    ]) {
+      const xmlAll = Object.entries(extractDocxXmlEntries(buf)).filter(([k]) => k.endsWith('.xml')).map(([, v]) => v).join('\n');
+      for (const bad of ['cv_asm_', 'rj_123', 'asm_42', 'ver_1', 'op_9']) assert.ok(!xmlAll.includes(bad), `DOCX leaked short internal ID "${bad}"`);
+      assert.ok(!/معرّف النسخة\s*:\s*(?:$|·|\s*<\/w:t>)/.test(xmlAll), 'DOCX left orphaned معرّف النسخة: label');
+    }
+    const brS = sb.WisaaPaper.render({ title: idCase.title, items: q1 }, { hdr: 'saudi', header: 'saudi', digits: 'ar' }).toHtml();
+    const brK = sb.WisaaPaper.renderKey({ title: idCase.title, items: q1 }, { hdr: 'saudi', header: 'saudi', digits: 'ar' }).toHtml();
+    for (const bad of ['cv_asm_', 'rj_123', 'asm_42', 'ver_1', 'op_9']) {
+      assert.ok(!brS.includes(bad) && !brK.includes(bad), `create-paper.js leaked short internal ID "${bad}"`);
+    }
+  }
+  // Linear-time ReDoS guard (< 50ms per adversarial string)
+  const stress = ['A'.repeat(200) + '!', 'Ca(OH)'.repeat(40) + '!', '10'.repeat(80) + '^-999', '=SUM(' + 'A1:B2,'.repeat(40) + ')', '(((((1/2)))))'.repeat(12)];
+  for (const st of stress) {
+    const t0 = Date.now();
+    tokenizeMathAndBidi(localizeDigitsSmart(st, 'ar'));
+    assert.ok(Date.now() - t0 < 50, `ReDoS budget exceeded on stress string len=${st.length}`);
+  }
+  return { verifiedCases: cases.length, cpParityChecks: cpChecks.length };
 });
 
 await check('PRINT-01-CLEECHE: K01/K03 ±2mm Geometry, Feminization, Zero Ministry Default, OMR Lock & CSS Parity', () => {
@@ -623,11 +705,10 @@ function emitPack(packName, { title, metaLine, modelIdA, modelIdB, qsA, qsB, bas
   }
 }
 
-// Load English 5th synthetic pack (from private v6-final data if present, else compact synthetic English 5th fallback)
-const en5DataPath = 'd:/مشاريع المنصة/wisaa-wip/.wisaa-progress/evidence/v6-final/exam-samples/english5-pack-data.mjs';
+// Load English 5th synthetic pack (from optional --en5-data / WISAA_EN5_DATA if present, else compact synthetic English 5th fallback)
 let enA = null, enB = null, enC = null;
-if (fs.existsSync(en5DataPath)) {
-  const enMod = await import(pathToFileURL(en5DataPath).href);
+if (EN5_DATA_PATH && fs.existsSync(EN5_DATA_PATH)) {
+  const enMod = await import(pathToFileURL(EN5_DATA_PATH).href);
   enA = enMod.buildEnglish5FormA();
   enB = enMod.buildEnglish5FormB();
   const sh = applyNaturalLanguageEdit({ version: '1.0', forms: [{ formCode: 'أ', kind: 'primary', questions: enA }] }, 'أنشئ نسخة ترتيب مختلف', { seed: 20261221 });
@@ -846,6 +927,11 @@ await check('PRINT-05-WORD16-COM: Open all DOCX (0 XML errors), Update Fields, E
 // Analyze Exported Word 16 PDFs (PRINT-02 Visual Glyph/Overlap/LTR + PRINT-04 Pagination + K09 Zero-Leak)
 // ============================================================================
 const renderDir = EVIDENCE_DIR ? path.join(EVIDENCE_DIR, 'after-png') : null;
+if (renderDir && fs.existsSync(renderDir)) {
+  for (const fn of fs.readdirSync(renderDir)) {
+    if (fn.endsWith('.png')) fs.unlinkSync(path.join(renderDir, fn));
+  }
+}
 const pdfAnalyses = new Map();
 
 await check('PRINT-02-VISUAL-PDF: Rendered Chemistry 08b, Physics 08, Middle Science 06, Digital 07 — Zero Tofu, Zero Overlap, Correct Visual LTR', async () => {
@@ -1014,7 +1100,25 @@ await check('PRINT-03-CHROME-PARITY-AND-CHK07: Real /wisaa/create/print Chrome C
       const pdfInfo = await analyzePdf(r.pdfPath, { renderDir, prefix: r.label });
       const fullTxt = pdfInfo.pages.map(p => p.text).join('\n');
       assert.ok(!fullTxt.includes('cv_asm_'), `${r.label}: cv_asm leaked in Chrome PDF!`);
-      outSummary[r.label] = { chromePages: pdfInfo.numPages, measuredPages: r.dom.measuredPages, dom: r.dom };
+      // Strict Page-1 header-band collision audit (y > 700, |dy| < 4pt, horizontal overlap > 1.5pt)
+      const hdrItems = pdfInfo.pages[0].items.filter(it => it.y > 700 && it.str.trim() && it.w > 1);
+      const hdrRows = [];
+      for (const it of hdrItems) {
+        let row = hdrRows.find(rw => Math.abs(rw.y - it.y) < 4);
+        if (!row) { row = { y: it.y, items: [] }; hdrRows.push(row); }
+        row.items.push(it);
+      }
+      const headerCollisions = [];
+      for (const rw of hdrRows) {
+        rw.items.sort((a, b) => a.x - b.x);
+        for (let hi = 1; hi < rw.items.length; hi++) {
+          const prev = rw.items[hi - 1], cur = rw.items[hi];
+          const ov = (prev.x + prev.w) - cur.x;
+          if (ov > 1.5) headerCollisions.push({ prev: prev.str, cur: cur.str, overlapPt: Math.round(ov * 10) / 10, y: Math.round(rw.y * 10) / 10 });
+        }
+      }
+      assert.equal(headerCollisions.length, 0, `${r.label}: Chrome Page-1 header collision detected: ${JSON.stringify(headerCollisions)}`);
+      outSummary[r.label] = { chromePages: pdfInfo.numPages, measuredPages: r.dom.measuredPages, headerCollisions: 0, dom: r.dom };
     }
     // Verify Word vs Chrome parity for detailed & compact (same page count, same Q7 page position, signatures & totals present, no cv_asm)
     for (const mode of ['detailed', 'compact']) {
@@ -1076,7 +1180,7 @@ if (EVIDENCE_DIR) {
       ['08-physA-p1.png', '08-physA-p1.png', 'diff-08-physA-p1.png', 'V6 BEFORE: Physics 08 p1 (reversed m/s2, Q2-3 overlap)', 'V7 AFTER: Physics 08 p1 (clean LTR units & eqs)'],
       ['06-m3sciA-p1.png', '06-m3sciA-p1.png', 'diff-06-m3sciA-p1.png', 'V6 BEFORE: Middle Sci 06 p1 (Q3 tofu & reversed)', 'V7 AFTER: Middle Sci 06 p1 (2H2 + O2 -> 2H2O LTR)'],
       ['07-isdA-p2.png', '07-isdA-p2.png', 'diff-07-isdA-p2.png', 'V6 BEFORE: Digital 07 p2 (reversed 3B, SUM=, 3p orphan)', 'V7 AFTER: Digital 07 p2 (B3, =SUM(A1:A5) LTR, 2p)'],
-      ['04-enA-p4.png', '04-enA-p4.png', 'diff-04-enA-p4.png', 'V6 BEFORE: English A p4 (blank ambiguous T/F box)', 'V7 AFTER: English A p4 (explicit True / False boxes)'],
+      ['04-enA-p4.png', '04-enA-p3.png', 'diff-04-enA-p4.png', 'V6 BEFORE: English A p4 (blank ambiguous T/F box)', 'V7 AFTER: English A p3 (explicit True / False boxes)'],
       ['04-enB-p5.png', '04-enB-p4.png', 'diff-04-enB-whitespace.png', 'V6 BEFORE: English B p5/7 (sparse whitespace page)', 'V7 AFTER: English B p4/6 (balanced 6-page layout)'],
       ['10a-diagA-p2.png', '10a-diagA-p1.png', 'diff-10a-diagA-orphan.png', 'V6 BEFORE: Diag 10a p2/2 (signature-only orphan page)', 'V7 AFTER: Diag 10a p1/1 (all 6 Qs + sigs on 1 page)'],
       ['10b-preA-p2.png', '10b-preA-p1.png', 'diff-10b-preA-orphan.png', 'V6 BEFORE: Pre 10b p2/2 (single-Q orphan page)', 'V7 AFTER: Pre 10b p1/1 (all 6 Qs + sigs on 1 page)'],
@@ -1088,10 +1192,9 @@ if (EVIDENCE_DIR) {
       const ok = await renderSideBySidePng(path.join(beforeDir, b), path.join(renderDir, a), path.join(diffDir, out), lb, la);
       if (ok) made++;
     }
-    // Generate full 138+ page Stage-4 Crosswalk CSV from seed if present
+    // Generate full 138+ page Stage-4 Crosswalk CSV from optional --crosswalk-seed / WISAA_CROSSWALK_SEED if present
     let crosswalkRows = 0;
-    const seedPath = 'd:/مشاريع المنصة/wisaa-wip/.wisaa-progress/v7/registry/05-PAGE-CROSSWALK-SEED.csv';
-    if (fs.existsSync(seedPath)) {
+    if (CROSSWALK_SEED_PATH && fs.existsSync(CROSSWALK_SEED_PATH)) {
       const parseCsvLine = line => {
         const cols = []; let cur = '', inQ = false;
         for (let i = 0; i < line.length; i++) {
@@ -1132,7 +1235,7 @@ if (EVIDENCE_DIR) {
         pdfPageCache.set(f, info.numPages);
         return info.numPages;
       };
-      const seedLines = fs.readFileSync(seedPath, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+      const seedLines = fs.readFileSync(CROSSWALK_SEED_PATH, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
       const outLines = [seedLines[0]];
       const FIX_FILES = 'doc-math-qr.mjs; docx-export.mjs; create-paper.js; create-print.js; create-print.css';
       for (let i = 1; i < seedLines.length; i++) {
