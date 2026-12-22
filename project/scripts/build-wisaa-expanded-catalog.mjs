@@ -70,6 +70,7 @@ const passages = QIYAS_NATIONAL_PASSAGES || {};
 
 const seenModelIds = new Set();
 const seenStems = new Map();
+const seenKeySigs = new Map();
 const unitMap = new Map();
 const units = [];
 const models = [];
@@ -175,11 +176,14 @@ for (const m of rawModels) {
   if (m.curriculumMeta) {
     const mv = validateMapEntry({...m.curriculumMeta, _inline: true});
     if (!mv.ok) errors.push(`${ctx}: invalid model curriculumMeta (${mv.errors.join(',')})`);
-    // Enforce non-cyclic balanced keys on all newly authored semester-verified models
+    // Enforce non-cyclic balanced & distinct keys across all newly authored semester-verified models
     const keys = (m.items || []).map(x => Number(x.c));
     if (keys.length >= 5 && keys.every((e, k, a) => e === (a[0] + k) % 4)) {
       errors.push(`${ctx}: cyclic answer key sequence detected`);
     }
+    const keySig = keys.join(',');
+    if (seenKeySigs.has(keySig)) errors.push(`${ctx}: duplicates answer-key template of ${seenKeySigs.get(keySig)}`);
+    else seenKeySigs.set(keySig, m.id);
   }
 
   const pairMeta = PAIRED_FORM_A_MAP[m.id] || null;

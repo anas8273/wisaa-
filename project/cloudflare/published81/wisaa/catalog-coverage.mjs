@@ -286,7 +286,7 @@ export function buildCoverageMatrix(models = MODELS, {semesterIndex = DEFAULT_SE
     id: m.id, gradeId: m.gradeId, gradeAr: m.gradeAr, subject: m.subject, subjectAr: m.subjectAr,
     count: m.count, skillsCount: (m.skills || []).length,
     verifiedVariantPairId: m.verifiedVariantPairId || null, variantCode: m.variantCode || null,
-    isOfficialExam: false, simulationNoticeAr: 'نموذج محاكاة تدريبي على نمط المركزي — ليس اختبارًا رسميًا من وزارة التعليم.',
+    isOfficialExam: false, simulationNoticeAr: 'نموذج محاكاة تدريبي على نمط المركزي — ليس اختبارًا رسميًا.',
     humanExpertVerified: m.humanExpertVerified === true,
   }));
 

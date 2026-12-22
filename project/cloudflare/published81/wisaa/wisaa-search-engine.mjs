@@ -315,12 +315,14 @@ function buildHonestNotices(effIntent, models, {requestedCount = null, poolModel
   let countNoticeAr = null;
   if (reqCount) {
     if (!poolCountSufficient) {
-      const avail = reqSem && !provenSemModels.length
-        ? 0
-        : (bestSingleModelCount || availableScopedItems);
-      countNoticeAr = avail > 0
-        ? `النموذج المتاح يضم ${AR_DIG(avail)} أسئلة فقط ولا يُعدّ مطابقة كاملة لطلب ${AR_DIG(reqCount)} سؤالًا (العجز ${AR_DIG(countDeficit)} سؤالًا). يمكنك الموافقة على تعديل القيود أو طلب إكمال مدقّق مأذون.`
-        : `لا توجد أسئلة موثّقة كافية لطلب ${AR_DIG(reqCount)} سؤالًا في هذا النطاق (العجز ${AR_DIG(countDeficit)} سؤالًا). يمكنك تعديل القيود أو طلب إكمال مدقّق بموافقة المعلم.`;
+      const avail = reqSem && !provenSemModels.length ? 0 : availableScopedItems;
+      if (avail > 0 && bestSingleModelCount > 0 && avail > bestSingleModelCount) {
+        countNoticeAr = `أكبر نموذج مفرد يضم ${AR_DIG(bestSingleModelCount)} أسئلة، وإجمالي المتاح المجمّع في النطاق ${AR_DIG(avail)} سؤالًا من أصل ${AR_DIG(reqCount)} المطلوبة (العجز ${AR_DIG(countDeficit)} سؤالًا) — لا يُعدّ أي نموذج جزئي مطابقة كاملة.`;
+      } else if (avail > 0) {
+        countNoticeAr = `النموذج المتاح يضم ${AR_DIG(avail)} أسئلة فقط من أصل ${AR_DIG(reqCount)} المطلوبة (العجز ${AR_DIG(countDeficit)} سؤالًا) ولا يُعدّ مطابقة كاملة. يمكنك الموافقة على تعديل القيود أو طلب إكمال مدقّق مأذون.`;
+      } else {
+        countNoticeAr = `لا توجد أسئلة موثّقة كافية لطلب ${AR_DIG(reqCount)} سؤالًا في هذا النطاق (العجز ${AR_DIG(countDeficit)} سؤالًا). يمكنك تعديل القيود أو طلب إكمال مدقّق بموافقة المعلم.`;
+      }
       notices.push(countNoticeAr);
     } else if (!singleModelFullMatch) {
       countNoticeAr = `لا يوجد نموذج مفرد يضم ${AR_DIG(reqCount)} سؤالًا (أكبر نموذج مفرد ${AR_DIG(bestSingleModelCount)})، لكن يمكن تجميع ${AR_DIG(reqCount)} سؤالًا موثّقًا من النماذج المتاحة في النطاق نفسه.`;

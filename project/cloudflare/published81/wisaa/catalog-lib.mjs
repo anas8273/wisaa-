@@ -589,18 +589,29 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
   if (!explicitPeriod && /(?:^|\s)(?:ال)?فتره\s*(?:ال)?(?:اولي|ثانيه|ثالثه|1|2|3)(?:\s|$)/.test(topicNorm)) {
     explicitPeriod = parseOrd123(topicNorm);
   }
+  const hasRawSemesterParam = semester !== undefined && semester !== null && semester !== '' && semester !== 0 && semester !== '0';
+  const topicHasUnsupportedSem3 = /(?:^|\s)(?:(?:ال)?فصل(?:\s*(?:ال)?دراسي)?\s*(?:ال)?(?:ثالث|3)|ف\s*3)(?:\s|$)/.test(topicNorm);
   let explicitSemester = parseOrd123(semester);
-  if (explicitSemester === 3) explicitSemester = 0; // Saudi 1447H active curriculum is 2 semesters (1|2)
-  if (!explicitSemester && /(?:^|\s)(?:(?:ال)?فصل(?:\s*(?:ال)?دراسي)?\s*(?:ال)?(?:اول|ثاني|1|2)|ف\s*[12])(?:\s|$)/.test(topicNorm)) {
+  let unsupportedSemester = false;
+  let invalidSemesterValue = null;
+  if (hasRawSemesterParam && explicitSemester !== 1 && explicitSemester !== 2) {
+    unsupportedSemester = true;
+    invalidSemesterValue = String(semester).trim();
+    explicitSemester = 0;
+  } else if (!hasRawSemesterParam && topicHasUnsupportedSem3) {
+    unsupportedSemester = true;
+    invalidSemesterValue = '3';
+    explicitSemester = 0;
+  } else if (!explicitSemester && /(?:^|\s)(?:(?:ال)?فصل(?:\s*(?:ال)?دراسي)?\s*(?:ال)?(?:اول|ثاني|1|2)|ف\s*[12])(?:\s|$)/.test(topicNorm)) {
     const parsed = parseOrd123(topicNorm);
     if (parsed === 1 || parsed === 2) explicitSemester = parsed;
   }
-  const legacyTerm = (!explicitPeriod && !explicitSemester) ? parseOrd123(term) : 0;
+  const legacyTerm = (!explicitPeriod && !explicitSemester && !unsupportedSemester) ? parseOrd123(term) : 0;
 
   const hasHardScope = Boolean(
     targetGradeId || targetSubjectId || targetExamType || targetStage
     || (targetTrack && targetTrack !== 'all') || targetUnitSet.size
-    || explicitPeriod || explicitSemester || legacyTerm || unrecognizedScope
+    || explicitPeriod || explicitSemester || unsupportedSemester || legacyTerm || unrecognizedScope
   );
 
   const scope = {
@@ -612,6 +623,7 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
     unitIds: [...targetUnitSet],
     period: explicitPeriod || null,
     semester: explicitSemester || null,
+    ...(unsupportedSemester ? {requestedSemesterRaw: invalidSemesterValue} : {}),
     edition: semIndex.activeEdition || ACTIVE_EDITION,
     ...(legacyTerm ? {legacyTerm} : {}),
   };
@@ -653,7 +665,7 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
   const emptyResult = (extra = {}) => {
     const unv = extra.unverifiedCandidatesCount || 0;
     const stl = extra.staleCandidatesCount || 0;
-    const semUnv = Boolean(explicitSemester);
+    const semUnv = Boolean(explicitSemester || unsupportedSemester || extra.semesterUnverified);
     const semSt = stl > 0 ? SEMESTER_STALE : SEMESTER_UNKNOWN;
     return {
       questions: [],
@@ -668,6 +680,7 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
       excludedMissingPassage: 0,
       ...(legacyTerm ? {termInterpretedAs: 'period'} : {}),
       ...(semUnv ? {semesterUnverified: true} : {}),
+      ...(unsupportedSemester ? {unsupportedSemester: true, invalidSemesterValue} : {}),
       semesterStatus: semSt,
       semesterTag: stl > 0 ? SEMESTER_STALE_TAG : SEMESTER_UNKNOWN_TAG,
       semesterMatchLabel: null,
@@ -681,7 +694,7 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
     };
   };
 
-  if (unrecognizedScope) return emptyResult();
+  if (unrecognizedScope || unsupportedSemester) return emptyResult();
 
   const qTokens = combinedNorm.split(' ').filter(t => t && t.length >= 2 && !BANK_STOP.has(t)).map(stripAl);
   if (!qTokens.length && !hasHardScope) return emptyResult();
@@ -788,6 +801,7 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
     }
     const canConvert = !it.p && !it.img && !OPT_DEP_RE.test(it.q);
     if (!wantsMcq && !canConvert) return; // Never leak mcq when teacher excluded mcq
+    if (types.length === 1 && wantsFill && String(it.o[it.c]).length > 40) return; // Scan further instead of dropping after pick
     const key = `${it.p || ''}|${normAr(it.q)}`;
     if (seen.has(key)) return;
     let ps = null;
@@ -927,7 +941,17 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
   const allProven = out.length > 0 && !hasUnverifiedItem && !hasStaleItem;
   const semesterUnverified = Boolean(explicitSemester && !allProven);
   const semesterStatus = allProven ? SEMESTER_PROVEN : (hasStaleItem ? SEMESTER_STALE : SEMESTER_UNKNOWN);
-  const semesterTag = allProven && explicitSemester ? `semester:${explicitSemester}` : (semesterStatus === SEMESTER_STALE ? SEMESTER_STALE_TAG : SEMESTER_UNKNOWN_TAG);
+  let semesterTag;
+  if (allProven) {
+    if (explicitSemester) {
+      semesterTag = `semester:${explicitSemester}`;
+    } else {
+      const provenSems = [...new Set(out.map(q => q.semester).filter(s => s === 1 || s === 2))].sort();
+      semesterTag = provenSems.length === 1 ? `semester:${provenSems[0]}` : 'semester:mixed';
+    }
+  } else {
+    semesterTag = semesterStatus === SEMESTER_STALE ? SEMESTER_STALE_TAG : SEMESTER_UNKNOWN_TAG;
+  }
   const matchLabel = explicitSemester && allProven ? semesterMatchLabel(firstProvenInfo, explicitSemester) : null;
   const deficit = Math.max(0, count - out.length);
   const complete = out.length >= count;
@@ -967,7 +991,9 @@ export function collectCatalogBankQuestions(params, opts) {
 export function buildBankNote(res) {
   const parts = [];
   if (res.matchedCount === 0) {
-    if (res.scope?.semester && res.unverifiedCandidatesCount > 0) {
+    if (res.unsupportedSemester) {
+      parts.push(`الفصل الدراسي المطلوب (${res.invalidSemesterValue || 'غير مدعوم'}) غير معتمد في خطة الفصلين الدراسية (١٤٤٧هـ) — لم يُستبدل بفصل آخر؛ اختر الفصل الدراسي الأول أو الثاني.`);
+    } else if (res.scope?.semester && res.unverifiedCandidatesCount > 0) {
       parts.push(`لا تتوفر أسئلة مُثبَتة فصليًا لـ${SEMESTER_AR[res.scope.semester]} في هذا النطاق (العجز ${AR_NUM(res.deficit)} من أصل ${AR_NUM(res.requestedCount)}). تتوفر ${AR_NUM(res.unverifiedCandidatesCount)} أسئلة غير موثّقة فصليًا ولا تُعرض كمطابقة للفصل إلا بموافقة المعلم للمراجعة اليدوية.`);
     } else if (res.scope?.semester && res.staleCandidatesCount > 0) {
       parts.push(`الأسئلة المتوفرة (${AR_NUM(res.staleCandidatesCount)}) مرتبطة بطبعة منهج سابقة وتحتاج تحديثًا لطبعة ${res.scope.edition}هـ قبل اعتبارها مطابقة للفصل.`);
@@ -1009,6 +1035,7 @@ export function bankResponsePayload(bankRes) {
     ...(bankRes.termInterpretedAs ? {termInterpretedAs: bankRes.termInterpretedAs} : {}),
     ...(bankRes.periodMismatch ? {periodMismatch: true, availablePeriods: bankRes.availablePeriods} : {}),
     ...(bankRes.semesterUnverified ? {semesterUnverified: true} : {}),
+    ...(bankRes.unsupportedSemester ? {unsupportedSemester: true, invalidSemesterValue: bankRes.invalidSemesterValue} : {}),
     semesterStatus: bankRes.semesterStatus,
     semesterTag: bankRes.semesterTag,
     semesterMatchLabel: bankRes.semesterMatchLabel,

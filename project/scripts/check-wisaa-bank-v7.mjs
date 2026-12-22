@@ -96,25 +96,43 @@ await check('BANK-01.1', 'Full catalog inventory distinguishes positions, unique
   return {models: cur.modelsCount, positions: cur.itemPositions, exactDupes: cur.exactDuplicateGroupsCount, proven: 120, unknown: 3194};
 });
 
-await check('BANK-01.2', 'Independent structural, non-cyclic key, equivalence & algebraic check on all 120 new 1447H items', async () => {
+await check('BANK-01.2', 'Independent structural, non-cyclic distinct keys, cue/length-bias neutrality, equivalence & algebraic check on all 120 new 1447H items', async () => {
   assert.equal(SEMESTER_VERIFIED_V7_MODELS.length, 12);
   let total = 0;
+  const keySigs = new Set();
+  const bySubjLen = {};
   for (const m of SEMESTER_VERIFIED_V7_MODELS) {
     assert.equal(m.items.length, 10, `${m.id} must have 10 items`);
     const keys = m.items.map(it => it.c);
     assert.equal(keys.every((e, k, a) => e === (a[0] + k) % 4), false, `${m.id} must NOT have cyclic keys`);
+    assert.equal(keys.some((k, idx) => idx > 0 && k === keys[idx - 1]), false, `${m.id} must not repeat adjacent keys`);
+    keySigs.add(keys.join(','));
     const counts = [0, 0, 0, 0];
     keys.forEach(k => counts[k]++);
     assert.ok(Math.max(...counts) <= 3, `${m.id} answer distribution unbalanced: ${counts}`);
+    bySubjLen[m.subject] ??= {n: 0, longest: 0, shortest: 0};
     for (const it of m.items) {
       total += 1;
       assert.equal(it.o.length, 4);
       assert.equal(new Set(it.o).size, 4);
       assert.ok(Number.isInteger(it.c) && it.c >= 0 && it.c < 4);
       assert.ok(validateMapEntry({...it.curriculumMeta, _inline: true}).ok, `invalid curriculumMeta on ${m.id}`);
+      assert.equal(/\b(?:an|a)\s+_{2,}/i.test(it.q), false, `article giveaway in ${m.id}: ${it.q}`);
+      const cl = it.o[it.c].length;
+      const ds = it.o.filter((_, j) => j !== it.c).map(x => x.length);
+      const avgD = ds.reduce((a, b) => a + b, 0) / ds.length;
+      assert.ok(cl < 1.45 * avgD, `option length outlier (${cl} vs avg ${avgD.toFixed(1)}) in ${m.id}: ${it.o[it.c]}`);
+      bySubjLen[m.subject].n += 1;
+      if (cl > Math.max(...ds)) bySubjLen[m.subject].longest += 1;
+      if (cl < Math.min(...ds)) bySubjLen[m.subject].shortest += 1;
     }
   }
   assert.equal(total, 120);
+  assert.equal(keySigs.size, 12, 'all 12 new models must have distinct answer-key vectors (KEY-01)');
+  for (const [subj, st] of Object.entries(bySubjLen)) {
+    assert.ok(st.longest / st.n < 0.35, `${subj} strictly-longest rate too high: ${st.longest}/${st.n}`);
+    assert.ok(st.shortest / st.n < 0.35, `${subj} strictly-shortest rate too high: ${st.shortest}/${st.n}`);
+  }
 
   // Independent algebraic spot-verification of all 40 m3/math items (exact mathematical truth)
   const expectedMath = {
@@ -322,7 +340,29 @@ await check('BANK-03.2', 'Map validation rejects missing edition, inferred flags
   assert.equal(driftRes.semesterMatchLabel, null);
   assert.equal(driftRes.staleCandidatesCount, 20);
   assert.equal(driftRes.semesterUnverified, true);
-  return {rejectedInvalidEntries: SYNTHETIC_INVALID_MAP_ENTRIES.length, driftStaleCount: driftRes.staleCandidatesCount};
+
+  // Fail closed on unsupported/invalid semester (3, 'الفصل الثالث', 99, 'bad') — never silently drop filter!
+  for (const badSem of [3, 'الفصل الثالث', 99, 'bad']) {
+    const rBad = bankResponsePayload(collectCatalogBankResult({
+      mode: 'bank', gradeId: 'p5', subjectId: 'science', examType: 'final', count: 20, types: ['mcq'], semester: badSem,
+    }));
+    assert.equal(rBad.matchedCount, 0, `unsupported semester=${badSem} must fail closed`);
+    assert.equal(rBad.complete, false);
+    assert.equal(rBad.coverageSufficient, false);
+    assert.equal(rBad.semesterUnverified, true);
+    assert.equal(rBad.unsupportedSemester, true);
+    assert.equal(rBad.semesterMatchLabel, null);
+    assert.ok(rBad.note.includes('غير معتمد'));
+  }
+
+  // No semester requested on combo with proven items: semesterTag must match returned proven semester(s), NEVER 'semester:unknown'
+  const noSemRes = bankResponsePayload(collectCatalogBankResult({
+    mode: 'bank', gradeId: 'p5', subjectId: 'science', examType: 'final', count: 20, types: ['mcq'],
+  }));
+  assert.equal(noSemRes.matchedCount, 20);
+  assert.equal(noSemRes.semesterStatus, SEMESTER_PROVEN);
+  assert.ok(['semester:1', 'semester:2', 'semester:mixed'].includes(noSemRes.semesterTag), `expected proven tag, got ${noSemRes.semesterTag}`);
+  return {rejectedInvalidEntries: SYNTHETIC_INVALID_MAP_ENTRIES.length, driftStaleCount: driftRes.staleCandidatesCount, noSemTag: noSemRes.semesterTag};
 });
 
 // =========================================================================
@@ -413,7 +453,14 @@ await check('BANK-05.1', '"علوم خامس" end-to-end journey (intent -> sear
   }));
   assert.ok(tfOnly.matchedCount > 0);
   assert.ok(tfOnly.questions.every(q => q.type === 'true_false'), 'true_false-only request must never leak mcq');
-  return {hubModels: hub.models.length, mixedCount: mixed.matchedCount, tfOnlyCount: tfOnly.matchedCount};
+
+  // Teacher selects fill_blank ONLY (must scan full 20-item pool rather than dropping >40-char answers after picking 10!)
+  const fbOnly = bankResponsePayload(collectCatalogBankResult({
+    mode: 'bank', gradeId: 'p5', subjectId: 'science', examType: 'final', semester: 1, count: 10, types: ['fill_blank'],
+  }));
+  assert.equal(fbOnly.matchedCount, 10, `fill_blank-only should scan full pool and return 10, got ${fbOnly.matchedCount}`);
+  assert.ok(fbOnly.questions.every(q => q.type === 'fill_blank' && q.answerKey.length <= 40));
+  return {hubModels: hub.models.length, mixedCount: mixed.matchedCount, tfOnlyCount: tfOnly.matchedCount, fbOnlyCount: fbOnly.matchedCount};
 });
 
 await check('BANK-05.2', '5 intent fixtures (passed raw q only) + 4 adversarial conflict cases', async () => {
@@ -515,7 +562,15 @@ await check('BANK-05.4', 'Never present a 9-question model as full match for a 2
   assert.equal(expSem.availableScopedItems, 20);
   assert.equal(expSem.countDeficit, 0);
   assert.equal(expSem.coverageSufficient, true);
-  return {unexpDeficit: unexpNoSem.countDeficit, expAvailable: expSem.availableScopedItems};
+  // Case D: pooled 18-item combo (2×9 legacy pair) with 20-question request — notice must state BOTH 9 single & 18 pooled with deficit 2 (no 9+2≠20 contradiction!)
+  const pooled18 = unifiedSearchHub('نهائي لغتي خامس من ٢٠ سؤال');
+  assert.equal(pooled18.requestedCount, 20);
+  assert.equal(pooled18.bestSingleModelCount, 9);
+  assert.equal(pooled18.availableScopedItems, 18);
+  assert.equal(pooled18.countDeficit, 2);
+  assert.equal(pooled18.coverageSufficient, false);
+  assert.ok(pooled18.countNoticeAr.includes('٩') && pooled18.countNoticeAr.includes('١٨') && pooled18.countNoticeAr.includes('٢'), `pooled notice must cite 9 single, 18 pooled & deficit 2: ${pooled18.countNoticeAr}`);
+  return {unexpDeficit: unexpNoSem.countDeficit, expAvailable: expSem.availableScopedItems, pooled18NoticeOk: true};
 });
 
 await check('BANK-05.5', 'Sanitized imports (DOCX, plain text, CSV table, library PII strip, OCR/reference quarantine) & Drive least-privilege scope check', async () => {

@@ -21,7 +21,7 @@ export const CURRICULUM_REFERENCES = Object.freeze({
   'moe-1447-p5-science': Object.freeze({
     id: 'moe-1447-p5-science',
     titleAr: 'كتاب العلوم — الصف الخامس الابتدائي (فهرس الوحدات والدروس — نظام الفصلين ١٤٤٧هـ)',
-    issuer: 'وزارة التعليم السعودية — الخطة الدراسية المطورة',
+    issuer: 'دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)',
     edition: '1447',
     retrievedAt: '2026-12-22',
     rights: 'authorised',
@@ -29,7 +29,7 @@ export const CURRICULUM_REFERENCES = Object.freeze({
   'moe-1447-p5-english': Object.freeze({
     id: 'moe-1447-p5-english',
     titleAr: 'كتاب اللغة الإنجليزية Top Goal 2 — الصف الخامس الابتدائي (فهرس الوحدات — نظام الفصلين ١٤٤٧هـ)',
-    issuer: 'وزارة التعليم السعودية — الخطة الدراسية المطورة',
+    issuer: 'دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)',
     edition: '1447',
     retrievedAt: '2026-12-22',
     rights: 'authorised',
@@ -37,7 +37,7 @@ export const CURRICULUM_REFERENCES = Object.freeze({
   'moe-1447-m3-math': Object.freeze({
     id: 'moe-1447-m3-math',
     titleAr: 'كتاب الرياضيات — الصف الثالث المتوسط (فهرس الفصول والدروس — نظام الفصلين ١٤٤٧هـ)',
-    issuer: 'وزارة التعليم السعودية — الخطة الدراسية المطورة',
+    issuer: 'دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)',
     edition: '1447',
     retrievedAt: '2026-12-22',
     rights: 'authorised',
