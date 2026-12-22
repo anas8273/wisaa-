@@ -296,7 +296,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
  <div class="sp-plans-3">
   <article class="sp-tier sp-tier--free">
    <div class="sp-tier-top">
-    <span class="sp-tier-idx">٠١ · للأفراد والبدء الفوري</span>
+    <span class="sp-tier-idx">٠١ — للأفراد والبدء الفوري</span>
     <h2>المجاني الآن</h2>
     <p class="sp-tier-sub">متاح مباشرة دون بطاقة أو اشتراك للاستخدام اليومي الأساسي.</p>
    </div>
@@ -320,7 +320,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
   <article class="sp-tier sp-tier--featured">
    <div class="sp-tier-top">
     <div class="sp-tier-head-row">
-     <span class="sp-tier-idx">٠٢ · مساحة المعلم الشخصية</span>
+     <span class="sp-tier-idx">٠٢ — مساحة المعلم الشخصية</span>
      <span class="sp-tier-tag sp-tier-tag--emerald">الأكثر ملاءمة للمعلم</span>
     </div>
     <h2>باقة المعلم</h2>
@@ -346,7 +346,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
   <article class="sp-tier sp-tier--school">
    <div class="sp-tier-top">
     <div class="sp-tier-head-row">
-     <span class="sp-tier-idx">٠٣ · للإدارة والهيئة التعليمية</span>
+     <span class="sp-tier-idx">٠٣ — للإدارة والهيئة التعليمية</span>
      <span class="sp-tier-tag sp-tier-tag--ochre">للمدارس والمجمّعات</span>
     </div>
     <h2>باقة المدرسة</h2>

@@ -2488,7 +2488,7 @@ html[data-theme="dark"] .ws-init-choice.is-on {
   background: #060B18;
   color: #CBD5E1;
   border-block-start: 1px solid rgba(255, 255, 255, 0.08);
-  padding-block: 48px 28px;
+  padding-block: 32px 22px;
 }
 .ws-site .ws-footer .ws-brand-wordmark {
   color: #FFFFFF;
@@ -2496,8 +2496,8 @@ html[data-theme="dark"] .ws-init-choice.is-on {
 .ws-site .ws-footer-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
-  gap: 28px 24px;
-  padding-block-end: 32px;
+  gap: 20px 20px;
+  padding-block-end: 22px;
   border-block-end: 1px solid rgba(255, 255, 255, 0.08);
 }
 .ws-site .ws-footer-brand p {
@@ -3546,6 +3546,38 @@ html[data-theme="dark"] .ws-an-kpis strong.is-em { color: #34D399; }
   .ws-hero-ctas .ws-btn-primary,
   .ws-hero-ctas .ws-btn-secondary { inline-size: 100%; justify-content: center; }
   .ws-explore-meter { border-radius: 16px; justify-content: flex-start; }
+}
+@media (max-width: 1024px), (pointer: coarse) {
+  .ws-site .ws-brand,
+  .ws-site .ws-login-link,
+  .ws-site .ws-cta-pill,
+  .ws-site .ws-icon-btn,
+  .ws-site .ws-pill-btn,
+  .ws-site .ws-omr-bub,
+  .ws-site .ws-mini-reset,
+  .ws-site .ws-init-choice,
+  .ws-site .ws-bento-foot a,
+  .ws-site .ws-role-link,
+  .ws-site .ws-panel-foot-inline a,
+  .ws-site .ws-paper-foot a,
+  .ws-site .ws-live-foot a,
+  .ws-site .ws-scene-foot a,
+  .ws-site .ws-footer a,
+  .ws-site .ws-play-tab,
+  .ws-site .ws-obs-tab,
+  .ws-site .ws-sample-tab {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+  .ws-site .ws-bento-foot a,
+  .ws-site .ws-role-link,
+  .ws-site .ws-panel-foot-inline a,
+  .ws-site .ws-paper-foot a,
+  .ws-site .ws-live-foot a,
+  .ws-site .ws-scene-foot a {
+    display: inline-flex;
+    align-items: center;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ws-fo-laser { animation: none; }

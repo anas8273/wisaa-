@@ -1070,11 +1070,16 @@
     function paint(d) {
       if (!d) return;
       if (dpKind) dpKind.textContent = d.kindTitle || 'ورقة تقويم';
-      if (dpTerm) dpTerm.textContent = d.termLabel || 'الفصل الدراسي الأول · ١٤٤٨ هـ';
+      if (dpTerm) dpTerm.textContent = d.termLabel || 'الفصل الدراسي الأول — ١٤٤٨ هـ';
       if (dpSubj) dpSubj.textContent = 'المادة: ' + (d.subjectLabel || (d.kind === 'text' ? 'نص مرجعي' : 'الرياضيات (مثال)'));
       if (dpGrade) dpGrade.textContent = 'الصف: ' + (d.gradeLabel || d.stageTitle || 'السادس الابتدائي');
       const count = d.itemsCount || d.total || 0;
       if (dpTotal) dpTotal.textContent = 'الأسئلة: ' + (count ? toAr(count) : '١٠');
+      const stuSpans = desk.querySelectorAll('.cw-desk-student span');
+      if (stuSpans && stuSpans.length >= 3) {
+        const ptsNum = Number(d.totalPoints || count || 20);
+        stuSpans[2].textContent = 'الدرجة: ..... / ' + toAr(ptsNum);
+      }
       if (deskMeta) {
         deskMeta.textContent = d.itemsCount
           ? 'تمت قراءة ' + toAr(d.itemsCount) + ' سؤال — جاهز للانتقال لمرحلة الطباعة'
@@ -1094,27 +1099,53 @@
       }
 
       if (dpQs) {
+        const isLatinDominant = text => {
+          const s = String(text || '');
+          const lat = (s.match(/[A-Za-z]/g) || []).length;
+          const ar = (s.match(/[\u0600-\u06FF]/g) || []).length;
+          return lat >= 4 && lat > ar;
+        };
         const appendRich = (target, text) => {
+          const s = String(text || '');
+          if (isLatinDominant(s)) {
+            const bdi = document.createElement('bdi');
+            bdi.className = 'cw-ltr-run';
+            bdi.setAttribute('dir', 'ltr');
+            bdi.setAttribute('lang', 'en');
+            if (window.WisaaMath && typeof window.WisaaMath.appendMathNodes === 'function') {
+              window.WisaaMath.appendMathNodes(bdi, s, false);
+            } else {
+              bdi.append(document.createTextNode(s));
+            }
+            target.append(bdi);
+            return;
+          }
           if (window.WisaaMath && typeof window.WisaaMath.appendMathNodes === 'function') {
-            window.WisaaMath.appendMathNodes(target, text, false);
+            window.WisaaMath.appendMathNodes(target, s, false);
           } else {
-            target.append(document.createTextNode(String(text || '')));
+            target.append(document.createTextNode(s));
           }
         };
         const nodes = [];
         if (Array.isArray(d.firstItems) && d.firstItems.length) {
           d.firstItems.forEach((it, idx) => {
-            const q = mk('div', 'cw-desk-q');
+            const stemText = String(it.stem || '');
+            const enQ = isLatinDominant(stemText);
+            const q = mk('div', 'cw-desk-q' + (enQ ? ' cw-desk-q--ltr' : ''));
+            if (enQ) { q.setAttribute('dir', 'ltr'); q.setAttribute('lang', 'en'); }
             const stEl = mk('strong', '');
-            stEl.append(document.createTextNode('س' + toAr(idx + 1) + ': '));
-            appendRich(stEl, String(it.stem || '').slice(0, 120));
+            stEl.append(document.createTextNode(enQ ? ('Q' + (idx + 1) + ': ') : ('س' + toAr(idx + 1) + ': ')));
+            appendRich(stEl, stemText);
             q.append(stEl);
             if (it.options && it.options.length) {
               const row = mk('div', 'cw-desk-q-opts');
-              it.options.slice(0, 4).forEach((o, oi) => {
+              const enOpts = enQ || it.options.some(o => isLatinDominant(o));
+              if (enOpts) { row.setAttribute('dir', 'ltr'); row.setAttribute('lang', 'en'); }
+              const EN_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+              it.options.slice(0, 6).forEach((o, oi) => {
                 const pill = mk('span', 'cw-desk-opt');
-                pill.append(mk('b', '', (AR_LETTERS[oi] || '') + ')'));
-                appendRich(pill, String(o).slice(0, 32));
+                pill.append(mk('b', '', (enOpts ? (EN_LETTERS[oi] || String(oi + 1)) : (AR_LETTERS[oi] || toAr(oi + 1))) + ')'));
+                appendRich(pill, String(o || ''));
                 row.append(pill);
               });
               q.append(row);
