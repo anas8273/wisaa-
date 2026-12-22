@@ -8,6 +8,9 @@ import {PRIMARY_MODELS} from './wisaa-bank/pack-primary.mjs';
 import {MIDDLE_SECONDARY_MODELS} from './wisaa-bank/pack-middle-secondary.mjs';
 import {QIYAS_NATIONAL_MODELS, QIYAS_NATIONAL_PASSAGES} from './wisaa-bank/pack-qiyas-national.mjs';
 import {PAIRED_FORM_A_MAP, PAIRED_VARIANTS_B_MODELS} from './wisaa-bank/pack-paired-variants-b.mjs';
+import {SEMESTER_VERIFIED_V7_MODELS} from './wisaa-bank/pack-semester-verified-v7.mjs';
+import {CATALOG_ITEMS} from '../cloudflare/published81/wisaa/catalog-data.mjs';
+import {validateMapEntry} from '../cloudflare/published81/wisaa/catalog-semester.mjs';
 import {compareExamVariants} from '../cloudflare/published81/wisaa/wisaa-workflow.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -62,15 +65,17 @@ const TRACK_GRADE_AR = {
 const VALID_TRACKS = new Set(['general-ed', 'central-exams', 'qudrat', 'tahsili', 'step', 'professional-license', 'mawhiba', 'foundational']);
 const VALID_EXAM_TYPES = new Set(['diagnostic', 'quiz', 'unit', 'midterm', 'final', 'central', 'qudrat', 'tahsili', 'step', 'license', 'mawhiba']);
 
-const rawModels = [...PRIMARY_MODELS, ...MIDDLE_SECONDARY_MODELS, ...QIYAS_NATIONAL_MODELS, ...PAIRED_VARIANTS_B_MODELS];
+const rawModels = [...PRIMARY_MODELS, ...MIDDLE_SECONDARY_MODELS, ...QIYAS_NATIONAL_MODELS, ...PAIRED_VARIANTS_B_MODELS, ...SEMESTER_VERIFIED_V7_MODELS];
 const passages = QIYAS_NATIONAL_PASSAGES || {};
 
 const seenModelIds = new Set();
 const seenStems = new Map();
+const seenKeySigs = new Map();
 const unitMap = new Map();
 const units = [];
 const models = [];
-// Compact items dictionary: id -> [q, o, c, e, s, h, p?]
+// Compact items dictionary: id -> [q, o, c, e, s, h, p?, cm?]
+// where cm (when present) is [semester, edition, refId, lessonAr, outcomeAr]
 const items = {};
 
 const errors = [];
@@ -79,7 +84,18 @@ const trackSkills = {};
 const gradeCounts = {};
 const examTypeCounts = {};
 
-const normStem = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const normStem = s => String(s || '').toLowerCase()
+  .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+  .replace(/[أإآٱ]/g, 'ا').replace(/[ىئئی]/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ک/g, 'ك')
+  .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+  .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+  .replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+
+// Seed normalized Nafes catalog stems so expanded models never duplicate Nafes items either.
+const nafesStems = new Map();
+for (const [id, it] of Object.entries(CATALOG_ITEMS)) {
+  if (it?.q) nafesStems.set(normStem(it.q), id);
+}
 
 for (const m of rawModels) {
   const ctx = `model ${m?.id || '?'}`;
@@ -138,20 +154,45 @@ for (const m of rawModels) {
     const skey = `${m.subject}|${normStem(q)}`;
     if (seenStems.has(skey)) errors.push(`${ictx}: duplicate stem with ${seenStems.get(skey)}: "${q.slice(0, 60)}"`);
     else seenStems.set(skey, ictx);
+    if (nafesStems.has(normStem(q))) errors.push(`${ictx}: duplicates Nafes item ${nafesStems.get(normStem(q))}: "${q.slice(0, 60)}"`);
+
+    let compactCm = null;
+    if (it?.curriculumMeta) {
+      const vcm = validateMapEntry({...it.curriculumMeta, _inline: true});
+      if (!vcm.ok) errors.push(`${ictx}: invalid curriculumMeta (${vcm.errors.join(',')})`);
+      else compactCm = [it.curriculumMeta.semester, String(it.curriculumMeta.edition), String(it.curriculumMeta.reference), it.curriculumMeta.lessonAr, it.curriculumMeta.outcomeAr];
+    }
 
     const iid = `${m.id}-q${idx + 1}`;
     itemIds.push(iid);
     modelSkills.add(s);
     trackSkSet.add(s);
     const tuple = [q, o, c, e, s, h];
-    if (p) tuple.push(p);
+    if (p || compactCm) tuple.push(p || '');
+    if (compactCm) tuple.push(compactCm);
     items[iid] = tuple;
   });
+
+  if (m.curriculumMeta) {
+    const mv = validateMapEntry({...m.curriculumMeta, _inline: true});
+    if (!mv.ok) errors.push(`${ctx}: invalid model curriculumMeta (${mv.errors.join(',')})`);
+    // Enforce non-cyclic balanced & distinct keys across all newly authored semester-verified models
+    const keys = (m.items || []).map(x => Number(x.c));
+    if (keys.length >= 5 && keys.every((e, k, a) => e === (a[0] + k) % 4)) {
+      errors.push(`${ctx}: cyclic answer key sequence detected`);
+    }
+    const keySig = keys.join(',');
+    if (seenKeySigs.has(keySig)) errors.push(`${ctx}: duplicates answer-key template of ${seenKeySigs.get(keySig)}`);
+    else seenKeySigs.set(keySig, m.id);
+  }
 
   const pairMeta = PAIRED_FORM_A_MAP[m.id] || null;
   const verifiedVariantPairId = m.verifiedVariantPairId || pairMeta?.pairId || '';
   const variantCode = m.variantCode || pairMeta?.variantCode || '';
   const secondaryTrack = m.secondaryTrack || pairMeta?.secondaryTrack || '';
+  const modelCm = m.curriculumMeta
+    ? [m.curriculumMeta.semester, String(m.curriculumMeta.edition), String(m.curriculumMeta.reference), m.curriculumMeta.lessonAr, m.curriculumMeta.outcomeAr]
+    : null;
   models.push({
     id: m.id,
     title: String(m.title).trim(),
@@ -173,6 +214,7 @@ for (const m of rawModels) {
     humanExpertVerified: false,
     ...(verifiedVariantPairId ? {verifiedVariantPairId, variantCode} : {}),
     ...(secondaryTrack ? {secondaryTrack} : {}),
+    ...(modelCm ? {cm: modelCm} : {}),
   });
 
   trackCounts[m.track] = (trackCounts[m.track] || 0) + itemIds.length;
@@ -240,13 +282,25 @@ let cache = null;
 export function loadExpandedCatalog() {
   if (cache) return cache;
   const d = JSON.parse(RAW);
+  const expandCm = (c, gradeId, subject) => c ? {gradeId, subject, semester: c[0], edition: c[1], reference: c[2], lessonAr: c[3], outcomeAr: c[4], rights: 'authorised'} : null;
+  const modelsOut = d.models.map(m => {
+    if (!m.cm) return m;
+    const {cm, ...rest} = m;
+    return {...rest, curriculumMeta: expandCm(cm, m.gradeId, m.subject)};
+  });
+  const modelByItem = new Map();
+  for (const m of modelsOut) for (const iid of m.items) modelByItem.set(iid, m);
   const itemsObj = Object.create(null);
   for (const [id, t] of Object.entries(d.items)) {
     const it = {q: t[0], o: t[1], c: t[2], e: t[3], s: t[4], h: t[5] || ''};
     if (t[6]) it.p = t[6];
+    if (t[7]) {
+      const m = modelByItem.get(id);
+      it.curriculumMeta = expandCm(t[7], m?.gradeId || '', m?.subject || '');
+    }
     itemsObj[id] = it;
   }
-  cache = {generatedAt: d.generatedAt, units: d.units, models: d.models, items: itemsObj, passages: d.passages};
+  cache = {generatedAt: d.generatedAt, units: d.units, models: modelsOut, items: itemsObj, passages: d.passages};
   return cache;
 }
 `;

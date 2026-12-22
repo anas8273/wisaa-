@@ -17,6 +17,9 @@ const DRAFT = Object.freeze({
   sourceRef: 'wisaa-original-sample-20261201',
   license: 'platform_owned_original',
   reviewStatus: 'draft_needs_sme',
+  semester: null,
+  semesterStatus: 'unknown',
+  semesterTag: 'semester:unknown',
   version: '1.0',
   countsTowardTrackItems: false,
 });
