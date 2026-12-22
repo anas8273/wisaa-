@@ -19,7 +19,13 @@ import {
   SECURITY_HEADERS, WisaaError, jsonRes, errorRes, readJson, base64ToBytes, sha256Hex, requireDb, nowMs, resolveActor, escHtml,
 } from './wisaa-http.mjs';
 import * as reports from './wisaa-reports.mjs';
-import {runWorkflow, cancelWorkflow, getEntity, listEntities, generateWisaaQuestions, consumeContentGenerateQuota, compareExamVariants, applyNaturalLanguageEdit, previewAuthorizedReference} from './wisaa-workflow.mjs';
+import {
+  runWorkflow, cancelWorkflow, getEntity, listEntities, generateWisaaQuestions,
+  consumeContentGenerateQuota, refundContentGenerateQuota, compareExamVariants,
+  applyNaturalLanguageEdit, previewAuthorizedReference, normalizeGenerationSpec,
+  validateSpecBeforeProvider, evaluateAssessmentReadiness, approveQuestionDraft,
+  explainQuestionOnDemand, SUPPORTED_TYPES_BY_CHANNEL,
+} from './wisaa-workflow.mjs';
 import {createLive, listTeacherLiveSessions, teacherView, controlLive, joinLive, studentState, answerLive, displayView} from './wisaa-live.mjs';
 import * as learning from './wisaa-learning.mjs';
 import {previewWorkbook, analyzeNoorWorkbook, analyzeFormsWorkbook, rosterDiff, persistImport, previousImport, guessColumns} from './wisaa-imports.mjs';
@@ -244,7 +250,7 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     if (!path.startsWith('/api/wisaa')) return jsonRes({error: 'not_found'}, 404);
 
     // ---------- Public, stateless computation (no stored data is read or written) ----------
-    if (path === '/api/wisaa/tracks' && method === 'GET') return jsonRes({tracks: WISAA_TRACKS, questionTypes: QUESTION_TYPES});
+    if (path === '/api/wisaa/tracks' && method === 'GET') return jsonRes({tracks: WISAA_TRACKS, questionTypes: QUESTION_TYPES, supportedTypesByChannel: SUPPORTED_TYPES_BY_CHANNEL});
     if (path === '/api/wisaa/coverage' && method === 'GET') {
       const byType = {}, byGrade = {}, periods = {}, pairs = {}, pairDetails = {};
       let expertVerified = 0;
@@ -311,25 +317,44 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const b = await readJson(request, 128 * 1024);
       let actor = null;
       try { actor = await teacher(request, env, ctx, previous, false); } catch { actor = null; }
-      const mode = String(b.mode || '').trim().toLowerCase();
+      const preSpec = normalizeGenerationSpec(b);
+      const preCheck = validateSpecBeforeProvider(preSpec);
+      if (!preCheck.ok) {
+        return jsonRes(await generateWisaaQuestions(env, actor ? {...b, teacherId: actor.teacherId, scopeId: actor.scopeId} : b, {signal: request.signal}));
+      }
+      const mode = preSpec.sourceMode;
+      let quotaScope = '';
+      let quotaDb = null;
+      let quotaCharged = false;
+      let quotaNow = 0;
       if (mode !== 'bank') {
-        const now = nowMs(request, env);
+        quotaNow = nowMs(request, env);
         if (actor && env?.DB) {
-          const ent = await resolveEntitlements(env.DB, actor, env, now);
+          const ent = await resolveEntitlements(env.DB, actor, env, quotaNow);
           if (ent.tier === 'expired' || ent.aiDailyLimit <= 0) {
             throw new WisaaError(403, 'plan_expired_generation_locked', 'انتهت صلاحية باقتك الحالية؛ جدّد اشتراكك لتفعيل التوليد بالذكاء الاصطناعي (التجميع من البنك يبقى متاحًا).');
           }
           const rawCap = String(env?.WISAA_AI_DAILY_LIMIT ?? '').trim();
           const envCap = rawCap !== '' ? Number(rawCap) : null;
           const effectiveLimit = Number.isFinite(envCap) && envCap >= 0 ? Math.min(ent.aiDailyLimit, Math.trunc(envCap)) : ent.aiDailyLimit;
-          await consumeContentGenerateQuota(env.DB, actor.scopeId, effectiveLimit, now, {isGuest: false});
+          quotaScope = actor.scopeId;
+          quotaDb = env.DB;
+          const qr = await consumeContentGenerateQuota(env.DB, quotaScope, effectiveLimit, quotaNow, {isGuest: false, operationId: preSpec.operationId});
+          quotaCharged = qr.charged;
         } else {
           const rawIp = (request.headers.get('CF-Connecting-IP') || 'local').split(',')[0].trim();
           const ipHash = await sha256Hex('wisaa-guest-gen|' + rawIp);
-          await consumeContentGenerateQuota(env?.DB || null, 'guest_ip:' + ipHash.slice(0, 24), 3, now, {isGuest: true});
+          quotaScope = 'guest_ip:' + ipHash.slice(0, 24);
+          quotaDb = env?.DB || null;
+          const qr = await consumeContentGenerateQuota(quotaDb, quotaScope, 3, quotaNow, {isGuest: true, operationId: preSpec.operationId});
+          quotaCharged = qr.charged;
         }
       }
-      return jsonRes(await generateWisaaQuestions(env, actor ? {...b, teacherId: actor.teacherId, scopeId: actor.scopeId} : b));
+      const result = await generateWisaaQuestions(env, actor ? {...b, teacherId: actor.teacherId, scopeId: actor.scopeId} : b, {signal: request.signal});
+      if (quotaCharged && ['timeout', 'provider_error', 'quota_exhausted', 'aborted', 'error'].includes(result?.source)) {
+        await refundContentGenerateQuota(quotaDb, quotaScope, quotaNow, {operationId: preSpec.operationId});
+      }
+      return jsonRes(result);
     }
     if (path === '/api/wisaa/content/parse' && method === 'POST') return jsonRes(parseExternalAiResponse((await readJson(request)).rawText || ''));
     if (path === '/api/wisaa/content/multi-form' && method === 'POST') {
@@ -357,6 +382,9 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
         return applyNaturalLanguageEdit(b.draft, b.command, o);
       },
       '/api/wisaa/references/preview': b => previewAuthorizedReference(b),
+      '/api/wisaa/content/validate': b => evaluateAssessmentReadiness(b.questions || b.items || [], b),
+      '/api/wisaa/content/approve-draft': b => approveQuestionDraft(b, {role: b.reviewerRole || 'teacher'}),
+      '/api/wisaa/content/explain': b => explainQuestionOnDemand(b.question || b),
     }[path];
     if (stage3b && method === 'POST') {
       sameOriginCookieWrite(request);
@@ -485,7 +513,22 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const mergedOpts = {...opts, isLtr, explain: b.includeExplain !== false};
       const metaLine = [opts.grade, opts.subject, formObj.formId ? `معرّف المطابقة: ${formObj.formId}` : ''].filter(Boolean).join(' · ');
       const docTitle = String(b.title || 'اختبار — منصة وِساع').slice(0, 160);
-      if (b.mode === 'key') {
+      const isDraftPreview = b.preview === true || b.draftPreview === true || b.allowDraftPreview === true;
+      const readiness = evaluateAssessmentReadiness(qs, {
+        subject: b.subject || opts.subject || '', subjectId: b.subjectId || '',
+        grade: b.grade || opts.grade || '', gradeId: b.gradeId || '',
+        sourceText: b.sourceText || '', passages: b.passages || [],
+        language: b.language || (isLtr ? 'en' : ''),
+      });
+      if (!isDraftPreview && readiness.hasCriticalErrors) {
+        throw new WisaaError(
+          422,
+          'critical_question_errors',
+          'لا يمكن التصدير النهائي لوجود أخطاء حرجة في الأسئلة أو مفاتيح الإجابة؛ صحّح البنود المرفوضة أو استخدم المعاينة الخاصة للمسودة.',
+          {exportReady: false, criticalErrors: readiness.criticalErrors}
+        );
+      }
+      if (b.mode === 'key' && !isDraftPreview) {
         const bad = qs.filter(q => {
           const r = validateQuestionRecord({type: q.type || 'mcq', stem: q.q || q.stem || 'سؤال', options: q.o || q.options || [], answerKey: q.answerKey ?? (Number.isInteger(q.key) ? `opt_${q.key + 1}` : null)});
           return !r.valid && r.errors.some(e => e.includes('answer_key'));
@@ -820,6 +863,20 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
           maxQuestions: 20,
         });
       }
+      if (Array.isArray(payload?.questions) && payload.questions.length) {
+        const liveCheck = evaluateAssessmentReadiness(
+          payload.questions.map(q => {
+            const idx = Number.isInteger(q.answer) ? q.answer : q.correctIndex;
+            const {answer: _a, ...rest} = q;
+            const optVal = Number.isInteger(idx) && Array.isArray(q.options) ? q.options[idx] : undefined;
+            return {...rest, type: q.type || 'mcq', correctIndex: idx, ...(optVal !== undefined ? {answerKey: typeof optVal === 'object' && optVal ? optVal.text : optVal} : {})};
+          }),
+          {subject: b.subject || '', grade: b.grade || ''}
+        );
+        if (liveCheck.hasCriticalErrors) {
+          throw new WisaaError(422, 'critical_question_errors', 'لا يمكن إطلاق جلسة حية للطلاب لوجود أخطاء حرجة في الأسئلة.', {exportReady: false, criticalErrors: liveCheck.criticalErrors});
+        }
+      }
       return jsonRes(await createLive(requireDb(env), a, payload, nowMs(request, env)), 201);
     }
     m = /^\/api\/wisaa\/live\/(live_[a-f0-9]{32})(?:\/(control|card-scan))?$/.exec(path);
@@ -912,7 +969,30 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     }
     if (path === '/api/wisaa/assessments' && method === 'POST') {
       const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes({assessment: await assessments.createSavedAssessment(requireDb(env), a, await readJson(request, 512 * 1024), nowMs(request, env))}, 201);
+      const b = await readJson(request, 512 * 1024);
+      const db = requireDb(env);
+      const inspectPool = Array.isArray(b?.questions) ? b.questions.slice(0, 200) : [];
+      if (b?.status === 'assigned' && Array.isArray(b?.questionIds) && b.questionIds.length) {
+        const ids = [...new Set(b.questionIds.slice(0, 200).map(String).filter(Boolean))];
+        if (ids.length) {
+          const ph = ids.map(() => '?').join(',');
+          const {results} = await db.prepare(`SELECT payload_json FROM wisaa_bank_questions WHERE scope_id=? AND id IN (${ph})`).bind(a.scopeId, ...ids).all().catch(() => ({results: []}));
+          for (const row of results || []) { try { inspectPool.push(JSON.parse(row.payload_json)); } catch {} }
+        }
+      }
+      const readiness = inspectPool.length
+        ? evaluateAssessmentReadiness(inspectPool, {subject: b?.subject || b?.blueprint?.subject || '', subjectId: b?.subjectId || '', grade: b?.grade || b?.blueprint?.grade || '', gradeId: b?.gradeId || '', sourceText: b?.sourceText || '', passages: b?.passages || [], language: b?.language || ''})
+        : null;
+      if (b?.status === 'assigned' && readiness?.hasCriticalErrors) {
+        throw new WisaaError(
+          422,
+          'critical_question_errors',
+          'لا يمكن إسناد الاختبار للطلاب لوجود أخطاء حرجة في الأسئلة؛ احفظه كمسودة وصحّح الأخطاء أولًا.',
+          {exportReady: false, criticalErrors: readiness.criticalErrors}
+        );
+      }
+      const created = await assessments.createSavedAssessment(db, a, b, nowMs(request, env));
+      return jsonRes({assessment: created, ...(readiness ? {readiness, exportReady: readiness.exportReady && b?.status !== 'draft'} : {})}, 201);
     }
     m = /^\/api\/wisaa\/assessments\/join\/([A-Za-z0-9_-]{4,40})(?:\/(start|draft|submit))?$/.exec(path);
     if (m) {
@@ -983,7 +1063,27 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       }
       if (m[2] === 'accredit' && method === 'POST') {
         const a = await teacher(request, env, ctx, previous, true);
-        return jsonRes(await assessments.accreditSavedAssessment(requireDb(env), a, m[1], await readJson(request, 16384), nowMs(request, env)));
+        const db = requireDb(env);
+        const row = await db.prepare('SELECT forms_json FROM wisaa_saved_assessments WHERE id=? AND scope_id=?').bind(m[1], a.scopeId).first().catch(() => null);
+        if (row?.forms_json) {
+          let fd = null;
+          try { fd = JSON.parse(row.forms_json); } catch {}
+          const formsArr = Array.isArray(fd) ? fd : (Array.isArray(fd?.forms) ? fd.forms : []);
+          const f0 = formsArr[0];
+          const rawItems = Array.isArray(f0?.items) ? f0.items : (Array.isArray(f0?.questions) ? f0.questions : []);
+          const keyById = new Map((Array.isArray(f0?.answerKey) ? f0.answerKey : []).map(k => [String(k.questionId), k]));
+          const hydrated = rawItems.map(it => {
+            const ak = keyById.get(String(it.questionId || it.id));
+            return ak ? {...it, answerKey: it.answerKey ?? ak.answerKey ?? ak.correctOptionId ?? ak.correctAnswer} : it;
+          });
+          if (hydrated.length) {
+            const vr = evaluateAssessmentReadiness(hydrated);
+            if (vr.hasCriticalErrors) {
+              throw new WisaaError(422, 'critical_question_errors', 'لا يمكن اعتماد نسخة نهائية تحتوي أخطاء حرجة في الأسئلة.', {exportReady: false, criticalErrors: vr.criticalErrors});
+            }
+          }
+        }
+        return jsonRes(await assessments.accreditSavedAssessment(db, a, m[1], await readJson(request, 16384), nowMs(request, env)));
       }
     }
     m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/paper-submission$/.exec(path);
@@ -995,6 +1095,27 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     if (m && method === 'GET') {
       const a = await teacher(request, env, ctx, previous, false);
       const part = url.searchParams.get('part') || 'meta';
+      if (part !== 'meta' && url.searchParams.get('preview') !== '1') {
+        const row = await requireDb(env).prepare('SELECT forms_json FROM wisaa_saved_assessments WHERE id=? AND scope_id=?').bind(m[1], a.scopeId).first().catch(() => null);
+        if (row?.forms_json) {
+          let fd = null;
+          try { fd = JSON.parse(row.forms_json); } catch {}
+          const formsArr = Array.isArray(fd) ? fd : (Array.isArray(fd?.forms) ? fd.forms : []);
+          const f0 = formsArr[0];
+          const rawItems = Array.isArray(f0?.items) ? f0.items : (Array.isArray(f0?.questions) ? f0.questions : []);
+          const keyById = new Map((Array.isArray(f0?.answerKey) ? f0.answerKey : []).map(k => [String(k.questionId), k]));
+          const hydrated = rawItems.map(it => {
+            const ak = keyById.get(String(it.questionId || it.id));
+            return ak ? {...it, answerKey: it.answerKey ?? ak.answerKey ?? ak.correctOptionId ?? ak.correctAnswer} : it;
+          });
+          if (hydrated.length) {
+            const vr = evaluateAssessmentReadiness(hydrated);
+            if (vr.hasCriticalErrors) {
+              throw new WisaaError(422, 'critical_question_errors', 'لا يمكن تصدير حزمة النماذج النهائية لوجود أخطاء حرجة في الأسئلة؛ استخدم المعاينة الخاصة أو صحّح الأخطاء أولًا.', {exportReady: false, criticalErrors: vr.criticalErrors});
+            }
+          }
+        }
+      }
       const pack = await assessments.buildAssessmentVariantPack(requireDb(env), a, m[1], {
         form: url.searchParams.get('form') || '',
         part,
@@ -1127,6 +1248,14 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const pkg = formsBridge.buildFormsInterchangePackage(b.assessment || b.questions || b, {
         title: b.title || '', subject: b.subject || '', grade: b.grade || '', formCode: b.formCode || '',
       });
+      const isDraftPreview = b.preview === true || b.draftPreview === true || b.allowDraftPreview === true;
+      const srcQs = Array.isArray(b.questions) ? b.questions : (Array.isArray(b.assessment?.questions) ? b.assessment.questions : []);
+      if (!isDraftPreview && srcQs.length) {
+        const readiness = evaluateAssessmentReadiness(srcQs, {subject: b.subject || '', subjectId: b.subjectId || '', grade: b.grade || '', gradeId: b.gradeId || '', sourceText: b.sourceText || '', passages: b.passages || [], language: b.language || ''});
+        if (readiness.hasCriticalErrors) {
+          throw new WisaaError(422, 'critical_question_errors', 'لا يمكن تصدير حزمة Forms النهائية لوجود أخطاء حرجة في الأسئلة؛ صحّحها أولًا.', {exportReady: false, criticalErrors: readiness.criticalErrors});
+        }
+      }
       const fmt = url.searchParams.get('format') || b.format || 'json';
       if (fmt === 'docx') return binaryRes(pkg.docxBytes, DOCX, pkg.docxFilename);
       if (fmt === 'zip') {
