@@ -104,11 +104,12 @@ await runCheck('AI-01c channels: bank-only (zero AI calls) + hybrid (bank + AI d
 
   const hybridR = await generateWisaaQuestions(
     {AI: {run: async () => { aiCalls++; return {response: {questions: [mkMcq(10, 'science'), mkMcq(11, 'science'), mkMcq(12, 'science'), mkMcq(13, 'science')]}}; }}},
-    {mode: 'hybrid', gradeId: 'p5', subjectId: 'science', subject: 'علوم', grade: 'خامس ابتدائي', examType: 'final', count: 22, types: ['mcq']}
+    {mode: 'hybrid', gradeId: 'p5', subjectId: 'science', semester: 1, subject: 'علوم', grade: 'خامس ابتدائي', examType: 'final', count: 24, types: ['mcq']}
   );
   assert.equal(hybridR.source, 'hybrid');
   assert.equal(hybridR.provider.used, 'hybrid');
   assert.ok(aiCalls >= 1, 'hybrid must call AI for bank deficit');
+  assert.equal(hybridR.questions.length, 24, 'hybrid must combine 20 verified S1 bank items + 4 AI deficit items');
   assert.ok(hybridR.questions.some(q => q.sourceChannel === 'catalog_bank'), 'hybrid must include bank items');
   assert.ok(hybridR.questions.some(q => q.sourceChannel === 'workers_ai'), 'hybrid must include AI items');
   assert.ok(SUPPORTED_TYPES_BY_CHANNEL.gemini.includes('mcq') && SUPPORTED_TYPES_BY_CHANNEL.catalog_bank.length === 25);
