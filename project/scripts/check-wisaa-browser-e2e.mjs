@@ -640,7 +640,8 @@ try {
     await cdp.goto(origin + '/wisaa');
     const landingStats = await cdp.waitFor('document.querySelector(".ws-stats")?.textContent || ""', 'landing stats strip');
     assert.ok(landingStats.includes('٢٥') || landingStats.includes('25'), 'must show 25 real question types');
-    assert.ok(landingStats.includes('٣٣٨') || landingStats.includes('338') || landingStats.includes('٣٢٦') || landingStats.includes('326'), 'must show real catalog models count (>=326)');
+    const landingNums = (landingStats.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).match(/\d+/g) || []).map(Number);
+    assert.ok(landingNums.some(n => n >= 326), `must show real catalog models count (>=326); got ${JSON.stringify(landingNums)}`);
     await cdp.goto(origin + '/wisaa/pro');
     const entText = await cdp.waitFor('(() => { const el = document.getElementById("sp-entitlement-box"); return el && !el.hidden && el.textContent.trim().length > 10 ? el.textContent.trim() : ""; })()', 'pro live plan status box');
     const proBody = await cdp.eval('document.body.textContent || ""');

@@ -103,7 +103,7 @@ export function renderHome() {
   const nafesCount = modelsWhere({track: 'nafes'}).length;
   const sg = stageGridHtml(false);
   const quickLaunches = [
-    ['/wisaa/create', 'spark', true, 'أنشئ اختبارًا سعوديًا', '٢٥ نوع سؤال · ٤ نماذج · Word وPDF جاهز للطباعة'],
+    ['/wisaa/create', 'spark', true, 'أنشئ اختبارًا سعوديًا', '٢٥ نوع سؤال | ٤ نماذج | Word وPDF جاهز للطباعة'],
     ['/wisaa/grading', 'camera', false, 'صحّح OMR أو ابدأ جلسة حية', 'مسح بالكاميرا حتى ٦٠ خانة وبث تفاعلي للسبورة'],
     ['/wisaa/analytics', 'chart', false, 'حلّل كشف نور وأصدر الشهادات', 'خطط علاجية وكراسات دعم و٤ قوالب شهادات فورية'],
   ];
@@ -132,11 +132,10 @@ export function renderHome() {
 <section class="wh-zone wh-header" aria-labelledby="wh-h1">
  <div class="wh-header-top">
   <div class="wh-greeting">
-   <span class="wh-kicker">${svg('spark', 13)} مساحة عمل المعلم · ${esc(nM(TOTAL_MODELS))} جاهزة</span>
+   <span class="wh-kicker">${svg('spark', 13)} مساحة عمل المعلم — ${esc(nM(TOTAL_MODELS))} جاهزة</span>
    <h1 class="wh-h1" id="wh-h1">مساحة عمل التقويم والاختبارات</h1>
    <p class="wh-sub">أعدّ اختبارك السعودي، صحّحه، وحلّل نتائجه في دورة واحدة هادئة ومنظمة.</p>
   </div>
-  <button type="button" class="wh-kbd-btn" data-open-search aria-label="فتح البحث السريع ولوحة الأوامر">${svg('search', 14)}<span>الأوامر والبحث</span><kbd dir="ltr">Ctrl+K</kbd></button>
  </div>
  <div class="wh-launch-grid" aria-label="الإجراءات الرئيسة">
   ${quickLaunches.map(([href, iconName, isPrimary, title, sub]) => `<a class="wh-launch-tile${isPrimary ? ' wh-launch-tile--primary' : ''}" href="${href}">
@@ -338,7 +337,7 @@ export function renderBrowse() {
     const cards = gs.map(g => `<a class="wb-grade-card${g.count ? '' : ' wisaa-soon'}" href="${gradeHref(g.id)}"><span class="wb-grade-num">${AR(g.n)}</span><span class="wb-grade-body"><strong>${esc(g.ar)}</strong><small>${g.count ? esc(nM(g.count)) : 'قريبًا'}</small></span>${chev}</a>`).join('');
     return `<section class="wb-stage-panel${idx === 0 ? ' is-active' : ''}" id="wb-panel-${st.id}" data-wb-panel="${st.id}" role="tabpanel" aria-labelledby="wb-tab-${st.id}"${idx === 0 ? '' : ' hidden'}>
   <div class="wb-panel-head">
-   <div><h2>${esc(st.full)}</h2><p class="wisaa-muted">${esc(nG(gs.length))} · ${esc(nM(sg.counts[idx]))} جاهزة للحل والطباعة</p></div>
+   <div><h2>${esc(st.full)}</h2><p class="wisaa-muted">${esc(nG(gs.length))} | ${esc(nM(sg.counts[idx]))} جاهزة للحل والطباعة</p></div>
    <a class="wb-stage-all" href="/wisaa/browse/${st.id}">عرض المرحلة كاملة ←</a>
   </div>
   <div class="wb-grade-grid">${cards}</div>

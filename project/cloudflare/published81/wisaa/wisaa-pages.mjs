@@ -152,7 +152,7 @@ ${pageHead('spark', 'teal', 'استوديو الاختبارات والنماذ�
   <div class="wisaa-actions-row">
    <button type="button" id="studio-parse-btn" class="wisaa-btn wisaa-btn-primary">افحص الأسئلة</button>
   </div>
-  <div id="studio-parse-out" class="wisaa-preview-box" aria-live="polite"></div>
+  <div id="studio-parse-out" class="wisaa-preview-box" dir="auto" aria-live="polite"></div>
  </section>
  <section class="wisaa-card" id="studio-step-2">
   ${cardHead('layers', 'sky', '٢. النماذج والتصدير والبنك')}
@@ -173,7 +173,7 @@ ${pageHead('spark', 'teal', 'استوديو الاختبارات والنماذ�
    <button type="button" id="studio-forms-export-btn" class="wisaa-btn wisaa-btn-ghost" disabled>حزمة Microsoft Forms</button>
    <a id="studio-sheet-link" class="wisaa-btn wisaa-btn-ghost" href="/api/wisaa/omr/print?questions=20" target="_blank" rel="noopener">ورقة إجابة OMR للطباعة</a>
   </div>
-  <div id="studio-forms-out" class="wisaa-preview-box" aria-live="polite"><p class="wisaa-muted">افحص الأسئلة أولًا؛ لا تُبنى نماذج من بنك فارغ.</p></div>
+  <div id="studio-forms-out" class="wisaa-preview-box" dir="auto" aria-live="polite"><p class="wisaa-muted">افحص الأسئلة أولًا؛ لا تُبنى نماذج من بنك فارغ.</p></div>
   <div id="studio-saved-out" class="wisaa-preview-box wisaa-mt" aria-live="polite"></div>
   <div class="wisaa-actions-row wisaa-mt">
    <button type="button" id="studio-load-bank-btn" class="wisaa-btn wisaa-btn-secondary">اعرض بنكي الدائم</button>
@@ -232,7 +232,7 @@ ${pageHead('clipboard', 'teal', 'اختبار الطالب عبر رمز الم�
  <div id="exam-restricted-note" class="wisaa-alert-warn" hidden>هذا اختبار مقيد: يُسمح بتسليم واحد فقط، وتُحجب المفاتيح والتعليلات والدرجات الفورية حتى اعتماد المعلم.</div>
  <div id="exam-progress-wrap" class="wexam-progress-bar" aria-live="polite" hidden></div>
  <nav id="exam-jump-rail" class="wexam-jump-rail" aria-label="الانتقال السريع بين الأسئلة" hidden></nav>
- <div id="exam-questions" class="wisaa-stack wisaa-mt"></div>
+ <div id="exam-questions" class="wisaa-stack wisaa-mt" dir="auto"></div>
  <div class="wisaa-actions-row wisaa-mt">
   <button type="button" id="exam-submit-btn" class="wisaa-btn wisaa-btn-primary">تسليم الإجابات</button>
  </div>
@@ -915,7 +915,7 @@ ${pageHead('shield', 'teal', 'لوحة القيادة المدرسية · «نا
  <article class="wschool-kpi-card">
   <span class="wschool-kpi-label">جاهزية «نافس» · المعلمون النشطون</span>
   <strong class="wschool-kpi-val" id="school-kpi-teachers">١٢ معلمًا</strong>
-  <span class="wschool-kpi-delta" id="school-kpi-teachers-sub">نموذج استرشادي · ١٨ اختبارًا محفوظًا</span>
+  <span class="wschool-kpi-delta" id="school-kpi-teachers-sub">نموذج استرشادي — ١٨ اختبارًا محفوظًا</span>
  </article>
  <article class="wschool-kpi-card">
   <span class="wschool-kpi-label">إغلاق الخطط العلاجية (الأثر Δ)</span>
@@ -925,7 +925,7 @@ ${pageHead('shield', 'teal', 'لوحة القيادة المدرسية · «نا
  <article class="wschool-kpi-card">
   <span class="wschool-kpi-label">التقارير والشواهد المعتمدة</span>
   <strong class="wschool-kpi-val" id="school-kpi-reports">٩ تقارير</strong>
-  <span class="wschool-kpi-delta" id="school-kpi-reports-sub">لقطات معتمدة داخليًا · ٢٤ شاهدًا</span>
+  <span class="wschool-kpi-delta" id="school-kpi-reports-sub">لقطات معتمدة داخليًا — ٢٤ شاهدًا</span>
  </article>
  <article class="wschool-kpi-card">
   <span class="wschool-kpi-label">اكتمال حزمة «تميز» المؤسسية</span>
@@ -936,7 +936,7 @@ ${pageHead('shield', 'teal', 'لوحة القيادة المدرسية · «نا
 <section class="wisaa-card" aria-label="خريطة إتقان نافس حسب الصف والمادة">
  <div class="wisaa-card-head">
   <div class="wisaa-actions-row">${ico('chart', 'soft-emerald', 'sm')}<h2>خريطة جاهزية «نافس» حسب الصف والمادة</h2></div>
-  <span id="school-heat-badge" class="wisaa-badge wisaa-badge--teal">الصفوف ٣ · ٦ · ٩ (خط أساس استرشادي)</span>
+  <span id="school-heat-badge" class="wisaa-badge wisaa-badge--teal">الصفوف ٣ و ٦ و ٩ (خط أساس استرشادي)</span>
  </div>
  <p class="wisaa-muted">رؤية تنفيذية سريعة لمستويات الإتقان في الرياضيات والقراءة والعلوم لتوجيه فرق الدعم العلاجي قبل الاختبارات الوطنية.</p>
  <div class="wschool-heat-grid" id="school-heat-grid">${heatHtml}</div>

@@ -1999,17 +1999,36 @@ return null;
 };
 const studio = el("div", "wh-prompt-studio");
 studio.id = "wh-prompt-studio";
+const activeDraft = readActiveDraft();
+let resumeBanner = null;
+if (activeDraft) {
+resumeBanner = el("div", "wh-resume-banner");
+resumeBanner.id = "wh-resume-banner";
+resumeBanner.setAttribute("role", "region");
+resumeBanner.setAttribute("aria-label", "استئناف المسودة المحفوظة");
+const rbCopy = el("div", "wh-rb-copy");
+rbCopy.append(
+el("strong", "", "لديك مسودة محفوظة: " + (activeDraft.title || "اختبار قيد الإعداد")),
+el("small", "", activeDraft.count ? ("المحفوظة على جهازك: " + nQ(activeDraft.count)) : "جاهزة للاستكمال من حيث توقفت")
+);
+const rbActs = el("div", "wh-rb-acts");
+const rbOpen = el("a", "wisaa-btn wisaa-btn-primary wh-rb-btn", "أكمل مسودتك");
+rbOpen.href = "/wisaa/create";
+const rbClear = el("button", "wisaa-btn wisaa-btn-ghost wh-rb-new", "بدء اختبار جديد");
+rbClear.type = "button";
+rbClear.addEventListener("click", () => {
+try { localStorage.removeItem("wisaa_create_v1"); sessionStorage.removeItem("wisaa_create_v1"); } catch (e) {}
+resumeBanner.remove();
+const inpEl = document.getElementById("wh-prompt-input");
+if (inpEl) inpEl.focus();
+});
+rbActs.append(rbOpen, rbClear);
+resumeBanner.append(rbCopy, rbActs);
+}
 const headRow = el("div", "wh-ps-head");
 const lbl = el("label", "wh-ps-label", "وش اختبارك اليوم؟");
 lbl.htmlFor = "wh-prompt-input";
 const links = el("div", "wh-ps-links");
-const activeDraft = readActiveDraft();
-if (activeDraft) {
-const resumePill = el("a", "wh-ps-pill wh-ps-pill--resume", activeDraft.count ? "أكمل مسودتك (" + nQ(activeDraft.count) + ")" : "أكمل مسودتك");
-resumePill.href = "/wisaa/create";
-if (activeDraft.title) resumePill.title = activeDraft.title;
-links.append(resumePill);
-}
 const typesLink = el("a", "wh-ps-pill wh-ps-pill--types", "تحديد الأنواع والأعداد");
 typesLink.href = "/wisaa/create?mode=types";
 const studentLink = el("a", "wh-ps-pill wh-ps-pill--student", "دخول طالب");
@@ -2026,7 +2045,7 @@ input.type = "search";
 input.name = "prompt";
 input.dir = "rtl";
 input.autocomplete = "off";
-input.placeholder = "مثال: نهائي إنجليزي خامس ف١ من ٤٠";
+input.placeholder = "مثال: نهائي إنجليزي خامس ف١ من ٢٠ سؤالًا";
 input.setAttribute("aria-label", "اكتب وصف اختبارك المطلوب بالعربية");
 const submitBtn = el("button", "wisaa-btn wisaa-btn-primary wh-ps-submit", "جهّز مسودتي");
 submitBtn.id = "wh-prompt-submit";
@@ -2054,8 +2073,14 @@ previewBox.setAttribute("aria-live", "polite");
 
 studio.append(headRow, form, chipsRow, previewBox);
 const headerTop = headerSec.querySelector(".wh-header-top");
-if (headerTop && headerTop.nextSibling) headerSec.insertBefore(studio, headerTop.nextSibling);
-else headerSec.append(studio);
+if (headerTop && headerTop.nextSibling) {
+if (resumeBanner) headerSec.insertBefore(resumeBanner, headerTop.nextSibling);
+headerSec.insertBefore(studio, headerTop.nextSibling);
+if (resumeBanner) headerSec.insertBefore(resumeBanner, studio);
+} else {
+if (resumeBanner) headerSec.append(resumeBanner);
+headerSec.append(studio);
+}
 
 let psTimer = 0;
 let psReq = 0;
@@ -2073,7 +2098,7 @@ if (gradeLbl) parts.push(String(gradeLbl));
 if (intent.semester) parts.push("الفصل " + AR(intent.semester));
 if (intent.totalPoints) parts.push("من " + AR(intent.totalPoints) + " درجة");
 if (intent.questionCount) parts.push(nQ(intent.questionCount));
-return parts.join(" · ");
+return parts.join(" | ");
 };
 
 const runPromptPreview = async (rawVal) => {
@@ -2104,12 +2129,33 @@ return;
 const data = res.ok && res.data ? res.data : {};
 const models = Array.isArray(data.models) ? data.models.slice(0, 4) : (Array.isArray(data.results) ? data.results.filter((x) => x && x.href && x.href.includes("/wisaa/model/")).slice(0, 4) : []);
 const intentLine = formatIntentSummary(data.intent, data.filters);
+const reqCount = Number(data.requestedCount || (data.intent && data.intent.questionCount) || 0);
+const availItems = Number(data.availableScopedItems != null ? data.availableScopedItems : models.reduce((mx, m) => Math.max(mx, Number(m.count || 0)), 0));
+const deficit = reqCount > 0 ? Math.max(0, Number(data.countDeficit != null ? data.countDeficit : (reqCount - availItems))) : 0;
+const semUnverified = Boolean(data.semesterUnverified);
+const outputLabel = (data.intent && data.intent.examType === "worksheet") ? "ورقة عمل A4 + Word" : "اختبار A4 + Word + رابط طالب";
 previewBox.replaceChildren();
 const topBar = el("div", "wh-ps-preview-head");
-const headLabel = el("span", "wh-ps-preview-title", models.length ? "نماذج جاهزة مطابقة (" + AR(data.matchedCount || models.length) + ")" : "جاهز للإنشاء المخصّص");
+const headLabel = el("span", "wh-ps-preview-title", models.length ? "نماذج مطابقة في النطاق (" + AR(data.matchedCount || models.length) + ")" : "جاهز للإنشاء المخصّص");
 topBar.append(headLabel);
 if (intentLine) topBar.append(el("span", "wh-ps-intent-pill", intentLine));
 previewBox.append(topBar);
+
+// UX-03 Honest Availability, Deficit & Output Strip before user action
+const honestyBox = el("div", "wh-ps-honesty " + (deficit > 0 || semUnverified ? "wh-ps-honesty--warn" : "wh-ps-honesty--ok"));
+if (deficit > 0 || semUnverified) honestyBox.setAttribute("role", "alert");
+const metricsLine = [];
+if (reqCount > 0) metricsLine.push("المطلوب: " + AR(reqCount) + " سؤالًا");
+if (availItems > 0 || reqCount > 0) metricsLine.push("المتاح الموثّق: " + AR(availItems));
+if (reqCount > 0) metricsLine.push(deficit > 0 ? ("العجز: " + AR(deficit) + " سؤالًا") : "العجز: ٠ (مكتمل)");
+metricsLine.push("المخرج: " + outputLabel);
+honestyBox.append(el("strong", "wh-ps-honesty-kpi", metricsLine.join(" | ")));
+if (data.countNoticeAr) {
+honestyBox.append(el("p", "wh-ps-honesty-note", String(data.countNoticeAr)));
+} else if (Array.isArray(data.notices) && data.notices.length) {
+honestyBox.append(el("p", "wh-ps-honesty-note", String(data.notices[0])));
+}
+previewBox.append(honestyBox);
 
 if (models.length) {
 const listEl = el("div", "wh-ps-preview-grid");
@@ -2117,16 +2163,22 @@ models.forEach((m) => {
 const item = el("a", "wh-ps-model-row");
 item.href = m.href || ("/wisaa/model/" + encodeURIComponent(m.id));
 const titleEl = el("strong", "", m.title || "نموذج جاهز");
-const subBits = [m.gradeAr, m.subjectAr, m.count ? nQ(m.count) : "", m.count ? nPages(Math.max(1, Math.ceil(Number(m.count) / 8))) : ""].filter(Boolean);
-const metaEl = el("small", "", subBits.join(" · "));
+const mCnt = Number(m.count || 0);
+const subBits = [m.gradeAr, m.subjectAr, mCnt ? nQ(mCnt) : "", mCnt ? nPages(Math.max(1, Math.ceil(mCnt / 8))) : ""].filter(Boolean);
+const metaEl = el("small", "", subBits.join(" | "));
 item.append(titleEl, metaEl);
+if (reqCount > 0 && mCnt > 0) {
+const isShort = mCnt < reqCount;
+item.append(el("span", "wh-ps-model-badge " + (isShort ? "is-partial" : "is-full"),
+isShort ? ("نموذج مفرد: " + AR(mCnt) + " من " + AR(reqCount) + " (يُجمّع مع بقية النطاق)") : ("مطابق للعدد (" + AR(mCnt) + ")")));
+}
 listEl.append(item);
 });
 previewBox.append(listEl);
 } else {
 previewBox.append(el("p", "wh-ps-preview-empty", "اضغط «جهّز مسودتي» لنبني لك مسودة اختبار منظّمة فورًا وفق وصفك."));
 }
-const footLink = el("a", "wh-ps-open-create", "افتح المسودة في معالج الإنشاء ←");
+const footLink = el("a", "wh-ps-open-create", deficit > 0 ? "افتح المسودة ومعالجة العجز في المعالج ←" : "افتح المسودة في معالج الإنشاء ←");
 footLink.href = "/wisaa/create?prompt=" + encodeURIComponent(q);
 previewBox.append(footLink);
 previewBox.hidden = false;
