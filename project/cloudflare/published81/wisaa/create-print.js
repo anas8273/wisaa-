@@ -32,11 +32,11 @@
     var isDetailed = paper.classList.contains('cp-paper--detailed');
     var isSaudi = paper.classList.contains('cp-paper--saudi');
     var hasBorder = paper.classList.contains('cp-paper--border');
-    // Match @page margins in create-print.css exactly:
-    // saudi-detailed: 11.6mm top + 18mm bottom; saudi compact: 10mm top + 12mm bottom; default: 10mm + 10mm
-    var topMm = isDetailed ? 11.6 : 10;
-    var bottomMm = isDetailed ? 18 : (isSaudi ? 12 : 10);
-    var frameMm = hasBorder ? 11 : (isDetailed ? 0 : 8);
+    // Match @page margins in create-print.css & docx-export.mjs exactly:
+    // saudi-detailed: 11.6mm top + 18mm bottom; saudi compact: 12mm top + 13.8mm bottom; default: 10mm + 10mm
+    var topMm = isDetailed ? 11.6 : (isSaudi ? 12 : 10);
+    var bottomMm = isDetailed ? 18 : (isSaudi ? 13.8 : 10);
+    var frameMm = !hasBorder ? 0 : (isSaudi ? (isDetailed ? 7 : 1.2) : 11);
     return 297 - topMm - bottomMm - frameMm;
   }
 
@@ -54,6 +54,32 @@
     return Math.max(0, rawH - padTop - padBot);
   }
 
+  function simulateFragmentPages(paper, printablePx) {
+    var blocks = paper.querySelectorAll('.cp-saudi-cliche, .cp-head, .cp-student, .cp-grade, .cp-sec-banner, .cp-q, .cp-omr, .cp-closing, .cp-foot, .cp-key-strip, .cp-key-row');
+    if (!blocks.length) return 1;
+    var pages = 1;
+    var curY = 0;
+    var prevBottom = null;
+    for (var k = 0; k < blocks.length; k++) {
+      if (blocks[k].classList.contains('cp-foot') && blocks[k].closest && blocks[k].closest('.cp-closing')) continue;
+      var rect = blocks[k].getBoundingClientRect();
+      var h = rect.height;
+      if (!(h > 0)) continue;
+      var gap = prevBottom !== null ? Math.max(0, rect.top - prevBottom) : 0;
+      prevBottom = rect.bottom;
+      var isBanner = blocks[k].classList.contains('cp-sec-banner');
+      var nextH = (isBanner && k + 1 < blocks.length) ? (blocks[k + 1].getBoundingClientRect().height || 0) : 0;
+      var needed = curY > 0 ? (gap + h + (isBanner ? Math.min(nextH, printablePx * 0.45) : 0)) : h;
+      if (curY > 0 && curY + needed > printablePx + 1.5) {
+        pages += 1;
+        curY = h;
+      } else {
+        curY += (curY > 0 ? gap : 0) + h;
+      }
+    }
+    return pages;
+  }
+
   function measureAndSyncPages() {
     if (!root || !P) return;
     var pxPerMm = measurePxPerMm();
@@ -65,7 +91,7 @@
       var foot = paper.querySelector('.cp-foot');
       if (foot) foot.classList.remove('cp-foot--compact');
       var contentPx = measurePaperContentPx(paper);
-      var pages = Math.max(1, Math.ceil((contentPx - 2) / printablePx));
+      var pages = Math.max(1, Math.ceil((contentPx - 2) / printablePx), simulateFragmentPages(paper, printablePx));
       // Prevent .cp-foot from orphaning alone onto a blank trailing page
       if (pages > 1 && foot) {
         var footH = foot.getBoundingClientRect().height || 26;
@@ -73,7 +99,7 @@
         if (spillPx > 0 && spillPx <= footH + 12) {
           foot.classList.add('cp-foot--compact');
           contentPx = measurePaperContentPx(paper);
-          pages = Math.max(1, Math.ceil((contentPx - 2) / printablePx));
+          pages = Math.max(1, Math.ceil((contentPx - 2) / printablePx), simulateFragmentPages(paper, printablePx));
         }
       }
       paper.setAttribute('data-measured-pages', String(pages));
