@@ -1,21 +1,21 @@
-// Wisa'a Static Asset Service Worker (wisaa-static-20261222b).
+// Wisa'a Static Asset Service Worker (wisaa-static-20261222c).
 // Strictly caches ONLY static assets under /assets/wisaa-visuals/, /wisaa/*.{css,js,svg}, and /fonts/.
 // /api/* is ALWAYS network-only (never intercepted); HTML navigations are strictly network-first.
-const CACHE_NAME = 'wisaa-static-20261222b';
+const CACHE_NAME = 'wisaa-static-20261222c';
 const STATIC_ASSET_RE = /\.(?:css|js|woff2|ttf|webp|png|svg|webmanifest)$/i;
 const PRECACHE_URLS = [
   '/fonts/arabic-400.woff2',
   '/fonts/arabic-500.woff2',
   '/fonts/arabic-600.woff2',
   '/fonts/arabic-700.woff2',
-  '/wisaa/wisaa-ui.css?v=20261222b',
-  '/wisaa/wisaa-app.css?v=20261222b',
-  '/wisaa/wisaa-client.js?v=20261222b',
-  '/wisaa/wisaa-shell.js?v=20261222b',
-  '/assets/wisaa-visuals/wisaa-theme-boot.js?v=20261222b',
-  '/assets/wisaa-visuals/wisaa-ui-kit.js?v=20261222b',
-  '/assets/wisaa-visuals/wisaa-motion.css?v=20261222b',
-  '/assets/wisaa-visuals/wisaa-motion.js?v=20261222b',
+  '/wisaa/wisaa-ui.css?v=20261222c',
+  '/wisaa/wisaa-app.css?v=20261222c',
+  '/wisaa/wisaa-client.js?v=20261222c',
+  '/wisaa/wisaa-shell.js?v=20261222c',
+  '/assets/wisaa-visuals/wisaa-theme-boot.js?v=20261222c',
+  '/assets/wisaa-visuals/wisaa-ui-kit.js?v=20261222c',
+  '/assets/wisaa-visuals/wisaa-motion.css?v=20261222c',
+  '/assets/wisaa-visuals/wisaa-motion.js?v=20261222c',
 ];
 
 const OFFLINE_HTML = `<!DOCTYPE html>

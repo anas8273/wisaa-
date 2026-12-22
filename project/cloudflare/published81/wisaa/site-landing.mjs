@@ -8,7 +8,7 @@ import {OMR_MAX_QUESTIONS} from './omr-sheet.mjs';
 import {MODELS as CATALOG_MODELS} from './catalog-lib.mjs';
 
 const VISUALS_BASE = '/assets/wisaa-visuals';
-const ASSET_VER = '20261222b';
+const ASSET_VER = '20261222c';
 
 export const SITE_FACTS = Object.freeze({
   questionTypes: QUESTION_TYPES.length,
