@@ -9,14 +9,14 @@ import {extractSearchIntent} from './wisaa-search-engine.mjs';
 import {
   SPEC_VERSION, PER_CALL_CAP, GEN_AI_TYPES, SUPPORTED_TYPES_BY_CHANNEL,
   normalizeGenerationSpec, validateSpecBeforeProvider, validateQuestionItem,
-  validateQuestionBatch, evaluateAssessmentReadiness, distributeSpecPoints,
+  validateQuestionBatch, evaluateAssessmentReadiness, collectAssessmentQuestions, distributeSpecPoints,
   verifyMathItem, solveMathStem, resolveOptionIndex, describeReasonsAr,
   toAsciiDigits as valToAsciiDigits,
 } from './wisaa-question-validator.mjs';
 export {
   SPEC_VERSION, PER_CALL_CAP, SUPPORTED_TYPES_BY_CHANNEL,
   normalizeGenerationSpec, validateSpecBeforeProvider, validateQuestionItem,
-  validateQuestionBatch, evaluateAssessmentReadiness, verifyMathItem,
+  validateQuestionBatch, evaluateAssessmentReadiness, collectAssessmentQuestions, verifyMathItem,
 };
 
 export const WORKFLOW_STEPS = [
@@ -1156,7 +1156,7 @@ function buildQualityAndDraft(spec, accepted, quarantined, rejected, {pinnedCoun
   const criticalErrorCount = rejected.length + acceptedCheck.criticalErrors.length;
   const readyForReview = Boolean(finalQs.length > 0 && countSufficient && !acceptedCheck.hasCriticalErrors && quarantined.length === 0 && !spec.capExceeded);
   const exportReady = Boolean(readyForReview && teacherApproved === true);
-  const complete = Boolean(finalQs.length > 0 && countSufficient && !acceptedCheck.hasCriticalErrors && !spec.capExceeded);
+  const complete = Boolean(finalQs.length > 0 && countSufficient && !acceptedCheck.hasCriticalErrors && quarantined.length === 0 && !spec.capExceeded);
   const alternativesAr = [];
   if (deficit > 0) alternativesAr.push('إعادة توليد العناصر الناقصة فقط مع الحفاظ على الأسئلة المقبولة والمثبّتة');
   if (deficit > 0) alternativesAr.push('استكمال العجز من بنك وِساع أو تعديل القيود بموافقة المعلم');

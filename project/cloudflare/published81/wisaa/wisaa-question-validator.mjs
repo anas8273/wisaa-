@@ -43,6 +43,8 @@ function parseOrd(v) {
   const n = Number(toAsciiDigits(v));
   if (n === 1 || n === 2 || n === 3) return n;
   const s = normAr(v);
+  const sh = /(?:^|\s)ف\s*([123])(?:\s|$)/.exec(s);
+  if (sh) return Number(sh[1]);
   if (/^(?:1|اول|الاول|اولي|الاولي)$/.test(s) || /(?:فصل|فتره)\s*(?:ال)?اول/.test(s)) return 1;
   if (/^(?:2|ثاني|الثاني|ثانيه|الثانيه)$/.test(s) || /(?:فصل|فتره)\s*(?:ال)?ثان/.test(s)) return 2;
   if (/^(?:3|ثالث|الثالث|ثالثه|الثالثه)$/.test(s) || /(?:فصل|فتره)\s*(?:ال)?ثالث/.test(s)) return 3;
@@ -485,6 +487,98 @@ export function evalArithExpr(rawExpr) {
   return Math.round(val * 1e9) / 1e9;
 }
 
+function parseLinearExpr(raw, varCh) {
+  const s = toAsciiDigits(String(raw ?? '')).replace(/\s+/g, '');
+  if (!s || /[\^²³√()]/.test(s)) return null;
+  // Split into signed additive terms (keep leading sign on each term)
+  const terms = [];
+  let cur = '';
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if ((ch === '+' || ch === '-') && i > 0 && !'*/÷×+-'.includes(s[i - 1])) {
+      terms.push(cur);
+      cur = ch;
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur) terms.push(cur);
+  let a = 0, b = 0;
+  for (const t of terms) {
+    if (!t) return null;
+    const vIdx = t.toLowerCase().indexOf(varCh.toLowerCase());
+    if (vIdx < 0) {
+      const val = evalArithExpr(t);
+      if (val === null) return null;
+      b += val;
+      continue;
+    }
+    // Variable must occur at most once in a linear term
+    if (t.toLowerCase().indexOf(varCh.toLowerCase(), vIdx + 1) >= 0) return null;
+    const before = t.slice(0, vIdx);
+    const after = t.slice(vIdx + 1);
+    let coeff = 1;
+    if (before === '' || before === '+') coeff = 1;
+    else if (before === '-') coeff = -1;
+    else {
+      const cleanBefore = before.replace(/[*×]$/, '');
+      if (/[÷/]$/.test(cleanBefore)) return null; // variable in denominator -> non-linear
+      const bv = evalArithExpr(cleanBefore);
+      if (bv === null) return null;
+      coeff = bv;
+    }
+    if (after) {
+      const mAfter = /^([*×÷/])(-?\d+(?:\.\d+)?)$/.exec(after);
+      if (!mAfter) return null;
+      const av = Number(mAfter[2]);
+      if (!Number.isFinite(av)) return null;
+      if (mAfter[1] === '*' || mAfter[1] === '×') coeff *= av;
+      else { if (Math.abs(av) < 1e-12) return null; coeff /= av; }
+    }
+    a += coeff;
+  }
+  return {a, b};
+}
+
+function solveMaximalLinearEq(clean) {
+  // Never mis-solve substitution hypotheses like "إذا كانت س = 3 فما قيمة س² + 2 × 3؟"
+  const subM = /(?:اذا\s+كان(?:ت)?|عندما|لو\s+كان(?:ت)?|if|when)\s+([سصxn])\s*=\s*(-?\d+(?:\.\d+)?)\s*[,،]?\s*(?:فما|ما|احسب|اوجد)\s+(?:قيمه|ناتج)\s+([^؟?.!]+)/i.exec(clean);
+  if (subM) {
+    const vCh = subM[1], val = Number(subM[2]), exprRaw = subM[3].trim();
+    if (exprRaw.toLowerCase() !== vCh.toLowerCase()) {
+      const escapedV = vCh.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const substituted = exprRaw
+        .replace(new RegExp(`(\\d)\\s*${escapedV}`, 'gi'), `$1*(${val})`)
+        .replace(new RegExp(escapedV, 'gi'), `(${val})`);
+      const res = evalArithExpr(substituted);
+      return res !== null ? {status: 'exact', expected: res, equation: `${vCh}=${val} => ${exprRaw}`} : {status: 'unsupported'};
+    }
+  }
+
+  // Extract maximal equation around '=' containing one variable (greedy LHS/RHS so "5س + 4 = 2س + 19" never truncates at space!)
+  const eqMatch = /(?:^|[\s:،؛(«"])([-+\d\s.*×÷/^²³√سصxn]+)\s*=\s*([-+\d\s.*×÷/^²³√سصxn]+)(?=$|[؟?.!،؛)»"]|\s+(?:فما|ما|احسب|اوجد|حيث|اذا|ثم|و|then|find|what|where))/i.exec(clean);
+  if (!eqMatch) return null;
+  const lhsRaw = eqMatch[1].trim(), rhsRaw = eqMatch[2].trim();
+  const varsFound = [...new Set((`${lhsRaw}${rhsRaw}`.match(/[سصxn]/gi) || []).map(c => c.toLowerCase()))];
+  if (varsFound.length !== 1) return null;
+  if (!/قيمه|حل|اوجد|فما|ما\s+قيمه|معادله|solve|value|find|equation/i.test(clean)) return null;
+
+  // If the stem asks for a compound expression (e.g. "فما قيمة 2س + 1") rather than the variable itself, skip
+  const vCh = varsFound[0];
+  const askTail = /(?:فما|ما|احسب|اوجد)\s+(?:قيمه|ناتج)\s+([^؟?.!]+)/i.exec(clean);
+  if (askTail) {
+    const asked = askTail[1].replace(/\s+في\s+المعادله[\s\S]*$/i, '').trim();
+    if (asked.toLowerCase().includes(vCh) && asked.replace(/[\s()«»]/g, '').toLowerCase() !== vCh) return {status: 'unsupported'};
+  }
+
+  const lhs = parseLinearExpr(lhsRaw, vCh);
+  const rhs = parseLinearExpr(rhsRaw, vCh);
+  if (!lhs || !rhs) return {status: 'unsupported'};
+  const A = lhs.a - rhs.a, B = rhs.b - lhs.b;
+  if (Math.abs(A) < 1e-12) return Math.abs(B) < 1e-9 ? {status: 'ambiguous'} : {status: 'impossible'};
+  return {status: 'exact', expected: Math.round((B / A) * 1e9) / 1e9, equation: `${lhsRaw}=${rhsRaw}`};
+}
+
 export function solveMathStem(stem) {
   const ascii = toAsciiDigits(String(stem ?? '')).replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').trim();
   if (!ascii) return null;
@@ -536,41 +630,31 @@ export function solveMathStem(stem) {
     return {status: 'exact', expected: Math.round((b + a) * 1e9) / 1e9, equation: `x - ${a} = ${b}`};
   }
 
-  // 3. Linear equation in one variable: a*v + b = c  (e.g. "3س + 2 = 11", "2x - 5 = 9", "5س = 35")
-  const lin = /(-?\d+(?:\.\d+)?)?\s*([سصxn])\s*(?:([+\-])\s*(\d+(?:\.\d+)?))?\s*=\s*(-?\d+(?:\.\d+)?)/i.exec(clean);
-  if (lin && /قيمه|حل|اوجد|فما|ما\s+قيمه|solve|value|find/i.test(clean)) {
-    const a = lin[1] !== undefined && lin[1] !== '' ? Number(lin[1]) : 1;
-    const b = lin[4] !== undefined ? (lin[3] === '-' ? -Number(lin[4]) : Number(lin[4])) : 0;
-    const c = Number(lin[5]);
-    if (a === 0) return Math.abs(b - c) < 1e-9 ? {status: 'ambiguous'} : {status: 'impossible'};
-    return {status: 'exact', expected: Math.round(((c - b) / a) * 1e9) / 1e9, equation: `${a}${lin[2]}+${b}=${c}`};
-  }
+  // 3. Linear equation / substitution (fully anchored, handles both-sides vars, -x, k - x, a*x / d = c)
+  const linRes = solveMaximalLinearEq(clean);
+  if (linRes) return linRes.status === 'unsupported' ? null : linRes;
 
-  // 3b. Linear division equation: س ÷ a = c or x / a = c
-  const linDiv = /([سصxn])\s*[÷/]\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)/i.exec(clean);
-  if (linDiv && /قيمه|حل|اوجد|فما|ما\s+قيمه|solve|value|find/i.test(clean)) {
-    const a = Number(linDiv[2]), c = Number(linDiv[3]);
-    if (a === 0) return {status: 'impossible', reason: 'division_by_zero'};
-    return {status: 'exact', expected: Math.round((a * c) * 1e9) / 1e9, equation: `${linDiv[1]}/${a}=${c}`};
-  }
-
-  // 4. Direct equality or inequality claim (for true/false stems like "ناتج 7 × 8 = 54" or "5 × 4 > 25")
-  const eqM = /([\d\s()+\-*×÷/^.√]+)\s*(=|>=|<=|>|<)\s*(-?\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?)/.exec(clean);
-  if (eqM && /[+\-*×÷/^√]/.test(eqM[1])) {
-    const lhs = evalArithExpr(eqM[1]);
-    const rhs = evalArithExpr(eqM[3]);
-    if (lhs !== null && rhs !== null) {
-      const op = eqM[2];
-      const claimTruth = op === '=' ? Math.abs(lhs - rhs) <= 1e-6 : (op === '>' ? lhs > rhs : (op === '<' ? lhs < rhs : (op === '>=' ? lhs >= rhs : lhs <= rhs)));
-      return {status: 'claim', lhs, rhs, claimTruth};
+  // 4. Direct pure-numeric equality or inequality claim (for true/false stems; never partial-match algebraic equations)
+  if (!/[سصxn]\s*[=+\-*×÷^²³]|[=+\-*×÷^²³]\s*[سصxn]/i.test(clean)) {
+    const eqM = /(?:^|[\s:،؛(«"])([\d\s()+\-*×÷/^.√²³]+)\s*(=|>=|<=|>|<)\s*(-?\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?)(?=$|[\s؟?.!،؛)»"])/.exec(clean);
+    if (eqM && /[+\-*×÷/^√²³]/.test(eqM[1])) {
+      const lhs = evalArithExpr(eqM[1]);
+      const rhs = evalArithExpr(eqM[3]);
+      if (lhs !== null && rhs !== null) {
+        const op = eqM[2];
+        const claimTruth = op === '=' ? Math.abs(lhs - rhs) <= 1e-6 : (op === '>' ? lhs > rhs : (op === '<' ? lhs < rhs : (op === '>=' ? lhs >= rhs : lhs <= rhs)));
+        return {status: 'claim', lhs, rhs, claimTruth};
+      }
     }
   }
 
-  // 4b. Percentage of a number: "25% من 80" or "25% of 80"
-  const pctM = /(\d+(?:\.\d+)?)\s*%\s*(?:من|of)\s*(-?\d+(?:\.\d+)?)/i.exec(clean);
-  if (pctM) {
-    const p = Number(pctM[1]), n = Number(pctM[2]);
-    if (Number.isFinite(p) && Number.isFinite(n)) return {status: 'exact', expected: Math.round(((p / 100) * n) * 1e9) / 1e9, equation: `${p}% * ${n}`};
+  // 4b. Direct percentage computation only (skip increase/decrease/discount/new-price word problems)
+  if (!/(?:ارتفع|زاد|زياده|انخفض|خصم|تخفيض|نقص|الجديد|بعد|قبل|ربح|خساره|ضريبه|increase|decrease|discount|tax|after|new\s+price)/i.test(clean)) {
+    const pctM = /^(?:ما|كم|احسب|اوجد|قيمه|ناتج|what\s+is|find|calculate)\s+(?:قيمه\s+|ناتج\s+|يساوي\s+)?(\d+(?:\.\d+)?)\s*%\s*(?:من|of)\s*(-?\d+(?:\.\d+)?)(?:\s*(?:ريال|ريالا|درجه|متر|سم|كجم)?)?$/i.exec(clean);
+    if (pctM) {
+      const p = Number(pctM[1]), n = Number(pctM[2]);
+      if (Number.isFinite(p) && Number.isFinite(n)) return {status: 'exact', expected: Math.round(((p / 100) * n) * 1e9) / 1e9, equation: `${p}% * ${n}`};
+    }
   }
 
   // 5. Direct arithmetic expression stem
@@ -586,12 +670,19 @@ export function solveMathStem(stem) {
 function hasInconsistentExplanationMath(explanation) {
   const s = toAsciiDigits(String(explanation ?? ''));
   if (!s) return false;
-  const re = /((?:\(?\s*-?\d+(?:\.\d+)?\s*\)?\s*[+\-*×÷]\s*)+\(?\s*-?\d+(?:\.\d+)?\s*\)?)\s*=\s*(-?\d+(?:\.\d+)?)/g;
+  // Boundary-anchored standalone numeric equality (supports ^, ², ³, √, /, parentheses; skips sub-expressions of algebraic/longer chains)
+  const re = /((?:√?\(?\s*-?\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?\s*\)?(?:[²³]|\^\d+)?\s*[+\-*×÷]\s*)+√?\(?\s*-?\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?\s*\)?(?:[²³]|\^\d+)?)\s*=\s*(-?\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?)/g;
   let m;
   while ((m = re.exec(s)) !== null) {
+    const before = s.slice(0, m.index).trimEnd();
+    const prevCh = before ? before[before.length - 1] : '';
+    if (prevCh && /[\dسصxnA-Za-z+\-*×÷/^²³√=]/.test(prevCh)) continue;
+    const after = s.slice(m.index + m[0].length).trimStart();
+    const nextCh = after ? after[0] : '';
+    if (nextCh && /[\dسصxn+\-*×÷/^²³√=]/.test(nextCh)) continue;
     const lhs = evalArithExpr(m[1]);
-    const rhs = Number(m[2]);
-    if (lhs !== null && Number.isFinite(rhs) && Math.abs(lhs - rhs) > 1e-4) return true;
+    const rhs = evalArithExpr(m[2]);
+    if (lhs !== null && rhs !== null && Math.abs(lhs - rhs) > 1e-4) return true;
   }
   return false;
 }
@@ -1155,6 +1246,58 @@ export function evaluateAssessmentReadiness(questions, opts = {}) {
     criticalErrors,
     warnings,
   };
+}
+
+export function collectAssessmentQuestions(container, opts = {}) {
+  const out = [];
+  const hydrateForm = f => {
+    if (!f || typeof f !== 'object') return;
+    const rawItems = Array.isArray(f.items) ? f.items : (Array.isArray(f.questions) ? f.questions : []);
+    const keyById = new Map((Array.isArray(f.answerKey) ? f.answerKey : []).map(k => [String(k.questionId), k]));
+    for (const it of rawItems) {
+      if (!it || typeof it !== 'object') continue;
+      const ak = keyById.get(String(it.questionId || it.id));
+      out.push(ak ? {...it, answerKey: it.answerKey ?? ak.answerKey ?? ak.correctOptionId ?? ak.correctAnswer} : it);
+    }
+    if (Array.isArray(f.sections)) {
+      for (const sec of f.sections) {
+        for (const it of (sec?.items || sec?.questions || [])) if (it && typeof it === 'object') out.push(it);
+      }
+    }
+  };
+  const walk = node => {
+    if (!node) return;
+    if (Array.isArray(node)) { for (const x of node) if (x && typeof x === 'object') out.push(x); return; }
+    if (typeof node !== 'object') return;
+    if (Array.isArray(node.forms) && node.forms.length) {
+      const targetForm = clip(opts.form, 40);
+      if (targetForm) {
+        const tfNorm = normAr(targetForm).replace(/^form\s*/, '');
+        const idxMap = {'ا': 0, 'أ': 0, a: 0, '1': 0, 'ب': 1, b: 1, '2': 1, 'ج': 2, c: 2, '3': 2, 'د': 3, d: 3, '4': 3};
+        const matched = node.forms.filter((f, idx) => {
+          const fc = normAr(f?.formCode || f?.label || '').replace(/^form\s*/, '');
+          const fi = normAr(f?.formId || '');
+          return (fc && fc === tfNorm) || (fi && fi === tfNorm) || (Object.hasOwn(idxMap, tfNorm) && idxMap[tfNorm] === idx);
+        });
+        (matched.length ? matched : node.forms).forEach(hydrateForm);
+      } else {
+        node.forms.forEach(hydrateForm);
+      }
+      return;
+    }
+    if (Array.isArray(node.sections) && node.sections.length) {
+      for (const sec of node.sections) for (const it of (sec?.items || sec?.questions || [])) if (it && typeof it === 'object') out.push(it);
+    }
+    if (Array.isArray(node.questions) && node.questions.length) {
+      for (const it of node.questions) if (it && typeof it === 'object') out.push(it);
+    }
+    if (Array.isArray(node.items) && node.items.length) {
+      for (const it of node.items) if (it && typeof it === 'object') out.push(it);
+    }
+    if (node.assessment && typeof node.assessment === 'object') walk(node.assessment);
+  };
+  walk(container);
+  return out;
 }
 
 export function distributeSpecPoints(questions, totalPoints) {

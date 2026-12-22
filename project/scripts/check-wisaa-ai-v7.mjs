@@ -168,11 +168,24 @@ await runCheck('AI-03a divide-by-5 & divide-by-2 wrong-key rejected (never re-ke
   assert.equal(rw.valid, false, 'wrong answerKey must be rejected, not re-keyed to 48');
   assert.ok(rw.semanticErrors.includes('wrong_key'));
 
-  // Additional independent math checks: division by zero, inequality TF, linear division
-  assert.equal(validateQuestionItem({type: 'mcq', stem: 'ما ناتج 10 ÷ 0؟', options: ['0', '10', '1', '100'], answerKey: '0'}, normalizeGenerationSpec({subjectId: 'math', types: ['mcq'], count: 1})).valid, false);
+  // Additional independent math checks: division by zero, inequality TF, linear division,
+  // both-sides linear, k - x, -x, a*x / d = c, substitution hypothesis, compound % word problem, power/var explanations
+  const mSp = normalizeGenerationSpec({subjectId: 'math', types: ['mcq'], count: 1});
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'ما ناتج 10 ÷ 0؟', options: ['0', '10', '1', '100'], answerKey: '0'}, mSp).valid, false);
   assert.equal(validateQuestionItem({type: 'true_false', stem: '5 × 4 > 25', options: ['صواب', 'خطأ'], answerKey: 'صواب'}, normalizeGenerationSpec({subjectId: 'math', types: ['true_false'], count: 1})).valid, false);
-  assert.equal(validateQuestionItem({type: 'mcq', stem: 'إذا كان س ÷ 3 = 5 فما قيمة س؟', options: ['15', '8', '2', '10'], answerKey: '15'}, normalizeGenerationSpec({subjectId: 'math', types: ['mcq'], count: 1})).valid, true);
-  assert.equal(validateQuestionItem({type: 'mcq', stem: 'إذا كان س ÷ 3 = 5 فما قيمة س؟', options: ['15', '8', '2', '10'], answerKey: '8'}, normalizeGenerationSpec({subjectId: 'math', types: ['mcq'], count: 1})).valid, false);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'إذا كان س ÷ 3 = 5 فما قيمة س؟', options: ['15', '8', '2', '10'], answerKey: '15'}, mSp).valid, true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'إذا كان س ÷ 3 = 5 فما قيمة س؟', options: ['15', '8', '2', '10'], answerKey: '8'}, mSp).valid, false);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'ما حل المعادلة: 5س + 4 = 2س + 19؟', options: ['5', '4', '6', '3'], answerKey: '5'}, mSp).valid, true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'ما حل المعادلة: 5س + 4 = 2س + 19؟', options: ['5', '4', '6', '3'], answerKey: '4'}, mSp).valid, false);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'ما قيمة س في المعادلة: 10 - س = 4؟', options: ['6', '4', '14', '5'], answerKey: '6'}, mSp).valid, true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'ما قيمة س في المعادلة: 10 - س = 4؟', options: ['6', '4', '14', '5'], answerKey: '4'}, mSp).valid, false);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'ما قيمة س في المعادلة: -س + 5 = 2؟', options: ['3', '-3', '7', '-7'], answerKey: '3'}, mSp).valid, true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'ما قيمة س في المعادلة: 2س ÷ 3 = 4؟', options: ['6', '12', '2', '8'], answerKey: '6'}, mSp).valid, true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'إذا كانت س = 3 فما قيمة س² + 2 × 3؟', options: ['15', '9', '12', '18'], answerKey: '15', explanation: 'بالتعويض: س² + 2 × 3 = 15.'}, mSp).valid, true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'إذا كانت س = 3 فما قيمة س² + 2 × 3؟', options: ['15', '9', '12', '18'], answerKey: '9'}, mSp).valid, false);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'ارتفع سعر كتاب بنسبة 20% من 100 ريال، فكم يصبح السعر الجديد بالريال؟', options: ['120', '20', '80', '110'], answerKey: '120'}, mSp).valid, true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'ما ناتج 2^3 + 1؟', options: ['9', '7', '8', '10'], answerKey: '9', explanation: 'بالتبسيط: 2^3 + 1 = 9.'}, mSp).valid, true);
+  assert.equal(validateQuestionItem({type: 'mcq', stem: 'ما ناتج 2^3 + 1؟', options: ['9', '7', '8', '10'], answerKey: '9', explanation: 'بالتبسيط: 2^3 + 1 = 10.'}, mSp).valid, false);
 
   // All 12 new UNSOUND_ITEMS rejected with expected codes
   for (const u of UNSOUND_ITEMS) {
@@ -225,6 +238,10 @@ await runCheck('AI-04a unified spec carries all required fields + 40 points != 4
   assert.equal(ptsOnly.totalPoints, 40);
   assert.notEqual(ptsOnly.requestedCount, 40, '40 points must NEVER be substituted with 40 questions');
   assert.ok(ptsOnly.assumptions.some(a => a.reason === 'totalPoints_not_question_count'));
+  // Semester shorthand ف١ / ف2 parsed cleanly (while ف4 rejected)
+  assert.equal(normalizeGenerationSpec({subjectId: 'science', gradeId: 'p5', semester: 'ف١', count: 3}).semester, 1);
+  assert.equal(normalizeGenerationSpec({subjectId: 'science', gradeId: 'p5', semester: 'ف2', count: 3}).semester, 2);
+  assert.equal(validateSpecBeforeProvider(normalizeGenerationSpec({subjectId: 'science', gradeId: 'p5', semester: 'ف4', count: 3})).conflict, 'invalid_semester');
   return {specHash: sp.specHash, pts40Count: ptsOnly.requestedCount, ptsPerQ: ptsOnly.pointsPerQuestion};
 });
 
@@ -345,6 +362,15 @@ await runCheck('AI-06 4 separated validity flags + count alone never sets export
   assert.equal(edited.ok, true);
   assert.equal(edited.draft.teacherApproved, false);
   assert.equal(edited.draft.exportReady, false);
+
+  // Quarantined item (needsHumanReview=true) MUST NOT mark complete=true or exportReady=true
+  const quarR = await generateWisaaQuestions(
+    {AI: {run: async () => ({response: {questions: [{type: 'mcq', stem: 'ما الغاز الأكثر وفرة في الهواء الجوي؟', options: ['النيتروجين', 'الأكسجين', 'الماء', 'الجاز'], answerKey: 'النيتروجين', explanation: 'يشكل النيتروجين 78% من الهواء.'}]}})}},
+    {subject: 'علوم', grade: 'خامس ابتدائي', gradeId: 'p5', subjectId: 'science', count: 1, types: ['mcq']}
+  );
+  assert.equal(quarR.quality.quarantinedCount, 1);
+  assert.equal(quarR.complete, false, 'quarantined item must NOT mark complete=true');
+  assert.equal(quarR.exportReady, false);
 
   // Approval MUST fail if a critical error or quarantine exists
   const badApp = approveQuestionDraft({questions: [{type: 'mcq', stem: 'ما ناتج 5 × 5؟', options: ['20', '21', '22', '23'], answerKey: '20'}], subjectId: 'math'});
@@ -517,10 +543,29 @@ try {
     assert.equal(accredBlock.status, 422, 'accrediting a defective assessment must be blocked');
     assert.equal(accredBlock.body.error, 'critical_question_errors');
 
-    // 6. Forms final export with critical error -> BLOCKED 422
+    // 6. Forms final export with critical error (flat questions, assessment.items, AND assessment.forms[].items) -> ALL BLOCKED 422
     const formsBlock = await req('/api/wisaa/forms/export-package', {method: 'POST', data: {title: 'Forms', subject: 'رياضيات', questions: [badQ]}});
     assert.equal(formsBlock.status, 422);
     assert.equal(formsBlock.body.error, 'critical_question_errors');
+    const formsItemsBlock = await req('/api/wisaa/forms/export-package', {method: 'POST', data: {title: 'Forms Items', assessment: {subject: 'رياضيات', items: [badQ]}}});
+    assert.equal(formsItemsBlock.status, 422, 'forms/export-package assessment.items bypass must be blocked');
+    assert.equal(formsItemsBlock.body.error, 'critical_question_errors');
+    const formsMultiBlock = await req('/api/wisaa/forms/export-package', {method: 'POST', data: {title: 'Forms Multi', assessment: {subject: 'رياضيات', forms: [{formCode: 'A', items: [goodQ]}, {formCode: 'B', items: [badQ]}]}}});
+    assert.equal(formsMultiBlock.status, 422, 'forms/export-package assessment.forms[].items bypass must be blocked');
+    assert.equal(formsMultiBlock.body.error, 'critical_question_errors');
+
+    // 6b. Multi-form saved draft where Form A is clean and Form B is defective -> variant-pack?form=B and accredit BOTH blocked 422!
+    const cleanDraft = await req('/api/wisaa/assessments', {method: 'POST', session: T, data: {title: 'اختبار رياضيات نموذجان', subject: 'رياضيات', status: 'draft', formCount: 2, questions: [goodQ]}});
+    assert.equal(cleanDraft.status, 201);
+    const savedRow = await db.prepare('SELECT forms_json FROM wisaa_saved_assessments WHERE id=?').bind(cleanDraft.body.assessment.id).first();
+    const parsedForms = JSON.parse(savedRow.forms_json);
+    parsedForms.forms[1].items = [{questionId: 'q_bad_b', type: 'mcq', stem: badQ.stem, options: badQ.options}];
+    parsedForms.forms[1].answerKey = [{questionId: 'q_bad_b', answerKey: '20'}];
+    await db.prepare('UPDATE wisaa_saved_assessments SET forms_json=? WHERE id=?').bind(JSON.stringify(parsedForms), cleanDraft.body.assessment.id).run();
+    const formBPackBlock = await req(`/api/wisaa/assessments/${cleanDraft.body.assessment.id}/variant-pack?form=B&part=student`, {session: T});
+    assert.equal(formBPackBlock.status, 422, 'variant-pack?form=B must validate Form B and block 422');
+    const multiAccredBlock = await req(`/api/wisaa/assessments/${cleanDraft.body.assessment.id}/accredit`, {method: 'POST', session: T, data: {reviewerRole: 'teacher', contentVersionId: 'v1'}});
+    assert.equal(multiAccredBlock.status, 422, 'accredit must inspect all forms including Form B and block 422');
 
     // 7. Live student quiz with critical error -> BLOCKED 422
     const liveBlock = await req('/api/wisaa/live', {method: 'POST', session: T, data: {title: 'جلسة', subject: 'رياضيات', questions: [{stem: badQ.stem, options: ['10', '15', '20', '25'], answer: 2}]}});
