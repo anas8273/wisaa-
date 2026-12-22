@@ -1316,7 +1316,10 @@ label = "التالي: الطباعة";
 } else {
 var inc = includedItems().length;
 ok = inc > 0;
-text = nQuestionsProgress(inc, S.items.length) + " — الدرجة الكلية " + ar(S.print.total);
+var hasDefSum = Boolean(S.bankDeficit && S.bankDeficit.requested > inc);
+text = (hasDefSum
+? ("مسودة جزئية: " + ar(inc) + " من " + ar(S.bankDeficit.requested))
+: nQuestionsProgress(inc, S.items.length)) + " — الدرجة الكلية " + ar(S.print.total);
 label = "اطبع PDF";
 }
 sum.textContent = text;
@@ -1591,10 +1594,12 @@ showInlineStatus(statusEl, "جارٍ التجميع الذكي من بنك وِ�
 try {
 var reqGrade = opts.gradeId || gradeId() || "p6";
 var reqSubj = opts.subject || (S.kind !== "text" && S.subject ? S.subject : "math");
+var reqTerm = (opts.term === 1 || opts.term === 2) ? opts.term : ((S.term === 1 || S.term === 2) ? S.term : 0);
 var reqCount = Math.max(4, Math.min(30, Number(opts.count || total() || 10)));
 var payload = {
 gradeId: reqGrade,
 subject: reqSubj,
+term: reqTerm,
 track: isNonSchoolTrack() ? S.trackId : "all",
 unitIds: !opts.ignoreUnits && S.units && S.units.length ? S.units.slice() : [],
 count: reqCount,
@@ -1625,7 +1630,7 @@ return;
 }
 var items = r.data && Array.isArray(r.data.items) ? r.data.items : [];
 if (!items.length) {
-showInlineStatus(statusEl, (r.data && r.data.gapAr) || "لا تتوفر أسئلة جاهزة في البنك لهذا النطاق؛ جرّب «توليد أسئلة ذكي داخل وِساع».", true);
+showInlineStatus(statusEl, (r.data && r.data.gapAr) || (reqTerm ? "لا تتوفر أسئلة موثّقة لهذا الفصل في البنك لهذا النطاق (لم يُخلط مع فصل آخر)؛ جرّب «توليد أسئلة ذكي داخل وِساع»." : "لا تتوفر أسئلة جاهزة في البنك لهذا النطاق؛ جرّب «توليد أسئلة ذكي داخل وِساع»."), true);
 return;
 }
 var resGradeId = String((r.data && r.data.gradeId) || payload.gradeId || reqGrade || "").trim();
@@ -1848,7 +1853,7 @@ return Number.isInteger(v) ? String(v) : String(v);
 var availCache = {};
 var availInFlight = {};
 function availScopeKey() {
-return [gradeId() || "", S.subject || "", (S.units || []).slice().sort().join(",")].join("|");
+return [gradeId() || "", S.subject || "", (S.term === 1 || S.term === 2) ? String(S.term) : "", (S.units || []).slice().sort().join(",")].join("|");
 }
 function getKnownAvailable() {
 var k = availScopeKey();
@@ -1864,6 +1869,7 @@ availInFlight[k] = true;
 api("/api/wisaa/builder/assemble", {
 gradeId: gid,
 subject: subj,
+term: (S.term === 1 || S.term === 2) ? S.term : 0,
 track: isNonSchoolTrack() ? S.trackId : "all",
 unitIds: S.units && S.units.length ? S.units.slice() : [],
 count: Math.max(4, Math.min(30, total() || 10)),
@@ -2034,7 +2040,7 @@ if (resBox) {
 resBox.textContent = "";
 resBox.hidden = false;
 var reqQ = total() || 10;
-var outputKindLabel = S.kind === "worksheet" ? "ورقة عمل (PDF / Word)" : S.kind === "plan" ? "خطة علاجية وإثرائية" : "اختبار (PDF / Word / OMR / إلكتروني)";
+var outputKindLabel = S.kind === "worksheet" ? "ورقة عمل (Word و PDF)" : S.kind === "plan" ? "خطة علاجية وإثرائية" : "اختبار (Word و PDF و OMR وإلكتروني)";
 var honestyStrip = h("div", { class: "cw-prompt-honesty", id: "cw-prompt-honesty", "data-honesty-strip": "1", role: "status" });
 var availValEl = h("strong", { text: "جارٍ فحص البنك…" });
 var deficitValEl = h("strong", { text: "—" });
@@ -2049,19 +2055,32 @@ h("span", { class: "cw-honesty-cell" }, h("small", { text: "العجز" }), defi
 honestyNoteEl
 ]);
 resBox.appendChild(honestyStrip);
-var updateHonesty = function(avail) {
+var searchAvail = (data && data.availableScopedItems != null) ? Math.max(0, Number(data.availableScopedItems)) : null;
+var searchDeficit = (data && data.countDeficit != null) ? Math.max(0, Number(data.countDeficit)) : null;
+var semUnverified = Boolean(data && data.semesterUnverified);
+var searchNotice = (data && data.countNoticeAr) ? String(data.countNoticeAr) : (data && Array.isArray(data.notices) && data.notices.length ? String(data.notices[0]) : "");
+var updateHonesty = function(avail, meta) {
+meta = meta || {};
 var av = Math.max(0, Number(avail) || 0);
-var def = Math.max(0, reqQ - av);
-availValEl.textContent = nQuestions(av);
-deficitValEl.textContent = def > 0 ? (nQuestions(def) + " (عجز)") : "لا يوجد عجز ✓";
-honestyStrip.classList.toggle("is-deficit", def > 0);
-if (def > 0) {
+var def = meta.explicitDeficit != null ? Math.max(0, Number(meta.explicitDeficit)) : Math.max(0, reqQ - av);
+var isUnver = Boolean(meta.semUnverified);
+availValEl.textContent = isUnver ? (nQuestions(av) + " (فصل غير موثّق)") : nQuestions(av);
+deficitValEl.textContent = def > 0 ? (nQuestions(def) + " (عجز)") : (isUnver ? "فصل غير موثّق" : "لا يوجد عجز ✓");
+honestyStrip.classList.toggle("is-deficit", def > 0 || isUnver);
+if (meta.noticeAr) {
+honestyNoteEl.textContent = meta.noticeAr;
+honestyNoteEl.hidden = false;
+} else if (def > 0) {
 honestyNoteEl.textContent = "شفافية قبل البدء: المتاح الموثّق " + nQuestions(av) + " فقط من أصل " + ar(reqQ) + " — لن نضيف أسئلة وهمية؛ ستُفتح المسودة للمراجعة لإكمال العجز يدويًا أو بالتوليد الذكي أو اعتماد المتاح.";
 honestyNoteEl.hidden = false;
 } else {
 honestyNoteEl.hidden = true;
 }
 };
+if (searchAvail !== null) {
+if (!S.units.length) availCache[availScopeKey()] = searchAvail;
+updateHonesty(searchAvail, { explicitDeficit: searchDeficit, semUnverified: semUnverified, noticeAr: searchNotice });
+} else {
 var cachedAv = getKnownAvailable();
 if (cachedAv !== null) {
 updateHonesty(cachedAv);
@@ -2070,6 +2089,7 @@ checkBankAvailability(updateHonesty);
 } else {
 availValEl.textContent = "حدّد الصف والمادة";
 deficitValEl.textContent = "—";
+}
 }
 var acts = h("div", { class: "cw-prompt-parsed-acts" },
 h("button", { type: "button", class: "cw-btn cw-btn--main cw-btn--sm", id: "cw-prompt-assemble-now", onclick: function(ev) {

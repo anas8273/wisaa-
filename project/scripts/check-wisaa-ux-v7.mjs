@@ -261,15 +261,24 @@ try {
     await cdp.evaluate(`document.getElementById('cw-prompt-assemble-now').click()`);
     await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-phase") === "3" || document.getElementById("cw-app")?.getAttribute("data-phase") === "2"', 'assembled into phase 2/3', 15000);
     await sleep(300);
-    const assembled = await cdp.evaluate(`({
-      phase: document.getElementById('cw-app')?.getAttribute('data-phase'),
-      subj: document.getElementById('cw-dp-subj')?.textContent?.trim(),
-      grade: document.getElementById('cw-dp-grade')?.textContent?.trim(),
-      total: document.getElementById('cw-dp-total')?.textContent?.trim(),
-      incCount: document.querySelectorAll('.cw-inc-t').length,
-    })`);
+    const assembled = await cdp.evaluate(`(() => {
+      const cur = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
+      const selIds = Array.isArray(cur.bankMeta?.selectedIds) ? cur.bankMeta.selectedIds : [];
+      const s2Ids = selIds.filter(id => /-s2-/i.test(String(id)));
+      return {
+        phase: document.getElementById('cw-app')?.getAttribute('data-phase'),
+        subj: document.getElementById('cw-dp-subj')?.textContent?.trim(),
+        grade: document.getElementById('cw-dp-grade')?.textContent?.trim(),
+        total: document.getElementById('cw-dp-total')?.textContent?.trim(),
+        incCount: document.querySelectorAll('.cw-inc-t').length,
+        selectedCount: selIds.length,
+        s2LeakCount: s2Ids.length,
+        s2Sample: s2Ids.slice(0, 3),
+      };
+    })()`);
     assert.ok(assembled.subj.includes('الإنجليزية'), `Assembled subject drifted! ${assembled.subj}`);
     assert.ok(assembled.grade.includes('الخامس'), `Assembled grade drifted! ${assembled.grade}`);
+    assert.equal(assembled.s2LeakCount, 0, `Semester-1 (ف١) assembly MUST have 0 -s2- items, found ${JSON.stringify(assembled.s2Sample)}`);
 
     // Reload persistence check (BOTH constraints AND active phase survive reload!)
     await cdp.send('Page.reload', {});
@@ -284,6 +293,41 @@ try {
       `Constraints lost after reload: ${JSON.stringify(afterReload)}`);
     assert.equal(afterReload.phase, assembled.phase,
       `Phase dropped on reload (expected ${assembled.phase}, got ${afterReload.phase})`);
+
+    // Cross-surface UX-03/D20 parity check: 30q Semester-1 deficit on /wisaa/create matches /wisaa/home (20 avail, 10 deficit, 0 -s2- leak)
+    await cdp.evaluate(`try { localStorage.removeItem('wisaa_create_v1'); sessionStorage.removeItem('wisaa_create_v1'); } catch {}`);
+    await cdp.goto(origin + '/wisaa/create?prompt=' + encodeURIComponent('ابغى اختبار انقليزي خامس ف١ من ٣٠ سوال'));
+    await cdp.waitFor('Boolean(document.getElementById("cw-prompt-assemble-now")) && document.getElementById("cw-prompt-honesty")?.classList.contains("is-deficit")', '30q deficit honesty strip visible on /wisaa/create');
+    const wizard30q = await cdp.evaluate(`({
+      isDeficit: document.getElementById('cw-prompt-honesty')?.classList.contains('is-deficit') || false,
+      honestyText: document.getElementById('cw-prompt-honesty')?.textContent?.trim() || '',
+    })`);
+    await cdp.shot('after-ux03-wizard-30q-deficit-390.png');
+    assert.equal(wizard30q.isDeficit, true, '30q Semester-1 prompt must flag .is-deficit on /wisaa/create');
+    assert.ok(wizard30q.honestyText.includes('٢٠') && wizard30q.honestyText.includes('١٠'),
+      `Wizard 30q honesty strip must match Home (20 avail, 10 deficit), got: ${wizard30q.honestyText}`);
+    await cdp.evaluate(`document.getElementById('cw-prompt-assemble-now').click()`);
+    await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-phase") === "2"', '30q deficit assembly opens Phase 2 review', 15000);
+    await sleep(250);
+    const assembled30q = await cdp.evaluate(`(() => {
+      const cur = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
+      const selIds = Array.isArray(cur.bankMeta?.selectedIds) ? cur.bankMeta.selectedIds : [];
+      const s2Ids = selIds.filter(id => /-s2-/i.test(String(id)));
+      return {
+        selectedCount: selIds.length,
+        s2LeakCount: s2Ids.length,
+        deficit: cur.bankDeficit || null,
+      };
+    })()`);
+    assert.equal(assembled30q.selectedCount, 20, `30q Semester-1 assembly must return strictly 20 proven s1 items, got ${assembled30q.selectedCount}`);
+    assert.equal(assembled30q.s2LeakCount, 0, `30q Semester-1 assembly MUST contain 0 -s2- items`);
+    assert.equal(assembled30q.deficit?.requested, 30, 'bankDeficit.requested must be 30');
+    // Jump to Phase 3 via clickable stepper and verify sticky #cw-summary labels partial draft honestly (مسودة جزئية: ٢٠ من ٣٠)
+    await cdp.evaluate(`document.querySelector('#cw-stepper li[data-phase="3"]').click()`);
+    await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-phase") === "3"', '30q deficit Phase 3 view');
+    const partialSumText = await cdp.evaluate(`document.getElementById('cw-summary')?.textContent?.trim() || ''`);
+    assert.ok(partialSumText.includes('مسودة جزئية') && partialSumText.includes('٢٠') && partialSumText.includes('٣٠'),
+      `Phase 3 sticky #cw-summary must honestly show partial draft ratio, got: ${partialSumText}`);
 
     // Clean colleague template clone (?template=1) clears stale school/teacher/saved/items
     await cdp.evaluate(`(() => {
@@ -312,9 +356,12 @@ try {
       phase1State,
       assembled,
       afterReload,
+      wizard30q,
+      assembled30q,
+      partialSumText,
       cloneCheck,
     };
-    return { elapsedMs: Date.now() - t0, phase1State, assembled, afterReload, cloneCheck };
+    return { elapsedMs: Date.now() - t0, phase1State, assembled, afterReload, wizard30q, assembled30q, partialSumText, cloneCheck };
   });
 
   // 3. UX-02 Duplicate Stepper Elimination + Full English Text (00:09 & 00:14) + Mobile Drawer BiDi
