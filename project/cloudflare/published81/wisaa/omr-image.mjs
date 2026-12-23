@@ -617,7 +617,7 @@ export function toStripInput(readResult, { formIdByCode = {}, pageHash = '' } = 
     isAnswerKeySheet: readResult.isAnswerKeySheet === true,
     pageHash: pageHash || undefined,
     sheetFingerprint: `${formId}:${studentNumber ?? `unread-${pageHash || 'nohash'}`}`,
-    marks: readResult.marks.map(m => ({ slot: m.slot, selected: [...m.selected], confidence: m.confidence })),
+    marks: readResult.marks.map(m => ({ slot: m.slot, selected: [...m.selected], confidence: m.confidence, status: m.status })),
     teacherWrittenMarks: readResult.writtenMarks.map(wm => ({
       id: wm.id,
       maxPoints: wm.maxPoints,

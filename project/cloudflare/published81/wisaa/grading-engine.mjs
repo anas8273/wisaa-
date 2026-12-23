@@ -305,7 +305,8 @@ export function processOmrStrip(stripInput, formAnswerKey, options = {}) {
     }
 
     if (Number.isFinite(m.confidence) && m.confidence < (options.minConfidence ?? 0.75)) {
-      needsReview.push({ slot, questionId: k.questionId, issue: 'low_confidence', confidence: m.confidence, messageAr: `السؤال ${slot}: تظليل ضعيف أو أثر ممحاة (ثقة ${Math.round(m.confidence * 100)}%) — يلزم تأكيد.` });
+      const detail = m.status === 'weak_second' ? 'partial_erasure' : (m.status === 'weak' ? 'faint_mark' : 'low_confidence');
+      needsReview.push({ slot, questionId: k.questionId, issue: 'low_confidence', detail, confidence: m.confidence, messageAr: `السؤال ${slot}: تظليل ضعيف أو أثر ممحاة (ثقة ${Math.round(m.confidence * 100)}%) — يلزم تأكيد.` });
       gradedSlots.push({ slot, questionId: k.questionId, status: 'needs_review', earnedPoints: null, maxPoints: pts });
       continue;
     }
@@ -408,4 +409,16 @@ export function applyRubricGrade(submission, rubricScores, actor, reason = '') {
     status: 'graded_approved',
     auditTrail: [...(submission?.auditTrail || []), auditEntry],
   };
+}
+
+export function summarizeRekeyImpact(totalEvaluated, affectedList = []) {
+  const list = Array.isArray(affectedList) ? affectedList : [];
+  let increasedCount = 0, decreasedCount = 0, unchangedScoreCount = 0, totalIncrease = 0, totalDecrease = 0, netDelta = 0;
+  for (const r of list) {
+    const d = Number(r?.delta);
+    if (!Number.isFinite(d) || !d) unchangedScoreCount++;
+    else { if (d > 0) { increasedCount++; totalIncrease += d; } else { decreasedCount++; totalDecrease += d; } netDelta += d; }
+  }
+  const totalSubmissions = Math.max(list.length, Math.max(0, Math.trunc(Number(totalEvaluated) || 0)));
+  return { totalSubmissions, affectedCount: list.length, unaffectedCount: Math.max(0, totalSubmissions - list.length), increasedCount, decreasedCount, unchangedScoreCount, totalIncrease: round2(totalIncrease), totalDecrease: round2(totalDecrease), netDelta: round2(netDelta) };
 }

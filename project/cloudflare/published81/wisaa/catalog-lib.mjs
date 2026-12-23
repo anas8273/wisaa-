@@ -1476,7 +1476,10 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
   const count = Number.isFinite(Number(rawCount)) && Number(rawCount) >= 1 ? Math.min(30, Math.round(Number(rawCount))) : 5;
   const types = normBankTypes(rawTypes);
   const allowUnverified = Boolean(allowUnverifiedSemester || includeUnverifiedSemester || opts.allowUnverifiedSemester);
-  const effEdition = clipS(opts.activeEdition ?? (activeEdition || edition), 16);
+  const rawEd = clipS(opts.activeEdition ?? (activeEdition || edition), 24)
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+  const effEdition = (/\b(14\d{2}|20\d{2})\b/.exec(rawEd)?.[1] || rawEd).slice(0, 16);
   const semIndex = opts.semesterIndex || (effEdition ? {byKey: DEFAULT_SEMESTER_INDEX.byKey, activeEdition: effEdition} : DEFAULT_SEMESTER_INDEX);
   const poolModels = Array.isArray(opts.models)
     ? opts.models
