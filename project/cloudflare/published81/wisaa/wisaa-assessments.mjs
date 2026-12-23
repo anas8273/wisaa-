@@ -9,7 +9,7 @@ import {
   validateQuestionRecord,
   buildMultiFormAssessment,
 } from './content-engine.mjs';
-import { gradeResponse } from './grading-engine.mjs';
+import { gradeResponse, summarizeRekeyImpact } from './grading-engine.mjs';
 import { analyzeCohortScores, analyzePrePostMatched, analyzeItemsAndSkills, normalizeArabicName, normalizeArabicDigits } from './analytics-engine.mjs';
 import { buildArabicDocx, buildExamSheetDocx, buildExamKeyDocx, normalizeSaudiPrintOpts, fetchLocalSvgAssets, DOCX_MIME } from './docx-export.mjs';
 import { WISAA_MONO_PRINT_SVG, isEnglishModel } from './doc-math-qr.mjs';
@@ -430,6 +430,7 @@ export async function createSavedAssessment(db, actor, body, now = Date.now()) {
   const policy = {
     gradingPolicyVersion,
     restricted: Boolean(rawPolicy.restricted ?? body.restricted ?? false),
+    includeKey: (rawPolicy.includeKey ?? body.includeKey) !== false,
     revealKeyAfterSubmit: Boolean(rawPolicy.revealKeyAfterSubmit ?? false),
     revealScoreOnSubmit: rawPolicy.revealScoreOnSubmit !== false,
     durationMinutes,
@@ -563,6 +564,20 @@ export async function createSavedAssessment(db, actor, body, now = Date.now()) {
 /**
  * Lists saved assessments in `actor.scopeId`.
  */
+const buildGradingPolicy = policy => ({
+  policyVersion: policy.gradingPolicyVersion || 'wisaa-grading-v1.1',
+  ...(policy.scoringMode ? { scoringMode: policy.scoringMode } : {}),
+  ...(policy.partialCredit !== undefined ? { partialCredit: policy.partialCredit } : {}),
+  ...(policy.adjacentPairCredit !== undefined ? { adjacentPairCredit: policy.adjacentPairCredit } : {}),
+  ...(policy.numericTolerance !== undefined ? { numericTolerance: policy.numericTolerance } : {}),
+  ...(policy.requireUnit !== undefined ? { requireUnit: policy.requireUnit } : {}),
+});
+const shareLifecycleFields = (row, policy, tsNow) => {
+  const exp = policy.expiresAt != null && Number(policy.expiresAt) > 0 ? Number(policy.expiresAt) : null;
+  const rev = policy.revokedAt != null && Number(policy.revokedAt) > 0 ? Number(policy.revokedAt) : null;
+  return { expiresAt: exp, revokedAt: rev, shareActive: row.status === 'assigned' && !(rev && tsNow >= rev) && (!exp || tsNow <= exp) };
+};
+
 export async function listSavedAssessments(db, actor, { trackId, status, limit = 100, now = Date.now() } = {}) {
   const tsNow = safeNow(now);
   const where = ['scope_id=?'];
@@ -599,11 +614,7 @@ export async function listSavedAssessments(db, actor, { trackId, status, limit =
       trackId: row.track_id,
       shareCode: row.share_code,
       status: row.status,
-      expiresAt: policy.expiresAt !== null && policy.expiresAt !== undefined && Number(policy.expiresAt) > 0 ? Number(policy.expiresAt) : null,
-      revokedAt: policy.revokedAt !== null && policy.revokedAt !== undefined && Number(policy.revokedAt) > 0 ? Number(policy.revokedAt) : null,
-      shareActive: row.status === 'assigned'
-        && !(policy.revokedAt !== null && policy.revokedAt !== undefined && Number(policy.revokedAt) > 0 && tsNow >= Number(policy.revokedAt))
-        && (!(policy.expiresAt !== null && policy.expiresAt !== undefined && Number(policy.expiresAt) > 0) || tsNow <= Number(policy.expiresAt)),
+      ...shareLifecycleFields(row, policy, tsNow),
       version: Number(row.version) || 1,
       policy,
       durationMinutes: Number(policy.durationMinutes || formsData.durationMinutes || 30),
@@ -737,6 +748,16 @@ function assertAssessmentShareOpen(row, policy, ts) {
   }
 }
 
+const publicStudentPolicy = (policy, durationMinutes) => ({
+  gradingPolicyVersion: policy.gradingPolicyVersion || 'wisaa-grading-v1.1',
+  restricted: Boolean(policy.restricted),
+  durationMinutes,
+  allowExtraMinutes: Boolean(policy.allowExtraMinutes),
+  maxExtraMinutes: Number(policy.maxExtraMinutes || 0),
+  revealKeyAfterSubmit: Boolean(!policy.restricted && policy.revealKeyAfterSubmit),
+  revealScoreOnSubmit: Boolean(!policy.restricted && policy.revealScoreOnSubmit !== false),
+});
+
 export async function getAssessmentByShareCode(db, shareCode, { formCode, now = Date.now() } = {}) {
   const cleanCode = clip(shareCode, 32).toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!cleanCode) {
@@ -772,15 +793,7 @@ export async function getAssessmentByShareCode(db, shareCode, { formCode, now = 
     status: row.status,
     durationMinutes,
     totalPoints: selectedForm?.totalPoints ?? 0,
-    policy: {
-      gradingPolicyVersion: policy.gradingPolicyVersion || 'wisaa-grading-v1.1',
-      restricted: Boolean(policy.restricted),
-      durationMinutes,
-      allowExtraMinutes: Boolean(policy.allowExtraMinutes),
-      maxExtraMinutes: Number(policy.maxExtraMinutes || 0),
-      revealKeyAfterSubmit: Boolean(!policy.restricted && policy.revealKeyAfterSubmit),
-      revealScoreOnSubmit: Boolean(!policy.restricted && policy.revealScoreOnSubmit !== false),
-    },
+    policy: publicStudentPolicy(policy, durationMinutes),
     formCount: forms.length,
     selectedForm,
   };
@@ -914,15 +927,7 @@ export async function startAssessmentSession(db, shareCode, body, now = Date.now
     draftVersion: Number(lastDraft?.draftVersion || 0),
     reloaded: Number(ins.meta?.changes || 0) === 0,
     formCount: forms.length,
-    policy: {
-      gradingPolicyVersion: policy.gradingPolicyVersion || 'wisaa-grading-v1.1',
-      restricted: Boolean(policy.restricted),
-      durationMinutes,
-      allowExtraMinutes: Boolean(policy.allowExtraMinutes),
-      maxExtraMinutes: Number(policy.maxExtraMinutes || 0),
-      revealKeyAfterSubmit: Boolean(!policy.restricted && policy.revealKeyAfterSubmit),
-      revealScoreOnSubmit: Boolean(!policy.restricted && policy.revealScoreOnSubmit !== false),
-    },
+    policy: publicStudentPolicy(policy, durationMinutes),
     selectedForm: stripFormForStudent(resolvedForm),
   };
 }
@@ -1218,26 +1223,19 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
   const sess = await db.prepare('SELECT * FROM wisaa_exam_sessions WHERE assessment_id=? AND student_key=?')
     .bind(row.id, studentKey).first();
 
-  // 1. Idempotent retry via clientSubmissionId / clientAttemptId
-  if (clientSubmissionId) {
+  const findClientSubMatch = async () => {
+    if (!clientSubmissionId) return null;
     const candRes = await db.prepare(
-      `SELECT * FROM wisaa_assessment_submissions
-       WHERE assessment_id=? AND scope_id=? AND json_extract(answers_json, '$.clientSubmissionId') = ?
-       ORDER BY submitted_at DESC LIMIT 10`
+      `SELECT * FROM wisaa_assessment_submissions WHERE assessment_id=? AND scope_id=? AND json_extract(answers_json, '$.clientSubmissionId')=? ORDER BY submitted_at DESC LIMIT 10`
     ).bind(row.id, row.scope_id, clientSubmissionId).all();
-    const normIncomingName = normalizeArabicName(studentName);
-    const normIncomingRef = studentRef ? studentRef.toLowerCase() : null;
-    const matchedRow = (candRes.results || []).find(r => {
+    const nName = normalizeArabicName(studentName), nRef = studentRef ? studentRef.toLowerCase() : null;
+    return (candRes.results || []).find(r => {
       const p = safeJsonParse(r.answers_json, {}) || {};
-      if (p.clientSubmissionId !== clientSubmissionId) return false;
-      if (normalizeArabicName(r.student_name) !== normIncomingName) return false;
-      const rRef = r.student_ref ? String(r.student_ref).trim().toLowerCase() : null;
-      return rRef === normIncomingRef;
-    });
-    if (matchedRow) {
-      return buildSubmissionReceipt(matchedRow, { row, policy, forms, formsData, replayed: true, session: sess, serverNow: ts });
-    }
-  }
+      return p.clientSubmissionId === clientSubmissionId && normalizeArabicName(r.student_name) === nName && (r.student_ref ? String(r.student_ref).trim().toLowerCase() : null) === nRef;
+    }) || null;
+  };
+  const matchedRow = await findClientSubMatch();
+  if (matchedRow) return buildSubmissionReceipt(matchedRow, { row, policy, forms, formsData, replayed: true, session: sess, serverNow: ts });
 
   // 2. Idempotent double-submit when server session already committed submitted_at (unless repeats allowed)
   if (sess && sess.submitted_at && policy.allowRepeats !== true) {
@@ -1267,15 +1265,8 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
     throw new WisaaError(400, 'invalid_form_code', `رمز النموذج (${requestedForm}) غير مطابق لهذا الاختبار.`);
   }
 
-  const policyVersion = policy.gradingPolicyVersion || 'wisaa-grading-v1.1';
-  const gradingPolicy = {
-    policyVersion,
-    ...(policy.scoringMode ? { scoringMode: policy.scoringMode } : {}),
-    ...(policy.partialCredit !== undefined ? { partialCredit: policy.partialCredit } : {}),
-    ...(policy.adjacentPairCredit !== undefined ? { adjacentPairCredit: policy.adjacentPairCredit } : {}),
-    ...(policy.numericTolerance !== undefined ? { numericTolerance: policy.numericTolerance } : {}),
-    ...(policy.requireUnit !== undefined ? { requireUnit: policy.requireUnit } : {}),
-  };
+  const gradingPolicy = buildGradingPolicy(policy);
+  const policyVersion = gradingPolicy.policyVersion;
 
   const incomingAnswers = body.answers ?? body.responses ?? {};
   const isLate = Boolean(sess && ts > Number(sess.ends_at) + LATE_GRACE_MS);
@@ -1406,6 +1397,8 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
   const persistedPayload = {
     ...(clientSubmissionId ? { clientSubmissionId } : {}),
     ...(sess ? { studentKey } : {}),
+    assessmentVersion: Number(row.version) || 1,
+    contentVersionId: computeAssessmentContentVersionId(formsData),
     submissionKind: 'digital',
     attendanceStatus: pendingManualCount > 0 ? 'grading' : 'graded',
     gradingPolicyVersion: policyVersion,
@@ -1449,22 +1442,8 @@ export async function submitAssessmentAttempt(db, assessmentIdOrCode, body, now 
     }
   };
   const pollClientSubMatch = async () => {
-    if (!clientSubmissionId) return null;
-    const normIncomingName = normalizeArabicName(studentName);
-    const normIncomingRef = studentRef ? studentRef.toLowerCase() : null;
-    for (let attempt = 0; attempt < 6; attempt++) {
-      const candRes = await db.prepare(
-        `SELECT * FROM wisaa_assessment_submissions
-         WHERE assessment_id=? AND scope_id=? AND json_extract(answers_json, '$.clientSubmissionId')=?
-         ORDER BY submitted_at DESC LIMIT 10`
-      ).bind(row.id, row.scope_id, clientSubmissionId).all();
-      const hit = (candRes.results || []).find(r => {
-        const p = safeJsonParse(r.answers_json, {}) || {};
-        if (p.clientSubmissionId !== clientSubmissionId) return false;
-        if (normalizeArabicName(r.student_name) !== normIncomingName) return false;
-        const rRef = r.student_ref ? String(r.student_ref).trim().toLowerCase() : null;
-        return rRef === normIncomingRef;
-      });
+    for (let attempt = 0; clientSubmissionId && attempt < 6; attempt++) {
+      const hit = await findClientSubMatch();
       if (hit) return hit;
       await new Promise(r => setTimeout(r, 15));
     }
@@ -2015,11 +1994,7 @@ export async function listAssessmentSubmissions(db, actor, assessmentId, { limit
       trackId: row.track_id,
       shareCode: row.share_code,
       status: row.status,
-      expiresAt: policy.expiresAt !== null && policy.expiresAt !== undefined && Number(policy.expiresAt) > 0 ? Number(policy.expiresAt) : null,
-      revokedAt: policy.revokedAt !== null && policy.revokedAt !== undefined && Number(policy.revokedAt) > 0 ? Number(policy.revokedAt) : null,
-      shareActive: row.status === 'assigned'
-        && !(policy.revokedAt !== null && policy.revokedAt !== undefined && Number(policy.revokedAt) > 0 && tsNow >= Number(policy.revokedAt))
-        && (!(policy.expiresAt !== null && policy.expiresAt !== undefined && Number(policy.expiresAt) > 0) || tsNow <= Number(policy.expiresAt)),
+      ...shareLifecycleFields(row, policy, tsNow),
       version: Number(row.version) || 1,
       restricted: Boolean(policy.restricted),
       durationMinutes: Number(policy.durationMinutes || formsData.durationMinutes || 30),
@@ -2160,46 +2135,25 @@ export async function recordPaperOrRosterSubmission(db, actor, assessmentId, bod
     const hasAnswers = body.answers !== undefined || body.responses !== undefined;
 
     if (hasAnswers && formItems.length) {
-      const policyVersion = policy.gradingPolicyVersion || 'wisaa-grading-v1.1';
-      const gradingPolicy = {
-        policyVersion,
-        ...(policy.partialCredit !== undefined ? { partialCredit: policy.partialCredit } : {}),
-        ...(policy.adjacentPairCredit !== undefined ? { adjacentPairCredit: policy.adjacentPairCredit } : {}),
-        ...(policy.numericTolerance !== undefined ? { numericTolerance: policy.numericTolerance } : {}),
-        ...(policy.requireUnit !== undefined ? { requireUnit: policy.requireUnit } : {}),
-      };
+      const gradingPolicy = buildGradingPolicy(policy);
+      const policyVersion = gradingPolicy.policyVersion;
       const answerMap = extractAnswersMap(body.answers ?? body.responses ?? {}, formItems);
-      let autoEarned = 0;
-      let autoMaxPoints = 0;
-      let autoItemCount = 0;
-      let pendingManualMaxPoints = 0;
+      let autoEarned = 0, autoMaxPoints = 0, autoItemCount = 0, pendingManualMaxPoints = 0;
       totalMaxPoints = 0;
       const items = [];
-
       for (const item of formItems) {
         const rawResp = answerMap[String(item.questionId)];
-        const normResp = normalizeMultiSelectResponse(item, rawResp);
-        const graded = gradeResponse(item, normResp, gradingPolicy);
-        totalMaxPoints += Number(graded.maxPoints || 0);
-        if (isPendingManualItem(graded)) {
-          pendingManualCount += 1;
-          pendingManualMaxPoints += Number(graded.maxPoints || 0);
-          items.push({
-            slot: item.slot, questionId: item.questionId, questionVersion: item.questionVersion || '1.0',
-            skillId: item.skillId || null, type: item.type, gradingMode: graded.gradingMode,
-            status: graded.status, earnedPoints: null, maxPoints: graded.maxPoints, isCorrect: null, response: rawResp ?? null,
-          });
-        } else {
-          autoItemCount += 1;
-          autoEarned += Number(graded.earnedPoints || 0);
-          autoMaxPoints += Number(graded.maxPoints || 0);
-          items.push({
-            slot: item.slot, questionId: item.questionId, questionVersion: item.questionVersion || '1.0',
-            skillId: item.skillId || null, type: item.type, gradingMode: graded.gradingMode,
-            status: graded.status, earnedPoints: graded.earnedPoints, maxPoints: graded.maxPoints,
-            isCorrect: graded.isCorrect, response: rawResp ?? null,
-          });
-        }
+        const graded = gradeResponse(item, normalizeMultiSelectResponse(item, rawResp), gradingPolicy);
+        const pend = isPendingManualItem(graded), mp = Number(graded.maxPoints || 0);
+        totalMaxPoints += mp;
+        if (pend) { pendingManualCount += 1; pendingManualMaxPoints += mp; }
+        else { autoItemCount += 1; autoEarned += Number(graded.earnedPoints || 0); autoMaxPoints += mp; }
+        items.push({
+          slot: item.slot, questionId: item.questionId, questionVersion: item.questionVersion || '1.0',
+          skillId: item.skillId || null, type: item.type, gradingMode: graded.gradingMode, status: graded.status,
+          earnedPoints: pend ? null : graded.earnedPoints, maxPoints: graded.maxPoints,
+          isCorrect: pend ? null : graded.isCorrect, response: rawResp ?? null,
+        });
       }
       autoEarned = round2(autoEarned);
       autoMaxPoints = round2(autoMaxPoints);
@@ -2283,34 +2237,41 @@ export async function recordPaperOrRosterSubmission(db, actor, assessmentId, bod
     throw new WisaaError(413, 'submission_too_large', 'حجم سجل الورقة يتجاوز الحد المسموح (100 كيلوبايت).');
   }
 
-  // Optional replaceExisting for updating a student's roster status or rescanning paper result
+  const fmtPaperSub = (subId, name, ref, fc, kind, att, st, earned, maxP, pend, subAt) => ({
+    id: subId, assessmentId: row.id, studentName: name, studentRef: ref, formCode: fc,
+    submissionKind: kind, attendanceStatus: att, status: st, earned, maxPoints: maxP,
+    percent: (earned !== null && maxP > 0) ? round2((earned / maxP) * 100) : null,
+    pendingManualCount: pend, submittedAt: subAt,
+  });
+  if (body.replaceExisting !== true) {
+    const qSub = (cond, val) => db.prepare(`SELECT * FROM wisaa_assessment_submissions WHERE assessment_id=? AND scope_id=? AND ${cond} LIMIT 1`).bind(row.id, actor.scopeId, val).first();
+    let dupRow = null;
+    if (!isRosterStatus && persistedPayload.sheetFingerprint) dupRow = await qSub("json_extract(answers_json, '$.sheetFingerprint')=?", persistedPayload.sheetFingerprint);
+    if (!dupRow && !isRosterStatus && persistedPayload.omrOperationId) dupRow = await qSub("json_extract(answers_json, '$.omrOperationId')=?", persistedPayload.omrOperationId);
+    if (!dupRow && isRosterStatus) {
+      dupRow = studentRef ? await qSub('LOWER(TRIM(COALESCE(student_ref,"")))=LOWER(TRIM(?))', studentRef) : await qSub('LOWER(TRIM(student_name))=LOWER(TRIM(?))', studentName);
+      if (dupRow && (safeJsonParse(dupRow.answers_json, {}) || {}).attendanceStatus !== rawAtt) {
+        throw new WisaaError(409, 'duplicate_student_record', `يوجد سجل سابق للطالب (${studentName}) بحالة مختلفة.`);
+      }
+    }
+    if (dupRow) {
+      const dp = safeJsonParse(dupRow.answers_json, {}) || {}, dAtt = ['absent', 'unrecorded', 'exempt'].includes(dp.attendanceStatus) ? dp.attendanceStatus : null;
+      const dPending = Number(dupRow.pending_manual || 0), dMax = round2(Number(dupRow.max_points || totalMaxPoints));
+      const dEarned = (!dAtt && dPending === 0 && dupRow.earned != null) ? round2(Number(dupRow.earned)) : null;
+      return { duplicate: true, idempotentDuplicate: true, impactedReportIds: [], submission: fmtPaperSub(dupRow.id, dupRow.student_name, dupRow.student_ref, dupRow.form_code, dp.submissionKind || persistedPayload.submissionKind, dp.attendanceStatus || persistedPayload.attendanceStatus, dAtt || (dPending > 0 ? 'partially_graded_pending_manual' : 'graded'), dEarned, dMax, dPending, Number(dupRow.submitted_at)) };
+    }
+  }
+
+  const insertSub = () => db.prepare('INSERT INTO wisaa_assessment_submissions (id, assessment_id, scope_id, student_name, student_ref, form_code, answers_json, earned, max_points, pending_manual, submitted_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)').bind(submissionId, row.id, actor.scopeId, studentName, studentRef, formCode, answersJson, dbEarned, totalMaxPoints, pendingManualCount, ts).run();
   if (body.replaceExisting === true) {
     const existing = studentRef
-      ? await db.prepare('SELECT id FROM wisaa_assessment_submissions WHERE assessment_id=? AND scope_id=? AND LOWER(TRIM(COALESCE(student_ref,"")))=LOWER(TRIM(?)) LIMIT 1')
-          .bind(row.id, actor.scopeId, studentRef).first()
-      : await db.prepare('SELECT id FROM wisaa_assessment_submissions WHERE assessment_id=? AND scope_id=? AND LOWER(TRIM(student_name))=LOWER(TRIM(?)) LIMIT 1')
-          .bind(row.id, actor.scopeId, studentName).first();
+      ? await db.prepare('SELECT id FROM wisaa_assessment_submissions WHERE assessment_id=? AND scope_id=? AND LOWER(TRIM(COALESCE(student_ref,"")))=LOWER(TRIM(?)) LIMIT 1').bind(row.id, actor.scopeId, studentRef).first()
+      : await db.prepare('SELECT id FROM wisaa_assessment_submissions WHERE assessment_id=? AND scope_id=? AND LOWER(TRIM(student_name))=LOWER(TRIM(?)) LIMIT 1').bind(row.id, actor.scopeId, studentName).first();
     if (existing) {
       submissionId = existing.id;
-      await db.prepare(
-        `UPDATE wisaa_assessment_submissions
-         SET student_name=?, student_ref=?, form_code=?, answers_json=?, earned=?, max_points=?, pending_manual=?, submitted_at=?
-         WHERE id=? AND assessment_id=? AND scope_id=?`
-      ).bind(studentName, studentRef, formCode, answersJson, dbEarned, totalMaxPoints, pendingManualCount, ts, submissionId, row.id, actor.scopeId).run();
-    } else {
-      await db.prepare(
-        `INSERT INTO wisaa_assessment_submissions
-         (id, assessment_id, scope_id, student_name, student_ref, form_code, answers_json, earned, max_points, pending_manual, submitted_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?)`
-      ).bind(submissionId, row.id, actor.scopeId, studentName, studentRef, formCode, answersJson, dbEarned, totalMaxPoints, pendingManualCount, ts).run();
-    }
-  } else {
-    await db.prepare(
-      `INSERT INTO wisaa_assessment_submissions
-       (id, assessment_id, scope_id, student_name, student_ref, form_code, answers_json, earned, max_points, pending_manual, submitted_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?)`
-    ).bind(submissionId, row.id, actor.scopeId, studentName, studentRef, formCode, answersJson, dbEarned, totalMaxPoints, pendingManualCount, ts).run();
-  }
+      await db.prepare('UPDATE wisaa_assessment_submissions SET student_name=?, student_ref=?, form_code=?, answers_json=?, earned=?, max_points=?, pending_manual=?, submitted_at=? WHERE id=? AND assessment_id=? AND scope_id=?').bind(studentName, studentRef, formCode, answersJson, dbEarned, totalMaxPoints, pendingManualCount, ts, submissionId, row.id, actor.scopeId).run();
+    } else await insertSub();
+  } else await insertSub();
 
   const impactedReportIds = await flagImpactedReportsForAssessment(
     db, actor, row.id, `تسجيل نتيجة ورقية/حالة حضور للطالب (${studentName})`, ts
@@ -2318,21 +2279,7 @@ export async function recordPaperOrRosterSubmission(db, actor, assessmentId, bod
 
   return {
     impactedReportIds,
-    submission: {
-      id: submissionId,
-      assessmentId: row.id,
-      studentName,
-      studentRef,
-      formCode,
-      submissionKind: persistedPayload.submissionKind,
-      attendanceStatus: persistedPayload.attendanceStatus,
-      status: isRosterStatus ? rawAtt : (pendingManualCount > 0 ? 'partially_graded_pending_manual' : 'graded'),
-      earned: (!isRosterStatus && pendingManualCount === 0) ? dbEarned : null,
-      maxPoints: totalMaxPoints,
-      percent: (!isRosterStatus && pendingManualCount === 0 && dbEarned !== null && totalMaxPoints > 0) ? round2((dbEarned / totalMaxPoints) * 100) : null,
-      pendingManualCount,
-      submittedAt: ts,
-    },
+    submission: fmtPaperSub(submissionId, studentName, studentRef, formCode, persistedPayload.submissionKind, persistedPayload.attendanceStatus, isRosterStatus ? rawAtt : (pendingManualCount > 0 ? 'partially_graded_pending_manual' : 'graded'), (!isRosterStatus && pendingManualCount === 0) ? dbEarned : null, totalMaxPoints, pendingManualCount, ts),
   };
 }
 
@@ -2432,82 +2379,31 @@ export async function gradeAssessmentSubmissionManual(db, actor, assessmentId, s
     }
 
     const subQid = entry.subQuestionId ? clip(entry.subQuestionId, 120) : '';
+    let target = item;
     if (subQid) {
-      if (!Array.isArray(item.subResults)) {
-        throw new WisaaError(404, 'sub_question_not_found', `السؤال (${qid}) لا يحتوي على بنود فرعية.`);
-      }
-      const sr = item.subResults.find(s => String(s.subQuestionId) === subQid);
-      if (!sr) {
-        throw new WisaaError(404, 'sub_question_not_found', `البند الفرعي (${subQid}) غير موجود.`);
-      }
-      if (!isManuallyGradableItem(sr)) {
-        throw new WisaaError(422, 'item_is_auto_graded', 'هذا البند الفرعي مصحح آليًا ولا يقبل التصحيح اليدوي.');
-      }
-      const maxPts = Number(sr.maxPoints || 0);
-      if (pts > maxPts) {
-        throw new WisaaError(422, 'invalid_rubric_score', `الدرجة (${pts}) تتجاوز الدرجة العظمى للبند الفرعي (${maxPts}).`);
-      }
-      const prev = sr.earnedPoints ?? null;
-      sr.earnedPoints = round2(pts);
-      sr.status = 'graded_manual';
-      sr.isCorrect = maxPts > 0 ? sr.earnedPoints >= maxPts : true;
-      sr.gradedBy = actor.teacherId;
-      sr.gradedAt = ts;
-      sr.gradingReason = reason;
-      if (!Array.isArray(sr.auditTrail)) sr.auditTrail = [];
-      const auditEntry = {
-        by: actor.teacherId,
-        actorId: actor.teacherId,
-        byName: actor.name || '',
-        at: ts,
-        timestamp: ts,
-        questionId: qid,
-        subQuestionId: subQid,
-        previousPoints: prev,
-        oldScore: prev,
-        earnedPoints: sr.earnedPoints,
-        newScore: sr.earnedPoints,
-        maxPoints: maxPts,
-        reason,
-      };
-      sr.auditTrail.push(auditEntry);
-      payload.auditTrail.push(auditEntry);
-    } else {
-      if (Array.isArray(item.subResults) && item.subResults.length) {
-        throw new WisaaError(400, 'sub_question_id_required', 'حدّد معرّف البند الفرعي (subQuestionId) للسؤال المركّب.');
-      }
-      if (!isManuallyGradableItem(item)) {
-        throw new WisaaError(422, 'item_is_auto_graded', 'هذا السؤال مصحح آليًا ولا يقبل التصحيح اليدوي.');
-      }
-      const maxPts = Number(item.maxPoints || 0);
-      if (pts > maxPts) {
-        throw new WisaaError(422, 'invalid_rubric_score', `الدرجة (${pts}) تتجاوز الدرجة العظمى للسؤال (${maxPts}).`);
-      }
-      const prev = item.earnedPoints ?? null;
-      item.earnedPoints = round2(pts);
-      item.status = 'graded_manual';
-      item.isCorrect = maxPts > 0 ? item.earnedPoints >= maxPts : true;
-      item.gradedBy = actor.teacherId;
-      item.gradedAt = ts;
-      item.gradingReason = reason;
-      if (!Array.isArray(item.auditTrail)) item.auditTrail = [];
-      const auditEntry = {
-        by: actor.teacherId,
-        actorId: actor.teacherId,
-        byName: actor.name || '',
-        at: ts,
-        timestamp: ts,
-        questionId: qid,
-        previousPoints: prev,
-        oldScore: prev,
-        earnedPoints: item.earnedPoints,
-        newScore: item.earnedPoints,
-        maxPoints: maxPts,
-        reason,
-      };
-      item.auditTrail.push(auditEntry);
-      payload.auditTrail.push(auditEntry);
+      if (!Array.isArray(item.subResults)) throw new WisaaError(404, 'sub_question_not_found', `السؤال (${qid}) لا يحتوي على بنود فرعية.`);
+      target = item.subResults.find(s => String(s.subQuestionId) === subQid);
+      if (!target) throw new WisaaError(404, 'sub_question_not_found', `البند الفرعي (${subQid}) غير موجود.`);
+    } else if (Array.isArray(item.subResults) && item.subResults.length) {
+      throw new WisaaError(400, 'sub_question_id_required', 'حدّد معرّف البند الفرعي (subQuestionId) للسؤال المركّب.');
     }
+    if (!isManuallyGradableItem(target)) throw new WisaaError(422, 'item_is_auto_graded', 'هذا البند مصحح آليًا ولا يقبل التصحيح اليدوي.');
+    const maxPts = Number(target.maxPoints || 0);
+    if (pts > maxPts) throw new WisaaError(422, 'invalid_rubric_score', `الدرجة (${pts}) تتجاوز الدرجة العظمى (${maxPts}).`);
+    const prev = target.earnedPoints ?? null;
+    target.earnedPoints = round2(pts);
+    target.status = 'graded_manual';
+    target.isCorrect = maxPts > 0 ? target.earnedPoints >= maxPts : true;
+    target.gradedBy = actor.teacherId;
+    target.gradedAt = ts;
+    target.gradingReason = reason;
+    const auditEntry = {
+      by: actor.teacherId, actorId: actor.teacherId, byName: actor.name || '',
+      at: ts, timestamp: ts, questionId: qid, ...(subQid ? { subQuestionId: subQid } : {}),
+      previousPoints: prev, oldScore: prev, earnedPoints: target.earnedPoints, newScore: target.earnedPoints, maxPoints: maxPts, reason,
+    };
+    (target.auditTrail ||= []).push(auditEntry);
+    payload.auditTrail.push(auditEntry);
   }
 
   const recalc = recalculateSubmissionSummary(items);
@@ -2993,33 +2889,11 @@ export async function generateConnectedInterventionBundle(db, actor, body, now =
     ? `تنبيه عينة جزئية: هذا التقرير مبني على ${metrics.graded} تسليمًا مصححًا من أصل ${metrics.enrolled} (${metrics.grading} قيد التصحيح اليدوي) ولا يمثل الصف كاملًا بعد.`
     : (cohortSummary?.partialSampleWarningAr ? clip(cohortSummary.partialSampleWarningAr, 400) : null);
 
-  const hasDualDiff = metrics.equalWeightPercentMean !== null
-    && metrics.totalPointsRatioPercent !== null
-    && Math.abs(metrics.equalWeightPercentMean - metrics.totalPointsRatioPercent) >= 0.01;
-
-  // Deterministic formatted metrics for the locked computed section (Section 0)
-  // Avoid raw ASCII `<` and `>=` next to Arabic percentages to prevent Word RTL Bidi mirroring.
-  const metricLines = [
-    `مصدر اللقطة: ${INTERVENTION_SOURCE_TYPES[sourceType]} (${sourceRef})`,
-    ...(partialSampleLine ? [partialSampleLine] : []),
-    ...(subject || grade || className ? [`النطاق: ${[subject, grade, className].filter(Boolean).join(' | ')}`] : []),
-    ...(metrics.enrolled !== null ? [`إجمالي المسجلين: ${metrics.enrolled}`] : []),
-    ...(metrics.graded !== null ? [`المرصودون (المصححون): ${metrics.graded}`] : []),
-    `الغائبون (دون احتساب صفر): ${metrics.absent} | المعفون: ${metrics.exempt} | لم يُرصد: ${metrics.unrecorded} | قيد التصحيح اليدوي: ${metrics.grading} | بانتظار المراجعة: ${metrics.needsReview}`,
-    ...(metrics.mean !== null ? [`المتوسط الحسابي للدرجات: ${metrics.mean}${metrics.maxScore !== null ? ` من ${metrics.maxScore}` : ''}`] : []),
-    ...(metrics.median !== null ? [`الوسيط: ${metrics.median}`] : []),
-    ...(metrics.min !== null && metrics.max !== null ? [`المدى (أدنى / أعلى): ${metrics.min} — ${metrics.max}`] : []),
-    ...(metrics.equalWeightPercentMean !== null ? [`متوسط النسب المئوية (متساوي الوزن بين الطلاب): ${metrics.equalWeightPercentMean}%`] : []),
-    ...(metrics.totalPointsRatioPercent !== null ? [`نسبة مجموع النقاط إلى مجموع الدرجة العظمى (المجمّع): ${metrics.totalPointsRatioPercent}%${metrics.totalEarned !== null && metrics.totalPossible !== null && metrics.totalPossible > 0 ? ` (${metrics.totalEarned} من ${metrics.totalPossible})` : ''}`] : []),
-    ...(hasDualDiff ? [`توضيح الفارق بين المتوسطين: المتوسط متساوي الوزن (${metrics.equalWeightPercentMean}%) يمنح كل طالب وزنًا متساويًا، بينما النسبة المجمّعة (${metrics.totalPointsRatioPercent}% = ${metrics.totalEarned} من ${metrics.totalPossible}) تعكس مجموع النقاط المكتسبة إلى مجموع النقاط الممكنة.`] : []),
-    ...(metrics.passRatePercent !== null ? [`نسبة النجاح: ${metrics.passRatePercent}%`] : []),
-    ...(metrics.masteryRatePercent !== null ? [`نسبة الإتقان: ${metrics.masteryRatePercent}%`] : []),
-    `مجموعة الدعم العلاجي (أقل من ${supportCutoffPct}%): ${metrics.supportCount} طالبًا`,
-    ...(averageStudents.length ? [`المجموعة المتوسطة (بين ${supportCutoffPct}% و ${excellenceCutoffPct}%): ${averageStudents.length} طالبًا`] : []),
-    `مجموعة التميز والإثراء (${excellenceCutoffPct}% فأكثر): ${metrics.excellenceCount} طالبًا`,
-    ...(prioritizedSkills.length ? [`المهارات الأكثر احتياجًا للدعم: ${prioritizedSkills.map(s => `${s.skill} (${s.studentCount})`).join('، ')}`] : []),
-    `تنبيه حدود البيانات: ${dataBoundaryNoteAr}`,
-  ];
+  const metricLines = formatCohortMetricsLines(metrics, {
+    sourceLabel: INTERVENTION_SOURCE_TYPES[sourceType], sourceRef, partialLine: partialSampleLine,
+    scopeParts: [subject, grade, className].filter(Boolean), supportCutoffPct, excellenceCutoffPct,
+    avgCount: averageStudents.length, prioritizedSkills, dataBoundaryNoteAr,
+  });
 
   const planSummaryLines = [
     `عنوان الخطة: ${planTitle}`,
@@ -3037,13 +2911,10 @@ export async function generateConnectedInterventionBundle(db, actor, body, now =
       : 'طلاب مجموعة التميز: لا يوجد طلاب مسجلون في هذه المجموعة ضمن اللقطة الحالية.',
   ];
 
-  const factsSummary = [
+  const factsSummary = formatCohortFactsText(
     `تم إنشاء التقرير والخطة المرتبطة استنادًا إلى لقطة «${INTERVENTION_SOURCE_TYPES[sourceType]}» بالمرجع (${sourceRef}).`,
-    metrics.graded !== null ? `عدد المرصودين: ${metrics.graded}.` : null,
-    metrics.equalWeightPercentMean !== null ? `متوسط النسب (متساوي الوزن): ${metrics.equalWeightPercentMean}%.` : (metrics.mean !== null ? `المتوسط: ${metrics.mean}.` : null),
-    metrics.totalPointsRatioPercent !== null ? `النسبة المجمّعة للنقاط: ${metrics.totalPointsRatioPercent}%${metrics.totalEarned !== null && metrics.totalPossible ? ` (${metrics.totalEarned} من ${metrics.totalPossible})` : ''}.` : null,
-    `مجموعة الدعم: ${supportStudents.length}، المتوسطة: ${averageStudents.length}، التميز: ${excellenceStudents.length}.`,
-  ].filter(Boolean).join(' ');
+    metrics, supportStudents.length, averageStudents.length, excellenceStudents.length
+  );
 
   const computedTables = [
     buildStudentTraceTable(studentSnapshots),
@@ -3139,6 +3010,40 @@ export async function generateConnectedInterventionBundle(db, actor, body, now =
       reportId: report.id,
     },
   };
+}
+
+function formatCohortMetricsLines(metrics, { sourceLabel, sourceRef, partialLine, scopeParts = [], supportCutoffPct = 60, excellenceCutoffPct = 85, avgCount = 0, prioritizedSkills = [], dataBoundaryNoteAr = '' }) {
+  const hasDualDiff = metrics.equalWeightPercentMean !== null && metrics.totalPointsRatioPercent !== null && Math.abs(metrics.equalWeightPercentMean - metrics.totalPointsRatioPercent) >= 0.01;
+  return [
+    `مصدر اللقطة: ${sourceLabel} (${sourceRef})`,
+    ...(partialLine ? [partialLine] : []),
+    ...(scopeParts.length ? [`النطاق: ${scopeParts.join(' | ')}`] : []),
+    ...(metrics.enrolled !== null ? [`إجمالي المسجلين: ${metrics.enrolled}`] : []),
+    ...(metrics.graded !== null ? [`المرصودون (المصححون): ${metrics.graded}`] : []),
+    `الغائبون (دون احتساب صفر): ${metrics.absent} | المعفون: ${metrics.exempt} | لم يُرصد: ${metrics.unrecorded} | قيد التصحيح اليدوي: ${metrics.grading} | بانتظار المراجعة: ${metrics.needsReview}`,
+    ...(metrics.mean !== null ? [`المتوسط الحسابي للدرجات: ${metrics.mean}${metrics.maxScore !== null ? ` من ${metrics.maxScore}` : ''}`] : []),
+    ...(metrics.median !== null ? [`الوسيط: ${metrics.median}`] : []),
+    ...(metrics.min !== null && metrics.max !== null ? [`المدى (أدنى / أعلى): ${metrics.min} — ${metrics.max}`] : []),
+    ...(metrics.equalWeightPercentMean !== null ? [`متوسط النسب المئوية (متساوي الوزن بين الطلاب): ${metrics.equalWeightPercentMean}%`] : []),
+    ...(metrics.totalPointsRatioPercent !== null ? [`نسبة مجموع النقاط إلى مجموع الدرجة العظمى (المجمّع): ${metrics.totalPointsRatioPercent}%${metrics.totalEarned !== null && metrics.totalPossible !== null && metrics.totalPossible > 0 ? ` (${metrics.totalEarned} من ${metrics.totalPossible})` : ''}`] : []),
+    ...(hasDualDiff ? [`توضيح الفارق بين المتوسطين: المتوسط متساوي الوزن (${metrics.equalWeightPercentMean}%) يمنح كل طالب وزنًا متساويًا، بينما النسبة المجمّعة (${metrics.totalPointsRatioPercent}% = ${metrics.totalEarned} من ${metrics.totalPossible}) تعكس مجموع النقاط المكتسبة إلى مجموع النقاط الممكنة.`] : []),
+    ...(metrics.passRatePercent !== null ? [`نسبة النجاح: ${metrics.passRatePercent}%`] : []),
+    ...(metrics.masteryRatePercent !== null ? [`نسبة الإتقان: ${metrics.masteryRatePercent}%`] : []),
+    `مجموعة الدعم العلاجي (أقل من ${supportCutoffPct}%): ${metrics.supportCount} طالبًا`,
+    ...(avgCount ? [`المجموعة المتوسطة (بين ${supportCutoffPct}% و ${excellenceCutoffPct}%): ${avgCount} طالبًا`] : []),
+    `مجموعة التميز والإثراء (${excellenceCutoffPct}% فأكثر): ${metrics.excellenceCount} طالبًا`,
+    ...(prioritizedSkills.length ? [`المهارات الأكثر احتياجًا للدعم: ${prioritizedSkills.map(s => `${s.skill} (${s.studentCount})`).join('، ')}`] : []),
+    ...(dataBoundaryNoteAr ? [`تنبيه حدود البيانات: ${dataBoundaryNoteAr}`] : []),
+  ];
+}
+function formatCohortFactsText(prefix, metrics, supCount, avgCount, excCount) {
+  return [
+    prefix,
+    metrics.graded !== null ? `عدد المرصودين: ${metrics.graded}.` : null,
+    metrics.equalWeightPercentMean !== null ? `متوسط النسب (متساوي الوزن): ${metrics.equalWeightPercentMean}%.` : (metrics.mean !== null ? `المتوسط: ${metrics.mean}.` : null),
+    metrics.totalPointsRatioPercent !== null ? `النسبة المجمّعة للنقاط: ${metrics.totalPointsRatioPercent}%${metrics.totalEarned !== null && metrics.totalPossible ? ` (${metrics.totalEarned} من ${metrics.totalPossible})` : ''}.` : null,
+    `مجموعة الدعم: ${supCount}، المتوسطة: ${avgCount}، التميز: ${excCount}.`,
+  ].filter(Boolean).join(' ');
 }
 
 /**
@@ -3345,27 +3250,7 @@ export async function refreshAssessmentReportMetrics(db, actor, reportId, assess
       ? `تنبيه عينة جزئية: هذا التقرير مبني على ${metrics.graded} تسليمًا مصححًا من أصل ${metrics.enrolled} (${metrics.grading} قيد التصحيح اليدوي) ولا يمثل الصف كاملًا بعد.`
       : `تنبيه: لا توجد تسليمات مصححة بالكامل بعد؛ جميع التسليمات المعلّقة (${metrics.grading} من ${metrics.enrolled}) قيد التصحيح اليدوي.`;
   }
-  const hasDualDiff = metrics.equalWeightPercentMean !== null
-    && metrics.totalPointsRatioPercent !== null
-    && Math.abs(metrics.equalWeightPercentMean - metrics.totalPointsRatioPercent) >= 0.01;
-  const freshLines = [
-    `مصدر اللقطة: ${INTERVENTION_SOURCE_TYPES.assessment} (${ref})`,
-    ...(partialLine ? [partialLine] : []),
-    ...(metrics.enrolled !== null ? [`إجمالي المسجلين: ${metrics.enrolled}`] : []),
-    ...(metrics.graded !== null ? [`المرصودون (المصححون): ${metrics.graded}`] : []),
-    `الغائبون (دون احتساب صفر): ${metrics.absent} | المعفون: ${metrics.exempt} | لم يُرصد: ${metrics.unrecorded} | قيد التصحيح اليدوي: ${metrics.grading} | بانتظار المراجعة: ${metrics.needsReview}`,
-    ...(metrics.mean !== null ? [`المتوسط الحسابي للدرجات: ${metrics.mean}${metrics.maxScore !== null ? ` من ${metrics.maxScore}` : ''}`] : []),
-    ...(metrics.median !== null ? [`الوسيط: ${metrics.median}`] : []),
-    ...(metrics.min !== null && metrics.max !== null ? [`المدى (أدنى / أعلى): ${metrics.min} — ${metrics.max}`] : []),
-    ...(metrics.equalWeightPercentMean !== null ? [`متوسط النسب المئوية (متساوي الوزن بين الطلاب): ${metrics.equalWeightPercentMean}%`] : []),
-    ...(metrics.totalPointsRatioPercent !== null ? [`نسبة مجموع النقاط إلى مجموع الدرجة العظمى (المجمّع): ${metrics.totalPointsRatioPercent}%${metrics.totalEarned !== null && metrics.totalPossible !== null && metrics.totalPossible > 0 ? ` (${metrics.totalEarned} من ${metrics.totalPossible})` : ''}`] : []),
-    ...(hasDualDiff ? [`توضيح الفارق بين المتوسطين: المتوسط متساوي الوزن (${metrics.equalWeightPercentMean}%) يمنح كل طالب وزنًا متساويًا، بينما النسبة المجمّعة (${metrics.totalPointsRatioPercent}% = ${metrics.totalEarned} من ${metrics.totalPossible}) تعكس مجموع النقاط المكتسبة إلى مجموع النقاط الممكنة.`] : []),
-    ...(metrics.passRatePercent !== null ? [`نسبة النجاح: ${metrics.passRatePercent}%`] : []),
-    ...(metrics.masteryRatePercent !== null ? [`نسبة الإتقان: ${metrics.masteryRatePercent}%`] : []),
-    `مجموعة الدعم العلاجي (أقل من 60%): ${metrics.supportCount} طالبًا`,
-    ...(metrics.averageCount ? [`المجموعة المتوسطة (بين 60% و 85%): ${metrics.averageCount} طالبًا`] : []),
-    `مجموعة التميز والإثراء (85% فأكثر): ${metrics.excellenceCount} طالبًا`,
-  ];
+  const freshLines = formatCohortMetricsLines(metrics, { sourceLabel: INTERVENTION_SOURCE_TYPES.assessment, sourceRef: ref, partialLine, avgCount: metrics.averageCount });
 
   const prevHistory = Array.isArray(rawPayload.revisionHistory) ? rawPayload.revisionHistory.slice(-14) : [];
   prevHistory.push({
@@ -3383,13 +3268,7 @@ export async function refreshAssessmentReportMetrics(db, actor, reportId, assess
   const nextComputedTables = freshTraceTable ? [freshTraceTable, ...otherTables] : otherTables;
   const refreshedFacts = typeof rawPayload.facts === 'string'
     && (rawPayload.facts.startsWith('تم إنشاء التقرير والخطة المرتبطة') || rawPayload.facts.startsWith('حُدّثت مؤشرات هذا التقرير تلقائيًا'))
-    ? [
-        `حُدّثت مؤشرات هذا التقرير تلقائيًا من لقطة «${INTERVENTION_SOURCE_TYPES.assessment}» بالمرجع (${ref}).`,
-        metrics.graded !== null ? `عدد المرصودين: ${metrics.graded}.` : null,
-        metrics.equalWeightPercentMean !== null ? `متوسط النسب (متساوي الوزن): ${metrics.equalWeightPercentMean}%.` : (metrics.mean !== null ? `المتوسط: ${metrics.mean}.` : null),
-        metrics.totalPointsRatioPercent !== null ? `النسبة المجمّعة للنقاط: ${metrics.totalPointsRatioPercent}%${metrics.totalEarned !== null && metrics.totalPossible ? ` (${metrics.totalEarned} من ${metrics.totalPossible})` : ''}.` : null,
-        `مجموعة الدعم: ${metrics.supportCount}، المتوسطة: ${metrics.averageCount}، التميز: ${metrics.excellenceCount}.`,
-      ].filter(Boolean).join(' ')
+    ? formatCohortFactsText(`حُدّثت مؤشرات هذا التقرير تلقائيًا من لقطة «${INTERVENTION_SOURCE_TYPES.assessment}» بالمرجع (${ref}).`, metrics, metrics.supportCount, metrics.averageCount, metrics.excellenceCount)
     : (rawPayload.facts || '');
   const nextPayload = {
     ...rawPayload,
@@ -3499,275 +3378,230 @@ export async function versionBankQuestion(db, actor, questionId, body, now = Dat
 
 const REKEY_DISALLOWED_MANUAL_TYPES = new Set(['essay', 'guided_writing', 'rewrite', 'letter_tracing']);
 
-/**
- * R40: Corrects an answer key on a saved assessment with mandatory reason & explicit policy
- * (`regrade_all` | `keep_historical`), blocks manual/composite corruption, preserves every
- * manually graded rubric item, applies the exact assessment gradingPolicy, paginates safely
- * past 500 submissions with JSON byte guards, and flags impacted reports without mutating
- * immutable approved snapshots.
- */
+const KEY_SNAPSHOT_FIELDS = ['answerKey', 'acceptedAnswers', 'correctOptionId', 'correctOptionIds', 'correctOptionText', 'correctSlotLetter'];
+const snapKeyObj = o => (o ? Object.fromEntries(KEY_SNAPSHOT_FIELDS.map(k => [k, Array.isArray(o[k]) ? [...o[k]] : (o[k] ?? null)])) : null);
+const restoreKeyObj = (d, s) => { if (d && s) for (const k of KEY_SNAPSHOT_FIELDS) { if (s[k] !== null) d[k] = Array.isArray(s[k]) ? [...s[k]] : s[k]; else if (k === 'acceptedAnswers') delete d[k]; } };
+const insertRekeyOp = (db, actor, opId, kind, hash, rec, ts, ignoreDup = false) => db.prepare(`INSERT INTO wisaa_operations (scope_id, operation_id, owner_id, kind, input_hash, status, provider, result_json, last_error, created_at, updated_at) VALUES (?,?,?,?,?,'completed','wisaa-rekey-v1',?,NULL,?,?)${ignoreDup ? ' ON CONFLICT(scope_id, operation_id) DO NOTHING' : ''}`).bind(actor.scopeId, opId, actor.teacherId, kind, hash, JSON.stringify(rec), ts, ts).run();
+function mutateSubForRekey(sRow, payload, items, subItem, nextFields, auditEntry) {
+  Object.assign(subItem, nextFields);
+  const recalc = recalculateSubmissionSummary(items);
+  (payload.auditTrail ||= []).push({ ...auditEntry, ...(auditEntry.type === 'rekey' ? { newEarned: recalc.dbEarned } : {}) });
+  if (payload.auditTrail.length > 80) payload.auditTrail = payload.auditTrail.slice(-80);
+  payload.items = items; payload.summary = recalc.summary;
+  const answersJson = JSON.stringify(payload);
+  if (answersJson.length > 100000) throw new WisaaError(413, 'submission_payload_too_large', 'تجاوز سجل التسليم الحد المسموح.');
+  return { id: sRow.id, answersJson, earned: recalc.dbEarned, pendingManual: recalc.pendingManualCount };
+}
+async function persistRekeyBatch(db, actor, rowId, formsJson, policyJson, nextVer, updates, flagMsg, evType, evPayload, ts) {
+  await db.prepare('UPDATE wisaa_saved_assessments SET forms_json=?, policy_json=?, version=?, updated_at=? WHERE id=? AND scope_id=?').bind(formsJson, policyJson, nextVer, ts, rowId, actor.scopeId).run();
+  for (let i = 0; i < updates.length; i += 50) {
+    await db.batch(updates.slice(i, i + 50).map(u => db.prepare('UPDATE wisaa_assessment_submissions SET answers_json=?, earned=?, pending_manual=? WHERE id=? AND assessment_id=? AND scope_id=?').bind(u.answersJson, u.earned, u.pendingManual, u.id, rowId, actor.scopeId)));
+  }
+  const impactedReportIds = await flagImpactedReportsForAssessment(db, actor, rowId, flagMsg, ts);
+  if (actor.schoolId) {
+    try { await db.prepare('INSERT INTO wisaa_school_events (id, scope_id, school_id, actor_id, event_type, term_label, payload_json, created_at) VALUES (?,?,?,?,?,NULL,?,?)').bind(newId('sev'), actor.scopeId, actor.schoolId, actor.teacherId, evType, JSON.stringify({ assessmentId: rowId, ...evPayload, impactedReportIds }), ts).run(); } catch {}
+  }
+  return impactedReportIds;
+}
+
 export async function rekeyAssessmentQuestion(db, actor, assessmentId, body, now = Date.now()) {
   if (!isPlainObject(body)) throw new WisaaError(400, 'invalid_request', 'بيانات تعديل المفتاح غير صالحة.');
-  const ts = safeNow(now);
-  const row = await requireOwnedAssessment(db, actor, assessmentId);
-  const qid = clip(body.questionId, 120);
-  const reason = clip(body.reason, 400);
+  const ts = safeNow(now), row = await requireOwnedAssessment(db, actor, assessmentId);
+  const qid = clip(body.questionId, 120), reason = clip(body.reason, 400);
+  const isPreview = body.preview === true || body.dryRun === true || String(body.mode || '').trim().toLowerCase() === 'preview';
   const policyMode = body.policy === 'keep_historical' ? 'keep_historical' : 'regrade_all';
   if (!qid) throw new WisaaError(400, 'question_id_required', 'معرّف السؤال مطلوب.');
-  if (reason.length < 5) throw new WisaaError(400, 'rekey_reason_required', 'اكتب سبب تصحيح المفتاح (5 أحرف على الأقل) لسجل التدقيق.');
-  if (body.newAnswerKey === undefined || body.newAnswerKey === null || body.newAnswerKey === '') {
-    throw new WisaaError(400, 'new_answer_key_required', 'حدّد مفتاح الإجابة المصحّح.');
-  }
+  if (!isPreview && reason.length < 5) throw new WisaaError(400, 'rekey_reason_required', 'اكتب سبب تصحيح المفتاح (5 أحرف على الأقل) لسجل التدقيق.');
+  if (body.newAnswerKey === undefined || body.newAnswerKey === null || body.newAnswerKey === '') throw new WisaaError(400, 'new_answer_key_required', 'حدّد مفتاح الإجابة المصحّح.');
 
-  const formsData = safeJsonParse(row.forms_json, {}) || {};
-  const forms = Array.isArray(formsData.forms) ? formsData.forms : [];
-  const policy = safeJsonParse(row.policy_json, {}) || {};
-  const OPTION_LETTERS_AR = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي'];
-
-  let matchedCount = 0;
-  let previousKey = null;
+  const formsData = safeJsonParse(row.forms_json, {}) || {}, forms = Array.isArray(formsData.forms) ? formsData.forms : [];
+  const policy = safeJsonParse(row.policy_json, {}) || {}, OPTION_LETTERS_AR = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي'];
+  let matchedCount = 0, previousKey = null;
+  const beforeFormKeys = [];
   for (const form of forms) {
     for (const item of (Array.isArray(form.items) ? form.items : [])) {
       if (String(item.questionId) !== qid) continue;
-      if (REKEY_DISALLOWED_MANUAL_TYPES.has(item.type) || item.gradingMode === 'manual') {
-        throw new WisaaError(422, 'rekey_manual_not_supported', 'لا يُستخدم تصحيح المفتاح الآلي للأسئلة المقالية أو اليدوية؛ عدّل درجة الطالب من نافذة التصحيح اليدوي بسجل التدقيق.');
-      }
-      if (Array.isArray(item.subQuestions) && item.subQuestions.length > 0) {
-        throw new WisaaError(422, 'rekey_composite_not_supported', 'إعادة ضبط المفتاح غير مدعومة على السؤال المركّب دفعة واحدة حفاظًا على سلامة البنود الفرعية.');
-      }
+      if (REKEY_DISALLOWED_MANUAL_TYPES.has(item.type) || item.gradingMode === 'manual') throw new WisaaError(422, 'rekey_manual_not_supported', 'لا يُستخدم تصحيح المفتاح الآلي للأسئلة اليدوية.');
+      if (Array.isArray(item.subQuestions) && item.subQuestions.length > 0) throw new WisaaError(422, 'rekey_composite_not_supported', 'إعادة ضبط المفتاح غير مدعومة على السؤال المركّب.');
       if (matchedCount === 0) previousKey = item.answerKey ?? null;
       matchedCount += 1;
-
+      const akEntry = Array.isArray(form.answerKey) ? form.answerKey.find(k => String(k.questionId) === qid) : null;
+      beforeFormKeys.push({ formCode: form.formCode || '', formId: form.formId || '', item: snapKeyObj(item), answerKey: snapKeyObj(akEntry) });
       if (item.type === 'multi_select' && Array.isArray(item.options) && item.options.length) {
-        const rawList = Array.isArray(body.newAnswerKey) ? body.newAnswerKey : [body.newAnswerKey];
-        const resolved = [];
-        const seenOpt = new Set();
-        for (const entry of rawList) {
+        const resolved = [], seenOpt = new Set();
+        for (const entry of (Array.isArray(body.newAnswerKey) ? body.newAnswerKey : [body.newAnswerKey])) {
           const target = item.options.find(o => String(o.id) === String(entry) || String(o.text).trim() === String(entry).trim());
-          if (!target) {
-            throw new WisaaError(422, 'invalid_new_answer_key', 'أحد الخيارات في المفتاح الجديد غير موجود في السؤال.');
-          }
-          if (!seenOpt.has(target.id)) {
-            seenOpt.add(target.id);
-            resolved.push(target);
-          }
+          if (!target) throw new WisaaError(422, 'invalid_new_answer_key', 'أحد الخيارات في المفتاح الجديد غير موجود في السؤال.');
+          if (!seenOpt.has(target.id)) { seenOpt.add(target.id); resolved.push(target); }
         }
-        if (!resolved.length) {
-          throw new WisaaError(422, 'invalid_new_answer_key', 'حدّد خيارًا صحيحًا واحدًا على الأقل لسؤال الاختيار المتعدد.');
-        }
-        item.answerKey = resolved.map(o => o.id);
-        item.correctOptionIds = resolved.map(o => o.id);
-        item.correctOptionText = resolved.map(o => o.text);
+        if (!resolved.length) throw new WisaaError(422, 'invalid_new_answer_key', 'حدّد خيارًا صحيحًا واحدًا على الأقل.');
+        item.answerKey = resolved.map(o => o.id); item.correctOptionIds = [...item.answerKey]; item.correctOptionText = resolved.map(o => o.text);
         item.correctSlotLetter = resolved.map(o => OPTION_LETTERS_AR[item.options.indexOf(o)] || String(item.options.indexOf(o) + 1)).join('، ');
       } else if (Array.isArray(item.options) && item.options.length) {
         const target = item.options.find(o => String(o.id) === String(body.newAnswerKey) || String(o.text).trim() === String(body.newAnswerKey).trim());
-        if (!target) {
-          throw new WisaaError(422, 'invalid_new_answer_key', 'المفتاح الجديد لا يطابق أي خيار متاح في السؤال.');
-        }
+        if (!target) throw new WisaaError(422, 'invalid_new_answer_key', 'المفتاح الجديد لا يطابق أي خيار متاح في السؤال.');
         const idx = item.options.indexOf(target);
-        item.answerKey = target.id;
-        item.correctOptionId = target.id;
-        item.correctOptionIds = [target.id];
-        item.correctOptionText = [target.text];
+        item.answerKey = target.id; item.correctOptionId = target.id; item.correctOptionIds = [target.id]; item.correctOptionText = [target.text];
         item.correctSlotLetter = OPTION_LETTERS_AR[idx] || String(idx + 1);
       } else {
         item.answerKey = body.newAnswerKey;
         if (['short_answer', 'fill_blank', 'image_completion'].includes(item.type) || Array.isArray(item.acceptedAnswers)) {
-          const accepted = Array.isArray(body.newAcceptedAnswers)
-            ? body.newAcceptedAnswers.map(v => clip(v, 300)).filter(Boolean)
-            : (Array.isArray(body.newAnswerKey)
-              ? body.newAnswerKey.map(v => clip(v, 300)).filter(Boolean)
-              : [clip(body.newAnswerKey, 300)].filter(Boolean));
-          if (accepted.length) item.acceptedAnswers = accepted;
+          const acc = (Array.isArray(body.newAcceptedAnswers) ? body.newAcceptedAnswers : (Array.isArray(body.newAnswerKey) ? body.newAnswerKey : [body.newAnswerKey])).map(v => clip(v, 300)).filter(Boolean);
+          if (acc.length) item.acceptedAnswers = acc;
         }
       }
-
-      if (Array.isArray(form.answerKey)) {
-        const ak = form.answerKey.find(k => String(k.questionId) === qid);
-        if (ak) {
-          ak.answerKey = item.answerKey;
-          ak.acceptedAnswers = item.acceptedAnswers ?? null;
-          ak.correctOptionId = item.correctOptionId ?? null;
-          ak.correctOptionIds = item.correctOptionIds ?? null;
-          ak.correctOptionText = item.correctOptionText ?? null;
-          ak.correctSlotLetter = item.correctSlotLetter ?? item.answerKey;
-        }
-      }
+      if (akEntry) Object.assign(akEntry, snapKeyObj(item), { correctSlotLetter: item.correctSlotLetter ?? item.answerKey });
     }
   }
-  if (!matchedCount) {
-    throw new WisaaError(404, 'question_not_in_assessment', `السؤال (${qid}) غير موجود في هذا الاختبار.`);
-  }
+  if (!matchedCount) throw new WisaaError(404, 'question_not_in_assessment', `السؤال (${qid}) غير موجود في هذا الاختبار.`);
 
-  const nextVersion = (Number(row.version) || 1) + 1;
-  const rekeyEntry = {
-    version: nextVersion,
-    questionId: qid,
-    previousKey,
-    newAnswerKey: body.newAnswerKey,
-    policy: policyMode,
-    reason,
-    by: actor.teacherId,
-    at: ts,
-  };
-  policy.rekeyHistory = [...(Array.isArray(policy.rekeyHistory) ? policy.rekeyHistory : []), rekeyEntry].slice(-25);
+  const currentVersion = Number(row.version) || 1, nextVersion = currentVersion + 1;
+  const gradingPolicy = buildGradingPolicy(policy);
 
-  const formsJson = JSON.stringify(formsData);
-  const policyJson = JSON.stringify(policy);
-  if (formsJson.length > 400000 || policyJson.length > 100000) {
-    throw new WisaaError(413, 'assessment_payload_too_large', 'تجاوزت بيانات الاختبار بعد تعديل المفتاح الحد التخزيني المسموح.');
-  }
-
-  const gradingPolicy = {
-    policyVersion: policy.gradingPolicyVersion || 'wisaa-grading-v1.1',
-    ...(policy.partialCredit !== undefined ? { partialCredit: policy.partialCredit } : {}),
-    ...(policy.adjacentPairCredit !== undefined ? { adjacentPairCredit: policy.adjacentPairCredit } : {}),
-    ...(policy.numericTolerance !== undefined ? { numericTolerance: policy.numericTolerance } : {}),
-    ...(policy.requireUnit !== undefined ? { requireUnit: policy.requireUnit } : {}),
-  };
-
-  // Pre-compute ALL submission updates across paginated chunks BEFORE writing so we never half-update on size error
-  const affectedSubmissions = [];
-  const pendingUpdates = [];
-  let lastSubId = '';
+  const rekeyId = isPreview ? null : newId('rky');
+  const affectedSubmissions = [], beforeSubmissions = [], pendingUpdates = [];
+  let evaluatedCount = 0, lastSubId = '';
   for (let page = 0; page < 20; page++) {
-    const subRows = await db.prepare(
-      'SELECT * FROM wisaa_assessment_submissions WHERE assessment_id=? AND scope_id=? AND id>? ORDER BY id ASC LIMIT 500'
-    ).bind(row.id, actor.scopeId, lastSubId).all();
-    const chunk = subRows.results || [];
+    const chunk = (await db.prepare('SELECT * FROM wisaa_assessment_submissions WHERE assessment_id=? AND scope_id=? AND id>? ORDER BY id ASC LIMIT 500').bind(row.id, actor.scopeId, lastSubId).all()).results || [];
     if (!chunk.length) break;
     lastSubId = chunk[chunk.length - 1].id;
-
     for (const sRow of chunk) {
       const payload = safeJsonParse(sRow.answers_json, {}) || {};
+      if (['absent', 'unrecorded', 'exempt'].includes(payload.attendanceStatus)) continue;
       const items = Array.isArray(payload.items) ? payload.items : [];
       const form = forms.find(f => f.formCode === sRow.form_code || f.formId === payload.formId) || forms[0];
-      const formItem = form?.items?.find(it => String(it.questionId) === qid);
-      const subItem = items.find(it => String(it.questionId) === qid);
-      if (!formItem || !subItem) continue;
-      // Never overwrite manually graded items
-      if (subItem.status === 'graded_manual' || isManuallyGradableItem(subItem)) continue;
-
-      const prevItemEarned = subItem.earnedPoints;
-      const prevTotal = sRow.earned !== null && sRow.earned !== undefined ? Number(sRow.earned) : null;
-      const rawResp = subItem.response ?? payload.responses?.[qid] ?? null;
-      const normResp = normalizeMultiSelectResponse(formItem, rawResp);
-      const regraded = gradeResponse(formItem, normResp, gradingPolicy);
-
+      const formItem = form?.items?.find(it => String(it.questionId) === qid), subItem = items.find(it => String(it.questionId) === qid);
+      if (!formItem || !subItem || subItem.status === 'graded_manual' || isManuallyGradableItem(subItem)) continue;
+      evaluatedCount += 1;
+      const prevItemEarned = subItem.earnedPoints, prevItemStatus = subItem.status, prevItemIsCorrect = subItem.isCorrect;
+      const prevTotal = sRow.earned != null ? Number(sRow.earned) : null;
+      const regraded = gradeResponse(formItem, normalizeMultiSelectResponse(formItem, subItem.response ?? payload.responses?.[qid] ?? null), gradingPolicy);
       const newItemEarned = isPendingManualItem(regraded) ? null : regraded.earnedPoints;
-      const changed = prevItemEarned !== newItemEarned;
-
-      if (changed) {
-        let newTotal = prevTotal;
-        if (policyMode === 'regrade_all') {
-          subItem.earnedPoints = newItemEarned;
-          subItem.status = regraded.status;
-          subItem.isCorrect = newItemEarned === null ? null : regraded.isCorrect;
-          if (!Array.isArray(payload.auditTrail)) payload.auditTrail = [];
-          payload.auditTrail.push({
-            type: 'rekey',
-            by: actor.teacherId,
-            at: ts,
-            questionId: qid,
-            previousPoints: prevItemEarned,
-            earnedPoints: newItemEarned,
-            reason,
-          });
-          if (payload.auditTrail.length > 80) payload.auditTrail = payload.auditTrail.slice(-80);
-          const recalc = recalculateSubmissionSummary(items);
-          payload.items = items;
-          payload.summary = recalc.summary;
-          newTotal = recalc.dbEarned;
-          const nextAnswersJson = JSON.stringify(payload);
-          if (nextAnswersJson.length > 100000) {
-            throw new WisaaError(413, 'submission_payload_too_large', 'تجاوز سجل أحد التسليمات الحد المسموح (100 كيلوبايت) أثناء إعادة التصحيح.');
-          }
-          pendingUpdates.push({ id: sRow.id, answersJson: nextAnswersJson, earned: recalc.dbEarned, pendingManual: recalc.pendingManualCount });
-        } else {
-          newTotal = prevTotal !== null && prevItemEarned !== null && newItemEarned !== null
-            ? round2(prevTotal - Number(prevItemEarned) + Number(newItemEarned))
-            : prevTotal;
-        }
-        affectedSubmissions.push({
-          submissionId: sRow.id,
-          studentName: sRow.student_name,
-          previousEarned: prevTotal,
-          recomputedEarned: newTotal,
-          applied: policyMode === 'regrade_all',
-        });
+      if (prevItemEarned === newItemEarned) continue;
+      const delta = (prevItemEarned !== null && newItemEarned !== null) ? round2(Number(newItemEarned) - Number(prevItemEarned)) : 0;
+      let newTotal = (prevTotal !== null && prevItemEarned !== null && newItemEarned !== null) ? round2(prevTotal - Number(prevItemEarned) + Number(newItemEarned)) : prevTotal;
+      if (!isPreview && policyMode === 'regrade_all') {
+        const upd = mutateSubForRekey(sRow, payload, items, subItem, { earnedPoints: newItemEarned, status: regraded.status, isCorrect: newItemEarned === null ? null : regraded.isCorrect }, { type: 'rekey', rekeyId, by: actor.teacherId, at: ts, questionId: qid, previousPoints: prevItemEarned, earnedPoints: newItemEarned, previousEarned: prevTotal, delta, reason });
+        newTotal = upd.earned;
+        pendingUpdates.push(upd);
       }
+      beforeSubmissions.push({ id: sRow.id, prevItemEarned, prevItemStatus, prevItemIsCorrect, prevEarned: prevTotal, newItemEarned, delta });
+      affectedSubmissions.push({ submissionId: sRow.id, studentName: sRow.student_name, previousEarned: prevTotal, recomputedEarned: newTotal, previousItemEarned: prevItemEarned, recomputedItemEarned: newItemEarned, delta, applied: !isPreview && policyMode === 'regrade_all' });
     }
     if (chunk.length < 500) break;
   }
 
-  await db.prepare(
-    'UPDATE wisaa_saved_assessments SET forms_json=?, policy_json=?, version=?, updated_at=? WHERE id=? AND scope_id=?'
-  ).bind(formsJson, policyJson, nextVersion, ts, row.id, actor.scopeId).run();
+  const impact = summarizeRekeyImpact(evaluatedCount, affectedSubmissions);
+  const previewHash = 'rk_' + (await sha256Hex(JSON.stringify([row.id, currentVersion, qid, body.newAnswerKey, policyMode, impact.totalSubmissions, impact.affectedCount, impact.increasedCount, impact.decreasedCount, impact.netDelta]))).slice(0, 24);
+  if (isPreview) {
+    return {
+      preview: true, committed: false, assessmentId: row.id, assessmentVersion: currentVersion, questionId: qid,
+      previousKey, newAnswerKey: body.newAnswerKey, policy: policyMode, previewHash, ...impact, affectedSubmissions,
+      noteAr: `معاينة الأثر (دون تعديل): متأثر ${impact.affectedCount}/${impact.totalSubmissions} (+${impact.increasedCount}/-${impact.decreasedCount}، غير متأثر ${impact.unaffectedCount}، صافي ${impact.netDelta}).`,
+    };
+  }
+  const expectedHash = clip(body.previewHash || body.expectedPreviewHash, 64);
+  if (expectedHash && expectedHash !== previewHash) throw new WisaaError(409, 'stale_rekey_preview', 'تغيّرت البيانات بعد المعاينة؛ أعد معاينة الأثر قبل الاعتماد.', { currentPreviewHash: previewHash, impact });
+
+  const rekeyEntry = { rekeyId, version: nextVersion, previousVersion: currentVersion, questionId: qid, previousKey, newAnswerKey: body.newAnswerKey, policy: policyMode, reason, by: actor.teacherId, at: ts, ...impact, rolledBack: false };
+  policy.rekeyHistory = [...(Array.isArray(policy.rekeyHistory) ? policy.rekeyHistory : []), rekeyEntry].slice(-25);
+  const formsJson = JSON.stringify(formsData), policyJson = JSON.stringify(policy);
+  if (formsJson.length > 400000 || policyJson.length > 100000) throw new WisaaError(413, 'assessment_payload_too_large', 'تجاوزت بيانات الاختبار الحد التخزيني المسموح.');
+
+  const auditTimestamp = new Date(ts).toISOString();
+  const auditRecord = { rekeyId, assessmentId: row.id, questionId: qid, previousKey, newAnswerKey: body.newAnswerKey, policy: policyMode, reason, actorId: actor.teacherId, at: ts, timestamp: auditTimestamp, previewHash, impact, beforeFormKeys, beforeSubmissions, afterSubmissions: affectedSubmissions.map(s => ({ submissionId: s.submissionId, previousEarned: s.previousEarned, recomputedEarned: s.recomputedEarned, delta: s.delta })) };
+  await insertRekeyOp(db, actor, rekeyId, 'assessment_rekey_audit', previewHash, auditRecord, ts);
+  const impactedReportIds = await persistRekeyBatch(db, actor, row.id, formsJson, policyJson, nextVersion, pendingUpdates, `تصحيح مفتاح (${qid})`, 'assessment_rekey', rekeyEntry, ts);
 
   const newContentVersionId = computeAssessmentContentVersionId(formsData);
   let smeAccreditationInvalidated = false;
   try {
     const smeOpId = `sme_asm:${row.id}`;
-    const existingAcc = await db.prepare(
-      'SELECT result_json FROM wisaa_operations WHERE scope_id=? AND operation_id=? AND kind=?'
-    ).bind(actor.scopeId, smeOpId, 'sme_assessment_accreditation').first();
-    const prevAcc = safeJsonParse(existingAcc?.result_json, null);
+    const prevAcc = safeJsonParse((await db.prepare('SELECT result_json FROM wisaa_operations WHERE scope_id=? AND operation_id=? AND kind=?').bind(actor.scopeId, smeOpId, 'sme_assessment_accreditation').first())?.result_json, null);
     if (prevAcc && (prevAcc.accreditationValid === true || prevAcc.decision === 'approved')) {
-      const invalidatedRec = {
-        ...prevAcc,
-        accreditationValid: false,
-        status: 'invalidated_needs_rereview',
-        invalidatedOnEdit: true,
-        invalidatedAt: new Date(ts).toISOString(),
-        invalidatedAtMs: ts,
-        invalidationReason: 'rekey_edit',
-        invalidationReasonAr: 'أُلغي الاعتماد البشري تلقائيًا بعد تعديل مفتاح السؤال؛ يلزم إعادة التحكيم للإصدار الجديد.',
-        currentContentVersionId: newContentVersionId,
-      };
-      await db.prepare(
-        'UPDATE wisaa_operations SET result_json=?, updated_at=? WHERE scope_id=? AND operation_id=?'
-      ).bind(JSON.stringify(invalidatedRec), ts, actor.scopeId, smeOpId).run();
+      await db.prepare('UPDATE wisaa_operations SET result_json=?, updated_at=? WHERE scope_id=? AND operation_id=?')
+        .bind(JSON.stringify({ ...prevAcc, accreditationValid: false, status: 'invalidated_needs_rereview', invalidatedOnEdit: true, invalidatedAt: auditTimestamp, invalidatedAtMs: ts, invalidationReason: 'rekey_edit', currentContentVersionId: newContentVersionId }), ts, actor.scopeId, smeOpId).run();
       smeAccreditationInvalidated = true;
     }
   } catch {}
 
-  // Execute pre-validated submission updates in D1 batches of 50
-  for (let i = 0; i < pendingUpdates.length; i += 50) {
-    const slice = pendingUpdates.slice(i, i + 50);
-    await db.batch(slice.map(u =>
-      db.prepare(
-        'UPDATE wisaa_assessment_submissions SET answers_json=?, earned=?, pending_manual=? WHERE id=? AND assessment_id=? AND scope_id=?'
-      ).bind(u.answersJson, u.earned, u.pendingManual, u.id, row.id, actor.scopeId)
-    ));
+  return {
+    preview: false, committed: true, rekeyId, rollbackSupported: true, assessmentId: row.id, assessmentVersion: nextVersion,
+    contentVersionId: newContentVersionId, smeAccreditationInvalidated, policy: policyMode, questionId: qid,
+    previousKey, newAnswerKey: body.newAnswerKey, previewHash, ...impact, affectedSubmissions, impactedReportIds,
+    auditLogEntry: { rekeyId, actorId: actor.teacherId, at: ts, timestamp: auditTimestamp, reason, previousKey, newAnswerKey: body.newAnswerKey, impact },
+    noteAr: `حُدّث المفتاح (${impact.affectedCount} متأثر).`,
+  };
+}
+
+export async function rollbackAssessmentRekey(db, actor, assessmentId, body = {}, now = Date.now()) {
+  if (body != null && !isPlainObject(body)) throw new WisaaError(400, 'invalid_request', 'بيانات الاسترجاع غير صالحة.');
+  const ts = safeNow(now), row = await requireOwnedAssessment(db, actor, assessmentId);
+  const formsData = safeJsonParse(row.forms_json, {}) || {}, forms = Array.isArray(formsData.forms) ? formsData.forms : [];
+  const policy = safeJsonParse(row.policy_json, {}) || {}, history = Array.isArray(policy.rekeyHistory) ? policy.rekeyHistory : [];
+  const reason = clip(body?.reason, 400) || 'استرجاع المفتاح';
+  const targetRekeyId = clip(body?.rekeyId, 80) || ([...history].reverse().find(h => h?.rekeyId && !h.rolledBack)?.rekeyId || '');
+  if (!targetRekeyId) throw new WisaaError(404, 'rekey_audit_not_found', 'لا توجد عملية قابلة للاسترجاع.');
+
+  const audit = safeJsonParse((await db.prepare("SELECT result_json FROM wisaa_operations WHERE scope_id=? AND operation_id=? AND kind='assessment_rekey_audit'").bind(actor.scopeId, targetRekeyId).first())?.result_json, null);
+  if (!audit || audit.assessmentId !== row.id) throw new WisaaError(404, 'rekey_audit_not_found', 'سجل التدقيق غير موجود.');
+  const rollbackOpId = `rkb:${targetRekeyId}`;
+  if (history.some(h => h?.rekeyId === targetRekeyId && h?.rolledBack) || await db.prepare("SELECT operation_id FROM wisaa_operations WHERE scope_id=? AND operation_id=? AND kind='assessment_rekey_rollback'").bind(actor.scopeId, rollbackOpId).first()) {
+    throw new WisaaError(409, 'rekey_already_rolled_back', 'تم استرجاع هذه العملية مسبقًا.');
+  }
+  const tIdx = history.findIndex(h => h?.rekeyId === targetRekeyId);
+  const newerActive = history.find((h, idx) => h?.rekeyId && h.rekeyId !== targetRekeyId && !h.rolledBack && String(h.questionId) === String(audit.questionId) && (tIdx < 0 || idx > tIdx || Number(h.at || 0) > Number(audit.at || 0)));
+  if (newerActive) {
+    throw new WisaaError(409, 'rekey_superseded_rollback_blocked', 'يوجد تصحيح مفتاح أحدث لهذا السؤال؛ استرجع الأحدث أولًا بالترتيب العكسي.', { latestRekeyId: newerActive.rekeyId, questionId: audit.questionId });
   }
 
-  const impactedReportIds = await flagImpactedReportsForAssessment(
-    db, actor, row.id, `تصحيح مفتاح السؤال (${qid}) — السياسة: ${policyMode}`, ts
-  );
-
-  if (actor.schoolId) {
-    try {
-      await db.prepare(
-        `INSERT INTO wisaa_school_events (id, scope_id, school_id, actor_id, event_type, term_label, payload_json, created_at)
-         VALUES (?,?,?,?,'assessment_rekey',NULL,?,?)`
-      ).bind(newId('sev'), actor.scopeId, actor.schoolId, actor.teacherId, JSON.stringify({ assessmentId: row.id, ...rekeyEntry, affectedCount: affectedSubmissions.length, impactedReportIds }), ts).run();
-    } catch {}
+  for (const snap of (Array.isArray(audit.beforeFormKeys) ? audit.beforeFormKeys : [])) {
+    const form = forms.find(f => (snap.formCode && f.formCode === snap.formCode) || (snap.formId && f.formId === snap.formId)) || forms[0];
+    if (!form) continue;
+    restoreKeyObj((Array.isArray(form.items) ? form.items : []).find(it => String(it.questionId) === String(audit.questionId)), snap.item);
+    restoreKeyObj((Array.isArray(form.answerKey) ? form.answerKey : []).find(k => String(k.questionId) === String(audit.questionId)), snap.answerKey);
   }
+
+  const rollbackId = newId('rkb'), pendingRestores = [], restoredSubmissions = [];
+  if (audit.policy === 'regrade_all') {
+    for (const bs of (Array.isArray(audit.beforeSubmissions) ? audit.beforeSubmissions : [])) {
+      const sRow = await db.prepare('SELECT * FROM wisaa_assessment_submissions WHERE id=? AND assessment_id=? AND scope_id=?').bind(bs.id, row.id, actor.scopeId).first();
+      if (!sRow) continue;
+      const payload = safeJsonParse(sRow.answers_json, {}) || {}, items = Array.isArray(payload.items) ? payload.items : [];
+      const subItem = items.find(it => String(it.questionId) === String(audit.questionId));
+      if (!subItem) continue;
+      const beforeRb = sRow.earned != null ? Number(sRow.earned) : null;
+      const upd = mutateSubForRekey(sRow, payload, items, subItem, { earnedPoints: bs.prevItemEarned, status: bs.prevItemStatus, isCorrect: bs.prevItemIsCorrect }, { type: 'rekey_rollback', rollbackId, rekeyId: targetRekeyId, by: actor.teacherId, at: ts, questionId: audit.questionId, previousPoints: bs.newItemEarned, earnedPoints: bs.prevItemEarned, previousEarned: beforeRb, restoredEarned: bs.prevEarned, reason });
+      pendingRestores.push(upd);
+      restoredSubmissions.push({ submissionId: sRow.id, studentName: sRow.student_name, beforeRollbackEarned: beforeRb, restoredEarned: upd.earned });
+    }
+  }
+
+  const rbTimestamp = new Date(ts).toISOString();
+  const rbRecord = { rollbackId, rekeyId: targetRekeyId, assessmentId: row.id, questionId: audit.questionId, restoredKey: audit.previousKey, restoredCount: pendingRestores.length, unaffectedCount: audit.impact?.unaffectedCount ?? 0, reason, actorId: actor.teacherId, at: ts, timestamp: rbTimestamp, restoredSubmissions };
+  if (!(await insertRekeyOp(db, actor, rollbackOpId, 'assessment_rekey_rollback', targetRekeyId, rbRecord, ts, true)).meta?.changes) {
+    throw new WisaaError(409, 'rekey_already_rolled_back', 'تم استرجاع هذه العملية مسبقًا.');
+  }
+
+  const nextVersion = (Number(row.version) || 1) + 1;
+  policy.rekeyHistory = history.map(h => (h?.rekeyId === targetRekeyId ? { ...h, rolledBack: true, rollbackId, rolledBackAt: ts, rolledBackBy: actor.teacherId } : h));
+  const impactedReportIds = await persistRekeyBatch(db, actor, row.id, JSON.stringify(formsData), JSON.stringify(policy), nextVersion, pendingRestores, `استرجاع مفتاح (${audit.questionId})`, 'assessment_rekey_rollback', { rollbackId, rekeyId: targetRekeyId, restoredCount: pendingRestores.length }, ts);
 
   return {
-    assessmentId: row.id,
-    assessmentVersion: nextVersion,
-    contentVersionId: newContentVersionId,
-    smeAccreditationInvalidated,
-    policy: policyMode,
-    questionId: qid,
-    affectedCount: affectedSubmissions.length,
-    affectedSubmissions,
-    impactedReportIds,
-    noteAr: policyMode === 'regrade_all'
-      ? `حُدّث المفتاح وأُعيد تصحيح ${affectedSubmissions.length} تسليمًا متأثرًا مع حفظ سجل التدقيق وتعليم ${impactedReportIds.length} تقريرًا متأثرًا دون تعديل النسخ المعتمدة.`
-      : `حُفظ المفتاح الجديد للإصدار ${nextVersion} مع الإبقاء على الدرجات التاريخية (${affectedSubmissions.length} تسليمًا متأثرًا محتملًا) وتعليم ${impactedReportIds.length} تقريرًا متأثرًا.`,
+    rolledBack: true, rollbackId, rekeyId: targetRekeyId, assessmentId: row.id, assessmentVersion: nextVersion,
+    questionId: audit.questionId, restoredKey: audit.previousKey, restoredCount: pendingRestores.length,
+    unaffectedCount: audit.impact?.unaffectedCount ?? 0, restoredSubmissions, impactedReportIds,
+    auditLogEntry: { rollbackId, rekeyId: targetRekeyId, actorId: actor.teacherId, at: ts, timestamp: rbTimestamp, reason, restoredKey: audit.previousKey, restoredCount: pendingRestores.length },
+    noteAr: `استُرجع المفتاح و${pendingRestores.length} تسليمًا.`,
   };
+}
+
+export async function getAssessmentRekeyHistory(db, actor, assessmentId) {
+  const row = await requireOwnedAssessment(db, actor, assessmentId);
+  const policy = safeJsonParse(row.policy_json, {}) || {};
+  const { results } = await db.prepare("SELECT operation_id, kind, result_json, created_at FROM wisaa_operations WHERE scope_id=? AND kind IN ('assessment_rekey_audit','assessment_rekey_rollback') ORDER BY created_at ASC LIMIT 100").bind(actor.scopeId).all();
+  const auditLogs = (results || []).map(r => { const p = safeJsonParse(r.result_json, null); return p && p.assessmentId === row.id ? { operationId: r.operation_id, kind: r.kind, createdAt: Number(r.created_at), ...p } : null; }).filter(Boolean);
+  return { assessmentId: row.id, assessmentVersion: Number(row.version) || 1, rekeyHistory: Array.isArray(policy.rekeyHistory) ? policy.rekeyHistory : [], auditLogs };
 }
 
 /**
@@ -4022,10 +3856,14 @@ function formatAnswerKeyDisplay(item, ak) {
  * Supports `part`: `'meta'` (JSON pairing preview), `'student'` (key-free student DOCX),
  * `'key'` (matching teacher key DOCX), or `'zip'` (paired student + key + pairing manifest).
  */
-export async function buildAssessmentVariantPack(db, actor, assessmentId, { form, part = 'meta', schoolName = '', includeExplain = true, printOpts = {}, request = null, env = null } = {}) {
+export async function buildAssessmentVariantPack(db, actor, assessmentId, { form, part = 'meta', schoolName = '', includeExplain = true, includeKey, printOpts = {}, request = null, env = null } = {}) {
   const row = await requireOwnedAssessment(db, actor, assessmentId);
   const formsData = safeJsonParse(row.forms_json, {}) || {};
   const policy = safeJsonParse(row.policy_json, {}) || {};
+  const wantKey = includeKey !== undefined ? Boolean(includeKey) : (policy.includeKey !== false);
+  if (!wantKey && part === 'key') {
+    throw new WisaaError(422, 'key_excluded_by_request', 'تم تعطيل إرفاق نموذج الإجابة في هذا الطلب (includeKey: false).');
+  }
   const forms = Array.isArray(formsData.forms) ? formsData.forms : [];
   if (!forms.length) {
     throw new WisaaError(422, 'assessment_has_no_forms', 'الاختبار لا يحتوي على نماذج محفوظة.');
@@ -4068,6 +3906,8 @@ export async function buildAssessmentVariantPack(db, actor, assessmentId, { form
     formId: targetForm.formId,
     questionCount: formItems.length,
     maxPoints,
+    includeKey: wantKey,
+    teacherKeyExcluded: !wantKey,
     pairedVerified: true,
     variants: forms.map((f, idx) => ({
       index: idx,
@@ -4077,7 +3917,7 @@ export async function buildAssessmentVariantPack(db, actor, assessmentId, { form
       questionCount: Array.isArray(f.items) ? f.items.length : 0,
       maxPoints: computeFormMaxPoints(f),
     })),
-    keySummary,
+    keySummary: wantKey ? keySummary : [],
   };
 
   if (part === 'meta') return { meta };
@@ -4168,7 +4008,7 @@ export async function buildAssessmentVariantPack(db, actor, assessmentId, { form
   }
   if (part === 'zip') {
     const studentName = `01-student-${variantSlug}.docx`;
-    const keyName = `02-teacher-key-${variantSlug}.docx`;
+    const keyName = wantKey ? `02-teacher-key-${variantSlug}.docx` : null;
     const manifest = {
       schema: 'wisaa.variant_pairing.v1',
       assessmentId: row.id,
@@ -4178,16 +4018,17 @@ export async function buildAssessmentVariantPack(db, actor, assessmentId, { form
       formId: targetForm.formId,
       questionCount: formItems.length,
       maxPoints,
+      includeKey: wantKey,
+      containsAnswerKeys: wantKey,
       pairedVerified: true,
       studentFile: studentName,
       keyFile: keyName,
-      keySummary,
+      keySummary: wantKey ? keySummary : [],
     };
-    const zipBytes = buildZip([
-      { name: studentName, content: buildStudentBytes() },
-      { name: keyName, content: buildKeyBytes() },
-      { name: 'variant-pairing-manifest.json', content: new TextEncoder().encode(JSON.stringify(manifest, null, 2)) },
-    ]);
+    const zipItems = [{ name: studentName, content: buildStudentBytes() }];
+    if (wantKey && keyName) zipItems.push({ name: keyName, content: buildKeyBytes() });
+    zipItems.push({ name: 'variant-pairing-manifest.json', content: new TextEncoder().encode(JSON.stringify(manifest, null, 2)) });
+    const zipBytes = buildZip(zipItems);
     return {
       bytes: zipBytes,
       mime: 'application/zip',

@@ -10,7 +10,7 @@ import {
   fullItem, modelSummary, sourceLabelFor, normAr,
 } from './catalog-lib.mjs';
 import {
-  DEFAULT_SEMESTER_INDEX, ACTIVE_EDITION, SEMESTER_PROVEN, SEMESTER_AR,
+  DEFAULT_SEMESTER_INDEX, ACTIVE_EDITION, SEMESTER_AR,
   OFFLOADED_V8_EDITION, hasOffloaded1447hPack, isOffloadedEditionActive,
   semesterInfo, semesterMatch, semesterMatchLabel,
 } from './catalog-semester.mjs';
@@ -57,54 +57,30 @@ export function tokenizeSearch(q, {dropGeneric = true} = {}) {
   const raw = normArSearch(q).split(' ').filter(Boolean);
   const filtered = raw.filter(t => !PURE_STOPWORDS.has(t));
   const specific = dropGeneric ? filtered.filter(t => !SOFT_GENERIC_STOP.has(t)) : filtered;
-  const chosen = specific.length ? specific : filtered;
-  const out = [];
-  for (const t of chosen) {
-    if (/^\d+$/.test(t) || t.length >= 2 || t === 'e') {
-      if (!out.includes(t)) out.push(t);
-    }
-  }
-  return out;
+  return [...new Set((specific.length ? specific : filtered).filter(t => /^\d+$/.test(t) || t.length >= 2 || t === 'e'))];
 }
+const toPairs = s => tokenizeSearch(s, {dropGeneric: true}).map(tok => ({tok, stem: stemArToken(tok)}));
 
 /** Damerau-Levenshtein distance with early cutoff (maxDist = 1 or 2). */
 export function damerauDistance(a, b, maxDist = 2) {
   if (a === b) return 0;
-  const la = a.length;
-  const lb = b.length;
+  const la = a.length, lb = b.length;
   if (Math.abs(la - lb) > maxDist) return maxDist + 1;
-  if (la === 0) return lb;
-  if (lb === 0) return la;
-
-  let prevPrev = null;
-  let prev = new Array(lb + 1);
-  let curr = new Array(lb + 1);
-  for (let j = 0; j <= lb; j++) prev[j] = j;
-
+  if (!la || !lb) return la || lb;
+  let pp = null, p = Array.from({length: lb + 1}, (_, j) => j), c = new Array(lb + 1);
   for (let i = 1; i <= la; i++) {
-    curr[0] = i;
-    let rowMin = i;
-    const ca = a.charCodeAt(i - 1);
+    c[0] = i;
+    let rowMin = i, ca = a.charCodeAt(i - 1);
     for (let j = 1; j <= lb; j++) {
       const cb = b.charCodeAt(j - 1);
-      const cost = ca === cb ? 0 : 1;
-      let val = Math.min(
-        prev[j] + 1,
-        curr[j - 1] + 1,
-        prev[j - 1] + cost,
-      );
-      if (i > 1 && j > 1 && prevPrev && ca === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === cb) {
-        val = Math.min(val, prevPrev[j - 2] + 1);
-      }
-      curr[j] = val;
-      if (val < rowMin) rowMin = val;
+      let v = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (ca === cb ? 0 : 1));
+      if (i > 1 && j > 1 && pp && ca === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === cb) v = Math.min(v, pp[j - 2] + 1);
+      if ((c[j] = v) < rowMin) rowMin = v;
     }
     if (rowMin > maxDist) return maxDist + 1;
-    prevPrev = prev;
-    prev = curr;
-    curr = new Array(lb + 1);
+    pp = p; p = c; c = new Array(lb + 1);
   }
-  return prev[lb];
+  return p[lb];
 }
 
 // ---------- Saudi Grade / Subject / Term / ExamType / Tool Intent Extraction ----------
@@ -124,7 +100,7 @@ const NUM_GRADE_MAP = Object.fromEntries(GRADES.map((g, i) => [String(i + 1), {i
 const SUBJ_LBL = {reading: 'لغتي / القراءة', social: 'الدراسات الاجتماعية', digital: 'المهارات الرقمية'};
 const SUBJECT_PATTERNS = pats(
   'physics:#فيزياء?;chemistry:#كيمياء?;biology:(?:#احياء?|علم\\s*البييه);math:#(?:رياضيات|رياضايت|حساب);science:#علوم;' +
-  'english:(?:#ان[جقك]ليزيه?|english|e|step|ستيب);reading:(?:لغتي|#(?:قراءه|عربيه?|كفايات));' +
+  'english:(?:#ان[جقك]ليزيه?|english|e|step|ستيب);reading:(?:لغتي|#(?:قراءه|عربيه?|كفايات(?!\\s*(?:#لغه\\s*)?#ان[جقك]ليزيه?)));' +
   'islamic:#(?:اسلاميه?|فقه|توحيد|حديث|تفسير|قران);social:#(?:اجتماعي(?:ات|ه)|وطنيه|تاريخ|جغرافيا);' +
   'digital:#(?:رقميه|حاسب|تقنيه);critical:(?:#تفكير\\s*)?#ناقد;business:(?:اداره\\s*#اعمال|#(?:قانون|اقتصاد))'
 ).map(([id, re]) => ({id, label: SUBJ_LBL[id] || SUBJECTS.find(s => s.id === id)?.ar || id, re}));
@@ -136,18 +112,61 @@ const DELIVERY_PATS = pats('listening:#استماع;oral:#(?:شفهي|شفوي|�
 const KIND_PATS = 'مواصفات:مواصفات|بلوم;شهادات:شهاده|شهادات|تكريم|شكر\\s*وتقدير;خطة:خطه|خطط|علاجيه?;ورقة عمل:ورقه\\s*عمل|اوراق\\s*عمل|واجب;تصحيح:omr|تظليل|تصحيح\\s*الي|كاميرا;حوكمة:تميز|تقويم\\s*ذاتي|قياده\\s*مدرسيه|حوكمه;مبادرة:مبادره|مبادرات|لغز|مخطوطه|ترشيد|مياه;تقرير:تقرير|تقارير|شاهد|شواهد|اداء\\s*وظيفي;جلسة:جلسه|جلسات|مباشره?|حيه|سبوره;تحليل:نور|كشف|forms|فورمز|تحليل;مختبر:مختبر|كلمات|اصوات|حروف|نطق'
   .split(';').map(x => { const i = x.indexOf(':'); return [x.slice(0, i), new RegExp(x.slice(i + 1))]; });
 
-const U_PTS = 'درجه|درجات|نقطه|نقاط', U_Q = 'سوالا?|اسيله|فقره|فقرات', U_V = 'نماذج|نموذج|نسخه?', V2 = 'نموذجين|نسختين';
+const U_P = 'درجه|درجات|نقطه|نقاط', U_Q = 'سوالا?|اسيله|فقره|فقرات|بند|بنود', U_V = 'نماذج|نموذج|نسخه?', U_T = 'دقيقه|دقايق|ساعه', U_S = 'فصل|فتره|دور|وحده|ترم', NUM = '(\\d+(?:\\.\\d+)?)';
 const RE_SEM = rx('(?:(?:#فصل(?:\\s*#دراسي)?|#ترم)\\s*#(اولي?|ثاني?ه?|ثالثه?|[123])|ف\\s*([123]))', 'g');
 const RE_PER = rx('#فتره\\s*#(اولي?|ثانيه?|ثالثه?|[123])', 'g');
-const RE_ED = rx('(?:#طبعه\\s*(144\\d|202\\d)|(144[6-9])\\s*ه?)', 'g');
-const RE_UNIT_NUM = rx(`\\d+\\s*(?:${U_PTS}|${U_Q}|${U_V}|دقيقه)`, 'g');
-const RE_PRE_NUM = rx('(?:من|#(?:فصل|فتره|دور|وحده|ترم|نموذج|نسخه|طبعه))\\s*\\d+', 'g');
-const RE_NO_KEY = rx('(?:بدون|بلا|دون)\\s*#(?:حل|مفتاح)', 'g');
-const RE_KEY = rx('(?:مع\\s*#(?:حل|مفتاح|اجابه)|(?:ال|ب(?:ال)?)حل|بالمفتاح|نموذج\\s*#اجابه)', 'g');
-const RE_FILLER = rx(`(?:${V2}|ابي|ابغي|اريد|اعد|جهز|لي)`, 'g');
-const RE_PTS1 = rx(`(\\d+(?:\\.\\d+)?)\\s*(?:${U_PTS})`);
-const RE_PTS2 = new RegExp(`(?:^|\\s)من\\s*(\\d+(?:\\.\\d+)?)(?!\\s*(?:${U_Q}|${U_V}|دقيقه))(?=\\s|$)`);
-const RE_QC = rx(`(\\d+)\\s*(?:${U_Q})`), RE_VM = rx(`(\\d+)\\s*(?:${U_V})`), RE_VM2 = rx(`(?:${V2})`);
+const RE_ED = rx('(?:(?:#(?:طبعه|منهج|نسخه|اصدار)|ل?#(?:عام|سنه))\\s*(14\\d\\d|20\\d\\d)(?:\\s*[هم])?|(14[45]\\d)\\s*ه|(144[5-9]|145\\d))', 'g');
+const RE_PRE_NUM = rx(`(?:من|#(?:${U_S}|نموذج|نسخه))\\s*\\d+`, 'g');
+const K_ANS = 'اجاب(?:ه|ات)', K_ACT = '(?:ارفاق|تضمين|اضافه|وضع|اظهار)', K_N = 'ب?(?:دون|غير)|بلا';
+const K_MOD = `(?:نموذج|مفتاح|دليل)\\s+#(?:${K_ANS}|حل(?:ول)?|تصحيح)`;
+const K_ROOT = `${K_MOD}|مفتاح|مفاتيح|حل(?:ول)?|${K_ANS}(?:\\s+#نموذجيه)?`;
+const K_V = '(?:ا?ب(?:ي|غي)|اريد|تحط|تضع|تضيف?|ترفق|تدرج|تظهر|فيه?|معه?)';
+const K_NO_CHEM = '(?!\\s+(?:ال|حمض|قاعد|ملح|سكر|مايي|مشبع|مخفف|غير))';
+const RE_NO_KEY = rx(`(?:(?:(?:من\\s+)?(?:${K_N})(?:\\s+(?:شامل|مرفق))?|عدم|(?:لا\\s+|ما\\s*)${K_V}(?:\\s+لي)?|(?:مو|مش)(?:\\s+مع)?|لا(?!\\s+حل\\s+له))(?:\\s+${K_ACT})?\\s+(?:ال|لل|بال)?(?:${K_ROOT})|(?:غير|مو|مش|ليست?)\\s+محلوله?)`, 'g');
+const RE_NO_KEY_PRO = rx('(?:او\\s+)?(?:بدونه?ا?|من\\s+دونه?ا?)');
+const RE_KEY = rx(`(?:(?:معه?ا?|شامل|مرفق(?:\\s+معه?ا?)?|متضمن|اضف|ارفق|حط)(?:\\s+${K_ACT})?\\s+(?:ال|لل|بال)?(?:${K_ROOT})|بال(?:${K_ROOT})|ب?#${K_MOD}|(?:اختبار|نموذج|نسخه|ورقه(?:\\s+عمل)?|اسيله)\\s+محلوله?${K_NO_CHEM})`, 'g');
+const RE_FILLER = rx('(?:ابي|ابغي|اريد|اعد|جهز|لي)', 'g');
+
+const RE_Q1 = rx(`(?:ب?${NUM}\\s*(?:${U_Q})|ب?(?:عدد|مجموع)\\s*#(?:اسيله|فقرات|بنود)\\s*${NUM})`, 'g');
+const RE_P1 = rx(`ب?${NUM}\\s*(?:${U_P})(?:\\s*ونصف?)?`, 'g');
+const RE_P2 = rx(`(?:(?:من(?:\\s*اصل)?|علي[ها]?|ب?#(?:درج(?:ه|تها?|ات)|مجموعه?ا?|اجمالي|قيمه)(?:\\s*#(?:كليه|نهاييه|اختبار|درجات|نقاط))?)\\s+|ب\\s*)${NUM}(?!\\s*(?:${U_Q}|${U_V}|${U_T}|${U_S}|الي|حتي|[بمثه]))`, 'g');
+const RE_V1 = rx(`ب?${NUM}\\s*(?:${U_V})`, 'g'), RE_TIME = rx(`ب?${NUM}\\s*(?:${U_T})`, 'g');
+const NUM_RES = [RE_SEM, RE_ED, RE_Q1, RE_P1, RE_P2, RE_V1, RE_TIME, RE_PRE_NUM];
+
+const AR_U = {واحد: 1, احد: 1, احدي: 1, ثلاث: 3, اربع: 4, خمس: 5, ست: 6, سبع: 7, ثمان: 8, ثماني: 8, تسع: 9};
+const AR_TA = {حد: 1, هد: 1, حدا: 1, ثن: 2, ثلث: 3, ثل: 3, س: 6, ثمن: 8};
+function arWordsToDigits(s) {
+  const n = w => w.replace('تلات', 'ثلاث').replace(/^ت(?=[لمن])/, 'ث').replace(/ه$/, '');
+  const u = w => (/^(?:ا?ثن|ا?[ثت]نت)[يا]ن$|^اثنت?[يا]$/.test(w) ? 2 : AR_U[n(w)] || 0);
+  const tv = w => (/[يو]ن$/.test(w) ? (k => (k === 'عشر' ? 20 : AR_U[k] >= 3 ? AR_U[k] * 10 : 0))(n(w.slice(0, -2))) : 0);
+  const p1 = (a, i, w) => {
+    let h = /^ما?يت[يا]ن$/.test(w) ? 200 : 0, j = i + 1, m, v;
+    if (!h && (m = /^(.*?)ما?يه$/.exec(w))) h = !m[1] ? 100 : (v = u(m[1])) >= 3 ? v * 100 : 0;
+    else if (!h && /^ما?يه$/.test(a[j] || '') && (v = u(w)) >= 3) { h = v * 100; j++; }
+    if (h) return (m = a[j]?.startsWith('و') ? p1(a, j, a[j].slice(1)) : 0) && m.v < 100 ? {v: h + m.v, e: m.e} : {v: h, e: j};
+    if ((m = /^(.+?)(?:[تط]?(?:عش|اشر)|طش)$/.exec(w)) && (v = u(m[1]) || AR_TA[n(m[1].replace(/^ا/, ''))])) return {v: 10 + v, e: j};
+    if ((v = tv(w))) return {v, e: j};
+    if (n(w) === 'عشر') return {v: 10, e: j};
+    if (!(v = u(w))) return null;
+    if (a[j] && n(a[j]) === 'عشر') return {v: 10 + v, e: j + 1};
+    if (a[j]?.startsWith('و') && (m = tv(a[j].slice(1)))) return {v: v + m, e: j + 1};
+    return /^(?:احدي?|اثنت?[يا])$/.test(w) ? null : {v, e: j};
+  };
+  const a = s ? s.replace(/(^|\s)و\s+/g, '$1و').split(' ') : [], o = [];
+  for (let i = 0; i < a.length; ) {
+    let t = a[i], r = p1(a, i, t), p = '';
+    if (!r && (t[0] === 'و' || t[0] === 'ب')) { p = t.startsWith('وب') ? 'وب' : t[0]; r = p1(a, i, t.slice(p.length)); }
+    if (r) { o.push(p + r.v); i = r.e; } else { o.push(t); i++; }
+  }
+  return o.join(' ')
+    .replace(/(^|\s)(و?ب?)(?:(سوال|نموذج)|(فقر|درج|نقط|نسخ)ت)[يا]ن(?=\s|$)/g, (_, a1, b, m, f) => a1 + b + '2 ' + (m || f + 'ه'))
+    .replace(/(^|\s)(و?ب?)(سوال|فقره|درجه|نقطه|نموذج|نسخه)\s+1(?=\s|$)/g, '$1$21 $3')
+    .replace(/(\d+)\s+ونصف?(?=\s|$)/g, (_, d) => +d + 0.5);
+}
+
+const firstMatch = (s, re) => ((re.lastIndex = 0), re.exec(s));
+const semIndexFor = ed => (ed ? {byKey: DEFAULT_SEMESTER_INDEX.byKey, activeEdition: String(ed)} : DEFAULT_SEMESTER_INDEX);
+const normEdVal = v => (v == null || v === '' ? null : normArSearch(v).replace(/\D/g, '') || String(v).trim());
 
 const SEM_AR = {1: 'الفصل الأول', 2: 'الفصل الثاني', 3: 'الفصل الثالث'};
 const ROUND_AR = {first_round: 'الدور الأول', second_round: 'دور ثانٍ', makeup: 'بديل', improvement: 'تحسين'};
@@ -169,19 +188,27 @@ function parseIntentCore(rawQuery) {
   for (const [id, re] of TRACK_PATS) {
     if (hasRe(normNoTrack, re)) { if (!track) track = id; normNoTrack = normNoTrack.replace(re, ' '); }
   }
-  const edM = (RE_ED.lastIndex = 0, RE_ED.exec(norm)), edition = edM ? (edM[1] || edM[2]) : null;
-
-  const semesters = [], periods = [];
-  for (const m of norm.matchAll(RE_SEM)) { const v = parseOrd123(m[1] || m[2]); if (v && !semesters.includes(v)) semesters.push(v); }
-  for (const m of norm.matchAll(RE_PER)) { const v = parseOrd123(m[1]); if (v && !periods.includes(v)) periods.push(v); }
+  const uniqM = (re, fn) => [...new Set([...norm.matchAll(re)].map(fn).filter(Boolean))];
+  const editions = uniqM(RE_ED, m => m[1] || m[2] || m[3]), edition = editions.length === 1 ? editions[0] : null;
+  const semesters = uniqM(RE_SEM, m => parseOrd123(m[1] || m[2])), periods = uniqM(RE_PER, m => parseOrd123(m[1]));
   const examRounds = ROUND_PATS.filter(([, re]) => hasRe(norm, re)).map(([id]) => id);
   const deliveryModes = DELIVERY_PATS.filter(([, re]) => hasRe(norm, re)).map(([id]) => id);
 
-  const ptsM = numNorm.match(RE_PTS1) || numNorm.match(RE_PTS2), totalPoints = ptsM && +ptsM[1] > 0 ? +ptsM[1] : null;
-  const qcM = norm.match(RE_QC), questionCount = qcM && +qcM[1] > 0 ? +qcM[1] : null;
-  const vmM = norm.match(RE_VM), variants = vmM && +vmM[1] > 0 ? +vmM[1] : RE_VM2.test(norm) ? 2 : null;
+  const numStr = arWordsToDigits(numNorm);
+  const p1 = firstMatch(numStr, RE_P1), p2 = !p1 ? firstMatch(numStr, RE_P2) : null;
+  const rawPts = p1 ? (+p1[1] + (/ونصف?$/.test(p1[0]) ? 0.5 : 0)) : p2 ? +p2[1] : null;
+  const totalPoints = rawPts > 0 && rawPts <= 1000 ? rawPts : null;
+  const qm = firstMatch(numStr, RE_Q1), rawQ = qm ? +(qm[1] || qm[2]) : null;
+  const questionCount = Number.isInteger(rawQ) && rawQ > 0 && rawQ <= 500 ? rawQ : null;
+  const vm = firstMatch(numStr, RE_V1), rawV = vm ? +vm[1] : null;
+  const variants = Number.isInteger(rawV) && rawV > 0 && rawV <= 20 ? rawV : null;
 
-  const wantNoKey = hasRe(norm, RE_NO_KEY), wantKey = hasRe(norm, RE_KEY), includeKeyConflict = wantKey && wantNoKey;
+  // Negation MUST be matched and masked BEFORE checking affirmative key patterns (prevents T04/T05 self-match).
+  const wantNoKey = hasRe(norm, RE_NO_KEY);
+  const normNoNegKey = wantNoKey ? norm.replace(RE_NO_KEY, ' ') : norm;
+  const wantKey = hasRe(normNoNegKey, RE_KEY);
+  const wantNoKeyPro = wantKey && hasRe(normNoNegKey, RE_NO_KEY_PRO);
+  const includeKeyConflict = wantKey && (wantNoKey || wantNoKeyPro);
   const includeKey = includeKeyConflict ? null : wantKey ? true : wantNoKey ? false : null;
 
   const matchedGrades = [];
@@ -193,7 +220,8 @@ function parseIntentCore(rawQuery) {
     }
   }
   if (!gradeId) {
-    const clean = norm.replace(RE_SEM, ' ').replace(RE_PRE_NUM, ' ').replace(RE_UNIT_NUM, ' ');
+    let clean = norm;
+    for (const re of NUM_RES) clean = clean.replace(re, ' ');
     const hit = NUM_GRADE_MAP[clean.split(' ').find(t => Object.hasOwn(NUM_GRADE_MAP, t))];
     if (hit) { ({id: gradeId, label: gradeLabel, stage: stageId} = hit); matchedGrades.push(hit.id); }
   }
@@ -202,8 +230,11 @@ function parseIntentCore(rawQuery) {
     if (stageId) stageLabel = STAGES.find(s => s.id === stageId)?.full || null;
   }
 
-  const spHit = SUBJECT_PATTERNS.find(sp => hasRe(normNoTrack, sp.re));
+  const subjHits = SUBJECT_PATTERNS.map(sp => [sp, normNoTrack.search(sp.re)]).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1]);
+  const matchedSubjects = subjHits.map(x => x[0].id);
+  const spHit = matchedSubjects.length === 1 ? subjHits[0][0] : null;
   const subjectId = spHit?.id ?? null, subjectLabel = spHit?.label ?? null;
+
   const matchedExamTypes = EXAM_TYPE_PATS.filter(([, re]) => hasRe(norm, re)).map(([id]) => id);
   const examType = matchedExamTypes[0] ?? null, semester = semesters[0] ?? null, period = periods[0] ?? null;
   const examRound = examRounds[0] ?? null, deliveryMode = deliveryModes[0] ?? null, term = period;
@@ -213,8 +244,8 @@ function parseIntentCore(rawQuery) {
   return {
     norm, tokens, gradeId, gradeLabel, stageId, stageLabel, subjectId, subjectLabel,
     examType, term, termLabel, kind, semester, period, examRound, deliveryMode,
-    questionCount, totalPoints, variants, includeKey,
-    _t: {totalPoints, questionCount, variants, includeKey, track, edition, semesters, periods, examRounds, matchedGrades, matchedExamTypes, includeKeyConflict},
+    questionCount, totalPoints, variants, includeKey, edition, track,
+    _t: {editions, semesters, periods, examRounds, matchedGrades, matchedSubjects, matchedExamTypes, includeKeyConflict},
   };
 }
 
@@ -224,29 +255,40 @@ export function extractSearchIntent(rawQuery) {
 }
 
 export function parseTeacherIntent(query, opts = {}) {
-  const c = parseIntentCore(query), m = c._t, res = opts?.restored || {}, sug = opts?.suggested || {}, sources = {}, out = {};
+  const c = parseIntentCore(query), m = c._t;
+  const res = opts?.restored || opts?.preferences || opts?.prefs || {}, sug = opts?.suggested || {}, sources = {}, out = {};
+  const blk = k => (k === 'subject' && m.matchedSubjects.length > 1) || (k === 'includeKey' && m.includeKeyConflict) || (k === 'edition' && m.editions.length > 1);
   const pick = (k, v) => {
     if (v != null && v !== '') { sources[k] = 'explicit'; return v; }
+    if (blk(k)) return null;
     const rv = res[k] ?? opts[k];
     if (rv != null && rv !== '') { sources[k] = 'restored'; return rv; }
     if (sug[k] != null && sug[k] !== '') { sources[k] = 'suggested'; return sug[k]; }
     return null;
   };
-  for (const k of 'grade subject semester period examType examRound deliveryMode totalPoints questionCount variants includeKey'.split(' ')) {
-    out[k] = pick(k, k === 'grade' ? c.gradeId : k === 'subject' ? c.subjectId : (c[k] ?? m[k]));
+  for (const k of 'grade subject semester period examType examRound deliveryMode totalPoints questionCount variants includeKey track edition'.split(' ')) {
+    out[k] = pick(k, k === 'grade' ? c.gradeId : k === 'subject' ? c.subjectId : c[k]);
   }
-  const track = pick('track', m.track), edition = pick('edition', m.edition), {grade, subject, semester, examType} = out;
+  out.edition = normEdVal(out.edition);
+  if (sources.grade === 'explicit' && out.grade !== 's2' && out.grade !== 's3' && sources.track && sources.track !== 'explicit') { out.track = null; delete sources.track; }
+  const gObj = out.grade ? GRADES.find(x => x.id === out.grade) : null, sObj = out.subject ? SUBJECTS.find(x => x.id === out.subject) : null;
+  const sgBad = Boolean(gObj && sObj?.stages.length && !sObj.stages.includes(gObj.stage));
+  if (sgBad && (sources.subject === 'explicit') !== (sources.grade === 'explicit')) {
+    const drop = sources.subject === 'explicit' ? 'grade' : 'subject';
+    out[drop] = null; delete sources[drop];
+  }
+  const {grade, subject, semester, examType, track, edition} = out;
   const c2 = (field, values, a, b) => ({field, values, messageAr: `تعارض: ${a} / ${b}`, questionAr: `هل المطلوب ${a} أم ${b}؟`});
   let conflict = null;
-  for (const [f, arr, map] of [['semester', m.semesters, SEM_AR], ['period', m.periods, TERM_AR], ['examRound', m.examRounds, ROUND_AR], ['examType', m.matchedExamTypes, EXAM_TYPE_AR]]) {
-    if (arr.length > 1) { conflict = c2(f, arr, map[arr[0]], map[arr[1]]); break; }
-  }
-  if (!conflict && m.includeKeyConflict) conflict = c2('includeKey', [true, false], 'مع الحل', 'بدونه');
-  else if (!conflict && m.matchedGrades.length > 1) conflict = c2('grade', m.matchedGrades, shortGrade(m.matchedGrades[0]), shortGrade(m.matchedGrades[1]));
-  else if (!conflict && grade && subject) {
-    const gObj = GRADES.find(x => x.id === grade), sObj = SUBJECTS.find(x => x.id === subject);
-    if (gObj && sObj?.stages.length && !sObj.stages.includes(gObj.stage)) conflict = c2('subject_grade', [subject, grade], gObj.ar, sObj.short);
-  }
+  const cLbl = (map, v) => (typeof map === 'function' ? map(v) : map[v]);
+  for (const [f, arr, map] of [
+    ['semester', m.semesters, SEM_AR], ['period', m.periods, TERM_AR],
+    ['examRound', m.examRounds, ROUND_AR], ['examType', m.matchedExamTypes, EXAM_TYPE_AR],
+    ['includeKey', m.includeKeyConflict ? [true, false] : [], v => (v ? 'مع الحل' : 'بدونه')],
+    ['subject', m.matchedSubjects, shortSubj], ['grade', m.matchedGrades, shortGrade],
+    ['edition', m.editions, v => `طبعة ${v}هـ`],
+  ]) if (arr.length > 1) { conflict = c2(f, arr, cLbl(map, arr[0]), cLbl(map, arr[1])); break; }
+  if (!conflict && grade && subject && sgBad) conflict = c2('subject_grade', [subject, grade], gObj.ar, sObj.short);
 
   const isQiyas = TOOL_BOOST[examType] === 'qiyas';
   const unknown = [
@@ -259,8 +301,8 @@ export function parseTeacherIntent(query, opts = {}) {
 }
 
 function stripDirectivePhrases(q) {
-  let s = normArSearch(q);
-  for (const re of [RE_SEM, RE_ED, RE_UNIT_NUM, RE_PRE_NUM, RE_NO_KEY, RE_KEY, RE_FILLER, ...TRACK_PATS.map(x => x[1]), ...ROUND_PATS.map(x => x[1]), ...DELIVERY_PATS.map(x => x[1])]) s = s.replace(re, ' ');
+  let s = arWordsToDigits(normArSearch(q, true)).replace(/\./g, ' ');
+  for (const re of [RE_NO_KEY, RE_KEY, ...NUM_RES, RE_FILLER, ...TRACK_PATS.map(x => x[1]), ...ROUND_PATS.map(x => x[1]), ...DELIVERY_PATS.map(x => x[1])]) s = s.replace(re, ' ');
   return s.replace(/\s+/g, ' ').trim();
 }
 
@@ -275,14 +317,16 @@ function applyTypoCorrection(q, pairs, idx, hasDirectHit) {
   if (!corrections.length) return {didYouMean: null, effQuery: q, pairs};
   const correctedStr = q.split(/\s+/).map(w => corrections.find(c => c.from === normArSearch(w))?.toDisplay || w).join(' ');
   if (normArSearch(correctedStr) === normArSearch(q)) return {didYouMean: null, effQuery: q, pairs};
-  return {didYouMean: correctedStr, effQuery: correctedStr, pairs: tokenizeSearch(correctedStr, {dropGeneric: true}).map(tok => ({tok, stem: stemArToken(tok)}))};
+  return {didYouMean: correctedStr, effQuery: correctedStr, pairs: toPairs(correctedStr)};
 }
 
 const AR_DIG = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
-function buildHonestNotices(effIntent, models, {requestedCount = null, poolModels = null, includeOffloaded = true} = {}) {
+function buildHonestNotices(effIntent, models, {requestedCount = null, poolModels = null, edition = null, includeOffloaded = true} = {}) {
   const notices = [], hasModels = models.length > 0;
   const reqSem = effIntent.semester === 1 || effIntent.semester === 2 ? effIntent.semester : null;
+  const reqEdition = normEdVal(edition ?? effIntent.edition), semIdx = semIndexFor(reqEdition);
+  const semInfo = m => semesterInfo(m, null, semIdx);
   const reqCount = Number(requestedCount || effIntent.questionCount) || null;
   const allScoped = Array.isArray(poolModels) ? poolModels : models;
 
@@ -291,21 +335,22 @@ function buildHonestNotices(effIntent, models, {requestedCount = null, poolModel
     && effIntent.gradeId && effIntent.subjectId
     && (!effIntent.examType || effIntent.examType === 'final')
     && hasOffloaded1447hPack(effIntent.gradeId, effIntent.subjectId)
-    && isOffloadedEditionActive(ACTIVE_EDITION)
+    && isOffloadedEditionActive(reqEdition || ACTIVE_EDITION)
   );
-  const provenSemModels = reqSem
-    ? allScoped.filter(m => semesterMatch(semesterInfo(m, null, DEFAULT_SEMESTER_INDEX), reqSem) === 'match')
-    : [];
-  const embeddedSemVerified = Boolean(reqSem && provenSemModels.length > 0 && models.length > 0
-    && models.every(m => semesterMatch(semesterInfo(m, null, DEFAULT_SEMESTER_INDEX), reqSem) === 'match'));
+  const provenSemModels = reqSem ? allScoped.filter(m => semesterMatch(semInfo(m), reqSem) === 'match') : [];
+  const embeddedSemVerified = Boolean(reqSem && provenSemModels.length && hasModels && models.every(m => semesterMatch(semInfo(m), reqSem) === 'match'));
   const semesterVerified = Boolean(reqSem && (embeddedSemVerified || hasOffloadedCombo));
   const semesterUnverified = Boolean(reqSem && !semesterVerified);
   const semMatchLbl = semesterVerified
     ? (embeddedSemVerified
-      ? semesterMatchLabel(semesterInfo(provenSemModels[0], null, DEFAULT_SEMESTER_INDEX), reqSem)
+      ? semesterMatchLabel(semInfo(provenSemModels[0]), reqSem)
       : `مطابق لـ${SEMESTER_AR[reqSem]} (طبعة ${OFFLOADED_V8_EDITION}هـ)`)
     : null;
+  const editionMismatch = Boolean(reqEdition && (reqEdition !== DEFAULT_SEMESTER_INDEX.activeEdition || allScoped.some(m => semInfo(m).status === 'stale')));
 
+  if (editionMismatch) {
+    notices.push(`طبعة ${AR_DIG(reqEdition)}هـ غير موثّقة حاليًا (الموثّق ${AR_DIG(DEFAULT_SEMESTER_INDEX.activeEdition)}هـ).`);
+  }
   if (semesterUnverified) {
     const scope = [shortSubj(effIntent.subjectId), shortGrade(effIntent.gradeId)].filter(Boolean).join(' ');
     const lead = hasModels ? (scope ? `وجدنا نموذج ${scope}.` : 'وجدنا نموذجًا متاحًا.') : 'لم نجد نموذجًا مطابقًا للفصل.';
@@ -353,9 +398,9 @@ function buildHonestNotices(effIntent, models, {requestedCount = null, poolModel
   if (roundUnverified) notices.push(`تنبيه: النماذج المعروضة تدريبية وليست مُحقّقة كاختبار «${ROUND_AR[effIntent.examRound]}».`);
 
   // A warning never counts as coverage success!
-  const coverageSufficient = Boolean((hasModels || hasOffloadedCombo) && !semesterUnverified && (!reqCount || poolCountSufficient) && !listeningAudioMissing && !roundUnverified);
+  const coverageSufficient = Boolean((hasModels || hasOffloadedCombo) && !semesterUnverified && !editionMismatch && (!reqCount || poolCountSufficient) && !listeningAudioMissing && !roundUnverified);
   const teacherActionOptions = [];
-  if (countDeficit > 0 || semesterUnverified) {
+  if (countDeficit > 0 || semesterUnverified || editionMismatch) {
     teacherActionOptions.push(
       {action: 'adjust_constraints', requiresTeacherApproval: true, labelAr: 'تعديل قيود العدد أو الفصل أو الوحدات بموافقة المعلم'},
       {action: 'authorised_verified_completion', requiresTeacherApproval: true, deficit: countDeficit, labelAr: 'طلب إكمال مدقّق ومأذون للنقص قبل الاعتماد'},
@@ -369,6 +414,8 @@ function buildHonestNotices(effIntent, models, {requestedCount = null, poolModel
     semesterVerified,
     semesterUnverified,
     semesterMatchLabel: semMatchLbl,
+    requestedEdition: reqEdition,
+    editionMismatch,
     requestedCount: reqCount,
     bestSingleModelCount,
     availableScopedItems,
@@ -422,14 +469,9 @@ function buildIndex() {
     if (!clean) return;
     const rawParts = clean.split(/[\s،,·—\-/|()]+/).filter(Boolean);
     for (const p of rawParts) {
-      const n = normArSearch(p);
-      if (n.length >= 3 && !/^\d+$/.test(n) && !PURE_STOPWORDS.has(n) && !vocab.has(n)) {
-        vocab.set(n, p.replace(/[^\p{L}\p{N}]/gu, ''));
-      }
-      const st = stemArToken(n);
-      if (st.length >= 3 && !vocab.has(st)) {
-        vocab.set(st, p.replace(/[^\p{L}\p{N}]/gu, ''));
-      }
+      const n = normArSearch(p), st = stemArToken(n), d = p.replace(/[^\p{L}\p{N}]/gu, '');
+      if (n.length >= 3 && !/^\d+$/.test(n) && !PURE_STOPWORDS.has(n) && !vocab.has(n)) vocab.set(n, d);
+      if (st.length >= 3 && !vocab.has(st)) vocab.set(st, d);
     }
   };
 
@@ -530,7 +572,7 @@ function suggestTokenCorrection(tok, idx) {
  * Supports filters (stage, grade, subject, examType), pagination (offset/limit),
  * semester-proof ranking, honest requested-count deficit reporting, and typo tolerance.
  */
-export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject = '', examType = '', requestedCount = null, limit = 20, offset = 0, includeOffloaded = true} = {}) {
+export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject = '', examType = '', edition = '', requestedCount = null, limit = 20, offset = 0, includeOffloaded = true} = {}) {
   const idx = buildIndex();
   const q = String(rawQuery || '').trim();
   const intent = extractSearchIntent(q);
@@ -538,24 +580,17 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
   const clean = v => (v && v !== 'all' ? v : '');
   const effStage = clean(stage), effGrade = clean(grade), effSubject = clean(subject), effExamType = clean(examType);
 
-  const baseEntries = idx.modelEntries.filter(({m}) => {
-    if (effStage && effStage !== 'qiyas' && m.stage !== effStage) return false;
-    if (effStage === 'qiyas' && m.gradeId) return false;
-    if (effGrade && m.gradeId !== effGrade) return false;
-    if (effSubject && m.subject !== effSubject) return false;
-    if (effExamType && m.examType !== effExamType) return false;
-    return true;
-  });
+  const baseEntries = idx.modelEntries.filter(({m}) =>
+    (!effStage || (effStage === 'qiyas' ? !m.gradeId : m.stage === effStage))
+    && (!effGrade || m.gradeId === effGrade) && (!effSubject || m.subject === effSubject) && (!effExamType || m.examType === effExamType)
+  );
 
   if (!q) {
-    const total = baseEntries.length;
-    const slice = baseEntries.slice(offset, offset + limit).map(e => e.m);
+    const total = baseEntries.length, slice = baseEntries.slice(offset, offset + limit).map(e => e.m);
     return {query: q, total, offset, limit, hasMore: offset + slice.length < total, didYouMean: null, intent, models: slice};
   }
 
-  const tokens = tokenizeSearch(q, {dropGeneric: true});
-  const tokenPairs = tokens.map(tok => ({tok, stem: stemArToken(tok)}));
-  const typo = applyTypoCorrection(q, tokenPairs, idx, tp => baseEntries.some(e =>
+  const typo = applyTypoCorrection(q, toPairs(q), idx, tp => baseEntries.some(e =>
     tokenMatchesEntry(tp.tok, tp.stem, e.metaNorm, e.metaWords, e.metaStems)
     || tokenMatchesEntry(tp.tok, tp.stem, e.stemsNorm, e.stemWords, e.stemStems)
   ));
@@ -564,9 +599,7 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
 
   // Strip pure directive/semester/round/points tokens when structured curriculum intent is present
   const hasCatalogAnchor = Boolean(effIntent.gradeId || effIntent.stageId || effIntent.subjectId || effIntent.examType);
-  const basePairs = hasCatalogAnchor
-    ? tokenizeSearch(stripDirectivePhrases(effQuery), {dropGeneric: true}).map(tok => ({tok, stem: stemArToken(tok)}))
-    : searchPairs;
+  const basePairs = hasCatalogAnchor ? toPairs(stripDirectivePhrases(effQuery)) : searchPairs;
   const contentPairs = basePairs.filter(({tok}) => {
     if (effIntent.gradeId && Object.hasOwn(NUM_GRADE_MAP, tok)) return false;
     if (effIntent.term && /^(?:1|2|3)$/.test(tok)) return false;
@@ -577,6 +610,9 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
   const ET_TRK = {license: 'professional-license', central: 'central-exams', diagnostic: 'foundational'};
   const matchesSubjectIntent = (m, s) => m.subject === s || m.subject === SUBJ_EQ[s];
   const matchesExamTypeIntent = (m, t) => m.examType === t || m.track === t || m.track === ET_TRK[t];
+
+  const reqEdition = normEdVal(edition || effIntent.edition);
+  const semIdx = semIndexFor(reqEdition);
 
   const scored = [];
   for (const e of baseEntries) {
@@ -593,11 +629,9 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
       if (matchesExamTypeIntent(m, effIntent.examType)) { score += 24; hasIntentHit = true; } else score -= 6;
     }
     if (effIntent.term && m.term === effIntent.term) { score += 12; hasIntentHit = true; }
-    if (effIntent.semester) {
-      const sm = semesterMatch(semesterInfo(m, null, DEFAULT_SEMESTER_INDEX), effIntent.semester);
-      if (sm === 'match') { score += 26; hasIntentHit = true; }
-      else if (sm === 'mismatch') score -= 40;
-    }
+    const sm = effIntent.semester ? semesterMatch(semesterInfo(m, null, semIdx), effIntent.semester) : '';
+    if (sm === 'match') { score += 26; hasIntentHit = true; }
+    else if (sm === 'mismatch') score -= 40;
     if (effIntent.examRound && !effIntent.examType && m.examType === 'final') score += 6;
 
     for (const {tok, stem} of contentPairs) {
@@ -612,7 +646,7 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
     if (score > 0 && (matchedCount > 0 || hasIntentHit)) {
       const allContentMatched = contentPairs.length > 0 && matchedCount === contentPairs.length;
       if (allContentMatched) score += 14;
-      scored.push({m, score, matchedCount, metaMatchedCount, allContentMatched, hasIntentHit});
+      scored.push({m, sm, score, matchedCount, metaMatchedCount, allContentMatched, hasIntentHit});
     }
   }
 
@@ -623,12 +657,10 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
     && (!effIntent.subjectId || matchesSubjectIntent(s.m, effIntent.subjectId))
     && (!effIntent.examType || matchesExamTypeIntent(s.m, effIntent.examType))
     && (!effIntent.term || s.m.term === effIntent.term)
-    && (!effIntent.semester || semesterMatch(semesterInfo(s.m, null, DEFAULT_SEMESTER_INDEX), effIntent.semester) !== 'mismatch')
+    && s.sm !== 'mismatch'
   );
   // If proven models exist for the requested semester, surface ONLY proven models ahead of unverified legacy models
-  const provenStrict = effIntent.semester
-    ? strict.filter(s => semesterMatch(semesterInfo(s.m, null, DEFAULT_SEMESTER_INDEX), effIntent.semester) === 'match')
-    : [];
+  const provenStrict = effIntent.semester ? strict.filter(s => s.sm === 'match') : [];
   const hasHardConstraint = Boolean(effIntent.gradeId || effIntent.stageId || effIntent.term);
   let pool = provenStrict.length ? provenStrict : (strict.length ? strict : (hasHardConstraint ? [] : scored));
 
@@ -652,7 +684,7 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
   const total = pool.length;
   const models = pool.slice(offset, offset + limit).map(s => s.m);
   const effReqCount = Number(requestedCount || effIntent.questionCount) || null;
-  const honest = buildHonestNotices(effIntent, models, {requestedCount: effReqCount, poolModels: pool.map(s => s.m), includeOffloaded});
+  const honest = buildHonestNotices(effIntent, models, {requestedCount: effReqCount, poolModels: pool.map(s => s.m), edition: reqEdition, includeOffloaded});
   return {
     query: q,
     total,
@@ -667,39 +699,36 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
 }
 
 /** Unified search over models (ranked first for exam/curriculum queries), 22 tools, initiatives & WordLab topics. */
-export function unifiedSearchHub(rawQuery, {includeOffloaded = true} = {}) {
+export function unifiedSearchHub(rawQuery, opts = {}) {
   const idx = buildIndex();
   const q = String(rawQuery ?? '').trim().slice(0, 200);
   const intent = extractSearchIntent(q);
-  const tokens = tokenizeSearch(q, {dropGeneric: true});
-  const initPairs = tokens.map(tok => ({tok, stem: stemArToken(tok)}));
-  const typo = applyTypoCorrection(q, initPairs, idx, tp =>
+  const typo = applyTypoCorrection(q, toPairs(q), idx, tp =>
     idx.toolEntries.some(e => tokenMatchesEntry(tp.tok, tp.stem, e.hayNorm, e.words, e.stems))
     || idx.modelEntries.some(e => tokenMatchesEntry(tp.tok, tp.stem, e.metaNorm, e.metaWords, e.metaStems))
   );
   const {didYouMean, effQuery, pairs} = typo;
   const effIntent = didYouMean ? extractSearchIntent(effQuery) : intent;
 
-  const parsedIntent = parseTeacherIntent(effQuery);
+  const parsedIntent = parseTeacherIntent(effQuery, opts);
   const reqCount = parsedIntent.questionCount || null;
-  const modelSearch = q ? unifiedSearchModels(effQuery, {limit: 8, requestedCount: reqCount, includeOffloaded}) : {models: [], total: 0, ...buildHonestNotices(effIntent, [], {requestedCount: reqCount, includeOffloaded})};
-  const {
-    semesterVerified, semesterUnverified, semesterMatchLabel: semLbl,
-    requestedCount, bestSingleModelCount, availableScopedItems, singleModelFullMatch, poolCountSufficient,
-    countDeficit, countNoticeAr, coverageSufficient, offloadedPackAvailable, offloadedPackKey, teacherActionOptions,
-    listeningAudioMissing, roundUnverified, noticeAr,
-  } = modelSearch;
-  const hubModels = modelSearch.models.map(m => {
-    const sm = effIntent.semester ? semesterMatch(semesterInfo(m, null, DEFAULT_SEMESTER_INDEX), effIntent.semester) : 'not_requested';
+  const reqEdition = parsedIntent.edition || null;
+  const semIdx = semIndexFor(reqEdition);
+  const includeOffloaded = opts?.includeOffloaded !== false;
+  const modelSearch = q ? unifiedSearchModels(effQuery, {limit: 8, requestedCount: reqCount, edition: reqEdition, includeOffloaded}) : {models: [], total: 0, ...buildHonestNotices(effIntent, [], {requestedCount: reqCount, edition: reqEdition, includeOffloaded})};
+  const {models: msModels, query: _q, total: _t, offset: _o, limit: _l, hasMore: _h, didYouMean: _d, intent: _i, ...honest} = modelSearch;
+  const hubModels = msModels.map(m => {
+    const info = semesterInfo(m, null, semIdx);
+    const sm = effIntent.semester ? semesterMatch(info, effIntent.semester) : 'not_requested';
     const matchesReqCount = reqCount ? Number(m.count || 0) >= reqCount : null;
     const mDeficit = reqCount ? Math.max(0, reqCount - Number(m.count || 0)) : 0;
     return {
       ...modelSummary(m), kind: 'نموذج', resultType: 'model', sourceAr: sourceLabelFor(m),
       ...(effIntent.semester && sm !== 'match' ? {semesterUnverified: true} : {}),
-      ...(effIntent.semester && sm === 'match' ? {semesterVerified: true, semesterMatchLabel: semesterMatchLabel(semesterInfo(m, null, DEFAULT_SEMESTER_INDEX), effIntent.semester)} : {}),
+      ...(effIntent.semester && sm === 'match' ? {semesterVerified: true, semesterMatchLabel: semesterMatchLabel(info, effIntent.semester)} : {}),
       ...(reqCount ? {requestedCount: reqCount, matchesRequestedCount: matchesReqCount, countDeficit: mDeficit} : {}),
-      ...(listeningAudioMissing ? {listeningAudioMissing: true} : {}),
-      ...(roundUnverified ? {roundUnverified: true} : {}),
+      ...(honest.listeningAudioMissing ? {listeningAudioMissing: true} : {}),
+      ...(honest.roundUnverified ? {roundUnverified: true} : {}),
     };
   });
 
@@ -757,26 +786,11 @@ export function unifiedSearchHub(rawQuery, {includeOffloaded = true} = {}) {
     results,
     initiatives,
     wordTopics,
-    semesterVerified,
-    semesterUnverified,
-    semesterMatchLabel: semLbl,
-    requestedCount,
-    bestSingleModelCount,
-    availableScopedItems,
-    singleModelFullMatch,
-    poolCountSufficient,
-    countDeficit,
-    countNoticeAr,
-    coverageSufficient,
-    ...(offloadedPackAvailable ? {offloadedPackAvailable, offloadedPackKey} : {}),
-    ...(teacherActionOptions ? {teacherActionOptions} : {}),
-    listeningAudioMissing,
-    roundUnverified,
-    noticeAr,
+    ...honest,
     noMatchSuggestionAr: results.length || initiatives.length || wordTopics.length
       ? null
       : 'لا يوجد تطابق مباشر بهذا الوصف. جرّب تعديل الكلمات، أو تصفّح المنهج، أو ابدأ نموذجًا جديدًا من «أنشئ نموذجك».',
-    contentNoticeAr: noticeAr || (filters.term || effIntent.semester || effIntent.examType === 'final' || effIntent.examType === 'central'
+    contentNoticeAr: honest.noticeAr || (filters.term || effIntent.semester || effIntent.examType === 'final' || effIntent.examType === 'central'
       ? 'النماذج الفصلية والنهائية والمركزية في وِساع نماذج تدريبية أصلية مراجَعة داخليًا — ليست اختبارات رسمية من وزارة التعليم.'
       : null),
   };

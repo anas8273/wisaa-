@@ -16,31 +16,38 @@ export const FORMS_TRANSFER_DISCLAIMER_AR =
 
 export const FORMS_EXTERNAL_PENDING_STATUS = 'EXTERNAL/PENDING (EXT-02)';
 
+const W_ONLINE = 'استخدم اختبار وِساع الإلكتروني', W_A4 = `${W_ONLINE} أو ورقة A4 مكملة ل`, W_MAP = ' مع جدول ربط الدرجات.';
 const EQUIVALENT_FALLBACK_AR = Object.freeze({
-  matching: 'استخدم اختبار وِساع الإلكتروني الكامل أو ورقة مكملة للتوصيل مع جدول ربط الدرجات، أو حوّله يدويًا إلى أسئلة اختيار من متعدد منفصلة.',
-  classification: 'استخدم اختبار وِساع الإلكتروني الكامل أو ورقة مكملة للتصنيف مع جدول ربط الدرجات، أو قسّمه يدويًا إلى بنود اختيار منفصلة.',
-  listening: 'استخدم اختبار وِساع الإلكتروني (يدعم الصوت بحد تشغيل محدد دون كشف النص) أو أرفق رابطًا صوتيًا مأذونًا مع ورقة مكملة.',
-  branching_story: 'استخدم اختبار وِساع الإلكتروني الكامل (تفاعلي رقمي فقط) أو استبدله بسؤال فهم قرائي بأسئلة متدرجة بعد موافقة المعلم.',
-  word_image_match: 'استخدم اختبار وِساع الإلكتروني أو ورقة مكملة مصورة مع جدول ربط الدرجات؛ أو أرفق الصور يدويًا داخل Forms.',
-  image_completion: 'استخدم اختبار وِساع الإلكتروني أو ورقة مكملة مصورة؛ أو أرفق الصورة يدويًا كسؤال نص قصير داخل Forms.',
-  image_labeling: 'استخدم اختبار وِساع الإلكتروني أو ورقة A4 مكملة لتسمية الأجزاء مع جدول ربط الدرجات.',
-  color_quantity: 'استخدم اختبار وِساع الإلكتروني أو ورقة A4 مكملة لتلوين المقدار مع جدول ربط الدرجات.',
-  image_sequence: 'استخدم اختبار وِساع الإلكتروني أو ورقة A4 مكملة لترتيب الصور مع جدول ربط الدرجات.',
-  letter_tracing: 'استخدم اختبار وِساع الإلكتروني أو ورقة A4 مكملة لتتبع الحروف مع رصد المعلم.',
-  numeric: 'تحقق من السماحية العددية ووحدة القياس داخل Forms أو استخدم اختبار وِساع الإلكتروني للتصحيح الرقمي الدقيق.',
+  matching: `${W_ONLINE} الكامل أو ورقة مكملة للتوصيل مع جدول ربط الدرجات، أو حوّله يدويًا إلى أسئلة اختيار من متعدد منفصلة.`,
+  classification: `${W_ONLINE} الكامل أو ورقة مكملة للتصنيف مع جدول ربط الدرجات، أو قسّمه يدويًا إلى بنود اختيار منفصلة.`,
+  listening: `${W_ONLINE} (يدعم الصوت بحد تشغيل محدد دون كشف النص) أو أرفق رابطًا صوتيًا مأذونًا مع ورقة مكملة.`,
+  branching_story: `${W_ONLINE} الكامل (تفاعلي رقمي فقط) أو استبدله بسؤال فهم قرائي بأسئلة متدرجة بعد موافقة المعلم.`,
+  word_image_match: `${W_ONLINE} أو ورقة مكملة مصورة مع جدول ربط الدرجات؛ أو أرفق الصور يدويًا داخل Forms.`,
+  image_completion: `${W_ONLINE} أو ورقة مكملة مصورة؛ أو أرفق الصورة يدويًا كسؤال نص قصير داخل Forms.`,
+  image_labeling: `${W_A4}تسمية الأجزاء${W_MAP}`,
+  color_quantity: `${W_A4}تلوين المقدار${W_MAP}`,
+  image_sequence: `${W_A4}ترتيب الصور${W_MAP}`,
+  letter_tracing: `${W_A4}تتبع الحروف مع رصد المعلم.`,
+  numeric: `تحقق من السماحية العددية ووحدة القياس داخل Forms أو ${W_ONLINE} للتصحيح الرقمي الدقيق.`,
   counting: 'أرفق صورة العدّ يدويًا داخل Forms بعد الاستيراد وتأكد من قبول الإجابة العددية.',
   reading_comprehension: 'تحقق من تجميع النص القرائي والأسئلة التابعة له داخل قسم واحد في Forms.',
   word_order: 'حوّل السؤال يدويًا إلى نوع Ranking (ترتيب) داخل Forms وتحقق من الترتيب المرجعي.',
   sentence_order: 'حوّل السؤال يدويًا إلى نوع Ranking (ترتيب) داخل Forms وتحقق من الترتيب المرجعي.',
 });
 
-const ALLOWED_TEACHER_CHOICES = new Set([
-  'pending_teacher_choice',
-  'proceed_partial_with_supplementary_paper',
-  'proceed_partial_acknowledge_loss',
-  'use_wisaa_online_exam',
-  'converted_review_acknowledged',
-]);
+const ALLOWED_TEACHER_CHOICES = new Set(['pending_teacher_choice', 'proceed_partial_with_supplementary_paper', 'proceed_partial_acknowledge_loss', 'use_wisaa_online_exam', 'converted_review_acknowledged']);
+const KNOWN_FORMS_CHOICE_INPUTS = new Set(['', 'full_direct', 'partial_plus_supplementary_paper', ...ALLOWED_TEACHER_CHOICES]);
+const normChoiceId = v => { const s = String(v ?? '').trim(); return s === 'partial_plus_supplementary_paper' ? 'proceed_partial_with_supplementary_paper' : s; };
+
+function hashForms64(s) {
+  let a = 0x811c9dc5, b = 0x01000193;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    a = Math.imul(a ^ c, 0x01000193) >>> 0;
+    b = Math.imul(b ^ (c + ((i + 1) * 31)), 0x85ebca6b) >>> 0;
+  }
+  return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
+}
 
 const TYPE_META_BY_ID = new Map(QUESTION_TYPES.map(t => [t.id, t]));
 
@@ -191,7 +198,8 @@ function formatQuestionLinesForQuickImport(formsIndex, { stem, formsType, option
  *    to Wisa'a `questionId`, `skillId`, `version`, and `answerKey` for results matching + drift detection.
  *  - Builds a clean Microsoft Forms Quick-Import compatible Word `.docx` via `buildArabicDocx`.
  */
-export function buildFormsInterchangePackage(assessmentOrQuestions, { title = '', subject = '', grade = '', formCode = '', issuedAt, teacherChoice = '' } = {}) {
+export function buildFormsInterchangePackage(assessmentOrQuestions, { title = '', subject = '', grade = '', formCode = '', issuedAt, teacherChoice = '', includeKey = true } = {}) {
+  const wantKey = includeKey !== false;
   const extracted = extractQuestionsInput(assessmentOrQuestions, formCode);
   const questions = extracted.questions;
   if (!questions.length) {
@@ -223,6 +231,19 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
       }
       currentGeneralLines = [];
     }
+  };
+
+  const pushMap = (idx, hdr, qid, subId, parentType, t, ft, sk, sks, ver, pts, srcQ, opts, rev, note) => {
+    const entry = Object.freeze({
+      formsIndex: idx, formsHeader: hdr, questionId: qid, subQuestionId: subId, parentType,
+      type: t, formsType: ft, skillId: sk, skills: Object.freeze([...sks]), version: ver, points: pts,
+      answerKey: wantKey ? (srcQ.answerKey ?? null) : null,
+      answerKeyText: wantKey ? resolveAnswerKeyText(srcQ, opts) : null,
+      options: Object.freeze(opts.map(o => Object.freeze({ id: o.id, text: o.text }))),
+      reviewRequired: rev, conversionNoteAr: note,
+    });
+    questionMapEntries.push(entry);
+    return entry;
   };
 
   for (let i = 0; i < questions.length; i++) {
@@ -341,24 +362,7 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
 
         const subSkillId = sq.skillId || skillId;
         const subSkills = Array.isArray(sq.skills) && sq.skills.length ? [...sq.skills] : (subSkillId ? [subSkillId] : skills);
-        questionMapEntries.push(Object.freeze({
-          formsIndex,
-          formsHeader: subStem,
-          questionId: qid,
-          subQuestionId: String(sq.id || `sub_${emittedIndices.length}`),
-          parentType: 'reading_comprehension',
-          type: subType,
-          formsType: subFormsType,
-          skillId: subSkillId,
-          skills: Object.freeze([...subSkills]),
-          version,
-          points: sqPts,
-          answerKey: sq.answerKey ?? null,
-          answerKeyText: resolveAnswerKeyText(sq, subOpts),
-          options: Object.freeze(subOpts.map(o => Object.freeze({ id: o.id, text: o.text }))),
-          reviewRequired: true,
-          conversionNoteAr: reviewNoteAr,
-        }));
+        pushMap(formsIndex, subStem, qid, String(sq.id || `sub_${emittedIndices.length}`), 'reading_comprehension', subType, subFormsType, subSkillId, subSkills, version, sqPts, sq, subOpts, true, reviewNoteAr);
       }
       totalPoints += subPtsSum;
       convertedPoints += subPtsSum;
@@ -406,25 +410,7 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
     totalPoints += qPts;
     if (needsReview) convertedPoints += qPts;
     else directPoints += qPts;
-    const mapEntry = Object.freeze({
-      formsIndex,
-      formsHeader: cleanStem,
-      questionId: qid,
-      subQuestionId: null,
-      parentType: null,
-      type: qtype,
-      formsType,
-      skillId,
-      skills: Object.freeze([...skills]),
-      version,
-      points: qPts,
-      answerKey: q.answerKey ?? null,
-      answerKeyText: resolveAnswerKeyText(q, normOpts),
-      options: Object.freeze(normOpts.map(o => Object.freeze({ id: o.id, text: o.text }))),
-      reviewRequired: needsReview,
-      conversionNoteAr: reviewNoteAr,
-    });
-    questionMapEntries.push(mapEntry);
+    pushMap(formsIndex, cleanStem, qid, null, null, qtype, formsType, skillId, skills, version, qPts, q, normOpts, needsReview, reviewNoteAr);
 
     const bucketEntry = {
       sourceIndex: i + 1,
@@ -470,20 +456,28 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
   const questionMap = Object.freeze(questionMapEntries);
   const isPartialExport = excludedWithNotice.length > 0;
   const hasConversions = convertedWithReview.length > 0;
-  const teacherDecisionRequired = isPartialExport || hasConversions;
-  const cleanChoice = ALLOWED_TEACHER_CHOICES.has(String(teacherChoice || '').trim())
-    ? String(teacherChoice).trim()
-    : (teacherDecisionRequired ? 'pending_teacher_choice' : 'not_required');
-  const exportStatus = isPartialExport ? 'partial_export' : (hasConversions ? 'converted_with_review' : 'full_direct');
-  const exportLabelAr = isPartialExport
-    ? 'تصدير جزئي'
-    : (hasConversions ? 'تصدير كامل مع مراجعة تحويلات' : 'تصدير كامل مباشر');
   const exportedPtsR = r2(directPoints + convertedPoints);
   const totalPtsR = r2(totalPoints);
   const convertedPtsR = r2(convertedPoints);
   const excludedPtsR = r2(excludedPoints);
   const directPtsR = r2(directPoints);
+  const pointsChanged = Math.abs(exportedPtsR - totalPtsR) > 1e-6 || excludedPtsR > 0;
+  const teacherDecisionRequired = isPartialExport || hasConversions || pointsChanged;
+  const normRawChoice = normChoiceId(teacherChoice);
+  const cleanChoice = ALLOWED_TEACHER_CHOICES.has(normRawChoice)
+    ? normRawChoice
+    : (teacherDecisionRequired ? 'pending_teacher_choice' : 'not_required');
+  const exportStatus = isPartialExport ? 'partial_export' : (hasConversions ? 'converted_with_review' : 'full_direct');
+  const exportLabelAr = isPartialExport
+    ? 'تصدير جزئي'
+    : (hasConversions ? 'تصدير كامل مع مراجعة تحويلات' : 'تصدير كامل مباشر');
   const lossPercent = totalPtsR > 0 ? r2((excludedPtsR / totalPtsR) * 100) : 0;
+  const questionsVersion = 'fv1_' + hashForms64(JSON.stringify(questions.map((q, i) => (isPlainObject(q) ? [q.questionId || q.id || i, q.type || q.qtype || '', q.questionVersion || q.version || '1', q.stem ?? q.q ?? '', ptsOf(q), q.options, q.answerKey, q.acceptedAnswers, q.passage, q.items, q.targets, q.labelBank, q.cells, q.unit, q.letter, q.media?.src || q.media?.url, q.audio?.url, q.subQuestions, q.nodes] : 0))));
+  const approvalHash = 'fap_' + hashForms64(JSON.stringify([questionsVersion, exportStatus, wantKey, exportableDirect.map(x => x.questionId), convertedWithReview.map(x => x.questionId), excludedWithNotice.map(x => x.questionId), totalPtsR, exportedPtsR, excludedPtsR]));
+  const allowedChoices = Object.freeze(isPartialExport
+    ? ['proceed_partial_with_supplementary_paper', 'partial_plus_supplementary_paper', 'proceed_partial_acknowledge_loss']
+    : (teacherDecisionRequired ? ['converted_review_acknowledged'] : ['full_direct']));
+  const containsAnswerKeys = wantKey && questionMapEntries.some(e => e.answerKey != null);
 
   const partialHeaderNote = isPartialExport
     ? `تنبيه: تصدير جزئي (${exportedPtsR} من ${totalPtsR} درجة — مستبعد: ${excludedWithNotice.length} سؤالًا بـ ${excludedPtsR} درجة؛ لم تُرفع أوزان الأسئلة المتبقية آليًا).`
@@ -578,6 +572,12 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
     partialExport: isPartialExport,
     exportStatus,
     exportLabelAr,
+    includeKey: wantKey,
+    containsAnswerKeys,
+    questionsVersion,
+    approvalHash,
+    approvalToken: approvalHash,
+    allowedChoices,
     teacherDecisionRequired,
     teacherDecision: cleanChoice,
     itemIds: Object.freeze({
@@ -626,11 +626,31 @@ export function buildFormsInterchangePackage(assessmentOrQuestions, { title = ''
     exportableDirect,
     convertedWithReview,
     excludedWithNotice,
+    questionsVersion,
+    approvalHash,
     docxBytes,
     docxFilename: 'wisaa-forms-quick-import.docx',
     mimeType: DOCX_MIME,
     disclaimerAr: FORMS_TRANSFER_DISCLAIMER_AR,
   };
+}
+
+export function validateFormsExportApproval(pkg, { teacherChoice = '', approvalHash = '', questionsVersion = '', targetLabel = 'التصدير', isSupplementaryOnly = false, explicitChoiceProvided = false } = {}) {
+  const man = pkg?.manifest || pkg || {}, raw = String(teacherChoice ?? '').trim(), normChoice = normChoiceId(raw);
+  const isPartial = Boolean(man.partialExport || man.counts?.excludedWithNotice > 0), pi = man.pointsImpact || {};
+  const needsChoice = Boolean(man.teacherDecisionRequired || isPartial || man.counts?.convertedWithReview > 0 || pi.excludedPoints > 0 || Math.abs((pi.exportedPoints ?? 0) - (pi.totalPoints ?? 0)) > 1e-6);
+  const details = { teacherDecisionRequired: needsChoice, partialExport: isPartial, allowedChoices: man.allowedChoices, questionsVersion: man.questionsVersion || pkg?.questionsVersion || null, approvalHash: man.approvalHash || pkg?.approvalHash || null, counts: man.counts, pointsImpact: pi };
+  const fail = (status, code, messageAr) => ({ ok: false, status, code, needsChoice, choiceSatisfied: false, normChoice, messageAr, details });
+  if (raw && !KNOWN_FORMS_CHOICE_INPUTS.has(raw)) return fail(400, 'invalid_teacher_choice', 'قيمة اختيار المعلم غير صالحة.');
+  const hIn = String(approvalHash ?? '').trim(), vIn = String(questionsVersion ?? '').trim();
+  if ((hIn && hIn !== details.approvalHash) || (vIn && vIn !== details.questionsVersion)) return fail(409, 'stale_forms_approval', 'تغيّرت الأسئلة أو أثر الاستبعاد؛ أعد المعاينة وأكّد الاختيار.');
+  if (isSupplementaryOnly) {
+    if (explicitChoiceProvided && normChoice !== 'proceed_partial_with_supplementary_paper') return fail(422, 'teacher_choice_required', `يلزم اختيار الورقة المكملة لـ${targetLabel}.`);
+    return { ok: true, needsChoice, choiceSatisfied: true, normChoice: 'proceed_partial_with_supplementary_paper', details };
+  }
+  if (!needsChoice) return { ok: true, needsChoice: false, choiceSatisfied: true, normChoice: normChoice || 'full_direct', details };
+  const okSet = isPartial ? ['proceed_partial_with_supplementary_paper', 'proceed_partial_acknowledge_loss'] : ['converted_review_acknowledged', 'proceed_partial_with_supplementary_paper', 'proceed_partial_acknowledge_loss'];
+  return okSet.includes(normChoice) ? { ok: true, needsChoice: true, choiceSatisfied: true, normChoice, details } : fail(422, 'teacher_choice_required', `يلزم اختيار المعلم قبل تنزيل ${targetLabel}.`);
 }
 
 /**
@@ -1102,24 +1122,6 @@ function isMetadataOrAuxHeader(rawHeader) {
   if (FORMS_METADATA_HEADERS.has(lower)) return true;
   if (FORMS_METADATA_HEADERS.has(normalizeArabicName(cleaned))) return true;
   return false;
-}
-
-function tokenSimilarity(a, b) {
-  const fa = fuzzyNormalizeHeader(a);
-  const fb = fuzzyNormalizeHeader(b);
-  if (!fa || !fb) return 0;
-  if (fa === fb) return 0.99;
-  const setA = new Set(fa.split(' ').filter(Boolean));
-  const setB = new Set(fb.split(' ').filter(Boolean));
-  if (!setA.size || !setB.size) return 0;
-  let intersect = 0;
-  for (const tok of setA) if (setB.has(tok)) intersect += 1;
-  const union = setA.size + setB.size - intersect;
-  const jaccard = union > 0 ? intersect / union : 0;
-  const containment = (fa.includes(fb) || fb.includes(fa))
-    ? Math.min(fa.length, fb.length) / Math.max(fa.length, fb.length)
-    : 0;
-  return Math.round(Math.max(jaccard, containment) * 100) / 100;
 }
 
 function precomputedTokenSimilarity(a, b) {

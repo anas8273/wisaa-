@@ -8,7 +8,7 @@
 import reviewCss from './review.css?raw';
 import reviewJs from './review-client.js?raw';
 import {
-  MODELS, GRADES, SUBJECTS, EXAM_TYPE_AR, TERM_AR,
+  MODELS, GRADES, SUBJECTS, EXAM_TYPE_AR, TERM_AR, DEFAULT_SEMESTER_INDEX, semesterInfo,
   fullItem, passageById, itemKind, normImgUrl, sourceLabelFor, normAr,
 } from './catalog-lib.mjs';
 import {matchesMultiTokenArabic} from './wisaa-search-engine.mjs';
@@ -190,6 +190,7 @@ export function getReviewCatalogIndex() {
       if (!it || !it.q || !Array.isArray(it.o) || it.o.length < 2) continue;
       validIds.push(id);
       if (itemMeta.has(id)) continue;
+      const semInfo = semesterInfo(m, id, DEFAULT_SEMESTER_INDEX, it);
       const meta = {
         itemId: id,
         indexInModel: validIds.length,
@@ -202,6 +203,9 @@ export function getReviewCatalogIndex() {
         examTypeAr: EXAM_TYPE_AR[m.examType || 'nafes'] || '',
         term: m.term || 0,
         termAr: TERM_AR[m.term] || '',
+        semester: semInfo.status === 'proven' ? semInfo.semester : null,
+        semesterStatus: semInfo.status,
+        semesterEdition: semInfo.edition || null,
         stage: m.stage || '',
         gradeId: m.gradeId || '',
         gradeAr: m.gradeAr || 'عام / متعدد المراحل',
@@ -229,6 +233,9 @@ export function getReviewCatalogIndex() {
       gradeAr: m.gradeAr || 'عام / متعدد المراحل',
       subject: m.subject || '',
       subjectAr: m.subjectAr || '',
+      semester: m.semesterStatus === 'proven' ? m.semester : null,
+      semesterStatus: m.semesterStatus || 'unknown',
+      semesterEdition: m.semesterEdition || null,
       count: validIds.length,
     });
   }
@@ -561,17 +568,29 @@ function matchesFilters(meta, status, filters) {
   }
   if (filters.subject && filters.subject !== 'all' && meta.subject !== filters.subject) return false;
   if (filters.modelId && filters.modelId !== 'all' && meta.modelId !== filters.modelId) return false;
+  if (filters.semester && filters.semester !== 'all') {
+    const isProven = meta.semesterStatus === 'proven' || meta.semesterStatus === 'verified';
+    const provenSem = isProven && (meta.semester === 1 || meta.semester === 2) ? String(meta.semester) : null;
+    if (filters.semester === 'unknown') {
+      if (provenSem !== null) return false;
+    } else if (provenSem !== filters.semester) {
+      return false;
+    }
+  }
   if (filters.status && filters.status !== 'all' && status !== filters.status) return false;
   return true;
 }
 
 function parseFilterParams(sp) {
   const rawStatus = clip(sp.get('status'), 24).toLowerCase() || 'all';
+  const rawSem = clip(sp.get('semester'), 16).toLowerCase();
+  const semester = (rawSem === '1' || rawSem === '2' || rawSem === 'unknown' || rawSem === '0') ? (rawSem === '0' ? 'unknown' : rawSem) : '';
   return {
     track: clip(sp.get('track'), 32).toLowerCase(),
     grade: clip(sp.get('grade'), 24).toLowerCase(),
     subject: clip(sp.get('subject'), 32).toLowerCase(),
     modelId: clip(sp.get('modelId'), 120),
+    semester,
     status: ALLOWED_STATUS_FILTERS.includes(rawStatus) ? rawStatus : 'all',
     q: clip(sp.get('q'), 120),
   };
@@ -670,6 +689,11 @@ export async function handleApi(request, env, ctx, helpers) {
       }
       if (filters.subject && filters.subject !== 'all' && meta.subject !== filters.subject) return false;
       if (filters.modelId && filters.modelId !== 'all' && meta.modelId !== filters.modelId) return false;
+      if (filters.semester && filters.semester !== 'all') {
+        const isProven = meta.semesterStatus === 'proven' || meta.semesterStatus === 'verified';
+        const provenSem = isProven && (meta.semester === 1 || meta.semester === 2) ? String(meta.semester) : null;
+        if (filters.semester === 'unknown' ? provenSem !== null : provenSem !== filters.semester) return false;
+      }
       return true;
     }).slice(0, 60);
 

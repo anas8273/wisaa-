@@ -35,7 +35,10 @@ import * as library from './wisaa-library.mjs';
 import * as teacherTools from './wisaa-teacher-tools-service.mjs';
 import {resolveEntitlements} from './wisaa-entitlements.mjs';
 import * as assessments from './wisaa-assessments.mjs';
-import * as formsBridge from './wisaa-forms-bridge.mjs';
+import {
+  buildFormsInterchangePackage, validateFormsExportApproval, buildSupplementaryPaperDocx,
+  listFormsTemplates, saveFormsTemplate, moderateFormsTemplate, detectFormsMapDrift,
+} from './wisaa-forms-bridge.mjs';
 import * as langWriting from './wisaa-lang-writing.mjs';
 import * as offlineSync from './wisaa-offline-sync.mjs';
 import * as classroomCards from './classroom-cards.mjs';
@@ -49,7 +52,7 @@ import {
 import {routeWisaaApp} from './wisaa-app-router.mjs';
 import {invalidateCommunityCache} from './catalog-api.mjs';
 import {renderNotFoundPage} from './site-pages.mjs';
-import {unifiedSearchHub} from './wisaa-search-engine.mjs';
+import {unifiedSearchHub, parseTeacherIntent} from './wisaa-search-engine.mjs';
 
 const WISAA_HTML_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 const FILE_JSON_LIMIT = 8 * 1024 * 1024;   // base64 JSON envelope for ~6 MB files
@@ -84,16 +87,17 @@ function decorateHtmlSeo(html, url) {
 
 function buildWisaaSitemapXml(origin) {
   const staticPublic = [
-    '/wisaa', '/wisaa/home', '/wisaa/browse', '/wisaa/create', '/wisaa/blueprint', '/wisaa/builder',
-    '/wisaa/student', '/wisaa/learn', '/wisaa/language-lab', '/wisaa/initiatives',
-    '/wisaa/teachers', '/wisaa/community', '/wisaa/tools', '/wisaa/pro',
-    '/wisaa/about', '/wisaa/privacy', '/wisaa/terms', '/wisaa/contact',
-    '/wisaa/category/nafes', '/wisaa/category/qiyas', '/wisaa/category/finals', '/wisaa/category/central',
+    '', '/home', '/browse', '/create', '/blueprint', '/builder', '/student', '/learn',
+    '/language-lab', '/initiatives', '/teachers', '/community', '/tools', '/pro',
+    '/about', '/privacy', '/terms', '/contact',
+    '/category/nafes', '/category/qiyas', '/category/finals', '/category/central',
+  ].map(p => '/wisaa' + p);
+  const all = [
+    ...staticPublic,
+    ...CATALOG_STAGES.map(s => `/wisaa/browse/${encodeURIComponent(s.id)}`),
+    ...CATALOG_GRADES.map(g => `/wisaa/browse/grade/${encodeURIComponent(g.id)}`),
+    ...CATALOG_MODELS.map(m => `/wisaa/model/${encodeURIComponent(m.id)}`),
   ];
-  const stageUrls = CATALOG_STAGES.map(s => `/wisaa/browse/${encodeURIComponent(s.id)}`);
-  const gradeUrls = CATALOG_GRADES.map(g => `/wisaa/browse/grade/${encodeURIComponent(g.id)}`);
-  const modelUrls = CATALOG_MODELS.map(m => `/wisaa/model/${encodeURIComponent(m.id)}`);
-  const all = [...staticPublic, ...stageUrls, ...gradeUrls, ...modelUrls];
   return '<?xml version="1.0" encoding="UTF-8"?>\n'
     + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + all.map(p => `  <url><loc>${escHtml(origin + p)}</loc></url>`).join('\n')
@@ -133,44 +137,67 @@ function sameOriginCookieWrite(request) {
   if (request.headers.get('Sec-Fetch-Site') === 'cross-site') throw new WisaaError(403, 'origin_rejected', 'رُفض الطلب لأن مصدره غير مطابق.');
 }
 
-export function parseArabicSearchQuery(query) {
-  return unifiedSearchHub(query);
+export function parseArabicSearchQuery(query, opts) { return unifiedSearchHub(query, opts); }
+
+const parseOptBool = v => (v === false || v === 'false' || v === '0' || v === 0 ? false : (v === true || v === 'true' || v === '1' || v === 1 ? true : undefined));
+const normEd = v => { const s = v == null || v === '' ? '' : normalizeArabicDigits(String(v).trim()); return (/\b(14\d{2}|20\d{2})\b/.exec(s)?.[1] || s).slice(0, 16); };
+const KEY_STRIP = 'answerKey,correctIndex,correctIndices,correctOptionId,correctOptionIds,correctOptionText,correctSlotLetter,acceptedAnswers,explanation,modelAnswer,e,c,key'.split(',');
+function stripQKeys(q) {
+  if (!q || typeof q !== 'object') return q;
+  const o = {...q};
+  for (const k of KEY_STRIP) delete o[k];
+  if (Array.isArray(o.subQuestions)) o.subQuestions = o.subQuestions.map(stripQKeys);
+  if (o.nodes && typeof o.nodes === 'object' && !Array.isArray(o.nodes)) {
+    o.nodes = Object.fromEntries(Object.entries(o.nodes).map(([k, v]) => [k, v && typeof v === 'object' ? (({outcome: _, ...r}) => r)(v) : v]));
+  }
+  return o;
+}
+const stripListKeys = a => (Array.isArray(a) ? a.map(stripQKeys) : a);
+
+function resolveReqPrefs(raw) {
+  const b = raw && typeof raw === 'object' ? raw : {};
+  const saved = b.savedPreferences || b.preferences || b.restored || {};
+  const pt = String(b.prompt || b.query || '').trim(), parsed = pt ? parseTeacherIntent(pt, {restored: saved}) : null;
+  const expK = parseOptBool(b.includeKey), includeKey = expK ?? (typeof parsed?.includeKey === 'boolean' ? parsed.includeKey : parseOptBool(saved.includeKey)) ?? true;
+  const edition = normEd(b.edition) || normEd(parsed?.edition) || normEd(saved.edition) || '';
+  const merged = {...saved, ...b, includeKey};
+  delete merged.savedPreferences; delete merged.preferences; delete merged.restored;
+  if (parsed) for (const [k, pk, alt] of [['gradeId', 'grade', 'grade'], ['subjectId', 'subject', 'subject'], ['semester', 'semester'], ['period', 'period'], ['examType', 'examType'], ['count', 'questionCount'], ['totalPoints', 'totalPoints'], ['formCount', 'variants', 'variants']]) {
+    if (b[k] === undefined && (!alt || !b[alt]) && parsed[pk] != null) merged[k] = parsed[pk];
+  }
+  if (edition) merged.edition = edition;
+  const cf = parsed?.conflict?.field;
+  const resolved = (cf === 'includeKey' && expK !== undefined) || (cf === 'subject' && (b.subjectId || b.subject)) || (cf === 'grade' && (b.gradeId || b.grade)) || (cf === 'semester' && b.semester != null && b.semester !== '');
+  return {effectiveBody: merged, parsed, includeKey, edition: edition || null, conflict: cf && !resolved ? parsed.conflict : null};
+}
+
+function evalReadiness(qs, s1 = {}, s2 = {}) {
+  return evaluateAssessmentReadiness(qs, {
+    subject: s1.subject || s2.subject || '', subjectId: s1.subjectId || s2.subjectId || '',
+    grade: s1.grade || s2.grade || '', gradeId: s1.gradeId || s2.gradeId || '',
+    sourceText: s1.sourceText || s2.sourceText || '', passages: s1.passages || s2.passages || [],
+    language: s1.language || s2.language || '',
+  });
+}
+function assertReady(qs, s1, s2, msg) {
+  if (!qs.length) return null;
+  const vr = evalReadiness(qs, s1, s2);
+  if (vr.hasCriticalErrors) throw new WisaaError(422, 'critical_question_errors', msg, {exportReady: false, criticalErrors: vr.criticalErrors});
+  return vr;
 }
 
 async function teacher(request, env, ctx, previous, write) {
   return resolveActor(request, env, ctx, previous, {write});
 }
 
-const OFFLOADED_WISAA_ASSETS = {
-  // Pure-browser JS (wisaa-shell.js is pre-prefixed with CLIENT_MATH_INIT at build time)
-  '/wisaa/wisaa-shell.js': 'wisaa-shell.js',
-  '/wisaa/wordlab-client.js': 'wordlab-client.js',
-  '/wisaa/create-wizard.js': 'create-wizard.js',
-  '/wisaa/catalog-play.js': 'catalog-play.js',
-  '/wisaa/wisaa-client.js': 'wisaa-client.js',
-  '/wisaa/catalog-app.js': 'catalog-app.js',
-  '/wisaa/initiatives-client.js': 'initiatives-client.js',
-  '/wisaa/review-client.js': 'review-client.js',
-  '/wisaa/create-paper.js': 'create-paper.js',
-  '/wisaa/builder-client.js': 'builder-client.js',
-  '/wisaa/blueprint-client.js': 'blueprint-client.js',
-  '/wisaa/site-client.js': 'site-client.js',
-  '/wisaa/create-print.js': 'create-print.js',
-  '/wisaa/catalog-sheet.js': 'catalog-sheet.js',
-  // Pure-browser CSS (standalone HTTP stylesheets only)
-  '/wisaa/wisaa-ui.css': 'wisaa-ui.css',
-  '/wisaa/catalog.css': 'catalog.css',
-  '/wisaa/create-wizard.css': 'create-wizard.css',
-  '/wisaa/wordlab.css': 'wordlab.css',
-  '/wisaa/site-pages.css': 'site-pages.css',
-  '/wisaa/wisaa-app.css': 'wisaa-app.css',
-  '/wisaa/review.css': 'review.css',
-  '/wisaa/initiatives.css': 'initiatives.css',
-  '/wisaa/create-print.css': 'create-print.css',
-  '/wisaa/catalog-sheet.css': 'catalog-sheet.css',
-  '/wisaa/blueprint.css': 'blueprint.css',
-  '/wisaa/site-landing.css': 'site-landing.css',
-};
+const OFFLOADED_WISAA_ASSETS = Object.fromEntries(
+  'wisaa-shell,wordlab-client,create-wizard,catalog-play,wisaa-client,catalog-app,initiatives-client,review-client,create-paper,builder-client,blueprint-client,site-client,create-print,catalog-sheet'
+    .split(',').map(f => [`/wisaa/${f}.js`, `${f}.js`])
+    .concat(
+      'wisaa-ui,catalog,create-wizard,wordlab,site-pages,wisaa-app,review,initiatives,create-print,catalog-sheet,blueprint,site-landing'
+        .split(',').map(f => [`/wisaa/${f}.css`, `${f}.css`])
+    )
+);
 
 async function serveWisaaVisualAsset(request, env, assetFile, extraHeaders = {}) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -215,6 +242,9 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
   const path = url.pathname;
   if (!path.startsWith('/wisaa') && !path.startsWith('/api/wisaa')) return null;
   const method = request.method;
+  const auth = w => teacher(request, env, ctx, previous, Boolean(w));
+  const RDB = () => requireDb(env);
+  const NOW = () => nowMs(request, env);
   try {
     if (path === '/wisaa/brand-mark.svg') return new Response(WISAA_MARK_SVG, {headers: {...SECURITY_HEADERS, 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600'}});
     if (path === '/wisaa/sitemap.xml' && (method === 'GET' || method === 'HEAD')) {
@@ -222,29 +252,28 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
         headers: {...SECURITY_HEADERS, 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600'},
       });
     }
-    if (env?.ASSETS && Object.hasOwn(OFFLOADED_WISAA_ASSETS, path)) return serveWisaaVisualAsset(request, env, OFFLOADED_WISAA_ASSETS[path]);
-    if (path === '/wisaa/sw.js') return serveWisaaVisualAsset(request, env, 'wisaa-sw.js', {'Service-Worker-Allowed': '/wisaa/', 'Cache-Control': 'no-cache'});
+    if (env?.ASSETS && Object.hasOwn(OFFLOADED_WISAA_ASSETS, path)) return await serveWisaaVisualAsset(request, env, OFFLOADED_WISAA_ASSETS[path]);
+    if (path === '/wisaa/sw.js') return await serveWisaaVisualAsset(request, env, 'wisaa-sw.js', {'Service-Worker-Allowed': '/wisaa/', 'Cache-Control': 'no-cache'});
 
     const boundHtmlRes = (html, status = 200) => htmlRes(html, status, {url, path});
     const featureRes = await routeWisaaApp(request, env, ctx, {
       SECURITY_HEADERS, WisaaError, jsonRes, errorRes, readJson, requireDb, nowMs, htmlRes: boundHtmlRes, binaryRes, buildArabicDocx, DOCX,
-      teacher: write => teacher(request, env, ctx, previous, write),
-      optionalTeacher: async () => { try { return await teacher(request, env, ctx, previous, false); } catch { return null; } },
-      formsBridge, library, assessments,
+      teacher: auth,
+      optionalTeacher: async () => { try { return await auth(0); } catch { return null; } },
+      assessments: {createSavedAssessment: assessments.createSavedAssessment},
     });
     if (featureRes) return featureRes;
 
     if (method === 'GET' || method === 'HEAD') {
       const pages = {
-        '/wisaa/studio': renderWisaaStudioPage,
-        '/wisaa/exam': renderWisaaExamPage, '/wisaa/family': renderWisaaFamilyPage,
-        '/wisaa/grading': renderWisaaGradingPage, '/wisaa/analytics': renderWisaaAnalyticsPage, '/wisaa/reports': renderWisaaReportsPage,
-        '/wisaa/teacher-tools': renderWisaaTeacherToolsPage, '/wisaa/learn': renderWisaaLearnPage,
-        '/wisaa/live/host': renderWisaaLiveHostPage, '/wisaa/live/join': renderWisaaLiveJoinPage, '/wisaa/live/display': renderWisaaLiveDisplayPage,
-        '/wisaa/school': renderWisaaSchoolPage, '/wisaa/admin': renderWisaaAdminPage,
+        studio: renderWisaaStudioPage, exam: renderWisaaExamPage, family: renderWisaaFamilyPage,
+        grading: renderWisaaGradingPage, analytics: renderWisaaAnalyticsPage, reports: renderWisaaReportsPage,
+        'teacher-tools': renderWisaaTeacherToolsPage, learn: renderWisaaLearnPage,
+        'live/host': renderWisaaLiveHostPage, 'live/join': renderWisaaLiveJoinPage, 'live/display': renderWisaaLiveDisplayPage,
+        school: renderWisaaSchoolPage, admin: renderWisaaAdminPage,
       };
-      if (pages[path]) return boundHtmlRes(pages[path]());
-      // Unknown app page: friendly Arabic 404 inside the app shell (API paths keep their JSON 404 below).
+      const pageFn = path.startsWith('/wisaa/') ? pages[path.slice(7)] : null;
+      if (pageFn) return boundHtmlRes(pageFn());
       if (!path.startsWith('/api/wisaa')) return boundHtmlRes(method === 'HEAD' ? '' : renderNotFoundPage(path), 404);
     }
     if (!path.startsWith('/api/wisaa')) return jsonRes({error: 'not_found'}, 404);
@@ -302,10 +331,15 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       });
     }
     if (path === '/api/wisaa/search' && (method === 'POST' || method === 'GET')) {
-      const q = method === 'GET'
-        ? (url.searchParams.get('q') || url.searchParams.get('query') || '')
-        : (await readJson(request, 8192)).query;
-      return jsonRes(parseArabicSearchQuery(q));
+      if (method === 'GET') {
+        const res = parseArabicSearchQuery(url.searchParams.get('q') || url.searchParams.get('query') || '');
+        const ed = normEd(url.searchParams.get('edition')), ik = parseOptBool(url.searchParams.get('includeKey'));
+        return jsonRes(ed || ik !== undefined ? {...res, effectiveOverrides: {...(ed ? {edition: ed} : {}), ...(ik !== undefined ? {includeKey: ik} : {})}} : res);
+      }
+      const b = await readJson(request, 8192), base = parseArabicSearchQuery(String(b.query ?? b.prompt ?? ''));
+      if (!(b.savedPreferences || b.preferences || b.restored || b.edition || b.includeKey !== undefined)) return jsonRes(base);
+      const r = resolveReqPrefs(b);
+      return jsonRes({...base, resolvedIntent: r.parsed, effectiveEdition: r.edition, effectiveIncludeKey: r.includeKey, ...(r.conflict ? {conflict: r.conflict, needsClarification: true} : {})});
     }
     if (path === '/api/wisaa/analyze/cohort' && method === 'POST') { const b = await readJson(request); return jsonRes(analyzeCohortScores(b.records || [], b.policy || {})); }
     if (path === '/api/wisaa/analyze/prepost' && method === 'POST') { const b = await readJson(request); return jsonRes(analyzePrePostMatched(b.preRecords || [], b.postRecords || [], b.options || {})); }
@@ -314,7 +348,12 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     if (path === '/api/wisaa/content/prompt' && method === 'POST') return jsonRes({prompt: buildExternalAiPrompt(await readJson(request, 16384))});
     if (path === '/api/wisaa/content/generate' && method === 'POST') {
       sameOriginCookieWrite(request);
-      const b = await readJson(request, 128 * 1024);
+      const rawB = await readJson(request, 128 * 1024);
+      const resolvedReq = resolveReqPrefs(rawB);
+      if (resolvedReq.conflict) {
+        return jsonRes({ok: true, questions: [], source: 'clarification', needsClarification: true, conflict: resolvedReq.conflict, clarificationQuestion: resolvedReq.conflict.questionAr || resolvedReq.conflict.messageAr, note: resolvedReq.conflict.messageAr, includeKey: resolvedReq.includeKey, edition: resolvedReq.edition, studentKeyVisible: false});
+      }
+      const b = resolvedReq.effectiveBody;
       let actor = null;
       try { actor = await teacher(request, env, ctx, previous, false); } catch { actor = null; }
       const preSpec = normalizeGenerationSpec(b);
@@ -353,6 +392,14 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const result = await generateWisaaQuestions(env, actor ? {...b, teacherId: actor.teacherId, scopeId: actor.scopeId} : b, {signal: request.signal});
       if (quotaCharged && ['timeout', 'provider_error', 'quota_exhausted', 'aborted', 'error'].includes(result?.source)) {
         await refundContentGenerateQuota(quotaDb, quotaScope, quotaNow, {operationId: preSpec.operationId});
+      }
+      if (result && typeof result === 'object') {
+        if (!resolvedReq.includeKey) {
+          result.questions = stripListKeys(result.questions);
+          if (result.draft && typeof result.draft === 'object') result.draft = {...result.draft, accepted: stripListKeys(result.draft.accepted), quarantined: stripListKeys(result.draft.quarantined)};
+        }
+        result.includeKey = resolvedReq.includeKey; result.teacherKeyAttached = resolvedReq.includeKey; result.studentKeyVisible = false;
+        if (resolvedReq.edition) result.edition = resolvedReq.edition;
       }
       return jsonRes(result);
     }
@@ -502,32 +549,19 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
         return q;
       });
       if (!qs.length) throw new WisaaError(422, 'questions_required', 'أضف أسئلة أولًا قبل تصدير ملف Word.');
-      const opts = normalizeSaudiPrintOpts({...b, hdr: b.hdr || 'saudi'}, {defaultHdr: 'saudi', duration: '٤٥ دقيقة'});
+      const rawPrintOpts = b.opts && typeof b.opts === 'object' ? {...b.opts, ...b} : b;
+      const reqIncludeKey = parseOptBool(rawPrintOpts.includeKey);
+      if (reqIncludeKey === false && b.mode === 'key') throw new WisaaError(422, 'key_excluded_by_request', 'تم طلب الاختبار بدون نموذج الإجابة (includeKey: false).');
+      const opts = normalizeSaudiPrintOpts({...rawPrintOpts, hdr: rawPrintOpts.hdr || 'saudi', publicOrigin: rawPrintOpts.publicOrigin || url.origin}, {defaultHdr: 'saudi', duration: '٤٥ دقيقة'});
       const isLtr = b.isLtr !== undefined ? Boolean(b.isLtr) : isEnglishModel({id: b.modelId || '', subject: b.subject || '', title: b.title || '', subjectAr: opts.subject || b.subject || '', questions: qs});
-      const formObj = {
-        label: String(b.formLabel || 'أ').slice(0, 4),
-        formId: String(b.formId || '').slice(0, 48),
-        questions: qs,
-      };
+      const isKeyExport = b.mode === 'key' && reqIncludeKey !== false;
+      const formObj = {label: String(b.formLabel || 'أ').slice(0, 4), formId: String(b.formId || '').slice(0, 48), questions: isKeyExport ? qs : stripListKeys(qs)};
       const svgByPath = await fetchLocalSvgAssets([formObj], request, env);
-      const mergedOpts = {...opts, isLtr, explain: b.includeExplain !== false};
+      const mergedOpts = {...opts, isLtr, explain: isKeyExport ? b.includeExplain !== false : false, inPlaceKey: isKeyExport ? opts.inPlaceKey : false};
       const metaLine = [opts.grade, opts.subject, formObj.formId ? `معرّف المطابقة: ${formObj.formId}` : ''].filter(Boolean).join(' · ');
       const docTitle = String(b.title || 'اختبار — منصة وِساع').slice(0, 160);
       const isDraftPreview = b.preview === true || b.draftPreview === true || b.allowDraftPreview === true;
-      const readiness = evaluateAssessmentReadiness(qs, {
-        subject: b.subject || opts.subject || '', subjectId: b.subjectId || '',
-        grade: b.grade || opts.grade || '', gradeId: b.gradeId || '',
-        sourceText: b.sourceText || '', passages: b.passages || [],
-        language: b.language || (isLtr ? 'en' : ''),
-      });
-      if (!isDraftPreview && readiness.hasCriticalErrors) {
-        throw new WisaaError(
-          422,
-          'critical_question_errors',
-          'لا يمكن التصدير النهائي لوجود أخطاء حرجة في الأسئلة أو مفاتيح الإجابة؛ صحّح البنود المرفوضة أو استخدم المعاينة الخاصة للمسودة.',
-          {exportReady: false, criticalErrors: readiness.criticalErrors}
-        );
-      }
+      if (!isDraftPreview) assertReady(qs, {...b, language: b.language || (isLtr ? 'en' : '')}, opts, 'لا يمكن التصدير النهائي لوجود أخطاء حرجة في الأسئلة أو مفاتيح الإجابة؛ صحّح البنود المرفوضة أو استخدم المعاينة الخاصة للمسودة.');
       if (b.mode === 'key' && !isDraftPreview) {
         const bad = qs.filter(q => {
           const r = validateQuestionRecord({type: q.type || 'mcq', stem: q.q || q.stem || 'سؤال', options: q.o || q.options || [], answerKey: q.answerKey ?? (Number.isInteger(q.key) ? `opt_${q.key + 1}` : null)});
@@ -535,25 +569,8 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
         });
         if (bad.length) throw new WisaaError(422, 'incomplete_answer_key', 'أكمل مفاتيح الإجابة الموضوعية قبل تصدير نموذج الإجابة.');
       }
-      const bytes = b.mode === 'key'
-        ? buildExamKeyDocx({
-            title: docTitle,
-            metaLine,
-            modelId: String(b.modelId || formObj.formId || 'STUDIO').slice(0, 48),
-            forms: [formObj],
-            opts: mergedOpts,
-            brandLogoSvg: WISAA_LOGO_MONO_PRINT_SVG,
-            svgByPath,
-          })
-        : buildExamSheetDocx({
-            title: docTitle,
-            metaLine,
-            modelId: String(b.modelId || formObj.formId || 'STUDIO').slice(0, 48),
-            forms: [formObj],
-            opts: mergedOpts,
-            brandLogoSvg: WISAA_LOGO_MONO_PRINT_SVG,
-            svgByPath,
-          });
+      const docArgs = {title: docTitle, metaLine, modelId: String(b.modelId || formObj.formId || 'STUDIO').slice(0, 48), forms: [formObj], opts: mergedOpts, brandLogoSvg: WISAA_LOGO_MONO_PRINT_SVG, svgByPath};
+      const bytes = (b.mode === 'key' ? buildExamKeyDocx : buildExamSheetDocx)(docArgs);
       return binaryRes(bytes, DOCX, b.mode === 'key' ? 'wisaa-studio-key.docx' : 'wisaa-studio-exam.docx');
     }
     if (path === '/api/wisaa/teacher/schedule-parse' && method === 'POST') {
@@ -691,140 +708,78 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
 
     // ---------- Authenticated teacher endpoints ----------
     if (path === '/api/wisaa/me' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      const entitlements = await resolveEntitlements(requireDb(env), a, env, nowMs(request, env));
+      const a = await auth(0), entitlements = await resolveEntitlements(RDB(), a, env, NOW());
       return jsonRes({teacherId: a.teacherId, name: a.name, scopeId: a.scopeId, schoolId: a.schoolId, role: a.role, admin: Boolean(a.admin), platformAdmin: Boolean(a.admin), memberships: a.memberships, entitlements});
     }
-    if (path === '/api/wisaa/entitlements' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      return jsonRes({entitlements: await resolveEntitlements(requireDb(env), a, env, nowMs(request, env))});
-    }
+    if (path === '/api/wisaa/entitlements' && method === 'GET') return jsonRes({entitlements: await resolveEntitlements(RDB(), await auth(0), env, NOW())});
     if (path === '/api/wisaa/admin/overview' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      if (!a.admin) {
-        throw new WisaaError(403, 'platform_admin_required', 'لوحة إشراف المنصة محصورة بمشرف المنصة فقط.');
-      }
-      const db = requireDb(env);
-      const safeCount = async (sql, binds = []) => {
-        try {
-          const row = await db.prepare(sql).bind(...binds).first();
-          return Number(row?.c || 0);
-        } catch { return 0; }
-      };
-      const safeList = async (sql, binds = []) => {
-        try {
-          const {results} = await db.prepare(sql).bind(...binds).all();
-          return results || [];
-        } catch { return []; }
-      };
+      const a = await auth(0);
+      if (!a.admin) throw new WisaaError(403, 'platform_admin_required', 'لوحة إشراف المنصة محصورة بمشرف المنصة فقط.');
+      const db = RDB();
+      const qCnt = async (t, w) => { try { return Number((await db.prepare(`SELECT COUNT(*) AS c FROM ${t}${w ? ' WHERE ' + w : ''}`).first())?.c || 0); } catch { return 0; } };
+      const safeList = async sql => { try { return (await db.prepare(sql).all()).results || []; } catch { return []; } };
+      const cLib = "visibility='community' AND review_status=", cSme = "scope_id='sme_reviews' AND kind='sme_item_review' AND json_extract(result_json,'$.decision')=";
       const [
-        schoolsCount,
-        activeMembersCount,
-        communityLibraryPending,
-        communityLibraryFlagged,
-        communityLibraryPublished,
-        formsTemplatesPending,
-        formsTemplatesPublished,
-        catalogReportsOpen,
-        reviewItemsApproved,
-        reviewItemsNeedsRevision,
-        reviewItemsRejected,
-        pendingLibraryItems,
-        pendingFormsTemplates,
+        schoolsCount, activeMembersCount, communityLibraryPending, communityLibraryFlagged, communityLibraryPublished,
+        formsTemplatesPending, formsTemplatesPublished, catalogReportsOpen,
+        reviewItemsApproved, reviewItemsNeedsRevision, reviewItemsRejected, pendingLibraryItems, pendingFormsTemplates,
       ] = await Promise.all([
-        safeCount('SELECT COUNT(*) AS c FROM nafs_schools'),
-        safeCount('SELECT COUNT(*) AS c FROM nafs_school_members WHERE active=1'),
-        safeCount("SELECT COUNT(*) AS c FROM wisaa_library_items WHERE visibility='community' AND review_status='pending_review'"),
-        safeCount("SELECT COUNT(*) AS c FROM wisaa_library_items WHERE visibility='community' AND review_status='flagged'"),
-        safeCount("SELECT COUNT(*) AS c FROM wisaa_library_items WHERE visibility='community' AND review_status='published'"),
-        safeCount("SELECT COUNT(*) AS c FROM wisaa_forms_templates WHERE visibility='community' AND review_status IN ('pending_review','flagged')"),
-        safeCount("SELECT COUNT(*) AS c FROM wisaa_forms_templates WHERE visibility='community' AND review_status='published'"),
-        safeCount("SELECT COUNT(*) AS c FROM wisaa_operations WHERE scope_id='catalog_reports' AND kind='catalog_report'"),
-        safeCount("SELECT COUNT(*) AS c FROM wisaa_operations WHERE scope_id='sme_reviews' AND kind='sme_item_review' AND json_extract(result_json, '$.decision')='approved'"),
-        safeCount("SELECT COUNT(*) AS c FROM wisaa_operations WHERE scope_id='sme_reviews' AND kind='sme_item_review' AND json_extract(result_json, '$.decision')='needs_revision'"),
-        safeCount("SELECT COUNT(*) AS c FROM wisaa_operations WHERE scope_id='sme_reviews' AND kind='sme_item_review' AND json_extract(result_json, '$.decision')='rejected'"),
+        qCnt('nafs_schools'), qCnt('nafs_school_members', 'active=1'),
+        qCnt('wisaa_library_items', cLib + "'pending_review'"), qCnt('wisaa_library_items', cLib + "'flagged'"), qCnt('wisaa_library_items', cLib + "'published'"),
+        qCnt('wisaa_forms_templates', "visibility='community' AND review_status IN ('pending_review','flagged')"), qCnt('wisaa_forms_templates', cLib + "'published'"),
+        qCnt('wisaa_operations', "scope_id='catalog_reports' AND kind='catalog_report'"),
+        qCnt('wisaa_operations', cSme + "'approved'"), qCnt('wisaa_operations', cSme + "'needs_revision'"), qCnt('wisaa_operations', cSme + "'rejected'"),
         safeList("SELECT id, kind, title, subject, grade, review_status AS reviewStatus, flags_count AS flagsCount, updated_at AS updatedAt FROM wisaa_library_items WHERE visibility='community' AND review_status IN ('pending_review','flagged') ORDER BY updated_at DESC LIMIT 50"),
         safeList("SELECT id, title, subject, grade, review_status AS reviewStatus, updated_at AS updatedAt FROM wisaa_forms_templates WHERE visibility='community' AND review_status IN ('pending_review','flagged') ORDER BY updated_at DESC LIMIT 50"),
       ]);
       return jsonRes({
         platformAdmin: true,
         piiFreePolicyAr: 'تعرض لوحة مشرف المنصة مؤشرات التشغيل وطابور مراجعة محتوى المجتمع فقط دون أي بيانات طلاب أو درجات أو سجلات سلوكية.',
-        counts: {
-          schoolsCount,
-          activeMembersCount,
-          communityLibraryPending,
-          communityLibraryFlagged,
-          communityLibraryPublished,
-          formsTemplatesPending,
-          formsTemplatesPublished,
-          catalogReportsOpen,
-          reviewItemsApproved,
-          reviewItemsNeedsRevision,
-          reviewItemsRejected,
-        },
-        moderationQueue: {
-          libraryItems: pendingLibraryItems,
-          formsTemplates: pendingFormsTemplates,
-        },
+        counts: {schoolsCount, activeMembersCount, communityLibraryPending, communityLibraryFlagged, communityLibraryPublished, formsTemplatesPending, formsTemplatesPublished, catalogReportsOpen, reviewItemsApproved, reviewItemsNeedsRevision, reviewItemsRejected},
+        moderationQueue: {libraryItems: pendingLibraryItems, formsTemplates: pendingFormsTemplates},
       });
     }
-    if (path === '/api/wisaa/reports' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      return jsonRes({reports: await reports.listReports(requireDb(env), a, Object.fromEntries(url.searchParams))});
-    }
-    if (path === '/api/wisaa/reports' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes({report: await reports.createReport(requireDb(env), a, await readJson(request, 256 * 1024), nowMs(request, env))}, 201);
-    }
+    if (path === '/api/wisaa/reports' && method === 'GET') return jsonRes({reports: await reports.listReports(RDB(), await auth(0), Object.fromEntries(url.searchParams))});
+    if (path === '/api/wisaa/reports' && method === 'POST') return jsonRes({report: await reports.createReport(RDB(), await auth(1), await readJson(request, 256 * 1024), NOW())}, 201);
     if (path === '/api/wisaa/reports/parse-upload' && method === 'POST') {
-      await teacher(request, env, ctx, previous, true);
+      await auth(1);
       const b = await readJson(request, FILE_JSON_LIMIT);
-      const docxBytes = b.docxBase64 ? base64ToBytes(b.docxBase64, FILE_BYTES_LIMIT) : null;
-      return jsonRes(await reports.parseUploadedReportStructure({docxBytes, rawText: b.rawText || ''}));
+      return jsonRes(await reports.parseUploadedReportStructure({docxBytes: b.docxBase64 ? base64ToBytes(b.docxBase64, FILE_BYTES_LIMIT) : null, rawText: b.rawText || ''}));
     }
-    if (path === '/api/wisaa/reports/from-initiative' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes(await reports.createInitiativeEvidenceReport(requireDb(env), a, await readJson(request, 256 * 1024), nowMs(request, env)), 201);
-    }
+    if (path === '/api/wisaa/reports/from-initiative' && method === 'POST') return jsonRes(await reports.createInitiativeEvidenceReport(RDB(), await auth(1), await readJson(request, 256 * 1024), NOW()), 201);
     let m = /^\/api\/wisaa\/reports\/([A-Za-z0-9_]+)(?:\/(transition|evidence|events|versions|restore|refresh-computed|export\.docx|print))?$/.exec(path);
     if (m) {
-      const [, id, sub] = m;
-      const db = requireDb(env);
-      if (!sub && method === 'GET') { const a = await teacher(request, env, ctx, previous, false); return jsonRes({report: await reports.getReport(db, a, id), evidence: await reports.listEvidence(db, a, id)}); }
-      if (!sub && method === 'PATCH') { const a = await teacher(request, env, ctx, previous, true); return jsonRes({report: await reports.editReport(db, a, id, await readJson(request, 256 * 1024), nowMs(request, env))}); }
+      const [, id, sub] = m, db = RDB();
+      if (!sub && method === 'GET') { const a = await auth(0); return jsonRes({report: await reports.getReport(db, a, id), evidence: await reports.listEvidence(db, a, id)}); }
+      if (!sub && method === 'PATCH') return jsonRes({report: await reports.editReport(db, await auth(1), id, await readJson(request, 256 * 1024), NOW())});
       if (sub === 'transition' && method === 'POST') {
-        const a = await teacher(request, env, ctx, previous, true);
-        const now = nowMs(request, env);
-        const ent = await resolveEntitlements(db, a, env, now);
-        return jsonRes({report: await reports.transitionReport(db, a, id, await readJson(request, 16384), now, {allowSelfApproval: env.WISAA_ALLOW_SELF_APPROVAL === '1', entitlements: ent})});
+        const a = await auth(1), now = NOW();
+        return jsonRes({report: await reports.transitionReport(db, a, id, await readJson(request, 16384), now, {allowSelfApproval: env.WISAA_ALLOW_SELF_APPROVAL === '1', entitlements: await resolveEntitlements(db, a, env, now)})});
       }
-      if (sub === 'evidence' && method === 'POST') { const a = await teacher(request, env, ctx, previous, true); return jsonRes({evidence: await reports.addEvidence(db, a, id, await readJson(request, 16384), nowMs(request, env))}, 201); }
-      if (sub === 'events' && method === 'GET') { const a = await teacher(request, env, ctx, previous, false); return jsonRes({events: await reports.listEvents(db, a, id)}); }
-      if (sub === 'versions' && method === 'GET') { const a = await teacher(request, env, ctx, previous, false); return jsonRes(await reports.listReportVersions(db, a, id)); }
-      if (sub === 'restore' && method === 'POST') { const a = await teacher(request, env, ctx, previous, true); return jsonRes({report: await reports.restoreReportVersion(db, a, id, await readJson(request, 8192), nowMs(request, env))}); }
+      if (sub === 'evidence' && method === 'POST') return jsonRes({evidence: await reports.addEvidence(db, await auth(1), id, await readJson(request, 16384), NOW())}, 201);
+      if (sub === 'events' && method === 'GET') return jsonRes({events: await reports.listEvents(db, await auth(0), id)});
+      if (sub === 'versions' && method === 'GET') return jsonRes(await reports.listReportVersions(db, await auth(0), id));
+      if (sub === 'restore' && method === 'POST') return jsonRes({report: await reports.restoreReportVersion(db, await auth(1), id, await readJson(request, 8192), NOW())});
       if (sub === 'refresh-computed' && method === 'POST') {
-        const a = await teacher(request, env, ctx, previous, true);
-        const b = await readJson(request, 8192);
-        return jsonRes(await assessments.refreshAssessmentReportMetrics(db, a, id, b.assessmentId, nowMs(request, env), {expectedVersion: b.expectedVersion}));
+        const a = await auth(1), b = await readJson(request, 8192);
+        return jsonRes(await assessments.refreshAssessmentReportMetrics(db, a, id, b.assessmentId, NOW(), {expectedVersion: b.expectedVersion}));
       }
       if ((sub === 'export.docx' || sub === 'print') && method === 'GET') {
-        const a = await teacher(request, env, ctx, previous, false);
-        const {report, snapshot} = await reports.getSnapshot(db, a, id, url.searchParams.get('version'));
+        const a = await auth(0), {report, snapshot} = await reports.getSnapshot(db, a, id, url.searchParams.get('version'));
         const model = reports.exportModel(report, snapshot, await reports.listEvidence(db, a, id));
         if (sub === 'export.docx') return binaryRes(await buildArabicDocx({...model, brandLogoSvg: WISAA_LOGO_MONO_PRINT_SVG}), DOCX, `wisaa-report-${report.id.slice(-8)}-v${snapshot ? snapshot.version : report.version}.docx`);
         return htmlRes(renderPrintView(model), 200, {path: '/wisaa/reports', url});
       }
     }
     if (path === '/api/wisaa/assistant/workflow' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      const result = await runWorkflow(requireDb(env), env, a, await readJson(request, 16384), nowMs(request, env), {signal: request.signal});
+      const result = await runWorkflow(RDB(), env, await auth(1), await readJson(request, 16384), NOW(), {signal: request.signal});
       return jsonRes(result, result.replayed ? 200 : 201);
     }
     m = /^\/api\/wisaa\/assistant\/workflow\/([A-Za-z0-9_-]{8,80})\/cancel$/.exec(path);
-    if (m && method === 'POST') { const a = await teacher(request, env, ctx, previous, true); return jsonRes(await cancelWorkflow(requireDb(env), a, m[1], nowMs(request, env))); }
-    if (path === '/api/wisaa/entities' && method === 'GET') { const a = await teacher(request, env, ctx, previous, false); return jsonRes({entities: await listEntities(requireDb(env), a)}); }
+    if (m && method === 'POST') return jsonRes(await cancelWorkflow(RDB(), await auth(1), m[1], NOW()));
+    if (path === '/api/wisaa/entities' && method === 'GET') return jsonRes({entities: await listEntities(RDB(), await auth(0))});
     m = /^\/api\/wisaa\/entities\/([A-Za-z0-9_]+)$/.exec(path);
-    if (m && method === 'GET') { const a = await teacher(request, env, ctx, previous, false); return jsonRes({entity: await getEntity(requireDb(env), a, m[1])}); }
+    if (m && method === 'GET') return jsonRes({entity: await getEntity(RDB(), await auth(0), m[1])});
 
     if ((path === '/api/wisaa/live/cards.svg' || path === '/api/wisaa/live/cards.print') && (method === 'GET' || method === 'POST')) {
       let roster = [];
@@ -845,9 +800,9 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const svg = classroomCards.renderClassroomCardDeckSvg(roster, {title, count});
       return new Response(svg, {headers: {...SECURITY_HEADERS, 'X-Robots-Tag': 'noindex, nofollow', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'no-store'}});
     }
-    if (path === '/api/wisaa/live' && method === 'GET') { const a = await teacher(request, env, ctx, previous, false); return jsonRes({sessions: await listTeacherLiveSessions(requireDb(env), a)}); }
+    if (path === '/api/wisaa/live' && method === 'GET') return jsonRes({sessions: await listTeacherLiveSessions(RDB(), await auth(0))});
     if (path === '/api/wisaa/live' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
+      const a = await auth(1);
       const b = await readJson(request, 65536);
       let payload = b;
       if (b.modelId && (!Array.isArray(b.questions) || !b.questions.length)) {
@@ -858,10 +813,7 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
         if (!qs.length) throw new WisaaError(422, 'model_empty', 'لا توجد أسئلة اختيار من متعدد قابلة للإطلاق في هذا النموذج.');
         payload = {title: String(b.title || mObj.title || 'جلسة صفية حية').slice(0, 120), questions: qs};
       } else if (b.assessmentId && (!Array.isArray(b.questions) || !b.questions.length)) {
-        payload = await assessments.extractAssessmentLivePayload(requireDb(env), a, String(b.assessmentId), {
-          title: b.title || '',
-          maxQuestions: 20,
-        });
+        payload = await assessments.extractAssessmentLivePayload(RDB(), a, String(b.assessmentId), {title: b.title || '', maxQuestions: 20});
       }
       if (Array.isArray(payload?.questions) && payload.questions.length) {
         const liveCheck = evaluateAssessmentReadiness(
@@ -873,670 +825,355 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
           }),
           {subject: b.subject || '', grade: b.grade || ''}
         );
-        if (liveCheck.hasCriticalErrors) {
-          throw new WisaaError(422, 'critical_question_errors', 'لا يمكن إطلاق جلسة حية للطلاب لوجود أخطاء حرجة في الأسئلة.', {exportReady: false, criticalErrors: liveCheck.criticalErrors});
-        }
+        if (liveCheck.hasCriticalErrors) throw new WisaaError(422, 'critical_question_errors', 'لا يمكن إطلاق جلسة حية للطلاب لوجود أخطاء حرجة في الأسئلة.', {exportReady: false, criticalErrors: liveCheck.criticalErrors});
       }
-      return jsonRes(await createLive(requireDb(env), a, payload, nowMs(request, env)), 201);
+      return jsonRes(await createLive(RDB(), a, payload, NOW()), 201);
     }
     m = /^\/api\/wisaa\/live\/(live_[a-f0-9]{32})(?:\/(control|card-scan))?$/.exec(path);
     if (m) {
-      if (!m[2] && method === 'GET') { const a = await teacher(request, env, ctx, previous, false); return jsonRes(await teacherView(requireDb(env), a, m[1])); }
-      if (m[2] === 'control' && method === 'POST') { const a = await teacher(request, env, ctx, previous, true); return jsonRes(await controlLive(requireDb(env), a, m[1], await readJson(request, 4096), nowMs(request, env))); }
-      if (m[2] === 'card-scan' && method === 'POST') { const a = await teacher(request, env, ctx, previous, true); return jsonRes(await classroomCards.ingestClassroomCardScans(requireDb(env), a, m[1], await readJson(request, FILE_JSON_LIMIT), base64ToBytes, nowMs(request, env))); }
+      if (!m[2] && method === 'GET') return jsonRes(await teacherView(RDB(), await auth(0), m[1]));
+      if (m[2] === 'control' && method === 'POST') return jsonRes(await controlLive(RDB(), await auth(1), m[1], await readJson(request, 4096), NOW()));
+      if (m[2] === 'card-scan' && method === 'POST') return jsonRes(await classroomCards.ingestClassroomCardScans(RDB(), await auth(1), m[1], await readJson(request, FILE_JSON_LIMIT), base64ToBytes, NOW()));
     }
     if (path === '/api/wisaa/live/join' && method === 'POST') {
       sameOriginCookieWrite(request);
-      const r = await joinLive(requireDb(env), await readJson(request, 4096), nowMs(request, env));
+      const r = await joinLive(RDB(), await readJson(request, 4096), NOW());
       return jsonRes({sessionId: r.sessionId, title: r.title}, 201, {'Set-Cookie': r.setCookie});
     }
     if (path === '/api/wisaa/live/state' && method === 'GET') {
       if (url.searchParams.get('probe') === '1') {
-        try { return jsonRes(await studentState(requireDb(env), request, nowMs(request, env))); }
+        try { return jsonRes(await studentState(RDB(), request, NOW())); }
         catch (e) { if (e?.status === 401 || e?.status === 404) return jsonRes({joined: false}); throw e; }
       }
-      return jsonRes(await studentState(requireDb(env), request, nowMs(request, env)));
+      return jsonRes(await studentState(RDB(), request, NOW()));
     }
-    if (path === '/api/wisaa/live/answer' && method === 'POST') { sameOriginCookieWrite(request); return jsonRes(await answerLive(requireDb(env), request, await readJson(request, 4096), nowMs(request, env))); }
-    if (path === '/api/wisaa/live/display' && method === 'GET') return jsonRes(await displayView(requireDb(env), url.searchParams.get('code'), nowMs(request, env)));
+    if (path === '/api/wisaa/live/answer' && method === 'POST') { sameOriginCookieWrite(request); return jsonRes(await answerLive(RDB(), request, await readJson(request, 4096), NOW())); }
+    if (path === '/api/wisaa/live/display' && method === 'GET') return jsonRes(await displayView(RDB(), url.searchParams.get('code'), NOW()));
 
-    // ---------- Community Library & Independent Copies (J11) ----------
-    if (path === '/api/wisaa/library' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      return jsonRes({items: await library.listLibraryItems(requireDb(env), a, Object.fromEntries(url.searchParams))});
-    }
-    if (path === '/api/wisaa/library' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes({item: await library.createLibraryItem(requireDb(env), a, await readJson(request, 256 * 1024), nowMs(request, env))}, 201);
-    }
+    if (path === '/api/wisaa/library' && method === 'GET') return jsonRes({items: await library.listLibraryItems(RDB(), await auth(0), Object.fromEntries(url.searchParams))});
+    if (path === '/api/wisaa/library' && method === 'POST') return jsonRes({item: await library.createLibraryItem(RDB(), await auth(1), await readJson(request, 256 * 1024), NOW())}, 201);
     m = /^\/api\/wisaa\/library\/([A-Za-z0-9_]+)\/(publish|copy|upstream-diff|flag)$/.exec(path);
     if (m) {
-      const [, id, sub] = m;
-      const db = requireDb(env);
-      const now = nowMs(request, env);
-      if (sub === 'publish' && method === 'POST') {
-        const a = await teacher(request, env, ctx, previous, true);
-        const item = await library.publishLibraryItem(db, a, id, await readJson(request, 8192), now);
-        invalidateCommunityCache(db);
-        return jsonRes({item});
-      }
-      if (sub === 'copy' && method === 'POST') { const a = await teacher(request, env, ctx, previous, true); await readJson(request, 4096); return jsonRes({item: await library.copyLibraryItem(db, a, id, now)}, 201); }
-      if (sub === 'upstream-diff' && method === 'GET') { const a = await teacher(request, env, ctx, previous, false); return jsonRes(await library.compareUpstreamUpdate(db, a, id)); }
-      if (sub === 'flag' && method === 'POST') {
-        const a = await teacher(request, env, ctx, previous, true);
-        const b = await readJson(request, 8192);
-        const item = await library.flagLibraryItem(db, a, id, b.reason, now);
-        invalidateCommunityCache(db);
-        return jsonRes({item});
-      }
+      const [, id, sub] = m, db = RDB(), now = NOW();
+      if (sub === 'publish' && method === 'POST') { const item = await library.publishLibraryItem(db, await auth(1), id, await readJson(request, 8192), now); invalidateCommunityCache(db); return jsonRes({item}); }
+      if (sub === 'copy' && method === 'POST') { const a = await auth(1); await readJson(request, 4096); return jsonRes({item: await library.copyLibraryItem(db, a, id, now)}, 201); }
+      if (sub === 'upstream-diff' && method === 'GET') return jsonRes(await library.compareUpstreamUpdate(db, await auth(0), id));
+      if (sub === 'flag' && method === 'POST') { const item = await library.flagLibraryItem(db, await auth(1), id, (await readJson(request, 8192)).reason, now); invalidateCommunityCache(db); return jsonRes({item}); }
     }
 
-    // ---------- Teacher Tools & Performance Portfolio (J16) ----------
-    if (path === '/api/wisaa/teacher/records' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      return jsonRes({records: await teacherTools.listTeacherRecords(requireDb(env), a, Object.fromEntries(url.searchParams))});
-    }
-    if (path === '/api/wisaa/teacher/records' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes({record: await teacherTools.createTeacherRecord(requireDb(env), a, await readJson(request, 128 * 1024), nowMs(request, env))}, 201);
-    }
+    if (path === '/api/wisaa/teacher/records' && method === 'GET') return jsonRes({records: await teacherTools.listTeacherRecords(RDB(), await auth(0), Object.fromEntries(url.searchParams))});
+    if (path === '/api/wisaa/teacher/records' && method === 'POST') return jsonRes({record: await teacherTools.createTeacherRecord(RDB(), await auth(1), await readJson(request, 128 * 1024), NOW())}, 201);
     if (path === '/api/wisaa/teacher/portfolio.docx' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      const bytes = await teacherTools.exportPerformancePortfolioDocx(requireDb(env), a, {
-        recordId: url.searchParams.get('recordId') || undefined,
-        schoolName: url.searchParams.get('schoolName') || undefined,
-      });
+      const bytes = await teacherTools.exportPerformancePortfolioDocx(RDB(), await auth(0), {recordId: url.searchParams.get('recordId') || undefined, schoolName: url.searchParams.get('schoolName') || undefined});
       return binaryRes(bytes, DOCX, url.searchParams.get('recordId') ? 'wisaa-performance-evidence.docx' : 'wisaa-performance-portfolio.docx');
     }
 
-    // ---------- Persistent 25-Type Question Bank, Multi-Form Assessments & Connected Action Engine (J02, J05, J15, J18) ----------
-    if (path === '/api/wisaa/bank/questions' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      return jsonRes({questions: await assessments.listBankQuestions(requireDb(env), a, Object.fromEntries(url.searchParams))});
-    }
-    if (path === '/api/wisaa/bank/questions' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes({question: await assessments.saveBankQuestion(requireDb(env), a, await readJson(request, 128 * 1024), nowMs(request, env))}, 201);
-    }
+    if (path === '/api/wisaa/bank/questions' && method === 'GET') return jsonRes({questions: await assessments.listBankQuestions(RDB(), await auth(0), Object.fromEntries(url.searchParams))});
+    if (path === '/api/wisaa/bank/questions' && method === 'POST') return jsonRes({question: await assessments.saveBankQuestion(RDB(), await auth(1), await readJson(request, 128 * 1024), NOW())}, 201);
     m = /^\/api\/wisaa\/bank\/questions\/([A-Za-z0-9_]+)\/version$/.exec(path);
-    if (m && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes(await assessments.versionBankQuestion(requireDb(env), a, m[1], await readJson(request, 128 * 1024), nowMs(request, env)), 201);
-    }
-    if (path === '/api/wisaa/assessments' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      return jsonRes({assessments: await assessments.listSavedAssessments(requireDb(env), a, {...Object.fromEntries(url.searchParams), now: nowMs(request, env)})});
-    }
+    if (m && method === 'POST') return jsonRes(await assessments.versionBankQuestion(RDB(), await auth(1), m[1], await readJson(request, 128 * 1024), NOW()), 201);
+    if (path === '/api/wisaa/assessments' && method === 'GET') return jsonRes({assessments: await assessments.listSavedAssessments(RDB(), await auth(0), {...Object.fromEntries(url.searchParams), now: NOW()})});
     if (path === '/api/wisaa/assessments' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      const b = await readJson(request, 512 * 1024);
-      const db = requireDb(env);
+      const a = await auth(1), b = await readJson(request, 512 * 1024), db = RDB();
       const inspectPool = collectAssessmentQuestions(b).slice(0, 200);
       if (b?.status === 'assigned' && Array.isArray(b?.questionIds) && b.questionIds.length) {
         const ids = [...new Set(b.questionIds.slice(0, 200).map(String).filter(Boolean))];
         if (ids.length) {
-          const ph = ids.map(() => '?').join(',');
-          const {results} = await db.prepare(`SELECT payload_json FROM wisaa_bank_questions WHERE scope_id=? AND id IN (${ph})`).bind(a.scopeId, ...ids).all().catch(() => ({results: []}));
+          const {results} = await db.prepare(`SELECT payload_json FROM wisaa_bank_questions WHERE scope_id=? AND id IN (${ids.map(() => '?').join(',')})`).bind(a.scopeId, ...ids).all().catch(() => ({results: []}));
           for (const row of results || []) { try { inspectPool.push(JSON.parse(row.payload_json)); } catch {} }
         }
       }
-      const readiness = inspectPool.length
-        ? evaluateAssessmentReadiness(inspectPool, {subject: b?.subject || b?.blueprint?.subject || '', subjectId: b?.subjectId || '', grade: b?.grade || b?.blueprint?.grade || '', gradeId: b?.gradeId || '', sourceText: b?.sourceText || '', passages: b?.passages || [], language: b?.language || ''})
-        : null;
-      if (b?.status === 'assigned' && readiness?.hasCriticalErrors) {
-        throw new WisaaError(
-          422,
-          'critical_question_errors',
-          'لا يمكن إسناد الاختبار للطلاب لوجود أخطاء حرجة في الأسئلة؛ احفظه كمسودة وصحّح الأخطاء أولًا.',
-          {exportReady: false, criticalErrors: readiness.criticalErrors}
-        );
-      }
-      const created = await assessments.createSavedAssessment(db, a, b, nowMs(request, env));
+      const readiness = inspectPool.length ? evalReadiness(inspectPool, b, b?.blueprint) : null;
+      if (b?.status === 'assigned' && readiness?.hasCriticalErrors) throw new WisaaError(422, 'critical_question_errors', 'لا يمكن إسناد الاختبار للطلاب لوجود أخطاء حرجة في الأسئلة؛ احفظه كمسودة وصحّح الأخطاء أولًا.', {exportReady: false, criticalErrors: readiness.criticalErrors});
+      const created = await assessments.createSavedAssessment(db, a, b, NOW());
       return jsonRes({assessment: created, ...(readiness ? {readiness, exportReady: readiness.exportReady && b?.status !== 'draft'} : {})}, 201);
     }
     m = /^\/api\/wisaa\/assessments\/join\/([A-Za-z0-9_-]{4,40})(?:\/(start|draft|submit))?$/.exec(path);
     if (m) {
-      const [, code, sub] = m;
-      const db = requireDb(env);
-      if (!sub && method === 'GET') return jsonRes(await assessments.getAssessmentByShareCode(db, code, {formCode: url.searchParams.get('form') || undefined, now: nowMs(request, env)}));
-      if (sub === 'start' && method === 'POST') {
-        sameOriginCookieWrite(request);
-        return jsonRes(await assessments.startAssessmentSession(db, code, await readJson(request, 16384), nowMs(request, env)));
-      }
-      if (sub === 'draft' && method === 'POST') {
-        sameOriginCookieWrite(request);
-        return jsonRes(await assessments.saveAssessmentDraft(db, code, await readJson(request, 128 * 1024), nowMs(request, env)));
-      }
-      if (sub === 'submit' && method === 'POST') {
-        sameOriginCookieWrite(request);
-        return jsonRes(await assessments.submitAssessmentAttempt(db, code, await readJson(request, 128 * 1024), nowMs(request, env), {shareCodeOnly: true}), 201);
-      }
+      const [, code, sub] = m, db = RDB();
+      if (!sub && method === 'GET') return jsonRes(await assessments.getAssessmentByShareCode(db, code, {formCode: url.searchParams.get('form') || undefined, now: NOW()}));
+      if (sub === 'start' && method === 'POST') { sameOriginCookieWrite(request); return jsonRes(await assessments.startAssessmentSession(db, code, await readJson(request, 16384), NOW())); }
+      if (sub === 'draft' && method === 'POST') { sameOriginCookieWrite(request); return jsonRes(await assessments.saveAssessmentDraft(db, code, await readJson(request, 128 * 1024), NOW())); }
+      if (sub === 'submit' && method === 'POST') { sameOriginCookieWrite(request); return jsonRes(await assessments.submitAssessmentAttempt(db, code, await readJson(request, 128 * 1024), NOW(), {shareCodeOnly: true}), 201); }
     }
     m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/submissions(?:\/([A-Za-z0-9_]+)\/grade)?$/.exec(path);
     if (m) {
-      const [, asmId, subId] = m;
-      const db = requireDb(env);
+      const [, asmId, subId] = m, db = RDB();
       if (!subId && method === 'GET') {
-        const a = await teacher(request, env, ctx, previous, false);
-        const now = nowMs(request, env);
+        const a = await auth(0), now = NOW();
         if (url.searchParams.get('format') === 'csv') {
-          const allData = await assessments.listAssessmentSubmissions(db, a, asmId, {now});
-          return binaryRes(new TextEncoder().encode(assessments.formatAssessmentSubmissionsCsv(allData)), 'text/csv; charset=utf-8', `wisaa-submissions-${asmId.slice(-8)}.csv`);
+          return binaryRes(new TextEncoder().encode(assessments.formatAssessmentSubmissionsCsv(await assessments.listAssessmentSubmissions(db, a, asmId, {now}))), 'text/csv; charset=utf-8', `wisaa-submissions-${asmId.slice(-8)}.csv`);
         }
-        return jsonRes(await assessments.listAssessmentSubmissions(db, a, asmId, {
-          limit: url.searchParams.get('limit'),
-          cursor: url.searchParams.get('cursor'),
-          now,
-        }));
+        return jsonRes(await assessments.listAssessmentSubmissions(db, a, asmId, {limit: url.searchParams.get('limit'), cursor: url.searchParams.get('cursor'), now}));
       }
-      if (subId && method === 'POST') {
-        const a = await teacher(request, env, ctx, previous, true);
-        return jsonRes(await assessments.gradeAssessmentSubmissionManual(db, a, asmId, subId, await readJson(request, 32768), nowMs(request, env)));
-      }
+      if (subId && method === 'POST') return jsonRes(await assessments.gradeAssessmentSubmissionManual(db, await auth(1), asmId, subId, await readJson(request, 32768), NOW()));
     }
+    const checkRowReadiness = (row, errMsg, form = '') => {
+      let fd = {}, pol = {};
+      try { fd = row?.forms_json ? JSON.parse(row.forms_json) : {}; } catch {}
+      try { pol = row?.policy_json ? JSON.parse(row.policy_json) : {}; } catch {}
+      assertReady(collectAssessmentQuestions(fd, form ? {form} : undefined), {...pol, subject: pol?.subject || fd?.subject || row?.title || ''}, fd, errMsg);
+      return {fd, pol};
+    };
+    const handleExternalIngest = async (asmIdOverride = '') => {
+      const a = await auth(1), b = await readJson(request, 256 * 1024);
+      const driftCheck = (Array.isArray(b.questionMap) && Array.isArray(b.headers))
+        ? detectFormsMapDrift(b.questionMap, b.headers, {expectedVersion: b.expectedVersion, importedVersion: b.importedVersion, importedQuestionIds: b.importedQuestionIds, importedOptions: b.importedOptions})
+        : null;
+      if (driftCheck && b.enforceDriftGuard === true && driftCheck.hasDrift) {
+        throw new WisaaError(409, 'forms_map_drift_blocked', driftCheck.summaryAr || 'تم رصد انحراف في خريطة أسئلة Forms.', {driftCheck});
+      }
+      const res = await assessments.ingestExternalResults(RDB(), a, asmIdOverride ? {...b, assessmentId: asmIdOverride} : b, NOW());
+      return jsonRes(driftCheck ? {...res, driftCheck} : res);
+    };
     m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/external-results$/.exec(path);
-    if (m && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      const b = await readJson(request, 256 * 1024);
-      const driftCheck = (Array.isArray(b.questionMap) && Array.isArray(b.headers))
-        ? formsBridge.detectFormsMapDrift(b.questionMap, b.headers, {expectedVersion: b.expectedVersion, importedVersion: b.importedVersion, importedQuestionIds: b.importedQuestionIds, importedOptions: b.importedOptions})
-        : null;
-      if (driftCheck && b.enforceDriftGuard === true && driftCheck.hasDrift) {
-        throw new WisaaError(409, 'forms_map_drift_blocked', driftCheck.summaryAr || 'تم رصد انحراف في خريطة أسئلة Forms.', {driftCheck});
+    if (m && method === 'POST') return await handleExternalIngest(m[1]);
+    if (path === '/api/wisaa/external-results/ingest' && method === 'POST') return await handleExternalIngest('');
+    if (path === '/api/wisaa/render-jobs' && method === 'GET') return jsonRes({renderJobs: await assessments.listRenderJobs(RDB(), await auth(0), Object.fromEntries(url.searchParams))});
+    if (path === '/api/wisaa/render-jobs' && method === 'POST') return jsonRes({renderJob: await assessments.recordRenderJob(RDB(), await auth(1), await readJson(request, 65536), NOW())}, 201);
+    m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/rekey(?:\/(preview|rollback|history))?$/.exec(path);
+    if (m) {
+      const [, asmId, sub] = m, db = RDB();
+      if (sub === 'history' && method === 'GET') return jsonRes(await assessments.getAssessmentRekeyHistory(db, await auth(0), asmId));
+      if (method === 'POST') {
+        const a = await auth(1), now = NOW(), b = await readJson(request, 16384);
+        if (sub === 'rollback') return jsonRes(await assessments.rollbackAssessmentRekey(db, a, asmId, b, now));
+        return jsonRes(await assessments.rekeyAssessmentQuestion(db, a, asmId, sub === 'preview' ? {...b, preview: true} : b, now));
       }
-      const res = await assessments.ingestExternalResults(requireDb(env), a, {...b, assessmentId: m[1]}, nowMs(request, env));
-      return jsonRes(driftCheck ? {...res, driftCheck} : res);
-    }
-    if (path === '/api/wisaa/external-results/ingest' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      const b = await readJson(request, 256 * 1024);
-      const driftCheck = (Array.isArray(b.questionMap) && Array.isArray(b.headers))
-        ? formsBridge.detectFormsMapDrift(b.questionMap, b.headers, {expectedVersion: b.expectedVersion, importedVersion: b.importedVersion, importedQuestionIds: b.importedQuestionIds, importedOptions: b.importedOptions})
-        : null;
-      if (driftCheck && b.enforceDriftGuard === true && driftCheck.hasDrift) {
-        throw new WisaaError(409, 'forms_map_drift_blocked', driftCheck.summaryAr || 'تم رصد انحراف في خريطة أسئلة Forms.', {driftCheck});
-      }
-      const res = await assessments.ingestExternalResults(requireDb(env), a, b, nowMs(request, env));
-      return jsonRes(driftCheck ? {...res, driftCheck} : res);
-    }
-    if (path === '/api/wisaa/render-jobs' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      return jsonRes({renderJobs: await assessments.listRenderJobs(requireDb(env), a, Object.fromEntries(url.searchParams))});
-    }
-    if (path === '/api/wisaa/render-jobs' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes({renderJob: await assessments.recordRenderJob(requireDb(env), a, await readJson(request, 65536), nowMs(request, env))}, 201);
-    }
-    m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/rekey$/.exec(path);
-    if (m && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes(await assessments.rekeyAssessmentQuestion(requireDb(env), a, m[1], await readJson(request, 16384), nowMs(request, env)));
     }
     m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/(accreditation|accredit)$/.exec(path);
     if (m) {
-      if (m[2] === 'accreditation' && method === 'GET') {
-        const a = await teacher(request, env, ctx, previous, false);
-        return jsonRes(await assessments.getAssessmentAccreditation(requireDb(env), a, m[1]));
-      }
+      if (m[2] === 'accreditation' && method === 'GET') return jsonRes(await assessments.getAssessmentAccreditation(RDB(), await auth(0), m[1]));
       if (m[2] === 'accredit' && method === 'POST') {
-        const a = await teacher(request, env, ctx, previous, true);
-        const db = requireDb(env);
+        const a = await auth(1), db = RDB();
         const row = await db.prepare('SELECT title, forms_json, policy_json FROM wisaa_saved_assessments WHERE id=? AND scope_id=?').bind(m[1], a.scopeId).first().catch(() => null);
-        if (row?.forms_json) {
-          let fd = null, pol = null;
-          try { fd = JSON.parse(row.forms_json); } catch {}
-          try { pol = row.policy_json ? JSON.parse(row.policy_json) : null; } catch {}
-          const allQs = collectAssessmentQuestions(fd);
-          if (allQs.length) {
-            const vr = evaluateAssessmentReadiness(allQs, {
-              subject: pol?.subject || fd?.subject || row.title || '',
-              subjectId: pol?.subjectId || fd?.subjectId || '',
-              grade: pol?.grade || fd?.grade || '',
-              gradeId: pol?.gradeId || fd?.gradeId || '',
-              language: pol?.language || fd?.language || '',
-              sourceText: pol?.sourceText || fd?.sourceText || '',
-            });
-            if (vr.hasCriticalErrors) {
-              throw new WisaaError(422, 'critical_question_errors', 'لا يمكن اعتماد نسخة نهائية تحتوي أخطاء حرجة في الأسئلة.', {exportReady: false, criticalErrors: vr.criticalErrors});
-            }
-          }
-        }
-        return jsonRes(await assessments.accreditSavedAssessment(db, a, m[1], await readJson(request, 16384), nowMs(request, env)));
+        if (row?.forms_json) checkRowReadiness(row, 'لا يمكن اعتماد نسخة نهائية تحتوي أخطاء حرجة في الأسئلة.');
+        return jsonRes(await assessments.accreditSavedAssessment(db, a, m[1], await readJson(request, 16384), NOW()));
       }
     }
     m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/paper-submission$/.exec(path);
-    if (m && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes(await assessments.recordPaperOrRosterSubmission(requireDb(env), a, m[1], await readJson(request, 128 * 1024), nowMs(request, env)), 201);
-    }
+    if (m && method === 'POST') return jsonRes(await assessments.recordPaperOrRosterSubmission(RDB(), await auth(1), m[1], await readJson(request, 128 * 1024), NOW()), 201);
     m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/variant-pack$/.exec(path);
     if (m && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      const part = url.searchParams.get('part') || 'meta';
+      const a = await auth(0), part = url.searchParams.get('part') || 'meta', db = RDB();
       if (part !== 'meta' && url.searchParams.get('preview') !== '1') {
-        const row = await requireDb(env).prepare('SELECT title, forms_json, policy_json FROM wisaa_saved_assessments WHERE id=? AND scope_id=?').bind(m[1], a.scopeId).first().catch(() => null);
-        if (row?.forms_json) {
-          let fd = null, pol = null;
-          try { fd = JSON.parse(row.forms_json); } catch {}
-          try { pol = row.policy_json ? JSON.parse(row.policy_json) : null; } catch {}
-          const reqForm = part === 'zip' ? '' : (url.searchParams.get('form') || '');
-          const hydrated = collectAssessmentQuestions(fd, {form: reqForm});
-          if (hydrated.length) {
-            const vr = evaluateAssessmentReadiness(hydrated, {
-              subject: pol?.subject || fd?.subject || row.title || '',
-              subjectId: pol?.subjectId || fd?.subjectId || '',
-              grade: pol?.grade || fd?.grade || '',
-              gradeId: pol?.gradeId || fd?.gradeId || '',
-              language: pol?.language || fd?.language || '',
-              sourceText: pol?.sourceText || fd?.sourceText || '',
-            });
-            if (vr.hasCriticalErrors) {
-              throw new WisaaError(422, 'critical_question_errors', 'لا يمكن تصدير حزمة النماذج النهائية لوجود أخطاء حرجة في الأسئلة؛ استخدم المعاينة الخاصة أو صحّح الأخطاء أولًا.', {exportReady: false, criticalErrors: vr.criticalErrors});
-            }
-          }
-        }
+        const row = await db.prepare('SELECT title, forms_json, policy_json FROM wisaa_saved_assessments WHERE id=? AND scope_id=?').bind(m[1], a.scopeId).first().catch(() => null);
+        if (row?.forms_json) checkRowReadiness(row, 'لا يمكن تصدير حزمة النماذج النهائية لوجود أخطاء حرجة في الأسئلة؛ استخدم المعاينة الخاصة أو صحّح الأخطاء أولًا.', part === 'zip' ? '' : (url.searchParams.get('form') || ''));
       }
-      const pack = await assessments.buildAssessmentVariantPack(requireDb(env), a, m[1], {
-        form: url.searchParams.get('form') || '',
-        part,
-        schoolName: url.searchParams.get('schoolName') || '',
-        includeExplain: url.searchParams.get('explain') !== '0',
-        printOpts: Object.fromEntries(url.searchParams),
-        request,
-        env,
+      const pack = await assessments.buildAssessmentVariantPack(db, a, m[1], {
+        form: url.searchParams.get('form') || '', part, schoolName: url.searchParams.get('schoolName') || '',
+        includeExplain: url.searchParams.get('explain') !== '0', includeKey: parseOptBool(url.searchParams.get('includeKey')),
+        printOpts: {publicOrigin: url.origin, ...Object.fromEntries(url.searchParams)}, request, env,
       });
-      if (part === 'meta') return jsonRes(pack.meta);
-      return binaryRes(pack.bytes, pack.mime, pack.filename);
+      return part === 'meta' ? jsonRes(pack.meta) : binaryRes(pack.bytes, pack.mime, pack.filename);
     }
     m = /^\/api\/wisaa\/assessments\/([A-Za-z0-9_]+)\/(share-state|share-bundle-index|supplementary-paper\.docx)$/.exec(path);
     if (m) {
-      const [, asmId, sub] = m;
-      const db = requireDb(env);
+      const [, asmId, sub] = m, db = RDB();
       const loadOwnedAsm = async actor => {
         const row = await db.prepare('SELECT * FROM wisaa_saved_assessments WHERE id=? AND scope_id=?').bind(asmId, actor.scopeId).first();
-        if (!row || (row.owner_id !== actor.teacherId && actor.role !== 'director')) {
-          throw new WisaaError(404, 'assessment_not_found', 'الاختبار غير موجود في مساحتك.');
-        }
+        if (!row || (row.owner_id !== actor.teacherId && actor.role !== 'director')) throw new WisaaError(404, 'assessment_not_found', 'الاختبار غير موجود في مساحتك.');
         return row;
       };
-      const checkRowReadiness = (row, errMsg, form = '') => {
-        let fd = null, pol = null;
-        try { fd = row.forms_json ? JSON.parse(row.forms_json) : null; } catch {}
-        try { pol = row.policy_json ? JSON.parse(row.policy_json) : null; } catch {}
-        const qs = collectAssessmentQuestions(fd, form ? {form} : undefined);
-        if (qs.length) {
-          const vr = evaluateAssessmentReadiness(qs, {
-            subject: pol?.subject || fd?.subject || row.title || '',
-            subjectId: pol?.subjectId || fd?.subjectId || '',
-            grade: pol?.grade || fd?.grade || '',
-            gradeId: pol?.gradeId || fd?.gradeId || '',
-            language: pol?.language || fd?.language || '',
-            sourceText: pol?.sourceText || fd?.sourceText || '',
-          });
-          if (vr.hasCriticalErrors) {
-            throw new WisaaError(422, 'critical_question_errors', errMsg, {exportReady: false, criticalErrors: vr.criticalErrors});
-          }
-        }
-        return {fd: fd || {}, pol: pol || {}};
-      };
       if (sub === 'share-state' && method === 'POST') {
-        const a = await teacher(request, env, ctx, previous, true);
-        const b = await readJson(request, 8192);
-        const act = String(b?.action || '').trim().toLowerCase();
-        if (act === 'assign' || act === 'publish' || b?.status === 'assigned') {
-          checkRowReadiness(await loadOwnedAsm(a), 'لا يمكن إسناد الاختبار للطلاب لوجود أخطاء حرجة في الأسئلة؛ صحّح الأخطاء أولًا.');
-        }
-        return jsonRes(await assessments.updateAssessmentShareState(db, a, asmId, b, nowMs(request, env)));
+        const a = await auth(1), b = await readJson(request, 8192), act = String(b?.action || '').trim().toLowerCase();
+        if (act === 'assign' || act === 'publish' || b?.status === 'assigned') checkRowReadiness(await loadOwnedAsm(a), 'لا يمكن إسناد الاختبار للطلاب لوجود أخطاء حرجة في الأسئلة؛ صحّح الأخطاء أولًا.');
+        return jsonRes(await assessments.updateAssessmentShareState(db, a, asmId, b, NOW()));
       }
       if (sub === 'share-bundle-index' && method === 'GET') {
-        const a = await teacher(request, env, ctx, previous, false);
-        const row = await loadOwnedAsm(a);
+        const row = await loadOwnedAsm(await auth(0));
         let fd = {}, pol = {};
         try { fd = row.forms_json ? JSON.parse(row.forms_json) : {}; } catch {}
         try { pol = row.policy_json ? JSON.parse(row.policy_json) : {}; } catch {}
         return jsonRes(assessments.buildShareBundleIndex({
           id: row.id, title: row.title, shareCode: row.share_code, status: row.status,
-          version: Number(row.version) || 1,
-          durationMinutes: Number(pol.durationMinutes || fd.durationMinutes || 30),
+          version: Number(row.version) || 1, durationMinutes: Number(pol.durationMinutes || fd.durationMinutes || 30),
           policy: pol, forms: Array.isArray(fd.forms) ? fd.forms : [],
-        }, {origin: url.origin, now: nowMs(request, env)}));
+        }, {origin: url.origin, now: NOW()}));
       }
       if (sub === 'supplementary-paper.docx' && method === 'GET') {
-        const a = await teacher(request, env, ctx, previous, false);
-        const row = await loadOwnedAsm(a);
-        const formCode = url.searchParams.get('form') || '';
+        const row = await loadOwnedAsm(await auth(0)), formCode = url.searchParams.get('form') || '';
+        const isPrev = url.searchParams.get('preview') === '1' || String(url.searchParams.get('mode') || '').trim().toLowerCase() === 'preview';
         let fd = {}, pol = {};
-        if (url.searchParams.get('preview') !== '1') {
-          ({fd, pol} = checkRowReadiness(row, 'لا يمكن تصدير الورقة المكملة النهائية لوجود أخطاء حرجة في الأسئلة؛ صحّح الأخطاء أولًا.', formCode));
-        } else {
-          try { fd = row.forms_json ? JSON.parse(row.forms_json) : {}; } catch {}
-          try { pol = row.policy_json ? JSON.parse(row.policy_json) : {}; } catch {}
-        }
-        const pkg = formsBridge.buildFormsInterchangePackage(fd, {
+        try { fd = row.forms_json ? JSON.parse(row.forms_json) : {}; } catch {}
+        try { pol = row.policy_json ? JSON.parse(row.policy_json) : {}; } catch {}
+        const qs = collectAssessmentQuestions(fd, formCode ? {form: formCode} : undefined);
+        const vr = qs.length ? evalReadiness(qs, {...pol, subject: pol?.subject || fd?.subject || row?.title || ''}, fd) : {hasCriticalErrors: false, criticalErrors: []};
+        if (!isPrev && vr.hasCriticalErrors) throw new WisaaError(422, 'critical_question_errors', 'لا يمكن تصدير الورقة المكملة النهائية لوجود أخطاء حرجة في الأسئلة؛ صحّح الأخطاء أولًا.', {exportReady: false, criticalErrors: vr.criticalErrors});
+        const suppChoiceQ = url.searchParams.get('teacherChoice');
+        const pkg = buildFormsInterchangePackage(fd, {
           title: row.title || '', subject: pol.subject || fd.subject || '', grade: pol.grade || fd.grade || '',
-          formCode, teacherChoice: 'proceed_partial_with_supplementary_paper',
+          formCode, teacherChoice: suppChoiceQ || 'proceed_partial_with_supplementary_paper', includeKey: false,
         });
-        const bytes = formsBridge.buildSupplementaryPaperDocx(pkg, {
-          title: url.searchParams.get('title') || '',
-          schoolName: url.searchParams.get('schoolName') || '',
+        const gate = validateFormsExportApproval(pkg, {
+          teacherChoice: suppChoiceQ ?? '',
+          approvalHash: url.searchParams.get('approvalHash') || url.searchParams.get('approvalToken') || '',
+          questionsVersion: url.searchParams.get('questionsVersion') || '',
+          targetLabel: 'الورقة المكملة (DOCX)', isSupplementaryOnly: true, explicitChoiceProvided: url.searchParams.has('teacherChoice'),
         });
-        return binaryRes(bytes, DOCX, `wisaa-supplementary-paper-${row.id.slice(-8)}.docx`);
+        if (isPrev) {
+          if (!gate.ok && (gate.status === 400 || gate.status === 409)) throw new WisaaError(gate.status, gate.code, gate.messageAr, gate.details);
+          return jsonRes({
+            preview: true, downloadable: false, exportReady: !vr.hasCriticalErrors, criticalErrors: vr.criticalErrors,
+            manifest: pkg.manifest, questionsVersion: pkg.questionsVersion, approvalHash: pkg.approvalHash, approvalToken: pkg.approvalHash,
+            approvalRequired: gate.needsChoice, approvalSatisfied: gate.choiceSatisfied, allowedChoices: pkg.manifest.allowedChoices, includeKey: false,
+          });
+        }
+        if (!gate.ok) throw new WisaaError(gate.status, gate.code, gate.messageAr, gate.details);
+        return binaryRes(buildSupplementaryPaperDocx(pkg, {title: url.searchParams.get('title') || '', schoolName: url.searchParams.get('schoolName') || ''}), DOCX, `wisaa-supplementary-paper-${row.id.slice(-8)}.docx`);
       }
     }
-    if (path === '/api/wisaa/analytics/connect-intervention' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes(await assessments.generateConnectedInterventionBundle(requireDb(env), a, await readJson(request, 256 * 1024), nowMs(request, env)), 201);
-    }
-    if (path === '/api/wisaa/plans' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      return jsonRes({plans: await assessments.listRemedialPlans(requireDb(env), a)});
-    }
+    if (path === '/api/wisaa/analytics/connect-intervention' && method === 'POST') return jsonRes(await assessments.generateConnectedInterventionBundle(RDB(), await auth(1), await readJson(request, 256 * 1024), NOW()), 201);
+    if (path === '/api/wisaa/plans' && method === 'GET') return jsonRes({plans: await assessments.listRemedialPlans(RDB(), await auth(0))});
     if (path === '/api/wisaa/plans/workbook.docx' && method === 'POST') {
       const b = await readJson(request, 256 * 1024);
-      const bytes = assessments.buildRemedialWorkbookDocx(b.plan || b, {schoolName: b.schoolName || ''});
-      return binaryRes(bytes, DOCX, 'wisaa-remedial-workbook.docx');
+      return binaryRes(assessments.buildRemedialWorkbookDocx(b.plan || b, {schoolName: b.schoolName || ''}), DOCX, 'wisaa-remedial-workbook.docx');
     }
     m = /^\/api\/wisaa\/plans\/([A-Za-z0-9_]+)(?:\/(workbook\.docx|remeasure))?$/.exec(path);
     if (m) {
-      const [, planId, sub] = m;
-      const db = requireDb(env);
+      const [, planId, sub] = m, db = RDB();
       if (sub === 'workbook.docx' && method === 'GET') {
-        const a = await teacher(request, env, ctx, previous, false);
-        const ent = await getEntity(db, a, planId);
+        const ent = await getEntity(db, await auth(0), planId);
         if (ent.type !== 'plan') throw new WisaaError(404, 'plan_not_found', 'الخطة العلاجية غير موجودة.');
-        const bytes = assessments.buildRemedialWorkbookDocx(ent.payload || {}, {schoolName: url.searchParams.get('schoolName') || ''});
-        return binaryRes(bytes, DOCX, `wisaa-workbook-${ent.id.slice(-8)}.docx`);
+        return binaryRes(assessments.buildRemedialWorkbookDocx(ent.payload || {}, {schoolName: url.searchParams.get('schoolName') || ''}), DOCX, `wisaa-workbook-${ent.id.slice(-8)}.docx`);
       }
-      if (!sub && method === 'PATCH') {
-        const a = await teacher(request, env, ctx, previous, true);
-        return jsonRes({plan: await assessments.updateRemedialPlan(db, a, planId, await readJson(request, 65536), nowMs(request, env))});
-      }
-      if (sub === 'remeasure' && method === 'POST') {
-        const a = await teacher(request, env, ctx, previous, true);
-        return jsonRes(await assessments.remeasureRemedialPlan(db, a, planId, await readJson(request, 65536), nowMs(request, env)));
-      }
+      if (!sub && method === 'PATCH') return jsonRes({plan: await assessments.updateRemedialPlan(db, await auth(1), planId, await readJson(request, 65536), NOW())});
+      if (sub === 'remeasure' && method === 'POST') return jsonRes(await assessments.remeasureRemedialPlan(db, await auth(1), planId, await readJson(request, 65536), NOW()));
     }
 
-    // ---------- Family Portal, Guardian Digest & Notification Preferences (R29) ----------
-    if (path === '/api/wisaa/family/links' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      return jsonRes({links: await family.listTeacherFamilyLinks(requireDb(env), a, nowMs(request, env))});
-    }
-    if (path === '/api/wisaa/family/links' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes(await family.createFamilyLink(requireDb(env), a, await readJson(request, 8192), nowMs(request, env)), 201);
-    }
+    if (path === '/api/wisaa/family/links' && method === 'GET') return jsonRes({links: await family.listTeacherFamilyLinks(RDB(), await auth(0), NOW())});
+    if (path === '/api/wisaa/family/links' && method === 'POST') return jsonRes(await family.createFamilyLink(RDB(), await auth(1), await readJson(request, 8192), NOW()), 201);
     m = /^\/api\/wisaa\/family\/links\/([A-Za-z0-9_]+)\/revoke$/.exec(path);
-    if (m && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes(await family.revokeFamilyLink(requireDb(env), {actor: a}, m[1], nowMs(request, env)));
-    }
+    if (m && method === 'POST') return jsonRes(await family.revokeFamilyLink(RDB(), {actor: await auth(1)}, m[1], NOW()));
     if (path === '/api/wisaa/family/claim' && method === 'POST') {
       sameOriginCookieWrite(request);
-      const r = await family.claimFamilyLink(requireDb(env), await readJson(request, 4096), nowMs(request, env));
+      const r = await family.claimFamilyLink(RDB(), await readJson(request, 4096), NOW());
       return jsonRes({linkId: r.linkId, studentFirstName: r.studentFirstName, expiresAt: r.expiresAt}, 201, {'Set-Cookie': r.setCookie});
     }
     if (path === '/api/wisaa/family/digest' && method === 'GET') {
       if (url.searchParams.get('probe') === '1') {
-        try { return jsonRes(await family.getGuardianDigest(requireDb(env), request, nowMs(request, env))); }
+        try { return jsonRes(await family.getGuardianDigest(RDB(), request, NOW())); }
         catch (e) { if (e?.status === 401 || e?.status === 404) return jsonRes({linked: false}); throw e; }
       }
-      return jsonRes(await family.getGuardianDigest(requireDb(env), request, nowMs(request, env)));
+      return jsonRes(await family.getGuardianDigest(RDB(), request, NOW()));
     }
-    if (path === '/api/wisaa/family/preferences' && method === 'PATCH') {
-      sameOriginCookieWrite(request);
-      return jsonRes(await family.updateGuardianPreferences(requireDb(env), request, await readJson(request, 4096), nowMs(request, env)));
-    }
+    if (path === '/api/wisaa/family/preferences' && method === 'PATCH') { sameOriginCookieWrite(request); return jsonRes(await family.updateGuardianPreferences(RDB(), request, await readJson(request, 4096), NOW())); }
     if (path === '/api/wisaa/family/revoke' && method === 'POST') {
       sameOriginCookieWrite(request);
-      const r = await family.revokeFamilyLink(requireDb(env), {request}, null, nowMs(request, env));
+      const r = await family.revokeFamilyLink(RDB(), {request}, null, NOW());
       return jsonRes({revoked: r.revoked, linkId: r.linkId}, 200, r.setCookie ? {'Set-Cookie': r.setCookie} : {});
     }
 
-    // ---------- School Institutional Lifecycle: Rollover, Director Handover, Revocation (R45 + R39) ----------
-    if (path === '/api/wisaa/school/lifecycle' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      return jsonRes(await schoolLifecycle.getSchoolLifecycleStatus(requireDb(env), a));
-    }
-    if (path === '/api/wisaa/school/rollover' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes(await schoolLifecycle.performTermRollover(requireDb(env), a, await readJson(request, 8192), nowMs(request, env)));
-    }
-    if (path === '/api/wisaa/school/handover' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes(await schoolLifecycle.handoverSchoolDirector(requireDb(env), a, await readJson(request, 8192), nowMs(request, env)));
-    }
+    if (path === '/api/wisaa/school/lifecycle' && method === 'GET') return jsonRes(await schoolLifecycle.getSchoolLifecycleStatus(RDB(), await auth(0)));
+    if (path === '/api/wisaa/school/rollover' && method === 'POST') return jsonRes(await schoolLifecycle.performTermRollover(RDB(), await auth(1), await readJson(request, 8192), NOW()));
+    if (path === '/api/wisaa/school/handover' && method === 'POST') return jsonRes(await schoolLifecycle.handoverSchoolDirector(RDB(), await auth(1), await readJson(request, 8192), NOW()));
     m = /^\/api\/wisaa\/school\/members\/([A-Za-z0-9_-]{4,80})\/revoke$/.exec(path);
-    if (m && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes(await schoolLifecycle.revokeSchoolMember(requireDb(env), a, m[1], await readJson(request, 8192), nowMs(request, env)));
-    }
+    if (m && method === 'POST') return jsonRes(await schoolLifecycle.revokeSchoolMember(RDB(), await auth(1), m[1], await readJson(request, 8192), NOW()));
     if (path === '/api/wisaa/school/tamayoz-export' && method === 'POST') {
       sameOriginCookieWrite(request);
       let body = {};
       if ((request.headers.get('Content-Type') || '').toLowerCase().includes('application/json')) {
         try { body = await readJson(request, 16384); } catch { body = {}; }
       }
-      const requestedSchool = Boolean(
-        (request.headers.get('X-Wisaa-School') || '').trim()
-        || /^school:/i.test((request.headers.get('X-Wisaa-Scope') || '').trim())
-        || (url.searchParams.get('school') || '').trim()
-        || (url.searchParams.get('schoolId') || '').trim()
-      );
+      const requestedSchool = Boolean((request.headers.get('X-Wisaa-School') || '').trim() || /^school:/i.test((request.headers.get('X-Wisaa-Scope') || '').trim()) || (url.searchParams.get('school') || '').trim() || (url.searchParams.get('schoolId') || '').trim());
       let actor = null;
-      try {
-        actor = await teacher(request, env, ctx, previous, false);
-      } catch (err) {
+      try { actor = await auth(0); } catch (err) {
         if (err instanceof WisaaError && err.code === 'school_access_required') throw err;
         if (requestedSchool) throw new WisaaError(403, 'school_access_required', 'تصدير بيانات مدرسة محددة يتطلب تسجيل الدخول وعضوية نشطة فيها.');
-        actor = null;
       }
-      const bytes = await schoolLifecycle.exportSchoolTamayozDocx(env, actor, buildArabicDocx, {
-        schoolNameOverride: typeof body?.schoolName === 'string' ? body.schoolName : '',
-      });
-      return binaryRes(bytes, DOCX, 'wisaa-tamayoz-evidence.docx');
+      return binaryRes(await schoolLifecycle.exportSchoolTamayozDocx(env, actor, buildArabicDocx, {schoolNameOverride: typeof body?.schoolName === 'string' ? body.schoolName : ''}), DOCX, 'wisaa-tamayoz-evidence.docx');
     }
 
-    // ---------- Microsoft Forms Bridge & Drift Guard (J07) ----------
     if ((path === '/api/wisaa/forms/export-package' || path === '/api/wisaa/forms/supplementary-paper.docx') && method === 'POST') {
-      const b = await readJson(request, 512 * 1024);
-      const rawChoice = String(b.teacherChoice || '').trim();
-      const normChoice = rawChoice === 'partial_plus_supplementary_paper'
-        ? 'proceed_partial_with_supplementary_paper'
-        : rawChoice;
-      const isSuppRoute = path === '/api/wisaa/forms/supplementary-paper.docx';
-      const pkg = formsBridge.buildFormsInterchangePackage(b.assessment || b.questions || b, {
-        title: b.title || '', subject: b.subject || '', grade: b.grade || '', formCode: b.formCode || '',
-        teacherChoice: normChoice || (isSuppRoute ? 'proceed_partial_with_supplementary_paper' : ''),
-      });
-      const isDraftPreview = b.preview === true || b.draftPreview === true || b.allowDraftPreview === true;
+      const b = await readJson(request, 512 * 1024), isSuppRoute = path === '/api/wisaa/forms/supplementary-paper.docx';
+      const fmt = isSuppRoute ? 'supplementary' : String(url.searchParams.get('format') || b.format || 'json').trim().toLowerCase();
+      const rawChoice = String(b.teacherChoice ?? b.teacherApproval?.choice ?? url.searchParams.get('teacherChoice') ?? '').trim();
+      const normChoice = rawChoice === 'partial_plus_supplementary_paper' ? 'proceed_partial_with_supplementary_paper' : rawChoice;
+      const providedHash = String(b.approvalHash || b.approvalToken || b.expectedApprovalHash || b.teacherApproval?.approvalHash || url.searchParams.get('approvalHash') || '').trim();
+      const providedVer = String(b.questionsVersion || b.expectedQuestionsVersion || b.teacherApproval?.questionsVersion || url.searchParams.get('questionsVersion') || '').trim();
+      const wantKey = isSuppRoute ? false : parseOptBool(b.includeKey ?? url.searchParams.get('includeKey')) !== false;
+      const isExplicitPreview = b.preview === true || b.draftPreview === true || b.allowDraftPreview === true || b.dryRun === true || String(b.mode || url.searchParams.get('mode') || '').trim().toLowerCase() === 'preview' || url.searchParams.get('preview') === '1' || fmt === 'preview';
+      const isSuppFormat = isSuppRoute || fmt === 'supplementary' || fmt === 'supplementary_docx';
+      const isFinalBinary = isSuppFormat || fmt === 'docx' || fmt === 'zip';
+      const pkg = buildFormsInterchangePackage(b.assessment || b.questions || b, {title: b.title || '', subject: b.subject || '', grade: b.grade || '', formCode: b.formCode || '', teacherChoice: normChoice || (isSuppRoute ? 'proceed_partial_with_supplementary_paper' : ''), includeKey: wantKey});
       const srcQs = collectAssessmentQuestions(b);
-      if (!isDraftPreview && srcQs.length) {
-        const meta = b.assessment && typeof b.assessment === 'object' ? b.assessment : b;
-        const readiness = evaluateAssessmentReadiness(srcQs, {
-          subject: b.subject || meta.subject || '', subjectId: b.subjectId || meta.subjectId || '',
-          grade: b.grade || meta.grade || '', gradeId: b.gradeId || meta.gradeId || '',
-          sourceText: b.sourceText || meta.sourceText || '', passages: b.passages || meta.passages || [],
-          language: b.language || meta.language || '',
-        });
-        if (readiness.hasCriticalErrors) {
-          throw new WisaaError(422, 'critical_question_errors', 'لا يمكن تصدير حزمة Forms النهائية لوجود أخطاء حرجة في الأسئلة؛ صحّحها أولًا.', {exportReady: false, criticalErrors: readiness.criticalErrors});
-        }
-      }
-      if (isSuppRoute) {
-        const bytes = formsBridge.buildSupplementaryPaperDocx(pkg, {
-          title: b.supplementaryTitle || '', schoolName: b.schoolName || '', includeMappingTable: b.includeMappingTable !== false,
-        });
-        return binaryRes(bytes, DOCX, 'supplementary-paper.docx');
-      }
-      const fmt = url.searchParams.get('format') || b.format || 'json';
-      if (fmt === 'docx') return binaryRes(pkg.docxBytes, DOCX, pkg.docxFilename);
-      if (fmt === 'zip') {
-        const man = pkg.manifest;
-        const isPartial = Boolean(man.partialExport || (man.counts?.excludedWithNotice || 0) > 0);
-        const needsChoice = Boolean(man.teacherDecisionRequired || isPartial || (man.counts?.convertedWithReview || 0) > 0);
-        const allowedZipChoices = isPartial
-          ? ['proceed_partial_with_supplementary_paper', 'proceed_partial_acknowledge_loss']
-          : ['converted_review_acknowledged', 'proceed_partial_with_supplementary_paper', 'proceed_partial_acknowledge_loss'];
-        if (needsChoice && !allowedZipChoices.includes(normChoice)) {
-          throw new WisaaError(
-            422,
-            'teacher_choice_required',
-            isPartial
-              ? 'هذا التصدير جزئي ويستبعد أسئلة غير مدعومة في Forms؛ يلزم اختيار المعلم الصريح (teacherChoice) قبل تنزيل حزمة ZIP.'
-              : 'يحتوي الاختبار على أسئلة محوّلة تتطلب مراجعة في Forms؛ يلزم تأكيد المعلم الصريح (teacherChoice) قبل تنزيل حزمة ZIP.',
-            {
-              teacherDecisionRequired: true,
-              partialExport: isPartial,
-              allowedChoices: isPartial
-                ? ['proceed_partial_with_supplementary_paper', 'partial_plus_supplementary_paper', 'proceed_partial_acknowledge_loss']
-                : ['converted_review_acknowledged'],
-              counts: man.counts,
-              pointsImpact: man.pointsImpact,
-            }
-          );
-        }
+      if ((isFinalBinary || !isExplicitPreview) && srcQs.length) assertReady(srcQs, b, b.assessment && typeof b.assessment === 'object' ? b.assessment : b, 'لا يمكن تصدير حزمة Forms النهائية لوجود أخطاء حرجة في الأسئلة؛ صحّحها أولًا.');
+      const gate = validateFormsExportApproval(pkg, {teacherChoice: rawChoice, approvalHash: providedHash, questionsVersion: providedVer, targetLabel: fmt === 'docx' ? 'ملف Word (DOCX)' : (fmt === 'zip' ? 'حزمة ZIP' : 'الورقة المكملة (DOCX)'), isSupplementaryOnly: isSuppFormat, explicitChoiceProvided: isSuppRoute ? (Object.hasOwn(b, 'teacherChoice') || Object.hasOwn(b, 'teacherApproval') || url.searchParams.has('teacherChoice')) : true});
+      const makeSupp = () => buildSupplementaryPaperDocx(pkg, {title: b.supplementaryTitle || '', schoolName: b.schoolName || '', includeMappingTable: b.includeMappingTable !== false});
+      if (isFinalBinary) {
+        if (!gate.ok) throw new WisaaError(gate.status, gate.code, gate.messageAr, gate.details);
+        if (isSuppFormat) return binaryRes(makeSupp(), DOCX, 'supplementary-paper.docx');
+        if (fmt === 'docx') return binaryRes(pkg.docxBytes, DOCX, pkg.docxFilename);
         const suppMode = String(b.supplementaryMode || '').trim().toLowerCase();
-        const wantSupp = normChoice === 'proceed_partial_with_supplementary_paper'
-          || b.includeSupplementaryPaper === true
-          || suppMode === 'paper'
-          || suppMode === 'supplementary_paper'
-          || suppMode === 'include';
-        const zipFiles = [
-          {name: pkg.docxFilename, content: pkg.docxBytes},
-          {name: 'wisaa-forms-manifest.json', content: new TextEncoder().encode(JSON.stringify(pkg.manifest, null, 2))},
-        ];
-        if (wantSupp) {
-          const supplementaryPaperDocxBytes = formsBridge.buildSupplementaryPaperDocx(pkg, {
-            title: b.supplementaryTitle || '', schoolName: b.schoolName || '', includeMappingTable: b.includeMappingTable !== false,
-          });
-          zipFiles.push({name: 'supplementary-paper.docx', content: supplementaryPaperDocxBytes});
-        }
+        const zipFiles = [{name: pkg.docxFilename, content: pkg.docxBytes}, {name: 'wisaa-forms-manifest.json', content: new TextEncoder().encode(JSON.stringify(pkg.manifest, null, 2))}];
+        if (gate.normChoice === 'proceed_partial_with_supplementary_paper' || b.includeSupplementaryPaper === true || ['paper', 'supplementary_paper', 'include'].includes(suppMode)) zipFiles.push({name: 'supplementary-paper.docx', content: makeSupp()});
         return binaryRes(buildZip(zipFiles), 'application/zip', 'wisaa-forms-package.zip');
       }
+      if (!gate.ok && (gate.status === 400 || gate.status === 409)) throw new WisaaError(gate.status, gate.code, gate.messageAr, gate.details);
       return jsonRes({
-        manifest: pkg.manifest,
-        questionMap: pkg.questionMap,
-        exportableDirect: pkg.exportableDirect,
-        convertedWithReview: pkg.convertedWithReview,
-        excludedWithNotice: pkg.excludedWithNotice,
-        disclaimerAr: pkg.disclaimerAr,
-        docxFilename: pkg.docxFilename,
-        docxBase64: bytesToBase64(pkg.docxBytes),
+        manifest: pkg.manifest, questionMap: pkg.questionMap, exportableDirect: pkg.exportableDirect, convertedWithReview: pkg.convertedWithReview,
+        excludedWithNotice: pkg.excludedWithNotice, disclaimerAr: pkg.disclaimerAr, docxFilename: pkg.docxFilename,
+        questionsVersion: pkg.questionsVersion, approvalHash: pkg.approvalHash, approvalToken: pkg.approvalHash,
+        approvalRequired: gate.needsChoice, approvalSatisfied: gate.choiceSatisfied, allowedChoices: pkg.manifest.allowedChoices, includeKey: pkg.manifest.includeKey,
+        ...(!isExplicitPreview && (!gate.needsChoice || gate.choiceSatisfied) ? {docxBase64: bytesToBase64(pkg.docxBytes)} : {}),
       });
     }
-    if (path === '/api/wisaa/forms/templates' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      return jsonRes({templates: await formsBridge.listFormsTemplates(requireDb(env), a, Object.fromEntries(url.searchParams))});
-    }
-    if (path === '/api/wisaa/forms/templates' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes({template: await formsBridge.saveFormsTemplate(requireDb(env), a, await readJson(request, 128 * 1024), nowMs(request, env))}, 201);
-    }
+    if (path === '/api/wisaa/forms/templates' && method === 'GET') return jsonRes({templates: await listFormsTemplates(RDB(), await auth(0), Object.fromEntries(url.searchParams))});
+    if (path === '/api/wisaa/forms/templates' && method === 'POST') return jsonRes({template: await saveFormsTemplate(RDB(), await auth(1), await readJson(request, 128 * 1024), NOW())}, 201);
     m = /^\/api\/wisaa\/forms\/templates\/([A-Za-z0-9_]+)\/review$/.exec(path);
-    if (m && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes({template: await formsBridge.moderateFormsTemplate(requireDb(env), a, m[1], await readJson(request, 4096), nowMs(request, env))});
-    }
+    if (m && method === 'POST') return jsonRes({template: await moderateFormsTemplate(RDB(), await auth(1), m[1], await readJson(request, 4096), NOW())});
     if (path === '/api/wisaa/forms/drift-check' && method === 'POST') {
       const b = await readJson(request, 128 * 1024);
-      return jsonRes(formsBridge.detectFormsMapDrift(b.questionMap || [], b.headers || [], {
-        expectedVersion: b.expectedVersion,
-        importedVersion: b.importedVersion,
-        importedQuestionIds: b.importedQuestionIds,
-        importedOptions: b.importedOptions,
-      }));
+      return jsonRes(detectFormsMapDrift(b.questionMap || [], b.headers || [], {expectedVersion: b.expectedVersion, importedVersion: b.importedVersion, importedQuestionIds: b.importedQuestionIds, importedOptions: b.importedOptions}));
     }
 
-    // ---------- Language Lab, 6-Stage Writing Coach & 3-Tier Differentiation (J10, J19) ----------
-    if (path === '/api/wisaa/language/round' && method === 'GET') {
-      return jsonRes(langWriting.getCurriculumRound(
-        url.searchParams.get('bookId') || 'we-can',
-        url.searchParams.get('unitId') || undefined,
-        url.searchParams.get('activity') || 'word_to_arabic',
-      ));
-    }
+    if (path === '/api/wisaa/language/round' && method === 'GET') return jsonRes(langWriting.getCurriculumRound(url.searchParams.get('bookId') || 'we-can', url.searchParams.get('unitId') || undefined, url.searchParams.get('activity') || 'word_to_arabic'));
     if (path === '/api/wisaa/language/progress') {
-      const now = nowMs(request, env);
+      const now = NOW();
       if (method === 'GET') {
-        // A guest with no learner cookie yet simply has no progress: answer 200 with a read-free empty projection
-        // (zero D1 reads/writes on guest GET; POST below still creates the learner session on first activity).
-        if (!request.headers.get('Cookie')) {
-          return jsonRes(langWriting.emptyLanguageProgress(), 200, {'Cache-Control': 'no-store'});
-        }
-        const db = env?.DB || null;
-        if (!db) return jsonRes(langWriting.emptyLanguageProgress(), 200, {'Cache-Control': 'no-store'});
+        if (!request.headers.get('Cookie') || !env?.DB) return jsonRes(langWriting.emptyLanguageProgress(), 200, {'Cache-Control': 'no-store'});
         let lrn = null;
-        try { lrn = await learning.learner(db, request, now); } catch (e) { if (e?.status !== 401) throw e; }
-        if (!lrn) return jsonRes(langWriting.emptyLanguageProgress(), 200, {'Cache-Control': 'no-store'});
-        return jsonRes(await langWriting.getLanguageProgress(db, lrn.id));
+        try { lrn = await learning.learner(env.DB, request, now); } catch (e) { if (e?.status !== 401) throw e; }
+        return jsonRes(lrn ? await langWriting.getLanguageProgress(env.DB, lrn.id) : langWriting.emptyLanguageProgress(), 200, lrn ? {} : {'Cache-Control': 'no-store'});
       }
       if (method === 'POST') {
-        const db = requireDb(env);
         sameOriginCookieWrite(request);
-        const lrn = await learning.learner(db, request, now, {create: true});
-        const res = await langWriting.recordLanguageProgress(db, lrn.id, await readJson(request, 65536), now);
-        return jsonRes(res, 200, lrn.setCookie ? {'Set-Cookie': lrn.setCookie} : {});
+        const db = RDB(), lrn = await learning.learner(db, request, now, {create: true});
+        return jsonRes(await langWriting.recordLanguageProgress(db, lrn.id, await readJson(request, 65536), now), 200, lrn.setCookie ? {'Set-Cookie': lrn.setCookie} : {});
       }
     }
-    if (path === '/api/wisaa/writing/evaluate' && method === 'POST') {
-      return jsonRes({feedback: langWriting.evaluateWritingRubric(await readJson(request, 65536))});
-    }
-    async function resolveWritingLearner(db, now, {create = false} = {}) {
-      try {
-        return await learning.learner(db, request, now, {create: false});
-      } catch {
+    if (path === '/api/wisaa/writing/evaluate' && method === 'POST') return jsonRes({feedback: langWriting.evaluateWritingRubric(await readJson(request, 65536))});
+    const resolveWritingLearner = async (db, now, {create = false} = {}) => {
+      try { return await learning.learner(db, request, now, {create: false}); } catch {
         try {
-          const a = await teacher(request, env, ctx, previous, false);
-          const claimed = await db.prepare('SELECT id FROM wisaa_learners WHERE claimed_by=? ORDER BY created_at DESC LIMIT 1').bind(a.teacherId).first();
+          const a = await auth(0), claimed = await db.prepare('SELECT id FROM wisaa_learners WHERE claimed_by=? ORDER BY created_at DESC LIMIT 1').bind(a.teacherId).first();
           if (claimed?.id) return {id: claimed.id, claimedBy: a.teacherId, setCookie: null};
         } catch {}
-        return await learning.learner(db, request, now, {create});
+        return learning.learner(db, request, now, {create});
       }
-    }
+    };
     if (path === '/api/wisaa/writing/drafts') {
-      const db = requireDb(env);
-      const now = nowMs(request, env);
-      if (method === 'GET') {
-        const lrn = await resolveWritingLearner(db, now, {create: false});
-        return jsonRes(await langWriting.listWritingDrafts(db, lrn.id));
-      }
+      const db = RDB(), now = NOW();
+      if (method === 'GET') return jsonRes(await langWriting.listWritingDrafts(db, (await resolveWritingLearner(db, now)).id));
       if (method === 'POST') {
         sameOriginCookieWrite(request);
         const lrn = await resolveWritingLearner(db, now, {create: true});
-        const draft = await langWriting.createWritingDraft(db, lrn.id, await readJson(request, 65536), now);
-        return jsonRes({draft}, 201, lrn.setCookie ? {'Set-Cookie': lrn.setCookie} : {});
+        return jsonRes({draft: await langWriting.createWritingDraft(db, lrn.id, await readJson(request, 65536), now)}, 201, lrn.setCookie ? {'Set-Cookie': lrn.setCookie} : {});
       }
     }
     m = /^\/api\/wisaa\/writing\/drafts\/([A-Za-z0-9_]+)$/.exec(path);
     if (m && method === 'PATCH') {
       sameOriginCookieWrite(request);
-      const db = requireDb(env);
-      const now = nowMs(request, env);
-      const lrn = await resolveWritingLearner(db, now, {create: false});
-      return jsonRes({draft: await langWriting.updateWritingDraft(db, lrn.id, m[1], await readJson(request, 65536), now)});
+      const db = RDB(), now = NOW();
+      return jsonRes({draft: await langWriting.updateWritingDraft(db, (await resolveWritingLearner(db, now)).id, m[1], await readJson(request, 65536), now)});
     }
-    if (path === '/api/wisaa/differentiate' && method === 'POST') {
-      return jsonRes(langWriting.buildDifferentiatedVersions(await readJson(request, 65536)));
-    }
+    if (path === '/api/wisaa/differentiate' && method === 'POST') return jsonRes(langWriting.buildDifferentiatedVersions(await readJson(request, 65536)));
 
-    // ---------- Account-Scoped Offline Sync (J22) ----------
-    if (path === '/api/wisaa/offline/sync' && method === 'GET') {
-      const a = await teacher(request, env, ctx, previous, false);
-      return jsonRes({synced: await offlineSync.listOfflineSyncLog(requireDb(env), a)});
-    }
-    if (path === '/api/wisaa/offline/sync' && method === 'POST') {
-      const a = await teacher(request, env, ctx, previous, true);
-      return jsonRes(await offlineSync.syncOfflineBatch(requireDb(env), a, await readJson(request, 256 * 1024), nowMs(request, env), {
-        createTeacherRecordFn: teacherTools.createTeacherRecord,
-        createWritingDraftFn: langWriting.createWritingDraft,
-      }));
-    }
+    if (path === '/api/wisaa/offline/sync' && method === 'GET') return jsonRes({synced: await offlineSync.listOfflineSyncLog(RDB(), await auth(0))});
+    if (path === '/api/wisaa/offline/sync' && method === 'POST') return jsonRes(await offlineSync.syncOfflineBatch(RDB(), await auth(1), await readJson(request, 256 * 1024), NOW(), {createTeacherRecordFn: teacherTools.createTeacherRecord, createWritingDraftFn: langWriting.createWritingDraft}));
 
-    // ---------- Learner (guest cookie) ----------
     if (path.startsWith('/api/wisaa/learn/')) {
-      const db = requireDb(env);
-      const now = nowMs(request, env);
+      const db = RDB(), now = NOW();
       if (method === 'POST') sameOriginCookieWrite(request);
       if (path === '/api/wisaa/learn/start' && method === 'POST') {
         await readJson(request, 4096);
@@ -1551,7 +1188,7 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       if (path === '/api/wisaa/learn/restricted/start' && method === 'POST') return jsonRes(await learning.startRestricted(db, lrn, await readJson(request, 8192), now));
       const rs = /^\/api\/wisaa\/learn\/restricted\/([A-Za-z0-9_-]{4,60})\/submit$/.exec(path);
       if (rs && method === 'POST') { await readJson(request, 4096); return jsonRes(await learning.submitRestricted(db, lrn, rs[1], now)); }
-      if (path === '/api/wisaa/learn/claim' && method === 'POST') { const a = await teacher(request, env, ctx, previous, true); return jsonRes(await learning.claimLearner(db, lrn, a)); }
+      if (path === '/api/wisaa/learn/claim' && method === 'POST') return jsonRes(await learning.claimLearner(db, lrn, await auth(1)));
     }
     return jsonRes({error: 'wisaa_route_not_found'}, 404);
   } catch (error) {

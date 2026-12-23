@@ -1,5 +1,5 @@
 // Wisa'a catalog pages (SSR). Every count comes from catalog-lib.mjs (Nafes + Wisa'a original bank) or WISAA_TRACKS.
-import {appLayout, esc, svg, ico, breadcrumbs, banner, AR_DIGITS, WISAA_CONTACT} from './wisaa-shell.mjs';
+import {appLayout, esc, svg, ico, breadcrumbs, banner, AR_DIGITS, WISAA_CONTACT, ASSET_VER} from './wisaa-shell.mjs';
 import {WISAA_TRACKS} from './content-engine.mjs';
 import {
   STAGES, GRADES, SUBJECTS, TERM_AR, SOURCE_AR, WISAA_ORIGINAL_SOURCE_AR, sourceLabelFor, EXAM_TYPES, EXAM_TYPE_AR, EXAM_TYPE_FULL_AR,
@@ -1064,12 +1064,12 @@ function sheetDoc(m, title, opts, toolbar, inner) {
   const bodyCls = `sh-body${opts.color === 'bw' ? ' sh-bw' : ''}${isSaudi ? ' sh-body--saudi' : ''}`;
   const examFont = ['majalla', 'traditional', 'arial'].includes(opts.font) ? opts.font : '';
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title><link rel="stylesheet" href="/wisaa/wisaa-ui.css?v=20261218a"><link rel="stylesheet" href="/wisaa/catalog-sheet.css?v=20261218a"></head>
+<title>${esc(title)}</title><link rel="stylesheet" href="/wisaa/wisaa-ui.css?v=${ASSET_VER}"><link rel="stylesheet" href="/wisaa/catalog-sheet.css?v=${ASSET_VER}"></head>
 <body class="${bodyCls}"${isSaudi ? ' data-wisaa-page="catalog-sheet"' : ''}${examFont ? ` data-exam-font="${esc(examFont)}"` : ''} style="--sh:${color}">
 ${toolbar}
 ${borderOn ? '<div class="sh-page-frame" aria-hidden="true"></div>' : ''}
 ${inner}
-${isSaudi ? '<script src="/wisaa/catalog-app.js?v=20261218a" defer></script>' : ''}<script src="/wisaa/catalog-sheet.js?v=20261218a" defer></script></body></html>`;
+${isSaudi ? `<script src="/wisaa/catalog-app.js?v=${ASSET_VER}" defer></script>` : ''}<script src="/wisaa/catalog-sheet.js?v=${ASSET_VER}" defer></script></body></html>`;
 }
 /** Printable question sheet. One section per form, alternating 1 student -> 1 variant when a roster & multiple forms are given. */
 export function renderSheet(m, opts, forms, {back = ''} = {}) {
