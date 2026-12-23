@@ -116,7 +116,7 @@ class Cdp {
     });
   }
 
-  async eval(expr) {
+  async evaluate(expr) {
     const r = await this.send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
     if (r?.exceptionDetails) {
       throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text || 'eval err');
@@ -135,7 +135,7 @@ class Cdp {
     await this.send('Page.navigate', { url });
     const dl = Date.now() + 20000;
     while (Date.now() < dl) {
-      if (await this.eval('document.readyState') === 'complete') break;
+      if (await this.evaluate('document.readyState') === 'complete') break;
       await sleep(80);
     }
     await sleep(320);
@@ -145,7 +145,7 @@ class Cdp {
     await this.send('Page.reload', { ignoreCache: false });
     const dl = Date.now() + 20000;
     while (Date.now() < dl) {
-      if (await this.eval('document.readyState') === 'complete') break;
+      if (await this.evaluate('document.readyState') === 'complete') break;
       await sleep(80);
     }
     await sleep(320);
@@ -155,7 +155,7 @@ class Cdp {
     const dl = Date.now() + timeoutMs;
     let last;
     while (Date.now() < dl) {
-      last = await this.eval(expr);
+      last = await this.evaluate(expr);
       if (last) return last;
       await sleep(120);
     }
@@ -256,10 +256,10 @@ try {
   await cdp.setViewport(1366, 900, false);
   await cdp.goto(origin + '/qa-teacher.html');
   await cdp.waitFor('Boolean(document.querySelector("button[name=action][value=teacher-a]"))', 'qa teacher login');
-  await cdp.eval('document.querySelector("button[name=action][value=teacher-a]").click()');
+  await cdp.evaluate('document.querySelector("button[name=action][value=teacher-a]").click()');
   await cdp.waitFor('location.pathname !== "/qa-teacher.html" && document.readyState === "complete"', 'qa login redirect', 15000);
   await sleep(400);
-  const qaSess = await cdp.eval('fetch("/api/wisaa/catalog/session", { credentials: "same-origin" }).then(r => r.json())');
+  const qaSess = await cdp.evaluate('fetch("/api/wisaa/catalog/session", { credentials: "same-origin" }).then(r => r.json())');
   assert.equal(qaSess?.signedIn, true, 'QA teacher session was not established: ' + JSON.stringify(qaSess));
 
   // =========================================================================
@@ -269,7 +269,7 @@ try {
   await check('UX-F1', 'Editable Pre-Gen Intent Summary Card (Home + Wizard parity, Edition 1447H, Stale Override)', async () => {
     // 1. Seed stale saved preferences to prove current prompt ALWAYS overrides them
     await cdp.goto(origin + '/wisaa/home');
-    await cdp.eval(`(() => {
+    await cdp.evaluate(`(() => {
       const stale = {
         phase: 1,
         stage: 'middle',
@@ -292,7 +292,7 @@ try {
     await cdp.waitFor('Boolean(document.getElementById("wh-prompt-input"))', 'home prompt');
 
     // Verify clean first fold BEFORE typing (no bloated summary card yet, submit CTA visible)
-    const cleanFold = await cdp.eval(`(() => {
+    const cleanFold = await cdp.evaluate(`(() => {
       const btn = document.getElementById('wh-prompt-submit');
       const r = btn?.getBoundingClientRect();
       return {
@@ -307,14 +307,14 @@ try {
     assert.equal(cleanFold.hasFalseClaim, false, 'Unsupported 30-second claim found on Home');
 
     // Type full Saudi prompt with explicit 1447H edition, 20 questions, 40 points, 2 forms, separate teacher key
-    await cdp.eval(`(() => {
+    await cdp.evaluate(`(() => {
       const inp = document.getElementById('wh-prompt-input');
       inp.value = 'أبي نهائي علوم خامس ف١، ٢٠ سؤالًا بـ٤٠ درجة طبعة 1447هـ بنموذجين أ و ب مع مفتاح إجابة منفصل للمعلم';
       inp.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
     await cdp.waitFor('Boolean(document.getElementById("wh-intent-summary-card"))', 'home editable summary card');
 
-    const homeCard = await cdp.eval(`(() => {
+    const homeCard = await cdp.evaluate(`(() => {
       const card = document.getElementById('wh-intent-summary-card');
       const txt = card?.textContent || '';
       return {
@@ -353,28 +353,28 @@ try {
     if (shot1) screenshots.push(shot1);
 
     // Check transparent 1448H edition mismatch warning (no silent false guarantee)
-    await cdp.eval(`(() => {
+    await cdp.evaluate(`(() => {
       const inp = document.getElementById('wh-prompt-input');
       inp.value = 'اختبار علوم خامس ف١ طبعة 1448هـ';
       inp.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
     await cdp.waitFor('Boolean(document.getElementById("wh-ed-edition")?.value === "1448")', '1448 edition parsed');
-    const mismatchTxt = await cdp.eval('(document.getElementById("wh-intent-summary-card")?.textContent || "")');
+    const mismatchTxt = await cdp.evaluate('(document.getElementById("wh-intent-summary-card")?.textContent || "")');
     assert.ok(mismatchTxt.includes('1448') || mismatchTxt.includes('١٤٤٨'), 'Missing 1448 mismatch notice');
     assert.ok(mismatchTxt.includes('1447') || mismatchTxt.includes('١٤٤٧'), 'Mismatch notice should honestly state 1447H bank edition');
 
     // Restore full prompt and submit to Wizard on desktop 1366x900
     await cdp.setViewport(1366, 900, false);
-    await cdp.eval(`(() => {
+    await cdp.evaluate(`(() => {
       const inp = document.getElementById('wh-prompt-input');
       inp.value = 'أبي نهائي علوم خامس ف١، ٢٠ سؤالًا بـ٤٠ درجة طبعة 1447هـ بنموذجين أ و ب مع مفتاح إجابة منفصل للمعلم';
       inp.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
     await cdp.waitFor('document.getElementById("wh-ed-points")?.value === "40"', 'home prompt restored');
-    await cdp.eval('document.getElementById("wh-prompt-submit").click()');
+    await cdp.evaluate('document.getElementById("wh-prompt-submit").click()');
     await cdp.waitFor('location.pathname === "/wisaa/create" && Boolean(document.getElementById("cw-intent-summary-card"))', 'wizard summary card');
 
-    const wizCard = await cdp.eval(`(() => {
+    const wizCard = await cdp.evaluate(`(() => {
       const st = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
       const card = document.getElementById('cw-intent-summary-card');
       const txt = card?.textContent || '';
@@ -414,14 +414,14 @@ try {
     if (shot2) screenshots.push(shot2);
 
     // Inline edit test: change total points to 50 then back to 40
-    await cdp.eval(`(() => {
+    await cdp.evaluate(`(() => {
       const p = document.getElementById('cw-ed-points');
       p.value = '50';
       p.dispatchEvent(new Event('change', { bubbles: true }));
     })()`);
-    const editedTotal = await cdp.eval('JSON.parse(sessionStorage.getItem("wisaa_create_v1") || "{}").print?.total');
+    const editedTotal = await cdp.evaluate('JSON.parse(sessionStorage.getItem("wisaa_create_v1") || "{}").print?.total');
     assert.equal(editedTotal, 50, 'Inline summary edit of Total Points did not update wizard state');
-    await cdp.eval(`(() => {
+    await cdp.evaluate(`(() => {
       const p = document.getElementById('cw-ed-points');
       p.value = '40';
       p.dispatchEvent(new Event('change', { bubbles: true }));
@@ -444,7 +444,7 @@ try {
     for (const tc of cases) {
       await cdp.goto(origin + '/wisaa/create?fresh=1&prompt=' + encodeURIComponent(tc.prompt));
       await cdp.waitFor('Boolean(document.getElementById("cw-intent-conflict"))', `conflict card ${tc.id}`);
-      const info = await cdp.eval(`(() => {
+      const info = await cdp.evaluate(`(() => {
         const box = document.getElementById('cw-intent-conflict');
         const btns = [...box.querySelectorAll('.cw-ic-choice')].map(b => ({ val: b.dataset.conflictValue, field: b.dataset.conflictField, label: b.textContent.trim() }));
         return { field: box.dataset.conflictField || btns[0]?.field, btns, assembleDisabled: Boolean(document.getElementById('cw-prompt-assemble-now')?.disabled) };
@@ -459,22 +459,22 @@ try {
       }
 
       // Click one clarification choice -> conflict clears cleanly
-      await cdp.eval(`document.querySelector('#cw-intent-conflict .cw-ic-choice[data-conflict-value="${tc.pickVal}"]')?.click()`);
+      await cdp.evaluate(`document.querySelector('#cw-intent-conflict .cw-ic-choice[data-conflict-value="${tc.pickVal}"]')?.click()`);
       await cdp.waitFor('!document.getElementById("cw-intent-conflict")', `conflict cleared ${tc.id}`);
-      const resolvedOk = await cdp.eval(tc.checkAfter());
+      const resolvedOk = await cdp.evaluate(tc.checkAfter());
       assert.equal(resolvedOk, true, `${tc.id} did not apply selected conflict choice ${tc.pickVal}`);
       summary[tc.id] = { field: info.field, choices: info.btns.length, resolvedOk };
     }
 
     // Also verify Home inline conflict card for T07
     await cdp.goto(origin + '/wisaa/home');
-    await cdp.eval(`(() => {
+    await cdp.evaluate(`(() => {
       const inp = document.getElementById('wh-prompt-input');
       inp.value = 'علوم خامس أو رياضيات خامس ف١';
       inp.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
     await cdp.waitFor('Boolean(document.getElementById("wh-intent-conflict"))', 'home conflict card T07');
-    await cdp.eval('document.querySelector("#wh-intent-conflict .wh-ic-choice[data-conflict-value=\\"science\\"]")?.click()');
+    await cdp.evaluate('document.querySelector("#wh-intent-conflict .wh-ic-choice[data-conflict-value=\\"science\\"]")?.click()');
     await cdp.waitFor('!document.getElementById("wh-intent-conflict")', 'home conflict resolved');
     summary.homeT07Resolved = true;
 
@@ -525,7 +525,7 @@ try {
       for (const sp of srvConflictPrompts) {
         await cdp.goto(origin + '/wisaa/create?fresh=1&prompt=' + encodeURIComponent(sp));
         await cdp.waitFor('Boolean(document.getElementById("cw-intent-conflict"))', 'server conflict preserved in wizard: ' + sp);
-        const wizPreserved = await cdp.eval(`(() => ({
+        const wizPreserved = await cdp.evaluate(`(() => ({
           field: document.getElementById('cw-intent-conflict')?.dataset?.conflictField || '',
           assembleDisabled: Boolean(document.getElementById('cw-prompt-assemble-now')?.disabled),
         }))()`);
@@ -533,13 +533,13 @@ try {
         assert.equal(wizPreserved.assembleDisabled, true, 'Wizard allowed assembly despite server includeKey conflict on: ' + sp);
 
         await cdp.goto(origin + '/wisaa/home');
-        await cdp.eval(`(() => {
+        await cdp.evaluate(`(() => {
           const inp = document.getElementById('wh-prompt-input');
           inp.value = ${JSON.stringify(sp)};
           inp.dispatchEvent(new Event('input', { bubbles: true }));
         })()`);
         await cdp.waitFor('Boolean(document.getElementById("wh-intent-conflict"))', 'server conflict preserved on home: ' + sp);
-        const homeField = await cdp.eval('document.getElementById("wh-intent-conflict")?.dataset?.conflictField || ""');
+        const homeField = await cdp.evaluate('document.getElementById("wh-intent-conflict")?.dataset?.conflictField || ""');
         assert.equal(homeField, 'includeKey', 'Home cleared/mutated authoritative server includeKey conflict on: ' + sp);
       }
       summary.role2ServerKeyConflictPreserved = true;
@@ -558,12 +558,12 @@ try {
   await check('UX-F3', 'Targeted Q3 Replacement + Card Swap + Impact Banner + Full Undo Fidelity (optionIds & Reload)', async () => {
     await cdp.goto(origin + '/wisaa/create?fresh=1&prompt=' + encodeURIComponent('أبي نهائي علوم خامس ف١، ٢٠ سؤالًا بـ٤٠ درجة'));
     await cdp.waitFor('Boolean(document.getElementById("cw-prompt-assemble-now")) && !document.getElementById("cw-prompt-assemble-now").disabled', 'ready to assemble');
-    await cdp.eval('document.getElementById("cw-prompt-assemble-now").click()');
+    await cdp.evaluate('document.getElementById("cw-prompt-assemble-now").click()');
     await cdp.waitFor('["2","3"].includes(document.getElementById("cw-app")?.getAttribute("data-phase") || "")', 'assembled 20q');
-    await cdp.eval('document.querySelector("#cw-stepper li[data-phase=\\"2\\"]")?.click()');
+    await cdp.evaluate('document.querySelector("#cw-stepper li[data-phase=\\"2\\"]")?.click()');
     await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-phase") === "2" && document.querySelectorAll(".cw-swap-btn").length === 20', 'phase 2 with 20 cards');
 
-    const beforeSnap = await cdp.eval(`(() => {
+    const beforeSnap = await cdp.evaluate(`(() => {
       const s = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
       return {
         count: (s.items || []).length,
@@ -580,7 +580,7 @@ try {
     assert.ok(beforeSnap.q3?.correctOptionId, 'Q3 missing correctOptionId identity: ' + JSON.stringify(beforeSnap.q3));
 
     // Run NL command "غيّر السؤال الثالث فقط"
-    await cdp.eval(`(() => {
+    await cdp.evaluate(`(() => {
       const inp = document.getElementById('cw-nl-input');
       inp.value = 'غيّر السؤال الثالث فقط';
       inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -588,7 +588,7 @@ try {
     })()`);
     await cdp.waitFor('Boolean(document.getElementById("cw-q-impact-banner"))', 'impact banner after Q3 replace');
 
-    const afterQ3 = await cdp.eval(`(() => {
+    const afterQ3 = await cdp.evaluate(`(() => {
       const s = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
       return {
         count: (s.items || []).length,
@@ -616,13 +616,13 @@ try {
     // Reload page to prove Undo stack survives session reload, then click Undo!
     await cdp.reload();
     await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-phase") === "2" && Boolean(document.getElementById("cw-nl-undo"))', 'phase 2 after reload');
-    const undoStillEnabledAfterReload = await cdp.eval('!document.getElementById("cw-nl-undo").disabled');
+    const undoStillEnabledAfterReload = await cdp.evaluate('!document.getElementById("cw-nl-undo").disabled');
     assert.equal(undoStillEnabledAfterReload, true, 'Undo stack did not persist across reload');
 
-    await cdp.eval('document.getElementById("cw-nl-undo").click()');
+    await cdp.evaluate('document.getElementById("cw-nl-undo").click()');
     await sleep(250);
 
-    const afterUndo = await cdp.eval(`(() => {
+    const afterUndo = await cdp.evaluate(`(() => {
       const s = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
       return { q3: s.items?.[2], count: (s.items || []).length };
     })()`);
@@ -635,9 +635,9 @@ try {
     assert.equal(afterUndo.q3.correctIndex, beforeSnap.q3.correctIndex, 'Undo did not restore exact Q3 correctIndex');
 
     // Also test card-level Swap button on Q5 (index 4) + Undo from Impact Banner
-    await cdp.eval('document.querySelectorAll(".cw-swap-btn")[4]?.click()');
+    await cdp.evaluate('document.querySelectorAll(".cw-swap-btn")[4]?.click()');
     await cdp.waitFor('Boolean(document.getElementById("cw-q-impact-banner"))', 'impact banner after Q5 card swap');
-    const afterQ5 = await cdp.eval(`(() => {
+    const afterQ5 = await cdp.evaluate(`(() => {
       const s = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
       return {
         q5StemChanged: s.items?.[4]?.stem !== ${JSON.stringify(beforeSnap.q5.stem)},
@@ -647,9 +647,9 @@ try {
     assert.equal(afterQ5.q5StemChanged, true, 'Card swap button on Q5 did not replace Q5');
     assert.equal(afterQ5.othersSame, true, 'Card swap on Q5 altered another question');
 
-    await cdp.eval('document.getElementById("cw-impact-undo-btn").click()');
+    await cdp.evaluate('document.getElementById("cw-impact-undo-btn").click()');
     await sleep(250);
-    const q5Restored = await cdp.eval(`JSON.parse(sessionStorage.getItem('wisaa_create_v1')||'{}').items?.[4]?.stem === ${JSON.stringify(beforeSnap.q5.stem)}`);
+    const q5Restored = await cdp.evaluate(`JSON.parse(sessionStorage.getItem('wisaa_create_v1')||'{}').items?.[4]?.stem === ${JSON.stringify(beforeSnap.q5.stem)}`);
     assert.equal(q5Restored, true, 'Impact banner Undo did not restore Q5');
 
     return { q3Changed: true, others19Intact: true, undoPersistedReload: true, optionIdsExact: true, q5CardSwapAndUndo: true };
@@ -673,16 +673,16 @@ try {
 
     try {
       // Navigate to Phase 1 keeping existing 20-question draft in storage
-      await cdp.eval('document.querySelector("#cw-stepper li[data-phase=\\"1\\"]")?.click()');
+      await cdp.evaluate('document.querySelector("#cw-stepper li[data-phase=\\"1\\"]")?.click()');
       await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-phase") === "1"', 'phase 1');
-      const countBefore = await cdp.eval('JSON.parse(sessionStorage.getItem("wisaa_create_v1")||"{}").items?.length || 0');
+      const countBefore = await cdp.evaluate('JSON.parse(sessionStorage.getItem("wisaa_create_v1")||"{}").items?.length || 0');
       assert.equal(countBefore, 20, 'Draft should hold 20 items before fault');
 
       // Trigger AI generation -> hits 503
-      await cdp.eval('document.getElementById("cw-gen-inapp")?.click()');
+      await cdp.evaluate('document.getElementById("cw-gen-inapp")?.click()');
       await cdp.waitFor('Boolean(document.querySelector("[data-provider-recovery=\\"1\\"]"))', 'provider recovery card on 503');
 
-      const rec503 = await cdp.eval(`(() => {
+      const rec503 = await cdp.evaluate(`(() => {
         const card = document.querySelector('[data-provider-recovery="1"]');
         const st = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
         const ls = JSON.parse(localStorage.getItem('wisaa_create_v1') || '{}');
@@ -714,9 +714,9 @@ try {
           return null;
         },
       ];
-      await cdp.eval('document.getElementById("cw-rec-retry")?.click()');
+      await cdp.evaluate('document.getElementById("cw-rec-retry")?.click()');
       await sleep(500);
-      const recDrop = await cdp.eval(`(() => ({
+      const recDrop = await cdp.evaluate(`(() => ({
         stillVisible: Boolean(document.querySelector('[data-provider-recovery="1"]')),
         itemsStill20: (JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}').items || []).length === 20,
       }))()`);
@@ -724,7 +724,7 @@ try {
       assert.equal(recDrop.itemsStill20, true, 'Draft lost on network drop');
 
       // Test Manual fallback button actually moves teacher to Phase 2 with all 20 items intact
-      await cdp.eval('document.getElementById("cw-rec-manual")?.click()');
+      await cdp.evaluate('document.getElementById("cw-rec-manual")?.click()');
       await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-phase") === "2"', 'manual fallback opens phase 2');
       return { rec503: { ...rec503, text: rec503.text.slice(0, 120) }, recDrop };
     } finally {
@@ -740,7 +740,7 @@ try {
   // =========================================================================
   await check('UX-F5', 'Print Craft (Ink-Saver, Turn-Over, BiDi Fractions, Long Names, Zero Ministry) + Mobile 375px + Keyboard', async () => {
     // Inject an RTL fraction + English BiDi question & 55-char Arabic school name into existing draft
-    await cdp.eval(`(() => {
+    await cdp.evaluate(`(() => {
       const s = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
       if (s.items && s.items[0]) {
         s.items[0].stem = 'احسب ناتج الكسر ٣/٤ + ١/٢ عندما تكون x = 2.5 cm في عينة DNA:';
@@ -755,11 +755,11 @@ try {
     await cdp.waitFor('Boolean(document.getElementById("cw-stepper"))', 'wizard reloaded');
 
     // Keyboard navigation on Phase stepper (ArrowLeft / Enter) to reach Phase 3
-    await cdp.eval('document.querySelector("#cw-stepper li[data-phase=\\"3\\"]")?.click()');
+    await cdp.evaluate('document.querySelector("#cw-stepper li[data-phase=\\"3\\"]")?.click()');
     await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-phase") === "3" && Boolean(document.querySelector("#cw-print-preview .cp-paper"))', 'phase 3 preview');
 
     // Enable B&W Ink-Saver + Turn-Over marker
-    await cdp.eval(`(() => {
+    await cdp.evaluate(`(() => {
       const ink = document.getElementById('cw-p-inksaver');
       if (ink && !ink.checked) { ink.checked = true; ink.dispatchEvent(new Event('change', { bubbles: true })); }
       const to = document.getElementById('cw-p-turnover');
@@ -767,7 +767,7 @@ try {
     })()`);
     await sleep(300);
 
-    const printCheck = await cdp.eval(`(() => {
+    const printCheck = await cdp.evaluate(`(() => {
       const paper = document.querySelector('#cw-print-preview .cp-paper');
       const txt = paper?.textContent || '';
       const bidiNodes = paper?.querySelectorAll('[dir="ltr"], .wm-frac, .cp-frac, bdi').length || 0;
@@ -776,7 +776,7 @@ try {
         hasInkSaverClass: Boolean(paper?.classList.contains('cp-ink-saver')),
         inkSaverAttr: paper?.getAttribute('data-ink-saver'),
         turnOverAttr: paper?.getAttribute('data-turnover-style'),
-        hasHardcodedMinistry: txt.includes('وزارة التعليم'),
+        hasHardcodedMinistry: txt.includes('\u0648\u0632\u0627\u0631\u0629 \u0627\u0644\u062a\u0639\u0644\u064a\u0645'),
         bidiNodes,
         longSchoolOk,
         qCount: paper?.querySelectorAll('.cp-q').length || 0,
@@ -785,13 +785,13 @@ try {
     assert.equal(printCheck.hasInkSaverClass, true, 'Ink-Saver class .cp-ink-saver missing on A4 paper');
     assert.equal(printCheck.inkSaverAttr, '1', 'data-ink-saver="1" missing');
     assert.equal(printCheck.turnOverAttr, 'ar_flip', 'Turn-Over attribute not applied');
-    assert.equal(printCheck.hasHardcodedMinistry, false, 'Hardcoded وزارة التعليم found in default print output!');
+    assert.equal(printCheck.hasHardcodedMinistry, false, 'Hardcoded default ministry header found in print output!');
     assert.ok(printCheck.bidiNodes >= 1, 'Expected BiDi/fraction isolation nodes in rendered paper');
     assert.equal(printCheck.longSchoolOk, true, 'Long Arabic school name not rendered');
     assert.equal(printCheck.qCount, 20);
 
     // R1 Defect #1 Regression: trailing-dot DNS FQDN audio QR guard MUST block localhost./local./internal./test./127.0.0.1.
-    const audioGuardCheck = await cdp.eval(`(() => {
+    const audioGuardCheck = await cdp.evaluate(`(() => {
       const fn = window.WisaaPaper && window.WisaaPaper.resolveSafePublicAudioUrl;
       if (typeof fn !== 'function') return { missing: true };
       const blocked = [
@@ -817,7 +817,7 @@ try {
 
     // Keyboard check: Tab moves focus cleanly onto interactive controls, Escape closes open dialogs
     await cdp.pressKey('Tab', 'Tab');
-    const focusedTag = await cdp.eval('document.activeElement?.tagName || ""');
+    const focusedTag = await cdp.evaluate('document.activeElement?.tagName || ""');
     assert.ok(focusedTag && focusedTag !== 'BODY', 'Tab key did not focus an interactive control');
 
     // Mobile 375x812 craft check across core Teacher & Student pages (incl. Task 4 Analytics & Review)
@@ -826,7 +826,7 @@ try {
     for (const route of ['/wisaa/home', '/wisaa/create', '/wisaa/analytics', '/wisaa/grading', '/wisaa/review']) {
       await cdp.goto(origin + route);
       await sleep(280);
-      mobileAudit[route] = await cdp.eval(`(() => {
+      mobileAudit[route] = await cdp.evaluate(`(() => {
         const overflowX = document.documentElement.scrollWidth - window.innerWidth;
         const bodyText = document.body.textContent || '';
         return {
@@ -999,24 +999,24 @@ try {
       // 1a. Verify Forms Preview Gate sends preview:true and opens modal without fake download
       await cdp.goto(origin + '/wisaa/create');
       await cdp.waitFor('Boolean(document.getElementById("cw-stepper"))', 'wizard ready for forms');
-      await cdp.eval('document.querySelector("#cw-stepper li[data-phase=\\"3\\"]")?.click()');
+      await cdp.evaluate('document.querySelector("#cw-stepper li[data-phase=\\"3\\"]")?.click()');
       await cdp.waitFor('Boolean(document.getElementById("cw-x-forms"))', 'forms button');
-      await cdp.eval('document.getElementById("cw-x-forms").click()');
+      await cdp.evaluate('document.getElementById("cw-x-forms").click()');
       await cdp.waitFor('Boolean(document.getElementById("cw-forms-decision-dialog")?.open)', 'forms decision gate modal');
       assert.ok(formsRequests.length >= 1, 'Forms button did not call /api/wisaa/forms/export-package');
       assert.equal(formsRequests[0].body.preview, true, 'Forms initial call MUST request preview: true');
       assert.equal(formsRequests[0].body.mode, 'preview', 'Forms initial call MUST send mode: preview');
-      const dlInitiallyDisabled = await cdp.eval('Boolean(document.getElementById("cw-forms-confirm-zip")?.disabled)');
+      const dlInitiallyDisabled = await cdp.evaluate('Boolean(document.getElementById("cw-forms-confirm-zip")?.disabled)');
       assert.equal(dlInitiallyDisabled, true, 'Forms download button MUST stay disabled until teacher explicitly chooses');
 
       // 2. Studio Post-Grading Answer-Key Correction (Preview -> Cancel -> Preview -> Approve -> Rollback)
       await cdp.goto(origin + '/wisaa/studio');
       await cdp.waitFor('Boolean(document.getElementById("studio-load-asm-btn"))', 'studio load assessments button');
-      await cdp.eval('document.getElementById("studio-load-asm-btn").click()');
+      await cdp.evaluate('document.getElementById("studio-load-asm-btn").click()');
       await cdp.waitFor('Boolean(document.querySelector("[data-rekey-preview]"))', 'studio rekey panel opened');
 
       // Open the rekey <details> and fill Question ID + Corrected Key + Reason
-      await cdp.eval(`(() => {
+      await cdp.evaluate(`(() => {
         const det = document.querySelector('[data-rekey-preview]')?.closest('details');
         if (det) det.open = true;
         const inputs = [...det.querySelectorAll('input')];
@@ -1027,7 +1027,7 @@ try {
       })()`);
       await cdp.waitFor('Boolean(document.querySelector("[data-rekey-preview-card]"))', 'rekey impact preview card');
 
-      const previewInfo = await cdp.eval(`(() => {
+      const previewInfo = await cdp.evaluate(`(() => {
         const card = document.querySelector('[data-rekey-preview-card]');
         const txt = card?.textContent || '';
         return {
@@ -1046,7 +1046,7 @@ try {
       assert.equal(previewInfo.showsPlus6, true, 'Preview card missing netDelta (+6)');
 
       // Screenshot of Studio Rekey Preview Card (frame full impact card inside viewport)
-      await cdp.eval(`(() => {
+      await cdp.evaluate(`(() => {
         const card = document.querySelector('[data-rekey-preview-card]');
         if (!card) return;
         card.scrollIntoView({ block: 'end', behavior: 'instant' });
@@ -1059,19 +1059,19 @@ try {
       if (shot6) screenshots.push(shot6);
 
       // Step A: Cancel -> ZERO commit call!
-      await cdp.eval('document.querySelector("[data-rekey-cancel]")?.click()');
+      await cdp.evaluate('document.querySelector("[data-rekey-cancel]")?.click()');
       await cdp.waitFor('!document.querySelector("[data-rekey-preview-card]")', 'rekey preview dismissed on cancel');
       assert.equal(rekeyCalls.filter(c => c.op === 'approve').length, 0, 'Cancel triggered an approve call!');
 
       // Step B: Preview again -> Approve -> Rollback
-      await cdp.eval('document.querySelector("[data-rekey-preview]")?.click()');
+      await cdp.evaluate('document.querySelector("[data-rekey-preview]")?.click()');
       await cdp.waitFor('Boolean(document.querySelector("[data-rekey-approve]"))', 'rekey approve ready');
-      await cdp.eval('document.querySelector("[data-rekey-approve]")?.click()');
+      await cdp.evaluate('document.querySelector("[data-rekey-approve]")?.click()');
       await cdp.waitFor('Boolean(document.querySelector("[data-rekey-rollback]"))', 'rekey rollback button after approve');
       const approveCall = rekeyCalls.find(c => c.op === 'approve');
       assert.equal(approveCall?.body?.previewHash, 'rekey_prev_hash_v7_999', 'Approve did not send previewHash');
 
-      await cdp.eval('document.querySelector("[data-rekey-rollback]")?.click()');
+      await cdp.evaluate('document.querySelector("[data-rekey-rollback]")?.click()');
       await cdp.waitFor('document.querySelector("[data-rekey-rollback]")?.disabled === true', 'rollback completed');
       const rbCall = rekeyCalls.find(c => c.op === 'rollback');
       assert.equal(rbCall?.body?.rekeyId, 'rk_001', 'Rollback did not send rekeyId');
@@ -1083,7 +1083,7 @@ try {
     // 3. OMR Multi-File batch input verification
     await cdp.goto(origin + '/wisaa/grading');
     await cdp.waitFor('Boolean(document.getElementById("omr-file"))', 'omr file input');
-    const omrMulti = await cdp.eval('Boolean(document.getElementById("omr-file")?.multiple)');
+    const omrMulti = await cdp.evaluate('Boolean(document.getElementById("omr-file")?.multiple)');
     assert.equal(omrMulti, true, 'OMR file input should support multi-file batch upload');
 
     // 4. Review page EXT-03 honest progress bar + strict proven 1447H semester filter + ZERO bulk auto-approve
@@ -1116,26 +1116,26 @@ try {
       await cdp.waitFor('Boolean(document.getElementById("rv-honest-progress-card")) && document.querySelectorAll("#rv-queue-list .rv-q-item").length === 4', 'review honest progress card & 4 items');
 
       // Select proven Semester 1 -> MUST include ONLY proven_s1 (strictly reject legacy term:1, period_unverified & bare unproven semester!)
-      await cdp.eval(`(() => {
+      await cdp.evaluate(`(() => {
         const s = document.getElementById('rv-f-semester');
         s.value = '1';
         s.dispatchEvent(new Event('change', { bubbles: true }));
       })()`);
       await cdp.waitFor('document.querySelectorAll("#rv-queue-list .rv-q-item").length === 1', 'proven s1 filter narrows to 1 item');
-      const s1Ids = await cdp.eval('[...document.querySelectorAll("#rv-queue-list .rv-q-item")].map(b => b.dataset.itemId)');
+      const s1Ids = await cdp.evaluate('[...document.querySelectorAll("#rv-queue-list .rv-q-item")].map(b => b.dataset.itemId)');
       assert.deepEqual(s1Ids, ['proven_s1'], '1447H semester filter leaked legacy term/unverified items: ' + JSON.stringify(s1Ids));
 
       // Select "unknown" (غير موثّق الفصل) -> MUST return ONLY the 3 unproven items
-      await cdp.eval(`(() => {
+      await cdp.evaluate(`(() => {
         const s = document.getElementById('rv-f-semester');
         s.value = 'unknown';
         s.dispatchEvent(new Event('change', { bubbles: true }));
       })()`);
       await cdp.waitFor('document.querySelectorAll("#rv-queue-list .rv-q-item").length === 3', 'unknown semester filter returns 3 unproven items');
-      const unknownIds = await cdp.eval('[...document.querySelectorAll("#rv-queue-list .rv-q-item")].map(b => b.dataset.itemId)');
+      const unknownIds = await cdp.evaluate('[...document.querySelectorAll("#rv-queue-list .rv-q-item")].map(b => b.dataset.itemId)');
       assert.deepEqual(unknownIds, ['legacy_term1', 'unverified_s1', 'bare_sem1_unproven'], 'Unknown semester filter mismatch: ' + JSON.stringify(unknownIds));
 
-      reviewCheck = await cdp.eval(`(() => ({
+      reviewCheck = await cdp.evaluate(`(() => ({
         headline: (document.getElementById('rv-honest-progress-text') || document.getElementById('rv-hp-headline'))?.textContent?.trim() || '',
         hasExt03Badge: (document.getElementById('rv-honest-progress-card')?.textContent || '').includes('EXT-03'),
         hasSemester1447Filter: Boolean(document.getElementById('rv-f-semester')),
@@ -1166,13 +1166,13 @@ try {
     for (let trial = 1; trial <= 3; trial++) {
       await cdp.setViewport(1366, 900, false);
       await cdp.goto(origin + '/wisaa/home');
-      await cdp.eval('try{localStorage.removeItem("wisaa_create_v1");sessionStorage.removeItem("wisaa_create_v1");localStorage.removeItem("wisaa_create_undo_v1");}catch{}');
+      await cdp.evaluate('try{localStorage.removeItem("wisaa_create_v1");sessionStorage.removeItem("wisaa_create_v1");localStorage.removeItem("wisaa_create_undo_v1");}catch{}');
       await cdp.goto(origin + '/wisaa/home');
       await cdp.waitFor('Boolean(document.getElementById("wh-prompt-input"))', 'home prompt');
       const t0 = Date.now();
 
       // Step 1: Enter prompt -> Editable Summary Card
-      await cdp.eval(`(() => {
+      await cdp.evaluate(`(() => {
         const inp = document.getElementById('wh-prompt-input');
         inp.value = 'أبي نهائي علوم خامس ف١، ٢٠ سؤالًا بـ٤٠ درجة';
         inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1180,35 +1180,35 @@ try {
       await cdp.waitFor('Boolean(document.getElementById("wh-intent-summary-card"))', 'home summary card');
 
       // Step 2: Submit to Wizard
-      await cdp.eval('document.getElementById("wh-prompt-submit").click()');
+      await cdp.evaluate('document.getElementById("wh-prompt-submit").click()');
       await cdp.waitFor('location.pathname === "/wisaa/create" && Boolean(document.getElementById("cw-prompt-assemble-now"))', 'wizard prompt parsed');
 
       // Step 3: Assemble from bank
-      await cdp.eval('document.getElementById("cw-prompt-assemble-now").click()');
+      await cdp.evaluate('document.getElementById("cw-prompt-assemble-now").click()');
       await cdp.waitFor('["2","3"].includes(document.getElementById("cw-app")?.getAttribute("data-phase") || "")', 'assembled');
 
       // Step 4: Phase 2 -> "غيّر السؤال الثالث فقط" + verify Undo works
-      await cdp.eval('document.querySelector("#cw-stepper li[data-phase=\\"2\\"]")?.click()');
+      await cdp.evaluate('document.querySelector("#cw-stepper li[data-phase=\\"2\\"]")?.click()');
       await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-phase") === "2"', 'phase 2');
-      const q3Before = await cdp.eval('JSON.parse(sessionStorage.getItem("wisaa_create_v1")||"{}").items?.[2]?.stem || ""');
-      await cdp.eval(`(() => {
+      const q3Before = await cdp.evaluate('JSON.parse(sessionStorage.getItem("wisaa_create_v1")||"{}").items?.[2]?.stem || ""');
+      await cdp.evaluate(`(() => {
         const inp = document.getElementById('cw-nl-input');
         inp.value = 'غيّر السؤال الثالث فقط';
         inp.dispatchEvent(new Event('input', { bubbles: true }));
         document.getElementById('cw-nl-apply').click();
       })()`);
       await cdp.waitFor('Boolean(document.getElementById("cw-q-impact-banner"))', 'q3 replaced impact banner');
-      const q3After = await cdp.eval('JSON.parse(sessionStorage.getItem("wisaa_create_v1")||"{}").items?.[2]?.stem || ""');
+      const q3After = await cdp.evaluate('JSON.parse(sessionStorage.getItem("wisaa_create_v1")||"{}").items?.[2]?.stem || ""');
       assert.notEqual(q3After, q3Before, `Trial ${trial}: Q3 did not change`);
-      await cdp.eval('document.getElementById("cw-impact-undo-btn").click()');
+      await cdp.evaluate('document.getElementById("cw-impact-undo-btn").click()');
       await sleep(120);
-      const q3Undone = await cdp.eval('JSON.parse(sessionStorage.getItem("wisaa_create_v1")||"{}").items?.[2]?.stem || ""');
+      const q3Undone = await cdp.evaluate('JSON.parse(sessionStorage.getItem("wisaa_create_v1")||"{}").items?.[2]?.stem || ""');
       assert.equal(q3Undone, q3Before, `Trial ${trial}: Undo did not restore Q3`);
 
       // Step 5: Phase 3 A4 preview
-      await cdp.eval('document.querySelector("#cw-stepper li[data-phase=\\"3\\"]")?.click()');
+      await cdp.evaluate('document.querySelector("#cw-stepper li[data-phase=\\"3\\"]")?.click()');
       await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-phase") === "3" && Boolean(document.querySelector("#cw-print-preview .cp-paper"))', 'phase 3 a4');
-      const totalPts = await cdp.eval('JSON.parse(sessionStorage.getItem("wisaa_create_v1")||"{}").print?.total');
+      const totalPts = await cdp.evaluate('JSON.parse(sessionStorage.getItem("wisaa_create_v1")||"{}").print?.total');
       assert.equal(totalPts, 40, `Trial ${trial}: Total points was ${totalPts}, expected 40`);
 
       task1Trials.push({
