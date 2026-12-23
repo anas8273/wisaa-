@@ -11,8 +11,19 @@
   const LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
   const SCOPE_KEY = 'wisaa_scope';
   const SPECIALTY_KEY = 'wisaa_sme_specialty_v1';
+  const ROLE_KEY = 'wisaa_sme_role_v8';
+  const SIGNER_NAME_KEY = 'wisaa_sme_signer_name_v8';
   const RUBRIC_KEYS = ['scientificAccuracy', 'curriculumAlignment', 'languageIntegrity', 'distractorQuality'];
   const MIN_NOTE_LEN = 10;
+  const REVIEWER_ROLES = [
+    {value: 'curriculum_specialist', label: 'مختص مناهج وتقويم'},
+    {value: 'subject_supervisor', label: 'مشرف مادة تربوي'},
+    {value: 'senior_teacher', label: 'معلم خبير / أول'},
+    {value: 'department_head', label: 'رئيس قسم / شعبة'},
+    {value: 'director', label: 'قائد مدرسة'},
+    {value: 'sme_reviewer', label: 'محكّم تربوي معتمد'},
+  ];
+  const RATING_LABELS = ['١ — يحتاج مراجعة شاملة', '٢ — مقبول بتعديل', '٣ — جيد', '٤ — جيد جدًا', '٥ — ممتاز'];
 
   const STATUS_META = {
     pending: {label: 'بانتظار التحكيم', tone: 'pending'},
@@ -78,6 +89,43 @@
       if (clean) localStorage.setItem(SPECIALTY_KEY, clean);
       else localStorage.removeItem(SPECIALTY_KEY);
     } catch {}
+  }
+
+  function readSavedRole() {
+    try {
+      const v = String(localStorage.getItem(ROLE_KEY) || '').trim();
+      return REVIEWER_ROLES.some(r => r.value === v) ? v : 'curriculum_specialist';
+    } catch { return 'curriculum_specialist'; }
+  }
+
+  function writeSavedRole(val) {
+    try {
+      if (REVIEWER_ROLES.some(r => r.value === val)) localStorage.setItem(ROLE_KEY, val);
+    } catch {}
+  }
+
+  function readSavedSignerName() {
+    try { return String(localStorage.getItem(SIGNER_NAME_KEY) || '').trim().slice(0, 100); } catch { return ''; }
+  }
+
+  function writeSavedSignerName(val) {
+    try {
+      const clean = String(val || '').trim().slice(0, 100);
+      if (clean) localStorage.setItem(SIGNER_NAME_KEY, clean);
+      else localStorage.removeItem(SIGNER_NAME_KEY);
+    } catch {}
+  }
+
+  function inferItemSemester(it) {
+    const t = Number(it && it.term);
+    if (t === 1 || t === 2) return String(t);
+    const idStr = String((it && (it.itemId || it.modelId)) || '');
+    if (/(?:^|[-_])s1(?:[-_]|$)/i.test(idStr)) return '1';
+    if (/(?:^|[-_])s2(?:[-_]|$)/i.test(idStr)) return '2';
+    const ar = String((it && it.termAr) || '');
+    if (ar.includes('الأول')) return '1';
+    if (ar.includes('الثاني')) return '2';
+    return '0';
   }
 
   function setStatus(box, tone, text) {
@@ -193,6 +241,193 @@
   let activeIndex = -1;
   let isSaving = false;
   let searchTimer = null;
+  let rawQueueItems = [];
+  let selectedItemIds = new Set();
+  let selectedRating = 0;
+
+  // V8 Enhanced Controls (pure DOM injected without modifying SSR review-pages.mjs)
+  let honestProgValEl = null;
+  let honestProgPctEl = null;
+  let honestProgBarEl = null;
+  let honestProgSegOk = null;
+  let honestProgSegRev = null;
+  let honestProgSegRej = null;
+  let honestProgFootEl = null;
+  let semesterSelect = null;
+  let signerNameInputEl = null;
+  let roleSelectEl = null;
+  let ratingBtns = [];
+  let batchBarEl = null;
+  let batchSelectAllBtn = null;
+  let batchCountPillEl = null;
+  let batchOpenBtn = null;
+
+  function mountV8Enhancements() {
+    // 1. Live Honest Progress Bar ("معتمد من مختص بشري: X من Y") under KPI grid
+    const summarySec = document.querySelector('.rv-summary-section');
+    const kpiGrid = summarySec && summarySec.querySelector('.rv-kpi-grid');
+    if (summarySec && kpiGrid && !$('rv-honest-progress-card')) {
+      const card = el('div', 'rv-card rv-honest-progress-card');
+      card.id = 'rv-honest-progress-card';
+      card.setAttribute('aria-label', 'شريط تقدم الاعتماد البشري الصادق');
+
+      const top = el('div', 'rv-hp-top');
+      const titleGroup = el('div', 'rv-hp-titles');
+      honestProgValEl = el('strong', 'rv-hp-headline', 'معتمد من مختص بشري: ٠ من ٠');
+      honestProgValEl.id = 'rv-honest-progress-text';
+      const extBadge = el('span', 'rv-meta-pill rv-hp-ext-pill', 'EXT-03 · اعتماد بشري فعلي (بلا اعتماد آلي)');
+      titleGroup.append(honestProgValEl, extBadge);
+      honestProgPctEl = el('span', 'rv-hp-pct', '٠٪');
+      honestProgPctEl.id = 'rv-honest-progress-pct';
+      top.append(titleGroup, honestProgPctEl);
+
+      honestProgBarEl = el('div', 'rv-bar rv-bar--lg');
+      honestProgBarEl.setAttribute('role', 'progressbar');
+      honestProgBarEl.setAttribute('aria-label', 'نسبة الأسئلة المعتمدة من مختص بشري');
+      honestProgBarEl.setAttribute('aria-valuemin', '0');
+      honestProgBarEl.setAttribute('aria-valuemax', '100');
+      honestProgBarEl.setAttribute('aria-valuenow', '0');
+      honestProgSegOk = el('span', 'rv-bar-seg rv-bar-seg--ok');
+      honestProgSegRev = el('span', 'rv-bar-seg rv-bar-seg--rev');
+      honestProgSegRej = el('span', 'rv-bar-seg rv-bar-seg--rej');
+      honestProgBarEl.append(honestProgSegOk, honestProgSegRev, honestProgSegRej);
+
+      honestProgFootEl = el('div', 'rv-hp-foot');
+      honestProgFootEl.id = 'rv-honest-progress-foot';
+      card.append(top, honestProgBarEl, honestProgFootEl);
+      kpiGrid.insertAdjacentElement('afterend', card);
+    }
+
+    // 2. 1447H Semester Filter inside .rv-filters-grid
+    const filtersGrid = document.querySelector('.rv-filters-grid');
+    if (filtersGrid && !$('rv-f-semester')) {
+      const field = el('div', 'rv-field');
+      const lbl = el('label', 'wisaa-label', 'الفصل الدراسي (١٤٤٧ هـ)');
+      lbl.htmlFor = 'rv-f-semester';
+      semesterSelect = el('select', 'wisaa-select');
+      semesterSelect.id = 'rv-f-semester';
+      [
+        ['', 'جميع الفصول (١٤٤٧ هـ)'],
+        ['1', 'الفصل الدراسي الأول (ف١ — ١٤٤٧ هـ)'],
+        ['2', 'الفصل الدراسي الثاني (ف٢ — ١٤٤٧ هـ)'],
+        ['0', 'مسارات عامة / قياس'],
+      ].forEach(([v, txt]) => {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = txt;
+        semesterSelect.append(opt);
+      });
+      field.append(lbl, semesterSelect);
+      const subjectField = subjectSelect && subjectSelect.closest('.rv-field');
+      if (subjectField) subjectField.insertAdjacentElement('afterend', field);
+      else filtersGrid.append(field);
+    }
+
+    // 3. Specialist Identity (Name + Role) inside .rv-specialty-row
+    const specRow = document.querySelector('.rv-specialty-row');
+    if (specRow && !$('rv-sme-identity-grid')) {
+      const idGrid = el('div', 'rv-sme-identity-grid');
+      idGrid.id = 'rv-sme-identity-grid';
+
+      const nameField = el('div', 'rv-field');
+      const nameLbl = el('label', 'wisaa-label', 'اسم المختص المحكّم (للشهادة والتوثيق)');
+      nameLbl.htmlFor = 'rv-signer-name-input';
+      signerNameInputEl = el('input', 'wisaa-input');
+      signerNameInputEl.id = 'rv-signer-name-input';
+      signerNameInputEl.type = 'text';
+      signerNameInputEl.maxLength = 100;
+      signerNameInputEl.placeholder = 'مثال: أ. خالد العتيبي';
+      signerNameInputEl.value = readSavedSignerName();
+      nameField.append(nameLbl, signerNameInputEl);
+
+      const roleField = el('div', 'rv-field');
+      const roleLbl = el('label', 'wisaa-label', 'الدور التربوي المعتمد');
+      roleLbl.htmlFor = 'rv-role-select';
+      roleSelectEl = el('select', 'wisaa-select');
+      roleSelectEl.id = 'rv-role-select';
+      REVIEWER_ROLES.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.value;
+        opt.textContent = r.label;
+        roleSelectEl.append(opt);
+      });
+      roleSelectEl.value = readSavedRole();
+      roleField.append(roleLbl, roleSelectEl);
+
+      idGrid.append(nameField, roleField);
+      specRow.prepend(idGrid);
+    }
+
+    // 4. Question Quality Rating (1..5) inside #rv-rubric-form
+    const rubricForm = $('rv-rubric-form');
+    const noteField = noteInputEl && noteInputEl.closest('.rv-field');
+    if (rubricForm && noteField && !$('rv-rating-group')) {
+      const rateWrap = el('div', 'rv-field rv-rating-field');
+      rateWrap.append(el('span', 'wisaa-label', 'تقييم جودة السؤال التربوي (١ إلى ٥ — اختياري)'));
+      const grp = el('div', 'rv-rating-group');
+      grp.id = 'rv-rating-group';
+      grp.setAttribute('role', 'group');
+      grp.setAttribute('aria-label', 'تقييم جودة السؤال من ١ إلى ٥');
+      ratingBtns = [1, 2, 3, 4, 5].map(score => {
+        const b = el('button', 'rv-rating-btn', AR(score) + ' ★');
+        b.type = 'button';
+        b.dataset.rating = String(score);
+        b.title = RATING_LABELS[score - 1];
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => {
+          selectedRating = selectedRating === score ? 0 : score;
+          syncRatingUi();
+        });
+        grp.append(b);
+        return b;
+      });
+      rateWrap.append(grp);
+      noteField.insertAdjacentElement('beforebegin', rateWrap);
+    }
+
+    // 5. Batch Sign-Off Toolbar inside .rv-queue-card
+    const queueCard = queueListEl && queueListEl.closest('.rv-queue-card');
+    if (queueCard && queueListEl && !$('rv-batch-bar')) {
+      batchBarEl = el('div', 'rv-batch-bar');
+      batchBarEl.id = 'rv-batch-bar';
+      batchBarEl.setAttribute('aria-label', 'أدوات الاعتماد الدفعي للأسئلة المحددة');
+
+      batchSelectAllBtn = el('button', 'wisaa-btn wisaa-btn--ghost rv-btn-sm rv-batch-sel-btn', 'تحديد الكل');
+      batchSelectAllBtn.type = 'button';
+      batchSelectAllBtn.id = 'rv-batch-select-all';
+
+      batchCountPillEl = el('span', 'rv-meta-pill rv-batch-count', 'محدّد: ٠');
+      batchCountPillEl.id = 'rv-batch-count';
+
+      batchOpenBtn = el('button', 'wisaa-btn rv-btn-approve rv-btn-sm rv-batch-go-btn', 'اعتماد دفعي ✓');
+      batchOpenBtn.type = 'button';
+      batchOpenBtn.id = 'rv-batch-open-btn';
+      batchOpenBtn.disabled = true;
+
+      batchBarEl.append(batchSelectAllBtn, batchCountPillEl, batchOpenBtn);
+      queueListEl.insertAdjacentElement('beforebegin', batchBarEl);
+    }
+  }
+
+  function syncRatingUi() {
+    ratingBtns.forEach(b => {
+      const on = Number(b.dataset.rating) === selectedRating;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function syncBatchBarUi() {
+    const visibleIds = queueItems.map(it => it.itemId);
+    const selectedVisible = visibleIds.filter(id => selectedItemIds.has(id));
+    if (batchCountPillEl) batchCountPillEl.textContent = 'محدّد: ' + fmtInt(selectedVisible.length);
+    if (batchOpenBtn) batchOpenBtn.disabled = selectedVisible.length === 0 || isSaving;
+    if (batchSelectAllBtn) {
+      const allSel = visibleIds.length > 0 && selectedVisible.length === visibleIds.length;
+      batchSelectAllBtn.textContent = allSel ? 'إلغاء التحديد' : 'تحديد الكل';
+      batchSelectAllBtn.disabled = visibleIds.length === 0;
+    }
+  }
 
   // ---------- Session & CSRF Helpers (Zero guest 401s) ----------
   async function checkSession() {
@@ -268,6 +503,31 @@
     }
     if (honestNoticeEl && data.honestNoticeAr) {
       honestNoticeEl.textContent = data.honestNoticeAr;
+    }
+
+    if (honestProgValEl) {
+      honestProgValEl.textContent = 'معتمد من مختص بشري: ' + fmtInt(approved) + ' من ' + fmtInt(totalItems);
+      honestProgValEl.dataset.approved = String(approved);
+      honestProgValEl.dataset.total = String(totalItems);
+    }
+    if (honestProgPctEl) {
+      honestProgPctEl.textContent = fmtPct(data.approvalPct);
+    }
+    if (honestProgBarEl) {
+      const pctApp = totalItems > 0 ? Math.min(100, Math.round((approved / totalItems) * 1000) / 10) : 0;
+      const pctRev = totalItems > 0 ? Math.min(100 - pctApp, Math.round((needsRevision / totalItems) * 1000) / 10) : 0;
+      const pctRej = totalItems > 0 ? Math.min(100 - pctApp - pctRev, Math.round((rejected / totalItems) * 1000) / 10) : 0;
+      honestProgBarEl.setAttribute('aria-valuenow', String(Math.round(pctApp)));
+      if (honestProgSegOk) honestProgSegOk.style.inlineSize = pctApp + '%';
+      if (honestProgSegRev) honestProgSegRev.style.inlineSize = pctRev + '%';
+      if (honestProgSegRej) honestProgSegRej.style.inlineSize = pctRej + '%';
+    }
+    if (honestProgFootEl) {
+      honestProgFootEl.replaceChildren(
+        el('span', '', 'معتمد بشريًا: ' + fmtInt(approved)),
+        el('span', '', 'بانتظار التحكيم: ' + fmtInt(pending)),
+        el('span', '', 'تعديل: ' + fmtInt(needsRevision) + ' · رفض: ' + fmtInt(rejected))
+      );
     }
 
     if (data.facets && Array.isArray(data.facets.models)) {
@@ -418,11 +678,49 @@
 
   // ---------- Load Authenticated Queue ----------
   let queueReqSeq = 0;
+  function applySemesterFilterAndPaint(keepItemId = null) {
+    const semVal = semesterSelect ? semesterSelect.value : '';
+    queueItems = semVal
+      ? rawQueueItems.filter(it => inferItemSemester(it) === semVal)
+      : rawQueueItems.slice();
+
+    const validIds = new Set(queueItems.map(it => it.itemId));
+    selectedItemIds.forEach(id => { if (!validIds.has(id)) selectedItemIds.delete(id); });
+
+    if (queueCountPill) {
+      if (semVal) {
+        const semLbl = semVal === '1' ? 'ف١ — ١٤٤٧ هـ' : semVal === '2' ? 'ف٢ — ١٤٤٧ هـ' : 'عام';
+        queueCountPill.textContent = queueItems.length
+          ? ('عرض ' + fmtInt(queueItems.length) + ' سؤال (' + semLbl + ')')
+          : ('٠ سؤال مطابق في ' + semLbl);
+      } else {
+        const start = pagination.totalMatched ? pagination.offset + 1 : 0;
+        const end = pagination.offset + queueItems.length;
+        queueCountPill.textContent = pagination.totalMatched
+          ? ('عرض ' + fmtInt(start) + '–' + fmtInt(end) + ' من ' + fmtInt(pagination.totalMatched) + ' سؤال')
+          : '٠ سؤال مطابق للفلاتر';
+      }
+    }
+
+    let nextActive = queueItems.length ? 0 : -1;
+    if (keepItemId) {
+      const found = queueItems.findIndex(it => it.itemId === keepItemId);
+      if (found >= 0) nextActive = found;
+    }
+    activeIndex = nextActive;
+
+    syncBatchBarUi();
+    renderQueueList();
+    renderActiveItem();
+    renderAuditTrail();
+  }
+
   async function loadQueue(offset = 0, keepItemId = null) {
     if (!isSignedIn) return;
     const mySeq = ++queueReqSeq;
     if (queueCountPill) queueCountPill.textContent = 'جارٍ تحميل قائمة التحكيم…';
-    const qs = buildFilterParams({limit: 25, offset: Math.max(0, offset)});
+    const semActive = Boolean(semesterSelect && semesterSelect.value);
+    const qs = buildFilterParams({limit: semActive ? 50 : 25, offset: Math.max(0, offset)});
     const headers = {Accept: 'application/json'};
     if (selectedSchool()) headers['X-Wisaa-School'] = selectedSchool();
 
@@ -459,17 +757,9 @@
     updateReviewerHeader();
     if (data.summary) renderSummary(data.summary);
 
-    queueItems = Array.isArray(data.items) ? data.items : [];
+    rawQueueItems = Array.isArray(data.items) ? data.items : [];
     auditTrail = Array.isArray(data.auditTrail) ? data.auditTrail : [];
-    pagination = data.pagination || {totalMatched: queueItems.length, limit: 25, offset: 0, hasMore: false};
-
-    if (queueCountPill) {
-      const start = pagination.totalMatched ? pagination.offset + 1 : 0;
-      const end = pagination.offset + queueItems.length;
-      queueCountPill.textContent = pagination.totalMatched
-        ? ('عرض ' + fmtInt(start) + '–' + fmtInt(end) + ' من ' + fmtInt(pagination.totalMatched) + ' سؤال')
-        : '٠ سؤال مطابق للفلاتر';
-    }
+    pagination = data.pagination || {totalMatched: rawQueueItems.length, limit: semActive ? 50 : 25, offset: 0, hasMore: false};
 
     if (pageInfoEl) {
       const pageNum = Math.floor(pagination.offset / pagination.limit) + 1;
@@ -479,25 +769,22 @@
     if (prevPageBtn) prevPageBtn.disabled = pagination.offset <= 0;
     if (nextPageBtn) nextPageBtn.disabled = !pagination.hasMore;
 
-    let nextActive = queueItems.length ? 0 : -1;
-    if (keepItemId) {
-      const found = queueItems.findIndex(it => it.itemId === keepItemId);
-      if (found >= 0) nextActive = found;
-    }
-    activeIndex = nextActive;
-
-    renderQueueList();
-    renderActiveItem();
-    renderAuditTrail();
+    applySemesterFilterAndPaint(keepItemId);
   }
 
   function updateReviewerHeader() {
     if (!reviewer) return;
+    const savedDisplay = readSavedSignerName();
+    if (signerNameInputEl && !signerNameInputEl.value && (savedDisplay || reviewer.name)) {
+      signerNameInputEl.value = savedDisplay || reviewer.name || '';
+    }
     if (reviewerNameEl) {
-      reviewerNameEl.textContent = reviewer.name || reviewer.email || reviewer.teacherId || 'المحكّم المسجّل';
+      reviewerNameEl.textContent = savedDisplay || reviewer.name || reviewer.email || reviewer.teacherId || 'المحكّم المسجّل';
     }
     if (reviewerMetaEl) {
+      const roleObj = REVIEWER_ROLES.find(r => r.value === (roleSelectEl?.value || readSavedRole()));
       const parts = [
+        roleObj ? roleObj.label : '',
         reviewer.email || '',
         reviewer.schoolId ? ('نطاق المدرسة (' + reviewer.schoolId.slice(0, 8) + ')') : 'مساحة شخصية موثّقة',
         'تُختم قراراتك تلقائيًا باسمك وتوقيتك',
@@ -522,15 +809,35 @@
     const frag = document.createDocumentFragment();
     queueItems.forEach((it, idx) => {
       const st = STATUS_META[it.status] || STATUS_META.pending;
+      const row = el('div', 'rv-q-row' + (selectedItemIds.has(it.itemId) ? ' is-checked' : ''));
+
+      const chkWrap = el('label', 'rv-q-check-wrap');
+      chkWrap.title = 'تحديد للاعتماد الدفعي';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.className = 'rv-q-check';
+      chk.checked = selectedItemIds.has(it.itemId);
+      chk.setAttribute('aria-label', 'تحديد السؤال ' + it.itemId + ' للاعتماد الدفعي');
+      chk.addEventListener('change', () => {
+        if (chk.checked) selectedItemIds.add(it.itemId);
+        else selectedItemIds.delete(it.itemId);
+        row.classList.toggle('is-checked', chk.checked);
+        syncBatchBarUi();
+      });
+      chkWrap.append(chk);
+
       const btn = el('button', 'rv-q-item' + (idx === activeIndex ? ' is-active' : ''));
       btn.type = 'button';
       btn.setAttribute('role', 'option');
       btn.setAttribute('aria-selected', idx === activeIndex ? 'true' : 'false');
       btn.dataset.itemId = it.itemId;
 
+      const semCode = inferItemSemester(it);
+      const semTag = semCode === '1' ? 'ف١' : semCode === '2' ? 'ف٢' : '';
+
       const top = el('div', 'rv-q-item-top');
       top.append(
-        el('span', 'rv-q-num', '#' + fmtInt(pagination.offset + idx + 1)),
+        el('span', 'rv-q-num', '#' + fmtInt(pagination.offset + idx + 1) + (semTag ? ' · ' + semTag : '')),
         el('span', 'rv-status-pill rv-status-pill--' + st.tone, st.label)
       );
 
@@ -546,9 +853,11 @@
         renderActiveItem();
         setStatus(decisionStatusEl, '', '');
       });
-      frag.append(btn);
+      row.append(chkWrap, btn);
+      frag.append(row);
     });
     queueListEl.replaceChildren(frag);
+    syncBatchBarUi();
   }
 
   // ---------- Render Active Question Inspection Card ----------
@@ -738,6 +1047,9 @@
     });
     syncCheckCardsVisual();
     if (noteInputEl) noteInputEl.value = it.review?.note || '';
+    const rMatch = /\[تقييم:\s*([١-٥1-5])\/[٥5]\]/.exec(String(it.review?.note || ''));
+    selectedRating = rMatch ? Number(rMatch[1].replace(/[١-٥]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))) : 0;
+    syncRatingUi();
     syncNoteCounter();
   }
 
@@ -812,14 +1124,22 @@
       checklist[k] = v;
       if (v) checkedCount += 1;
     });
-    const note = String(noteInputEl?.value || '').trim();
+    const rawNote = String(noteInputEl?.value || '').trim();
+    const cleanedNote = rawNote.replace(/\s*\[تقييم:\s*[١-٥1-5]\/[٥5]\]\s*/g, ' ').trim();
+    const note = selectedRating > 0
+      ? (cleanedNote ? (cleanedNote + ' [تقييم: ' + AR(selectedRating) + '/٥]') : ('[تقييم: ' + AR(selectedRating) + '/٥]'))
+      : cleanedNote;
     const specialty = String(specialtyInputEl?.value || '').trim() || readSavedSpecialty() || 'مختص / معلم محكّم';
+    const reviewerRole = (roleSelectEl && roleSelectEl.value) || readSavedRole();
+    const signerName = String(signerNameInputEl?.value || '').trim();
+    if (signerName) writeSavedSignerName(signerName);
+    writeSavedRole(reviewerRole);
 
     if (decision === 'approved' && checkedCount !== RUBRIC_KEYS.length) {
       setStatus(decisionStatusEl, 'warn', 'يلزم التحقق من جميع معايير الجودة الأربعة (٤ من ٤) وتحديدها قبل منح الاعتماد البشري.');
       return;
     }
-    if ((decision === 'needs_revision' || decision === 'rejected') && note.length < MIN_NOTE_LEN) {
+    if ((decision === 'needs_revision' || decision === 'rejected') && cleanedNote.length < MIN_NOTE_LEN) {
       setStatus(decisionStatusEl, 'warn', decision === 'rejected'
         ? 'يلزم كتابة سبب الرفض بوضوح (١٠ أحرف على الأقل).'
         : 'يلزم كتابة ملاحظة التعديل المطلوب بوضوح (١٠ أحرف على الأقل).');
@@ -830,6 +1150,7 @@
     writeSavedSpecialty(specialty);
     isSaving = true;
     [approveBtn, revisionBtn, rejectBtn].forEach(b => { if (b) b.disabled = true; });
+    syncBatchBarUi();
     setStatus(decisionStatusEl, '', 'جارٍ توقيع القرار وحفظه في سجل التدقيق…');
 
     const payload = {
@@ -838,6 +1159,7 @@
       checklist,
       note,
       reviewerSpecialty: specialty,
+      reviewerRole,
     };
 
     const sendPost = async (forceCsrf = false) => {
@@ -896,7 +1218,250 @@
     } finally {
       isSaving = false;
       [approveBtn, revisionBtn, rejectBtn].forEach(b => { if (b) b.disabled = false; });
+      syncBatchBarUi();
     }
+  }
+
+  // ---------- Batch Human SME Sign-Off Dialog ----------
+  function openBatchSignOffDialog() {
+    const chosenItems = queueItems.filter(it => selectedItemIds.has(it.itemId));
+    if (!chosenItems.length || isSaving) return;
+    const existing = $('rv-batch-dialog');
+    if (existing) existing.remove();
+    const opener = document.activeElement;
+
+    const dlg = document.createElement('dialog');
+    dlg.id = 'rv-batch-dialog';
+    dlg.className = 'rv-batch-dialog';
+    dlg.setAttribute('aria-labelledby', 'rv-batch-dlg-title');
+
+    const head = el('div', 'rv-batch-dlg-head');
+    const title = el('h2', '', 'اعتماد دفعي من مختص بشري (' + fmtInt(chosenItems.length) + ' أسئلة)');
+    title.id = 'rv-batch-dlg-title';
+    const closeBtn = el('button', 'wisaa-btn wisaa-btn--ghost rv-btn-sm', 'إغلاق');
+    closeBtn.type = 'button';
+    closeBtn.addEventListener('click', () => dlg.close('cancel'));
+    head.append(title, closeBtn);
+
+    const intro = el('p', 'rv-hint', 'يُوقّع كل سؤال بسجل مستقل وبصمة SHA-256 باسم المحكّم المسجّل وتخصصه بعد التحقق البشري الفعلي من المعايير الأربعة (EXT-03).');
+
+    const chips = el('div', 'rv-batch-id-list');
+    chosenItems.slice(0, 12).forEach(it => {
+      const c = el('code', 'rv-id-code', it.itemId);
+      c.setAttribute('dir', 'ltr');
+      chips.append(c);
+    });
+    if (chosenItems.length > 12) {
+      chips.append(el('span', 'rv-meta-pill', '+ ' + fmtInt(chosenItems.length - 12) + ' أخرى'));
+    }
+
+    const bNameField = el('div', 'rv-field');
+    const bNameLbl = el('label', 'wisaa-label', 'الاسم المهني للمحكّم');
+    bNameLbl.htmlFor = 'rv-batch-name';
+    const bNameInp = el('input', 'wisaa-input');
+    bNameInp.id = 'rv-batch-name';
+    bNameInp.type = 'text';
+    bNameInp.maxLength = 100;
+    bNameInp.value = String(signerNameInputEl?.value || reviewer?.name || '').trim();
+    bNameField.append(bNameLbl, bNameInp);
+
+    const bSpecField = el('div', 'rv-field');
+    const bSpecLbl = el('label', 'wisaa-label', 'التخصص التربوي (مطلوب)');
+    bSpecLbl.htmlFor = 'rv-batch-specialty';
+    const bSpecInp = el('input', 'wisaa-input');
+    bSpecInp.id = 'rv-batch-specialty';
+    bSpecInp.type = 'text';
+    bSpecInp.maxLength = 120;
+    bSpecInp.placeholder = 'مثال: مشرف رياضيات / مختص مناهج';
+    bSpecInp.value = String(specialtyInputEl?.value || readSavedSpecialty() || '').trim();
+    bSpecField.append(bSpecLbl, bSpecInp);
+
+    const bRoleField = el('div', 'rv-field');
+    const bRoleLbl = el('label', 'wisaa-label', 'الدور التربوي');
+    bRoleLbl.htmlFor = 'rv-batch-role';
+    const bRoleSel = el('select', 'wisaa-select');
+    bRoleSel.id = 'rv-batch-role';
+    REVIEWER_ROLES.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r.value;
+      opt.textContent = r.label;
+      bRoleSel.append(opt);
+    });
+    bRoleSel.value = (roleSelectEl && roleSelectEl.value) || readSavedRole();
+    bRoleField.append(bRoleLbl, bRoleSel);
+
+    const bRateField = el('div', 'rv-field');
+    const bRateLbl = el('label', 'wisaa-label', 'تقييم الجودة للدفعة');
+    bRateLbl.htmlFor = 'rv-batch-rating';
+    const bRateSel = el('select', 'wisaa-select');
+    bRateSel.id = 'rv-batch-rating';
+    [5, 4, 3].forEach(sc => {
+      const opt = document.createElement('option');
+      opt.value = String(sc);
+      opt.textContent = RATING_LABELS[sc - 1];
+      bRateSel.append(opt);
+    });
+    bRateField.append(bRateLbl, bRateSel);
+
+    const formGrid = el('div', 'rv-batch-grid');
+    formGrid.append(bNameField, bSpecField, bRoleField, bRateField);
+
+    const bNoteField = el('div', 'rv-field');
+    const bNoteLbl = el('label', 'wisaa-label', 'ملاحظة الاعتماد البشري (اختياري)');
+    bNoteLbl.htmlFor = 'rv-batch-note';
+    const bNoteTa = el('textarea', 'wisaa-textarea');
+    bNoteTa.id = 'rv-batch-note';
+    bNoteTa.rows = 2;
+    bNoteTa.maxLength = 800;
+    bNoteTa.placeholder = 'مثال: تمت مراجعة الصياغة العلمية واللغوية وتوازن المشتتات ومواءمة ١٤٤٧ هـ.';
+    bNoteField.append(bNoteLbl, bNoteTa);
+
+    const attestLabel = el('label', 'rv-check-card rv-batch-attest');
+    const attestChk = document.createElement('input');
+    attestChk.type = 'checkbox';
+    attestChk.id = 'rv-batch-attest-all';
+    attestChk.className = 'rv-check-input';
+    const attestBody = el('span', 'rv-check-body');
+    attestBody.append(
+      el('strong', 'rv-check-title', 'إقرار استيفاء المعايير الأربعة (٤ من ٤)'),
+      el('span', 'rv-check-desc', 'أُقر بصفتي محكّمًا بشريًا بمراجعة جميع الأسئلة المحددة واستيفائها للدقة العلمية، المواءمة لنواتج التعلم، سلامة اللغة، وجودة المشتتات.')
+    );
+    attestLabel.append(attestChk, attestBody);
+
+    const dlgStatus = el('div', 'rv-alert');
+    dlgStatus.id = 'rv-batch-status';
+    dlgStatus.hidden = true;
+    dlgStatus.setAttribute('aria-live', 'polite');
+
+    const confirmBtn = el('button', 'wisaa-btn rv-btn-approve', 'توقيع واعتماد ' + fmtInt(chosenItems.length) + ' أسئلة ✓');
+    confirmBtn.type = 'button';
+    confirmBtn.id = 'rv-batch-confirm-btn';
+    confirmBtn.disabled = true;
+
+    const cancelBtn = el('button', 'wisaa-btn wisaa-btn--ghost', 'إلغاء');
+    cancelBtn.type = 'button';
+    cancelBtn.addEventListener('click', () => dlg.close('cancel'));
+
+    const syncConfirm = () => {
+      attestLabel.classList.toggle('is-checked', attestChk.checked);
+      confirmBtn.disabled = !attestChk.checked || !bSpecInp.value.trim();
+    };
+    attestChk.addEventListener('change', syncConfirm);
+    bSpecInp.addEventListener('input', syncConfirm);
+
+    confirmBtn.addEventListener('click', async () => {
+      const spec = bSpecInp.value.trim();
+      if (!attestChk.checked || !spec) {
+        setStatus(dlgStatus, 'warn', 'يلزم كتابة التخصص وتحديد إقرار المعايير الأربعة أولًا.');
+        return;
+      }
+      if (specialtyInputEl) specialtyInputEl.value = spec;
+      writeSavedSpecialty(spec);
+      if (bNameInp.value.trim()) {
+        if (signerNameInputEl) signerNameInputEl.value = bNameInp.value.trim();
+        writeSavedSignerName(bNameInp.value.trim());
+      }
+      if (roleSelectEl) roleSelectEl.value = bRoleSel.value;
+      writeSavedRole(bRoleSel.value);
+      updateReviewerHeader();
+
+      isSaving = true;
+      confirmBtn.disabled = true;
+      cancelBtn.disabled = true;
+      syncBatchBarUi();
+
+      const checklist = {
+        scientificAccuracy: true,
+        curriculumAlignment: true,
+        languageIntegrity: true,
+        distractorQuality: true,
+      };
+      const baseNote = bNoteTa.value.trim();
+      const rateTag = '[تقييم: ' + AR(bRateSel.value || '5') + '/٥]';
+      const note = baseNote ? (baseNote + ' ' + rateTag) : ('اعتماد دفعي بعد الفحص البشري ' + rateTag);
+
+      let okCount = 0;
+      let failMsg = '';
+      let latestSummary = null;
+
+      try {
+        for (let i = 0; i < chosenItems.length; i++) {
+          const it = chosenItems[i];
+          setStatus(dlgStatus, '', 'جارٍ توقيع السؤال ' + fmtInt(i + 1) + ' من ' + fmtInt(chosenItems.length) + '…');
+          const sendOne = async (forceCsrf = false) => {
+            const tok = await fetchCsrf(forceCsrf);
+            const headers = {'Content-Type': 'application/json', Accept: 'application/json'};
+            if (tok) headers['X-CSRF-Token'] = tok;
+            if (selectedSchool()) headers['X-Wisaa-School'] = selectedSchool();
+            return fetch('/api/wisaa/review/decision', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers,
+              body: JSON.stringify({
+                itemId: it.itemId,
+                decision: 'approved',
+                checklist,
+                note,
+                reviewerSpecialty: spec,
+                reviewerRole: bRoleSel.value,
+              }),
+            });
+          };
+          let res = await sendOne(false);
+          let data = await res.json().catch(() => null);
+          if (res.status === 403 && data?.error === 'csrf_rejected') {
+            res = await sendOne(true);
+            data = await res.json().catch(() => null);
+          }
+          if (!res.ok || !data || !data.ok) {
+            failMsg = (data && data.messageAr) || ('تعذر حفظ السؤال ' + it.itemId);
+            if (res.status === 401 || res.status === 403) break;
+            continue;
+          }
+          okCount += 1;
+          it.status = data.record.decision;
+          it.review = data.record;
+          it.historyCount = (Number(it.historyCount) || 0) + 1;
+          selectedItemIds.delete(it.itemId);
+          if (data.auditEntry) auditTrail = [data.auditEntry, ...auditTrail].slice(0, 60);
+          if (data.summary) latestSummary = data.summary;
+        }
+      } finally {
+        isSaving = false;
+        cancelBtn.disabled = false;
+        if (latestSummary) renderSummary(latestSummary);
+        renderQueueList();
+        renderActiveItem();
+        renderAuditTrail();
+        syncBatchBarUi();
+      }
+
+      if (okCount > 0 && !failMsg) {
+        dlg.close('done');
+        setStatus(decisionStatusEl, 'ok', 'تم توقيع الاعتماد البشري الدفعي بنجاح لـ ' + fmtInt(okCount) + ' أسئلة وتحديث سجل التدقيق.');
+      } else if (okCount > 0) {
+        setStatus(dlgStatus, 'warn', 'تم اعتماد ' + fmtInt(okCount) + ' من ' + fmtInt(chosenItems.length) + '، وتعذّر الباقي: ' + failMsg);
+        confirmBtn.disabled = false;
+      } else {
+        setStatus(dlgStatus, 'warn', failMsg || 'تعذر تنفيذ الاعتماد الدفعي.');
+        confirmBtn.disabled = false;
+      }
+    });
+
+    const acts = el('div', 'rv-batch-actions');
+    acts.append(confirmBtn, cancelBtn);
+    const panel = el('div', 'rv-batch-panel');
+    panel.append(head, intro, chips, formGrid, bNoteField, attestLabel, dlgStatus, acts);
+    dlg.append(panel);
+    document.body.append(dlg);
+    dlg.addEventListener('close', () => {
+      dlg.remove();
+      if (opener && opener.isConnected && typeof opener.focus === 'function') {
+        try { opener.focus(); } catch {}
+      }
+    }, {once: true});
+    dlg.showModal();
+    syncConfirm();
   }
 
   // ---------- Exports: Signed JSON, CSV, and Printable Arabic A4 Certificate ----------
@@ -1051,11 +1616,36 @@
       specialtySaveBtn.addEventListener('click', () => {
         const val = String(specialtyInputEl?.value || '').trim();
         writeSavedSpecialty(val);
+        if (signerNameInputEl) writeSavedSignerName(signerNameInputEl.value);
+        if (roleSelectEl) writeSavedRole(roleSelectEl.value);
+        updateReviewerHeader();
         setStatus(exportStatusEl, 'ok', val
-          ? ('تم حفظ الصفة التخصصية «' + val + '» وستُختم تلقائيًا في كل قرار تحكيم.')
-          : 'تم مسح الصفة المخصصة وسيُستخدم الوصف الافتراضي «مختص / معلم محكّم».');
+          ? ('تم حفظ بيانات المحكّم والتخصص «' + val + '» وستُختم تلقائيًا في كل قرار تحكيم.')
+          : 'تم حفظ بيانات المحكّم وسيُستخدم الوصف الافتراضي «مختص / معلم محكّم».');
       });
     }
+
+    roleSelectEl?.addEventListener('change', () => {
+      writeSavedRole(roleSelectEl.value);
+      updateReviewerHeader();
+    });
+    signerNameInputEl?.addEventListener('input', () => {
+      writeSavedSignerName(signerNameInputEl.value);
+      updateReviewerHeader();
+    });
+
+    semesterSelect?.addEventListener('change', () => {
+      loadQueue(0);
+    });
+
+    batchSelectAllBtn?.addEventListener('click', () => {
+      const visibleIds = queueItems.map(it => it.itemId);
+      const allSelected = visibleIds.length > 0 && visibleIds.every(id => selectedItemIds.has(id));
+      if (allSelected) visibleIds.forEach(id => selectedItemIds.delete(id));
+      else visibleIds.forEach(id => selectedItemIds.add(id));
+      renderQueueList();
+    });
+    batchOpenBtn?.addEventListener('click', openBatchSignOffDialog);
 
     document.querySelectorAll('[data-specialty-preset]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1085,6 +1675,7 @@
       if (gradeSelect) gradeSelect.value = '';
       if (subjectSelect) subjectSelect.value = '';
       if (modelSelect) modelSelect.value = '';
+      if (semesterSelect) semesterSelect.value = '';
       if (statusSelect) statusSelect.value = 'all';
       if (searchInput) searchInput.value = '';
       syncModelSelectOptions();
@@ -1139,6 +1730,7 @@
 
   // ---------- Bootstrap ----------
   async function init() {
+    mountV8Enhancements();
     bindEvents();
     const savedSpec = readSavedSpecialty();
     if (specialtyInputEl && savedSpec) specialtyInputEl.value = savedSpec;

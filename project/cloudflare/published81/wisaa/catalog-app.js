@@ -2066,12 +2066,117 @@ schedulePromptPreview(chipText);
 chipsRow.append(chipBtn);
 });
 
+// V8 Segmented Creation Modes + Quick Count Presets (Clean, 0 clutter above fold on 390px)
+let selectedMode = "test";
+let selectedCount = 0;
+const MODE_OPTIONS = [
+  ["test", "اختبار", "مثال: نهائي إنجليزي خامس ف١ من ٢٠ سؤالًا"],
+  ["worksheet", "ورقة عمل", "مثال: ورقة عمل رياضيات سادس الكسور المتكافئة"],
+  ["performance", "مهمة أدائية", "مثال: مهمة أدائية علوم خامس مع سلّم تقدير"],
+  ["plan", "خطة علاجية", "مثال: خطة علاجية لغتي رابع ف١ للمهارات الأساسية"],
+  ["text", "من نص/صورة", "اضغط «جهّز مسودتي» لإلصاق نص أو إرفاق صورة كتاب مباشرة"],
+];
+const COUNT_OPTIONS = [
+  [10, "سريع ١٠"],
+  [20, "متوازن ٢٠"],
+  [30, "شامل ٣٠"],
+];
+
+const controlsStrip = el("div", "wh-v8-controls");
+const modePills = el("div", "wh-mode-pills");
+modePills.id = "wh-mode-pills";
+modePills.setAttribute("role", "group");
+modePills.setAttribute("aria-label", "نوع الإنشاء");
+MODE_OPTIONS.forEach(([id, label, ph]) => {
+  const b = el("button", "wh-mode-pill" + (id === selectedMode ? " is-on" : ""), label);
+  b.type = "button";
+  b.dataset.mode = id;
+  b.setAttribute("aria-pressed", String(id === selectedMode));
+  b.addEventListener("click", () => {
+    selectedMode = id;
+    setPressed(modePills, b);
+    input.placeholder = ph;
+    if (id === "text" && !String(input.value || "").trim()) {
+      submitBtn.textContent = "افتح إدخال النص/الصورة";
+    } else {
+      submitBtn.textContent = "جهّز مسودتي";
+    }
+  });
+  modePills.append(b);
+});
+
+const countPills = el("div", "wh-count-pills");
+countPills.id = "wh-count-pills";
+countPills.setAttribute("role", "group");
+countPills.setAttribute("aria-label", "قوالب العدد السريعة");
+COUNT_OPTIONS.forEach(([cnt, label]) => {
+  const b = el("button", "wh-count-pill", label);
+  b.type = "button";
+  b.dataset.count = String(cnt);
+  b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => {
+    if (selectedCount === cnt) {
+      selectedCount = 0;
+      b.classList.remove("is-on");
+      b.setAttribute("aria-pressed", "false");
+    } else {
+      selectedCount = cnt;
+      setPressed(countPills, b);
+    }
+  });
+  countPills.append(b);
+});
+controlsStrip.append(modePills, countPills);
+
+// V8 Quick-Recall Bar (Saved School Profile + Last 3 Presets from localStorage)
+const readSchoolProfile = () => {
+  const p = LS.get("wisaa_school_profile_v8", null);
+  return p && typeof p === "object" && (p.school || p.teacher || p.eduDir || p.principal) ? p : null;
+};
+const readRecentPresets = () => {
+  const arr = LS.get("wisaa_recent_presets_v8", []);
+  return Array.isArray(arr) ? arr.filter((x) => x && typeof x === "object" && (x.label || x.subject || x.prompt)).slice(0, 3) : [];
+};
+const savedProf = readSchoolProfile();
+const recentList = readRecentPresets();
+let quickRecallBar = null;
+if (savedProf || recentList.length) {
+  quickRecallBar = el("div", "wh-quick-recall");
+  quickRecallBar.id = "wh-quick-recall";
+  quickRecallBar.setAttribute("role", "region");
+  quickRecallBar.setAttribute("aria-label", "ملف مدرستي وآخر إعداداتي بنقرة واحدة");
+  if (savedProf) {
+    const profRow = el("div", "wh-qr-profile");
+    const profLabel = [savedProf.school, savedProf.teacher].filter(Boolean).join(" · ") || savedProf.eduDir || "كليشتك محفوظة";
+    profRow.append(
+      el("span", "wh-qr-badge", "ملف مدرستي محفوظ ✓"),
+      el("strong", "wh-qr-school", profLabel)
+    );
+    const profLink = el("a", "wh-qr-link", "إنشاء بكليشتي ←");
+    profLink.href = "/wisaa/create";
+    profRow.append(profLink);
+    quickRecallBar.append(profRow);
+  }
+  if (recentList.length) {
+    const recHead = el("span", "wh-qr-sub", "آخر إعداداتي (إعادة توليد بنقرة واحدة):");
+    const recRow = el("div", "wh-qr-presets");
+    recentList.forEach((item, idx) => {
+      const a = el("a", "wh-qr-preset", item.label || item.prompt || ("إعداد سابق " + AR(idx + 1)));
+      a.href = "/wisaa/create?recall=" + encodeURIComponent(String(idx));
+      a.dataset.recallIdx = String(idx);
+      recRow.append(a);
+    });
+    quickRecallBar.append(recHead, recRow);
+  }
+}
+
 const previewBox = el("div", "wh-ps-preview");
 previewBox.id = "wh-prompt-preview";
 previewBox.hidden = true;
 previewBox.setAttribute("aria-live", "polite");
 
-studio.append(headRow, form, chipsRow, previewBox);
+studio.append(headRow, form, controlsStrip, chipsRow, previewBox);
+if (quickRecallBar) studio.append(quickRecallBar);
 const headerTop = headerSec.querySelector(".wh-header-top");
 if (headerTop && headerTop.nextSibling) {
 if (resumeBanner) headerSec.insertBefore(resumeBanner, headerTop.nextSibling);
@@ -2193,7 +2298,12 @@ input.addEventListener("input", () => schedulePromptPreview(input.value));
 form.addEventListener("submit", (e) => {
 e.preventDefault();
 const q = String(input.value || "").trim();
-location.href = q ? ("/wisaa/create?prompt=" + encodeURIComponent(q)) : "/wisaa/create";
+const qsOut = new URLSearchParams();
+if (q) qsOut.set("prompt", q);
+if (selectedMode && selectedMode !== "test") qsOut.set("kind", selectedMode);
+if (selectedCount > 0) qsOut.set("count", String(selectedCount));
+const qStr = qsOut.toString();
+location.href = qStr ? ("/wisaa/create?" + qStr) : "/wisaa/create";
 });
 }
 }

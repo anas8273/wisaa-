@@ -12,6 +12,8 @@ DATA = { units: [], types: [], tracks: [] };
 var P = window.WisaaPaper;
 var STORE = "wisaa_create_v1";
 var PRINT_STORE = "wisaa_create_print_v1";
+var PROFILE_STORE = "wisaa_school_profile_v8";
+var RECENT_STORE = "wisaa_recent_presets_v8";
 var AR = "٠١٢٣٤٥٦٧٨٩";
 var NS = "http://www.w3.org/2000/svg";
 function ar(n) {
@@ -243,6 +245,9 @@ info: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0|M12 11v6|M12 7.5v.5",
 share: "M18 5a3 3 0 1 0 0 .01|M6 12a3 3 0 1 0 0 .01|M18 19a3 3 0 1 0 0 .01|M8.6 13.5l6.8 4|M15.4 6.5l-6.8 4",
 undo: "M9 14L4 9l5-5|M20 20v-7a4 4 0 0 0-4-4H4",
 shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z|M9 12l2 2 4-4",
+swap: "M17 2l4 4-4 4|M3 11v-1a4 4 0 0 1 4-4h14|M7 22l-4-4 4-4|M21 13v1a4 4 0 0 1-4 4H3",
+table: "M3 5h18v14H3z|M3 10h18|M9 5v14|M15 5v14",
+award: "M12 14a5.5 5.5 0 1 0 0-11a5.5 5.5 0 1 0 0 11|M8.5 13.5L7 21l5-2.8L17 21l-1.5-7.5",
 x: "M6 6l12 12|M18 6L6 18"
 };
 function icon(name, size) {
@@ -264,6 +269,7 @@ return h("span", { class: "cw-tile cw-tone-" + (tone || "teal"), "aria-hidden": 
 var KINDS = [
 { id: "test", icon: "test", tone: "teal", title: "اختبار", sub: "قصير أو نهائي — للطباعة أو الحل برابط", bullets: ["أسئلة من وحدات الصف ومهاراته", "ورقة PDF أو Word بترويسة سعودية رسمية", "ورقة التظليل (OMR) وحتى ٤ نماذج"] },
 { id: "worksheet", icon: "doc", tone: "sky", title: "ورقة عمل", sub: "تدريب صفي أو واجب منزلي", bullets: ["تدريب على المهارات التي تختارها", "أنواع متنوعة: اختيار، توصيل، أكمل الفراغ…", "تُطبع أو تُشارك برابط للطلاب"] },
+{ id: "performance", icon: "award", tone: "indigo", title: "مهمة أدائية", sub: "مهمة تقويمية تطبيقية مع سلّم تقدير", bullets: ["مهمة عملية مرتبطة بمهارات الصف والوحدة", "معايير تقويم واضحة وسلّم درجات متوازن", "جاهزة للطباعة A4 أو ملف Word قابل للتعديل"] },
 { id: "plan", icon: "target", tone: "rose", title: "أنشطة علاجية وإثرائية", sub: "حزمة دعم متدرّجة لمهارات الصف أو من نتائج نور", bullets: ["تدرّج ثلاثي: دعم، ممارسة، وإثراء", "موجّه جاهز وورقة قابلة للطباعة فورًا", "وربط مباشر مع «النتائج والخطط» لملفات نور"] },
 { id: "text", icon: "camera", tone: "amber", title: "أسئلة من نص أو صورة", sub: "من صفحة كتاب أو ورقة لديك — دون اختيار منهج", bullets: ["الصق نصًا أو أرفق صورة مرجعية", "لا حاجة لاختيار صف أو مادة", "أداة الذكاء تكتب الأسئلة منه"] }
 ];
@@ -368,9 +374,213 @@ contentVersionId: "",
 quickAiOpen: false,
 quickTopic: "",
 quickCount: 8,
-print: { exclude: {}, header: "saudi", template: "", border: true, sigTable: true, ministry: false, basmala: true, mirror: "detailed", clicheTemplate: "detailed", studentGender: "boys", staffGender: "male", keyStyle: "separate", previewMode: "student", logoDataUrl: "", colorTouched: false, gov1: "المملكة العربية السعودية", gov2: "", eduDir: "", eduOffice: "", school: "", teacher: "", principal: "", term: "", year: "١٤٤٨ هـ", round: "الدور الأول", day: "", period: "الأولى", duration: "٤٥ دقيقة", subject: "", grade: "", date: "", digits: "ar", font: "default", color: "bw", gradeTable: true, showExplain: false, studentInfo: true, omr: false, forms: 1, total: 20, formIdx: 0 },
+print: { exclude: {}, header: "saudi", template: "", border: true, sigTable: true, ministry: false, basmala: true, mirror: "detailed", clicheTemplate: "detailed", studentGender: "boys", staffGender: "male", keyStyle: "separate", previewMode: "student", logoDataUrl: "", colorTouched: false, gov1: "المملكة العربية السعودية", gov2: "", eduDir: "", eduOffice: "", school: "", teacher: "", principal: "", term: "", year: "١٤٤٨ هـ", round: "الدور الأول", day: "", period: "الأولى", duration: "٤٥ دقيقة", subject: "", grade: "", date: "", digits: "ar", font: "default", color: "bw", gradeTable: true, showExplain: false, studentInfo: true, omr: false, inkSaver: false, turnOverStyle: "auto", embeddedOmrStrip: false, includeSpecTable: true, forms: 1, total: 20, formIdx: 0 },
 saved: null
 };
+}
+var TURNOVER_OPTIONS = [
+  ["auto", "تلقائي حسب اللغة"],
+  ["ar_arrow", "يتبع ←"],
+  ["ar_flip", "اقلب الصفحة ←"],
+  ["en_turnover", "Turn over →"],
+  ["none", "بدون"]
+];
+function defaultSchoolProfile() {
+  return {
+    v: 8,
+    eduDir: "",
+    eduOffice: "",
+    school: "",
+    teacher: "",
+    principal: "",
+    autoFeminine: false,
+    staffGender: "male",
+    studentGender: "boys",
+    inkSaver: false,
+    turnOverStyle: "auto",
+    defaultTotal: 20,
+    embeddedOmrStrip: false,
+    includeSpecTable: true,
+    savedAt: 0
+  };
+}
+function readSchoolProfile() {
+  try {
+    var raw = localStorage.getItem(PROFILE_STORE);
+    if (!raw) return null;
+    var parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    var merged = Object.assign(defaultSchoolProfile(), parsed);
+    if (merged.autoFeminine) {
+      merged.staffGender = "female";
+      merged.studentGender = "girls";
+    }
+    return merged;
+  } catch (e) {
+    return null;
+  }
+}
+function hasSchoolProfileData(prof) {
+  if (!prof || typeof prof !== "object") return false;
+  return Boolean(
+    String(prof.school || "").trim() ||
+    String(prof.teacher || "").trim() ||
+    String(prof.eduDir || "").trim() ||
+    String(prof.principal || "").trim() ||
+    prof.autoFeminine ||
+    prof.inkSaver ||
+    prof.embeddedOmrStrip ||
+    (prof.turnOverStyle && prof.turnOverStyle !== "auto") ||
+    (Number(prof.defaultTotal) && Number(prof.defaultTotal) !== 20)
+  );
+}
+function writeSchoolProfile(prof) {
+  var clean = Object.assign(defaultSchoolProfile(), {
+    eduDir: String(prof.eduDir || "").trim().slice(0, 120),
+    eduOffice: String(prof.eduOffice || "").trim().slice(0, 120),
+    school: String(prof.school || "").trim().slice(0, 120),
+    teacher: String(prof.teacher || "").trim().slice(0, 120),
+    principal: String(prof.principal || "").trim().slice(0, 120),
+    autoFeminine: Boolean(prof.autoFeminine),
+    staffGender: prof.autoFeminine ? "female" : (prof.staffGender === "female" || prof.staffGender === "neutral" ? prof.staffGender : "male"),
+    studentGender: prof.autoFeminine ? "girls" : (prof.studentGender === "girls" || prof.studentGender === "neutral" ? prof.studentGender : "boys"),
+    inkSaver: Boolean(prof.inkSaver),
+    turnOverStyle: TURNOVER_OPTIONS.some(function(o) { return o[0] === prof.turnOverStyle; }) ? prof.turnOverStyle : "auto",
+    defaultTotal: Math.max(1, Math.min(200, round2(Number(prof.defaultTotal) || 20))),
+    embeddedOmrStrip: Boolean(prof.embeddedOmrStrip),
+    includeSpecTable: prof.includeSpecTable !== false,
+    savedAt: Date.now()
+  });
+  try { localStorage.setItem(PROFILE_STORE, JSON.stringify(clean)); } catch (e) {}
+  return clean;
+}
+function applySchoolProfileToPrint(targetState, forceOverwrite) {
+  var prof = readSchoolProfile();
+  if (!prof) return false;
+  var p = targetState.print;
+  if (!p) return false;
+  if (forceOverwrite || !p.eduDir) p.eduDir = prof.eduDir || "";
+  if (forceOverwrite || !p.eduOffice) p.eduOffice = prof.eduOffice || "";
+  if (forceOverwrite || !p.school) p.school = prof.school || "";
+  if (forceOverwrite || !p.teacher) p.teacher = prof.teacher || "";
+  if (forceOverwrite || !p.principal) p.principal = prof.principal || "";
+  p.ministry = false;
+  p.gov2 = "";
+  p.staffGender = prof.autoFeminine ? "female" : (prof.staffGender || "male");
+  p.studentGender = prof.autoFeminine ? "girls" : (prof.studentGender || "boys");
+  if (prof.autoFeminine) targetState.audience = "girls";
+  else if (forceOverwrite && targetState.audience === "girls") targetState.audience = "all";
+  p.inkSaver = Boolean(prof.inkSaver);
+  if (p.inkSaver) { p.color = "bw"; p.colorTouched = true; }
+  p.turnOverStyle = prof.turnOverStyle || "auto";
+  p.embeddedOmrStrip = Boolean(prof.embeddedOmrStrip);
+  p.includeSpecTable = prof.includeSpecTable !== false;
+  if (forceOverwrite || !targetState.items || !targetState.items.length) {
+    if (Number(prof.defaultTotal) >= 1) p.total = round2(Number(prof.defaultTotal));
+  }
+  return true;
+}
+function resetSchoolProfile(targetState) {
+  try { localStorage.removeItem(PROFILE_STORE); } catch (e) {}
+  if (targetState && targetState.print) {
+    var p = targetState.print;
+    p.eduDir = "";
+    p.eduOffice = "";
+    p.school = "";
+    p.teacher = "";
+    p.principal = "";
+    p.ministry = false;
+    p.gov2 = "";
+    p.staffGender = "male";
+    p.studentGender = "boys";
+    p.inkSaver = false;
+    p.turnOverStyle = "auto";
+    p.embeddedOmrStrip = false;
+    p.includeSpecTable = true;
+    p.total = (targetState.items && targetState.items.length) ? targetState.items.length : 20;
+  }
+}
+function readRecentPresets() {
+  try {
+    var raw = JSON.parse(localStorage.getItem(RECENT_STORE) || "[]");
+    return Array.isArray(raw) ? raw.filter(function(x) { return x && typeof x === "object"; }).slice(0, 3) : [];
+  } catch (e) {
+    return [];
+  }
+}
+function recordRecentPreset(extra) {
+  extra = extra || {};
+  var kId = extra.kind || S.kind || "test";
+  var gId = extra.gradeId || gradeId() || "";
+  var subj = extra.subject || S.subject || "";
+  if (!subj && !gId && kId !== "text") return;
+  var trm = Number(extra.term || S.term || 1);
+  var cnt = Number(extra.count || (S.items && S.items.length) || total() || 10);
+  var tot = Number(extra.total || (S.print && S.print.total) || cnt);
+  var kObj = KINDS.filter(function(k) { return k.id === kId; })[0];
+  var kLbl = kObj ? kObj.title : "اختبار";
+  var sLbl = extra.subjectAr || subjectLabel() || S.print.subject || "";
+  var gLbl = extra.gradeAr || gradeLabel() || S.print.grade || "";
+  var tLbl = trm === 2 ? "ف٢" : "ف١";
+  var labelParts = [kLbl, sLbl, gLbl, (gId || subj) ? tLbl : "", cnt ? ("(" + ar(cnt) + " سؤال)") : ""].filter(Boolean);
+  var entry = {
+    id: [kId, gId, subj, trm, cnt].join("|"),
+    label: labelParts.join(" — "),
+    kind: kId,
+    stage: extra.stage || S.stage || "",
+    grade: Number(extra.grade || S.grade || 0),
+    gradeId: gId,
+    subject: subj,
+    subjectAr: sLbl,
+    gradeAr: gLbl,
+    term: trm,
+    count: cnt,
+    total: round2(tot),
+    prompt: S.promptText || [kLbl, sLbl, gLbl, tLbl, "من " + ar(cnt) + " سؤالًا"].filter(Boolean).join(" "),
+    at: Date.now()
+  };
+  var list = readRecentPresets().filter(function(x) { return x.id !== entry.id; });
+  list.unshift(entry);
+  try { localStorage.setItem(RECENT_STORE, JSON.stringify(list.slice(0, 3))); } catch (e) {}
+}
+function applyRecentPreset(entry) {
+  if (!entry || typeof entry !== "object") return false;
+  S.kind = entry.kind || "test";
+  if (entry.gradeId) applyGradeIdToState(entry.gradeId, entry.stage || "");
+  else if (entry.stage) { S.stage = entry.stage; S.grade = Number(entry.grade) || 0; }
+  if (entry.subject && SUBJECTS.some(function(sb) { return sb.id === entry.subject; })) S.subject = entry.subject;
+  S.term = entry.term === 2 ? 2 : 1;
+  var cnt = Math.max(4, Math.min(60, Number(entry.count) || 10));
+  S.aiChooses = false;
+  S.groups = { mcq: [{ skill: "", count: cnt }] };
+  S.print.total = round2(Number(entry.total) || cnt);
+  if (S.grade) S.print.grade = gradeLabel();
+  if (S.subject) S.print.subject = subjectLabel();
+  S.print.term = termLabel();
+  S.promptText = entry.prompt || "";
+  S.title = defaultTitle();
+  S.phase = 1;
+  S.step = S.kind === "text" ? "source" : "final";
+  save();
+  return true;
+}
+function distributeHalfStepPoints(items, targetTotal) {
+  var n = Array.isArray(items) ? items.length : 0;
+  if (!n) return [];
+  var tgt = round2(Number(targetTotal));
+  if (!Number.isFinite(tgt) || tgt <= 0) tgt = n;
+  var halfUnits = Math.round(tgt * 2);
+  if (Math.abs(halfUnits / 2 - tgt) < 0.001 && halfUnits >= n) {
+    var baseUnits = Math.floor(halfUnits / n);
+    var remUnits = halfUnits - baseUnits * n;
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var u = i >= n - remUnits ? baseUnits + 1 : baseUnits;
+      out.push(round2(u / 2));
+    }
+    return out;
+  }
+  return distributeTotalPoints(items, tgt);
 }
 function round2(n) {
 return Math.round(Number(n) * 100) / 100;
@@ -623,10 +833,17 @@ return q && typeof q.sourceRef === "string" && q.sourceRef.indexOf("catalog:") =
 });
 }
 var S = fresh();
+var hadStoredDraft = false;
 try {
 var stored = JSON.parse(sessionStorage.getItem(STORE) || localStorage.getItem("wisaa_create_v1") || "null");
-if (stored && stored.v === 1) S = Object.assign(fresh(), stored, { print: Object.assign(fresh().print, stored.print || {}) });
+if (stored && stored.v === 1) {
+S = Object.assign(fresh(), stored, { print: Object.assign(fresh().print, stored.print || {}) });
+hadStoredDraft = true;
+}
 } catch (e) {
+}
+if (!hadStoredDraft && !(new URLSearchParams(location.search).get("template") === "1")) {
+applySchoolProfileToPrint(S, false);
 }
 try {
 var bpRaw = sessionStorage.getItem("wisaa_blueprint_generated_v1");
@@ -1120,7 +1337,7 @@ var L = [];
 var k = kindObj();
 L.push("");
 L.push("تفاصيل إضافية من المعلم:");
-if (k) L.push("- نوع الورقة: " + (S.kind === "worksheet" ? "ورقة عمل تدريبية (لغة مشجعة وتدرّج في الصعوبة)" : S.kind === "plan" ? "أنشطة علاجية وإثرائية متدرّجة (دعم، ممارسة، وإثراء)" : S.kind === "test" ? "اختبار (لغة رسمية واضحة)" : "أسئلة من نص أو صورة"));
+if (k) L.push("- نوع الورقة: " + (S.kind === "worksheet" ? "ورقة عمل تدريبية (لغة مشجعة وتدرّج في الصعوبة)" : S.kind === "performance" ? "مهمة أدائية تطبيقية تتضمن خطوات تنفيذ ومعايير سلّم تقدير (rubric) واضحة" : S.kind === "plan" ? "أنشطة علاجية وإثرائية متدرّجة (دعم، ممارسة، وإثراء)" : S.kind === "test" ? "اختبار (لغة رسمية واضحة)" : "أسئلة من نص أو صورة"));
 if (S.kind !== "text" && S.term) L.push("- الفصل الدراسي: " + termLabel());
 if (S.kind !== "text") {
 var su = selectedUnits();
@@ -1332,7 +1549,8 @@ var createDetail = {
 phase: S.phase, step: S.step, kind: S.kind, kindTitle: (kindObj() || {}).title || "",
 stageTitle: (stageObj() || {}).title || "", gradeLabel: S.print.grade || gradeLabel(), termLabel: termLabel(),
 subjectLabel: S.print.subject || subjectLabel(), units: selectedUnits().map(function(u) { return u.title; }),
-extraTopic: (S.extraTopic || S.topic || "").trim(), total: total(),
+extraTopic: (S.extraTopic || S.topic || "").trim(), total: total(), totalPoints: Number(S.print.total) || weightedTotalPoints() || 20,
+school: S.print.school || "", duration: S.print.duration || "",
 types: activeTypes().map(function(id) { return { title: (TYPES[id] || {}).nameAr || id, count: countOf(id) }; }),
 itemsCount: S.items.length,
 contentVersionId: S.contentVersionId || "",
@@ -1464,6 +1682,7 @@ if (!(await uiConfirm("ستُمسح كل اختياراتك وأسئلتك في 
 var t = S.trackId;
 S = fresh();
 S.trackId = t;
+applySchoolProfileToPrint(S, false);
 tempImage = "";
 tempLogo = "";
 promptCache = { sig: "", text: "" };
@@ -1544,6 +1763,14 @@ s.appendChild(svgNode("rect", { x: "74", y: "27", width: "94", height: "4", rx: 
 s.appendChild(svgNode("line", { x1: "24", y1: "31", x2: "66", y2: "31", stroke: "var(--w-teal)", "stroke-width": "1.4", "stroke-dasharray": "3 2" }));
 s.appendChild(svgNode("line", { x1: "24", y1: "42", x2: "168", y2: "42", stroke: "var(--cw-sch-line, rgba(17,24,28,.22))", "stroke-width": "1", "stroke-dasharray": "4 3" }));
 s.appendChild(svgNode("line", { x1: "54", y1: "51", x2: "168", y2: "51", stroke: "var(--cw-sch-line, rgba(17,24,28,.22))", "stroke-width": "1", "stroke-dasharray": "4 3" }));
+} else if (id === "performance") {
+s.appendChild(svgNode("rect", { x: "16", y: "7", width: "160", height: "54", rx: "5", fill: "var(--cw-sch-paper, #ffffff)", stroke: "var(--cw-sch-strong, rgba(17,24,28,.22))", "stroke-width": "1.1" }));
+s.appendChild(svgNode("rect", { x: "106", y: "14", width: "62", height: "6", rx: "3", fill: "var(--w-teal)" }));
+s.appendChild(svgNode("circle", { cx: "36", cy: "22", r: "8", fill: "var(--cw-sch-soft, #eff6ff)", stroke: "var(--w-teal)", "stroke-width": "1.2" }));
+s.appendChild(svgNode("path", { d: "M33 22l2 2 4-4", stroke: "var(--w-teal)", "stroke-width": "1.6", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+s.appendChild(svgNode("rect", { x: "60", y: "28", width: "108", height: "7", rx: "2", fill: "var(--cw-sch-back, #efece6)" }));
+s.appendChild(svgNode("rect", { x: "60", y: "39", width: "108", height: "7", rx: "2", fill: "var(--cw-sch-soft, #eff6ff)" }));
+s.appendChild(svgNode("rect", { x: "60", y: "50", width: "108", height: "6", rx: "2", fill: "var(--cw-sch-back, #efece6)" }));
 } else if (id === "plan") {
 s.appendChild(svgNode("rect", { x: "16", y: "7", width: "160", height: "54", rx: "5", fill: "var(--cw-sch-paper, #ffffff)", stroke: "var(--cw-sch-strong, rgba(17,24,28,.22))", "stroke-width": "1.1" }));
 s.appendChild(svgNode("rect", { x: "26", y: "16", width: "140", height: "9", rx: "4.5", fill: "var(--cw-sch-back, #efece6)" }));
@@ -1696,6 +1923,7 @@ S.genNote = resDeficit > 0
 ? ("المطلوب " + ar(resReq) + " | المتاح " + ar(items.length) + " | العجز " + ar(resDeficit) + " — مسودة جزئية دون حشو (٤ نماذج أ–د جاهزة للمراجعة).")
 : ("تم التجميع الفوري من بنك وِساع (" + nQuestions(S.items.length) + ") مع ٤ نماذج (أ–د) جاهزة للطباعة A4.");
 onContentMutated();
+recordRecentPreset({ kind: S.kind, gradeId: resGradeId, subject: resSubj, term: S.term, count: S.items.length, total: S.print.total, gradeAr: resolvedGradeAr, subjectAr: resolvedSubjAr });
 await accountReady;
 if (signedIn === true) {
 await hydrateBankKeys();
@@ -1807,6 +2035,7 @@ S.bankMeta = null;
 S.genSource = r.data && r.data.source || "ai";
 S.genNote = r.data && r.data.note || "تم التوليد داخل وِساع — راجع الأسئلة ويمكنك تعديل أي سؤال فورًا.";
 onContentMutated();
+recordRecentPreset({ kind: S.kind, gradeId: gradeId(), subject: S.subject, term: S.term, count: S.items.length, total: S.print.total });
 if (!S.title) S.title = reqTopic && !subjectLabel() ? "اختبار — " + reqTopic.slice(0, 60) : defaultTitle();
 S.phase = 2;
 rerender(true);
@@ -2112,6 +2341,148 @@ if (statusEl) showInlineStatus(statusEl, "تعذر تحليل الوصف حال�
 return null;
 }
 }
+function buildSchoolProfileCard(opts) {
+opts = opts || {};
+var prof = readSchoolProfile() || defaultSchoolProfile();
+var hasProf = hasSchoolProfileData(prof);
+var cur = {
+  eduDir: (opts.syncFromCurrent ? S.print.eduDir : prof.eduDir) || S.print.eduDir || "",
+  eduOffice: (opts.syncFromCurrent ? S.print.eduOffice : prof.eduOffice) || S.print.eduOffice || "",
+  school: (opts.syncFromCurrent ? S.print.school : prof.school) || S.print.school || "",
+  teacher: (opts.syncFromCurrent ? S.print.teacher : prof.teacher) || S.print.teacher || "",
+  principal: (opts.syncFromCurrent ? S.print.principal : prof.principal) || S.print.principal || "",
+  autoFeminine: prof.autoFeminine || S.print.staffGender === "female",
+  inkSaver: prof.inkSaver || Boolean(S.print.inkSaver),
+  turnOverStyle: prof.turnOverStyle || S.print.turnOverStyle || "auto",
+  defaultTotal: Number(prof.defaultTotal) || Number(S.print.total) || 20,
+  embeddedOmrStrip: prof.embeddedOmrStrip || Boolean(S.print.embeddedOmrStrip),
+  includeSpecTable: prof.includeSpecTable !== false && S.print.includeSpecTable !== false
+};
+var det = h("details", { class: "cw-card cw-card--flat cw-profile-det", id: opts.id || "cw-school-profile-card" });
+if (opts.open) det.open = true;
+var sumMeta = hasProf
+  ? ([prof.school, prof.teacher, prof.eduDir].filter(Boolean).join(" · ") || "مفعّل ومخزّن محليًا")
+  : "احفظ كليشتك مرة واحدة لتعبئة كل اختبار تلقائيًا (بلا افتراضي مُجبر)";
+det.appendChild(h("summary", { class: "cw-profile-sum" },
+  tile("school", hasProf ? "emerald" : "teal", 18),
+  h("span", { class: "cw-opt-body" },
+    h("strong", { class: "cw-opt-title", text: "ملف مدرستي وكليشتي المحفوظة" }),
+    h("span", { class: "cw-opt-sub", id: (opts.id || "cw-school-profile-card") + "-meta", text: sumMeta })
+  ),
+  hasProf ? h("span", { class: "cw-badge cw-badge--teal", text: "محفوظ ✓" }) : null,
+  icon("down", 14)
+));
+var body = h("div", { class: "cw-profile-body" });
+var status = h("p", { class: "cw-alert", id: (opts.id || "cw-school-profile-card") + "-status", hidden: true, role: "status" });
+
+var teacherLbl = h("label", { class: "cw-label", for: "cw-prof-teacher", text: cur.autoFeminine ? "اسم المعلمة" : "اسم المعلم" });
+var principalLbl = h("label", { class: "cw-label", for: "cw-prof-principal", text: cur.autoFeminine ? "مديرة المدرسة" : "مدير المدرسة" });
+
+var eduDirIn = h("input", { class: "cw-input", id: "cw-prof-edudir", type: "text", maxlength: "120", value: cur.eduDir, placeholder: "مثال: الإدارة العامة للتعليم بمنطقة الرياض" });
+var eduOfficeIn = h("input", { class: "cw-input", id: "cw-prof-eduoffice", type: "text", maxlength: "120", value: cur.eduOffice, placeholder: "مكتب التعليم (اختياري)" });
+var schoolIn = h("input", { class: "cw-input", id: "cw-prof-school", type: "text", maxlength: "120", value: cur.school, placeholder: "مثال: متوسطة الملك خالد" });
+var teacherIn = h("input", { class: "cw-input", id: "cw-prof-teacher", type: "text", maxlength: "120", value: cur.teacher, placeholder: cur.autoFeminine ? "مثال: أ. نورة السبيعي" : "مثال: أ. سعد الحربي" });
+var principalIn = h("input", { class: "cw-input", id: "cw-prof-principal", type: "text", maxlength: "120", value: cur.principal, placeholder: "اختياري" });
+var totalIn = h("input", { class: "cw-input cw-input--num", id: "cw-prof-total", type: "number", min: "1", max: "200", step: "0.5", value: String(cur.defaultTotal) });
+var turnSel = h("select", { class: "cw-input", id: "cw-prof-turnover", "aria-label": "نمط اقلب الصفحة الافتراضي" },
+  TURNOVER_OPTIONS.map(function(o) {
+    var opt = h("option", { value: o[0], text: o[1] });
+    if (o[0] === cur.turnOverStyle) opt.selected = true;
+    return opt;
+  })
+);
+var femVal = cur.autoFeminine;
+var inkVal = cur.inkSaver;
+var omrStripVal = cur.embeddedOmrStrip;
+var specVal = cur.includeSpecTable;
+
+var grid = h("div", { class: "cw-grid-2" },
+  h("div", { class: "cw-field" }, h("label", { class: "cw-label", for: "cw-prof-edudir", text: "إدارة التعليم" }), eduDirIn),
+  h("div", { class: "cw-field" }, h("label", { class: "cw-label", for: "cw-prof-eduoffice", text: "مكتب التعليم (اختياري)" }), eduOfficeIn),
+  h("div", { class: "cw-field" }, h("label", { class: "cw-label", for: "cw-prof-school", text: "اسم المدرسة" }), schoolIn),
+  h("div", { class: "cw-field" }, teacherLbl, teacherIn),
+  h("div", { class: "cw-field" }, principalLbl, principalIn),
+  h("div", { class: "cw-field" }, h("label", { class: "cw-label", for: "cw-prof-total", text: "الدرجة الكلية الافتراضية" }), totalIn),
+  h("div", { class: "cw-field" }, h("label", { class: "cw-label", for: "cw-prof-turnover", text: "نمط «اقلب الصفحة»" }), turnSel)
+);
+var toggles = h("div", { class: "cw-profile-toggles" },
+  toggle("تأنيث تلقائي للمسميات (المعلمة / المديرة / الطالبة)", femVal, function(v) {
+    femVal = v;
+    teacherLbl.textContent = v ? "اسم المعلمة" : "اسم المعلم";
+    principalLbl.textContent = v ? "مديرة المدرسة" : "مدير المدرسة";
+    teacherIn.placeholder = v ? "مثال: أ. نورة السبيعي" : "مثال: أ. سعد الحربي";
+  }, "cw-prof-fem"),
+  toggle("توفير الحبر (أبيض وأسود عالي التباين)", inkVal, function(v) { inkVal = v; }, "cw-prof-ink"),
+  toggle("شريط تظليل OMR مدمج أسفل الورقة", omrStripVal, function(v) { omrStripVal = v; }, "cw-prof-omr-strip"),
+  toggle("إرفاق جدول المواصفات بنسخة المعلم", specVal, function(v) { specVal = v; }, "cw-prof-spec")
+);
+var actions = h("div", { class: "cw-row" },
+  h("button", { type: "button", class: "cw-btn cw-btn--main cw-btn--sm", id: "cw-profile-save-btn", onclick: function() {
+    var savedP = writeSchoolProfile({
+      eduDir: eduDirIn.value,
+      eduOffice: eduOfficeIn.value,
+      school: schoolIn.value,
+      teacher: teacherIn.value,
+      principal: principalIn.value,
+      autoFeminine: femVal,
+      inkSaver: inkVal,
+      turnOverStyle: turnSel.value,
+      defaultTotal: Number(totalIn.value) || 20,
+      embeddedOmrStrip: omrStripVal,
+      includeSpecTable: specVal
+    });
+    applySchoolProfileToPrint(S, true);
+    save();
+    showInlineStatus(status, "تم حفظ ملف مدرستي وتطبيقه على الورقة الحالية ✓ (" + ([savedP.school, savedP.teacher].filter(Boolean).join(" · ") || "إعدادات الطباعة المحفوظة") + ")", false);
+    if (S.phase === 3) refreshPreview();
+    renderChrome();
+    var deskSchool = document.querySelector("#cw-desk-inline-bar input[type='text']");
+    if (deskSchool) deskSchool.value = S.print.school || "";
+  } }, icon("save", 16), "حفظ ملف مدرستي وتطبيقه"),
+  h("button", { type: "button", class: "cw-btn cw-btn--sm", id: "cw-profile-reset-btn", onclick: function() {
+    resetSchoolProfile(S);
+    eduDirIn.value = "";
+    eduOfficeIn.value = "";
+    schoolIn.value = "";
+    teacherIn.value = "";
+    principalIn.value = "";
+    totalIn.value = "20";
+    turnSel.value = "auto";
+    femVal = false;
+    inkVal = false;
+    omrStripVal = false;
+    specVal = true;
+    save();
+    rerender(false);
+  } }, icon("trash", 15), "إعادة تعيين الملف")
+);
+add(body, [grid, toggles, actions, status]);
+det.appendChild(body);
+return det;
+}
+
+function buildRecentPresetsStrip() {
+var list = readRecentPresets();
+if (!list.length) return null;
+return h("section", { class: "cw-card cw-card--flat cw-recent-strip", id: "cw-recent-presets", "aria-label": "آخر ٣ إعدادات وإعادة التوليد السريعة" },
+  h("div", { class: "cw-recent-head" },
+    h("strong", { class: "cw-label", text: "آخر إعداداتي (بنقرة واحدة):" }),
+    h("span", { class: "cw-hint", text: "عُد فورًا لنفس الصف والمادة والفصل" })
+  ),
+  h("div", { class: "cw-recent-pills" }, list.map(function(entry, idx) {
+    return h("button", {
+      type: "button",
+      class: "cw-chip cw-recent-pill",
+      "data-recall-idx": String(idx),
+      onclick: function() {
+        applyRecentPreset(entry);
+        rerender(true);
+      }
+    }, icon("bolt", 14), h("span", { text: entry.label || entry.prompt || ("إعداد " + ar(idx + 1)) }));
+  }))
+);
+}
+
 var VIEWS = {
 kind: function() {
 var wrap = h("div", { class: "cw-view" });
@@ -2143,6 +2514,57 @@ applyPromptIntent(promptInp.value, promptStatus, promptParsedBox);
 promptInp,
 h("button", { type: "submit", class: "cw-btn cw-btn--main cw-prompt-submit", id: "cw-quick-prompt-go" }, icon("spark", 16), "جهّز مسودتي")
 );
+var quickModeBar = h("div", { class: "cw-v8-mode-bar", id: "cw-v8-quick-modes", role: "group", "aria-label": "أوضاع الإنشاء السريعة" },
+  [
+    ["test", "اختبار"],
+    ["worksheet", "ورقة عمل"],
+    ["performance", "مهمة أدائية"],
+    ["plan", "خطة علاجية"],
+    ["text", "من نص/صورة"]
+  ].map(function(m) {
+    var on = (S.kind || "test") === m[0];
+    return h("button", {
+      type: "button",
+      class: "cw-mode-pill" + (on ? " is-on" : ""),
+      "data-quick-kind": m[0],
+      "aria-pressed": on ? "true" : "false",
+      onclick: function() {
+        S.kind = m[0];
+        if (m[0] === "text") {
+          S.print.grade = "";
+          S.print.subject = "";
+          S.step = "source";
+          rerender(true);
+          return;
+        }
+        rerender(false);
+      }
+    }, m[1]);
+  })
+);
+var quickCountBar = h("div", { class: "cw-v8-count-bar", id: "cw-v8-quick-counts", role: "group", "aria-label": "قوالب العدد السريعة" },
+  [
+    ["quick", 10, "سريع ١٠"],
+    ["balanced", 20, "متوازن ٢٠"],
+    ["full", 30, "شامل ٣٠"]
+  ].map(function(c) {
+    var on = !S.aiChooses && (S.preset === c[0] || total() === c[1]);
+    return h("button", {
+      type: "button",
+      class: "cw-count-pill" + (on ? " is-on" : ""),
+      "data-quick-count": String(c[1]),
+      "aria-pressed": on ? "true" : "false",
+      onclick: function() {
+        S.aiChooses = false;
+        S.preset = c[0];
+        S.groups = { mcq: [{ skill: "", count: c[1] }] };
+        S.print.total = c[1];
+        if (!S.kind) S.kind = "test";
+        rerender(false);
+      }
+    }, c[2]);
+  })
+);
 var promptChips = h("div", { class: "cw-chips cw-prompt-chips", role: "group", "aria-label": "أمثلة سريعة" },
 ["نهائي إنجليزي خامس ف١ من ٤٠", "رياضيات سادس ٢٠ سؤال", "اختبار قصير لغتي رابع", "مركزي علوم ثالث متوسط"].map(function(ex) {
 return h("button", { type: "button", class: "cw-chip", onclick: function() {
@@ -2172,10 +2594,14 @@ go("types");
 }, icon("sliders", 15), "أو حدّد الأنواع والأعداد")
 ),
 promptForm,
+h("div", { class: "cw-v8-quick-row" }, quickModeBar, quickCountBar),
 promptChips,
 promptStatus,
 promptParsedBox
 ));
+var recentStrip = buildRecentPresetsStrip();
+if (recentStrip) wrap.appendChild(recentStrip);
+wrap.appendChild(buildSchoolProfileCard({ id: "cw-school-profile-card", open: false }));
 var instantStatus = h("p", { class: "cw-alert", id: "cw-instant-status", hidden: true, role: "status" });
 var quickDrawer = h("div", { class: "cw-quick-ai-drawer", id: "cw-quick-ai-drawer", hidden: !S.quickAiOpen });
 var quickInp = h("textarea", {
@@ -3318,10 +3744,502 @@ if (S.parsed || S.items.length) wrap.appendChild(resultsSection());
 return wrap;
 }
 function defaultTitle() {
-var k = S.kind === "worksheet" ? "ورقة عمل" : S.kind === "plan" ? "أنشطة علاجية وإثرائية" : "اختبار";
+var k = S.kind === "worksheet" ? "ورقة عمل" : S.kind === "performance" ? "مهمة أدائية" : S.kind === "plan" ? "أنشطة علاجية وإثرائية" : "اختبار";
 if (S.kind === "text") return "أسئلة على النص";
 if (isNonSchoolTrack()) return [k, trackName()].filter(Boolean).join(" — ");
 return [k, subjectLabel(), gradeLabel()].filter(Boolean).join(" — ");
+}
+var BLOOM_LEVELS = [
+  { id: "remember", ar: "تذكر" },
+  { id: "understand", ar: "فهم" },
+  { id: "apply", ar: "تطبيق" },
+  { id: "analyze", ar: "تحليل" }
+];
+var FIXED_OPT_RE = /جميع ما سبق|كل ما سبق|كل ما ذكر|لا شيء مما|كلاهما|all of the above|none of the above/i;
+function classifyBloomLevel(q) {
+  var raw = String((q && (q.bloom || q.cognitiveLevel || q.bloomLevel)) || "").toLowerCase().trim();
+  if (raw === "remember" || raw === "knowledge" || raw === "تذكر" || raw === "معرفة") return "remember";
+  if (raw === "understand" || raw === "comprehension" || raw === "فهم" || raw === "استيعاب") return "understand";
+  if (raw === "apply" || raw === "application" || raw === "تطبيق") return "apply";
+  if (raw === "analyze" || raw === "analysis" || raw === "evaluate" || raw === "create" || raw === "تحليل" || raw === "تقويم" || raw === "استدلال") return "analyze";
+  var txt = String((q && (q.stem || q.q)) || "") + " " + String((q && q.skillId) || "");
+  if (/حلّل|حلل|برهن|استنتج العلاقة|قوّم|أيهما أدق|السبب الرئيس|نقد|تقييم|analyz|evaluat|infer|prove|compare and contrast/i.test(txt)) return "analyze";
+  if (/احسب|أوجد|اوجد|ما ناتج|حل المعادلة|طبّق|استخدم|كم يساوي|قيمة س|مساحة|محيط|حجم|calculate|solve|compute|apply|find the value/i.test(txt)) return "apply";
+  if (/فسّر|فسر|علّل|علل|لماذا|قارن|ما الفكرة|ما المقصود|يُفهم|الفرق بين|explain|why|describe|summarize|meaning|main idea|according to/i.test(txt)) return "understand";
+  if (/اذكر|عرّف|عرف|سمّ|ما تعريف|متى|أين|من هو|أي مما يلي يُعد|who|when|where|define|identify|name the/i.test(txt)) return "remember";
+  var diff = String((q && q.difficulty) || "").toLowerCase();
+  if (diff === "hard" || diff === "high") return "analyze";
+  if (diff === "easy" || diff === "low") return "remember";
+  return q && (q.type === "numeric" || q.type === "matching" || q.type === "fill_blank") ? "apply" : "understand";
+}
+function computeTableOfSpecifications(items, targetTotal) {
+  var list = Array.isArray(items) ? items : [];
+  var pts = resolvedItemPoints(list, targetTotal);
+  var totalMarks = round2(pts.reduce(function(acc, p) { return acc + (Number(p) || 0); }, 0));
+  var map = {};
+  var order = [];
+  list.forEach(function(q, idx) {
+    var unitName = String((q && (q.unit || q.skillId)) || "").trim() || "مهارات عامة";
+    if (!map[unitName]) {
+      map[unitName] = { unit: unitName, remember: 0, understand: 0, apply: 0, analyze: 0, count: 0, weightPct: 0, marks: 0 };
+      order.push(unitName);
+    }
+    var bl = classifyBloomLevel(q);
+    map[unitName][bl] += 1;
+    map[unitName].count += 1;
+    map[unitName].marks = round2(map[unitName].marks + (Number(pts[idx]) || 0));
+  });
+  var rows = order.map(function(u) { return map[u]; });
+  var totalCount = list.length;
+  if (rows.length && totalCount > 0) {
+    var rawPcts = rows.map(function(r) {
+      var exact = totalMarks > 0 ? (r.marks / totalMarks) * 100 : (r.count / totalCount) * 100;
+      var floored = Math.floor(exact * 10) / 10;
+      return { row: r, floored: floored, frac: exact - floored };
+    });
+    var sumFl = round2(rawPcts.reduce(function(acc, x) { return acc + x.floored; }, 0));
+    var remTenths = Math.round((100 - sumFl) * 10);
+    rawPcts.slice().sort(function(a, b) { return b.frac - a.frac; }).forEach(function(x, i) {
+      x.row.weightPct = round2(x.floored + (i < remTenths ? 0.1 : 0));
+    });
+  }
+  var totals = { remember: 0, understand: 0, apply: 0, analyze: 0, count: 0, weightPct: 0, marks: 0 };
+  rows.forEach(function(r) {
+    totals.remember += r.remember;
+    totals.understand += r.understand;
+    totals.apply += r.apply;
+    totals.analyze += r.analyze;
+    totals.count += r.count;
+    totals.weightPct = round2(totals.weightPct + r.weightPct);
+    totals.marks = round2(totals.marks + r.marks);
+  });
+  return { rows: rows, totals: totals, totalMarks: totalMarks };
+}
+function analyzeQualityAndKeys(items) {
+  var list = Array.isArray(items) ? items : [];
+  var isEn = list.length > 0 && list.filter(function(q) { return isLatinDominant(q && q.stem); }).length >= Math.ceil(list.length / 2);
+  var lets = isEn ? ["A", "B", "C", "D"] : ["أ", "ب", "ج", "د"];
+  var counts = [0, 0, 0, 0];
+  var seq = [];
+  var guestHiddenCount = 0;
+  list.forEach(function(q) {
+    if (!q || typeof q !== "object") return;
+    if (q.type === "true_false") return;
+    var opts = Array.isArray(q.options) ? q.options : [];
+    if (opts.length < 2) return;
+    var kis = P && typeof P.keyIndexes === "function" ? P.keyIndexes(q) : [];
+    if (kis.length === 1 && kis[0] >= 0 && kis[0] < 4) {
+      counts[kis[0]] += 1;
+      seq.push(kis[0]);
+    } else if (!signedIn && S.bankAssembled && q.sourceRef && q.sourceRef.indexOf("catalog:") === 0 && !q.answerKey) {
+      guestHiddenCount += 1;
+    }
+  });
+  var totalChecked = seq.length;
+  var maxCount = 0;
+  var maxIdx = -1;
+  counts.forEach(function(c, i) {
+    if (c > maxCount) { maxCount = c; maxIdx = i; }
+  });
+  var maxRatio = totalChecked > 0 ? maxCount / totalChecked : 0;
+  var isSkewed = totalChecked >= 4 && maxRatio > 0.45;
+  var maxRun = 0, curRun = 0, prev = -1;
+  seq.forEach(function(v) {
+    if (v === prev) curRun += 1;
+    else { curRun = 1; prev = v; }
+    if (curRun > maxRun) maxRun = curRun;
+  });
+  var cyclicReason = "";
+  if (maxRun >= 3) {
+    cyclicReason = "تتابع " + ar(maxRun) + " إجابات متطابقة متتالية";
+  }
+  if (!cyclicReason && seq.length >= 4) {
+    var stepPlus = 1, stepMinus = 1;
+    for (var i = 1; i < seq.length; i++) {
+      if ((seq[i - 1] + 1) % 4 === seq[i]) stepPlus += 1; else stepPlus = 1;
+      if ((seq[i - 1] + 3) % 4 === seq[i]) stepMinus += 1; else stepMinus = 1;
+      if (stepPlus >= 4 || stepMinus >= 4) {
+        cyclicReason = "نمط دوري متسلسل (أ→ب→ج→د)";
+        break;
+      }
+    }
+  }
+  if (!cyclicReason && seq.length >= 4) {
+    for (var pLen = 2; pLen <= 4 && !cyclicReason; pLen++) {
+      if (seq.length < Math.max(4, pLen * 2)) continue;
+      for (var start = 0; start <= seq.length - Math.max(4, pLen * 2); start++) {
+        var span = Math.max(4, pLen * 2);
+        var periodic = true;
+        for (var k = pLen; k < span; k++) {
+          if (seq[start + k] !== seq[start + (k % pLen)]) { periodic = false; break; }
+        }
+        if (periodic) {
+          cyclicReason = "تكرار دوري منتظم كل " + ar(pLen) + " أسئلة";
+          break;
+        }
+      }
+    }
+  }
+  var isCyclic = Boolean(cyclicReason);
+  var distText = lets.map(function(l, i) { return l + "(" + ar(counts[i]) + ")"; }).join(" ");
+  var warnParts = [];
+  if (isCyclic) warnParts.push(cyclicReason);
+  if (isSkewed) warnParts.push("انحياز " + ar(Math.round(maxRatio * 100)) + "٪ للحرف (" + lets[maxIdx] + ")");
+  var statusTone = totalChecked === 0 ? "neutral" : (isCyclic || isSkewed ? "warn" : "ok");
+  var summaryText = totalChecked === 0
+    ? (guestHiddenCount > 0 ? "توزيع المفاتيح محمي للبنك حتى تسجيل الدخول (مضبوط ضد التكرار الدوري)" : "لا توجد فقرات اختيار من متعدد بمفاتيح محددة بعد")
+    : (statusTone === "ok"
+      ? ("توزيع المفاتيح: " + distText + " · ضد التكرار الدوري ✓")
+      : ("توزيع المفاتيح: " + distText + " · تنبيه: " + warnParts.join(" + ")));
+  return {
+    totalChecked: totalChecked,
+    counts: counts,
+    letters: lets,
+    maxRatio: maxRatio,
+    maxIdx: maxIdx,
+    maxRun: maxRun,
+    isSkewed: isSkewed,
+    isCyclic: isCyclic,
+    cyclicReason: cyclicReason,
+    isBalanced: statusTone === "ok",
+    statusTone: statusTone,
+    summaryText: summaryText,
+    warningText: warnParts.join(" — ")
+  };
+}
+function autoRebalanceOptions() {
+  var items = includedItems();
+  var eligible = items.filter(function(q) {
+    if (!q || q.type === "true_false") return false;
+    var opts = Array.isArray(q.options) ? q.options : [];
+    if (opts.length !== 4) return false;
+    if (opts.some(function(o) { return FIXED_OPT_RE.test(String(o && o.text || "")); })) return false;
+    return P && typeof P.keyIndexes === "function" && P.keyIndexes(q).length === 1;
+  });
+  if (!eligible.length) return false;
+  nlUndoStack.push({ items: JSON.parse(JSON.stringify(S.items)), total: S.print.total, forms: S.print.forms });
+  if (nlUndoStack.length > 10) nlUndoStack.shift();
+  // Build balanced anti-cyclic target slots (0..3) with no adjacent repeat, no period-2/3/4 repeats, and no 4-step +1/-1 cycles
+  var n = eligible.length;
+  var quotas = [0, 0, 0, 0];
+  for (var i = 0; i < n; i++) quotas[i % 4] += 1;
+  var targets = [];
+  var pref = [0, 2, 1, 3, 1, 0, 3, 2, 3, 1, 0, 2];
+  for (var pos = 0; pos < n; pos++) {
+    var best = -1, bestScore = -1e9;
+    for (var cand = 0; cand < 4; cand++) {
+      if (quotas[cand] <= 0) continue;
+      var sc = quotas[cand] * 12;
+      var prev1 = pos >= 1 ? targets[pos - 1] : -1;
+      var prev2 = pos >= 2 ? targets[pos - 2] : -1;
+      var prev3 = pos >= 3 ? targets[pos - 3] : -1;
+      var prev4 = pos >= 4 ? targets[pos - 4] : -1;
+      // Hard avoid adjacent repeats
+      if (cand === prev1) sc -= 1000;
+      // Hard avoid period-2 (a,b,a,b)
+      if (pos >= 3 && cand === prev2 && prev1 === prev3) sc -= 800;
+      // Hard avoid period-3 (a,b,c,a,b,c)
+      if (pos >= 5 && cand === targets[pos - 3] && prev1 === targets[pos - 4] && prev2 === targets[pos - 5]) sc -= 800;
+      // Avoid period-4 exact repeat (a,b,c,d,a)
+      if (pos >= 4 && cand === prev4) sc -= 180;
+      // Avoid extending +1/-1 cyclic runs (especially 3+ steps)
+      if (prev1 >= 0 && ((prev1 + 1) % 4 === cand || (prev1 + 3) % 4 === cand)) {
+        sc -= 18;
+        if (prev2 >= 0 && ((prev2 + 1) % 4 === prev1 && (prev1 + 1) % 4 === cand || (prev2 + 3) % 4 === prev1 && (prev1 + 3) % 4 === cand)) {
+          sc -= 500;
+        }
+      }
+      if (cand === prev2) sc -= 25;
+      if (cand === pref[pos % pref.length]) sc += 5;
+      if (sc > bestScore) { bestScore = sc; best = cand; }
+    }
+    if (best < 0) best = pos % 4;
+    targets.push(best);
+    quotas[best] -= 1;
+  }
+  eligible.forEach(function(q, idx) {
+    var curIdx = P.keyIndexes(q)[0];
+    var tgtIdx = targets[idx];
+    if (curIdx === tgtIdx) return;
+    var tmp = q.options[curIdx];
+    q.options[curIdx] = q.options[tgtIdx];
+    q.options[tgtIdx] = tmp;
+    q.answerKey = q.options[tgtIdx].text;
+  });
+  onContentMutated();
+  S.genNote = "تمت موازنة توزيع مفاتيح الإجابة تلقائيًا (ضد التكرار الدوري والانحياز) مع الحفاظ الكامل على الإجابات الصحيحة ✓";
+  rerender(false);
+  return true;
+}
+var specDrawerOpen = false;
+function buildQualityAndSpecBar(phaseTag) {
+  var items = includedItems();
+  if (!items.length) return null;
+  var qa = analyzeQualityAndKeys(items);
+  var spec = computeTableOfSpecifications(items, S.print.total);
+  var barId = phaseTag === "p3" ? "cw-quality-bar-p3" : "cw-quality-bar";
+  var bar = h("section", { class: "cw-card cw-qbar cw-qbar--" + qa.statusTone, id: barId, "data-key-balance": qa.statusTone, "aria-label": "شريط جودة الاختبار وتوازن المفاتيح وجدول المواصفات" });
+  var topRow = h("div", { class: "cw-qbar-top" });
+  var badge = h("div", { class: "cw-qbar-status", role: "status" },
+    icon(qa.statusTone === "warn" ? "shield" : "check", 17),
+    h("strong", { class: "cw-qbar-text", text: qa.summaryText })
+  );
+  var actions = h("div", { class: "cw-qbar-acts" });
+  if (qa.statusTone === "warn" && qa.totalChecked >= 4) {
+    actions.appendChild(h("button", {
+      type: "button",
+      class: "cw-btn cw-btn--amber cw-btn--sm",
+      id: phaseTag === "p3" ? "cw-rebalance-keys-p3" : "cw-rebalance-keys-btn",
+      onclick: function() { autoRebalanceOptions(); }
+    }, icon("swap", 15), "موازنة المفاتيح تلقائيًا"));
+  }
+  var specPanel = h("div", { class: "cw-spec-panel", id: phaseTag === "p3" ? "cw-spec-panel-p3" : "cw-spec-panel", hidden: !specDrawerOpen });
+  var specToggleBtn = h("button", {
+    type: "button",
+    class: "cw-btn cw-btn--sm cw-spec-btn",
+    id: phaseTag === "p3" ? "cw-spec-toggle-p3" : "cw-spec-toggle-btn",
+    "aria-expanded": specDrawerOpen ? "true" : "false",
+    "aria-controls": specPanel.id,
+    onclick: function(e) {
+      specDrawerOpen = !specDrawerOpen;
+      specPanel.hidden = !specDrawerOpen;
+      e.currentTarget.setAttribute("aria-expanded", specDrawerOpen ? "true" : "false");
+    }
+  }, icon("table", 15), "جدول المواصفات التلقائي (" + ar(spec.rows.length) + ")");
+  actions.appendChild(specToggleBtn);
+  topRow.appendChild(badge);
+  topRow.appendChild(actions);
+  bar.appendChild(topRow);
+
+  // Build Automatic Bloom Table of Specifications inside collapsible panel
+  var thead = h("thead", {},
+    h("tr", {},
+      h("th", { scope: "col", text: "الوحدة / المهارة" }),
+      h("th", { scope: "col", text: "تذكر" }),
+      h("th", { scope: "col", text: "فهم" }),
+      h("th", { scope: "col", text: "تطبيق" }),
+      h("th", { scope: "col", text: "تحليل" }),
+      h("th", { scope: "col", text: "الأسئلة" }),
+      h("th", { scope: "col", text: "الوزن %" }),
+      h("th", { scope: "col", text: "الدرجات" })
+    )
+  );
+  var tbody = h("tbody", {}, spec.rows.map(function(r) {
+    return h("tr", {},
+      h("td", { class: "cw-spec-unit", text: r.unit }),
+      h("td", { text: ar(r.remember) }),
+      h("td", { text: ar(r.understand) }),
+      h("td", { text: ar(r.apply) }),
+      h("td", { text: ar(r.analyze) }),
+      h("td", { text: ar(r.count) }),
+      h("td", { text: ar(r.weightPct).replace(".", "٫") + "٪" }),
+      h("td", { text: ar(r.marks).replace(".", "٫") })
+    );
+  }));
+  var tfoot = h("tfoot", {},
+    h("tr", {},
+      h("th", { scope: "row", text: "المجموع الكلي" }),
+      h("td", { text: ar(spec.totals.remember) }),
+      h("td", { text: ar(spec.totals.understand) }),
+      h("td", { text: ar(spec.totals.apply) }),
+      h("td", { text: ar(spec.totals.analyze) }),
+      h("td", { text: ar(spec.totals.count) }),
+      h("td", { text: ar(Math.round(spec.totals.weightPct)) + "٪" }),
+      h("td", { text: ar(spec.totals.marks).replace(".", "٫") })
+    )
+  );
+  var specTbl = h("table", { class: "cw-spec-table" }, thead, tbody, tfoot);
+  specPanel.appendChild(h("div", { class: "cw-spec-head" },
+    h("strong", { text: "جدول المواصفات الوزاري التلقائي (Bloom)" }),
+    h("span", { class: "cw-hint", text: "يُرفق تلقائيًا بنسخة المعلم فقط عند تفعيل خيار جدول المواصفات — لا يظهر في ورقة الطالب." })
+  ));
+  specPanel.appendChild(h("div", { class: "cw-spec-scroll" }, specTbl));
+  bar.appendChild(specPanel);
+  return bar;
+}
+function buildScoreDistributorCard() {
+  var items = includedItems();
+  if (!items.length) return null;
+  var resolvedPts = resolvedItemPoints(items, S.print.total);
+  var curSum = round2(resolvedPts.reduce(function(acc, v) { return acc + (Number(v) || 0); }, 0));
+  var target = round2(Number(S.print.total) || items.length);
+  var mismatch = Math.abs(curSum - target) >= 0.01;
+  var presets = [10, 15, 20, 30, 40, 50];
+  var applyScoreDist = function(val) {
+    var tgt = round2(Number(val));
+    if (!Number.isFinite(tgt) || tgt < 1 || tgt > 1000) return;
+    var dist = distributeHalfStepPoints(items, tgt);
+    items.forEach(function(q, qi) { q.points = dist[qi]; });
+    S.print.total = tgt;
+    onContentMutated();
+    S.genNote = "تم توزيع " + ar(tgt) + " درجة تلقائيًا على " + nQuestions(items.length) + " بخطوات نصفية نظيفة (المجموع: " + ar(tgt) + " ✓).";
+    rerender(false);
+  };
+  var customScoreIn = h("input", {
+    class: "cw-input cw-input--num cw-dist-custom",
+    id: "cw-score-dist-custom",
+    type: "number",
+    min: "1",
+    max: "1000",
+    step: "0.5",
+    placeholder: "مخصص",
+    "aria-label": "درجة كلية مخصصة للتوزيع",
+    value: presets.indexOf(target) < 0 ? String(target) : ""
+  });
+  var customGoBtn = h("button", {
+    type: "button",
+    class: "cw-btn cw-btn--sm",
+    id: "cw-score-dist-apply",
+    onclick: function() {
+      var v = Number(toLatinDigits(customScoreIn.value));
+      if (v >= 1 && v <= 1000) applyScoreDist(v);
+    }
+  }, "وزّع");
+  var pills = h("div", { class: "cw-chips cw-dist-pills", role: "group", "aria-label": "توزيع الدرجات تلقائيًا" },
+    presets.map(function(pVal) {
+      var on = !mismatch && Math.abs(target - pVal) < 0.01;
+      return h("button", {
+        type: "button",
+        class: "cw-chip" + (on ? " is-on" : ""),
+        "data-score-preset": String(pVal),
+        "aria-pressed": on ? "true" : "false",
+        onclick: function() { applyScoreDist(pVal); }
+      }, ar(pVal));
+    }),
+    customScoreIn,
+    customGoBtn
+  );
+  var sumBadge = h("span", {
+    class: "cw-badge " + (mismatch ? "cw-badge--amber" : "cw-badge--teal"),
+    id: "cw-score-sum-badge",
+    role: "status",
+    text: mismatch
+      ? ("مجموع الأسئلة: " + ar(curSum) + " ≠ الكلي " + ar(target))
+      : ("مجموع الدرجات: " + ar(curSum) + " / " + ar(target) + " ✓")
+  });
+  return h("section", { class: "cw-card cw-dist-card", id: "cw-score-distributor", "aria-label": "توزيع الدرجات تلقائيًا" },
+    h("div", { class: "cw-card-head" },
+      tile("scale", "teal", 18),
+      h("div", {}, h("h2", { class: "cw-h2", text: "توزيع الدرجات تلقائيًا" }), h("p", { class: "cw-opt-sub", text: "انقر الدرجة الكلية لتوزيعها تلقائيًا على الأسئلة بخطوات ٠٫٥ دقيقة" })),
+      sumBadge
+    ),
+    pills
+  );
+}
+var swappedExcludeIds = [];
+function normStemForDup(s) {
+  return String(s || "").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/\s+/g, " ").trim();
+}
+async function swapQuestionSlot(q, idx, btn) {
+  if (!q || idx < 0 || idx >= S.items.length) return;
+  if (btn) { btn.disabled = true; btn.classList.add("is-busy"); }
+  var qStatusEl = $("cw-q-inapp-status");
+  showInlineStatus(qStatusEl, "جارٍ البحث عن سؤال مكافئ بديل دون تكرار…", false);
+  try {
+    var existingIds = {};
+    var existingStems = {};
+    S.items.forEach(function(it) {
+      if (!it) return;
+      if (it.id) existingIds[it.id] = true;
+      if (it.sourceRef && it.sourceRef.indexOf("catalog:") === 0) existingIds[it.sourceRef.slice("catalog:".length)] = true;
+      existingStems[normStemForDup(it.stem)] = true;
+    });
+    swappedExcludeIds.forEach(function(x) { existingIds[x] = true; });
+    var excludeList = Object.keys(existingIds).slice(0, 120);
+    var replacement = null;
+    var reqGrade = gradeId();
+    var reqSubj = S.subject;
+    if (reqGrade && reqSubj && S.kind !== "text") {
+      var br = await api("/api/wisaa/builder/assemble", {
+        gradeId: reqGrade,
+        subject: reqSubj,
+        term: (S.term === 1 || S.term === 2) ? S.term : 0,
+        track: isNonSchoolTrack() ? S.trackId : "all",
+        unitIds: [],
+        count: 1,
+        forms: 1,
+        excludeIds: excludeList,
+        seed: String((Date.now() + idx * 97) % 2147483647)
+      });
+      var cands = br.ok && br.data && Array.isArray(br.data.items) ? br.data.items : [];
+      var psMap = (br.ok && br.data && br.data.passages) || {};
+      var freshCand = cands.find(function(it) {
+        return it && it.id && !existingIds[it.id] && !existingStems[normStemForDup(it.q)];
+      });
+      if (freshCand) {
+        var ps = freshCand.p && psMap[freshCand.p] ? psMap[freshCand.p] : null;
+        replacement = {
+          id: freshCand.id,
+          type: "mcq",
+          stem: freshCand.q || "",
+          options: (Array.isArray(freshCand.o) ? freshCand.o : []).map(function(txt, oi) { return { id: "opt_" + (oi + 1), text: String(txt || "") }; }),
+          answerKey: "",
+          explanation: "",
+          skillId: freshCand.s || freshCand.unitAr || "",
+          difficulty: "medium",
+          media: freshCand.img ? { type: "image", src: freshCand.img, alt: freshCand.alt || "شكل توضيحي" } : null,
+          passage: ps ? (ps.title ? ps.title + "\n" : "") + (ps.text || "") : null,
+          unit: freshCand.unitAr || q.unit || null,
+          points: q.points,
+          sourceType: "reviewed_practice",
+          sourceRef: "catalog:" + freshCand.id
+        };
+      }
+    }
+    if (!replacement) {
+      var arRes = await api("/api/wisaa/content/generate", {
+        stage: S.stage || "",
+        grade: gradeLabel() || S.print.grade || "",
+        gradeId: reqGrade || "",
+        subject: subjectLabel() || S.print.subject || "",
+        subjectId: reqSubj || "",
+        semester: S.term || null,
+        topic: String(q.unit || q.skillId || topicText() || S.title || "مراجعة شاملة").slice(0, 120),
+        count: 1,
+        types: [q.type || "mcq"],
+        instructions: "اكتب سؤالًا بديلًا مكافئًا في المهارة والصف ومختلفًا تمامًا عن النص التالي: " + String(q.stem || "").slice(0, 180)
+      });
+      var aiList = arRes.ok && arRes.data ? (Array.isArray(arRes.data.questions) ? arRes.data.questions : Array.isArray(arRes.data.items) ? arRes.data.items : []) : [];
+      var aiCand = aiList.find(function(it) {
+        return it && String(it.stem || it.q || "").trim() && !existingStems[normStemForDup(it.stem || it.q)];
+      });
+      if (aiCand) {
+        var optsArr = Array.isArray(aiCand.options) ? aiCand.options : [];
+        replacement = {
+          id: aiCand.id || ("swap_ai_" + Date.now().toString(36)),
+          type: aiCand.type || q.type || "mcq",
+          stem: String(aiCand.stem || aiCand.q || ""),
+          options: optsArr.map(function(o, oi) { return o && typeof o === "object" ? { id: o.id || "opt_" + (oi + 1), text: String(o.text || "") } : { id: "opt_" + (oi + 1), text: String(o || "") }; }),
+          answerKey: aiCand.answerKey != null ? aiCand.answerKey : "",
+          explanation: String(aiCand.explanation || aiCand.e || ""),
+          skillId: aiCand.skillId || q.skillId || null,
+          difficulty: aiCand.difficulty || q.difficulty || "medium",
+          unit: aiCand.unit || q.unit || null,
+          points: q.points,
+          sourceType: "ai_generated_draft"
+        };
+      }
+    }
+    if (!replacement) {
+      showInlineStatus(qStatusEl, "لا يوجد سؤال بديل غير مستخدم في البنك حاليًا لهذا النطاق — يمكنك تعديل السؤال يدويًا بزر ✎.", true);
+      return;
+    }
+    nlUndoStack.push({ items: JSON.parse(JSON.stringify(S.items)), total: S.print.total, forms: S.print.forms });
+    if (nlUndoStack.length > 10) nlUndoStack.shift();
+    if (q.id) swappedExcludeIds.push(q.id);
+    if (q.sourceRef && q.sourceRef.indexOf("catalog:") === 0) swappedExcludeIds.push(q.sourceRef.slice("catalog:".length));
+    S.items[idx] = replacement;
+    onContentMutated();
+    if (replacement.sourceRef && replacement.sourceRef.indexOf("catalog:") === 0 && signedIn === true) {
+      await hydrateBankKeys();
+    }
+    S.genNote = "تم تبديل السؤال " + ar(idx + 1) + " بسؤال مكافئ جديد دون تكرار ✓ (يمكنك التراجع من شريط التعديل).";
+    rerender(false);
+  } catch (err) {
+    showInlineStatus(qStatusEl, (err && err.message) || "تعذر تبديل السؤال حاليًا.", true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.classList.remove("is-busy"); }
+  }
 }
 function sheetBase() {
 return {
@@ -3369,6 +4287,10 @@ if (pt) pt.textContent = S.title || defaultTitle();
 } })
 )
 ));
+var qualityBar2 = buildQualityAndSpecBar("p2");
+if (qualityBar2) sec.appendChild(qualityBar2);
+var scoreDistCard = buildScoreDistributorCard();
+if (scoreDistCard) sec.appendChild(scoreDistCard);
 var biasBanner = buildKeyBiasNotice();
 if (biasBanner) sec.appendChild(biasBanner);
 var checks = h(
@@ -3431,6 +4353,9 @@ return;
 var tools = h(
 "span",
 { class: "cw-q-tools" },
+h("button", { type: "button", class: "cw-icon-btn cw-swap-btn", "data-swap-qid": q.id, "aria-label": "بدّل السؤال " + ar(i + 1) + " بسؤال مكافئ", title: "بدّل بسؤال مكافئ", onclick: function(e) {
+swapQuestionSlot(q, S.items.indexOf(q), e.currentTarget);
+} }, icon("swap", 16)),
 h("button", { type: "button", class: "cw-icon-btn", "aria-label": "تعديل السؤال " + ar(i + 1), title: "تعديل", onclick: function() {
 S.editing = q.id;
 rerender(false);
@@ -3464,6 +4389,11 @@ var keyNode = isLatinDominant(keyDisplay)
 ? h("bdi", { dir: "ltr", lang: "en" }, h("strong", { text: keyDisplay }))
 : h("strong", { text: keyDisplay });
 node.appendChild(h("p", { class: "cw-q-key" }, h("span", { text: "الإجابة: " }), keyNode, ptsDisplay ? h("span", { class: "cw-hint", text: ptsDisplay }) : null));
+var fourColOpts = node.querySelector(".cp-opts--4col");
+if (fourColOpts) {
+  var hasLongOpt = (q.options || []).some(function(o) { return String((o && o.text) || o || "").trim().length > 14; });
+  if (hasLongOpt) fourColOpts.classList.add("cp-opts--long");
+}
 }
 function editor(q, idx) {
 var OPT = ["mcq", "true_false", "multi_select", "missing_letter", "harakat_practice"];
@@ -3708,12 +4638,15 @@ function activeTpl() {
 var t = S.print.template;
 return t === "exam" || t === "worksheet" || t === "booklet" ? t : S.kind === "worksheet" || S.kind === "plan" ? "worksheet" : "exam";
 }
-function printOpts() {
+function printOpts(optsMode) {
 var p = S.print;
 var isSaudi = p.header === "saudi";
 var tpl = activeTpl();
 var minOn = isSaudi && p.ministry === true;
 var activeLogo = p.logoDataUrl || tempLogo || "";
+var isStudentOnly = optsMode === "student";
+var incSpec = !isStudentOnly && p.includeSpecTable !== false;
+var specObj = incSpec ? computeTableOfSpecifications(includedItems(), p.total) : null;
 return {
 hdr: p.header,
 header: p.header,
@@ -3727,7 +4660,12 @@ grade: p.grade || "",
 date: p.date,
 digits: p.digits,
 font: p.font || "default",
-color: p.color,
+color: p.inkSaver ? "bw" : p.color,
+inkSaver: !!p.inkSaver,
+turnOverStyle: p.turnOverStyle || "auto",
+embeddedOmrStrip: !!p.embeddedOmrStrip,
+includeSpecTable: incSpec,
+specTable: specObj,
 grades: p.gradeTable,
 gradeTable: p.gradeTable,
 student: p.studentInfo,
@@ -3766,6 +4704,7 @@ async function refreshPreview() {
 touch();
 var holder = $("cw-print-preview");
 if (!holder) return;
+holder.classList.toggle("cp-ink-saver", !!S.print.inkSaver);
 var tok = ++previewToken;
 var formsBar = $("cw-form-tabs");
 var data = null;
@@ -3794,8 +4733,9 @@ refreshPreview();
 });
 }
 holder.textContent = "";
+holder.classList.toggle("cp-ink-saver", !!S.print.inkSaver);
 var activeSheet = sheets[S.print.formIdx];
-var optsNow = printOpts();
+var optsNow = printOpts(S.print.previewMode === "key_inplace" ? "key" : "student");
 if (S.print.previewMode === "key_inplace" && P && typeof P.renderInPlaceKey === "function") {
 if (!signedIn && S.bankAssembled) {
 holder.appendChild(h("div", { class: "cw-alert cw-alert--warn", role: "status" }, "معاينة نموذج الإجابة على الورقة للأسئلة المجمّعة من البنك تتطلب تسجيل الدخول كمعلم لحماية البنك."));
@@ -4020,6 +4960,7 @@ more.appendChild(mg);
 sb.appendChild(more);
 headBody.appendChild(sb);
 }
+col.appendChild(buildSchoolProfileCard({ id: "cw-school-profile-p3", open: false, syncFromCurrent: true }));
 col.appendChild(card("tag", "sky", "الترويسة", "", headBody));
 var ob = h("div", { class: "cw-stack" });
 ob.appendChild(h("div", { class: "cw-field" }, h("span", { class: "cw-label", text: "نوع القالب" }), seg([["exam", "اختبار"], ["worksheet", "ورقة عمل"], ["booklet", "كتيّب"]], activeTpl(), function(v) {
@@ -4027,31 +4968,43 @@ S.print.template = v;
 if (S.print.header === "saudi") S.print.sigTable = v === "exam";
 rerender(false);
 }, "نوع القالب")));
+var formsCountNow = Number(p.forms) || 1;
+var formsEquivText = formsCountNow === 1
+  ? "نموذج واحد (أ) جاهز للطباعة والتصدير."
+  : formsCountNow === 2
+    ? "نموذجان: (أ) و(ب) بترتيب وخيارات مستقلة ومفتاح مستقل لكل نموذج."
+    : "٤ نماذج (أ، ب، ج، د): (أ/ب) نماذج مستقلة · (ج/د) نسخ مُعاد ترتيبها (shuffled_copy) ولكل نموذج مفتاحه المستقل.";
 ob.appendChild(h(
 "div",
 { class: "cw-field" },
-h("span", { class: "cw-label", text: "عدد النماذج" }),
-seg([[1, "١"], [2, "٢"], [3, "٣"], [4, "٤"]], Number(p.forms), function(v) {
+h("span", { class: "cw-label", text: "توليد حتى ٤ نماذج (أ، ب، ج، د)" }),
+seg([[1, "١ (أ)"], [2, "٢ (أ، ب)"], [3, "٣ (أ–ج)"], [4, "٤ (أ–د)"]], formsCountNow, function(v) {
 S.print.forms = v;
 S.print.formIdx = 0;
 rerender(false);
 }, "عدد النماذج"),
+h("p", { class: "cw-hint cw-forms-equiv", id: "cw-forms-equiv-note", text: formsEquivText }),
 h("p", { class: "cw-hint", id: "cw-forms-msg", "aria-live": "polite" })
 ));
-var totals = [10, 15, 20, 25, 30, 40, 50, 100];
+var totals = [10, 15, 20, 30, 40, 50];
 var customIn = h("input", {
 class: "cw-input cw-input--num",
 type: "number",
 min: "1",
 max: "1000",
-inputmode: "numeric",
+step: "0.5",
+inputmode: "decimal",
 "aria-label": "درجة مخصصة",
 placeholder: "أخرى",
 value: totals.indexOf(Number(p.total)) < 0 ? String(p.total) : "",
 oninput: function(e) {
 var v = Number(e.target.value);
 if (v >= 1 && v <= 1e3) {
-S.print.total = Math.round(v * 100) / 100;
+var tgt = Math.round(v * 100) / 100;
+var incNow = includedItems();
+var dist = distributeHalfStepPoints(incNow, tgt);
+incNow.forEach(function(q, qi) { q.points = dist[qi]; });
+S.print.total = tgt;
 Array.prototype.forEach.call(chipsBox.querySelectorAll(".cw-chip"), function(c) {
 c.classList.remove("is-on");
 c.setAttribute("aria-pressed", "false");
@@ -4062,11 +5015,41 @@ schedulePreview();
 });
 var chipsBox = h("div", { class: "cw-chips" }, totals.map(function(t) {
 return h("button", { type: "button", class: "cw-chip" + (Number(p.total) === t ? " is-on" : ""), "aria-pressed": Number(p.total) === t ? "true" : "false", onclick: function() {
+var incNow = includedItems();
+var dist = distributeHalfStepPoints(incNow, t);
+incNow.forEach(function(q, qi) { q.points = dist[qi]; });
 S.print.total = t;
+onContentMutated();
 rerender(false);
 } }, ar(t));
 }), customIn);
-ob.appendChild(h("div", { class: "cw-field" }, h("span", { class: "cw-label", text: "الدرجة الكلية" }), chipsBox));
+ob.appendChild(h("div", { class: "cw-field" }, h("span", { class: "cw-label", text: "توزيع الدرجة الكلية تلقائيًا" }), chipsBox));
+ob.appendChild(toggle("وضع توفير الحبر (أبيض وأسود عالي التباين)", !!p.inkSaver, function(v) {
+S.print.inkSaver = v;
+if (v) { S.print.color = "bw"; S.print.colorTouched = true; }
+var pvEl = $("cw-print-preview");
+if (pvEl) pvEl.classList.toggle("cp-ink-saver", !!v);
+refreshPreview();
+}, "cw-p-inksaver"));
+ob.appendChild(h("div", { class: "cw-field" },
+  h("label", { class: "cw-label", for: "cw-p-turnover", text: "علامة «اقلب الصفحة» أسفل الصفحات" }),
+  h("select", { class: "cw-input", id: "cw-p-turnover", "aria-label": "علامة اقلب الصفحة", onchange: function(e) {
+    S.print.turnOverStyle = e.target.value;
+    refreshPreview();
+  } }, TURNOVER_OPTIONS.map(function(o) {
+    var opt = h("option", { value: o[0], text: o[1] });
+    if (o[0] === (p.turnOverStyle || "auto")) opt.selected = true;
+    return opt;
+  }))
+));
+ob.appendChild(toggle("شريط تظليل OMR مدمج أسفل الورقة", !!p.embeddedOmrStrip, function(v) {
+S.print.embeddedOmrStrip = v;
+refreshPreview();
+}, "cw-p-embedded-omr"));
+ob.appendChild(toggle("إرفاق جدول المواصفات بنسخة المعلم فقط", p.includeSpecTable !== false, function(v) {
+S.print.includeSpecTable = v;
+touch();
+}, "cw-p-spec-table"));
 var advDet = h("details", { class: "cw-saudi-more cw-adv-panel", id: "cw-print-adv-det" },
 h("summary", {}, h("span", { text: "خيارات التنسيق المتقدمة (الخط، الأرقام، اللون، ورقة التظليل)" }))
 );
@@ -4112,6 +5095,8 @@ refreshPreview();
 advDet.appendChild(advBody);
 ob.appendChild(advDet);
 col.appendChild(card("sliders", "teal", "خيارات الطباعة", "تُحفظ في هذه الجلسة", ob));
+var qualityBar3 = buildQualityAndSpecBar("p3");
+if (qualityBar3) col.appendChild(qualityBar3);
 var bias3 = buildKeyBiasNotice();
 if (bias3) col.appendChild(bias3);
 if (S.bankDeficit && S.bankDeficit.requested > S.bankDeficit.available) {
@@ -4232,7 +5217,8 @@ var includeKey = !!withKey;
 var safeSheets = (Array.isArray(sheets) ? sheets : []).map(function(sh) {
 return sanitizeSheetForPrint(sh, includeKey);
 });
-var payload = JSON.stringify({ sheets: safeSheets, opts: printOpts(), withKey: includeKey, keyOnly: withKey === "only", at: Date.now() });
+recordRecentPreset({ count: includedItems().length, total: S.print.total });
+var payload = JSON.stringify({ sheets: safeSheets, opts: printOpts(includeKey ? "key" : "student"), withKey: includeKey, keyOnly: withKey === "only", at: Date.now() });
 try {
 localStorage.removeItem(PRINT_STORE);
 } catch (e) {
@@ -4297,7 +5283,8 @@ var safe = sheets.map(function(s) {
 var sh = sanitizeSheetForPrint(s, includeKey);
 return { formLabel: sh.formLabel || "", items: sh.items };
 });
-return { title: base.title, gradeLabel: base.gradeLabel, subjectLabel: base.subjectLabel, termLabel: base.termLabel, sheets: safe, opts: printOpts() };
+recordRecentPreset({ count: includedItems().length, total: S.print.total });
+return { title: base.title, gradeLabel: base.gradeLabel, subjectLabel: base.subjectLabel, termLabel: base.termLabel, sheets: safe, opts: printOpts(includeKey ? "key" : "student") };
 }
 function nPointsAr(n) {
 var x = Number(n) || 0;
@@ -5201,6 +6188,9 @@ app.setAttribute("data-ready", "1");
 rerender(false);
 var promptParam = qs.get("prompt");
 var modeParam = qs.get("mode");
+var kindParam = qs.get("kind");
+var countParam = Number(qs.get("count") || 0);
+var recallParam = qs.get("recall");
 var templateParam = qs.get("template");
 if (templateParam === "1") {
 var tKeep = S.trackId;
@@ -5217,6 +6207,28 @@ history.replaceState(null, "", location.pathname + (nextSearch ? "?" + nextSearc
 } catch (e) {}
 }
 }
+if (recallParam !== null && recallParam !== "") {
+var recIdx = Number(recallParam);
+var recList = readRecentPresets();
+if (Number.isInteger(recIdx) && recList[recIdx]) {
+applyRecentPreset(recList[recIdx]);
+rerender(false);
+}
+}
+if (kindParam && KINDS.some(function(k) { return k.id === kindParam; })) {
+S.kind = kindParam;
+if (kindParam === "text" && !promptParam) {
+S.phase = 1;
+S.step = "source";
+}
+rerender(false);
+}
+if (countParam >= 4 && countParam <= 60 && !promptParam) {
+S.aiChooses = false;
+S.groups = { mcq: [{ skill: "", count: Math.round(countParam) }] };
+S.print.total = Math.round(countParam);
+rerender(false);
+}
 if (promptParam && promptParam.trim()) {
 var trimmedPrompt = promptParam.trim();
 var alreadyActiveForPrompt = S.promptText === trimmedPrompt && (S.phase > 1 || (Array.isArray(S.items) && S.items.length > 0));
@@ -5224,6 +6236,12 @@ if (!alreadyActiveForPrompt) {
 S.phase = 1;
 S.step = "kind";
 S.promptText = trimmedPrompt;
+if (kindParam && KINDS.some(function(k) { return k.id === kindParam; })) S.kind = kindParam;
+if (countParam >= 4 && countParam <= 60) {
+S.aiChooses = false;
+S.groups = { mcq: [{ skill: "", count: Math.round(countParam) }] };
+S.print.total = Math.round(countParam);
+}
 rerender(false);
 applyPromptIntent(trimmedPrompt, $("cw-prompt-status"), $("cw-prompt-parsed"));
 }

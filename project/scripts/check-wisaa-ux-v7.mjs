@@ -116,7 +116,7 @@ let srvErr = '';
 srv.stderr.on('data', d => { srvErr += String(d); });
 
 async function waitServer() {
-  const dl = Date.now() + 30000;
+  const dl = Date.now() + 60000;
   while (Date.now() < dl) {
     try { const r = await fetch(origin + '/wisaa'); if (r.ok) return; } catch {}
     await sleep(250);
