@@ -1,0 +1,798 @@
+{
+  "schemaVersion": "wisaa.v8.1447h.pack.v1",
+  "edition": "1447",
+  "rightsStatus": "original_authored_1447h",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "gradeId": "p6",
+  "gradeAr": "السادس ابتدائي",
+  "stage": "primary",
+  "subject": "english",
+  "subjectAr": "اللغة الإنجليزية",
+  "reference": {
+    "id": "moe-1447-p6-english",
+    "titleAr": "Top Goal 2 / We Can — Grade 6 English (فهرس الوحدات والدروس — نظام الفصلين ١٤٤٧هـ)",
+    "issuer": "دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)",
+    "edition": "1447",
+    "retrievedAt": "2026-12-23",
+    "rights": "authorised"
+  },
+  "semesters": {
+    "1": {
+      "unitId": "wsu-v8-p6-english-s1",
+      "unitAr": "Semester 1 (1447H): Past Simple vs Continuous, Present Perfect, Modals & Travel",
+      "models": [
+        {
+          "id": "ws-p6-english-final-s1-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (السادس ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-p6-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Past Simple vs Continuous, Present Perfect, Modals & Travel",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف السادس ابتدائي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p6-english-final-s1-a-q1",
+              "q": "They _____ football when it started to rain heavily.",
+              "o": [
+                "will play",
+                "are playing",
+                "was playing",
+                "were playing"
+              ],
+              "c": 3,
+              "e": "We use 'were playing' for an ongoing past action interrupted by another action.",
+              "s": "Past Simple vs Past Continuous with when and while",
+              "h": "Choose the past continuous tense for plural subjects.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Past Simple vs Past Continuous with when and while",
+              "outcomeAr": "تمييز واستخدام الماضي البسيط والماضي المستمر"
+            },
+            {
+              "id": "ws-p6-english-final-s1-a-q2",
+              "q": "Noura has _____ traveled to London; she really wants to visit it someday.",
+              "o": [
+                "yet",
+                "already",
+                "never",
+                "just"
+              ],
+              "c": 2,
+              "e": "Never is used in the present perfect tense to express that an action has not happened at any time up to now.",
+              "s": "Present Perfect with ever never already yet",
+              "h": "Choose the adverb that means at no time in the past.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Present Perfect Adverbs",
+              "outcomeAr": "Use present perfect adverbs such as never correctly in context."
+            },
+            {
+              "id": "ws-p6-english-final-s1-a-q3",
+              "q": "My grandparents have owned this lovely farmhouse _____ nineteen ninety.",
+              "o": [
+                "for",
+                "since",
+                "during",
+                "until"
+              ],
+              "c": 1,
+              "e": "We use since with a specific starting point in the past.",
+              "s": "Present Perfect with since and for",
+              "h": "Look at the exact year provided.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "المضارع التام مع since و for",
+              "outcomeAr": "فهم استخدام since لتحديد نقطة بداية الحدث"
+            },
+            {
+              "id": "ws-p6-english-final-s1-a-q4",
+              "q": "Library rules state that everyone _____ keep their voices very quiet while reading.",
+              "o": [
+                "might",
+                "shall",
+                "must",
+                "could"
+              ],
+              "c": 2,
+              "e": "We use must to express strict rules and obligations.",
+              "s": "Modal Verbs must must not have to for Rules",
+              "h": "Think about what is strictly required inside a library.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "أفعال الإلزام",
+              "outcomeAr": "فهم استخدام أفعال الإلزام للقواعد"
+            },
+            {
+              "id": "ws-p6-english-final-s1-a-q5",
+              "q": "Look at the careful schedule; we _____ visit the science museum this coming Saturday.",
+              "o": [
+                "are going to",
+                "might plan to",
+                "would decide",
+                "shall hoping"
+              ],
+              "c": 0,
+              "e": "We use are going to for pre-arranged future plans.",
+              "s": "Going to vs Will for Future Predictions and Plans",
+              "h": "Check if there is a prepared schedule.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "المستقبل باستخدام going to",
+              "outcomeAr": "التمييز بين المستقبل والتخطيط"
+            },
+            {
+              "id": "ws-p6-english-final-s1-a-q6",
+              "q": "We visited the ancient museum _____ houses rare historical artifacts.",
+              "o": [
+                "who",
+                "whose",
+                "whom",
+                "which"
+              ],
+              "c": 3,
+              "e": "We use which as a relative pronoun for animals and things.",
+              "s": "Relative Pronouns who which where",
+              "h": "Identify the pronoun that refers back to a place or thing.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "ضمائر الوصل",
+              "outcomeAr": "تطبيق ضمائر الوصل المناسبة لغير العاقل"
+            },
+            {
+              "id": "ws-p6-english-final-s1-a-q7",
+              "q": "If you heat ice under the sun, it _____ into water.",
+              "o": [
+                "turns",
+                "turned",
+                "will turn",
+                "would turn"
+              ],
+              "c": 0,
+              "e": "This is a zero conditional sentence used for general truths, requiring present simple in both clauses.",
+              "s": "Zero and First Conditional Sentences",
+              "h": "Remember that zero conditionals use present simple verbs for scientific facts.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Zero and First Conditionals",
+              "outcomeAr": "Formulate zero conditional sentences correctly for facts."
+            },
+            {
+              "id": "ws-p6-english-final-s1-a-q8",
+              "q": "There is _____ traffic on the main road today, so we might be late.",
+              "o": [
+                "enough",
+                "too many",
+                "too much",
+                "many"
+              ],
+              "c": 2,
+              "e": "Too much is used with uncountable nouns like traffic, whereas too many is used with countable nouns.",
+              "s": "Quantifiers too much too many enough",
+              "h": "Check if traffic is countable or uncountable.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Quantifiers",
+              "outcomeAr": "Apply quantifiers like too much with uncountable nouns."
+            },
+            {
+              "id": "ws-p6-english-final-s1-a-q9",
+              "q": "Using solar panels on houses helps protect the _____ by reducing harmful pollution.",
+              "o": [
+                "environment",
+                "smartphone",
+                "suitcase",
+                "keyboard"
+              ],
+              "c": 0,
+              "e": "Environment refers to the natural world and surroundings that we protect from pollution.",
+              "s": "Technology Travel and Environment Vocabulary",
+              "h": "Think about nature, pollution, and green energy.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Environment and Technology",
+              "outcomeAr": "Analyze advanced vocabulary relating to environmental protection."
+            },
+            {
+              "id": "ws-p6-english-final-s1-a-q10",
+              "q": "Read the short text: 'Reem packed her passport, tickets, and bags into her suitcase before heading to the airport for her vacation.' What was Reem preparing for?",
+              "o": [
+                "A science test",
+                "A travel trip",
+                "A school match",
+                "A science club"
+              ],
+              "c": 1,
+              "e": "The text mentions a passport, tickets, suitcase, and airport, which clearly indicate preparing for travel.",
+              "s": "Short Functional Reading Comprehension",
+              "h": "Look at keywords like passport, tickets, and airport.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Short Functional Reading",
+              "outcomeAr": "Extract key details and infer main ideas from short reading passages."
+            }
+          ]
+        },
+        {
+          "id": "ws-p6-english-final-s1-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (السادس ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-p6-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Past Simple vs Continuous, Present Perfect, Modals & Travel",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف السادس ابتدائي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p6-english-final-s1-b-q1",
+              "q": "Mona _____ her bedroom when the doorbell suddenly rang.",
+              "o": [
+                "were cleaning",
+                "was cleaning",
+                "is cleaning",
+                "will clean"
+              ],
+              "c": 1,
+              "e": "We use 'was cleaning' for a singular subject performing an action in the past.",
+              "s": "Past Simple vs Past Continuous with when and while",
+              "h": "Select the correct past continuous form for a singular subject.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Past Simple vs Past Continuous with when and while",
+              "outcomeAr": "تمييز واستخدام الماضي البسيط والماضي المستمر"
+            },
+            {
+              "id": "ws-p6-english-final-s1-b-q2",
+              "q": "Have you _____ eaten traditional Italian pizza at that famous restaurant?",
+              "o": [
+                "yet",
+                "never",
+                "already",
+                "ever"
+              ],
+              "c": 3,
+              "e": "We use ever in present perfect questions to ask about life experiences.",
+              "s": "Present Perfect with ever never already yet",
+              "h": "Look for the correct adverb used in questions about past life experiences.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "المضارع التام مع الكلمات الدالة",
+              "outcomeAr": "تطبيق زمن المضارع التام مع الكلمات المناسبة"
+            },
+            {
+              "id": "ws-p6-english-final-s1-b-q3",
+              "q": "Reem has studied English at this school _____ three years.",
+              "o": [
+                "for",
+                "since",
+                "in",
+                "on"
+              ],
+              "c": 0,
+              "e": "For is used to specify a period or duration of time, such as three years.",
+              "s": "Present Perfect with since and for",
+              "h": "Identify the word used for time duration.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Present Perfect with Since and For",
+              "outcomeAr": "Distinguish between since and for when expressing time durations."
+            },
+            {
+              "id": "ws-p6-english-final-s1-b-q4",
+              "q": "Drivers _____ stop their cars completely when the traffic light turns red.",
+              "o": [
+                "can not",
+                "must not",
+                "must",
+                "cant"
+              ],
+              "c": 2,
+              "e": "Must is used to express strong obligation and necessary rules that must be followed.",
+              "s": "Modal Verbs must must not have to for Rules",
+              "h": "Select the modal verb indicating a strict obligation or rule.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Modal Verbs for Rules",
+              "outcomeAr": "Apply modal verbs like must not correctly for classroom rules."
+            },
+            {
+              "id": "ws-p6-english-final-s1-b-q5",
+              "q": "I predict that our school football team _____ win the championship next week.",
+              "o": [
+                "shall",
+                "is going to",
+                "are going",
+                "will"
+              ],
+              "c": 3,
+              "e": "Will is used for general predictions and opinions about the future without immediate evidence.",
+              "s": "Going to vs Will for Future Predictions and Plans",
+              "h": "Consider that this is a prediction based on opinion.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Going to vs Will",
+              "outcomeAr": "Predict future events based on immediate evidence using going to."
+            },
+            {
+              "id": "ws-p6-english-final-s1-b-q6",
+              "q": "This is the computer laboratory _____ students practice coding during IT class.",
+              "o": [
+                "which",
+                "where",
+                "who",
+                "whose"
+              ],
+              "c": 1,
+              "e": "Where is the relative pronoun used to refer to places.",
+              "s": "Relative Pronouns who which where",
+              "h": "Determine if the antecedent is a person, place, or thing.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Relative Pronouns",
+              "outcomeAr": "Use relative pronouns like who correctly for people."
+            },
+            {
+              "id": "ws-p6-english-final-s1-b-q7",
+              "q": "If plants do not receive enough water and sunlight, they _____ dry up.",
+              "o": [
+                "did",
+                "would",
+                "will",
+                "are"
+              ],
+              "c": 2,
+              "e": "This is a first conditional sentence expressing a likely future result, using present in the if-clause and will in the main clause.",
+              "s": "Zero and First Conditional Sentences",
+              "h": "Remember first conditional uses will for the future outcome.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Zero and First Conditionals",
+              "outcomeAr": "Formulate zero conditional sentences correctly for facts."
+            },
+            {
+              "id": "ws-p6-english-final-s1-b-q8",
+              "q": "Haya has packed _____ books in her backpack; it is way too heavy to carry now.",
+              "o": [
+                "too much",
+                "too many",
+                "a little",
+                "much"
+              ],
+              "c": 1,
+              "e": "We use \"too many\" before plural countable nouns like \"books\" to show an excessive amount.",
+              "s": "Quantifiers too much too many enough",
+              "h": "Check if books is countable or uncountable.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Quantifiers",
+              "outcomeAr": "Apply quantifiers like too much with uncountable nouns."
+            },
+            {
+              "id": "ws-p6-english-final-s1-b-q9",
+              "q": "When traveling abroad, passengers must present a valid passport at the airport _____ counter.",
+              "o": [
+                "check-in",
+                "monitor",
+                "keyboard",
+                "battery"
+              ],
+              "c": 0,
+              "e": "Check-in counter is the specific airport location where travelers show their documents and drop bags.",
+              "s": "Technology Travel and Environment Vocabulary",
+              "h": "Think about airport terminology for travel.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Environment and Technology",
+              "outcomeAr": "Analyze advanced vocabulary relating to environmental protection."
+            },
+            {
+              "id": "ws-p6-english-final-s1-b-q10",
+              "q": "Read the short text: 'Ali switched off all the lights and unplugged his laptop before leaving his room to save electricity.' Why did Ali unplug his laptop?",
+              "o": [
+                "To clean the floor",
+                "To buy new devices",
+                "To travel abroad",
+                "To save electricity"
+              ],
+              "c": 3,
+              "e": "The text explicitly states that Ali turned off lights and unplugged his laptop to save electricity.",
+              "s": "Short Functional Reading Comprehension",
+              "h": "Look at the final clause of the sentence.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Short Functional Reading",
+              "outcomeAr": "Extract key details and infer main ideas from short reading passages."
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "unitId": "wsu-v8-p6-english-s2",
+      "unitAr": "Semester 2 (1447H): Passive Voice Basics, Reported Requests, Phrasal Verbs & Reading",
+      "models": [
+        {
+          "id": "ws-p6-english-final-s2-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (السادس ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-p6-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Passive Voice Basics, Reported Requests, Phrasal Verbs & Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف السادس ابتدائي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p6-english-final-s2-a-q1",
+              "q": "English _____ spoken all over the world today.",
+              "o": [
+                "is",
+                "are",
+                "am",
+                "be"
+              ],
+              "c": 0,
+              "e": "The subject English is singular, so the correct present passive auxiliary verb is is followed by the past participle.",
+              "s": "Present Simple Passive Voice am is are + past participle",
+              "h": "Look at the singular subject English to choose the correct verb.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Present Simple Passive",
+              "outcomeAr": "Identify present simple passive voice using is with past participles."
+            },
+            {
+              "id": "ws-p6-english-final-s2-a-q2",
+              "q": "The science project _____ finished by Faisal yesterday.",
+              "o": [
+                "were",
+                "is",
+                "was",
+                "are"
+              ],
+              "c": 2,
+              "e": "The action happened in the past and the subject project is singular, so was is the correct passive auxiliary.",
+              "s": "Past Simple Passive Voice was were + past participle",
+              "h": "Check the time marker yesterday and the singular subject.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Past Simple Passive",
+              "outcomeAr": "Recognize past simple passive voice structures with was."
+            },
+            {
+              "id": "ws-p6-english-final-s2-a-q3",
+              "q": "I knocked on the front door, but _____ answered it.",
+              "o": [
+                "no one",
+                "everyone",
+                "someone",
+                "anyone"
+              ],
+              "c": 0,
+              "e": "Since the door was knocked on and nobody opened it, no one is the correct indefinite pronoun.",
+              "s": "Indefinite Pronouns everyone someone anyone nothing",
+              "h": "Think about zero people responding to a knock.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Indefinite Pronouns",
+              "outcomeAr": "Use indefinite pronouns correctly in sentences."
+            },
+            {
+              "id": "ws-p6-english-final-s2-a-q4",
+              "q": "Noura _____ live in a small village before moving to Riyadh.",
+              "o": [
+                "use to",
+                "uses to",
+                "using to",
+                "used to"
+              ],
+              "c": 3,
+              "e": "Used to is followed by the base verb live to express past habits that are no longer true.",
+              "s": "Used to for Past Habits and States",
+              "h": "Remember the structure for past habits.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Used to for Past Habits",
+              "outcomeAr": "Describe past states using used to correctly."
+            },
+            {
+              "id": "ws-p6-english-final-s2-a-q5",
+              "q": "You like reading science fiction books, _____ you?",
+              "o": [
+                "aren't",
+                "don't",
+                "didn't",
+                "weren't"
+              ],
+              "c": 1,
+              "e": "The main verb like is in the present simple tense, so the matching tag question requires don't you.",
+              "s": "Tag Questions in Present and Past Simple",
+              "h": "Match the tense of the main verb like.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Tag Questions",
+              "outcomeAr": "Form tag questions in the present simple tense."
+            },
+            {
+              "id": "ws-p6-english-final-s2-a-q6",
+              "q": "Omar enjoys _____ new computer games with his friends on weekends.",
+              "o": [
+                "play",
+                "to play",
+                "played",
+                "playing"
+              ],
+              "c": 3,
+              "e": "The verb enjoy is followed by a gerund form ending in ing.",
+              "s": "Gerunds and Infinitives after Common Verbs",
+              "h": "Check which verb form follows the verb enjoy.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Gerunds and Infinitives",
+              "outcomeAr": "Apply gerunds after verbs like enjoy."
+            },
+            {
+              "id": "ws-p6-english-final-s2-a-q7",
+              "q": "The math test was very difficult, so the students were _____.",
+              "o": [
+                "confusing",
+                "confuse",
+                "confused",
+                "confuses"
+              ],
+              "c": 2,
+              "e": "Ed adjectives describe how people feel about a situation.",
+              "s": "Adjectives Ending in -ed vs -ing",
+              "h": "Choose the adjective ending that describes student feelings.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Adjectives Ending in ed vs ing",
+              "outcomeAr": "Distinguish between ed and ing adjectives."
+            },
+            {
+              "id": "ws-p6-english-final-s2-a-q8",
+              "q": "Please _____ the lights when you leave the classroom.",
+              "o": [
+                "look after",
+                "turn off",
+                "find out",
+                "give up"
+              ],
+              "c": 1,
+              "e": "Turn off is the correct phrasal verb used for stopping electrical devices or lights.",
+              "s": "Common Phrasal Verbs look after turn off find out",
+              "h": "Think about what to do with lights when leaving a room.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Common Phrasal Verbs",
+              "outcomeAr": "Apply phrasal verbs in everyday contexts."
+            },
+            {
+              "id": "ws-p6-english-final-s2-a-q9",
+              "q": "_____ it started to rain heavily, the boys continued playing football.",
+              "o": [
+                "However",
+                "Therefore",
+                "Although",
+                "Because"
+              ],
+              "c": 2,
+              "e": "Although introduces a contrasting clause showing an unexpected result.",
+              "s": "Connectors although however therefore",
+              "h": "Look for a connector that shows contrast at the start of a clause.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Connectors",
+              "outcomeAr": "Analyze connectors such as although for contrast."
+            },
+            {
+              "id": "ws-p6-english-final-s2-a-q10",
+              "q": "\"Ahmed loves reading books about space and stars. He wants to be an astronaut one day.\" What is the main idea of this text?",
+              "o": [
+                "A story about a school trip",
+                "How to build a fast rocket",
+                "The weather in the evening",
+                "Ahmed's hobby and future dream"
+              ],
+              "c": 3,
+              "e": "The text discusses Ahmed's passion for space reading and his dream career.",
+              "s": "Inference and Main Idea in a Short Paragraph",
+              "h": "Identify the common theme in both sentences.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Reading Comprehension",
+              "outcomeAr": "Infer main ideas from short paragraphs."
+            }
+          ]
+        },
+        {
+          "id": "ws-p6-english-final-s2-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (السادس ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-p6-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Passive Voice Basics, Reported Requests, Phrasal Verbs & Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف السادس ابتدائي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p6-english-final-s2-b-q1",
+              "q": "Rice _____ in many Asian countries every year.",
+              "o": [
+                "are grown",
+                "is grown",
+                "is grow",
+                "are grow"
+              ],
+              "c": 1,
+              "e": "Rice is a singular uncountable noun, so it takes the singular verb 'is' followed by the past participle 'grown' in the passive voice.",
+              "s": "Present Simple Passive Voice am is are + past participle",
+              "h": "Think about whether rice is singular or plural and use the correct passive form.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "المبني للمجهول في المضارع البسيط",
+              "outcomeAr": "أن يطبق الطالب قاعدة المبني للمجهول بشكل صحيح"
+            },
+            {
+              "id": "ws-p6-english-final-s2-b-q2",
+              "q": "The historic castle _____ visited by many tourists last year.",
+              "o": [
+                "is",
+                "were",
+                "was",
+                "are"
+              ],
+              "c": 2,
+              "e": "The subject castle is singular and the event occurred last year, so was is the correct passive form.",
+              "s": "Past Simple Passive Voice was were + past participle",
+              "h": "Look at the singular subject castle and past time marker.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Past Simple Passive",
+              "outcomeAr": "Recognize past simple passive voice structures with was."
+            },
+            {
+              "id": "ws-p6-english-final-s2-b-q3",
+              "q": "I checked the entire kitchen, but I could find _____ to eat.",
+              "o": [
+                "someone",
+                "nothing",
+                "anyone",
+                "everyone"
+              ],
+              "c": 1,
+              "e": "Nothing is the correct indefinite pronoun when there is an absolute absence of food items.",
+              "s": "Indefinite Pronouns everyone someone anyone nothing",
+              "h": "Think of the word that means zero things.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Indefinite Pronouns",
+              "outcomeAr": "Use indefinite pronouns correctly in sentences."
+            },
+            {
+              "id": "ws-p6-english-final-s2-b-q4",
+              "q": "Sara _____ walk to school when she was in primary grade four.",
+              "o": [
+                "using to",
+                "use to",
+                "used to",
+                "uses to"
+              ],
+              "c": 2,
+              "e": "Used to correctly denotes a past habitual action from a previous period.",
+              "s": "Used to for Past Habits and States",
+              "h": "Use the standard past habit structure.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Used to for Past Habits",
+              "outcomeAr": "Describe past states using used to correctly."
+            },
+            {
+              "id": "ws-p6-english-final-s2-b-q5",
+              "q": "They traveled to Abha for the holiday, _____ they?",
+              "o": [
+                "didn't",
+                "don't",
+                "aren't",
+                "weren't"
+              ],
+              "c": 0,
+              "e": "Traveled is in the past simple tense, which requires didn't for the question tag.",
+              "s": "Tag Questions in Present and Past Simple",
+              "h": "Identify the past tense verb traveled.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Tag Questions",
+              "outcomeAr": "Form tag questions in the past simple tense."
+            },
+            {
+              "id": "ws-p6-english-final-s2-b-q6",
+              "q": "Khalid wants _____ a new laptop for his upcoming birthday.",
+              "o": [
+                "buy",
+                "buying",
+                "bought",
+                "to buy"
+              ],
+              "c": 3,
+              "e": "The verb want is followed by an infinitive with to.",
+              "s": "Gerunds and Infinitives after Common Verbs",
+              "h": "Check which form follows the verb want.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Gerunds and Infinitives",
+              "outcomeAr": "Apply infinitives after verbs like want."
+            },
+            {
+              "id": "ws-p6-english-final-s2-b-q7",
+              "q": "The adventure movie was so thrilling that we were very _____.",
+              "o": [
+                "excited",
+                "exciting",
+                "excite",
+                "excites"
+              ],
+              "c": 0,
+              "e": "Excited is an ed adjective used to express personal feelings caused by a film.",
+              "s": "Adjectives Ending in -ed vs -ing",
+              "h": "Choose the adjective ending that describes how people feel.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Adjectives Ending in ed vs ing",
+              "outcomeAr": "Distinguish between ed and ing adjectives."
+            },
+            {
+              "id": "ws-p6-english-final-s2-b-q8",
+              "q": "You should _____ your little brother when your parents are busy.",
+              "o": [
+                "find out",
+                "turn off",
+                "look after",
+                "wake up"
+              ],
+              "c": 2,
+              "e": "The phrasal verb 'look after' means to take care of someone, which fits the context of caring for a little brother.",
+              "s": "Common Phrasal Verbs look after turn off find out",
+              "h": "Choose the phrasal verb that means taking care of a family member.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "الأفعال المركبة الشائعة",
+              "outcomeAr": "أن يستخدم الطالب الأفعال المركبة في سياقها الصحيح"
+            },
+            {
+              "id": "ws-p6-english-final-s2-b-q9",
+              "q": "The weather was very hot; _____, we decided to stay indoors.",
+              "o": [
+                "although",
+                "therefore",
+                "however",
+                "because"
+              ],
+              "c": 1,
+              "e": "Therefore shows a logical consequence or result from a given cause.",
+              "s": "Connectors although however therefore",
+              "h": "Look for a connector that shows a result.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Connectors",
+              "outcomeAr": "Analyze connectors such as therefore for logical results."
+            },
+            {
+              "id": "ws-p6-english-final-s2-b-q10",
+              "q": "\"Tariq practices swimming every afternoon at the sports club. He wants to win a gold medal.\" What is the main idea of this text?",
+              "o": [
+                "Visiting historical places in Jeddah",
+                "How to cook healthy food",
+                "A history of ancient museums",
+                "Tariq's swimming routine and ambition"
+              ],
+              "c": 3,
+              "e": "The paragraph highlights Tariq's regular swimming practice and his goal to win a medal.",
+              "s": "Inference and Main Idea in a Short Paragraph",
+              "h": "Focus on Tariq's daily activity and his main goal.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Reading Comprehension",
+              "outcomeAr": "Infer main ideas from short paragraphs."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

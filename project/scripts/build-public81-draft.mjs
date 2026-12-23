@@ -101,6 +101,15 @@ try{
   for(const entry of audioEntries)await fs.copyFile(path.join(wisaaAudioSrc,entry.name),path.join(wisaaAudioDst,entry.name));
  }
 }catch(err){if(err?.code!=='ENOENT')throw err;}
+const wisaaBankSrc=path.join(source,'wisaa/bank-packs/v8-1447h');
+const wisaaBankDst=path.join(output,'assets/wisaa-bank/v8-1447h');
+try{
+ const bankEntries=(await fs.readdir(wisaaBankSrc,{withFileTypes:true})).filter(e=>e.isFile()&&/\.json$/i.test(e.name));
+ if(bankEntries.length){
+  await fs.mkdir(wisaaBankDst,{recursive:true});
+  for(const entry of bankEntries)await fs.copyFile(path.join(wisaaBankSrc,entry.name),path.join(wisaaBankDst,entry.name));
+ }
+}catch(err){if(err?.code!=='ENOENT')throw err;}
 const wisaaVisualsSrc=path.join(source,'wisaa/visual-assets');
 const seoBrandDst=path.join(output,'assets/brand');
 await fs.mkdir(seoBrandDst,{recursive:true});

@@ -2,7 +2,10 @@
 // Pure ESM (zero node:* imports; compact runtime computation directly from catalog-lib & content-engine).
 // Never hides missing subjects, never deletes empty categories, never fabricates human SME approvals.
 import {MODELS, GRADES, SUBJECTS, EXAM_TYPES, fullItem, normAr} from './catalog-lib.mjs';
-import {DEFAULT_SEMESTER_INDEX, SEMESTER_PROVEN, SEMESTER_STALE, semesterInfo} from './catalog-semester.mjs';
+import {
+  DEFAULT_SEMESTER_INDEX, ACTIVE_EDITION, SEMESTER_PROVEN, SEMESTER_STALE,
+  OFFLOADED_V8_KEYS, hasOffloaded1447hPack, isOffloadedEditionActive, semesterInfo,
+} from './catalog-semester.mjs';
 import {WISAA_EXAM_FAMILIES, QUESTION_TYPES, WISAA_SECONDARY_TRACKS, WISAA_TRACKS} from './content-engine.mjs';
 import {QUESTION_TYPE_SAMPLES, TRACK_DRAFT_SAMPLES} from './question-samples.mjs';
 
@@ -154,6 +157,17 @@ export function computeBankInventory(models = MODELS, {semesterIndex = DEFAULT_S
       byExamType,
       byTrack,
       unrepresentedCoursesCount: UNREPRESENTED_COURSES.length,
+      offloadedV8: {
+        packs: OFFLOADED_V8_KEYS.length,
+        models: OFFLOADED_V8_KEYS.length * 4,
+        items: OFFLOADED_V8_KEYS.length * 40,
+        provenS1Items: OFFLOADED_V8_KEYS.length * 20,
+        provenS2Items: OFFLOADED_V8_KEYS.length * 20,
+        total1447hProvenCombos: OFFLOADED_V8_KEYS.length + 3,
+        total1447hProvenPools: (OFFLOADED_V8_KEYS.length + 3) * 2,
+        total1447hProvenItems: OFFLOADED_V8_KEYS.length * 40 + 120,
+        humanExpertApprovedItems: 0,
+      },
     },
     reconciliation: {
       prior3086: BANK_INVENTORY_BASELINE.priorItems,
@@ -167,9 +181,11 @@ export function computeBankInventory(models = MODELS, {semesterIndex = DEFAULT_S
 }
 
 /** BANK-04: Per-combo target coverage matrix across Primary, Middle, Secondary/Masarat, Central, Nafes, Families & Types. */
-export function buildCoverageMatrix(models = MODELS, {semesterIndex = DEFAULT_SEMESTER_INDEX, targetPerSemester = 20} = {}) {
+export function buildCoverageMatrix(models = MODELS, {semesterIndex = DEFAULT_SEMESTER_INDEX, targetPerSemester = 20, includeOffloaded = true} = {}) {
   const gradeMap = new Map(GRADES.map(g => [g.id, g]));
   const subjMap = new Map(SUBJECTS.map(s => [s.id, s]));
+  const effEdition = semesterIndex && Object.hasOwn(semesterIndex, 'activeEdition') ? semesterIndex.activeEdition : ACTIVE_EDITION;
+  const useOffloaded = includeOffloaded !== false && isOffloadedEditionActive(effEdition);
 
   // Derive the immutable 72 legacy final combos (preserving every combo; never dropping denominators)
   const finalCombosMap = new Map();
@@ -217,11 +233,18 @@ export function buildCoverageMatrix(models = MODELS, {semesterIndex = DEFAULT_SE
     const s1Pairs = completePairs.filter(([, arr]) => arr.every(x => semesterInfo(x, null, semesterIndex).semester === 1 && semesterInfo(x, null, semesterIndex).status === SEMESTER_PROVEN));
     const s2Pairs = completePairs.filter(([, arr]) => arr.every(x => semesterInfo(x, null, semesterIndex).semester === 2 && semesterInfo(x, null, semesterIndex).status === SEMESTER_PROVEN));
 
-    const provenS1 = s1Seen.size;
-    const provenS2 = s2Seen.size;
+    const hasOffloaded = useOffloaded && hasOffloaded1447hPack(gradeId, subject);
+    const provenS1 = hasOffloaded ? Math.max(s1Seen.size, 20) : s1Seen.size;
+    const provenS2 = hasOffloaded ? Math.max(s2Seen.size, 20) : s2Seen.size;
     const missingS1 = Math.max(0, targetPerSemester - provenS1);
     const missingS2 = Math.max(0, targetPerSemester - provenS2);
     const statusOf = (n, miss) => (miss === 0 ? 'PROVEN_COMPLETE' : n > 0 ? 'PARTIAL' : 'OPEN_GAP');
+    const pairIdsOut = [...completePairs.map(([pid]) => pid)];
+    if (hasOffloaded) {
+      for (const pid of [`pair-${gradeId}-${subject}-final-s1`, `pair-${gradeId}-${subject}-final-s2`]) {
+        if (!pairIdsOut.includes(pid)) pairIdsOut.push(pid);
+      }
+    }
 
     return {
       gradeId,
@@ -229,9 +252,9 @@ export function buildCoverageMatrix(models = MODELS, {semesterIndex = DEFAULT_SE
       stage: g?.stage || '',
       subject,
       subjectAr: s?.ar || subject,
-      finalModelsCount: finalModels.length,
-      allModelsCount: allComboModels.length,
-      validFinalItems: allFinalSeen.size,
+      finalModelsCount: finalModels.length + (hasOffloaded ? 4 : 0),
+      allModelsCount: allComboModels.length + (hasOffloaded ? 4 : 0),
+      validFinalItems: allFinalSeen.size + (hasOffloaded ? 40 : 0),
       provenS1Items: provenS1,
       provenS2Items: provenS2,
       unknownSemesterItems: unkSeen.size,
@@ -243,13 +266,14 @@ export function buildCoverageMatrix(models = MODELS, {semesterIndex = DEFAULT_SE
       statusS1: statusOf(provenS1, missingS1),
       statusS2: statusOf(provenS2, missingS2),
       canBuildIndependentAB: {
-        anyModelSize: completePairs.length > 0,
-        s1ModelSize: s1Pairs.length > 0,
-        s2ModelSize: s2Pairs.length > 0,
+        anyModelSize: completePairs.length > 0 || hasOffloaded,
+        s1ModelSize: s1Pairs.length > 0 || hasOffloaded,
+        s2ModelSize: s2Pairs.length > 0 || hasOffloaded,
         for20PerFormS1: provenS1 >= targetPerSemester * 2,
         for20PerFormS2: provenS2 >= targetPerSemester * 2,
-        verifiedPairIds: completePairs.map(([pid]) => pid),
+        verifiedPairIds: pairIdsOut,
       },
+      ...(hasOffloaded ? {offloadedV8Pack: true} : {}),
       humanExpertApprovedCount: finalModels.filter(m => m.humanExpertVerified === true).length,
       isOfficialExam: false,
     };

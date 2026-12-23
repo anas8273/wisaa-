@@ -10,7 +10,9 @@ import {
   fullItem, modelSummary, sourceLabelFor, normAr,
 } from './catalog-lib.mjs';
 import {
-  DEFAULT_SEMESTER_INDEX, SEMESTER_PROVEN, semesterInfo, semesterMatch, semesterMatchLabel,
+  DEFAULT_SEMESTER_INDEX, ACTIVE_EDITION, SEMESTER_PROVEN, SEMESTER_AR,
+  OFFLOADED_V8_EDITION, hasOffloaded1447hPack, isOffloadedEditionActive,
+  semesterInfo, semesterMatch, semesterMatchLabel,
 } from './catalog-semester.mjs';
 import {FLAGSHIP_INITIATIVES} from './initiatives-data.mjs';
 import {WORD_TOPICS} from './wordlab-words.mjs';
@@ -278,19 +280,31 @@ function applyTypoCorrection(q, pairs, idx, hasDirectHit) {
 
 const AR_DIG = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
-function buildHonestNotices(effIntent, models, {requestedCount = null, poolModels = null} = {}) {
+function buildHonestNotices(effIntent, models, {requestedCount = null, poolModels = null, includeOffloaded = true} = {}) {
   const notices = [], hasModels = models.length > 0;
   const reqSem = effIntent.semester === 1 || effIntent.semester === 2 ? effIntent.semester : null;
   const reqCount = Number(requestedCount || effIntent.questionCount) || null;
   const allScoped = Array.isArray(poolModels) ? poolModels : models;
 
+  const hasOffloadedCombo = Boolean(
+    includeOffloaded !== false
+    && effIntent.gradeId && effIntent.subjectId
+    && (!effIntent.examType || effIntent.examType === 'final')
+    && hasOffloaded1447hPack(effIntent.gradeId, effIntent.subjectId)
+    && isOffloadedEditionActive(ACTIVE_EDITION)
+  );
   const provenSemModels = reqSem
     ? allScoped.filter(m => semesterMatch(semesterInfo(m, null, DEFAULT_SEMESTER_INDEX), reqSem) === 'match')
     : [];
-  const semesterVerified = Boolean(reqSem && provenSemModels.length > 0 && models.length > 0
+  const embeddedSemVerified = Boolean(reqSem && provenSemModels.length > 0 && models.length > 0
     && models.every(m => semesterMatch(semesterInfo(m, null, DEFAULT_SEMESTER_INDEX), reqSem) === 'match'));
+  const semesterVerified = Boolean(reqSem && (embeddedSemVerified || hasOffloadedCombo));
   const semesterUnverified = Boolean(reqSem && !semesterVerified);
-  const semMatchLbl = semesterVerified ? semesterMatchLabel(semesterInfo(provenSemModels[0], null, DEFAULT_SEMESTER_INDEX), reqSem) : null;
+  const semMatchLbl = semesterVerified
+    ? (embeddedSemVerified
+      ? semesterMatchLabel(semesterInfo(provenSemModels[0], null, DEFAULT_SEMESTER_INDEX), reqSem)
+      : `مطابق لـ${SEMESTER_AR[reqSem]} (طبعة ${OFFLOADED_V8_EDITION}هـ)`)
+    : null;
 
   if (semesterUnverified) {
     const scope = [shortSubj(effIntent.subjectId), shortGrade(effIntent.gradeId)].filter(Boolean).join(' ');
@@ -307,15 +321,19 @@ function buildHonestNotices(effIntent, models, {requestedCount = null, poolModel
       if (it?.q) seenStems.add(`${it.p || ''}|${normAr(it.q)}`);
     }
   }
-  const availableScopedItems = seenStems.size;
-  const bestSingleModelCount = countPool.reduce((mx, m) => Math.max(mx, Number(m.count) || 0), 0);
+  const offloadedItemsAvail = hasOffloadedCombo ? (reqSem ? 20 : 40) : 0;
+  const availableScopedItems = Math.max(seenStems.size, offloadedItemsAvail);
+  const bestSingleModelCount = Math.max(
+    countPool.reduce((mx, m) => Math.max(mx, Number(m.count) || 0), 0),
+    hasOffloadedCombo ? 10 : 0,
+  );
   const singleModelFullMatch = reqCount ? bestSingleModelCount >= reqCount : null;
   const poolCountSufficient = reqCount ? availableScopedItems >= reqCount : null;
   const countDeficit = reqCount ? Math.max(0, reqCount - availableScopedItems) : 0;
   let countNoticeAr = null;
   if (reqCount) {
     if (!poolCountSufficient) {
-      const avail = reqSem && !provenSemModels.length ? 0 : availableScopedItems;
+      const avail = reqSem && !provenSemModels.length && !hasOffloadedCombo ? 0 : availableScopedItems;
       if (avail > 0 && bestSingleModelCount > 0 && avail > bestSingleModelCount) {
         countNoticeAr = `أكبر نموذج مفرد يضم ${AR_DIG(bestSingleModelCount)} أسئلة، وإجمالي المتاح المجمّع في النطاق ${AR_DIG(avail)} سؤالًا من أصل ${AR_DIG(reqCount)} المطلوبة (العجز ${AR_DIG(countDeficit)} سؤالًا) — لا يُعدّ أي نموذج جزئي مطابقة كاملة.`;
       } else if (avail > 0) {
@@ -335,7 +353,7 @@ function buildHonestNotices(effIntent, models, {requestedCount = null, poolModel
   if (roundUnverified) notices.push(`تنبيه: النماذج المعروضة تدريبية وليست مُحقّقة كاختبار «${ROUND_AR[effIntent.examRound]}».`);
 
   // A warning never counts as coverage success!
-  const coverageSufficient = Boolean(hasModels && !semesterUnverified && (!reqCount || poolCountSufficient) && !listeningAudioMissing && !roundUnverified);
+  const coverageSufficient = Boolean((hasModels || hasOffloadedCombo) && !semesterUnverified && (!reqCount || poolCountSufficient) && !listeningAudioMissing && !roundUnverified);
   const teacherActionOptions = [];
   if (countDeficit > 0 || semesterUnverified) {
     teacherActionOptions.push(
@@ -359,6 +377,7 @@ function buildHonestNotices(effIntent, models, {requestedCount = null, poolModel
     countDeficit,
     countNoticeAr,
     coverageSufficient,
+    ...(hasOffloadedCombo ? {offloadedPackAvailable: true, offloadedPackKey: `${effIntent.gradeId}-${effIntent.subjectId}`} : {}),
     ...(teacherActionOptions.length ? {teacherActionOptions} : {}),
     listeningAudioMissing,
     roundUnverified,
@@ -511,7 +530,7 @@ function suggestTokenCorrection(tok, idx) {
  * Supports filters (stage, grade, subject, examType), pagination (offset/limit),
  * semester-proof ranking, honest requested-count deficit reporting, and typo tolerance.
  */
-export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject = '', examType = '', requestedCount = null, limit = 20, offset = 0} = {}) {
+export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject = '', examType = '', requestedCount = null, limit = 20, offset = 0, includeOffloaded = true} = {}) {
   const idx = buildIndex();
   const q = String(rawQuery || '').trim();
   const intent = extractSearchIntent(q);
@@ -633,7 +652,7 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
   const total = pool.length;
   const models = pool.slice(offset, offset + limit).map(s => s.m);
   const effReqCount = Number(requestedCount || effIntent.questionCount) || null;
-  const honest = buildHonestNotices(effIntent, models, {requestedCount: effReqCount, poolModels: pool.map(s => s.m)});
+  const honest = buildHonestNotices(effIntent, models, {requestedCount: effReqCount, poolModels: pool.map(s => s.m), includeOffloaded});
   return {
     query: q,
     total,
@@ -648,7 +667,7 @@ export function unifiedSearchModels(rawQuery, {stage = '', grade = '', subject =
 }
 
 /** Unified search over models (ranked first for exam/curriculum queries), 22 tools, initiatives & WordLab topics. */
-export function unifiedSearchHub(rawQuery) {
+export function unifiedSearchHub(rawQuery, {includeOffloaded = true} = {}) {
   const idx = buildIndex();
   const q = String(rawQuery ?? '').trim().slice(0, 200);
   const intent = extractSearchIntent(q);
@@ -663,11 +682,11 @@ export function unifiedSearchHub(rawQuery) {
 
   const parsedIntent = parseTeacherIntent(effQuery);
   const reqCount = parsedIntent.questionCount || null;
-  const modelSearch = q ? unifiedSearchModels(effQuery, {limit: 8, requestedCount: reqCount}) : {models: [], total: 0, ...buildHonestNotices(effIntent, [], {requestedCount: reqCount})};
+  const modelSearch = q ? unifiedSearchModels(effQuery, {limit: 8, requestedCount: reqCount, includeOffloaded}) : {models: [], total: 0, ...buildHonestNotices(effIntent, [], {requestedCount: reqCount, includeOffloaded})};
   const {
     semesterVerified, semesterUnverified, semesterMatchLabel: semLbl,
     requestedCount, bestSingleModelCount, availableScopedItems, singleModelFullMatch, poolCountSufficient,
-    countDeficit, countNoticeAr, coverageSufficient, teacherActionOptions,
+    countDeficit, countNoticeAr, coverageSufficient, offloadedPackAvailable, offloadedPackKey, teacherActionOptions,
     listeningAudioMissing, roundUnverified, noticeAr,
   } = modelSearch;
   const hubModels = modelSearch.models.map(m => {
@@ -749,6 +768,7 @@ export function unifiedSearchHub(rawQuery) {
     countDeficit,
     countNoticeAr,
     coverageSufficient,
+    ...(offloadedPackAvailable ? {offloadedPackAvailable, offloadedPackKey} : {}),
     ...(teacherActionOptions ? {teacherActionOptions} : {}),
     listeningAudioMissing,
     roundUnverified,

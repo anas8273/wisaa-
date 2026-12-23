@@ -8,6 +8,8 @@ import {loadExpandedCatalog} from './catalog-expanded.mjs';
 import {
   DEFAULT_SEMESTER_INDEX, ACTIVE_EDITION, SEMESTER_PROVEN, SEMESTER_UNKNOWN, SEMESTER_STALE,
   SEMESTER_UNKNOWN_TAG, SEMESTER_STALE_TAG, SEMESTER_AR, PERIOD_AR,
+  OFFLOADED_V8_EDITION, OFFLOADED_V8_ASSET_PREFIX, OFFLOADED_V8_KEYS, OFFLOADED_V8_SET,
+  hasOffloaded1447hPack, isOffloadedEditionActive,
   buildSemesterIndex, semesterInfo, semesterMatch, semesterMatchLabel, migrateModel, revertModel,
 } from './catalog-semester.mjs';
 
@@ -16,10 +18,15 @@ const NAFES_MODELS_NORM = CATALOG_MODELS.map(m => ({...m, examType: m.examType |
 const RAW_ALL_MODELS = [...NAFES_MODELS_NORM, ...EXP.models];
 const ALL_MODELS = RAW_ALL_MODELS.map(m => migrateModel(m, DEFAULT_SEMESTER_INDEX));
 const ALL_UNITS = [...CATALOG_UNITS, ...EXP.units];
+const OFFLOADED_PACK_CACHE = new Map();
+const OFFLOADED_ITEMS = new Map();
+const OFFLOADED_MODELS_BY_ID = new Map();
 export {
   ACTIVE_EDITION, SEMESTER_PROVEN, SEMESTER_UNKNOWN, SEMESTER_STALE, SEMESTER_UNKNOWN_TAG, SEMESTER_STALE_TAG,
-  SEMESTER_AR, PERIOD_AR, DEFAULT_SEMESTER_INDEX, buildSemesterIndex, semesterInfo, semesterMatch, semesterMatchLabel,
-  migrateModel, revertModel,
+  SEMESTER_AR, PERIOD_AR, DEFAULT_SEMESTER_INDEX,
+  OFFLOADED_V8_EDITION, OFFLOADED_V8_ASSET_PREFIX, OFFLOADED_V8_KEYS, OFFLOADED_V8_SET,
+  hasOffloaded1447hPack, isOffloadedEditionActive,
+  buildSemesterIndex, semesterInfo, semesterMatch, semesterMatchLabel, migrateModel, revertModel,
 };
 
 export const STAGES = [
@@ -92,7 +99,7 @@ export const MODELS = ALL_MODELS;
 export const TOTAL_MODELS = ALL_MODELS.length;
 export const TOTAL_ITEMS = Object.keys(CATALOG_ITEMS).length + Object.keys(EXP.items).length;
 const MODEL_BY_ID = new Map(ALL_MODELS.map(m => [m.id, m]));
-export const modelById = id => MODEL_BY_ID.get(String(id || '')) || null;
+export const modelById = id => { const k = String(id || ''); return MODEL_BY_ID.get(k) || OFFLOADED_MODELS_BY_ID.get(k) || null; };
 export const unitById = id => ALL_UNITS.find(u => u.id === id) || null;
 
 export function modelsWhere({stage, gradeId, subject, unitId, term, track, examType, examTypes, source} = {}) {
@@ -207,7 +214,7 @@ export function modelSummary(m) {
 // and community models built by libModel() (private per-model maps that never leave the server).
 export function itemOf(m, id) {
   if (m && m.itemsMap) return Object.hasOwn(m.itemsMap, id) ? m.itemsMap[id] : null;
-  return CATALOG_ITEMS[id] || EXP.items[id] || null;
+  return CATALOG_ITEMS[id] || EXP.items[id] || OFFLOADED_ITEMS.get(id) || null;
 }
 export function passageById(id, m) {
   if (m && m.passagesMap) return Object.hasOwn(m.passagesMap, id) ? m.passagesMap[id] : null;
@@ -1471,7 +1478,9 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
   const allowUnverified = Boolean(allowUnverifiedSemester || includeUnverifiedSemester || opts.allowUnverifiedSemester);
   const effEdition = clipS(opts.activeEdition ?? (activeEdition || edition), 16);
   const semIndex = opts.semesterIndex || (effEdition ? {byKey: DEFAULT_SEMESTER_INDEX.byKey, activeEdition: effEdition} : DEFAULT_SEMESTER_INDEX);
-  const poolModels = Array.isArray(opts.models) ? opts.models : ALL_MODELS;
+  const poolModels = Array.isArray(opts.models)
+    ? opts.models
+    : (opts.includeOffloaded === false || !OFFLOADED_MODELS_BY_ID.size ? ALL_MODELS : [...ALL_MODELS, ...OFFLOADED_MODELS_BY_ID.values()]);
 
   const combined = [subject, grade, topic].filter(Boolean).join(' ');
   const combinedNorm = normAr(combined);
@@ -1827,7 +1836,9 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
       outcomeAr: iInfo.outcomeAr,
       curriculumRef: iInfo.reference,
       skillId: it.s || topic || m.unitAr || m.subjectAr,
-      difficulty: 'medium',
+      difficulty: it.difficulty || 'medium',
+      ...(it.bloom ? {bloom: it.bloom} : {}),
+      ...(m.rightsStatus ? {rightsStatus: m.rightsStatus} : {}),
       sourceType: 'catalog_bank',
       humanExpertVerified: m.humanExpertVerified === true,
       isOfficialExam: false,
@@ -1929,6 +1940,145 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
 
 export function collectCatalogBankQuestions(params, opts) {
   return collectCatalogBankResult(params, opts).questions;
+}
+
+// ---------- V8 Static-Asset Offloaded 1447H Pack Loader (0 question bytes in worker.js) ----------
+export function hydrateOffloadedPack(pack) {
+  if (!pack || !pack.gradeId || !pack.subject || !pack.semesters) return null;
+  const ref = pack.reference;
+  const models = [];
+  const items = Object.create(null);
+  for (const semKey of ['1', '2']) {
+    const semNum = Number(semKey);
+    const sObj = pack.semesters[semKey];
+    if (!sObj || !Array.isArray(sObj.models)) continue;
+    for (const rawM of sObj.models) {
+      const itemIds = [];
+      const skills = new Set();
+      for (const rawIt of (rawM.items || [])) {
+        const iid = String(rawIt.id || '');
+        if (!iid) continue;
+        itemIds.push(iid);
+        if (rawIt.s) skills.add(rawIt.s);
+        const itObj = {
+          q: rawIt.q, o: rawIt.o, c: rawIt.c, e: rawIt.e || '', s: rawIt.s || '', h: rawIt.h || '',
+          bloom: rawIt.bloom || 'understand', difficulty: rawIt.difficulty || 'medium',
+          curriculumMeta: {
+            gradeId: pack.gradeId, subject: pack.subject, semester: semNum,
+            edition: String(pack.edition || OFFLOADED_V8_EDITION), reference: ref,
+            lessonAr: rawIt.lessonAr || rawM.lessonAr || sObj.unitAr,
+            outcomeAr: rawIt.outcomeAr || rawM.outcomeAr || '',
+            rights: 'authorised',
+          },
+        };
+        items[iid] = itObj;
+        OFFLOADED_ITEMS.set(iid, itObj);
+      }
+      const migrated = migrateModel({
+        id: rawM.id, title: rawM.title, track: 'general-ed', examType: 'final', source: 'wisaa_original_bank',
+        stage: pack.stage, gradeId: pack.gradeId, gradeAr: pack.gradeAr,
+        subject: pack.subject, subjectAr: pack.subjectAr,
+        unitId: sObj.unitId, unitAr: sObj.unitAr, term: semNum, durationMin: rawM.durationMin || 45,
+        skills: [...skills], items: itemIds, count: itemIds.length,
+        verifiedVariantPairId: rawM.verifiedVariantPairId || '', variantCode: rawM.variantCode || '',
+        humanExpertVerified: false, isOfficialExam: false,
+        rightsStatus: pack.rightsStatus || 'original_authored_1447h',
+        offloadedV8: true,
+        curriculumMeta: {
+          gradeId: pack.gradeId, subject: pack.subject, semester: semNum,
+          edition: String(pack.edition || OFFLOADED_V8_EDITION), reference: ref,
+          lessonAr: rawM.lessonAr || sObj.unitAr, outcomeAr: rawM.outcomeAr || '',
+          rights: 'authorised',
+        },
+      }, DEFAULT_SEMESTER_INDEX);
+      models.push(migrated);
+      OFFLOADED_MODELS_BY_ID.set(migrated.id, migrated);
+    }
+  }
+  return {pack, models, items};
+}
+
+export async function loadOffloadedSemesterPack(env, gradeId, subjectId) {
+  const g = String(gradeId || '').trim().toLowerCase();
+  const s = String(subjectId || '').trim().toLowerCase();
+  if (!hasOffloaded1447hPack(g, s)) return null;
+  const key = `${g}-${s}`;
+  if (OFFLOADED_PACK_CACHE.has(key)) return OFFLOADED_PACK_CACHE.get(key);
+  let packJson = null;
+  if (env?.ASSETS && typeof env.ASSETS.fetch === 'function') {
+    try {
+      const res = await env.ASSETS.fetch(new Request(`https://assets.local${OFFLOADED_V8_ASSET_PREFIX}${key}.json`));
+      if (res && res.ok) packJson = await res.json();
+    } catch { /* fallback below */ }
+  }
+  if (!packJson && typeof process !== 'undefined' && process.versions?.node) {
+    try {
+      const fsMod = 'node:' + 'fs/promises';
+      const fs = await import(fsMod);
+      const fileUrl = new URL(`./bank-packs/v8-1447h/${key}.json`, import.meta.url);
+      packJson = JSON.parse(await fs.readFile(fileUrl, 'utf8'));
+    } catch { /* missing pack */ }
+  }
+  if (!packJson) return null;
+  const hydrated = hydrateOffloadedPack(packJson);
+  if (hydrated) OFFLOADED_PACK_CACHE.set(key, hydrated);
+  return hydrated;
+}
+
+const OFFLOADED_ID_RE = /^ws-([pms][1-6])-([a-z0-9_]+)-final-s[12]-[ab]-q\d+$/;
+export async function preloadOffloadedPacksForIds(env, itemIds = []) {
+  const pairs = new Set();
+  for (const raw of (Array.isArray(itemIds) ? itemIds : [])) {
+    const m = OFFLOADED_ID_RE.exec(String(raw || ''));
+    if (m && hasOffloaded1447hPack(m[1], m[2])) pairs.add(`${m[1]}|${m[2]}`);
+  }
+  if (!pairs.size) return [];
+  return Promise.all([...pairs].map(p => {
+    const [g, s] = p.split('|');
+    return loadOffloadedSemesterPack(env, g, s);
+  }));
+}
+
+export async function preloadAllOffloadedPacks(env) {
+  return Promise.all(OFFLOADED_V8_KEYS.map(k => {
+    const i = k.indexOf('-');
+    return loadOffloadedSemesterPack(env, k.slice(0, i), k.slice(i + 1));
+  }));
+}
+
+export function getCachedOffloadedModels() {
+  return [...OFFLOADED_MODELS_BY_ID.values()];
+}
+
+export async function collectCatalogBankResultAsync(env, params = {}, opts = {}) {
+  if (opts.includeOffloaded === false || Array.isArray(opts.models)) {
+    return collectCatalogBankResult(params, opts);
+  }
+  const combined = [params.subject, params.grade, params.topic].filter(Boolean).join(' ');
+  const rawG = clipS(params.gradeId || params.grade, 64).toLowerCase();
+  const gId = /^[pms][1-6]$/.test(rawG) ? rawG : inferGradeLoose(params.gradeId || params.grade || combined);
+  const rawS = clipS(params.subjectId || params.subject, 64).toLowerCase();
+  const sId = KNOWN_SUBJ_SET.has(rawS) ? rawS : inferSubjLoose(params.subjectId || params.subject || combined);
+  const et = resolveExamType(params.examType, normAr(combined));
+  const extraModels = [];
+  if (!et || et === 'final') {
+    const targetKeys = gId && sId
+      ? (hasOffloaded1447hPack(gId, sId) ? [`${gId}-${sId}`] : [])
+      : gId
+        ? OFFLOADED_V8_KEYS.filter(k => k.startsWith(`${gId}-`))
+        : sId
+          ? OFFLOADED_V8_KEYS.filter(k => k.endsWith(`-${sId}`))
+          : [];
+    if (targetKeys.length) {
+      const packs = await Promise.all(targetKeys.map(k => {
+        const idx = k.indexOf('-');
+        return loadOffloadedSemesterPack(env, k.slice(0, idx), k.slice(idx + 1));
+      }));
+      for (const pk of packs) if (pk?.models?.length) extraModels.push(...pk.models);
+    }
+  }
+  const merged = extraModels.length ? [...ALL_MODELS, ...extraModels] : ALL_MODELS;
+  return collectCatalogBankResult(params, {...opts, models: merged});
 }
 
 export function buildBankNote(res) {

@@ -1,0 +1,798 @@
+{
+  "schemaVersion": "wisaa.v8.1447h.pack.v1",
+  "edition": "1447",
+  "rightsStatus": "original_authored_1447h",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "gradeId": "p4",
+  "gradeAr": "الرابع ابتدائي",
+  "stage": "primary",
+  "subject": "english",
+  "subjectAr": "اللغة الإنجليزية",
+  "reference": {
+    "id": "moe-1447-p4-english",
+    "titleAr": "Top Goal 1 — Grade 4 English (فهرس الوحدات والدروس — نظام الفصلين ١٤٤٧هـ)",
+    "issuer": "دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)",
+    "edition": "1447",
+    "retrievedAt": "2026-12-23",
+    "rights": "authorised"
+  },
+  "semesters": {
+    "1": {
+      "unitId": "wsu-v8-p4-english-s1",
+      "unitAr": "Semester 1 (1447H): Units 1–4 (Family Events, Chores, Stories, After School)",
+      "models": [
+        {
+          "id": "ws-p4-english-final-s1-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الرابع ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-p4-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Units 1–4 (Family Events, Chores, Stories, After School)",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الرابع ابتدائي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p4-english-final-s1-a-q1",
+              "q": "Faisal _____ eats fruit for breakfast because he loves apples and bananas.",
+              "o": [
+                "suddenly",
+                "yesterday",
+                "tomorrow",
+                "always"
+              ],
+              "c": 3,
+              "e": "Always is an adverb of frequency used for habits, which fits the present simple context of a routine.",
+              "s": "Adverbs of Frequency always usually sometimes never",
+              "h": "Think of a word that means every single time.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Adverbs of Frequency",
+              "outcomeAr": "Identify and use adverbs of frequency to describe routines."
+            },
+            {
+              "id": "ws-p4-english-final-s1-a-q2",
+              "q": "_____ Noura and Sara help their mother with the dishes every evening?",
+              "o": [
+                "Does",
+                "Do",
+                "Are",
+                "Is"
+              ],
+              "c": 1,
+              "e": "Do is used with plural subjects like Noura and Sara in present simple questions.",
+              "s": "Present Simple Questions with Do and Does",
+              "h": "Check if the subject is plural (Noura and Sara).",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Present Simple Questions",
+              "outcomeAr": "Form correct present simple questions using Do and Does."
+            },
+            {
+              "id": "ws-p4-english-final-s1-a-q3",
+              "q": "The family gathered in the living room to celebrate the new baby with a special _____.",
+              "o": [
+                "party",
+                "homework",
+                "exam",
+                "basket"
+              ],
+              "c": 0,
+              "e": "Party is the correct family event and celebration vocabulary term.",
+              "s": "Family Events and Celebrations Vocabulary",
+              "h": "Look for a social gathering to celebrate a happy occasion.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Family Events and Celebrations",
+              "outcomeAr": "Recognize and use vocabulary related to family events."
+            },
+            {
+              "id": "ws-p4-english-final-s1-a-q4",
+              "q": "Omar is the eldest son, so he _____ tidy his bedroom before going out to play.",
+              "o": [
+                "have to",
+                "having to",
+                "has to",
+                "had to"
+              ],
+              "c": 2,
+              "e": "Has to is used for singular third-person subjects in present obligation chores.",
+              "s": "Household Chores and Obligations with have to",
+              "h": "Match the obligation verb with the singular subject Omar.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Household Chores and Obligations",
+              "outcomeAr": "Express chores and obligations using have to / has to."
+            },
+            {
+              "id": "ws-p4-english-final-s1-a-q5",
+              "q": "Yesterday afternoon, Reem _____ her grandmother by cleaning the kitchen counters.",
+              "o": [
+                "helped",
+                "helping",
+                "helps",
+                "help"
+              ],
+              "c": 0,
+              "e": "Helped is the correct past simple regular verb form for an action finished yesterday.",
+              "s": "Past Simple Regular Verbs (-ed)",
+              "h": "Look for the past tense marker ending in -ed.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Past Simple Regular Verbs",
+              "outcomeAr": "Use regular past simple verbs correctly in sentences."
+            },
+            {
+              "id": "ws-p4-english-final-s1-a-q6",
+              "q": "Last weekend, Khalid and his father _____ to the national museum in Riyadh.",
+              "o": [
+                "go",
+                "goes",
+                "gone",
+                "went"
+              ],
+              "c": 3,
+              "e": "Went is the correct past simple irregular form of the verb go.",
+              "s": "Past Simple Irregular Verbs went saw ate",
+              "h": "Find the irregular past form of go for last weekend.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Past Simple Irregular Verbs",
+              "outcomeAr": "Apply irregular past simple verbs correctly in context."
+            },
+            {
+              "id": "ws-p4-english-final-s1-a-q7",
+              "q": "Sara _____ visit her aunt last Friday because she was studying for her science test.",
+              "o": [
+                "does not",
+                "did not",
+                "do not",
+                "is not"
+              ],
+              "c": 1,
+              "e": "Did not is used to form the negative in the past simple tense.",
+              "s": "Past Simple Negative with did not",
+              "h": "Check the time marker last Friday for past tense negation.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Past Simple Negative",
+              "outcomeAr": "Form negative sentences in the past simple tense using did not."
+            },
+            {
+              "id": "ws-p4-english-final-s1-a-q8",
+              "q": "My brother gave the heavy shopping bags to me because I could carry _____ easily.",
+              "o": [
+                "theirs",
+                "they",
+                "their",
+                "them"
+              ],
+              "c": 3,
+              "e": "Them is the correct object pronoun replacing plural shopping bags after the verb carry.",
+              "s": "Object Pronouns me him her us them",
+              "h": "Choose the object pronoun that replaces plural bags.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Object Pronouns",
+              "outcomeAr": "Use object pronouns like me, him, her, us, them correctly."
+            },
+            {
+              "id": "ws-p4-english-final-s1-a-q9",
+              "q": "The school bus arrives at quarter past six, so Tariq wakes up early at _____.",
+              "o": [
+                "seven o clock",
+                "six thirty",
+                "six o clock",
+                "five thirty"
+              ],
+              "c": 2,
+              "e": "Six o clock is thirty minutes before quarter past six, allowing enough time to get ready.",
+              "s": "Telling Time and Daily Schedules",
+              "h": "Calculate a logical wake-up time before the bus arrives at 6:15.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Telling Time and Daily Schedules",
+              "outcomeAr": "Analyze time expressions to determine logical daily schedules."
+            },
+            {
+              "id": "ws-p4-english-final-s1-a-q10",
+              "q": "Read the mini-dialogue: 'Mother: Did you clean your room? - Ziyad: Yes, I cleaned it.' What did Ziyad do?",
+              "o": [
+                "He tidied his bedroom",
+                "He washed the dishes",
+                "He cooked the dinner",
+                "He watered the plants"
+              ],
+              "c": 0,
+              "e": "The dialogue specifically mentions cleaning his room, which means tidying his bedroom.",
+              "s": "Short Functional Dialogue Comprehension",
+              "h": "Match Ziyad's reply about cleaning to the correct household chore.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Short Functional Dialogue Comprehension",
+              "outcomeAr": "Analyze short dialogues to extract key information about chores."
+            }
+          ]
+        },
+        {
+          "id": "ws-p4-english-final-s1-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الرابع ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-p4-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Units 1–4 (Family Events, Chores, Stories, After School)",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الرابع ابتدائي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p4-english-final-s1-b-q1",
+              "q": "Maha _____ drinks warm milk before bedtime to help her sleep peacefully.",
+              "o": [
+                "usually",
+                "yesterday",
+                "tomorrow",
+                "suddenly"
+              ],
+              "c": 0,
+              "e": "Usually is an adverb of frequency that describes habitual evening actions in the present simple.",
+              "s": "Adverbs of Frequency always usually sometimes never",
+              "h": "Think of a word that indicates a regular habit.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Adverbs of Frequency",
+              "outcomeAr": "Identify and use adverbs of frequency to describe routines."
+            },
+            {
+              "id": "ws-p4-english-final-s1-b-q2",
+              "q": "What time _____ your family eat dinner together on normal weekdays?",
+              "o": [
+                "does",
+                "is",
+                "do",
+                "are"
+              ],
+              "c": 2,
+              "e": "The subject your family is singular, so the present simple auxiliary verb is does.",
+              "s": "Present Simple Questions with Do and Does",
+              "h": "Think about whether family takes do or does in the present simple.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Present Simple Questions with Do and Does",
+              "outcomeAr": "Identify correct auxiliary verbs in present simple questions."
+            },
+            {
+              "id": "ws-p4-english-final-s1-b-q3",
+              "q": "The relatives gathered around the dining table for a wonderful family _____.",
+              "o": [
+                "project",
+                "lesson",
+                "test",
+                "dinner"
+              ],
+              "c": 3,
+              "e": "Dinner is the correct vocabulary word for a family gathering and meal celebration.",
+              "s": "Family Events and Celebrations Vocabulary",
+              "h": "Look for an evening meal shared with family members.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Family Events and Celebrations",
+              "outcomeAr": "Recognize and use vocabulary related to family events."
+            },
+            {
+              "id": "ws-p4-english-final-s1-b-q4",
+              "q": "All the children _____ wash their hands before sitting down at the dining table.",
+              "o": [
+                "has to",
+                "have to",
+                "having to",
+                "had to"
+              ],
+              "c": 1,
+              "e": "Have to is used with plural subjects like all the children for present obligations.",
+              "s": "Household Chores and Obligations with have to",
+              "h": "Match the obligation phrase with the plural subject children.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Household Chores and Obligations",
+              "outcomeAr": "Express chores and obligations using have to / has to."
+            },
+            {
+              "id": "ws-p4-english-final-s1-b-q5",
+              "q": "Last night, Noura _____ her mother bake a delicious chocolate cake for the party.",
+              "o": [
+                "watched",
+                "watching",
+                "watches",
+                "watch"
+              ],
+              "c": 0,
+              "e": "Watched is the correct past simple regular verb indicating an action completed last night.",
+              "s": "Past Simple Regular Verbs (-ed)",
+              "h": "Look for the past tense verb ending in -ed.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Past Simple Regular Verbs",
+              "outcomeAr": "Use regular past simple verbs correctly in sentences."
+            },
+            {
+              "id": "ws-p4-english-final-s1-b-q6",
+              "q": "During the school trip, Faisal _____ many beautiful animals at the wildlife park.",
+              "o": [
+                "see",
+                "saw",
+                "sees",
+                "seen"
+              ],
+              "c": 1,
+              "e": "Saw is the correct past simple irregular form of the verb see.",
+              "s": "Past Simple Irregular Verbs went saw ate",
+              "h": "Find the irregular past tense of see for the school trip.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Past Simple Irregular Verbs",
+              "outcomeAr": "Apply irregular past simple verbs correctly in context."
+            },
+            {
+              "id": "ws-p4-english-final-s1-b-q7",
+              "q": "Hessa _____ play in the park yesterday because it was too hot outside.",
+              "o": [
+                "do not",
+                "does not",
+                "did not",
+                "is not"
+              ],
+              "c": 2,
+              "e": "Did not is the correct past tense negative auxiliary for past actions.",
+              "s": "Past Simple Negative with did not",
+              "h": "Look for the past tense negative helper word.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Past Simple Negative",
+              "outcomeAr": "Form negative sentences in the past simple tense using did not."
+            },
+            {
+              "id": "ws-p4-english-final-s1-b-q8",
+              "q": "Tariq forgot his colored pencils, so I lent my extra set to _____.",
+              "o": [
+                "him",
+                "he",
+                "his",
+                "himself"
+              ],
+              "c": 0,
+              "e": "Him is the correct object pronoun used after the preposition to.",
+              "s": "Object Pronouns me him her us them",
+              "h": "Choose the object pronoun referring to Tariq.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Object Pronouns",
+              "outcomeAr": "Use object pronouns like me, him, her, us, them correctly."
+            },
+            {
+              "id": "ws-p4-english-final-s1-b-q9",
+              "q": "The Quran recitation starts at seven o clock, so Sara leaves home at _____.",
+              "o": [
+                "nine o clock",
+                "seven thirty",
+                "eight o clock",
+                "six forty"
+              ],
+              "c": 3,
+              "e": "Six forty is twenty minutes before seven o clock, providing a logical travel time.",
+              "s": "Telling Time and Daily Schedules",
+              "h": "Calculate a departure time that comes right before seven o clock.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Telling Time and Daily Schedules",
+              "outcomeAr": "Analyze time expressions to determine logical daily schedules."
+            },
+            {
+              "id": "ws-p4-english-final-s1-b-q10",
+              "q": "Read the mini-dialogue: 'Father: Did you water the garden? - Waleed: No, I did not.' What did Waleed fail to do?",
+              "o": [
+                "He did not clean his room",
+                "He did not wash the car",
+                "He did not water the garden",
+                "He did not feed the cat"
+              ],
+              "c": 2,
+              "e": "Waleed answered that he did not water the garden when asked by his father.",
+              "s": "Short Functional Dialogue Comprehension",
+              "h": "Match the father's question about the garden to Waleed's negative reply.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Short Functional Dialogue Comprehension",
+              "outcomeAr": "Analyze short dialogues to extract key information about chores."
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "unitId": "wsu-v8-p4-english-s2",
+      "unitAr": "Semester 2 (1447H): Units 5–8 (Activities, House, Trips, Weather & Nature)",
+      "models": [
+        {
+          "id": "ws-p4-english-final-s2-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الرابع ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-p4-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Units 5–8 (Activities, House, Trips, Weather & Nature)",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الرابع ابتدائي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p4-english-final-s2-a-q1",
+              "q": "Which adjective correctly compares the height of the two buildings in Riyadh?",
+              "o": [
+                "most tall",
+                "tallest",
+                "more tall",
+                "taller"
+              ],
+              "c": 3,
+              "e": "We use the -er suffix with short adjectives like tall when comparing two things directly.",
+              "s": "Comparative Adjectives (-er and more)",
+              "h": "Think about comparing two objects using the -er ending.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Comparative Adjectives",
+              "outcomeAr": "Compare two objects using -er adjectives"
+            },
+            {
+              "id": "ws-p4-english-final-s2-a-q2",
+              "q": "Choose the superlative form to describe the mountain in Tabuk.",
+              "o": [
+                "high",
+                "highest",
+                "higher",
+                "most high"
+              ],
+              "c": 1,
+              "e": "We use the -est suffix for superlative adjectives when comparing one thing to a whole group.",
+              "s": "Superlative Adjectives (-est and most)",
+              "h": "Look for the superlative ending for a single item in a group.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Superlative Adjectives",
+              "outcomeAr": "Identify the superlative form of adjectives"
+            },
+            {
+              "id": "ws-p4-english-final-s2-a-q3",
+              "q": "Faisal _____ travel to Abha with his family during the upcoming school holiday.",
+              "o": [
+                "going to",
+                "are going to",
+                "am going to",
+                "is going to"
+              ],
+              "c": 3,
+              "e": "Subject Faisal is singular third-person, so it takes the auxiliary verb is followed by going to.",
+              "s": "Future with going to for Plans",
+              "h": "Match the singular subject with the correct form of be going to.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Future Plans",
+              "outcomeAr": "Express future plans using going to"
+            },
+            {
+              "id": "ws-p4-english-final-s2-a-q4",
+              "q": "Noura has a very bad headache today, so she _____ rest in her bedroom.",
+              "o": [
+                "mustn't",
+                "shouldn't",
+                "should",
+                "can't"
+              ],
+              "c": 2,
+              "e": "We use should to give positive and helpful health advice for someone who feels unwell.",
+              "s": "Modal Verb should and should not for Advice",
+              "h": "Select the modal verb used for giving good advice.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Giving Advice",
+              "outcomeAr": "Use should and should not for advice"
+            },
+            {
+              "id": "ws-p4-english-final-s2-a-q5",
+              "q": "The playful cat jumped _____ the low wall in the garden.",
+              "o": [
+                "across",
+                "behind",
+                "beside",
+                "toward"
+              ],
+              "c": 0,
+              "e": "The correct preposition is across because it describes movement from one side to the other.",
+              "s": "Prepositions of Movement and Place",
+              "h": "Think about movement from one side to the other.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Prepositions of Movement and Place",
+              "outcomeAr": "Understand prepositions of movement and place"
+            },
+            {
+              "id": "ws-p4-english-final-s2-a-q6",
+              "q": "Sara needs to buy _____ for making a fresh fruit salad in the kitchen.",
+              "o": [
+                "many apple",
+                "any apples",
+                "some apples",
+                "much apples"
+              ],
+              "c": 2,
+              "e": "We use some with plural countable nouns in affirmative sentences like statements of need.",
+              "s": "Countable vs Uncountable Nouns and Quantifiers",
+              "h": "Check for the correct plural quantifier used in affirmative sentences.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Countable and Uncountable Nouns",
+              "outcomeAr": "Apply quantifiers to countable nouns correctly"
+            },
+            {
+              "id": "ws-p4-english-final-s2-a-q7",
+              "q": "Omar wanted to visit the museum, _____ it was closed for renovations today.",
+              "o": [
+                "but",
+                "and",
+                "because",
+                "so"
+              ],
+              "c": 0,
+              "e": "We use the conjunction but to connect two contrasting clauses or ideas.",
+              "s": "Conjunctions and but because so",
+              "h": "Look for the conjunction that connects a wish with a surprising obstacle.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Conjunctions",
+              "outcomeAr": "Connect contrasting ideas using conjunctions"
+            },
+            {
+              "id": "ws-p4-english-final-s2-a-q8",
+              "q": "While Reem _____ her homework, the telephone started ringing loudly.",
+              "o": [
+                "were doing",
+                "was doing",
+                "is doing",
+                "did"
+              ],
+              "c": 1,
+              "e": "The past continuous tense was doing describes a longer action interrupted by a shorter action.",
+              "s": "Past Continuous Interrupted Action Basics",
+              "h": "Use the past continuous form for a continuous action in the past.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Past Continuous Action",
+              "outcomeAr": "Use past continuous for interrupted actions"
+            },
+            {
+              "id": "ws-p4-english-final-s2-a-q9",
+              "q": "During our desert safari trip, we observed a fast camel and a wild _____ roaming freely.",
+              "o": [
+                "pencil",
+                "laptop",
+                "gazelle",
+                "desktop"
+              ],
+              "c": 2,
+              "e": "Gazelle is a natural desert animal fitting the travel and wildlife vocabulary unit.",
+              "s": "Nature Animals and Travel Vocabulary",
+              "h": "Select the animal that belongs in a desert nature setting.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Nature and Travel",
+              "outcomeAr": "Analyze vocabulary related to nature and travel"
+            },
+            {
+              "id": "ws-p4-english-final-s2-a-q10",
+              "q": "\"Khalid packed his heavy jacket and warm boots for his journey to the northern mountains.\" Based on this, what is the weather probably like there?",
+              "o": [
+                "Hot and sunny",
+                "Cold and snowy",
+                "Warm and humid",
+                "Dry and breezy"
+              ],
+              "c": 1,
+              "e": "Heavy jackets and warm boots are worn in cold and snowy weather conditions.",
+              "s": "Short Informational Text Inference",
+              "h": "Infer the weather condition from the clothing items mentioned.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Informational Text Inference",
+              "outcomeAr": "Infer details from short informational text"
+            }
+          ]
+        },
+        {
+          "id": "ws-p4-english-final-s2-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الرابع ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-p4-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Units 5–8 (Activities, House, Trips, Weather & Nature)",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الرابع ابتدائي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p4-english-final-s2-b-q1",
+              "q": "Which adjective correctly compares the speed of the two sports cars on the track?",
+              "o": [
+                "more fast",
+                "fastest",
+                "faster",
+                "most fast"
+              ],
+              "c": 2,
+              "e": "We add the -er suffix to the short adjective fast when comparing two items directly.",
+              "s": "Comparative Adjectives (-er and more)",
+              "h": "Think about comparing two vehicles using the -er ending.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Comparative Adjectives",
+              "outcomeAr": "Compare two objects using -er adjectives"
+            },
+            {
+              "id": "ws-p4-english-final-s2-b-q2",
+              "q": "Choose the superlative form to identify the animal with the longest neck in the zoo.",
+              "o": [
+                "tall",
+                "taller",
+                "more tall",
+                "tallest"
+              ],
+              "c": 3,
+              "e": "We use the -est suffix for superlative adjectives when picking one extreme from a group.",
+              "s": "Superlative Adjectives (-est and most)",
+              "h": "Look for the superlative ending for a single item in a group.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Superlative Adjectives",
+              "outcomeAr": "Identify the superlative form of adjectives"
+            },
+            {
+              "id": "ws-p4-english-final-s2-b-q3",
+              "q": "Latifah _____ bake a delicious chocolate cake for her friend's birthday tomorrow.",
+              "o": [
+                "are going to",
+                "is going to",
+                "am going to",
+                "going to"
+              ],
+              "c": 1,
+              "e": "Subject Latifah is singular third-person, so it requires is going to for a future plan.",
+              "s": "Future with going to for Plans",
+              "h": "Match the singular subject with the correct future be going to form.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Future Plans",
+              "outcomeAr": "Express future plans using going to"
+            },
+            {
+              "id": "ws-p4-english-final-s2-b-q4",
+              "q": "Yousef feels very tired tonight, so he _____ go to bed early.",
+              "o": [
+                "can't",
+                "shouldn't",
+                "mustn't",
+                "should"
+              ],
+              "c": 3,
+              "e": "We use should to offer sound and positive advice for resting when tired.",
+              "s": "Modal Verb should and should not for Advice",
+              "h": "Select the modal verb used for giving constructive advice.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Giving Advice",
+              "outcomeAr": "Use should and should not for advice"
+            },
+            {
+              "id": "ws-p4-english-final-s2-b-q5",
+              "q": "The brown puppy ran quickly _____ the open wooden gate.",
+              "o": [
+                "around",
+                "behind",
+                "toward",
+                "inside"
+              ],
+              "c": 2,
+              "e": "The correct preposition is toward because it indicates direction of movement.",
+              "s": "Prepositions of Movement and Place",
+              "h": "Think about the direction of the movement.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Prepositions of Movement and Place",
+              "outcomeAr": "Understand prepositions of movement and place"
+            },
+            {
+              "id": "ws-p4-english-final-s2-b-q6",
+              "q": "Maha wants to prepare _____ for the picnic basket this afternoon.",
+              "o": [
+                "many orange",
+                "any oranges",
+                "much oranges",
+                "some oranges"
+              ],
+              "c": 3,
+              "e": "We use some with plural countable nouns in positive statements like wanting items.",
+              "s": "Countable vs Uncountable Nouns and Quantifiers",
+              "h": "Check for the correct plural quantifier used in affirmative sentences.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Countable and Uncountable Nouns",
+              "outcomeAr": "Apply quantifiers to countable nouns correctly"
+            },
+            {
+              "id": "ws-p4-english-final-s2-b-q7",
+              "q": "Tariq studied hard for his English exam, _____ he achieved a fantastic grade.",
+              "o": [
+                "but",
+                "so",
+                "because",
+                "and"
+              ],
+              "c": 1,
+              "e": "We use the conjunction so to introduce the resulting outcome of an action.",
+              "s": "Conjunctions and but because so",
+              "h": "Look for the conjunction that shows a direct result.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Conjunctions",
+              "outcomeAr": "Connect contrasting ideas using conjunctions"
+            },
+            {
+              "id": "ws-p4-english-final-s2-b-q8",
+              "q": "While the children _____ in the park, it began to rain gently.",
+              "o": [
+                "were playing",
+                "was playing",
+                "are playing",
+                "played"
+              ],
+              "c": 0,
+              "e": "The past continuous tense were playing describes an ongoing action interrupted by rain.",
+              "s": "Past Continuous Interrupted Action Basics",
+              "h": "Use the plural past continuous form for an ongoing action.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Past Continuous Action",
+              "outcomeAr": "Use past continuous for interrupted actions"
+            },
+            {
+              "id": "ws-p4-english-final-s2-b-q9",
+              "q": "While exploring the lush green valley, we spotted a colorful bird and a wild _____ resting.",
+              "o": [
+                "ruler",
+                "wolf",
+                "eraser",
+                "tablet"
+              ],
+              "c": 1,
+              "e": "Wolf is a wild animal matching the nature and travel vocabulary context.",
+              "s": "Nature Animals and Travel Vocabulary",
+              "h": "Select the wild animal that fits in a valley nature environment.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Nature and Travel",
+              "outcomeAr": "Analyze vocabulary related to nature and travel"
+            },
+            {
+              "id": "ws-p4-english-final-s2-b-q10",
+              "q": "\"Ameera put on her wide sunhat, sunglasses, and light cotton dress before stepping outside.\" Based on this, what is the weather probably like outside?",
+              "o": [
+                "Sunny and warm",
+                "Cold and snowy",
+                "Dark and stormy",
+                "Windy and freezing"
+              ],
+              "c": 0,
+              "e": "Sunhats and sunglasses are worn during bright, sunny, and warm weather conditions.",
+              "s": "Short Informational Text Inference",
+              "h": "Infer the weather condition from the sun protection items mentioned.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Informational Text Inference",
+              "outcomeAr": "Infer details from short informational text"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

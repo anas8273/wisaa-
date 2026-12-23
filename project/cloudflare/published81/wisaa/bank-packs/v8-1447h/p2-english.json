@@ -1,0 +1,798 @@
+{
+  "schemaVersion": "wisaa.v8.1447h.pack.v1",
+  "edition": "1447",
+  "rightsStatus": "original_authored_1447h",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "gradeId": "p2",
+  "gradeAr": "الثاني ابتدائي",
+  "stage": "primary",
+  "subject": "english",
+  "subjectAr": "اللغة الإنجليزية",
+  "reference": {
+    "id": "moe-1447-p2-english",
+    "titleAr": "Top Goal 1 / We Can 2 — Grade 2 English (فهرس الوحدات والدروس — نظام الفصلين ١٤٤٧هـ)",
+    "issuer": "دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)",
+    "edition": "1447",
+    "retrievedAt": "2026-12-23",
+    "rights": "authorised"
+  },
+  "semesters": {
+    "1": {
+      "unitId": "wsu-v8-p2-english-s1",
+      "unitAr": "Semester 1 (1447H): Greetings, Family, Feelings, Days & Weather",
+      "models": [
+        {
+          "id": "ws-p2-english-final-s1-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-p2-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Greetings, Family, Feelings, Days & Weather",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني ابتدائي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p2-english-final-s1-a-q1",
+              "q": "Choose the correct morning greeting when you meet your teacher.",
+              "o": [
+                "Good morning",
+                "Good night",
+                "Good evening",
+                "Goodbye now"
+              ],
+              "c": 0,
+              "e": "Good morning is the standard greeting used at the start of the school day.",
+              "s": "Basic Greetings and Introductions",
+              "h": "Think about what we say when the sun rises.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Greetings",
+              "outcomeAr": "Greet teachers and friends appropriately in the morning."
+            },
+            {
+              "id": "ws-p2-english-final-s1-a-q2",
+              "q": "Select the word that names your mother's husband in the family.",
+              "o": [
+                "Sister",
+                "Brother",
+                "Father",
+                "Cousin"
+              ],
+              "c": 2,
+              "e": "Father is the correct term for a male parent in the family tree.",
+              "s": "Family Members Vocabulary",
+              "h": "He is the parent who is male.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Family Members",
+              "outcomeAr": "Identify core family member vocabulary correctly."
+            },
+            {
+              "id": "ws-p2-english-final-s1-a-q3",
+              "q": "Faisal ran fast in the yard and now needs water because he is _____.",
+              "o": [
+                "hungry",
+                "thirsty",
+                "sleepy",
+                "happy"
+              ],
+              "c": 1,
+              "e": "Thirsty describes the feeling of needing a drink after physical exercise.",
+              "s": "Feelings and Simple Adjectives",
+              "h": "When you run a lot, you want something to drink.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Feelings",
+              "outcomeAr": "Express personal physical feelings and simple adjectives."
+            },
+            {
+              "id": "ws-p2-english-final-s1-a-q4",
+              "q": "Which day of the week comes immediately after Monday?",
+              "o": [
+                "Thursday",
+                "Sunday",
+                "Friday",
+                "Tuesday"
+              ],
+              "c": 3,
+              "e": "Tuesday follows Monday in the standard weekly calendar order.",
+              "s": "Days of the Week Order",
+              "h": "Look at the order of days: Sunday, Monday, then...",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Days of the Week",
+              "outcomeAr": "Recognize the correct sequence of days in a week."
+            },
+            {
+              "id": "ws-p2-english-final-s1-a-q5",
+              "q": "Look outside the window when white flakes fall and it is very cold. The weather is _____.",
+              "o": [
+                "sunny",
+                "snowy",
+                "windy",
+                "rainy"
+              ],
+              "c": 1,
+              "e": "Snowy is used when snow falls during cold winter weather.",
+              "s": "Weather Words and Seasons",
+              "h": "Think of cold weather with white ice falling.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Weather Words",
+              "outcomeAr": "Describe daily weather conditions using accurate vocabulary."
+            },
+            {
+              "id": "ws-p2-english-final-s1-a-q6",
+              "q": "Count the stars: One, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, _____.",
+              "o": [
+                "ten",
+                "twelve",
+                "eleven",
+                "twenty"
+              ],
+              "c": 3,
+              "e": "Twenty is the number that directly follows nineteen in counting.",
+              "s": "Numbers 1 to 20 and Counting",
+              "h": "The number after nineteen is the round number 20.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Numbers 1 to 20",
+              "outcomeAr": "Count numbers from 1 to 20 sequentially."
+            },
+            {
+              "id": "ws-p2-english-final-s1-a-q7",
+              "q": "Sara points to a book far away on the shelf and says, '_____ is my reading book.'",
+              "o": [
+                "These",
+                "This",
+                "That",
+                "Those"
+              ],
+              "c": 2,
+              "e": "That is used for a single object that is far away from the speaker.",
+              "s": "Classroom Objects with This and That",
+              "h": "Use a singular pronoun for something distant.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Classroom Objects",
+              "outcomeAr": "Use this and that correctly with classroom objects."
+            },
+            {
+              "id": "ws-p2-english-final-s1-a-q8",
+              "q": "Noura is a smart student. _____ always does her homework on time.",
+              "o": [
+                "She",
+                "He",
+                "It",
+                "They"
+              ],
+              "c": 0,
+              "e": "She is the correct subject pronoun for a female individual like Noura.",
+              "s": "Subject Pronouns He She It They",
+              "h": "Noura is a girl, so choose the female pronoun.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Subject Pronouns",
+              "outcomeAr": "Apply subject pronouns he, she, it, and they accurately."
+            },
+            {
+              "id": "ws-p2-english-final-s1-a-q9",
+              "q": "Complete the simple sentence with the right verb: \"My friends _____ happy in the park today.\"",
+              "o": [
+                "is",
+                "am",
+                "was",
+                "are"
+              ],
+              "c": 3,
+              "e": "With a plural subject like \"My friends\", we use the plural verb \"are\".",
+              "s": "Verb To Be am is are in Simple Sentences",
+              "h": "Remember that \"friends\" means more than one person.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Verb To Be",
+              "outcomeAr": "Analyze subject-verb agreement"
+            },
+            {
+              "id": "ws-p2-english-final-s1-a-q10",
+              "q": "Which shape has three straight sides and three corners like a slice of pizza?",
+              "o": [
+                "triangle",
+                "circle",
+                "square",
+                "rectangle"
+              ],
+              "c": 0,
+              "e": "A triangle is a basic shape that always has three straight sides and three corners.",
+              "s": "Colors and Shapes Description",
+              "h": "Count the sides: three sides make this shape.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Colors and Shapes Description",
+              "outcomeAr": "Analyze geometric descriptions"
+            }
+          ]
+        },
+        {
+          "id": "ws-p2-english-final-s1-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-p2-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Greetings, Family, Feelings, Days & Weather",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني ابتدائي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p2-english-final-s1-b-q1",
+              "q": "Choose the correct greeting when you leave school in the afternoon.",
+              "o": [
+                "Good morning",
+                "Goodbye",
+                "Hello there",
+                "Nice to meet"
+              ],
+              "c": 1,
+              "e": "Goodbye is the appropriate farewell expression when leaving school.",
+              "s": "Basic Greetings and Introductions",
+              "h": "Think of what you say when parting ways.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Greetings",
+              "outcomeAr": "Greet teachers and friends appropriately in the morning."
+            },
+            {
+              "id": "ws-p2-english-final-s1-b-q2",
+              "q": "Identify the term used for your parent's brother within the family tree.",
+              "o": [
+                "brother",
+                "nephew",
+                "cousin",
+                "uncle"
+              ],
+              "c": 3,
+              "e": "An uncle is defined as the brother of your mother or your father.",
+              "s": "Family Members Vocabulary",
+              "h": "Think of the male sibling of your mother or father.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Family Members Vocabulary",
+              "outcomeAr": "Remember family relationship terms"
+            },
+            {
+              "id": "ws-p2-english-final-s1-b-q3",
+              "q": "Khalid ate a large meal at lunch and now feels very full and _____.",
+              "o": [
+                "thirsty",
+                "happy",
+                "sad",
+                "angry"
+              ],
+              "c": 1,
+              "e": "Happy is a positive emotional feeling after enjoying a good meal.",
+              "s": "Feelings and Simple Adjectives",
+              "h": "Think of a good feeling after eating well.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Feelings",
+              "outcomeAr": "Express personal physical feelings and simple adjectives."
+            },
+            {
+              "id": "ws-p2-english-final-s1-b-q4",
+              "q": "Which day of the week comes immediately before Wednesday?",
+              "o": [
+                "Sunday",
+                "Thursday",
+                "Tuesday",
+                "Saturday"
+              ],
+              "c": 2,
+              "e": "Tuesday comes right before Wednesday in the weekly sequence.",
+              "s": "Days of the Week Order",
+              "h": "Count backwards from Wednesday to find the prior day.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Days of the Week",
+              "outcomeAr": "Recognize the correct sequence of days in a week."
+            },
+            {
+              "id": "ws-p2-english-final-s1-b-q5",
+              "q": "Look outside when the bright sun shines warmly in the sky. The weather is _____.",
+              "o": [
+                "windy",
+                "rainy",
+                "snowy",
+                "sunny"
+              ],
+              "c": 3,
+              "e": "Sunny describes bright weather with clear skies and warm sunshine.",
+              "s": "Weather Words and Seasons",
+              "h": "Think of the sun shining brightly.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Weather Words",
+              "outcomeAr": "Describe daily weather conditions using accurate vocabulary."
+            },
+            {
+              "id": "ws-p2-english-final-s1-b-q6",
+              "q": "Count forward from ten: Ten, eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, _____.",
+              "o": [
+                "nineteen",
+                "twenty",
+                "eighteen",
+                "eleven"
+              ],
+              "c": 0,
+              "e": "Nineteen is the number that comes right after eighteen.",
+              "s": "Numbers 1 to 20 and Counting",
+              "h": "The number before twenty is nineteen.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Numbers 1 to 20",
+              "outcomeAr": "Count numbers from 1 to 20 sequentially."
+            },
+            {
+              "id": "ws-p2-english-final-s1-b-q7",
+              "q": "Reem holds a pencil right in her hand and says, '_____ is my yellow pencil.'",
+              "o": [
+                "These",
+                "That",
+                "This",
+                "Those"
+              ],
+              "c": 2,
+              "e": "This is used for a single object close to the speaker.",
+              "s": "Classroom Objects with This and That",
+              "h": "Use a singular pronoun for something you are holding.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Classroom Objects",
+              "outcomeAr": "Use this and that correctly with classroom objects."
+            },
+            {
+              "id": "ws-p2-english-final-s1-b-q8",
+              "q": "The cat is sleeping on the mat. _____ has soft black fur.",
+              "o": [
+                "He",
+                "It",
+                "She",
+                "They"
+              ],
+              "c": 1,
+              "e": "It is the correct subject pronoun for an animal like a cat.",
+              "s": "Subject Pronouns He She It They",
+              "h": "A cat is an animal, so use the neutral pronoun.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Subject Pronouns",
+              "outcomeAr": "Apply subject pronouns he, she, it, and they accurately."
+            },
+            {
+              "id": "ws-p2-english-final-s1-b-q9",
+              "q": "Choose the correct verb to complete the sentence: 'The red apple _____ on the wooden desk.'",
+              "o": [
+                "is",
+                "are",
+                "am",
+                "be"
+              ],
+              "c": 0,
+              "e": "Is is used with a singular subject like the red apple in the present tense.",
+              "s": "Verb To Be am is are in Simple Sentences",
+              "h": "There is only one apple, so the verb must be singular.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Verb To Be",
+              "outcomeAr": "Use am, is, and are correctly in simple sentences."
+            },
+            {
+              "id": "ws-p2-english-final-s1-b-q10",
+              "q": "Analyze the description: A shape with four equal straight sides and four corners is a blue _____.",
+              "o": [
+                "star",
+                "circle",
+                "triangle",
+                "square"
+              ],
+              "c": 3,
+              "e": "A square is a shape defined by four equal sides and right angles.",
+              "s": "Colors and Shapes Description",
+              "h": "Look at the four equal sides mentioned.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Colors and Shapes",
+              "outcomeAr": "Analyze colors and shapes to describe objects correctly."
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "unitId": "wsu-v8-p2-english-s2",
+      "unitAr": "Semester 2 (1447H): Toys, Food, Animals, Daily Actions & Prepositions",
+      "models": [
+        {
+          "id": "ws-p2-english-final-s2-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-p2-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Toys, Food, Animals, Daily Actions & Prepositions",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني ابتدائي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p2-english-final-s2-a-q1",
+              "q": "Which word names the healthy breakfast fruit that is red and sweet?",
+              "o": [
+                "a jacket",
+                "a pencil",
+                "an apple",
+                "a soccer"
+              ],
+              "c": 2,
+              "e": "An apple is a common food item eaten for breakfast, whereas the other options are school supplies, clothing, or sports items.",
+              "s": "Food and Drinks Vocabulary",
+              "h": "Think of a sweet red fruit.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Food and Drinks",
+              "outcomeAr": "Identify healthy food vocabulary items correctly."
+            },
+            {
+              "id": "ws-p2-english-final-s2-a-q2",
+              "q": "Choose the correct phrase when Faisal talks about his favorite food.",
+              "o": [
+                "I like to pizza",
+                "I likes pizza",
+                "I liking pizza",
+                "I like pizza"
+              ],
+              "c": 3,
+              "e": "With the first person pronoun I, the correct verb form in the simple present tense is like without any added s.",
+              "s": "Like and Do Not Like Statements",
+              "h": "Remember the subject verb agreement for I.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Like and Dislike",
+              "outcomeAr": "Express simple personal food preferences accurately."
+            },
+            {
+              "id": "ws-p2-english-final-s2-a-q3",
+              "q": "Which animal has the physical ability to jump very high?",
+              "o": [
+                "A duck can jump",
+                "A fish can jump",
+                "A frog can jump",
+                "A bird can jump"
+              ],
+              "c": 2,
+              "e": "Frogs are well known for their strong legs that let them leap and jump high in the garden.",
+              "s": "Animals and Their Abilities with Can",
+              "h": "Think of an amphibian with strong hind legs.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Animals and Abilities",
+              "outcomeAr": "Relate animal names to their correct physical abilities."
+            },
+            {
+              "id": "ws-p2-english-final-s2-a-q4",
+              "q": "Complete the daily routine statement: Every morning, Noura _____ to school.",
+              "o": [
+                "walks",
+                "walk",
+                "walking",
+                "walked"
+              ],
+              "c": 0,
+              "e": "The subject Noura is third person singular, so the present simple verb requires an s at the end.",
+              "s": "Daily Action Verbs Present Simple",
+              "h": "Look at the singular subject Noura in present simple.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Daily Actions",
+              "outcomeAr": "Use correct present simple verb forms for daily routines."
+            },
+            {
+              "id": "ws-p2-english-final-s2-a-q5",
+              "q": "Where does the student place his notebook to prepare for writing?",
+              "o": [
+                "hanging on the wall hook",
+                "floating near the ceiling",
+                "inside the locked drawer",
+                "upon the wooden surface"
+              ],
+              "c": 3,
+              "e": "We use the preposition on to indicate that an item is resting flat against a surface.",
+              "s": "Prepositions of Place in on under",
+              "h": "Think about the surface where books are placed for writing.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "حروف الجر للمكان",
+              "outcomeAr": "تحديد الموقع الصحيح باستخدام حروف الجر"
+            },
+            {
+              "id": "ws-p2-english-final-s2-a-q6",
+              "q": "Which room in the house is specifically used for cooking meals with an oven?",
+              "o": [
+                "the bedroom",
+                "the kitchen",
+                "the garden",
+                "the garage"
+              ],
+              "c": 1,
+              "e": "The kitchen is the designated household area equipped for preparing and cooking food.",
+              "s": "Rooms in a House Vocabulary",
+              "h": "Where do parents cook lunch?",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Rooms in a House",
+              "outcomeAr": "Match household rooms to their primary functions."
+            },
+            {
+              "id": "ws-p2-english-final-s2-a-q7",
+              "q": "Look at Omar right now. He _____ his winter jacket because it is cold.",
+              "o": [
+                "is wearing",
+                "are wearing",
+                "am wearing",
+                "wear wearing"
+              ],
+              "c": 0,
+              "e": "For present continuous actions with singular subject Omar, use the helping verb is plus the ing form.",
+              "s": "Clothes and Wearing Present Continuous",
+              "h": "Match the singular subject with the correct auxiliary verb.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Clothes and Present Continuous",
+              "outcomeAr": "Describe current clothing choices using present continuous."
+            },
+            {
+              "id": "ws-p2-english-final-s2-a-q8",
+              "q": "Select the correct plural noun form to complete: Sara has three _____ in her bag.",
+              "o": [
+                "bookis",
+                "bookes",
+                "books",
+                "booker"
+              ],
+              "c": 2,
+              "e": "Regular English plural nouns are formed by adding an s to the end of the singular noun.",
+              "s": "Singular and Plural Nouns with -s",
+              "h": "Add the standard plural suffix to book.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Singular and Plural Nouns",
+              "outcomeAr": "Form regular plural nouns correctly with -s."
+            },
+            {
+              "id": "ws-p2-english-final-s2-a-q9",
+              "q": "Choose the correct question word: '_____ is your favorite toy?' - 'It is my red car.'",
+              "o": [
+                "Who",
+                "Where",
+                "When",
+                "What"
+              ],
+              "c": 3,
+              "e": "What is used to ask for specific information about things, objects, or toys.",
+              "s": "Simple Wh-Questions What and Where",
+              "h": "The answer specifies an object.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Wh-Questions",
+              "outcomeAr": "Analyze and select appropriate question words for things."
+            },
+            {
+              "id": "ws-p2-english-final-s2-a-q10",
+              "q": "Read the polite interaction: 'Please pass me the water glass, Khalid.' What is Khalid's polite reply?",
+              "o": [
+                "No I am not",
+                "Here you are",
+                "Yes I am fine",
+                "Good morning to"
+              ],
+              "c": 1,
+              "e": "Here you are is the standard polite conversational response when handing an requested item to someone.",
+              "s": "Short Sentence Comprehension and Polite Requests",
+              "h": "What do you say when handing over an item?",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Polite Requests and Comprehension",
+              "outcomeAr": "Comprehend short dialogues and respond politely."
+            }
+          ]
+        },
+        {
+          "id": "ws-p2-english-final-s2-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-p2-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Toys, Food, Animals, Daily Actions & Prepositions",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني ابتدائي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p2-english-final-s2-b-q1",
+              "q": "Which word names the cold dairy drink that comes in a glass?",
+              "o": [
+                "some shoe",
+                "some desk",
+                "some milk",
+                "some door"
+              ],
+              "c": 2,
+              "e": "Milk is a liquid food and drink, whereas desks, shoes, and doors are furniture or clothing items.",
+              "s": "Food and Drinks Vocabulary",
+              "h": "Think of a white drink from cows.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Food and Drinks",
+              "outcomeAr": "Identify healthy food vocabulary items correctly."
+            },
+            {
+              "id": "ws-p2-english-final-s2-b-q2",
+              "q": "Choose the correct phrase when Reem talks about her food preferences.",
+              "o": [
+                "She likes rice",
+                "She like rice",
+                "She liking rice",
+                "She liked rice"
+              ],
+              "c": 0,
+              "e": "With third person singular subject She in simple present tense, the verb takes an s ending as likes.",
+              "s": "Like and Do Not Like Statements",
+              "h": "Remember the third person singular rule with she.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Like and Dislike",
+              "outcomeAr": "Express simple personal food preferences accurately."
+            },
+            {
+              "id": "ws-p2-english-final-s2-b-q3",
+              "q": "Which animal has the physical ability to swim fast in deep water?",
+              "o": [
+                "A cat can swim",
+                "A fish can swim",
+                "A cow can swim",
+                "A lion can swim"
+              ],
+              "c": 1,
+              "e": "Fish have fins and gills designed specifically to live and swim quickly in water environments.",
+              "s": "Animals and Their Abilities with Can",
+              "h": "Think of an animal that lives underwater.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Animals and Abilities",
+              "outcomeAr": "Relate animal names to their correct physical abilities."
+            },
+            {
+              "id": "ws-p2-english-final-s2-b-q4",
+              "q": "Complete the daily routine statement: Every afternoon, Khalid _____ football.",
+              "o": [
+                "played",
+                "play",
+                "playing",
+                "plays"
+              ],
+              "c": 3,
+              "e": "The subject Khalid is singular, so the present simple action verb requires an s at the end.",
+              "s": "Daily Action Verbs Present Simple",
+              "h": "Look at the singular subject Khalid in present simple.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Daily Actions",
+              "outcomeAr": "Use correct present simple verb forms for daily routines."
+            },
+            {
+              "id": "ws-p2-english-final-s2-b-q5",
+              "q": "Where is the cat located when it is hiding directly underneath the table?",
+              "o": [
+                "in the table",
+                "on the table",
+                "under the table",
+                "over the table"
+              ],
+              "c": 2,
+              "e": "The preposition under describes an object positioned lower than or beneath another surface.",
+              "s": "Prepositions of Place in on under",
+              "h": "The cat is beneath the wooden surface.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Prepositions of Place",
+              "outcomeAr": "Demonstrate understanding of spatial prepositions like under."
+            },
+            {
+              "id": "ws-p2-english-final-s2-b-q6",
+              "q": "Which room in the house contains a bed and is used for sleeping at night?",
+              "o": [
+                "the bedroom",
+                "the kitchen",
+                "the garage",
+                "the garden"
+              ],
+              "c": 0,
+              "e": "The bedroom is the private household space furnished with a bed for resting and sleeping.",
+              "s": "Rooms in a House Vocabulary",
+              "h": "Where do you sleep at night?",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Rooms in a House",
+              "outcomeAr": "Match household rooms to their primary functions."
+            },
+            {
+              "id": "ws-p2-english-final-s2-b-q7",
+              "q": "Look at Sara right now. She _____ her pink shoes for the party.",
+              "o": [
+                "wear wearing",
+                "are wearing",
+                "am wearing",
+                "is wearing"
+              ],
+              "c": 3,
+              "e": "For present continuous actions with singular subject Sara, use the helping verb is plus ing.",
+              "s": "Clothes and Wearing Present Continuous",
+              "h": "Match the singular subject with the correct auxiliary verb.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Clothes and Present Continuous",
+              "outcomeAr": "Describe current clothing choices using present continuous."
+            },
+            {
+              "id": "ws-p2-english-final-s2-b-q8",
+              "q": "Select the correct plural noun form to complete: Omar has two _____ in his pencil case.",
+              "o": [
+                "penciles",
+                "pencils",
+                "pencilss",
+                "penciler"
+              ],
+              "c": 1,
+              "e": "Regular English plural nouns are formed by adding an s to the end of the singular noun pencil.",
+              "s": "Singular and Plural Nouns with -s",
+              "h": "Add the standard plural suffix to pencil.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Singular and Plural Nouns",
+              "outcomeAr": "Form regular plural nouns correctly with -s."
+            },
+            {
+              "id": "ws-p2-english-final-s2-b-q9",
+              "q": "Choose the correct question word: '_____ is my new soccer ball?' - 'It is in the garden.'",
+              "o": [
+                "Who",
+                "What",
+                "When",
+                "Where"
+              ],
+              "c": 3,
+              "e": "Where is the appropriate interrogative word used to inquire about locations and places.",
+              "s": "Simple Wh-Questions What and Where",
+              "h": "The answer provides a location.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Wh-Questions",
+              "outcomeAr": "Analyze and select appropriate question words for places."
+            },
+            {
+              "id": "ws-p2-english-final-s2-b-q10",
+              "q": "Read the polite interaction: 'May I borrow your green eraser, Noura?' What is Noura's polite reply?",
+              "o": [
+                "Sure, here you are",
+                "No I am sleeping",
+                "Yes my name is Ali",
+                "Goodbye see you too"
+              ],
+              "c": 0,
+              "e": "Sure, here you are is a polite and helpful response when granting someone permission to borrow an item.",
+              "s": "Short Sentence Comprehension and Polite Requests",
+              "h": "What do you say when someone asks to borrow something?",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Polite Requests and Comprehension",
+              "outcomeAr": "Comprehend short dialogues and respond politely."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

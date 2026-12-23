@@ -1,0 +1,798 @@
+{
+  "schemaVersion": "wisaa.v8.1447h.pack.v1",
+  "edition": "1447",
+  "rightsStatus": "original_authored_1447h",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "gradeId": "s2",
+  "gradeAr": "الثاني ثانوي",
+  "stage": "secondary",
+  "subject": "english",
+  "subjectAr": "اللغة الإنجليزية",
+  "reference": {
+    "id": "moe-1447-s2-english",
+    "titleAr": "Mega Goal 2 — Grade 11 (S2) English (فهرس الوحدات والدروس — نظام الفصلين ١٤٤٧هـ)",
+    "issuer": "دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)",
+    "edition": "1447",
+    "retrievedAt": "2026-12-23",
+    "rights": "authorised"
+  },
+  "semesters": {
+    "1": {
+      "unitId": "wsu-v8-s2-english-s1",
+      "unitAr": "Semester 1 (1447H): Reported Speech, Past Perfect, Passive Modals & Gerunds",
+      "models": [
+        {
+          "id": "ws-s2-english-final-s1-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني ثانوي — الفصل الأول ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-s2-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Reported Speech, Past Perfect, Passive Modals & Gerunds",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني ثانوي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-s2-english-final-s1-a-q1",
+              "q": "By the time the heavy rain finally started, the local farmers _____ harvesting all their ripe crops.",
+              "o": [
+                "finished",
+                "were finishing",
+                "had finished",
+                "have finished"
+              ],
+              "c": 2,
+              "e": "We use the past perfect simple 'had finished' to show that a completed action happened before another action in the past.",
+              "s": "Past Perfect Simple vs Past Perfect Progressive",
+              "h": "Focus on completion before another past action.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "الماضي التام البسيط مقابل الماضي التام المستمر",
+              "outcomeAr": "التمييز بين استخدام الماضي التام البسيط والماضي التام المستمر"
+            },
+            {
+              "id": "ws-s2-english-final-s1-a-q2",
+              "q": "Ahmed stated that he _____ the project files before the meeting.",
+              "o": [
+                "completes",
+                "completely",
+                "completing",
+                "completed"
+              ],
+              "c": 3,
+              "e": "In reported speech with a past reporting verb like stated, the simple present tense changes to the simple past tense.",
+              "s": "Reported Speech Statements Questions and Commands",
+              "h": "Check backshift rules for reported speech.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Reported Speech Statements Questions and Commands",
+              "outcomeAr": "تحويل الكلام المباشر إلى غير مباشر"
+            },
+            {
+              "id": "ws-s2-english-final-s1-a-q3",
+              "q": "Salma looked exhausted this morning after studying all night; she _____ to sleep much earlier.",
+              "o": [
+                "must have gone",
+                "should have gone",
+                "could have gone",
+                "might have gone"
+              ],
+              "c": 1,
+              "e": "Should have is used to express a recommendation or regret about a past action that did not happen.",
+              "s": "Modal Auxiliaries in Present and Past (must have, should have)",
+              "h": "Think about expressing regret for not taking the right action in the past.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Modal Auxiliaries in Present and Past",
+              "outcomeAr": "تحديد الأفعال الناقصة المناسبة للتعبير عن الندم أو التوقعات في الماضي"
+            },
+            {
+              "id": "ws-s2-english-final-s1-a-q4",
+              "q": "The historical document _____ carefully before being displayed in the museum hall.",
+              "o": [
+                "must be handled",
+                "must handle",
+                "must being handled",
+                "must have handle"
+              ],
+              "c": 0,
+              "e": "Passive modals are formed with modal + be + past participle.",
+              "s": "Passive Voice with Modals and Reporting Verbs",
+              "h": "Ensure the subject receives the action using the correct modal passive structure.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Passive Voice with Modals",
+              "outcomeAr": "Construct passive modal sentences correctly."
+            },
+            {
+              "id": "ws-s2-english-final-s1-a-q5",
+              "q": "Reem remembered _____ the front door before leaving the apartment for work.",
+              "o": [
+                "to lock",
+                "locking",
+                "lock",
+                "to locking"
+              ],
+              "c": 1,
+              "e": "Remember + gerund refers to recalling a memory of an action completed in the past.",
+              "s": "Gerunds vs Infinitives with Change in Meaning (remember, stop, try)",
+              "h": "Determine if the action happened before the remembering.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Gerunds vs Infinitives",
+              "outcomeAr": "Distinguish between gerund and infinitive usage after specific verbs."
+            },
+            {
+              "id": "ws-s2-english-final-s1-a-q6",
+              "q": "Khalid enrolled in the intensive summer program _____ he could improve his engineering skills.",
+              "o": [
+                "although",
+                "because",
+                "so that",
+                "whereas"
+              ],
+              "c": 2,
+              "e": "'So that' introduces an adverb clause of purpose, indicating the intended goal.",
+              "s": "Adverb Clauses of Condition, Purpose, and Result",
+              "h": "Identify the conjunction that expresses purpose or intention.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Adverb Clauses",
+              "outcomeAr": "Use adverb clauses of purpose and result correctly."
+            },
+            {
+              "id": "ws-s2-english-final-s1-a-q7",
+              "q": "Dr. Tariq is deeply committed _____ innovative teaching methods in his university lectures.",
+              "o": [
+                "to implementing",
+                "for implement",
+                "with implement",
+                "at implement"
+              ],
+              "c": 0,
+              "e": "The adjective 'committed' is followed by the preposition 'to' and a gerund.",
+              "s": "Prepositional Verbs and Adjective + Preposition Collocations",
+              "h": "Check the correct prepositional collocation associated with 'committed'.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Prepositional Verbs and Collocations",
+              "outcomeAr": "Master adjective and preposition collocations in academic contexts."
+            },
+            {
+              "id": "ws-s2-english-final-s1-a-q8",
+              "q": "_____ surprised the entire management team during the quarterly review meeting.",
+              "o": [
+                "Where Sara presented",
+                "That presented Sara",
+                "Which Sara presented",
+                "What Sara presented"
+              ],
+              "c": 3,
+              "e": "A noun clause beginning with a wh-word can act as the subject of a sentence.",
+              "s": "Noun Clauses as Subjects and Objects",
+              "h": "Look for a clause acting as the main subject of the verb 'surprised'.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Noun Clauses",
+              "outcomeAr": "Construct noun clauses functioning as subjects or objects."
+            },
+            {
+              "id": "ws-s2-english-final-s1-a-q9",
+              "q": "Successful brand campaigns strategically blend emotional appeal with cognitive messaging to shape public perception.",
+              "o": [
+                "neglect",
+                "obstruct",
+                "influence",
+                "abandon"
+              ],
+              "c": 2,
+              "e": "Influence means to affect public perception and consumer behavior directly.",
+              "s": "Media Innovation Psychology and Consumerism Vocabulary",
+              "h": "Identify the verb describing the primary goal of brand campaigns.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "مفردات الابتكار الإعلامي وعلم نفس المستهلك",
+              "outcomeAr": "تحليل المفردات المتقدمة المتعلقة بالتسويق وعلم النفس الإعلامي"
+            },
+            {
+              "id": "ws-s2-english-final-s1-a-q10",
+              "q": "Read the following excerpt: 'Renewable energy adoption requires robust infrastructure and consistent financial backing. Consequently, governments must collaborate with private sector partners to achieve long-term sustainability goals.' What is the primary function of the second sentence?",
+              "o": [
+                "It states a logical result derived from the preceding premise.",
+                "It provides a contrasting argument to challenge the first sentence.",
+                "It lists specific historical examples of renewable energy failures.",
+                "It questions the validity of government involvement in infrastructure."
+              ],
+              "c": 0,
+              "e": "The word 'Consequently' signals a cause-and-effect relationship, presenting a logical outcome.",
+              "s": "Academic Paragraph Comprehension and Cohesion",
+              "h": "Pay attention to the transition word linking the two sentences.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Academic Paragraph Comprehension",
+              "outcomeAr": "Analyze paragraph cohesion and logical transitions in academic texts."
+            }
+          ]
+        },
+        {
+          "id": "ws-s2-english-final-s1-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني ثانوي — الفصل الأول ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-s2-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Reported Speech, Past Perfect, Passive Modals & Gerunds",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني ثانوي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-s2-english-final-s1-b-q1",
+              "q": "Prior to the sudden power outage occurring, the computer technicians _____ the network updates.",
+              "o": [
+                "have finished",
+                "finished",
+                "were finishing",
+                "had finished"
+              ],
+              "c": 3,
+              "e": "Had finished is correct because the action was completed before another past action.",
+              "s": "Past Perfect Simple vs Past Perfect Progressive",
+              "h": "Use past perfect for an action completed before another past event.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "الماضي التام البسيط والماضي التام المستمر",
+              "outcomeAr": "التمييز بين الماضي التام البسيط والمستمر"
+            },
+            {
+              "id": "ws-s2-english-final-s1-b-q2",
+              "q": "Faisal explained to his supervisor that he _____ the budget proposal by the next morning.",
+              "o": [
+                "would complete",
+                "will complete",
+                "completed",
+                "completes"
+              ],
+              "c": 0,
+              "e": "Direct future statements backshift to 'would' in reported speech.",
+              "s": "Reported Speech Statements Questions and Commands",
+              "h": "Apply backshifting rules for future actions in reported speech.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Reported Speech",
+              "outcomeAr": "Convert direct statements into reported speech accurately."
+            },
+            {
+              "id": "ws-s2-english-final-s1-b-q3",
+              "q": "Nouf missed her important dentist appointment because she _____ the reminder text message.",
+              "o": [
+                "must check",
+                "ought to check",
+                "should have checked",
+                "must have checked"
+              ],
+              "c": 2,
+              "e": "Should have checked expresses a past action that was advisable but unfortunately neglected.",
+              "s": "Modal Auxiliaries in Present and Past (must have, should have)",
+              "h": "Select the modal structure indicating a neglected past responsibility.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "الأفعال الناقصة في الحاضر والماضي",
+              "outcomeAr": "تطبيق الأفعال الناقصة للتعبير عن الندم أو التوصيات الماضية"
+            },
+            {
+              "id": "ws-s2-english-final-s1-b-q4",
+              "q": "The confidential files _____ securely in the archive room to protect sensitive data.",
+              "o": [
+                "must be stored",
+                "must store",
+                "must being stored",
+                "must have store"
+              ],
+              "c": 0,
+              "e": "Passive modals require the modal verb followed by 'be' and a past participle.",
+              "s": "Passive Voice with Modals and Reporting Verbs",
+              "h": "Verify the passive construction with modal verbs.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Passive Voice with Modals",
+              "outcomeAr": "Construct passive modal sentences correctly."
+            },
+            {
+              "id": "ws-s2-english-final-s1-b-q5",
+              "q": "Tariq remembered _____ off the air conditioning unit before walking out of the office.",
+              "o": [
+                "turn",
+                "to turn",
+                "turning",
+                "to turning"
+              ],
+              "c": 2,
+              "e": "Remember followed by a gerund means recalling an action already performed in the past.",
+              "s": "Gerunds vs Infinitives with Change in Meaning (remember, stop, try)",
+              "h": "Determine if the memory refers to a completed past action.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Gerunds vs Infinitives",
+              "outcomeAr": "Distinguish between gerund and infinitive usage after specific verbs."
+            },
+            {
+              "id": "ws-s2-english-final-s1-b-q6",
+              "q": "Latifah attended the advanced writing workshop _____ she could enhance her research papers.",
+              "o": [
+                "because",
+                "so that",
+                "although",
+                "whereas"
+              ],
+              "c": 1,
+              "e": "'So that' is used to show purpose or the objective behind an action.",
+              "s": "Adverb Clauses of Condition, Purpose, and Result",
+              "h": "Find the conjunction that indicates the objective of attending the workshop.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Adverb Clauses",
+              "outcomeAr": "Use adverb clauses of purpose and result correctly."
+            },
+            {
+              "id": "ws-s2-english-final-s1-b-q7",
+              "q": "Professor Hessa is widely recognized _____ groundbreaking research in environmental science.",
+              "o": [
+                "at publish",
+                "to publish",
+                "with publish",
+                "for publishing"
+              ],
+              "c": 3,
+              "e": "The adjective or participle phrase 'recognized' takes the preposition 'for' followed by a gerund.",
+              "s": "Prepositional Verbs and Adjective + Preposition Collocations",
+              "h": "Check the correct prepositional pairing for recognition of an achievement.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Prepositional Verbs and Collocations",
+              "outcomeAr": "Master adjective and preposition collocations in academic contexts."
+            },
+            {
+              "id": "ws-s2-english-final-s1-b-q8",
+              "q": "_____ astonished the board members during the annual shareholders gathering.",
+              "o": [
+                "What Khalid announced",
+                "That announced Khalid",
+                "Which Khalid announced",
+                "Where Khalid announced"
+              ],
+              "c": 0,
+              "e": "A noun clause introduced by 'what' functions effectively as the subject of the sentence.",
+              "s": "Noun Clauses as Subjects and Objects",
+              "h": "Look for the clause structure that acts as the subject noun phrase.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Noun Clauses",
+              "outcomeAr": "Construct noun clauses functioning as subjects or objects."
+            },
+            {
+              "id": "ws-s2-english-final-s1-b-q9",
+              "q": "Corporate advertisers carefully analyze demographic metrics to target vulnerable consumer groups effectively.",
+              "o": [
+                "disregard",
+                "overlook",
+                "dismiss",
+                "evaluate"
+              ],
+              "c": 3,
+              "e": "Evaluate means to carefully assess and analyze metrics for better targeting.",
+              "s": "Media Innovation Psychology and Consumerism Vocabulary",
+              "h": "Find the synonym for examining demographic data closely.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "مفردات الابتكار الإعلامي وعلم نفس المستهلك",
+              "outcomeAr": "تحليل المفردات المتقدمة المتعلقة بالتسويق وعلم النفس الإعلامي"
+            },
+            {
+              "id": "ws-s2-english-final-s1-b-q10",
+              "q": "Read the following short excerpt: 'Digital transformation demands both secure networks and ongoing user training.' Which transitional word best continues this thought?",
+              "o": [
+                "Consequently",
+                "Furthermore",
+                "Nevertheless",
+                "Alternatively"
+              ],
+              "c": 1,
+              "e": "Furthermore is correct because it introduces an additional supporting point.",
+              "s": "Academic Paragraph Comprehension and Cohesion",
+              "h": "Look for a transition that adds more supporting information.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "استيعاب الفقرات الأكاديمية والتماسك",
+              "outcomeAr": "تحليل النص والروابط الانتقالية"
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "unitId": "wsu-v8-s2-english-s2",
+      "unitAr": "Semester 2 (1447H): Third Conditional, Clauses Reduction, Inversion Basics & Reading",
+      "models": [
+        {
+          "id": "ws-s2-english-final-s2-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني ثانوي — الفصل الثاني ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-s2-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Third Conditional, Clauses Reduction, Inversion Basics & Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني ثانوي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-s2-english-final-s2-a-q1",
+              "q": "If she had studied harder for the final exam, she _____ the top grade.",
+              "o": [
+                "would have earned",
+                "will have earned",
+                "would earn grade",
+                "has earned score"
+              ],
+              "c": 0,
+              "e": "Third conditional sentences require 'would have' plus the past participle in the main clause for past unreal situations.",
+              "s": "Third Conditional for Past Unreal Situations",
+              "h": "Look for the modal auxiliary paired with 'have' and a past participle to match the past unreal condition.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "الحالة الشرطية الثالثة",
+              "outcomeAr": "تطبيق الحالة الشرطية الثالثة للتعبير عن مواقف غير حقيقية في الماضي"
+            },
+            {
+              "id": "ws-s2-english-final-s2-a-q2",
+              "q": "Noura wishes she _____ her passport before arriving at the international airport.",
+              "o": [
+                "has renewed",
+                "renewed",
+                "had renewed",
+                "would renew"
+              ],
+              "c": 2,
+              "e": "Wishes about past regrets require the past perfect tense to indicate a prior unrealized action.",
+              "s": "Wish and If Only with Past Perfect for Past Regrets",
+              "h": "Expressing past regret uses a tense further back in the past.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Wish and If Only with Past Perfect for Past Regrets",
+              "outcomeAr": "Recall correct tense usage for expressing past regrets with wish."
+            },
+            {
+              "id": "ws-s2-english-final-s2-a-q3",
+              "q": "The scientist _____ the laboratory safety rules was reprimanded by the supervisor.",
+              "o": [
+                "breaking",
+                "who break",
+                "broken",
+                "who breaking"
+              ],
+              "c": 0,
+              "e": "Present participle clauses reduce active relative clauses beginning with a subject pronoun and verb.",
+              "s": "Participle Clauses and Reduced Relative Clauses",
+              "h": "Use an -ing participle to reduce an active relative clause.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Participle Clauses and Reduced Relative Clauses",
+              "outcomeAr": "Understand how to reduce relative clauses using participle forms."
+            },
+            {
+              "id": "ws-s2-english-final-s2-a-q4",
+              "q": "The committee strongly insisted that every candidate _____ early for the interview.",
+              "o": [
+                "arrived",
+                "arrives",
+                "arrive",
+                "arriving"
+              ],
+              "c": 2,
+              "e": "The subjunctive mood uses the base form of the verb after verbs of recommendation and demand.",
+              "s": "Subjunctive Mood after Verbs of Recommendation (suggest, insist)",
+              "h": "Verbs like insist take the bare infinitive in subordinate clauses.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Subjunctive Mood after Verbs of Recommendation",
+              "outcomeAr": "Recognize the subjunctive mood following verbs of recommendation."
+            },
+            {
+              "id": "ws-s2-english-final-s2-a-q5",
+              "q": "_____ Omar nor his brother attended the robotics workshop in Jeddah yesterday.",
+              "o": [
+                "Both",
+                "Neither",
+                "Either",
+                "Not only"
+              ],
+              "c": 1,
+              "e": "Neither pairs correctly with nor to indicate a joint negative subject combination.",
+              "s": "Paired Conjunctions both...and, neither...nor, not only...but also",
+              "h": "Look at the matching conjunction utilized later in the sentence.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Paired Conjunctions",
+              "outcomeAr": "Demonstrate understanding of correlative conjunction pairs."
+            },
+            {
+              "id": "ws-s2-english-final-s2-a-q6",
+              "q": "The manager had the technician _____ the broken server immediately.",
+              "o": [
+                "repairing",
+                "to repair",
+                "repaired",
+                "repair"
+              ],
+              "c": 3,
+              "e": "The causative verb have takes an active agent followed by the base form of the main verb.",
+              "s": "Causative Verbs make, let, have, get",
+              "h": "The causative structure with have takes a bare infinitive for active agents.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Causative Verbs",
+              "outcomeAr": "Apply causative verb rules correctly in active contexts."
+            },
+            {
+              "id": "ws-s2-english-final-s2-a-q7",
+              "q": "By the end of this year, the municipal corporation _____ the new downtown bridge.",
+              "o": [
+                "builds project",
+                "is built bridge",
+                "will have built",
+                "has been built"
+              ],
+              "c": 2,
+              "e": "The future perfect tense uses 'will have' followed by a past participle to indicate an action completed before a specific future time.",
+              "s": "Future Perfect and Future Progressive Tenses",
+              "h": "Identify the future perfect structure required for actions finished by a certain future deadline.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "المستقبل التام والمستقبل المستمر",
+              "outcomeAr": "استخدام أزمنة المستقبل التام والمستقبل المستمر بشكل صحيح"
+            },
+            {
+              "id": "ws-s2-english-final-s2-a-q8",
+              "q": "The research project faced significant funding cuts; _____, the team published their findings.",
+              "o": [
+                "furthermore",
+                "consequently",
+                "similarly",
+                "nevertheless"
+              ],
+              "c": 3,
+              "e": "Nevertheless is a concessive transition showing contrast between difficulty and successful completion.",
+              "s": "Discourse Markers furthermore, nevertheless, consequently",
+              "h": "Select the discourse marker that introduces a contrast or unexpected outcome.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Discourse Markers",
+              "outcomeAr": "Choose appropriate discourse markers to signal logical transitions."
+            },
+            {
+              "id": "ws-s2-english-final-s2-a-q9",
+              "q": "Corporate compliance requires strict adherence to environmental regulations to prevent industrial _____.",
+              "o": [
+                "conservation",
+                "contamination",
+                "innovation",
+                "participation"
+              ],
+              "c": 1,
+              "e": "Contamination refers to the introduction of dangerous pollutants into natural ecosystems, fitting business ethics.",
+              "s": "Science Ethics Business and Environment Vocabulary",
+              "h": "Choose the term that signifies environmental pollution caused by industry.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Science Ethics Business and Environment Vocabulary",
+              "outcomeAr": "Analyze advanced vocabulary relating to environmental science and ethics."
+            },
+            {
+              "id": "ws-s2-english-final-s2-a-q10",
+              "q": "\"Renewable energy investments have surged across the kingdom, replacing fossil fuel dependency.\" Based on this statement, what can be inferred?",
+              "o": [
+                "Fossil fuels are expanding rapidly in usage.",
+                "Energy consumption has dropped to zero overall.",
+                "Renewable energy projects have completely stopped.",
+                "The kingdom is actively diversifying power sources."
+              ],
+              "c": 3,
+              "e": "Surging investments in renewables and replacing fossil fuels directly indicate a diversification of energy sources.",
+              "s": "Critical Reading Inference and Evidence Evaluation",
+              "h": "Look for the logical conclusion supported by the text regarding energy shifts.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Critical Reading Inference and Evidence Evaluation",
+              "outcomeAr": "Evaluate text evidence to draw accurate logical inferences."
+            }
+          ]
+        },
+        {
+          "id": "ws-s2-english-final-s2-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني ثانوي — الفصل الثاني ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-s2-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Third Conditional, Clauses Reduction, Inversion Basics & Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني ثانوي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-s2-english-final-s2-b-q1",
+              "q": "If they had arrived at the station earlier, they _____ the morning train.",
+              "o": [
+                "would catch ride",
+                "will have caught",
+                "would have caught",
+                "had caught seat"
+              ],
+              "c": 2,
+              "e": "The third conditional structure uses 'would have' plus the past participle to describe hypothetical past outcomes.",
+              "s": "Third Conditional for Past Unreal Situations",
+              "h": "Choose the verb form that properly completes the past unreal conditional clause using past participles.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "الحالة الشرطية الثالثة",
+              "outcomeAr": "تطبيق الحالة الشرطية الثالثة للتعبير عن مواقف غير حقيقية في الماضي"
+            },
+            {
+              "id": "ws-s2-english-final-s2-b-q2",
+              "q": "Khalid wishes he _____ his ticket earlier before prices increased significantly.",
+              "o": [
+                "would book",
+                "booked",
+                "has booked",
+                "had booked"
+              ],
+              "c": 3,
+              "e": "Wishes regarding past regrets require the past perfect tense to denote an unrealized prior action.",
+              "s": "Wish and If Only with Past Perfect for Past Regrets",
+              "h": "Expressing past regret requires shifting the tense backward into the past perfect.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Wish and If Only with Past Perfect for Past Regrets",
+              "outcomeAr": "Recall correct tense usage for expressing past regrets with wish."
+            },
+            {
+              "id": "ws-s2-english-final-s2-b-q3",
+              "q": "The students _____ the complex homework assignment asked the teacher for extra guidance.",
+              "o": [
+                "who struggle",
+                "struggling",
+                "struggled",
+                "who struggled"
+              ],
+              "c": 1,
+              "e": "Present participle clauses reduce active relative clauses by using the -ing form directly.",
+              "s": "Participle Clauses and Reduced Relative Clauses",
+              "h": "Reduce active relative clauses using a present participle.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Participle Clauses and Reduced Relative Clauses",
+              "outcomeAr": "Understand how to reduce relative clauses using participle forms."
+            },
+            {
+              "id": "ws-s2-english-final-s2-b-q4",
+              "q": "The board of directors recommended that the new policy _____ implemented immediately.",
+              "o": [
+                "be",
+                "is",
+                "was",
+                "being"
+              ],
+              "c": 0,
+              "e": "The subjunctive mood uses the base form of the verb be after recommendation verbs.",
+              "s": "Subjunctive Mood after Verbs of Recommendation (suggest, insist)",
+              "h": "Verbs of recommendation require the bare form in subordinate clauses.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Subjunctive Mood after Verbs of Recommendation",
+              "outcomeAr": "Recognize the subjunctive mood following verbs of recommendation."
+            },
+            {
+              "id": "ws-s2-english-final-s2-b-q5",
+              "q": "_____ Sara nor her classmate completed the science project on time.",
+              "o": [
+                "Both",
+                "Either",
+                "Neither",
+                "Not only"
+              ],
+              "c": 2,
+              "e": "Neither pairs correctly with nor to indicate a joint negative subject construction.",
+              "s": "Paired Conjunctions both...and, neither...nor, not only...but also",
+              "h": "Check the correlative conjunction used with nor in the sentence.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Paired Conjunctions",
+              "outcomeAr": "Demonstrate understanding of correlative conjunction pairs."
+            },
+            {
+              "id": "ws-s2-english-final-s2-b-q6",
+              "q": "The director had her assistant _____ the official meeting invitations.",
+              "o": [
+                "to send",
+                "send",
+                "sent",
+                "sending"
+              ],
+              "c": 1,
+              "e": "The causative verb have takes an active person agent followed by the base form verb.",
+              "s": "Causative Verbs make, let, have, get",
+              "h": "Active causative structure with have requires the bare infinitive.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Causative Verbs",
+              "outcomeAr": "Apply causative verb rules correctly in active contexts."
+            },
+            {
+              "id": "ws-s2-english-final-s2-b-q7",
+              "q": "By the time the conference begins tomorrow, the director _____ all the presentation slides.",
+              "o": [
+                "has been noted",
+                "is reviewed file",
+                "reviews slides",
+                "will have reviewed"
+              ],
+              "c": 3,
+              "e": "Future perfect tense indicates an action that will be completed before another event in the future, using 'will have' plus past participle.",
+              "s": "Future Perfect and Future Progressive Tenses",
+              "h": "Look for the future perfect form indicating completion prior to a specific future point in time.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "المستقبل التام والمستقبل المستمر",
+              "outcomeAr": "استخدام أزمنة المستقبل التام والمستقبل المستمر بشكل صحيح"
+            },
+            {
+              "id": "ws-s2-english-final-s2-b-q8",
+              "q": "The manufacturing plant exceeded its annual production targets; _____, employee bonuses were increased.",
+              "o": [
+                "consequently",
+                "furthermore",
+                "nevertheless",
+                "meanwhile"
+              ],
+              "c": 0,
+              "e": "Consequently serves as a result transition indicating that increased bonuses happened because of meeting targets.",
+              "s": "Discourse Markers furthermore, nevertheless, consequently",
+              "h": "Select the discourse marker that indicates a direct cause and effect relationship.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Discourse Markers",
+              "outcomeAr": "Choose appropriate discourse markers to signal logical transitions."
+            },
+            {
+              "id": "ws-s2-english-final-s2-b-q9",
+              "q": "Ethical corporate governance mandates transparency to prevent unfair financial _____ in the market.",
+              "o": [
+                "conservation",
+                "innovation",
+                "corruption",
+                "participation"
+              ],
+              "c": 2,
+              "e": "Corruption describes dishonest or fraudulent conduct by those in power, fitting business ethics vocabulary.",
+              "s": "Science Ethics Business and Environment Vocabulary",
+              "h": "Choose the term that represents dishonest business practices.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Science Ethics Business and Environment Vocabulary",
+              "outcomeAr": "Analyze advanced vocabulary relating to environmental science and ethics."
+            },
+            {
+              "id": "ws-s2-english-final-s2-b-q10",
+              "q": "\"Electric vehicle adoption has reduced urban air pollution significantly across major cities.\" Based on this statement, what can be inferred?",
+              "o": [
+                "Electric vehicles have failed to attract urban consumers.",
+                "Gasoline-powered cars are currently increasing in numbers.",
+                "Air pollution has completely disappeared in all urban regions.",
+                "Urban air quality has improved due to cleaner transport."
+              ],
+              "c": 3,
+              "e": "Reducing urban air pollution via electric vehicles directly supports the inference that air quality has improved.",
+              "s": "Critical Reading Inference and Evidence Evaluation",
+              "h": "Identify the logical deduction based on the positive impact of electric vehicle adoption.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Critical Reading Inference and Evidence Evaluation",
+              "outcomeAr": "Evaluate text evidence to draw accurate logical inferences."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

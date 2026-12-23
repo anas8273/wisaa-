@@ -5,7 +5,7 @@ import {WisaaError, sha256Hex, newId, actorStillAuthorized} from './wisaa-http.m
 import {resolveEntitlements} from './wisaa-entitlements.mjs';
 import {
   MODELS as CATALOG_MODELS, SUBJECTS as CATALOG_SUBJECTS, normAr as catalogNormAr,
-  collectCatalogBankResult, bankResponsePayload as catalogBankResponsePayload,
+  collectCatalogBankResult, collectCatalogBankResultAsync, bankResponsePayload as catalogBankResponsePayload,
 } from './catalog-lib.mjs';
 import {
   SPEC_VERSION, PER_CALL_CAP, GEN_AI_TYPES, SUPPORTED_TYPES_BY_CHANNEL,
@@ -858,7 +858,7 @@ export async function generateWisaaQuestions(env, body = {}, opts = {}) {
     // Fast free Smart Bank Assembly mode (explicit bank request — never calls external LLM)
     if (spec.sourceMode === 'bank') {
       const bt0 = Date.now();
-      return bankResponsePayload(collectCatalogBankResult(bankParams), spec, Date.now() - bt0);
+      return bankResponsePayload(await collectCatalogBankResultAsync(env, bankParams), spec, Date.now() - bt0);
     }
 
     // Seed teacher-pinned questions (AI-07: NEVER mutated or replaced during regeneration)
@@ -875,7 +875,7 @@ export async function generateWisaaQuestions(env, body = {}, opts = {}) {
     // Hybrid mode: gather verified bank items first, then fill only remaining deficit via live AI
     if (spec.sourceMode === 'hybrid' && accepted.length < spec.requestedCount) {
       const needFromBank = Math.min(spec.perCallCap, spec.requestedCount - accepted.length);
-      const bRes = collectCatalogBankResult({...bankParams, count: needFromBank});
+      const bRes = await collectCatalogBankResultAsync(env, {...bankParams, count: needFromBank});
       for (const bq of bRes.questions || []) {
         if (accepted.length >= spec.requestedCount) break;
         const st = String(bq.stem || '');
@@ -1053,7 +1053,7 @@ export async function generateWisaaQuestions(env, body = {}, opts = {}) {
     }
 
     // No live AI provider configured in env (local/offline auto mode): strict scoped catalog retrieval
-    const bankRes = !spec.sourceText ? collectCatalogBankResult(bankParams) : null;
+    const bankRes = !spec.sourceText ? await collectCatalogBankResultAsync(env, bankParams) : null;
     if (bankRes && (bankRes.matchedCount > 0 || bankRes.hasHardScope || !spec.sourceText)) {
       return bankResponsePayload(bankRes, spec, Date.now() - startedAt);
     }
@@ -1070,7 +1070,7 @@ export async function generateWisaaQuestions(env, body = {}, opts = {}) {
       };
     }
 
-    return bankResponsePayload(collectCatalogBankResult(bankParams), spec, Date.now() - startedAt);
+    return bankResponsePayload(await collectCatalogBankResultAsync(env, bankParams), spec, Date.now() - startedAt);
   } catch {
     return {
       ok: false, error: 'generation_failed', questions: [], source: 'error',
