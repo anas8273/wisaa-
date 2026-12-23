@@ -1,0 +1,798 @@
+{
+  "schemaVersion": "wisaa.v8.1447h.pack.v1",
+  "edition": "1447",
+  "rightsStatus": "original_authored_1447h",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "gradeId": "s1",
+  "gradeAr": "الأول ثانوي",
+  "stage": "secondary",
+  "subject": "english",
+  "subjectAr": "اللغة الإنجليزية",
+  "reference": {
+    "id": "moe-1447-s1-english",
+    "titleAr": "Mega Goal 1 — Grade 10 (S1) English (فهرس الوحدات والدروس — نظام الفصلين ١٤٤٧هـ)",
+    "issuer": "دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)",
+    "edition": "1447",
+    "retrievedAt": "2026-12-23",
+    "rights": "authorised"
+  },
+  "semesters": {
+    "1": {
+      "unitId": "wsu-v8-s1-english-s1",
+      "unitAr": "Semester 1 (1447H): Tense Contrast, Passive, Past Continuous, Modals & Comparisons",
+      "models": [
+        {
+          "id": "ws-s1-english-final-s1-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الأول ثانوي — الفصل الأول ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-s1-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Tense Contrast, Passive, Past Continuous, Modals & Comparisons",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الأول ثانوي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-s1-english-final-s1-a-q1",
+              "q": "Today, student groups _____ their projects in the auditorium.",
+              "o": [
+                "were presenting",
+                "have presented",
+                "will present",
+                "are presenting"
+              ],
+              "c": 3,
+              "e": "We use the present progressive tense for temporary actions happening around the present time.",
+              "s": "Simple Present vs Present Progressive and Stative Verbs",
+              "h": "Focus on an action happening currently.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "المضارع البسيط والمستمر",
+              "outcomeAr": "تمييز زمن المضارع المستمر"
+            },
+            {
+              "id": "ws-s1-english-final-s1-a-q2",
+              "q": "They _____ dinner when the electricity suddenly failed.",
+              "o": [
+                "ate their food",
+                "were eating",
+                "are eating",
+                "will eat"
+              ],
+              "c": 1,
+              "e": "We use the past progressive 'were eating' for an action in progress interrupted by a simple past action.",
+              "s": "Simple Past vs Past Progressive with when and while",
+              "h": "Think about an ongoing action interrupted in the past.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "الماضي البسيط مقابل الماضي المستمر",
+              "outcomeAr": "التمييز بين استخدام الماضي البسيط والماضي المستمر"
+            },
+            {
+              "id": "ws-s1-english-final-s1-a-q3",
+              "q": "Omar _____ to London twice already this year for important business meetings.",
+              "o": [
+                "travels",
+                "traveled",
+                "has traveled",
+                "was traveling"
+              ],
+              "c": 2,
+              "e": "The marker 'twice already this year' indicates an action completed within an unfinished time period, requiring the present perfect tense.",
+              "s": "Present Perfect vs Simple Past Time Markers",
+              "h": "Check for experience within a time frame that continues up to the present.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Grammar: Present Perfect vs Simple Past",
+              "outcomeAr": "Students will distinguish between past actions with specific times and present perfect life experiences."
+            },
+            {
+              "id": "ws-s1-english-final-s1-a-q4",
+              "q": "Hold onto the railing because you _____ slip on the wet stairs.",
+              "o": [
+                "are going to",
+                "will definitely",
+                "shall likely",
+                "might perhaps"
+              ],
+              "c": 0,
+              "e": "We use 'are going to' for predictions based on direct present evidence.",
+              "s": "Future Forms will going to and Present Progressive",
+              "h": "Consider the immediate evidence visible now.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "صيغ المستقبل",
+              "outcomeAr": "التنبؤ بناء على أدلة"
+            },
+            {
+              "id": "ws-s1-english-final-s1-a-q5",
+              "q": "Many historical documents _____ by the museum curators last month.",
+              "o": [
+                "have restored",
+                "are restored",
+                "were restored",
+                "will restore"
+              ],
+              "c": 2,
+              "e": "The passive voice in the simple past tense uses 'were' plus the past participle.",
+              "s": "Passive Voice Across Simple and Perfect Tenses",
+              "h": "Identify the passive structure for past events.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "المبني للمجهول",
+              "outcomeAr": "تحويل الجمل إلى المبني للمجهول في الماضي"
+            },
+            {
+              "id": "ws-s1-english-final-s1-a-q6",
+              "q": "The higher you climb up the mountain, _____ the air becomes.",
+              "o": [
+                "cooler",
+                "the cooler",
+                "the coolest",
+                "coolest"
+              ],
+              "c": 1,
+              "e": "This is a correlative comparative structure using 'the + comparative, the + comparative'.",
+              "s": "Comparative and Superlative Forms including the...the",
+              "h": "Match the parallel structure required for proportional comparative clauses.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Grammar: Comparative Structures",
+              "outcomeAr": "Students will apply advanced comparative structures like 'the... the...'."
+            },
+            {
+              "id": "ws-s1-english-final-s1-a-q7",
+              "q": "You _____ drive without wearing your seatbelt; it is against the traffic law.",
+              "o": [
+                "must not",
+                "need not",
+                "should not",
+                "might not"
+              ],
+              "c": 0,
+              "e": "Prohibition based on strict laws requires the modal of negative obligation 'must not'.",
+              "s": "Modals of Advice Obligation and Deduction",
+              "h": "Consider which modal expresses a strict rule or legal prohibition.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Grammar: Modals of Obligation and Prohibition",
+              "outcomeAr": "Students will use appropriate modals to express rules and prohibitions."
+            },
+            {
+              "id": "ws-s1-english-final-s1-a-q8",
+              "q": "Sara is really interested in _____ graphic design at the university.",
+              "o": [
+                "study",
+                "to study",
+                "studying",
+                "studied"
+              ],
+              "c": 2,
+              "e": "Prepositions like 'in' are always followed by verbs in the gerund form (-ing).",
+              "s": "Prepositions + Gerund and Adjective + Infinitive",
+              "h": "Look at the word immediately preceding the blank; prepositions take gerunds.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Grammar: Prepositions with Gerunds",
+              "outcomeAr": "Students will use gerunds correctly after prepositions."
+            },
+            {
+              "id": "ws-s1-english-final-s1-a-q9",
+              "q": "With the rapid advancement of artificial intelligence, many traditional jobs face complete _____ within a decade.",
+              "o": [
+                "obsolescence",
+                "expansion",
+                "cultivation",
+                "manufacture"
+              ],
+              "c": 0,
+              "e": "The context of technology replacing jobs refers to becoming outdated or obsolete, making 'obsolescence' the correct vocabulary choice.",
+              "s": "Global Change Careers and Technology Vocabulary",
+              "h": "Think about what happens to old technology or methods when advanced automation arrives.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Vocabulary: Technology and Careers",
+              "outcomeAr": "Students will use advanced vocabulary related to modern career and technology changes."
+            },
+            {
+              "id": "ws-s1-english-final-s1-a-q10",
+              "q": "\"Smart cities utilize sensors and data analytics to optimize energy consumption and reduce traffic congestion.\" Based on this statement, what is the primary benefit of smart cities?",
+              "o": [
+                "expanding industrial factories",
+                "increasing population growth",
+                "eliminating public transportation",
+                "resource and traffic efficiency"
+              ],
+              "c": 3,
+              "e": "The text states they optimize energy and reduce congestion, which directly aligns with resource and traffic efficiency.",
+              "s": "Short Academic Reading Main Idea and Detail",
+              "h": "Look for the option that summarizes optimizing energy and reducing congestion.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Reading: Academic Main Idea",
+              "outcomeAr": "Students will analyze short academic texts to extract main ideas and practical details."
+            }
+          ]
+        },
+        {
+          "id": "ws-s1-english-final-s1-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الأول ثانوي — الفصل الأول ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-s1-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Tense Contrast, Passive, Past Continuous, Modals & Comparisons",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الأول ثانوي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-s1-english-final-s1-b-q1",
+              "q": "Currently, the engineering team _____ a bridge design.",
+              "o": [
+                "is reviewing",
+                "has reviewed",
+                "will review",
+                "was reviewing"
+              ],
+              "c": 0,
+              "e": "The present progressive tense indicates an ongoing action happening at the current time.",
+              "s": "Simple Present vs Present Progressive and Stative Verbs",
+              "h": "Identify the verb form for actions happening now.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "المضارع البسيط والمستمر",
+              "outcomeAr": "تمييز زمن المضارع المستمر"
+            },
+            {
+              "id": "ws-s1-english-final-s1-b-q2",
+              "q": "While Ziyad _____ coffee, the laptop screen went black.",
+              "o": [
+                "is pouring",
+                "has poured",
+                "was pouring",
+                "pours"
+              ],
+              "c": 2,
+              "e": "The past progressive is used for an ongoing past action interrupted by another action.",
+              "s": "Simple Past vs Past Progressive with when and while",
+              "h": "Check for the action in progress when another event occurred.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "الماضي البسيط والماضي المستمر",
+              "outcomeAr": "استخدام الماضي المستمر مع الأحداث المقطوعة"
+            },
+            {
+              "id": "ws-s1-english-final-s1-b-q3",
+              "q": "Hassan _____ three scientific research papers over the last few months.",
+              "o": [
+                "was publishing",
+                "published",
+                "publishes",
+                "has published"
+              ],
+              "c": 3,
+              "e": "The time marker 'over the last few months' connects past actions to the present, requiring the present perfect tense.",
+              "s": "Present Perfect vs Simple Past Time Markers",
+              "h": "Check for actions completed over a time duration stretching up to now.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Grammar: Present Perfect vs Simple Past",
+              "outcomeAr": "Students will distinguish between past actions with specific times and present perfect life experiences."
+            },
+            {
+              "id": "ws-s1-english-final-s1-b-q4",
+              "q": "Look at the dark clouds gathering; it _____ rain very soon.",
+              "o": [
+                "will surely",
+                "is going to",
+                "shall maybe",
+                "might perhaps"
+              ],
+              "c": 1,
+              "e": "We use 'is going to' for near-future predictions based on observable evidence.",
+              "s": "Future Forms will going to and Present Progressive",
+              "h": "Examine the clear evidence present in the sky.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "صيغ المستقبل",
+              "outcomeAr": "التنبؤ بناء على أدلة"
+            },
+            {
+              "id": "ws-s1-english-final-s1-b-q5",
+              "q": "All safety guidelines _____ by the factory workers yesterday.",
+              "o": [
+                "will follow",
+                "are followed",
+                "have followed",
+                "were followed"
+              ],
+              "c": 3,
+              "e": "The simple past passive requires 'were' and the past participle for plural subjects.",
+              "s": "Passive Voice Across Simple and Perfect Tenses",
+              "h": "Determine the correct passive form for past actions.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "المبني للمجهول",
+              "outcomeAr": "تحويل الجمل إلى المبني للمجهول في الماضي"
+            },
+            {
+              "id": "ws-s1-english-final-s1-b-q6",
+              "q": "The harder you study for the exams, _____ your final grades will be.",
+              "o": [
+                "higher",
+                "the higher",
+                "the highest",
+                "highest"
+              ],
+              "c": 1,
+              "e": "This follows the proportional comparative pattern 'the + comparative, the + comparative'.",
+              "s": "Comparative and Superlative Forms including the...the",
+              "h": "Ensure both clauses use the comparative adjective preceded by 'the'.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Grammar: Comparative Structures",
+              "outcomeAr": "Students will apply advanced comparative structures like 'the... the...'."
+            },
+            {
+              "id": "ws-s1-english-final-s1-b-q7",
+              "q": "Employees _____ smoke inside the office building according to company health regulations.",
+              "o": [
+                "should not",
+                "need not",
+                "must not",
+                "might not"
+              ],
+              "c": 2,
+              "e": "Strict rules and regulations in a workplace require the negative obligation modal 'must not'.",
+              "s": "Modals of Advice Obligation and Deduction",
+              "h": "Identify the modal that conveys absolute prohibition in workplace policies.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Grammar: Modals of Obligation and Prohibition",
+              "outcomeAr": "Students will use appropriate modals to express rules and prohibitions."
+            },
+            {
+              "id": "ws-s1-english-final-s1-b-q8",
+              "q": "Maha is very passionate about _____ environmental protection projects in her city.",
+              "o": [
+                "joining",
+                "to join",
+                "join",
+                "joined"
+              ],
+              "c": 0,
+              "e": "Prepositions like 'about' are followed by the gerund form of the verb (-ing).",
+              "s": "Prepositions + Gerund and Adjective + Infinitive",
+              "h": "Check the word right before the blank; prepositions require gerunds.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Grammar: Prepositions with Gerunds",
+              "outcomeAr": "Students will use gerunds correctly after prepositions."
+            },
+            {
+              "id": "ws-s1-english-final-s1-b-q9",
+              "q": "Digital transformation forces companies to adapt quickly to avoid complete corporate _____ in competitive markets.",
+              "o": [
+                "cultivation",
+                "generation",
+                "obsolescence",
+                "foundation"
+              ],
+              "c": 2,
+              "e": "In business and technology contexts, failing to adapt leads to becoming outdated, known as obsolescence.",
+              "s": "Global Change Careers and Technology Vocabulary",
+              "h": "Think about what happens to businesses that fail to keep pace with modern digital changes.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Vocabulary: Technology and Careers",
+              "outcomeAr": "Students will use advanced vocabulary related to modern career and technology changes."
+            },
+            {
+              "id": "ws-s1-english-final-s1-b-q10",
+              "q": "\"Renewable energy sources such as solar and wind power significantly decrease carbon emissions and combat climate change.\" According to this passage, what is the key outcome of renewable energy?",
+              "o": [
+                "increased fossil fuel use",
+                "reduced carbon emissions",
+                "higher electricity prices",
+                "accelerated global warming"
+              ],
+              "c": 1,
+              "e": "The text explicitly states that renewable energy sources significantly decrease carbon emissions.",
+              "s": "Short Academic Reading Main Idea and Detail",
+              "h": "Match the text's mention of carbon emissions with the correct option.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Reading: Academic Main Idea",
+              "outcomeAr": "Students will analyze short academic texts to extract main ideas and practical details."
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "unitId": "wsu-v8-s1-english-s2",
+      "unitAr": "Semester 2 (1447H): Conditionals, Wishes, Reported Speech, Clauses & Academic Reading",
+      "models": [
+        {
+          "id": "ws-s1-english-final-s2-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الأول ثانوي — الفصل الثاني ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-s1-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Conditionals, Wishes, Reported Speech, Clauses & Academic Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الأول ثانوي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-s1-english-final-s2-a-q1",
+              "q": "If Faisal studies hard every evening, he _____ top marks in his final English exam.",
+              "o": [
+                "secured",
+                "will secure",
+                "would secure",
+                "had secured"
+              ],
+              "c": 1,
+              "e": "The first conditional uses the present simple in the if-clause and will plus base verb in the main clause for probable future events.",
+              "s": "First and Second Conditionals Real vs Unreal",
+              "h": "Think about realistic future possibilities using the present simple and future modal.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "First and Second Conditionals",
+              "outcomeAr": "Identify correct verb forms in real conditional sentences."
+            },
+            {
+              "id": "ws-s1-english-final-s2-a-q2",
+              "q": "Noura wishes she _____ the answers to the difficult physics test right now.",
+              "o": [
+                "has known",
+                "knows",
+                "knew",
+                "will know"
+              ],
+              "c": 2,
+              "e": "When expressing a present wish that contradicts current reality, the past simple tense is required after the verb wish.",
+              "s": "Wish + Past Simple and Could for Present Wishes",
+              "h": "Remember that wishes about present states use a past tense form.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Wishes for the Present",
+              "outcomeAr": "Apply past simple tense to express present wishes."
+            },
+            {
+              "id": "ws-s1-english-final-s2-a-q3",
+              "q": "Omar packed _____ fresh water bottles in his backpack before heading out on the desert hike.",
+              "o": [
+                "any",
+                "a little",
+                "much",
+                "a few"
+              ],
+              "c": 3,
+              "e": "Water bottles are countable plural nouns, so the correct quantifier for a small positive amount is a few.",
+              "s": "Countable Uncountable Quantifiers and Articles Review",
+              "h": "Consider whether the following noun is countable plural or uncountable.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Quantifiers and Countable Nouns",
+              "outcomeAr": "Select appropriate quantifiers for countable plural nouns."
+            },
+            {
+              "id": "ws-s1-english-final-s2-a-q4",
+              "q": "The students kept revising their notes _____ the teacher explained the complex grammar rules.",
+              "o": [
+                "because",
+                "while",
+                "although",
+                "unless"
+              ],
+              "c": 1,
+              "e": "The adverb clause of time requires while to show two continuous actions happening simultaneously.",
+              "s": "Adverb Clauses of Time Reason and Contrast",
+              "h": "Look for a conjunction that indicates two actions happening at the exact same time.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Adverb Clauses of Time",
+              "outcomeAr": "Distinguish among adverb clauses of time, reason, and contrast."
+            },
+            {
+              "id": "ws-s1-english-final-s2-a-q5",
+              "q": "The friendly guide _____ showed us around the historic museum was extremely knowledgeable.",
+              "o": [
+                "whom",
+                "which",
+                "whose",
+                "who"
+              ],
+              "c": 3,
+              "e": "The relative pronoun who is used as the subject of the relative clause to refer to a person.",
+              "s": "Subject and Object Relative Clauses who whom whose which",
+              "h": "Identify whether the missing word refers to a person acting as the subject.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Subject and Object Relative Clauses",
+              "outcomeAr": "Use relative pronouns correctly for people and things."
+            },
+            {
+              "id": "ws-s1-english-final-s2-a-q6",
+              "q": "Reem told her classmates that she _____ to finish her science project by Tuesday.",
+              "o": [
+                "needed",
+                "needs",
+                "has needed",
+                "is needing"
+              ],
+              "c": 0,
+              "e": "In reported speech with a past reporting verb told, the present tense shifts back to the past simple tense.",
+              "s": "Reported Speech Statements and Questions",
+              "h": "Apply backshift rules when converting direct statements into reported speech.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Reported Speech Statements",
+              "outcomeAr": "Convert direct statements into reported speech with correct backshift."
+            },
+            {
+              "id": "ws-s1-english-final-s2-a-q7",
+              "q": "You attended the school leadership workshop last week, _____?",
+              "o": [
+                "aren't you",
+                "did you",
+                "didn't you",
+                "weren't you"
+              ],
+              "c": 2,
+              "e": "A positive statement with a past simple main verb requires a negative tag question formed with didn't you.",
+              "s": "Tag Questions and Negative Questions",
+              "h": "Match the auxiliary verb and polarity of the tag to the main clause.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Tag Questions",
+              "outcomeAr": "Form correct tag questions based on sentence polarity and tense."
+            },
+            {
+              "id": "ws-s1-english-final-s2-a-q8",
+              "q": "Before the grand opening ceremony, Khalid had his official portrait _____ by a professional photographer.",
+              "o": [
+                "taken",
+                "took",
+                "take",
+                "taking"
+              ],
+              "c": 0,
+              "e": "The causative structure have something done requires the past participle form of the main verb in the final position.",
+              "s": "Need to be Done and Have Something Done",
+              "h": "Identify the correct form of the verb needed in a causative construction.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Causative Verbs",
+              "outcomeAr": "Use causative structures accurately to describe services performed."
+            },
+            {
+              "id": "ws-s1-english-final-s2-a-q9",
+              "q": "Excessive reliance on digital screens and social media platforms can severely disrupt daily sleep patterns and mental health.",
+              "o": [
+                "urban zoning",
+                "solar energy",
+                "digital fatigue",
+                "marine biology"
+              ],
+              "c": 2,
+              "e": "Digital fatigue is the correct vocabulary term describing the mental and physical exhaustion caused by prolonged screen time.",
+              "s": "Environment Health and Social Media Vocabulary",
+              "h": "Analyze the context regarding screens and mental health.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Modern Technology and Health Vocabulary",
+              "outcomeAr": "Interpret advanced thematic vocabulary related to technology and well-being."
+            },
+            {
+              "id": "ws-s1-english-final-s2-a-q10",
+              "q": "\"Regular physical activity combined with balanced nutrition builds long-term resilience against chronic illness.\" What can be inferred about lifestyle habits?",
+              "o": [
+                "Dietary changes have zero impact.",
+                "Healthy choices create lasting wellness.",
+                "Physical exercise cures every disease.",
+                "Nutrition is less important than sleep."
+              ],
+              "c": 1,
+              "e": "The text directly connects combined physical activity and balanced nutrition to building long-term resilience, supporting healthy choices creating lasting wellness.",
+              "s": "Critical Inference and Cohesion in a Short Text",
+              "h": "Look for the logical takeaway regarding lifestyle and health from the short text.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Critical Reading and Inference",
+              "outcomeAr": "Draw accurate logical inferences from informational texts."
+            }
+          ]
+        },
+        {
+          "id": "ws-s1-english-final-s2-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الأول ثانوي — الفصل الثاني ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-s1-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Conditionals, Wishes, Reported Speech, Clauses & Academic Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الأول ثانوي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-s1-english-final-s2-b-q1",
+              "q": "If Tariq saved enough money this summer, he _____ a new laptop for university.",
+              "o": [
+                "will buy",
+                "would buy",
+                "bought",
+                "had bought"
+              ],
+              "c": 1,
+              "e": "The second conditional uses the past simple in the if-clause and would plus base verb in the main clause for hypothetical scenarios.",
+              "s": "First and Second Conditionals Real vs Unreal",
+              "h": "Check for hypothetical or unlikely present and future situations requiring would.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "First and Second Conditionals",
+              "outcomeAr": "Identify correct verb forms in hypothetical conditional sentences."
+            },
+            {
+              "id": "ws-s1-english-final-s2-b-q2",
+              "q": "Salma wishes she _____ a larger apartment closer to her downtown workplace.",
+              "o": [
+                "has rented",
+                "will rent",
+                "had rent",
+                "rented"
+              ],
+              "c": 3,
+              "e": "We use the past simple tense after 'wish' to express a desire for a present situation to be different. 'Rented' is the correct past simple form for the present wish.",
+              "s": "Wish + Past Simple and Could for Present Wishes",
+              "h": "Think about which verb tense follows 'wish' to express a present unreal situation.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "التمني في الحاضر باستخدام Wish والماضي البسيط",
+              "outcomeAr": "القدرة على التعبير عن الأمنيات المتعلقة بالحاضر باستخدام الماضي البسيط"
+            },
+            {
+              "id": "ws-s1-english-final-s2-b-q3",
+              "q": "The manager stated that there was very _____ patience left among the waiting customers.",
+              "o": [
+                "little",
+                "few",
+                "many",
+                "several"
+              ],
+              "c": 0,
+              "e": "Patience is an uncountable noun, so it requires the quantifier 'little' instead of 'few' or 'many'.",
+              "s": "Countable Uncountable Quantifiers and Articles Review",
+              "h": "Consider whether the noun following the blank is countable or uncountable.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Quantifiers with Countable and Uncountable Nouns",
+              "outcomeAr": "استخدام محددات الكمية بشكل صحيح"
+            },
+            {
+              "id": "ws-s1-english-final-s2-b-q4",
+              "q": "The football match was postponed _____ heavy rainfall flooded the stadium pitch.",
+              "o": [
+                "while",
+                "although",
+                "because",
+                "unless"
+              ],
+              "c": 2,
+              "e": "The adverb clause of reason requires because to explain the direct cause of the postponement.",
+              "s": "Adverb Clauses of Time Reason and Contrast",
+              "h": "Look for a conjunction that introduces a reason or cause.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Adverb Clauses of Reason",
+              "outcomeAr": "Distinguish among adverb clauses of time, reason, and contrast."
+            },
+            {
+              "id": "ws-s1-english-final-s2-b-q5",
+              "q": "The architectural masterpiece _____ was designed by the local engineer won national recognition.",
+              "o": [
+                "which",
+                "who",
+                "whom",
+                "whose"
+              ],
+              "c": 0,
+              "e": "The relative pronoun which is used to refer to things and non-human subjects in relative clauses.",
+              "s": "Subject and Object Relative Clauses who whom whose which",
+              "h": "Identify whether the relative pronoun refers to an inanimate object or building.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Subject and Object Relative Clauses",
+              "outcomeAr": "Use relative pronouns correctly for things and inanimate objects."
+            },
+            {
+              "id": "ws-s1-english-final-s2-b-q6",
+              "q": "The technician explained that the main server _____ down for scheduled maintenance.",
+              "o": [
+                "goes",
+                "has gone",
+                "will go",
+                "had gone"
+              ],
+              "c": 3,
+              "e": "In reported speech, the simple past tense shifts back to the past perfect tense.",
+              "s": "Reported Speech Statements and Questions",
+              "h": "Observe the tense shift required when reporting a past statement.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Reported Speech Statements",
+              "outcomeAr": "تحويل الجمل الخبرية إلى الكلام المنقول"
+            },
+            {
+              "id": "ws-s1-english-final-s2-b-q7",
+              "q": "You haven't submitted your research proposal yet, _____?",
+              "o": [
+                "haven't you",
+                "have you",
+                "did you",
+                "do you"
+              ],
+              "c": 1,
+              "e": "A negative main clause with haven't requires a positive auxiliary tag question formed with have you.",
+              "s": "Tag Questions and Negative Questions",
+              "h": "Ensure the tag question matches the auxiliary verb and reverses the polarity.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Tag Questions",
+              "outcomeAr": "Form correct tag questions for negative statements."
+            },
+            {
+              "id": "ws-s1-english-final-s2-b-q8",
+              "q": "Instead of fixing the broken laptop himself, Ziyad had the screen _____ at the service center.",
+              "o": [
+                "repairing",
+                "repair",
+                "repaired",
+                "repaire"
+              ],
+              "c": 2,
+              "e": "The causative structure have an object done requires the past participle form repaired.",
+              "s": "Need to be Done and Have Something Done",
+              "h": "Select the correct past participle form for the causative object completion.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Causative Verbs",
+              "outcomeAr": "Use causative structures accurately to describe completed tasks."
+            },
+            {
+              "id": "ws-s1-english-final-s2-b-q9",
+              "q": "Strict regulations and heavy fines help to _____ illegal dumping of hazardous industrial waste.",
+              "o": [
+                "promote",
+                "curb",
+                "encourage",
+                "support"
+              ],
+              "c": 1,
+              "e": "The verb 'curb' means to restrain or keep in check, which fits the context of stopping illegal dumping.",
+              "s": "Environment Health and Social Media Vocabulary",
+              "h": "Look for a verb that means to control or limit harmful activities.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Environment and Health Vocabulary",
+              "outcomeAr": "فهم واستخدام مفردات البيئة والصحة"
+            },
+            {
+              "id": "ws-s1-english-final-s2-b-q10",
+              "q": "\"Sustainable urban planning prioritizes green spaces and public transit to reduce carbon footprints.\" What is the primary focus of this planning approach?",
+              "o": [
+                "Increasing industrial manufacturing.",
+                "Expanding private vehicle highways.",
+                "Eliminating all residential housing.",
+                "Eco-friendly and efficient city design."
+              ],
+              "c": 3,
+              "e": "Prioritizing green spaces and public transit to lower carbon footprints directly points to eco-friendly and efficient city design.",
+              "s": "Critical Inference and Cohesion in a Short Text",
+              "h": "Determine the central theme of green spaces and public transit in urban development.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Critical Reading and Cohesion",
+              "outcomeAr": "Synthesize key arguments and main ideas from informational texts."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

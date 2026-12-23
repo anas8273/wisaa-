@@ -369,16 +369,33 @@ await check('BANK-03.2', 'Map validation rejects missing edition, inferred flags
 // BANK-04: Saudi Curriculum Coverage Matrix & Frozen Nafes Integrity
 // =========================================================================
 let matrix;
-await check('BANK-04.1', 'Per-combo Saudi target matrix covers 72 legacy combos, missing finals, central simulations, unrepresented courses, 11 families, 25 types & A/B flags', async () => {
+await check('BANK-04.1', 'Per-combo Saudi target matrix covers 72 legacy combos (V7 embedded baseline + V8 144/144 default), missing finals, central simulations, unrepresented courses, 11 families, 25 types & A/B flags', async () => {
+  // V7 embedded-only baseline check (includeOffloaded: false)
+  const embeddedMatrix = buildCoverageMatrix(MODELS, {includeOffloaded: false});
+  assert.equal(embeddedMatrix.fullCoverageClaimed, false);
+  assert.equal(embeddedMatrix.summary.legacy72CombosCount, 72);
+  assert.equal(embeddedMatrix.summary.provenComplete20S1Combos, 3);
+  assert.equal(embeddedMatrix.summary.provenComplete20S2Combos, 3);
+  assert.equal(embeddedMatrix.summary.openGapS1Combos, 69);
+  assert.equal(embeddedMatrix.summary.openGapS2Combos, 69);
+  assert.equal(embeddedMatrix.summary.combosWithProvenS1IndependentAB, 3);
+  assert.equal(embeddedMatrix.summary.combosWithProvenS2IndependentAB, 3);
+  const p1ReadEmb = embeddedMatrix.legacy72FinalCombos.find(c => c.gradeId === 'p1' && c.subject === 'reading');
+  assert.equal(p1ReadEmb.provenS1Items, 0);
+  assert.equal(p1ReadEmb.unknownSemesterItems, 9);
+  assert.equal(p1ReadEmb.missingFor20S1, 20);
+  assert.equal(p1ReadEmb.statusS1, 'OPEN_GAP');
+
+  // V8 default coverage matrix (embedded + 69 offloaded static 1447H packs = 144/144 proven 20/20)
   matrix = buildCoverageMatrix(MODELS);
-  assert.equal(matrix.fullCoverageClaimed, false);
+  assert.equal(matrix.fullCoverageClaimed, false, 'fullCoverageClaimed stays honestly false while UNREPRESENTED_COURSES remain open');
   assert.equal(matrix.summary.legacy72CombosCount, 72);
-  assert.equal(matrix.summary.provenComplete20S1Combos, 3);
-  assert.equal(matrix.summary.provenComplete20S2Combos, 3);
-  assert.equal(matrix.summary.openGapS1Combos, 69);
-  assert.equal(matrix.summary.openGapS2Combos, 69);
-  assert.equal(matrix.summary.combosWithProvenS1IndependentAB, 3);
-  assert.equal(matrix.summary.combosWithProvenS2IndependentAB, 3);
+  assert.equal(matrix.summary.provenComplete20S1Combos, 72);
+  assert.equal(matrix.summary.provenComplete20S2Combos, 72);
+  assert.equal(matrix.summary.openGapS1Combos, 0);
+  assert.equal(matrix.summary.openGapS2Combos, 0);
+  assert.equal(matrix.summary.combosWithProvenS1IndependentAB, 72);
+  assert.equal(matrix.summary.combosWithProvenS2IndependentAB, 72);
   assert.equal(matrix.summary.examFamiliesCount, 11);
   assert.equal(matrix.summary.questionTypesCount, 25);
   assert.equal(matrix.summary.humanExpertApprovedTotal, 0);
@@ -388,7 +405,7 @@ await check('BANK-04.1', 'Per-combo Saudi target matrix covers 72 legacy combos,
   assert.equal(matrix.nafesIntegrity.catalogModels, 183);
   assert.equal(matrix.nafesIntegrity.catalogItems, 1782);
 
-  // Spot check p5/science row in matrix
+  // Spot check p5/science & p1/reading in V8 default matrix
   const p5Sci = matrix.legacy72FinalCombos.find(c => c.gradeId === 'p5' && c.subject === 'science');
   assert.equal(p5Sci.provenS1Items, 20);
   assert.equal(p5Sci.provenS2Items, 20);
@@ -400,12 +417,13 @@ await check('BANK-04.1', 'Per-combo Saudi target matrix covers 72 legacy combos,
   assert.equal(p5Sci.canBuildIndependentAB.s2ModelSize, true);
   assert.equal(p5Sci.canBuildIndependentAB.for20PerFormS1, false, 'honestly false until 40 distinct S1 items exist');
 
-  // Spot check unexpanded combo p1/reading
   const p1Read = matrix.legacy72FinalCombos.find(c => c.gradeId === 'p1' && c.subject === 'reading');
-  assert.equal(p1Read.provenS1Items, 0);
-  assert.equal(p1Read.unknownSemesterItems, 9);
-  assert.equal(p1Read.missingFor20S1, 20);
-  assert.equal(p1Read.statusS1, 'OPEN_GAP');
+  assert.equal(p1Read.provenS1Items, 20);
+  assert.equal(p1Read.provenS2Items, 20);
+  assert.equal(p1Read.missingFor20S1, 0);
+  assert.equal(p1Read.statusS1, 'PROVEN_COMPLETE');
+  assert.equal(p1Read.offloadedV8Pack, true);
+  assert.equal(p1Read.humanExpertApprovedCount, 0);
   return matrix.summary;
 });
 
@@ -502,22 +520,29 @@ await check('BANK-05.3', '172 searches (86 legacy final+central queries × 2 sur
     assert.ok(gen.matchedCount >= 9, `bank gen too small for ${m.id}: ${gen.matchedCount}`);
     assert.ok(gen.questions.every(x => x.gradeId === m.gradeId && x.subject === m.subject && x.examType === m.examType && x.type === 'mcq'));
 
-    // Semester-qualified searches (86 × 2 = 172)
+    // Semester-qualified searches (86 × 2 = 172): verify BOTH V8 default (72/72 finals proven, 14/14 centrals unverified) & V7 embedded baseline (includeOffloaded: false)
     for (const [semNum, semTxt] of [[1, 'الفصل الأول'], [2, 'الفصل الثاني']]) {
       const sq = `${q} ${semTxt}`;
       const sr = unifiedSearchModels(sq, {limit: 10});
+      const srEmb = unifiedSearchModels(sq, {limit: 10, includeOffloaded: false});
       semesterSearches += 1;
       for (const hit of sr.models) {
         assert.equal(hit.gradeId, m.gradeId, `grade leak in "${sq}"`);
         assert.equal(hit.subject, m.subject, `subject leak in "${sq}"`);
         assert.notEqual(semesterMatch(semesterInfo(hit), semNum), 'mismatch', `wrong-semester leak in "${sq}"`);
       }
-      const isProvenCombo = m.examType === 'final' && ['p5|science', 'p5|english', 'm3|math'].includes(`${m.gradeId}|${m.subject}`);
-      if (isProvenCombo) {
-        assert.equal(sr.semesterVerified, true, `${sq} must be semesterVerified`);
+      if (m.examType === 'final') {
+        assert.equal(sr.semesterVerified, true, `${sq} must be semesterVerified in V8`);
         assert.equal(sr.semesterUnverified, false);
       } else {
-        assert.equal(sr.semesterUnverified, true, `${sq} must stay honestly semesterUnverified`);
+        assert.equal(sr.semesterUnverified, true, `central "${sq}" must stay honestly semesterUnverified`);
+      }
+      const isEmbeddedProven = m.examType === 'final' && ['p5|science', 'p5|english', 'm3|math'].includes(`${m.gradeId}|${m.subject}`);
+      if (isEmbeddedProven) {
+        assert.equal(srEmb.semesterVerified, true, `${sq} embedded baseline must be semesterVerified`);
+        assert.equal(srEmb.semesterUnverified, false);
+      } else {
+        assert.equal(srEmb.semesterUnverified, true, `${sq} embedded baseline must stay honestly semesterUnverified`);
       }
     }
   }
@@ -527,9 +552,9 @@ await check('BANK-05.3', '172 searches (86 legacy final+central queries × 2 sur
   return {base86: base86.length, surfaceSearches, semesterSearches, genRuns};
 });
 
-await check('BANK-05.4', 'Never present a 9-question model as full match for a 20-question request (honest deficit & teacher options)', async () => {
-  // Case A: unexpanded combo with semester + 20 questions
-  const unexpSem = unifiedSearchHub('ابغى اختبار علوم رابع ف١ من ٢٠ سوال');
+await check('BANK-05.4', 'Never present a partial model as full match (V7 embedded baseline + V8 20/20 proven & 30-item/unrepresented honest deficits)', async () => {
+  // Embedded-only V7 baseline checks (includeOffloaded: false)
+  const unexpSem = unifiedSearchHub('ابغى اختبار علوم رابع ف١ من ٢٠ سوال', {includeOffloaded: false});
   assert.equal(unexpSem.requestedCount, 20);
   assert.equal(unexpSem.singleModelFullMatch, false);
   assert.equal(unexpSem.poolCountSufficient, false);
@@ -542,8 +567,7 @@ await check('BANK-05.4', 'Never present a 9-question model as full match for a 2
     assert.ok(mod.countDeficit > 0);
   }
 
-  // Case B: unexpanded combo without semester + 20 questions (available 9, deficit 11)
-  const unexpNoSem = unifiedSearchHub('اختبار نهائي علوم رابع من ٢٠ سؤال');
+  const unexpNoSem = unifiedSearchHub('اختبار نهائي علوم رابع من ٢٠ سؤال', {includeOffloaded: false});
   assert.equal(unexpNoSem.requestedCount, 20);
   assert.equal(unexpNoSem.bestSingleModelCount, 9);
   assert.equal(unexpNoSem.availableScopedItems, 9);
@@ -552,7 +576,39 @@ await check('BANK-05.4', 'Never present a 9-question model as full match for a 2
   assert.equal(unexpNoSem.poolCountSufficient, false);
   assert.equal(unexpNoSem.coverageSufficient, false);
 
-  // Case C: expanded proven combo (p5/english S1 has 2×10 = 20 proven items!)
+  const pooled18 = unifiedSearchHub('نهائي لغتي خامس من ٢٠ سؤال', {includeOffloaded: false});
+  assert.equal(pooled18.requestedCount, 20);
+  assert.equal(pooled18.bestSingleModelCount, 9);
+  assert.equal(pooled18.availableScopedItems, 18);
+  assert.equal(pooled18.countDeficit, 2);
+  assert.equal(pooled18.coverageSufficient, false);
+  assert.ok(pooled18.countNoticeAr.includes('٩') && pooled18.countNoticeAr.includes('١٨') && pooled18.countNoticeAr.includes('٢'), `pooled notice must cite 9 single, 18 pooled & deficit 2: ${pooled18.countNoticeAr}`);
+
+  // V8 default checks: 20-question 1447H proven pools succeed, while 30-question requests & unrepresented combos stay strictly honest!
+  const v8P4Sci20 = unifiedSearchHub('ابغى اختبار علوم رابع ف١ من ٢٠ سوال');
+  assert.equal(v8P4Sci20.requestedCount, 20);
+  assert.equal(v8P4Sci20.semesterVerified, true);
+  assert.equal(v8P4Sci20.semesterUnverified, false);
+  assert.equal(v8P4Sci20.availableScopedItems, 20);
+  assert.equal(v8P4Sci20.countDeficit, 0);
+  assert.equal(v8P4Sci20.poolCountSufficient, true);
+  assert.equal(v8P4Sci20.coverageSufficient, true);
+  assert.equal(v8P4Sci20.offloadedPackAvailable, true);
+
+  const v8P4Sci30 = unifiedSearchHub('ابغى اختبار علوم رابع ف١ من ٣٠ سوال');
+  assert.equal(v8P4Sci30.requestedCount, 30);
+  assert.equal(v8P4Sci30.availableScopedItems, 20);
+  assert.equal(v8P4Sci30.countDeficit, 10);
+  assert.equal(v8P4Sci30.poolCountSufficient, false);
+  assert.equal(v8P4Sci30.coverageSufficient, false);
+  assert.ok(Array.isArray(v8P4Sci30.teacherActionOptions) && v8P4Sci30.teacherActionOptions.every(o => o.requiresTeacherApproval === true));
+
+  const v8Unrep = unifiedSearchHub('اختبار نهائي اسلامية ثالث ثانوي ف١ من ٢٠ سوال');
+  assert.equal(v8Unrep.requestedCount, 20);
+  assert.equal(v8Unrep.semesterUnverified, true);
+  assert.equal(v8Unrep.countDeficit, 20);
+  assert.equal(v8Unrep.coverageSufficient, false);
+
   const expSem = unifiedSearchHub('ابغى اختبار انقليزي خامس ف١ من ٢٠ سوال');
   assert.equal(expSem.requestedCount, 20);
   assert.equal(expSem.semesterVerified, true);
@@ -562,15 +618,7 @@ await check('BANK-05.4', 'Never present a 9-question model as full match for a 2
   assert.equal(expSem.availableScopedItems, 20);
   assert.equal(expSem.countDeficit, 0);
   assert.equal(expSem.coverageSufficient, true);
-  // Case D: pooled 18-item combo (2×9 legacy pair) with 20-question request — notice must state BOTH 9 single & 18 pooled with deficit 2 (no 9+2≠20 contradiction!)
-  const pooled18 = unifiedSearchHub('نهائي لغتي خامس من ٢٠ سؤال');
-  assert.equal(pooled18.requestedCount, 20);
-  assert.equal(pooled18.bestSingleModelCount, 9);
-  assert.equal(pooled18.availableScopedItems, 18);
-  assert.equal(pooled18.countDeficit, 2);
-  assert.equal(pooled18.coverageSufficient, false);
-  assert.ok(pooled18.countNoticeAr.includes('٩') && pooled18.countNoticeAr.includes('١٨') && pooled18.countNoticeAr.includes('٢'), `pooled notice must cite 9 single, 18 pooled & deficit 2: ${pooled18.countNoticeAr}`);
-  return {unexpDeficit: unexpNoSem.countDeficit, expAvailable: expSem.availableScopedItems, pooled18NoticeOk: true};
+  return {unexpDeficit: unexpNoSem.countDeficit, expAvailable: expSem.availableScopedItems, v8P4Sci20: v8P4Sci20.availableScopedItems, v8P4Sci30Deficit: v8P4Sci30.countDeficit};
 });
 
 await check('BANK-05.5', 'Sanitized imports (DOCX, plain text, CSV table, library PII strip, OCR/reference quarantine) & Drive least-privilege scope check', async () => {

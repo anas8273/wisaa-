@@ -1,0 +1,798 @@
+{
+  "schemaVersion": "wisaa.v8.1447h.pack.v1",
+  "edition": "1447",
+  "rightsStatus": "original_authored_1447h",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "gradeId": "m1",
+  "gradeAr": "الأول متوسط",
+  "stage": "middle",
+  "subject": "english",
+  "subjectAr": "اللغة الإنجليزية",
+  "reference": {
+    "id": "moe-1447-m1-english",
+    "titleAr": "Super Goal 1 — Grade 7 (M1) English (فهرس الوحدات والدروس — نظام الفصلين ١٤٤٧هـ)",
+    "issuer": "دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)",
+    "edition": "1447",
+    "retrievedAt": "2026-12-23",
+    "rights": "authorised"
+  },
+  "semesters": {
+    "1": {
+      "unitId": "wsu-v8-m1-english-s1",
+      "unitAr": "Semester 1 (1447H): Verb To Be, Present Simple, There is/are, Prepositions & Routines",
+      "models": [
+        {
+          "id": "ws-m1-english-final-s1-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الأول متوسط — الفصل الأول ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-m1-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Verb To Be, Present Simple, There is/are, Prepositions & Routines",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الأول متوسط (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-m1-english-final-s1-a-q1",
+              "q": "Faisal _____ football with his friends every Friday afternoon at the local club.",
+              "o": [
+                "play",
+                "plays",
+                "playing",
+                "played"
+              ],
+              "c": 1,
+              "e": "The subject Faisal is third person singular, so we must add s to the base verb play in the present simple tense.",
+              "s": "Present Simple Affirmative Negative and Questions",
+              "h": "Think about the correct verb form needed for a singular male subject in the present simple.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Present Simple Affirmative",
+              "outcomeAr": "Identify correct verb forms for third-person singular subjects in present simple."
+            },
+            {
+              "id": "ws-m1-english-final-s1-a-q2",
+              "q": "Noura _____ arrives late for her first morning class because she leaves home early.",
+              "o": [
+                "never",
+                "always",
+                "usually",
+                "often"
+              ],
+              "c": 0,
+              "e": "The second clause states she leaves home early, which logically explains why she never arrives late.",
+              "s": "Frequency Adverbs and Expressions of Time",
+              "h": "Consider which frequency adverb fits the logical contrast with leaving home early.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Frequency Adverbs",
+              "outcomeAr": "Use frequency adverbs correctly to describe routine habits and actions."
+            },
+            {
+              "id": "ws-m1-english-final-s1-a-q3",
+              "q": "Excuse me, is there _____ mineral water left in the kitchen refrigerator?",
+              "o": [
+                "some",
+                "an",
+                "a",
+                "any"
+              ],
+              "c": 3,
+              "e": "We use any in interrogative sentences with uncountable nouns like mineral water.",
+              "s": "There is There are with some and any",
+              "h": "Look at the question mark and the uncountable noun to select the appropriate determiner.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "There is and There are",
+              "outcomeAr": "Apply some and any correctly in questions with uncountable nouns."
+            },
+            {
+              "id": "ws-m1-english-final-s1-a-q4",
+              "q": "The main post office is located right _____ the central bank and the large bookstore.",
+              "o": [
+                "between",
+                "behind",
+                "under",
+                "above"
+              ],
+              "c": 0,
+              "e": "When something is situated in the space separating two distinct objects, we use the preposition between.",
+              "s": "Prepositions of Place and Directions in Town",
+              "h": "Identify the correct preposition used when referencing two separate locations.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Prepositions of Place",
+              "outcomeAr": "Locate buildings and places using accurate prepositions of place."
+            },
+            {
+              "id": "ws-m1-english-final-s1-a-q5",
+              "q": "This blue backpack belongs to Tariq; that red backpack belongs to _____.",
+              "o": [
+                "my",
+                "your",
+                "him",
+                "me"
+              ],
+              "c": 2,
+              "e": "We need an object pronoun after the preposition to refer back to Tariq.",
+              "s": "Possessive s and Possessive Pronouns mine yours",
+              "h": "Select the pronoun that correctly replaces Tariq at the end of the sentence.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Possessive Pronouns",
+              "outcomeAr": "Differentiate between possessive adjectives and object pronouns."
+            },
+            {
+              "id": "ws-m1-english-final-s1-a-q6",
+              "q": "Look at _____ heavy books that I am holding right here in my hands.",
+              "o": [
+                "these",
+                "that",
+                "this",
+                "those"
+              ],
+              "c": 0,
+              "e": "Since the speaker is holding the plural books right here, the demonstrative these is correct.",
+              "s": "Demonstratives this that these those",
+              "h": "Check whether the items are plural and close to the speaker.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Demonstratives",
+              "outcomeAr": "Demonstrate correct usage of demonstrative pronouns for near objects."
+            },
+            {
+              "id": "ws-m1-english-final-s1-a-q7",
+              "q": "Omar _____ speak three languages fluently because he studied abroad for years.",
+              "o": [
+                "may",
+                "must",
+                "should",
+                "can"
+              ],
+              "c": 3,
+              "e": "The modal verb can is used to express natural ability or capability to do something.",
+              "s": "Modal Verb can and cannot for Ability and Requests",
+              "h": "Choose the modal verb that expresses capability and skill.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Modal Verb Can",
+              "outcomeAr": "Express personal abilities and capabilities using the modal verb can."
+            },
+            {
+              "id": "ws-m1-english-final-s1-a-q8",
+              "q": "Please do not eat or drink _____ inside the computer laboratory during class.",
+              "o": [
+                "something",
+                "anything",
+                "nothing",
+                "everything"
+              ],
+              "c": 1,
+              "e": "In negative imperative sentences, we use anything rather than something.",
+              "s": "Countable Uncountable Nouns and Imperatives",
+              "h": "Look at the negative imperative structure to pick the correct indefinite pronoun.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Imperatives and Nouns",
+              "outcomeAr": "Formulate negative imperatives correctly with appropriate pronouns."
+            },
+            {
+              "id": "ws-m1-english-final-s1-a-q9",
+              "q": "Which academic discipline focuses primarily on solving numerical puzzles and calculating abstract formulas?",
+              "o": [
+                "Literature",
+                "Geography",
+                "Mathematics",
+                "Philosophy"
+              ],
+              "c": 2,
+              "e": "Mathematics is the academic discipline that focuses on numbers and formulas.",
+              "s": "Daily Routines School Subjects and Hobbies Vocabulary",
+              "h": "Think about numbers and calculations.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "الروتين اليومي والمواد الدراسية",
+              "outcomeAr": "تحليل المفردات المتعلقة بالمواد الدراسية"
+            },
+            {
+              "id": "ws-m1-english-final-s1-a-q10",
+              "q": "Read the dialogue: \"Ali: What do you do on weekends? - Sami: I usually visit my grandfather.\" What is Sami's routine?",
+              "o": [
+                "Working late",
+                "Playing tennis",
+                "Traveling abroad",
+                "Visiting family"
+              ],
+              "c": 3,
+              "e": "Sami explicitly states that he usually visits his grandfather on weekends.",
+              "s": "Short Functional Dialogue and Reading Comprehension",
+              "h": "Identify the core activity mentioned by Sami in his response.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Reading Comprehension",
+              "outcomeAr": "Interpret short functional dialogues about weekend routines."
+            }
+          ]
+        },
+        {
+          "id": "ws-m1-english-final-s1-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الأول متوسط — الفصل الأول ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-m1-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Verb To Be, Present Simple, There is/are, Prepositions & Routines",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الأول متوسط (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-m1-english-final-s1-b-q1",
+              "q": "Khaled _____ delicious Saudi meals for his family every single Thursday evening.",
+              "o": [
+                "cook",
+                "cooked",
+                "cooking",
+                "cooks"
+              ],
+              "c": 3,
+              "e": "The subject Khaled is singular, requiring the s form in the present simple tense.",
+              "s": "Present Simple Affirmative Negative and Questions",
+              "h": "Identify the correct verb form for a singular third-person subject.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Present Simple Affirmative",
+              "outcomeAr": "Identify correct verb forms for third-person singular subjects in present simple."
+            },
+            {
+              "id": "ws-m1-english-final-s1-b-q2",
+              "q": "Reem _____ misses her school bus because she wakes up early every morning.",
+              "o": [
+                "never",
+                "always",
+                "often",
+                "usually"
+              ],
+              "c": 0,
+              "e": "Waking up early logically prevents her from missing the bus, so never is correct.",
+              "s": "Frequency Adverbs and Expressions of Time",
+              "h": "Choose the frequency adverb that shows an action that does not happen.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Frequency Adverbs",
+              "outcomeAr": "Use frequency adverbs correctly to describe routine habits and actions."
+            },
+            {
+              "id": "ws-m1-english-final-s1-b-q3",
+              "q": "Are there _____ fresh oranges left in the basket on the dining table?",
+              "o": [
+                "some",
+                "an",
+                "a",
+                "any"
+              ],
+              "c": 3,
+              "e": "We use any in interrogative sentences with countable plural nouns.",
+              "s": "There is There are with some and any",
+              "h": "Check the question format and plural noun to determine the right quantifier.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "There is and There are",
+              "outcomeAr": "Apply some and any correctly in questions with countable nouns."
+            },
+            {
+              "id": "ws-m1-english-final-s1-b-q4",
+              "q": "The science museum is situated directly _____ the old city park and the hospital.",
+              "o": [
+                "behind",
+                "between",
+                "under",
+                "above"
+              ],
+              "c": 1,
+              "e": "Between is used when a place is in the middle of two other distinct landmarks.",
+              "s": "Prepositions of Place and Directions in Town",
+              "h": "Select the preposition used when something is in the middle of two things.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Prepositions of Place",
+              "outcomeAr": "Locate buildings and places using accurate prepositions of place."
+            },
+            {
+              "id": "ws-m1-english-final-s1-b-q5",
+              "q": "This black laptop belongs to Mona; that grey laptop belongs to _____.",
+              "o": [
+                "her",
+                "she",
+                "hers",
+                "him"
+              ],
+              "c": 0,
+              "e": "We require an object pronoun after the preposition to refer back to Mona.",
+              "s": "Possessive s and Possessive Pronouns mine yours",
+              "h": "Choose the appropriate pronoun referring to a female owner at the end of the sentence.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Possessive Pronouns",
+              "outcomeAr": "Differentiate between possessive adjectives and object pronouns."
+            },
+            {
+              "id": "ws-m1-english-final-s1-b-q6",
+              "q": "Take a look at _____ tall mountains that we can see far away in the distance.",
+              "o": [
+                "this",
+                "that",
+                "those",
+                "these"
+              ],
+              "c": 2,
+              "e": "For plural nouns that are far away from the speaker, the demonstrative those is used.",
+              "s": "Demonstratives this that these those",
+              "h": "Check whether the objects are plural and far from the speaker.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Demonstratives",
+              "outcomeAr": "Demonstrate correct usage of demonstrative pronouns for distant objects."
+            },
+            {
+              "id": "ws-m1-english-final-s1-b-q7",
+              "q": "Yousef _____ swim across the deep swimming pool because he took professional lessons.",
+              "o": [
+                "must",
+                "can",
+                "should",
+                "may"
+              ],
+              "c": 1,
+              "e": "Can is the correct modal verb to indicate acquired skill and ability.",
+              "s": "Modal Verb can and cannot for Ability and Requests",
+              "h": "Pick the modal verb that indicates physical ability or learned capability.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Modal Verb Can",
+              "outcomeAr": "Express personal abilities and capabilities using the modal verb can."
+            },
+            {
+              "id": "ws-m1-english-final-s1-b-q8",
+              "q": "Please do not throw _____ on the clean floors of the school hallway.",
+              "o": [
+                "nothing",
+                "something",
+                "anything",
+                "everything"
+              ],
+              "c": 2,
+              "e": "Negative imperative sentences require the indefinite pronoun anything.",
+              "s": "Countable Uncountable Nouns and Imperatives",
+              "h": "Look at the negative instruction structure to choose the correct word.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Imperatives and Nouns",
+              "outcomeAr": "Formulate negative imperatives correctly with appropriate pronouns."
+            },
+            {
+              "id": "ws-m1-english-final-s1-b-q9",
+              "q": "Which academic field involves exploring ancient civilizations and historical events?",
+              "o": [
+                "Biology",
+                "Physics",
+                "Algebra",
+                "History"
+              ],
+              "c": 3,
+              "e": "History is the study of past events and ancient civilizations.",
+              "s": "Daily Routines School Subjects and Hobbies Vocabulary",
+              "h": "Think about studying the past.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "الروتين اليومي والمواد الدراسية",
+              "outcomeAr": "تحليل المفردات المتعلقة بالمواد الدراسية"
+            },
+            {
+              "id": "ws-m1-english-final-s1-b-q10",
+              "q": "Read the conversation: \"Ziad: How do you spend your evenings? - Fahad: I usually read books.\" What is Fahad's evening habit?",
+              "o": [
+                "Watching TV",
+                "Reading books",
+                "Playing sports",
+                "Cooking dinner"
+              ],
+              "c": 1,
+              "e": "Fahad clearly states that he usually reads books in the evenings.",
+              "s": "Short Functional Dialogue and Reading Comprehension",
+              "h": "Identify the specific activity mentioned by Fahad in his response.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Reading Comprehension",
+              "outcomeAr": "Interpret short functional dialogues about daily evening habits."
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "unitId": "wsu-v8-m1-english-s2",
+      "unitAr": "Semester 2 (1447H): Present Continuous, Past Simple, Going to, Must/Should & Reading",
+      "models": [
+        {
+          "id": "ws-m1-english-final-s2-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الأول متوسط — الفصل الثاني ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-m1-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Present Continuous, Past Simple, Going to, Must/Should & Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الأول متوسط (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-m1-english-final-s2-a-q1",
+              "q": "Right now, Faisal is completing his task.",
+              "o": [
+                "completes",
+                "is doing",
+                "complete",
+                "completed"
+              ],
+              "c": 1,
+              "e": "Right now indicates present continuous tense, requiring is doing.",
+              "s": "Present Continuous vs Present Simple Contrast",
+              "h": "Look for the time marker indicating a temporary ongoing action.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Present Continuous vs Present Simple",
+              "outcomeAr": "Identify present continuous tense usage."
+            },
+            {
+              "id": "ws-m1-english-final-s2-a-q2",
+              "q": "Yesterday afternoon, Noura _____ a delicious cake for her family.",
+              "o": [
+                "is baking",
+                "bakes",
+                "bake",
+                "baked"
+              ],
+              "c": 3,
+              "e": "The time marker 'Yesterday afternoon' indicates a completed action in the past, requiring the past simple regular verb 'baked'.",
+              "s": "Past Simple Regular and Irregular Verbs",
+              "h": "Check the time marker at the beginning of the sentence to determine the correct tense.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Past Simple Regular Verbs",
+              "outcomeAr": "Recognize and correctly use regular past simple verbs with past time expressions."
+            },
+            {
+              "id": "ws-m1-english-final-s2-a-q3",
+              "q": "Where _____ Omar go for his summer vacation last year?",
+              "o": [
+                "does",
+                "did",
+                "do",
+                "is"
+              ],
+              "c": 1,
+              "e": "Past simple questions with a wh-word require the auxiliary verb 'did' followed by the subject and the base form of the main verb.",
+              "s": "Past Simple Questions with Did and Wh-Words",
+              "h": "Remember which auxiliary verb is used for questions about past time events.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Past Simple Questions",
+              "outcomeAr": "Form correct past simple questions using did and wh-words."
+            },
+            {
+              "id": "ws-m1-english-final-s2-a-q4",
+              "q": "Reem and her friends _____ visit the National Museum next weekend.",
+              "o": [
+                "will going to",
+                "is going to",
+                "going to",
+                "are going to"
+              ],
+              "c": 3,
+              "e": "The plural subject 'Reem and her friends' requires the plural form of be (are) followed by 'going to' for future plans.",
+              "s": "Future Plans with be going to",
+              "h": "Ensure agreement between the plural subject and the correct form of the verb be.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Future Plans with Be Going To",
+              "outcomeAr": "Express future plans and intentions using be going to."
+            },
+            {
+              "id": "ws-m1-english-final-s2-a-q5",
+              "q": "Drivers _____ stop completely when the traffic light turns red.",
+              "o": [
+                "can",
+                "should",
+                "must",
+                "might"
+              ],
+              "c": 2,
+              "e": "Traffic laws and regulations require the strong modal of obligation 'must', rather than mere advice like 'should'.",
+              "s": "Modals should must and have to for Advice and Rules",
+              "h": "Think about whether this is a strict legal rule or just a helpful suggestion.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Modals Must and Should",
+              "outcomeAr": "Distinguish between obligation with must and advice with should."
+            },
+            {
+              "id": "ws-m1-english-final-s2-a-q6",
+              "q": "Mount Al-Lawz is _____ than many other mountains in the northern region.",
+              "o": [
+                "higher",
+                "high",
+                "highest",
+                "more high"
+              ],
+              "c": 0,
+              "e": "Comparing two items using 'than' requires the comparative form of a short adjective, which is 'higher'.",
+              "s": "Comparative and Superlative Adjectives",
+              "h": "Look for the comparison word 'than' following the blank space.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Comparative Adjectives",
+              "outcomeAr": "Form and use comparative adjectives correctly in sentences."
+            },
+            {
+              "id": "ws-m1-english-final-s2-a-q7",
+              "q": "Khalid was very tired after training, _____ he went to bed early.",
+              "o": [
+                "or",
+                "because",
+                "but",
+                "so"
+              ],
+              "c": 3,
+              "e": "The second clause expresses the result of the first clause, so the coordinating conjunction 'so' is required.",
+              "s": "Object Pronouns and Conjunctions because so but",
+              "h": "Determine if the second clause shows a reason, a contrast, or a resulting action.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Conjunctions Because So But",
+              "outcomeAr": "Use conjunctions correctly to link clauses showing cause and result."
+            },
+            {
+              "id": "ws-m1-english-final-s2-a-q8",
+              "q": "My uncle moved to his new apartment in Dammam three months _____.",
+              "o": [
+                "last",
+                "ago",
+                "yesterday",
+                "tomorrow"
+              ],
+              "c": 1,
+              "e": "The time expression 'ago' is placed after a time duration (three months) to indicate a point in the past.",
+              "s": "Time Expressions ago last yesterday tomorrow",
+              "h": "Look at the phrase preceding the blank indicating a specific duration of time.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Time Expressions",
+              "outcomeAr": "Use past time expressions such as ago, last, and yesterday correctly."
+            },
+            {
+              "id": "ws-m1-english-final-s2-a-q9",
+              "q": "During the hot summer months in Riyadh, temperatures often rise above forty degrees Celsius, so citizens stay indoors and drink plenty of cold water to avoid heat exhaustion. According to this situation, what is the main weather condition described?",
+              "o": [
+                "freezing snow",
+                "heavy rain",
+                "extreme heat",
+                "strong winds"
+              ],
+              "c": 2,
+              "e": "The context mentions hot summer months and temperatures above forty degrees Celsius, which describes extreme heat.",
+              "s": "Food Shopping Weather and Health Vocabulary",
+              "h": "Analyze the temperature and season mentioned in the descriptive text.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Weather and Health Vocabulary",
+              "outcomeAr": "Analyze vocabulary related to weather conditions and health effects."
+            },
+            {
+              "id": "ws-m1-english-final-s2-a-q10",
+              "q": "Read this short note: 'Sara is planning a science project about renewable energy. She needs to gather articles from the library and interview her teacher on Thursday.' What is Sara's primary goal in this note?",
+              "o": [
+                "preparing a science project",
+                "traveling to another city",
+                "buying new sports clothes",
+                "cooking a traditional meal"
+              ],
+              "c": 0,
+              "e": "The note explicitly states that Sara is planning a science project about renewable energy and gathering resources.",
+              "s": "Main Idea and Detail Inference from a Short Passage",
+              "h": "Identify the main topic and purpose of Sara's activities stated in the text.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Reading Comprehension and Details",
+              "outcomeAr": "Extract main ideas and specific details from short informational texts."
+            }
+          ]
+        },
+        {
+          "id": "ws-m1-english-final-s2-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الأول متوسط — الفصل الثاني ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-m1-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Present Continuous, Past Simple, Going to, Must/Should & Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الأول متوسط (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-m1-english-final-s2-b-q1",
+              "q": "At this moment, Tariq checks his mail.",
+              "o": [
+                "is reading",
+                "reads now",
+                "will read",
+                "has read"
+              ],
+              "c": 0,
+              "e": "At this moment points to the action currently in progress.",
+              "s": "Present Continuous vs Present Simple Contrast",
+              "h": "Focus on the ongoing nature of the action at speech time.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Present Continuous vs Present Simple",
+              "outcomeAr": "Identify present continuous tense usage."
+            },
+            {
+              "id": "ws-m1-english-final-s2-b-q2",
+              "q": "Last Friday, Latifah _____ an amazing story book from the school library.",
+              "o": [
+                "borrow",
+                "borrows",
+                "borrowed",
+                "is borrowing"
+              ],
+              "c": 2,
+              "e": "The past time expression 'Last Friday' requires the past simple regular verb 'borrowed'.",
+              "s": "Past Simple Regular and Irregular Verbs",
+              "h": "Check the time marker at the beginning to choose the correct past tense verb.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Past Simple Regular Verbs",
+              "outcomeAr": "Recognize and correctly use regular past simple verbs with past time expressions."
+            },
+            {
+              "id": "ws-m1-english-final-s2-b-q3",
+              "q": "What time _____ your family arrive at the farm yesterday evening?",
+              "o": [
+                "are",
+                "does",
+                "do",
+                "did"
+              ],
+              "c": 3,
+              "e": "Questions in the past simple tense require the auxiliary verb 'did' before the subject.",
+              "s": "Past Simple Questions with Did and Wh-Words",
+              "h": "Select the correct past auxiliary verb for asking questions about yesterday.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Past Simple Questions",
+              "outcomeAr": "Form correct past simple questions using did and wh-words."
+            },
+            {
+              "id": "ws-m1-english-final-s2-b-q4",
+              "q": "Hassan and his brother _____ travel to Abha for their holiday next month.",
+              "o": [
+                "are going to",
+                "is going to",
+                "going to",
+                "will going to"
+              ],
+              "c": 0,
+              "e": "The plural subject 'Hassan and his brother' matches with 'are going to' to express future plans.",
+              "s": "Future Plans with be going to",
+              "h": "Check subject-verb agreement when using the 'be going to' structure.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Future Plans with Be Going To",
+              "outcomeAr": "Express future plans and intentions using be going to."
+            },
+            {
+              "id": "ws-m1-english-final-s2-b-q5",
+              "q": "Students _____ submit their science assignments before Thursday morning.",
+              "o": [
+                "can",
+                "should",
+                "must",
+                "might"
+              ],
+              "c": 2,
+              "e": "Official school deadlines and requirements are expressed using the strong obligation modal 'must'.",
+              "s": "Modals should must and have to for Advice and Rules",
+              "h": "Determine if this is a mandatory school deadline or a friendly recommendation.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Modals Must and Should",
+              "outcomeAr": "Distinguish between obligation with must and advice with should."
+            },
+            {
+              "id": "ws-m1-english-final-s2-b-q6",
+              "q": "The Red Sea is _____ than the Arabian Gulf in terms of maximum depth.",
+              "o": [
+                "more deep",
+                "deep",
+                "deepest",
+                "deeper"
+              ],
+              "c": 3,
+              "e": "When comparing two geographic features with 'than', the comparative form 'deeper' is required.",
+              "s": "Comparative and Superlative Adjectives",
+              "h": "Look for the word 'than' which signals a comparison between two things.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Comparative Adjectives",
+              "outcomeAr": "Form and use comparative adjectives correctly in sentences."
+            },
+            {
+              "id": "ws-m1-english-final-s2-b-q7",
+              "q": "Maha forgot her umbrella at home, _____ she got wet in the sudden rain.",
+              "o": [
+                "because",
+                "so",
+                "but",
+                "or"
+              ],
+              "c": 1,
+              "e": "The second clause describes the result of forgetting the umbrella, making 'so' the correct conjunction.",
+              "s": "Object Pronouns and Conjunctions because so but",
+              "h": "Check if the second clause explains a consequence or a contradiction.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Conjunctions Because So But",
+              "outcomeAr": "Use conjunctions correctly to link clauses showing cause and result."
+            },
+            {
+              "id": "ws-m1-english-final-s2-b-q8",
+              "q": "My father bought a new family car two years _____.",
+              "o": [
+                "ago",
+                "last",
+                "yesterday",
+                "tomorrow"
+              ],
+              "c": 0,
+              "e": "The time word 'ago' follows a length of time (two years) to indicate a past event.",
+              "s": "Time Expressions ago last yesterday tomorrow",
+              "h": "Identify the proper expression used with time amounts like 'two years'.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Time Expressions",
+              "outcomeAr": "Use past time expressions such as ago, last, and yesterday correctly."
+            },
+            {
+              "id": "ws-m1-english-final-s2-b-q9",
+              "q": "During the winter season in Tabuk, strong cold winds blow across the mountains and snow covers the peaks, leading residents to wear heavy woolen coats and drink warm beverages. What is the primary environmental condition described here?",
+              "o": [
+                "dry sandstorms",
+                "humid rainfall",
+                "tropical storms",
+                "freezing weather"
+              ],
+              "c": 3,
+              "e": "The text mentions winter season, cold winds, and snow covering mountain peaks, indicating freezing weather.",
+              "s": "Food Shopping Weather and Health Vocabulary",
+              "h": "Look at the references to snow, winter season, and cold winds.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Weather and Health Vocabulary",
+              "outcomeAr": "Analyze vocabulary related to weather conditions and health effects."
+            },
+            {
+              "id": "ws-m1-english-final-s2-b-q10",
+              "q": "Read this short message: 'Ziyad is organizing a charity bazaar to support local families. He needs to collect donations from volunteers and arrange tables in the hall by Wednesday.' What is Ziyad's primary objective in this message?",
+              "o": [
+                "participating in a football match",
+                "organizing a charity bazaar",
+                "visiting a historical museum",
+                "building a new computer system"
+              ],
+              "c": 1,
+              "e": "The message states that Ziyad is organizing a charity bazaar and collecting donations.",
+              "s": "Main Idea and Detail Inference from a Short Passage",
+              "h": "Identify the main event Ziyad is preparing for according to the text.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Reading Comprehension and Details",
+              "outcomeAr": "Extract main ideas and specific details from short informational texts."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

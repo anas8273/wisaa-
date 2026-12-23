@@ -1,0 +1,798 @@
+{
+  "schemaVersion": "wisaa.v8.1447h.pack.v1",
+  "edition": "1447",
+  "rightsStatus": "original_authored_1447h",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "gradeId": "m2",
+  "gradeAr": "الثاني متوسط",
+  "stage": "middle",
+  "subject": "english",
+  "subjectAr": "اللغة الإنجليزية",
+  "reference": {
+    "id": "moe-1447-m2-english",
+    "titleAr": "Super Goal 2 — Grade 8 (M2) English (فهرس الوحدات والدروس — نظام الفصلين ١٤٤٧هـ)",
+    "issuer": "دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)",
+    "edition": "1447",
+    "retrievedAt": "2026-12-23",
+    "rights": "authorised"
+  },
+  "semesters": {
+    "1": {
+      "unitId": "wsu-v8-m2-english-s1",
+      "unitAr": "Semester 1 (1447H): Past Simple, Used to, Comparatives, Modals & Future",
+      "models": [
+        {
+          "id": "ws-m2-english-final-s1-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني متوسط — الفصل الأول ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-m2-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Past Simple, Used to, Comparatives, Modals & Future",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني متوسط (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-m2-english-final-s1-a-q1",
+              "q": "While Faisal _____ his homework, the telephone suddenly rang loudly.",
+              "o": [
+                "did do",
+                "was doing",
+                "is doing",
+                "has done"
+              ],
+              "c": 1,
+              "e": "We use the past continuous (was/were + verb-ing) for an action in progress interrupted by a past simple action.",
+              "s": "Past Simple vs Past Continuous Narratives",
+              "h": "Think about an ongoing action interrupted in the past.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Past Simple vs Past Continuous",
+              "outcomeAr": "Identify correct past continuous structures in narrative contexts."
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q2",
+              "q": "Noura _____ live in a small village, but now she lives in a modern apartment in Riyadh.",
+              "o": [
+                "uses to",
+                "use to",
+                "is used",
+                "used to"
+              ],
+              "c": 3,
+              "e": "Affirmative past habits require the auxiliary phrase used to followed by the base verb.",
+              "s": "Used to and Did not use to for Past Habits",
+              "h": "Recall the structure for describing past habits that no longer happen.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Used to for Past Habits",
+              "outcomeAr": "Recognize the correct affirmative form of used to."
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q3",
+              "q": "Mount Al-Lawz is _____ mountain peak in the northern region of Saudi Arabia.",
+              "o": [
+                "higher than",
+                "the highest",
+                "as high as",
+                "high enough"
+              ],
+              "c": 1,
+              "e": "When comparing one item to a whole group, we use the superlative adjective form with the definite article the.",
+              "s": "Comparative and Superlative Adjectives and as...as",
+              "h": "Look for the superlative form indicating the extreme degree among all peaks.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Superlative Adjectives",
+              "outcomeAr": "Compare items using superlative adjectives correctly."
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q4",
+              "q": "They _____ sign the new business contract with the international partners on Thursday afternoon.",
+              "o": [
+                "are signing",
+                "are flying",
+                "are meeting",
+                "are driving"
+              ],
+              "c": 0,
+              "e": "We use the present continuous tense to express fixed future arrangements and scheduled events.",
+              "s": "Future with going to and Present Continuous for Arrangements",
+              "h": "Look for the present continuous form that matches the plural subject and fits the contract action.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "المستقبل باستخدام going to والمضارع المستمر للترتيبات",
+              "outcomeAr": "تحديد واستخدام المضارع المستمر للتعبير عن الترتيبات المستقبلية بدقة"
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q5",
+              "q": "Drivers _____ stop completely when the traffic light turns red to ensure public safety.",
+              "o": [
+                "could",
+                "might",
+                "must",
+                "would"
+              ],
+              "c": 2,
+              "e": "Must is used to express strong obligation or necessity under traffic laws.",
+              "s": "Modal Verbs must have to should ought to",
+              "h": "Choose the modal verb that expresses strict obligation.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Modal Verbs of Obligation",
+              "outcomeAr": "Select appropriate modal verbs for rules and laws."
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q6",
+              "q": "There are _____ visitors in the national museum today because of the holiday weekend.",
+              "o": [
+                "many",
+                "much",
+                "little",
+                "any"
+              ],
+              "c": 0,
+              "e": "Visitors is a plural countable noun, so we use many instead of much.",
+              "s": "Countable Uncountable with much many a few a little",
+              "h": "Check if the noun is countable and takes many or much.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Countable and Uncountable Nouns",
+              "outcomeAr": "Apply quantifiers correctly to plural countable nouns."
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q7",
+              "q": "Reem designed the entire science project banner all by _____ without any outside help.",
+              "o": [
+                "himself",
+                "herself",
+                "itself",
+                "yourself"
+              ],
+              "c": 1,
+              "e": "The subject Reem is feminine singular, so the corresponding reflexive pronoun is herself.",
+              "s": "Reflexive Pronouns myself himself themselves",
+              "h": "Match the reflexive pronoun to the female subject Reem.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Reflexive Pronouns",
+              "outcomeAr": "Use reflexive pronouns matching the subject correctly."
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q8",
+              "q": "Everyone in the classroom _____ ready for the final English grammar examination.",
+              "o": [
+                "is",
+                "are",
+                "were",
+                "have"
+              ],
+              "c": 0,
+              "e": "Indefinite pronouns like everyone, someone, and no one take a singular verb form.",
+              "s": "Pronouns everyone someone no one anything",
+              "h": "Remember that everyone is grammatically singular.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Indefinite Pronouns",
+              "outcomeAr": "Determine correct verb agreement with indefinite pronouns."
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q9",
+              "q": "A skilled computer engineer must constantly update their knowledge to keep pace with rapid digital _____.",
+              "o": [
+                "navigation",
+                "agriculture",
+                "innovation",
+                "architecture"
+              ],
+              "c": 2,
+              "e": "Innovation refers to new methods, ideas, or products, which fits the context of technology updates.",
+              "s": "Jobs Travel Technology and Lifestyle Vocabulary",
+              "h": "Analyze the technical context involving computers and modern digital advancements.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Technology and Lifestyle Vocabulary",
+              "outcomeAr": "Analyze advanced vocabulary in technological contexts."
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q10",
+              "q": "Read the short statement: 'Tariq bought a new laptop online last night to help him complete his research paper.' What can we conclude about Tariq?",
+              "o": [
+                "He borrowed a dictionary from the public library.",
+                "He traveled to a local store early this morning.",
+                "He sold his old smartphone to a bookstore owner.",
+                "He purchased a computer tool for academic work."
+              ],
+              "c": 3,
+              "e": "The text states he bought a new laptop online to help with his research paper, which means he acquired a computer tool for academic tasks.",
+              "s": "Short Functional Reading Comprehension",
+              "h": "Analyze the text details about Tariq buying a laptop for his research.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Short Functional Reading Comprehension",
+              "outcomeAr": "Extract logical conclusions from short informative texts."
+            }
+          ]
+        },
+        {
+          "id": "ws-m2-english-final-s1-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني متوسط — الفصل الأول ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-m2-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Past Simple, Used to, Comparatives, Modals & Future",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني متوسط (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-m2-english-final-s1-b-q1",
+              "q": "While Khalid _____ dinner with his family, the lights went out across the neighborhood.",
+              "o": [
+                "is eating",
+                "ate food",
+                "was eating",
+                "has eaten"
+              ],
+              "c": 2,
+              "e": "We use the past continuous tense to describe an ongoing action interrupted by a past simple event.",
+              "s": "Past Simple vs Past Continuous Narratives",
+              "h": "Look for the past continuous structure for an action interrupted in the past.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Past Simple vs Past Continuous",
+              "outcomeAr": "Identify correct past continuous structures in narrative contexts."
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q2",
+              "q": "Sara _____ drink coffee every morning, but now she prefers drinking fresh green tea.",
+              "o": [
+                "used to",
+                "use to",
+                "is used",
+                "uses to"
+              ],
+              "c": 0,
+              "e": "The construction used to + base verb describes discontinued past habits or states.",
+              "s": "Used to and Did not use to for Past Habits",
+              "h": "Recall the correct auxiliary phrase for past habits.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Used to for Past Habits",
+              "outcomeAr": "Recognize the correct affirmative form of used to."
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q3",
+              "q": "The Red Sea coast is _____ than the central desert region during the summer months.",
+              "o": [
+                "coolest",
+                "cooler",
+                "as cool",
+                "cooling"
+              ],
+              "c": 1,
+              "e": "Comparative adjectives with -er followed by than are used to compare two places or objects.",
+              "s": "Comparative and Superlative Adjectives and as...as",
+              "h": "Identify the comparative adjective form used with than.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Comparative Adjectives",
+              "outcomeAr": "Compare items using comparative adjectives correctly."
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q4",
+              "q": "The director _____ launch the updated software application during the annual corporate gala.",
+              "o": [
+                "is unveiling",
+                "is releasing",
+                "is debuting",
+                "is launching"
+              ],
+              "c": 3,
+              "e": "The present continuous tense indicates a definite personal arrangement or planned future action.",
+              "s": "Future with going to and Present Continuous for Arrangements",
+              "h": "Choose the correct present continuous auxiliary and verb pairing that corresponds to a scheduled launch.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "المستقبل باستخدام going to والمضارع المستمر للترتيبات",
+              "outcomeAr": "تحديد واستخدام المضارع المستمر للتعبير عن الترتيبات المستقبلية بدقة"
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q5",
+              "q": "Students _____ submit their science assignments before Thursday afternoon without delay.",
+              "o": [
+                "must",
+                "might",
+                "could",
+                "would"
+              ],
+              "c": 0,
+              "e": "Must indicates a strong requirement or obligation set by the school authority.",
+              "s": "Modal Verbs must have to should ought to",
+              "h": "Choose the modal verb expressing strong necessity or rule.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Modal Verbs of Obligation",
+              "outcomeAr": "Select appropriate modal verbs for rules and laws."
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q6",
+              "q": "There is not _____ sugar left in the kitchen jar for making evening tea.",
+              "o": [
+                "these",
+                "many",
+                "few",
+                "much"
+              ],
+              "c": 3,
+              "e": "Sugar is an uncountable noun, so we use much in negative sentences and questions.",
+              "s": "Countable Uncountable with much many a few a little",
+              "h": "Determine if sugar is countable or uncountable when choosing the quantifier.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Countable and Uncountable Nouns",
+              "outcomeAr": "Apply quantifiers correctly to uncountable nouns."
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q7",
+              "q": "The young boy tied his shoes all by _____ before walking out the front door.",
+              "o": [
+                "herself",
+                "himself",
+                "itself",
+                "yourself"
+              ],
+              "c": 1,
+              "e": "The subject is the young boy, which requires the masculine singular reflexive pronoun himself.",
+              "s": "Reflexive Pronouns myself himself themselves",
+              "h": "Match the reflexive pronoun to the male subject.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Reflexive Pronouns",
+              "outcomeAr": "Use reflexive pronouns matching the subject correctly."
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q8",
+              "q": "Somebody _____ left their notebook on the wooden desk in the back row.",
+              "o": [
+                "are",
+                "have",
+                "were",
+                "has"
+              ],
+              "c": 3,
+              "e": "Indefinite pronouns such as somebody and someone take a singular verb form.",
+              "s": "Pronouns everyone someone no one anything",
+              "h": "Remember that indefinite pronouns like somebody take singular verbs.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Indefinite Pronouns",
+              "outcomeAr": "Determine correct verb agreement with indefinite pronouns."
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q9",
+              "q": "A professional graphic designer uses advanced software to create striking visual _____ for companies.",
+              "o": [
+                "harvesting",
+                "branding",
+                "plumbing",
+                "sculpting"
+              ],
+              "c": 1,
+              "e": "Branding relates to creating visual identities and marketing materials for businesses.",
+              "s": "Jobs Travel Technology and Lifestyle Vocabulary",
+              "h": "Analyze the career context involving design and corporate visual identity.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Jobs and Technology Vocabulary",
+              "outcomeAr": "Analyze advanced vocabulary in professional contexts."
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q10",
+              "q": "Read the short statement: 'Mona finished reading her library book early and returned it before the weekend deadline.' What can we deduce about Mona?",
+              "o": [
+                "She bought a new storybook from the local market.",
+                "She forgot to take her textbook to the school yard.",
+                "She completed her reading task ahead of schedule.",
+                "She missed the final exam because of a late arrival."
+              ],
+              "c": 2,
+              "e": "The text explains she finished early and returned the book before the deadline, showing she completed her task ahead of schedule.",
+              "s": "Short Functional Reading Comprehension",
+              "h": "Analyze the text details regarding Mona returning her library book early.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Short Functional Reading Comprehension",
+              "outcomeAr": "Extract logical conclusions from short informative texts."
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "unitId": "wsu-v8-m2-english-s2",
+      "unitAr": "Semester 2 (1447H): Present Perfect, Conditional Type 1, Clauses & Academic Reading",
+      "models": [
+        {
+          "id": "ws-m2-english-final-s2-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني متوسط — الفصل الثاني ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-m2-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Present Perfect, Conditional Type 1, Clauses & Academic Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني متوسط (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-m2-english-final-s2-a-q1",
+              "q": "Faisal has lived in Dammam _____ ten years.",
+              "o": [
+                "since",
+                "already",
+                "yet",
+                "for"
+              ],
+              "c": 3,
+              "e": "We use for with a period of time such as ten years, while since is used for a specific starting point.",
+              "s": "Present Perfect with for since already yet just",
+              "h": "Think about whether ten years is a duration or a starting point.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Present Perfect Tense",
+              "outcomeAr": "Use for and since correctly with time expressions in the present perfect."
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q2",
+              "q": "Noura _____ a new laptop last week.",
+              "o": [
+                "has bought",
+                "bought",
+                "buys",
+                "is buying"
+              ],
+              "c": 1,
+              "e": "The past simple tense bought is required because of the specific past time marker last week.",
+              "s": "Present Perfect vs Past Simple Contrast",
+              "h": "Look at the time expression last week which indicates a completed action in the past.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Past Simple vs Present Perfect",
+              "outcomeAr": "Contrast past simple and present perfect using time markers."
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q3",
+              "q": "If Naser practices daily, he _____ the table tennis tournament.",
+              "o": [
+                "has won",
+                "would win",
+                "will win",
+                "wins"
+              ],
+              "c": 2,
+              "e": "First conditional sentences require present simple in the if-clause and will plus base verb in the main clause.",
+              "s": "First Conditional If + Present Simple, will + base",
+              "h": "First Conditional",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "الحالة الشرطية الأولى",
+              "outcomeAr": "تطبيق الحالة الشرطية الأولى للتعبير عن الأحداث المستقبلية المحتملة"
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q4",
+              "q": "Reem _____ visit her grandparents in Abha this weekend, but she is not sure yet.",
+              "o": [
+                "might",
+                "will",
+                "must",
+                "does"
+              ],
+              "c": 0,
+              "e": "Might expresses weak possibility when someone is not sure about future plans.",
+              "s": "Modal Verbs of Possibility may might could",
+              "h": "The phrase not sure yet indicates uncertainty and weak possibility.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Modal Verbs of Possibility",
+              "outcomeAr": "Express possibility using modal verbs such as might and could."
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q5",
+              "q": "The technician _____ fixed the network router is outside.",
+              "o": [
+                "which",
+                "where",
+                "who",
+                "whose"
+              ],
+              "c": 2,
+              "e": "Who is the correct relative pronoun to refer to a person functioning as the subject.",
+              "s": "Relative Clauses with who which that",
+              "h": "The antecedent is a person, the technician.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Relative Clauses",
+              "outcomeAr": "Use relative pronouns who and that to identify people."
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q6",
+              "q": "The winter coat is warm _____ for the snowy mountain trip.",
+              "o": [
+                "enough",
+                "too much",
+                "very",
+                "so"
+              ],
+              "c": 0,
+              "e": "Enough is placed after adjectives to indicate the necessary degree.",
+              "s": "Too + adjective and adjective + enough",
+              "h": "Too and Enough",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "استخدام أدوات الوصف",
+              "outcomeAr": "تطبيق صفات الوصف مع أدوات التوكيد المناسبة بدقة"
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q7",
+              "q": "Khalid loves playing football, and _____ do I.",
+              "o": [
+                "either",
+                "neither",
+                "too",
+                "so"
+              ],
+              "c": 3,
+              "e": "So is used to express agreement with affirmative statements.",
+              "s": "So and Neither for Agreement in Conversations",
+              "h": "The first clause is positive, so use the matching affirmative agreement word.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Agreement with So and Neither",
+              "outcomeAr": "Agree with positive statements using so."
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q8",
+              "q": "Sara is interested in _____ graphic design at university.",
+              "o": [
+                "study",
+                "studying",
+                "studied",
+                "studies"
+              ],
+              "c": 1,
+              "e": "Gerunds with ing must follow prepositions like in.",
+              "s": "Gerunds as Subjects and After Prepositions",
+              "h": "The word in is a preposition, which requires a gerund form afterwards.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Gerunds After Prepositions",
+              "outcomeAr": "Use gerunds correctly after common prepositions."
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q9",
+              "q": "Reducing plastic waste in local parks helps protect the natural _____ of our city.",
+              "o": [
+                "factory",
+                "economy",
+                "habitat",
+                "airport"
+              ],
+              "c": 2,
+              "e": "Habitat refers to the natural home or environment of animals and plants.",
+              "s": "Health Environment Culture and Media Vocabulary",
+              "h": "Context relates to protecting nature and wildlife areas.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Environment Vocabulary",
+              "outcomeAr": "Use environment and conservation vocabulary in context."
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q10",
+              "q": "Read the short statement: \"Many teenagers spend hours scrolling through social media feeds before sleeping.\" What can you infer about their evening routine?",
+              "o": [
+                "They use digital screens",
+                "They study math books",
+                "They wake up earlier",
+                "They exercise outdoors"
+              ],
+              "c": 0,
+              "e": "Scrolling through social media feeds directly implies the use of digital screens.",
+              "s": "Inference and Author Purpose in a Short Paragraph",
+              "h": "Look for the activity directly related to social media and phones.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Academic Reading and Inference",
+              "outcomeAr": "Draw logical inferences from short informational texts."
+            }
+          ]
+        },
+        {
+          "id": "ws-m2-english-final-s2-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني متوسط — الفصل الثاني ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-m2-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Present Perfect, Conditional Type 1, Clauses & Academic Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني متوسط (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-m2-english-final-s2-b-q1",
+              "q": "Tariq has visited three different countries _____ last summer.",
+              "o": [
+                "already",
+                "for",
+                "since",
+                "yet"
+              ],
+              "c": 2,
+              "e": "Since is used with present perfect to specify a starting point in time.",
+              "s": "Present Perfect with for since already yet just",
+              "h": "Present Perfect",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "المضارع التام مع الكلمات الدالة",
+              "outcomeAr": "استخدام زمن المضارع التام للتعبير عن الأحداث المرتبطة بالماضي والحاضر"
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q2",
+              "q": "Tariq _____ to Dubai for a business trip last month.",
+              "o": [
+                "has flown",
+                "flew",
+                "flys",
+                "is flying"
+              ],
+              "c": 1,
+              "e": "The past simple form flew is correct because of the past time marker last month.",
+              "s": "Present Perfect vs Past Simple Contrast",
+              "h": "Last month requires the past simple tense.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Past Simple vs Present Perfect",
+              "outcomeAr": "Contrast past simple and present perfect using time markers."
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q3",
+              "q": "If Layla completes her artwork, she _____ her teacher.",
+              "o": [
+                "might impress",
+                "shall impress",
+                "would impress",
+                "will impress"
+              ],
+              "c": 3,
+              "e": "First conditional sentences require 'will' with the base verb in the main clause for probable future results.",
+              "s": "First Conditional If + Present Simple, will + base",
+              "h": "Look for the modal verb that expresses a direct and certain future result.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "الجمل الشرطية بالحالة الأولى",
+              "outcomeAr": "تطبيق قاعدة الحالة الأولى من الجمل الشرطية بشكل صحيح"
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q4",
+              "q": "Maha _____ join the art club next term, but she needs to check her schedule.",
+              "o": [
+                "must",
+                "could",
+                "will",
+                "does"
+              ],
+              "c": 1,
+              "e": "Could expresses possibility when someone is considering options.",
+              "s": "Modal Verbs of Possibility may might could",
+              "h": "Checking her schedule implies a tentative possibility.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Modal Verbs of Possibility",
+              "outcomeAr": "Express possibility using modal verbs such as might and could."
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q5",
+              "q": "The smartphone _____ I bought yesterday has a great camera.",
+              "o": [
+                "which",
+                "who",
+                "where",
+                "whose"
+              ],
+              "c": 0,
+              "e": "Which is the correct relative pronoun to refer to things or objects.",
+              "s": "Relative Clauses with who which that",
+              "h": "The antecedent is a smartphone, which is an object.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Relative Clauses",
+              "outcomeAr": "Use relative pronouns which and that to identify things."
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q6",
+              "q": "The box is too heavy for Mona to lift it by _____.",
+              "o": [
+                "himself",
+                "myself",
+                "herself",
+                "itself"
+              ],
+              "c": 2,
+              "e": "Herself matches the female subject Mona.",
+              "s": "Too + adjective and adjective + enough",
+              "h": "Look at the subject Mona to choose the correct reflexive pronoun.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Too and Enough",
+              "outcomeAr": "Use too and enough with adjectives to express degree."
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q7",
+              "q": "Hassan enjoys reading historical books, and _____ do his brothers.",
+              "o": [
+                "neither",
+                "so",
+                "too",
+                "either"
+              ],
+              "c": 1,
+              "e": "So is used for agreeing with affirmative statements.",
+              "s": "So and Neither for Agreement in Conversations",
+              "h": "The first sentence is positive, requiring an affirmative agreement structure.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Agreement with So and Neither",
+              "outcomeAr": "Agree with positive statements using so."
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q8",
+              "q": "Ziyad succeeded in _____ his driving test on the first try.",
+              "o": [
+                "pass",
+                "passed",
+                "passing",
+                "passes"
+              ],
+              "c": 2,
+              "e": "Gerunds are required after prepositions like in.",
+              "s": "Gerunds as Subjects and After Prepositions",
+              "h": "The preposition in must be followed by a gerund verb form.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Gerunds After Prepositions",
+              "outcomeAr": "Use gerunds correctly after common prepositions."
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q9",
+              "q": "Using reusable shopping bags helps reduce plastic pollution in our local _____.",
+              "o": [
+                "suitcase",
+                "computer",
+                "highway",
+                "community"
+              ],
+              "c": 3,
+              "e": "Community refers to the people living in the same local area.",
+              "s": "Health Environment Culture and Media Vocabulary",
+              "h": "Context relates to local neighborhood and environmental care.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Environment Vocabulary",
+              "outcomeAr": "Use environment and conservation vocabulary in context."
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q10",
+              "q": "Read the short statement: 'The new community garden provides fresh vegetables for local families every single week.' What is the primary purpose of this text?",
+              "o": [
+                "To inform readers about a local food source",
+                "To warn people regarding gardening dangers",
+                "To persuade citizens to stop planting crops",
+                "To describe an ancient farming tradition"
+              ],
+              "c": 0,
+              "e": "The text states factual information about a garden providing vegetables, which informs the reader.",
+              "s": "Inference and Author Purpose in a Short Paragraph",
+              "h": "Author Purpose",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "استنتاج الغرض من النص",
+              "outcomeAr": "تحليل النصوص القصيرة لتحديد الغرض الأساسي للكاتب"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

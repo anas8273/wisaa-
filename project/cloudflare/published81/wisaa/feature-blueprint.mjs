@@ -7,6 +7,7 @@ import blueprintJs from './blueprint-client.js?raw';
 import builderJs from './builder-client.js?raw';
 import {
   STAGES, GRADES, SUBJECTS, MODELS, UNITS as CATALOG_UNITS, gradeById, subjectById, fullItem, passageById, itemKind, normImgUrl, FORM_LABELS,
+  OFFLOADED_V8_KEYS, loadOffloadedSemesterPack, preloadOffloadedPacksForIds, getCachedOffloadedModels,
 } from './catalog-lib.mjs';
 import {
   buildArabicDocx as fallbackBuildArabicDocx, buildExamSheetDocx, buildExamKeyDocx, normalizeSaudiPrintOpts, fetchLocalSvgAssets, DOCX_MIME,
@@ -397,13 +398,17 @@ export function buildBlueprintFacets() {
     units,
     totalModels,
     totalItems,
-    bankNoteAr: `يغطي بنك وِساع حاليًا ${AR(totalModels)} نموذجًا و${AR(totalItems)} سؤالًا عبر جميع الصفوف الـ ١٢ ونظام المسارات ونافس (دون أسئلة إعادة القياس)، ويعمل مُنشئ جدول المواصفات لكافة الصفوف والمواد.`,
+    offloadedV8Packs: OFFLOADED_V8_KEYS.length,
+    offloadedV8Items: OFFLOADED_V8_KEYS.length * 40,
+    total1447hProvenCombos: OFFLOADED_V8_KEYS.length + 3,
+    bankNoteAr: `يغطي بنك وِساع حاليًا ${AR(totalModels + OFFLOADED_V8_KEYS.length * 4)} نموذجًا و${AR(totalItems + OFFLOADED_V8_KEYS.length * 40)} سؤالًا عبر جميع الصفوف الـ ١٢ ونظام المسارات ونافس (منها ٧٢×٢=١٤٤ حزمة فصليّة موثّقة لطبعة ١٤٤٧هـ دون أسئلة إعادة القياس)، ويعمل مُنشئ جدول المواصفات لكافة الصفوف والمواد.`,
   };
   return FACETS_CACHE;
 }
 
 function inferItemBloom(it) {
   if (!it) return 'understand';
+  if (it.bloom && BLOOM_KEYS.includes(it.bloom)) return it.bloom;
   const txt = `${it.s || ''} ${it.q || ''}`;
   if (/تحليل|استنتاج|تقييم|مقارن|لماذا|تفسير|برهن|دليل|تبرير|نقد|استدلال|السبب والنتيجة|أفضل|الأدق|يُستنتج|أنسب|inference|analy|evaluat|compar|\bwhy\b/i.test(txt)) {
     return 'analyze';
@@ -456,8 +461,23 @@ function pickIdsByBloom(ids, count, bloomSpec) {
   return picked;
 }
 
+function resolveItemMeta(id, idx, extraMap = null) {
+  if (extraMap && extraMap.has(id)) return extraMap.get(id);
+  if (idx.itemMeta.has(id)) return idx.itemMeta.get(id);
+  for (const m of getCachedOffloadedModels()) {
+    if (Array.isArray(m.items) && m.items.includes(id)) {
+      return {
+        id, modelId: m.id, unitId: m.unitId, unitAr: m.unitAr,
+        gradeId: m.gradeId, gradeAr: m.gradeAr, stage: m.stage,
+        subject: m.subject, subjectAr: m.subjectAr, track: m.track || 'general-ed', term: Number(m.term) || 1,
+      };
+    }
+  }
+  return null;
+}
+
 // ---------- Deterministic Smart Bank Assembler (ZERO ANSWER KEYS) ----------
-export function assembleBankItems(params = {}) {
+export function assembleBankItems(params = {}, opts = {}) {
   const idx = getCatalogIndex();
   const gradeId = clip(params.gradeId, 12).toLowerCase();
   const subject = clip(params.subject, 24).toLowerCase();
@@ -465,6 +485,7 @@ export function assembleBankItems(params = {}) {
   const examType = clip(params.examType, 24).toLowerCase() || 'final';
   const stage = clip(params.stage, 24).toLowerCase();
   const term = [1, 2, 3].includes(Number(params.term)) ? Number(params.term) : 0;
+  const semester = [1, 2].includes(Number(params.semester)) ? Number(params.semester) : 0;
   const requestedCount = Math.max(1, Math.min(60, Math.round(Number(params.count) || 20)));
   const forms = Math.max(1, Math.min(4, Math.round(Number(params.forms) || 1)));
 
@@ -493,12 +514,31 @@ export function assembleBankItems(params = {}) {
     ? new Set(params.excludeIds.map(id => clip(id, 120)).filter(Boolean).slice(0, 120))
     : new Set();
 
-  const matchingModels = idx.eligibleModels.filter(m =>
+  const extraModels = Array.isArray(opts.extraModels) ? opts.extraModels : [];
+  const extraMetaMap = new Map();
+  const normalizedExtra = [];
+  for (const m of extraModels) {
+    if (!m || !Array.isArray(m.items) || !m.items.length) continue;
+    const validIds = m.items.filter(id => { const it = fullItem(id, m); return it && it.q && Array.isArray(it.o) && it.o.length >= 2; });
+    if (!validIds.length) continue;
+    normalizedExtra.push({...m, validIds});
+    for (const id of validIds) {
+      extraMetaMap.set(id, {
+        id, modelId: m.id, unitId: m.unitId, unitAr: m.unitAr,
+        gradeId: m.gradeId, gradeAr: m.gradeAr, stage: m.stage,
+        subject: m.subject, subjectAr: m.subjectAr, track: m.track || 'general-ed', term: Number(m.term) || 1,
+      });
+    }
+  }
+  const allEligible = normalizedExtra.length ? [...normalizedExtra, ...idx.eligibleModels] : idx.eligibleModels;
+
+  const matchingModels = allEligible.filter(m =>
     (!gradeId || m.gradeId === gradeId) &&
     (!stage || gradeId || m.stage === stage) &&
     (!subject || m.subject === subject) &&
     (!track || track === 'all' || m.track === track) &&
     (!term || m.term === term) &&
+    (!semester || m.semester === semester) &&
     (!unitSet || unitSet.has(m.unitId))
   );
 
@@ -509,7 +549,7 @@ export function assembleBankItems(params = {}) {
     for (const id of m.validIds) {
       if (seen.has(id) || excludeIds.has(id)) continue;
       seen.add(id);
-      const meta = idx.itemMeta.get(id);
+      const meta = resolveItemMeta(id, idx, extraMetaMap);
       if (!meta) continue;
       if (!byUnit.has(meta.unitId)) byUnit.set(meta.unitId, {unitId: meta.unitId, unitAr: meta.unitAr, ids: []});
       byUnit.get(meta.unitId).ids.push(id);
@@ -672,7 +712,7 @@ export function assembleBankItems(params = {}) {
 
   for (const id of orderedIds) {
     const it = fullItem(id);
-    const meta = idx.itemMeta.get(id);
+    const meta = resolveItemMeta(id, idx, extraMetaMap);
     if (!it || !meta) continue;
     const bLvl = inferItemBloom(it);
     bloomSummary[bLvl] += 1;
@@ -717,7 +757,7 @@ export function assembleBankItems(params = {}) {
     ? `المتاح في البنك للنطاق المختار هو ${AR(availableCount)} سؤالًا فقط من أصل ${AR(requestedCount)} مطلوبًا (نقص ${AR(requestedCount - availableCount)}). لم يُضَف أي سؤال وهمي — يمكنك توسيع الوحدات أو إكمال النقص من معالج الإنشاء.`
     : null;
 
-  const firstMeta = items.length ? idx.itemMeta.get(items[0].id) : null;
+  const firstMeta = items.length ? resolveItemMeta(items[0].id, idx, extraMetaMap) : null;
   const resolvedGradeId = gradeId || firstMeta?.gradeId || '';
   const resolvedGradeObj = resolvedGradeId ? gradeById(resolvedGradeId) : null;
   const resolvedSubject = subject || firstMeta?.subject || '';
@@ -785,7 +825,7 @@ export function buildAssembledForms(rawItemIds, formCount = 1, seed = 0, {withKe
     const id = clip(raw, 120);
     if (!id || seen.has(id) || isReassessmentRef(id)) continue;
     const it = fullItem(id);
-    const meta = idx.itemMeta.get(id);
+    const meta = resolveItemMeta(id, idx);
     if (!it || !meta) continue;
     seen.add(id);
     uniqueIds.push(id);
@@ -812,7 +852,7 @@ export function buildAssembledForms(rawItemIds, formCount = 1, seed = 0, {withKe
       const blkIds = f === 0 ? blk.ids : shuffleWith(blk.ids, rand);
       for (const id of blkIds) {
         const it = fullItem(id);
-        const meta = idx.itemMeta.get(id);
+        const meta = resolveItemMeta(id, idx);
         const indices = it.o.map((_, i) => i);
         const perm = f === 0 || it.o.some(o => FIXED_ORDER.test(o)) ? indices : shuffleWith(indices, rand);
         const q = {
@@ -1071,12 +1111,14 @@ export async function handleApi(request, env, ctx, helpers) {
   if (path === '/api/wisaa/builder/assemble' && method === 'POST') {
     sameOrigin(request, url, WisaaError);
     const body = await readJson(request, 16 * 1024);
-    return jsonRes(assembleBankItems(body), 200, {'Cache-Control': 'no-store'});
+    const pack = (body?.gradeId && body?.subject) ? await loadOffloadedSemesterPack(env, body.gradeId, body.subject) : null;
+    return jsonRes(assembleBankItems(body, {extraModels: pack?.models || []}), 200, {'Cache-Control': 'no-store'});
   }
 
   if (path === '/api/wisaa/builder/sheet.docx' && method === 'POST') {
     sameOrigin(request, url, WisaaError);
     const body = await readJson(request, 320 * 1024);
+    await preloadOffloadedPacksForIds(env, body?.itemIds);
     const bytes = await sheetDocxBytes(body, helpers, request, env);
     return binaryRes(bytes, docxMime, 'wisaa-assembled-sheet.docx');
   }
@@ -1085,6 +1127,7 @@ export async function handleApi(request, env, ctx, helpers) {
     sameOrigin(request, url, WisaaError);
     await requireTeacherRead(helpers, 'مفتاح الإجابة');
     const body = await readJson(request, 320 * 1024);
+    await preloadOffloadedPacksForIds(env, body?.itemIds);
     const bytes = await keyDocxBytes(body, helpers);
     return binaryRes(bytes, docxMime, 'wisaa-assembled-answer-key.docx');
   }
@@ -1094,6 +1137,7 @@ export async function handleApi(request, env, ctx, helpers) {
     await requireTeacherRead(helpers, 'مفاتيح الإجابات');
     const body = await readJson(request, 32 * 1024);
     const rawIds = Array.isArray(body?.itemIds) ? body.itemIds : [];
+    await preloadOffloadedPacksForIds(env, rawIds);
     const idx = getCatalogIndex();
     const keys = {};
     const seen = new Set();
@@ -1103,7 +1147,7 @@ export async function handleApi(request, env, ctx, helpers) {
       seen.add(id);
       if (seen.size > 120) break;
       const it = fullItem(id);
-      if (!it || !idx.itemMeta.has(id) || !Array.isArray(it.o)) continue;
+      if (!it || !resolveItemMeta(id, idx) || !Array.isArray(it.o)) continue;
       const ci = Number.isInteger(it.c) && it.c >= 0 && it.c < it.o.length ? it.c : -1;
       if (ci < 0) continue;
       keys[id] = {
@@ -1120,6 +1164,7 @@ export async function handleApi(request, env, ctx, helpers) {
   if (path === '/api/wisaa/builder/save-assessment' && method === 'POST') {
     const actor = await requireTeacherWrite(helpers, 'حفظ الاختبار برابط طلاب');
     const body = await readJson(request, 32 * 1024);
+    await preloadOffloadedPacksForIds(env, body?.itemIds);
     const idx = getCatalogIndex();
     const {ids} = buildAssembledForms(body.itemIds, 1, body.seed, {withKeys: false});
     if (!ids.length) {
@@ -1138,7 +1183,7 @@ export async function handleApi(request, env, ctx, helpers) {
     const tracksFound = new Set();
     const questions = ids.map(id => {
       const it = fullItem(id);
-      const meta = idx.itemMeta.get(id);
+      const meta = resolveItemMeta(id, idx);
       const itemTrack = meta?.track || 'general-ed';
       tracksFound.add(itemTrack);
       const ps = it.p ? passageById(it.p) : null;
