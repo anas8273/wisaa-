@@ -457,7 +457,7 @@
             },
             {
               "id": "ws-m1-digital-final-s2-a-q3",
-              "q": "ما ناتج التعبير الحسابي الآتية في بايثون: 4 + 2 * 5 ؟",
+              "q": "عند تشغيل العملية الحسابية 4 + 2 * 5 داخل مفسر بايثون، ما القيمة الناتجة؟",
               "o": [
                 "14",
                 "30",
@@ -774,17 +774,17 @@
             },
             {
               "id": "ws-m1-digital-final-s2-b-q10",
-              "q": "Determine the final output when executing this Python snippet: \n\nm = 10\nn = 4\nprint(m % n)",
+              "q": "تتبع أوامر لغة بايثون الآتية لتحديد القيمة التي ستظهر على الشاشة عند تشغيلها:\ntext = \"Wisaa\"\nprint(len(text))",
               "o": [
-                "6",
+                "3",
                 "4",
-                "2",
-                "10"
+                "5",
+                "6"
               ],
               "c": 2,
-              "e": "The modulus operator calculates the remainder of division, so 10 divided by 4 leaves a remainder of 2.",
+              "e": "الدالة len() في لغة بايثون تحسب عدد الأحرف داخل السلسلة النصية؛ وكلمة \"Wisaa\" تتكون من 5 أحرف، فتُطبع القيمة 5.",
               "s": "تتبع مخرجات مقطع برمجي قصير بلغة بايثون",
-              "h": "Think about the remainder left after integer division.",
+              "h": "عدّ الأحرف داخل علامتي التنصيص لمعرفة ناتج الدالة len().",
               "bloom": "analyze",
               "difficulty": "hard",
               "lessonAr": "تتبع مخرجات مقطع برمجي",

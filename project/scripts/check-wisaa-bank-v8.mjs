@@ -43,6 +43,16 @@ const PACK_DIR = path.join(ROOT, 'cloudflare/published81/wisaa/bank-packs/v8-144
 const DIST_DIR = path.join(ROOT, 'dist/public-draft');
 const VALID_BLOOMS = new Set(['remember', 'understand', 'apply', 'analyze']);
 const EN_ARTICLE_CUE_RE = /\b(?:an|a)\s*(?:_{2,}|\.{3,}|\(\s*_{2,}\s*\))/i;
+const COT_LEAK_RE = /تصحيح\s*:|عذراً|عذرا(?!ء)|عفواً|انتظر|الأقرب\s+للصواب|التدقيق\s+في\s+الخيار|لنأخذ|بافتراض\s+القيم|فتح\s+قوس|آسف|خطأ\s+مطبعي|\bsorry\b|\boops\b|\bcorrection:/i;
+const RAW_LATEX_RE = /\\frac|\\int|\\sqrt|\\sum|\bint_|_\{|\^\{|\$\$/;
+const UNQUOTED_UNDERLINE_RE = /تحتها\s+خط|تحته\s+خط|المخطوطة|تحتها\s+سطر|\bunderlined\b/i;
+const NON_SAUDI_CURR_RE = /(?:^|[\s،.(])(?:دراهم|درهم|درهمين|درهما|درهماً)(?:$|[\s،.)؟])/;
+const VAGUE_MISSING_DATA_RE = /بمعامل\s+محدد|معلومة\s+المقامات|أعداد\s+صحيحة\s+معلومة|بسط\s+ومقام\s+بسيطين|بمعامل\s+يناسب|في\s+النص\s*[؟?]|الشكل\s+(?:المجاور|المقابل|أعلاه)|الجدول\s+(?:المجاور|المقابل)/;
+const CHEM_GIVEAWAY_RE = /المعامل\s+الصحيح.*(?:^|\s)[2-9][A-Z][a-z]?\d*\s*(?:\+|->|→)/;
+const STRAY_SCRIPT_RE = /[\u0400-\u05FF\u0700-\u1FFF\u3000-\u9FFF\uAC00-\uD7AF\uFFFD]/;
+const EN_PROSE_IN_AR_RE = /\b(?:negative\s+\d|positive\s+\d|minus\s+\d|plus\s+\d|equals\s+\d|divided\s+by|multiplied\s+by|subtract\s+the|find\s+the|what\s+is|which\s+of|determine\s+the|depends)\b/i;
+const arCount = s => (String(s || '').match(/[\u0600-\u06FF]/g) || []).length;
+const extractNums = s => (String(s || '').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).match(/-?\d+(?:\.\d+)?/g) || []).map(Number).filter(Number.isFinite);
 const BANNED_RE = new RegExp([
   'وزار' + 'ة ' + 'التعل' + 'يم',
   '\\b(?:mveed|warraq|examy|hayyi)\\b',
@@ -125,6 +135,43 @@ await check('V8-BANK-02', 'All 2,760 offloaded 1447H items pass strict validator
           assert.ok(VALID_BLOOMS.has(it.bloom), `${it.id}: invalid bloom ${it.bloom}`);
           assert.ok(['easy', 'medium', 'hard'].includes(it.difficulty), `${it.id}: invalid difficulty ${it.difficulty}`);
           assert.equal(EN_ARTICLE_CUE_RE.test(it.q), false, `${it.id}: English article cue`);
+          const allText = [it.q, ...it.o, it.e, it.h].join(' ');
+          assert.equal(COT_LEAK_RE.test(allText), false, `${it.id}: LLM self-correction leak detected`);
+          assert.equal(RAW_LATEX_RE.test(it.q + ' ' + it.o.join(' ') + ' ' + it.e), false, `${it.id}: raw LaTeX markup detected`);
+          assert.equal(UNQUOTED_UNDERLINE_RE.test(it.q), false, `${it.id}: unquoted underline reference detected`);
+          assert.equal(VAGUE_MISSING_DATA_RE.test(it.q), false, `${it.id}: vague/missing data or passage reference detected`);
+          assert.equal(STRAY_SCRIPT_RE.test(allText), false, `${it.id}: stray foreign script character detected`);
+          if (pack.subject === 'chemistry') {
+            assert.equal(CHEM_GIVEAWAY_RE.test(it.q), false, `${it.id}: already-balanced chemistry equation giveaway`);
+          }
+          if (!isEn) {
+            assert.ok(arCount(it.q) >= 12, `${it.id}: Arabic-subject stem has insufficient Arabic (${arCount(it.q)} chars)`);
+            assert.ok(arCount(it.e) >= 12, `${it.id}: Arabic-subject explanation has insufficient Arabic (${arCount(it.e)} chars)`);
+            assert.equal(/\?/.test(it.q), false, `${it.id}: ASCII '?' in Arabic stem (use '؟')`);
+            assert.equal(NON_SAUDI_CURR_RE.test(it.q + ' ' + it.o.join(' ') + ' ' + it.e), false, `${it.id}: non-Saudi currency detected`);
+            assert.equal(EN_PROSE_IN_AR_RE.test(it.q + ' ' + it.o.join(' ') + ' ' + it.e), false, `${it.id}: English prose words in Arabic item`);
+            const enProseOpts = it.o.filter(opt => arCount(opt) === 0 && /[A-Za-z]{4,}\s+[A-Za-z]{4,}/.test(opt) && !/[<>={}[\]();:]/.test(opt));
+            assert.ok(enProseOpts.length < 3, `${it.id}: English prose options in Arabic subject`);
+          } else if (/_{3,}/.test(it.q) && !/\?|not\b|n't\b/i.test(it.q)) {
+            const validSing = it.o.filter(x => /^(?:a\s+[bcdfghjklmnpqrstvwxyz]|an\s+[aeiou])[a-z]+$/i.test(x.trim()));
+            const someOpt = it.o.filter(x => /^some\s+[a-z]+$/i.test(x.trim()));
+            assert.equal(validSing.length > 0 && someOpt.length > 0, false, `${it.id}: ambiguous a/an vs some affirmative pair`);
+          }
+          // Quantitative numeric-consistency check: if explanation ends with an explicit "= <num>" / "يساوي <num>" and o[c] has a single numeric value, they must match
+          if (['math', 'physics', 'chemistry'].includes(pack.subject)) {
+            const optNums = extractNums(it.o[it.c]);
+            const expTailM = /(?:=|يساوي|تساوي|الناتج\s*(?:هو)?|القيمة\s*(?:هي)?)\s*([+\-]?\d+(?:\.\d+)?)\s*(?:[%°]|سم|م|متر|كجم|جم|جول|نيوتن|واط|فولت|أوم|أمبير|مول|ثانية|درجة|ريال|m\/s|m|s|J|N|W|V|A|g|kg|mol)?\s*[.،؛]?\s*$/.exec(
+              String(it.e || '').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[−–—]/g, '-')
+            );
+            if (optNums.length === 1 && expTailM) {
+              const expVal = Number(expTailM[1]);
+              const isCheckMul = /لأن\s*\d+\s*(?:ضرب|×|\*)\s*\d+\s*(?:يساوي|=)\s*\d+/.test(String(it.e || ''));
+              if (Number.isFinite(expVal) && !isCheckMul) {
+                const tol = Math.max(0.05, Math.abs(optNums[0]) * 0.02);
+                assert.ok(Math.abs(expVal - optNums[0]) <= tol, `${it.id}: quant mismatch exp=${expVal} vs o[c]=${optNums[0]} (${it.o[it.c]})`);
+              }
+            }
+          }
           const cm = {
             gradeId: pack.gradeId, subject: pack.subject, semester: Number(semKey),
             edition: pack.edition, reference: pack.reference,

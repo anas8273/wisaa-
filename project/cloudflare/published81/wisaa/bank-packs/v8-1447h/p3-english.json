@@ -477,7 +477,7 @@
               "id": "ws-p3-english-final-s2-a-q4",
               "q": "We need to buy some rice and _____ for our lunch meal today.",
               "o": [
-                "an apple",
+                "any meat",
                 "some meat",
                 "a orange",
                 "some egg"
@@ -668,10 +668,10 @@
               "id": "ws-p3-english-final-s2-b-q4",
               "q": "Please put some fresh milk and _____ on the kitchen table for breakfast.",
               "o": [
-                "a banana",
-                "an apple",
+                "any bread",
+                "many bread",
                 "some bread",
-                "an orange"
+                "some apple"
               ],
               "c": 2,
               "e": "Bread is an uncountable food item that pairs naturally with the quantifier some.",

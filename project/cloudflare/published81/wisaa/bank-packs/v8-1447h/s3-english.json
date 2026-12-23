@@ -317,9 +317,9 @@
               "q": "Convert the verbal sentence into a formal nominalized structure: 'Researchers assessed the variable rigorously'",
               "o": [
                 "Rigorous assessment of the variable by researchers",
-                "A rigorous assessment of the variable by researchers",
-                "A rigorous procedure assessing variables completely",
-                "Rigorous procedures evaluating the variable fully"
+                "Researchers are rigorously assessing the variable now",
+                "To assess the variable rigorously by researchers",
+                "Assessing rigorously the variable by researchers"
               ],
               "c": 0,
               "e": "Rigorous assessment of the variable by researchers correctly nominalizes the verb 'assessed' into 'assessment' and maintains academic tone.",

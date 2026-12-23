@@ -513,10 +513,10 @@
               "id": "ws-p4-english-final-s2-a-q6",
               "q": "Sara needs to buy _____ for making a fresh fruit salad in the kitchen.",
               "o": [
-                "an apple",
-                "any apple",
+                "many apple",
+                "any apples",
                 "some apples",
-                "a apple"
+                "much apples"
               ],
               "c": 2,
               "e": "We use some with plural countable nouns in affirmative sentences like statements of need.",
@@ -704,9 +704,9 @@
               "id": "ws-p4-english-final-s2-b-q6",
               "q": "Maha wants to prepare _____ for the picnic basket this afternoon.",
               "o": [
-                "a orange",
-                "any orange",
-                "an orange",
+                "many orange",
+                "any oranges",
+                "much oranges",
                 "some oranges"
               ],
               "c": 3,

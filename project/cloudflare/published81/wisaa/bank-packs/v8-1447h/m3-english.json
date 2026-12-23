@@ -332,15 +332,15 @@
             },
             {
               "id": "ws-m3-english-final-s1-b-q7",
-              "q": "Reem had cooked dinner after she _____ cleaning the whole house.",
+              "q": "Reem cooked dinner after she _____ cleaning the whole house.",
               "o": [
+                "finishing",
                 "had finished",
-                "finished",
                 "has finished",
                 "finishes"
               ],
               "c": 1,
-              "e": "After the past perfect clause, the simple past is used for the subsequent event.",
+              "e": "We use the past perfect (had finished) after \"after\" to show the cleaning happened before cooking dinner.",
               "s": "Past Perfect Simple with before and after",
               "h": "Identify the simple past form required after the conjunction after.",
               "bloom": "apply",

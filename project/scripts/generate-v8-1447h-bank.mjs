@@ -498,8 +498,18 @@ const INV_BANNED = [
   ['specLeak', new RegExp(['Wisaa-7-Final', 'ORIGINAL-BEG', 'WISAA-7-REV', 'REPLAY-BEG'].join('|'))],
 ];
 const TAIL_ANCHOR_BANNED = /(?:جميع|كل)\s+ما\s+(?:سبق|ذكر)|لا\s+شيء\s+مما\s+(?:سبق|ذكر)|(?:جميع|كل)\s+(?:الاجابات|الخيارات)|غير\s+ذلك|كلاهما\s+صحيح|all\s+of\s+the\s+above|none\s+of\s+the\s+above|both\s+of\s+the\s+above|both\s+[a-d]\s+and\s+[a-d]/i;
-const MISSING_MEDIA_RE = /(?:الشكل\s+(?:المجاور|المقابل|أعلاه|ادناه|أدناه)|الصورة\s+(?:المجاورة|المقابلة|أعلاه|أدناه)|الرسم\s+(?:المجاور|البياني\s+المجاور)|الجدول\s+(?:المجاور|المقابل)|استمع\s+(?:إلى|ل)المقطع|المقطع\s+الصوتي|النص\s+السابق|الفقرة\s+السابقة|في\s+النص\s+أعلاه|حسب\s+النص\s+السابق)|\b(?:in\s+the\s+(?:figure|diagram|image|picture|chart|graph|table|passage)\s*(?:above|below|shown)?|listen\s+to\s+the\s+(?:audio|recording|clip)|according\s+to\s+the\s+(?:passage|text)\s+above)\b/i;
+const MISSING_MEDIA_RE = /(?:الشكل\s+(?:المجاور|المقابل|أعلاه|ادناه|أدناه)|الصورة\s+(?:المجاورة|المقابلة|أعلاه|أدناه)|الرسم\s+(?:المجاور|البياني\s+المجاور)|الجدول\s+(?:المجاور|المقابل)|استمع\s+(?:إلى|ل)المقطع|المقطع\s+الصوتي|النص\s+السابق|الفقرة\s+السابقة|في\s+النص\s+أعلاه|حسب\s+النص\s+السابق|في\s+النص\s*[؟?])|\b(?:in\s+the\s+(?:figure|diagram|image|picture|chart|graph|table|passage)\s*(?:above|below|shown)?|listen\s+to\s+the\s+(?:audio|recording|clip)|according\s+to\s+the\s+(?:passage|text)\s+above)\b/i;
 const EN_ARTICLE_CUE_RE = /\b(?:an|a)\s*(?:_{2,}|\.{3,}|\(\s*_{2,}\s*\))/i;
+const COT_LEAK_RE = /تصحيح\s*:|عذراً|عذرا(?!ء)|عفواً|انتظر|الأقرب\s+للصواب|التدقيق\s+في\s+الخيار|لنأخذ|بافتراض\s+القيم|فتح\s+قوس|آسف|خطأ\s+مطبعي|\bsorry\b|\boops\b|\bcorrection:/i;
+const RAW_LATEX_RE = /\\frac|\\int|\\sqrt|\\sum|\bint_|_\{|\^\{|\$\$/;
+const UNQUOTED_UNDERLINE_RE = /تحتها\s+خط|تحته\s+خط|المخطوطة|تحتها\s+سطر|\bunderlined\b/i;
+const NON_SAUDI_CURR_RE = /(?:^|[\s،.(])(?:دراهم|درهم|درهمين|درهما|درهماً)(?:$|[\s،.)؟])/;
+const VAGUE_MISSING_DATA_RE = /بمعامل\s+محدد|معلومة\s+المقامات|أعداد\s+صحيحة\s+معلومة|بسط\s+ومقام\s+بسيطين|بمعامل\s+يناسب/;
+const CHEM_GIVEAWAY_RE = /المعامل\s+الصحيح.*(?:^|\s)[2-9][A-Z][a-z]?\d*\s*(?:\+|->|→)/;
+const STRAY_SCRIPT_RE = /[\u0400-\u05FF\u0700-\u1FFF\u3000-\u9FFF\uAC00-\uD7AF\uFFFD]/;
+const EN_PROSE_IN_AR_RE = /\b(?:negative\s+\d|positive\s+\d|minus\s+\d|plus\s+\d|equals\s+\d|divided\s+by|multiplied\s+by|subtract\s+the|find\s+the|what\s+is|which\s+of|determine\s+the|depends)\b/i;
+const arCharCount = s => (String(s || '').match(/[\u0600-\u06FF]/g) || []).length;
+const extractNumsSimple = s => (String(s || '').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).match(/-?\d+(?:\.\d+)?/g) || []).map(Number).filter(Number.isFinite);
 
 function scanBannedStrings(text) {
   const hits = [];
@@ -541,11 +551,40 @@ function auditSingleItem(item, combo, sem, slotIdx, expectedSkill, usedStemsSet)
   if (lessonAr.length < 4) errs.push('lesson_missing');
   if (outcomeAr.length < 8) errs.push('outcome_missing');
 
-  // Banned / invariant checks
+  // Banned / invariant & systemic quality checks
   const allTxt = [q, ...o, e, h, lessonAr, outcomeAr].join(' ');
   errs.push(...scanBannedStrings(allTxt));
   if (o.some(x => TAIL_ANCHOR_BANNED.test(normAr(x)))) errs.push('tail_anchor_option');
   if (MISSING_MEDIA_RE.test(q)) errs.push('missing_media_or_passage_ref');
+  if (COT_LEAK_RE.test(allTxt)) errs.push('llm_self_correction_leak');
+  if (RAW_LATEX_RE.test(q + ' ' + o.join(' ') + ' ' + e)) errs.push('raw_latex_markup');
+  if (UNQUOTED_UNDERLINE_RE.test(q)) errs.push('unquoted_underline_ref');
+  if (VAGUE_MISSING_DATA_RE.test(q)) errs.push('vague_missing_data_in_stem');
+  if (STRAY_SCRIPT_RE.test(allTxt)) errs.push('stray_foreign_script');
+  if (combo.subjectId === 'chemistry' && CHEM_GIVEAWAY_RE.test(q)) errs.push('chem_balanced_equation_giveaway');
+  if (!isEn) {
+    if (arCharCount(q) < 12) errs.push('insufficient_arabic_in_stem');
+    if (arCharCount(e) < 12) errs.push('insufficient_arabic_in_explanation');
+    if (/\?/.test(q)) errs.push('ascii_question_mark_in_arabic');
+    if (NON_SAUDI_CURR_RE.test(q + ' ' + o.join(' ') + ' ' + e)) errs.push('non_saudi_currency');
+    if (EN_PROSE_IN_AR_RE.test(q + ' ' + o.join(' ') + ' ' + e)) errs.push('english_prose_in_arabic_item');
+    const enProseOpts = o.filter(opt => arCharCount(opt) === 0 && /[A-Za-z]{4,}\s+[A-Za-z]{4,}/.test(opt) && !/[<>={}[\]();:]/.test(opt));
+    if (enProseOpts.length >= 3) errs.push('english_prose_options_in_arabic_subject');
+  }
+  if (['math', 'physics', 'chemistry'].includes(combo.subjectId) && o.length === 4 && c >= 0 && c < 4) {
+    const optNums = extractNumsSimple(o[c]);
+    const expTailM = /(?:=|يساوي|تساوي|الناتج\s*(?:هو)?|القيمة\s*(?:هي)?)\s*([+\-]?\d+(?:\.\d+)?)\s*(?:[%°]|سم|م|متر|كجم|جم|جول|نيوتن|واط|فولت|أوم|أمبير|مول|ثانية|درجة|ريال|m\/s|m|s|J|N|W|V|A|g|kg|mol)?\s*[.،؛]?\s*$/.exec(
+      e.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[−–—]/g, '-')
+    );
+    if (optNums.length === 1 && expTailM) {
+      const expVal = Number(expTailM[1]);
+      const isCheckMul = /لأن\s*\d+\s*(?:ضرب|×|\*)\s*\d+\s*(?:يساوي|=)\s*\d+/.test(e);
+      if (Number.isFinite(expVal) && !isCheckMul) {
+        const tol = Math.max(0.05, Math.abs(optNums[0]) * 0.02);
+        if (Math.abs(expVal - optNums[0]) > tol) errs.push(`quant_exp_opt_mismatch_${expVal}_vs_${optNums[0]}`);
+      }
+    }
+  }
   if (isEn && EN_ARTICLE_CUE_RE.test(q)) errs.push('english_article_cue');
   if (isEn && /[\u0600-\u06FF]/.test(q + ' ' + o.join(' '))) errs.push('arabic_in_english_item');
 
@@ -557,6 +596,11 @@ function auditSingleItem(item, combo, sem, slotIdx, expectedSkill, usedStemsSet)
     if (hasPair('who', 'that') || hasPair('which', 'that')) errs.push('ambiguous_relative_pronoun_pair');
     if (hasPair('may', 'might') || hasPair('can', 'could')) errs.push('ambiguous_possibility_modal_pair');
     if (hasPair('going to', 'will') && /next\s+|tomorrow/i.test(q) && !/already\s+(?:bought|decided|booked|planned)/i.test(q)) errs.push('ambiguous_future_pair');
+    if (/_{3,}/.test(q) && !/\?|not\b|n't\b/i.test(q)) {
+      const validSing = o.filter(x => /^(?:a\s+[bcdfghjklmnpqrstvwxyz]|an\s+[aeiou])[a-z]+$/i.test(x.trim()));
+      const someOpt = o.filter(x => /^some\s+[a-z]+$/i.test(x.trim()));
+      if (validSing.length > 0 && someOpt.length > 0) errs.push('ambiguous_a_an_vs_some_pair');
+    }
     if (/[\u0600-\u06FF]/.test(e + ' ' + h)) errs.push('arabic_in_english_explanation_or_hint');
   }
   const parsedNums = o.map(parseMathNumber).filter(n => n !== null);

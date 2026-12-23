@@ -350,15 +350,15 @@
             },
             {
               "id": "ws-p6-english-final-s1-b-q8",
-              "q": "Hia has bought _____ books for her research project; she has plenty now.",
+              "q": "Haya has packed _____ books in her backpack; it is way too heavy to carry now.",
               "o": [
                 "too much",
                 "too many",
-                "enough",
+                "a little",
                 "much"
               ],
               "c": 1,
-              "e": "Too many is used with plural countable nouns like books.",
+              "e": "We use \"too many\" before plural countable nouns like \"books\" to show an excessive amount.",
               "s": "Quantifiers too much too many enough",
               "h": "Check if books is countable or uncountable.",
               "bloom": "apply",
