@@ -1636,3 +1636,226 @@ html[data-theme="dark"] .rv-figure-box figcaption { color: #1e293b; }
 @media (prefers-reduced-motion: reduce) {
   .rv-page * { transition: none !important; animation: none !important; }
 }
+
+/* ==========================================================================
+   V8 Human SME Review Upgrades: Honest Progress Bar, 1447H Semester Filter,
+   Specialist Identity & Quality Rating, and Batch Sign-Off Modal
+   ========================================================================== */
+.rv-honest-progress-card {
+  gap: 10px;
+  border-inline-start: 4px solid #047857;
+}
+.rv-hp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rv-hp-titles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+.rv-hp-headline {
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: var(--w-ink);
+}
+.rv-hp-ext-pill {
+  background: #fef3c7;
+  color: #78350f;
+  border-color: #fcd34d;
+}
+html[data-theme="dark"] .rv-hp-ext-pill {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.42);
+}
+.rv-hp-pct {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #047857;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme="dark"] .rv-hp-pct { color: #34d399; }
+.rv-bar--lg { block-size: 12px; }
+.rv-hp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--w-ink2);
+}
+
+.rv-sme-identity-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rv-rating-field { gap: 8px; }
+.rv-rating-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rv-rating-btn {
+  min-inline-size: 56px;
+  min-block-size: 44px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--w-line);
+  background: var(--w-soft);
+  color: var(--w-ink);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s, color .15s;
+}
+.rv-rating-btn:hover {
+  border-color: #d97706;
+  background: #fffbeb;
+  color: #92400e;
+}
+.rv-rating-btn.is-on {
+  border-color: #b45309;
+  background: #fef3c7;
+  color: #78350f;
+}
+html[data-theme="dark"] .rv-rating-btn {
+  background: #1e293b;
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #f8fafc;
+}
+html[data-theme="dark"] .rv-rating-btn.is-on {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+
+.rv-batch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--w-soft);
+  border: 1px solid var(--w-line);
+}
+.rv-batch-bar .rv-btn-sm {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+.rv-q-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-inline-size: 0;
+}
+.rv-q-row.is-checked .rv-q-item {
+  border-color: #059669;
+  background: color-mix(in srgb, #ecfdf5 65%, var(--w-card));
+}
+html[data-theme="dark"] .rv-q-row.is-checked .rv-q-item {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+}
+.rv-q-check-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--w-line);
+  background: var(--w-soft);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.rv-q-check {
+  inline-size: 20px;
+  block-size: 20px;
+  accent-color: #047857;
+  cursor: pointer;
+}
+.rv-q-row .rv-q-item {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.rv-batch-dialog {
+  border: 1px solid var(--w-line);
+  border-radius: 20px;
+  padding: 0;
+  background: var(--w-card);
+  color: var(--w-ink);
+  inline-size: min(640px, calc(100vw - 24px));
+  max-block-size: calc(100dvh - 32px);
+  overflow: auto;
+  box-shadow: 0 24px 60px rgba(10, 22, 40, 0.25);
+}
+.rv-batch-dialog::backdrop {
+  background: rgba(10, 22, 40, 0.56);
+  backdrop-filter: blur(2px);
+}
+.rv-batch-panel {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+.rv-batch-dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rv-batch-dlg-head h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 900;
+}
+.rv-batch-id-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rv-batch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.rv-batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+}
+.rv-batch-actions > button {
+  min-block-size: 44px;
+}
+
+@media (max-width: 960px) {
+  .rv-queue-list .rv-q-row {
+    flex: 0 0 min(296px, 86%);
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 640px) {
+  .rv-sme-identity-grid,
+  .rv-batch-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rv-batch-actions > button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

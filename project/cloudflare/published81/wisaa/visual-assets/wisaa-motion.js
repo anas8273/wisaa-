@@ -1080,6 +1080,12 @@
         const ptsNum = Number(d.totalPoints || count || 20);
         stuSpans[2].textContent = 'الدرجة: ..... / ' + toAr(ptsNum);
       }
+      const clicheFirst = desk.querySelector('.cw-desk-cliche > div:first-child');
+      if (clicheFirst && (d.school !== undefined || d.duration !== undefined)) {
+        const cSpans = clicheFirst.querySelectorAll('span');
+        if (cSpans[0]) cSpans[0].textContent = String(d.school || '').trim() || 'إدارة التعليم — المدرسة';
+        if (cSpans[1]) cSpans[1].textContent = 'العام الدراسي ١٤٤٨ هـ — الزمن: ' + (String(d.duration || '').trim() || '٤٥ دقيقة');
+      }
       if (deskMeta) {
         deskMeta.textContent = d.itemsCount
           ? 'تمت قراءة ' + toAr(d.itemsCount) + ' سؤال — جاهز للانتقال لمرحلة الطباعة'

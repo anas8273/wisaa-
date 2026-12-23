@@ -732,7 +732,105 @@
   }
   function fileToBase64(file) { return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = () => rej(fr.error); fr.readAsDataURL(file); }); }
   function opId() { const r = crypto.getRandomValues(new Uint8Array(12)); return 'op' + [...r].map(b => b.toString(16).padStart(2, '0')).join(''); }
-  function keyLabel(k) { return typeof k.correctSlotLetter === 'string' ? k.correctSlotLetter : (k.correctOptionText || JSON.stringify(k.answerKey ?? '')); }
+  function formatAnswerKeyValueAr(val, depth = 0) {
+    if (val === null || val === undefined || val === '') return '';
+    if (typeof val === 'boolean') return val ? 'صواب' : 'خطأ';
+    if (typeof val === 'number') return arNum(val);
+    if (typeof val === 'string') return val.trim();
+    if (depth > 3) return 'مفتاح مركّب';
+    if (Array.isArray(val)) {
+      return val.map(v => {
+        if (v && typeof v === 'object') {
+          if ('left' in v && 'right' in v) return formatAnswerKeyValueAr(v.left, depth + 1) + ' ← ' + formatAnswerKeyValueAr(v.right, depth + 1);
+          if ('item' in v && 'category' in v) return formatAnswerKeyValueAr(v.item, depth + 1) + ' (' + formatAnswerKeyValueAr(v.category, depth + 1) + ')';
+          if ('prompt' in v && 'answer' in v) return formatAnswerKeyValueAr(v.prompt, depth + 1) + ': ' + formatAnswerKeyValueAr(v.answer, depth + 1);
+          if ('id' in v && ('answer' in v || 'answerKey' in v)) return formatAnswerKeyValueAr(v.id, depth + 1) + ': ' + formatAnswerKeyValueAr(v.answer ?? v.answerKey, depth + 1);
+          if ('text' in v) return String(v.text);
+        }
+        return formatAnswerKeyValueAr(v, depth + 1);
+      }).filter(Boolean).join('، ');
+    }
+    if (typeof val === 'object') {
+      if (Array.isArray(val.pairs)) return formatAnswerKeyValueAr(val.pairs, depth + 1);
+      if (Array.isArray(val.answers)) return formatAnswerKeyValueAr(val.answers, depth + 1);
+      if (val.categories && typeof val.categories === 'object') return formatAnswerKeyValueAr(val.categories, depth + 1);
+      if (val.cells && typeof val.cells === 'object') return formatAnswerKeyValueAr(val.cells, depth + 1);
+      if (val.subAnswers && typeof val.subAnswers === 'object') return formatAnswerKeyValueAr(val.subAnswers, depth + 1);
+      if ('value' in val && Object.keys(val).length <= 3) {
+        const unit = val.unit ? (' ' + String(val.unit)) : '';
+        const tol = val.tolerance != null ? (' (±' + arNum(val.tolerance) + ')') : '';
+        return formatAnswerKeyValueAr(val.value, depth + 1) + unit + tol;
+      }
+      const entries = Object.entries(val).filter(([, v]) => v !== null && v !== undefined && v !== '');
+      if (!entries.length) return '';
+      return entries.slice(0, 8).map(([k, v]) => {
+        const rhs = Array.isArray(v) ? formatAnswerKeyValueAr(v, depth + 1) : formatAnswerKeyValueAr(v, depth + 1);
+        return k + ' ← ' + rhs;
+      }).join(' · ');
+    }
+    return String(val);
+  }
+  function formatQuestionKeyAr(q) {
+    if (!q || typeof q !== 'object') return '—';
+    const raw = formatAnswerKeyValueAr(q.answerKey);
+    if (raw) {
+      if (Array.isArray(q.options) && q.options.length && typeof q.answerKey === 'string') {
+        const matched = q.options.find(o => o && (o.id === q.answerKey || o.text === q.answerKey));
+        if (matched && matched.text) return String(matched.text);
+      }
+      return raw;
+    }
+    if (Array.isArray(q.subQuestions) && q.subQuestions.length) {
+      const subParts = q.subQuestions.map((sq, idx) => arNum(idx + 1) + ') ' + formatQuestionKeyAr(sq)).filter(Boolean);
+      if (subParts.length) return subParts.join(' · ');
+    }
+    if (Array.isArray(q.rubric) && q.rubric.length) {
+      return 'سلّم تقدير (' + arNum(q.rubric.length) + ' معايير): ' + q.rubric.slice(0, 3).map(r => (r.criterion || r.label || r.title || 'معيار') + (r.maxPoints != null ? ' (' + arNum(r.maxPoints) + ')' : '')).join('، ');
+    }
+    if (q.rubric && typeof q.rubric === 'object') {
+      const rubTxt = formatAnswerKeyValueAr(q.rubric);
+      if (rubTxt) return 'سلّم تقدير: ' + rubTxt;
+    }
+    return 'يُصحّح يدويًا وفق معيار المعلم';
+  }
+  function keyLabel(k) { return typeof k.correctSlotLetter === 'string' ? k.correctSlotLetter : (k.correctOptionText || formatAnswerKeyValueAr(k.answerKey) || '—'); }
+  function polishDeltaGaugeSvg(container) {
+    const svg = container && container.querySelector ? container.querySelector('.wchart-delta-svg') : null;
+    if (!svg) return;
+    svg.setAttribute('viewBox', '0 0 444 92');
+    svg.setAttribute('direction', 'ltr');
+    const texts = svg.querySelectorAll('text');
+    const rects = svg.querySelectorAll('rect');
+    const trackX = 88;
+    const trackW = 248;
+    for (let row = 0; row < 2; row++) {
+      const bg = rects[row * 2];
+      const fg = rects[row * 2 + 1];
+      const lbl = texts[row * 2];
+      const val = texts[row * 2 + 1];
+      if (bg && fg) {
+        const oldW = Number(bg.getAttribute('width')) || 240;
+        const fgW = Number(fg.getAttribute('width')) || 4;
+        const ratio = Math.max(0, Math.min(1, fgW / oldW));
+        bg.setAttribute('x', String(trackX));
+        bg.setAttribute('width', String(trackW));
+        fg.setAttribute('x', String(trackX));
+        fg.setAttribute('width', Math.max(4, ratio * trackW).toFixed(1));
+      }
+      if (lbl) {
+        lbl.setAttribute('x', String(trackX - 12));
+        lbl.setAttribute('text-anchor', 'end');
+        lbl.setAttribute('direction', 'ltr');
+        lbl.setAttribute('unicode-bidi', 'plaintext');
+      }
+      if (val) {
+        val.setAttribute('x', String(trackX + trackW + 14));
+        val.setAttribute('text-anchor', 'start');
+        val.setAttribute('direction', 'ltr');
+        val.setAttribute('unicode-bidi', 'plaintext');
+      }
+    }
+  }
 
   accountReady = loadAccount();
 
@@ -1068,7 +1166,7 @@
       if ($('studio-forms-export-btn')) $('studio-forms-export-btn').disabled = !parsedItems.length;
       show('studio-parse-out', h('p', {}, 'أسئلة صالحة للمراجعة: ' + parsedItems.length + ' (مسودات حتى تعتمدها).'),
         r.data.issues?.length ? alertBox('تحتاج تصحيحًا قبل الاستخدام: ' + r.data.issues.map(i => i.messageAr).join(' | ')) : null,
-        h('ol', {}, parsedItems.map(q => h('li', {}, q.stem, h('span', {class: 'wisaa-muted'}, ' — المفتاح: ' + String(q.answerKey))))));
+        h('ol', {}, parsedItems.map(q => h('li', {}, q.stem, h('span', {class: 'wisaa-muted'}, ' — المفتاح: ' + formatQuestionKeyAr(q))))));
     });
     $('studio-save-bank-btn')?.addEventListener('click', async e => {
       if (!parsedItems.length) return;
@@ -1389,7 +1487,13 @@
       });
       const colCheck = validateShareUrlForStudents(colleagueUrl, {audience: 'colleague', requireSavedCode: false});
       let audience = 'student';
-      const inviteTa = h('textarea', {class: 'wisaa-textarea', rows: '3', 'aria-label': 'نص الدعوة القابل للمراجعة'});
+      const inviteTa = h('textarea', {class: 'wisaa-textarea wisaa-share-invite-ta', rows: '5', 'aria-label': 'نص الدعوة القابل للمراجعة'});
+      const autoFitInviteTa = () => {
+        inviteTa.style.height = 'auto';
+        const targetH = Math.max(116, (inviteTa.scrollHeight || 0) + 6);
+        inviteTa.style.height = targetH + 'px';
+      };
+      inviteTa.addEventListener('input', autoFitInviteTa);
       const shareStatus = h('div', {'aria-live': 'polite'});
       const qrHost = h('div', {class: 'wisaa-mt'});
       const copyLinkBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: () => copyText(audience === 'student' ? stuCheck.url : colCheck.url, 'تم نسخ الرابط النظيف.')}, 'نسخ الرابط');
@@ -1434,6 +1538,8 @@
             ? ('دعوة دخول الاختبار الإلكتروني للطلاب\n' + a.title + '\nرمز الدخول: ' + shareCode + '\nالرابط: ' + chk.url + '\n(محمي: بدون مفاتيح إجابة)')
             : ('مشاركة قالب اختبار نظيف لزميل (بدون بيانات المدرسة أو مفاتيح الحل)\n' + a.title + '\nالرابط: ' + chk.url))
           : chk.messageAr;
+        autoFitInviteTa();
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(autoFitInviteTa);
         show(qrHost, isStu
           ? makeQrCard({label: 'مشاركة الاختبار مع الطلاب عبر رمز QR', url: studentUrl, code: shareCode, copyLabel: 'نسخ رابط الطالب', studentExamShare: true, saved: true, status: a.status, revokedAt: a.revokedAt, expiresAt: a.expiresAt})
           : (colCheck.allowed ? makeQrCard({label: 'رابط قالب نظيف لزميل (QR)', url: colleagueUrl, copyLabel: 'نسخ رابط الزميل'}) : alertBox(colCheck.messageAr, 'warn')));
@@ -2097,6 +2203,7 @@
             missingPostCount: rem.missingPostCount,
             unitAr: rem.deltaUnitAr || 'نقطة مئوية',
           });
+          polishDeltaGaugeSvg(deltaBox);
         }
         return h('div', {class: 'wisaa-subcard'},
           h('strong', {}, p.title), ' ', h('span', {class: 'wisaa-badge'}, stLabel),

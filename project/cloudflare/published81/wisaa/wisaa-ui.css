@@ -680,6 +680,19 @@ html[data-theme="dark"] .wisaa-btn-dark:disabled {
 }
 .wisaa-textarea,
 .wisaa-body .wisaa-textarea { min-block-size: 96px; resize: vertical; line-height: 1.7; }
+.wisaa-textarea.wisaa-share-invite-ta,
+.wisaa-body .wisaa-textarea.wisaa-share-invite-ta {
+  min-block-size: 116px;
+  line-height: 1.65;
+  overflow-y: auto;
+}
+.wchart-delta-svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
 
 .wisaa-body select.wisaa-input,
 .wisaa-body select.wisaa-select,
