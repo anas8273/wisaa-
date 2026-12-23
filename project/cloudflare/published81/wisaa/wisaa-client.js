@@ -763,10 +763,7 @@
       }
       const entries = Object.entries(val).filter(([, v]) => v !== null && v !== undefined && v !== '');
       if (!entries.length) return '';
-      return entries.slice(0, 8).map(([k, v]) => {
-        const rhs = Array.isArray(v) ? formatAnswerKeyValueAr(v, depth + 1) : formatAnswerKeyValueAr(v, depth + 1);
-        return k + ' ← ' + rhs;
-      }).join(' · ');
+      return entries.slice(0, 8).map(([k, v]) => k + ' ← ' + formatAnswerKeyValueAr(v, depth + 1)).join(' · ');
     }
     return String(val);
   }
@@ -801,34 +798,18 @@
     svg.setAttribute('direction', 'ltr');
     const texts = svg.querySelectorAll('text');
     const rects = svg.querySelectorAll('rect');
-    const trackX = 88;
-    const trackW = 248;
+    const trackX = 88, trackW = 248;
     for (let row = 0; row < 2; row++) {
-      const bg = rects[row * 2];
-      const fg = rects[row * 2 + 1];
-      const lbl = texts[row * 2];
-      const val = texts[row * 2 + 1];
+      const bg = rects[row * 2], fg = rects[row * 2 + 1], lbl = texts[row * 2], val = texts[row * 2 + 1];
       if (bg && fg) {
         const oldW = Number(bg.getAttribute('width')) || 240;
         const fgW = Number(fg.getAttribute('width')) || 4;
         const ratio = Math.max(0, Math.min(1, fgW / oldW));
-        bg.setAttribute('x', String(trackX));
-        bg.setAttribute('width', String(trackW));
-        fg.setAttribute('x', String(trackX));
-        fg.setAttribute('width', Math.max(4, ratio * trackW).toFixed(1));
+        bg.setAttribute('x', String(trackX)); bg.setAttribute('width', String(trackW));
+        fg.setAttribute('x', String(trackX)); fg.setAttribute('width', Math.max(4, ratio * trackW).toFixed(1));
       }
-      if (lbl) {
-        lbl.setAttribute('x', String(trackX - 12));
-        lbl.setAttribute('text-anchor', 'end');
-        lbl.setAttribute('direction', 'ltr');
-        lbl.setAttribute('unicode-bidi', 'plaintext');
-      }
-      if (val) {
-        val.setAttribute('x', String(trackX + trackW + 14));
-        val.setAttribute('text-anchor', 'start');
-        val.setAttribute('direction', 'ltr');
-        val.setAttribute('unicode-bidi', 'plaintext');
-      }
+      if (lbl) { lbl.setAttribute('x', String(trackX - 12)); lbl.setAttribute('text-anchor', 'end'); lbl.setAttribute('direction', 'ltr'); lbl.setAttribute('unicode-bidi', 'plaintext'); }
+      if (val) { val.setAttribute('x', String(trackX + trackW + 14)); val.setAttribute('text-anchor', 'start'); val.setAttribute('direction', 'ltr'); val.setAttribute('unicode-bidi', 'plaintext'); }
     }
   }
 
@@ -1490,8 +1471,7 @@
       const inviteTa = h('textarea', {class: 'wisaa-textarea wisaa-share-invite-ta', rows: '5', 'aria-label': 'نص الدعوة القابل للمراجعة'});
       const autoFitInviteTa = () => {
         inviteTa.style.height = 'auto';
-        const targetH = Math.max(116, (inviteTa.scrollHeight || 0) + 6);
-        inviteTa.style.height = targetH + 'px';
+        inviteTa.style.height = Math.max(116, (inviteTa.scrollHeight || 0) + 6) + 'px';
       };
       inviteTa.addEventListener('input', autoFitInviteTa);
       const shareStatus = h('div', {'aria-live': 'polite'});
@@ -1590,21 +1570,32 @@
       busy(btn, true);
       let r;
       try {
-        r = await api('/api/wisaa/forms/export-package', {method: 'POST', body: {title: valOrSample('studio-topic'), subject: valOrSample('studio-grade-subject'), questions: parsedItems}});
+        r = await api('/api/wisaa/forms/export-package?format=json', {method: 'POST', body: {title: valOrSample('studio-topic'), subject: valOrSample('studio-grade-subject'), questions: parsedItems, preview: true, mode: 'preview', includeKey: true}});
       } finally {
         busy(btn, false);
       }
       if (!r.ok) return show('studio-saved-out', fail(r));
       const m = r.data.manifest;
+      const approvalHash = r.data.approvalHash || r.data.approvalToken || m?.approvalHash || '';
+      const questionsVersion = r.data.questionsVersion || m?.questionsVersion || '';
       const pi = m.pointsImpact || {};
       const cap = m.capabilitySummary;
       const kb = cap && cap.docxBytes ? Math.max(1, Math.round(cap.docxBytes / 1024)) : null;
-      const needsChoice = Boolean(m.teacherDecisionRequired || (m.counts?.excludedWithNotice || 0) > 0 || (m.counts?.convertedWithReview || 0) > 0);
+      const needsChoice = Boolean(r.data.approvalRequired || m.teacherDecisionRequired || (m.counts?.excludedWithNotice || 0) > 0 || (m.counts?.convertedWithReview || 0) > 0);
       let chosenMode = needsChoice ? '' : 'full_direct';
+      const formsErrBox = h('div', {'aria-live': 'polite'});
 
       const msBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', id: 'studio-forms-dl-zip', disabled: needsChoice, onclick: async () => {
-        const z = await api('/api/wisaa/forms/export-package?format=zip', {method: 'POST', raw: true, body: {title: valOrSample('studio-topic'), subject: valOrSample('studio-grade-subject'), questions: parsedItems, teacherChoice: chosenMode}});
-        if (z.ok) download(z.blob, m.partialExport ? 'wisaa-forms-partial-package.zip' : 'wisaa-forms-package.zip');
+        show(formsErrBox);
+        const bodyOut = {title: valOrSample('studio-topic'), subject: valOrSample('studio-grade-subject'), questions: parsedItems, teacherChoice: chosenMode, includeKey: true};
+        if (approvalHash) bodyOut.approvalHash = approvalHash;
+        if (questionsVersion) bodyOut.questionsVersion = questionsVersion;
+        const z = await api('/api/wisaa/forms/export-package?format=zip', {method: 'POST', raw: true, body: bodyOut});
+        if (!z.ok) {
+          show(formsErrBox, z.status === 409 ? alertBox('تغيّرت الأسئلة أو أثر الاستبعاد بعد المعاينة (409) — أعد فتح المعاينة لتجديد رمز الموافقة.', 'warn') : fail(z));
+          return;
+        }
+        download(z.blob, m.partialExport ? 'wisaa-forms-partial-package.zip' : 'wisaa-forms-package.zip');
       }}, m.partialExport ? 'تنزيل حزمة Microsoft Forms (تصدير جزئي — Word + Manifest)' : 'تنزيل حزمة Microsoft Forms (Word + Manifest JSON)');
 
       const gsBtn = h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-ghost', id: 'studio-forms-dl-gs', disabled: needsChoice, onclick: async ev => {
@@ -1674,6 +1665,7 @@
         m.itemIds ? h('p', {class: 'wisaa-muted'}, 'معرّفات البنود — مباشر: [' + (m.itemIds.direct || []).join('، ') + '] | بمراجعة: [' + (m.itemIds.converted || []).join('، ') + '] | مستبعد: [' + (m.itemIds.excluded || []).join('، ') + ']') : null,
         (m.excludedWithNotice || []).length ? h('ul', {class: 'wisaa-list-compact'}, m.excludedWithNotice.map(ex => h('li', {}, ex.questionId + ' [' + ex.typeNameAr + ' · ' + arNum(ex.points) + ' درجة]: ' + (ex.equivalentAlternativeAr || ex.conversionNoteAr)))) : null,
         choiceBox,
+        formsErrBox,
         h('div', {class: 'wisaa-actions-row wisaa-mt'}, wisaaAltBtn, msBtn, gsBtn, copyQsBtn, mapCsvBtn));
     });
     async function loadBankQuestions() {
@@ -1718,21 +1710,170 @@
           h('option', {value: 'regrade_all'}, 'إعادة تصحيح التسليمات المتأثرة (مع حفظ الدرجات اليدوية)'),
           h('option', {value: 'keep_historical'}, 'حفظ الدرجات التاريخية وتحديث المفتاح للمستقبل فقط'));
         const rsnInp = h('input', {class: 'wisaa-input', placeholder: 'سبب تصحيح المفتاح (5 أحرف على الأقل)'});
+        const rkPreviewBox = h('div', {'aria-live': 'polite'});
         const rkOut = h('div', {'aria-live': 'polite'});
+        let pendingPreview = null;
+
+        async function runRollback(rekeyId, btnEl) {
+          if (btnEl) busy(btnEl, true);
+          let rb;
+          try {
+            rb = await api('/api/wisaa/assessments/' + encodeURIComponent(a.id) + '/rekey/rollback', {
+              method: 'POST',
+              body: {rekeyId: rekeyId || undefined, reason: 'استرجاع المعلم لتعديل المفتاح'},
+            });
+          } finally {
+            if (btnEl) busy(btnEl, false);
+          }
+          if (!rb.ok) {
+            return show(rkOut, rb.status === 409 ? alertBox('تم استرجاع هذا التعديل سابقًا بالفعل — لا توجد تعديلات مكررة.', 'warn') : fail(rb));
+          }
+          const d = rb.data || {};
+          if (btnEl) btnEl.disabled = true;
+          show(rkOut, alertBox(
+            'تم الاسترجاع بنجاح ✓ — أُعيدت درجات ' + arNum(d.restoredCount ?? 0) + ' طالبًا متأثرًا، وبقي ' + arNum(d.unaffectedCount ?? 0) + ' غير متأثر دون أي مساس (المفتاح المسترجع: ' + String(d.restoredKey ?? '—') + ' · الإصدار v' + arNum(d.assessmentVersion ?? a.version ?? 1) + ').',
+            'ok'
+          ));
+        }
+
+        function renderRekeyPreview(pv) {
+          pendingPreview = pv;
+          const net = Number(pv.netDelta ?? ((Number(pv.totalIncrease || 0)) - (Number(pv.totalDecrease || 0))));
+          const netStr = (net > 0 ? '+' : '') + String(net);
+          const rows = Array.isArray(pv.affectedSubmissions) ? pv.affectedSubmissions : [];
+          show(rkPreviewBox,
+            h('div', {class: 'wisaa-subcard wisaa-rekey-preview', 'data-rekey-preview-card': '1', role: 'region', 'aria-label': 'معاينة أثر تصحيح المفتاح قبل الاعتماد'},
+              h('strong', {}, 'معاينة الأثر قبل الاعتماد (دون أي حفظ بعد — 0 تعديلات على الدرجات)'),
+              h('div', {class: 'wisaa-chips-row wisaa-mt'},
+                h('span', {class: 'wisaa-badge'}, 'إجمالي التسليمات: ' + arNum(pv.totalSubmissions ?? 0)),
+                h('span', {class: 'wisaa-badge wisaa-badge--amber'}, 'المتأثرون: ' + arNum(pv.affectedCount ?? 0)),
+                h('span', {class: 'wisaa-badge wisaa-badge--emerald'}, 'ارتفاع: ' + arNum(pv.increasedCount ?? 0) + ' (+' + arNum(pv.totalIncrease ?? 0) + ')'),
+                h('span', {class: 'wisaa-badge wisaa-badge--amber'}, 'انخفاض: ' + arNum(pv.decreasedCount ?? 0) + ' (-' + arNum(pv.totalDecrease ?? 0) + ')'),
+                h('span', {class: 'wisaa-badge wisaa-badge--teal'}, 'صافي الفرق: ', bdiCode(netStr, 'w-ltr-iso')),
+                h('span', {class: 'wisaa-badge'}, 'غير المتأثرين: ' + arNum(pv.unaffectedCount ?? 0))),
+              rows.length ? h('div', {class: 'wisaa-table-wrap wisaa-mt'},
+                h('table', {class: 'wisaa-table'},
+                  h('thead', {}, h('tr', {}, h('th', {}, 'الطالب'), h('th', {}, 'قبل'), h('th', {}, 'بعد'), h('th', {}, 'الفرق'))),
+                  h('tbody', {}, rows.slice(0, 20).map(r => {
+                    const dl = Number(r.delta ?? (Number(r.recomputedEarned || 0) - Number(r.previousEarned || 0)));
+                    return h('tr', {},
+                      h('td', {}, r.studentName || r.submissionId || '—'),
+                      h('td', {}, arNum(r.previousEarned)),
+                      h('td', {}, arNum(r.recomputedEarned)),
+                      h('td', {}, bdiCode((dl > 0 ? '+' : '') + String(dl), 'w-ltr-iso')));
+                  })))) : h('p', {class: 'wisaa-muted wisaa-mt'}, 'لا توجد درجات متأثرة بهذا التغيير.'),
+              h('div', {class: 'wisaa-actions-row wisaa-mt'},
+                h('button', {
+                  type: 'button',
+                  class: 'wisaa-btn wisaa-btn-primary',
+                  'data-rekey-approve': '1',
+                  onclick: async ev => {
+                    const rsn = rsnInp.value.trim();
+                    if (rsn.length < 5) {
+                      show(rkOut, alertBox('اكتب سبب تصحيح المفتاح (٥ أحرف على الأقل) لحفظه في سجل التدقيق.', 'warn'));
+                      rsnInp.focus();
+                      return;
+                    }
+                    const btn = ev.currentTarget;
+                    busy(btn, true);
+                    let rr;
+                    try {
+                      rr = await api('/api/wisaa/assessments/' + encodeURIComponent(a.id) + '/rekey', {
+                        method: 'POST',
+                        body: {
+                          questionId: qIdInp.value.trim(),
+                          newAnswerKey: keyInp.value.trim(),
+                          policy: polSel.value,
+                          reason: rsn,
+                          previewHash: pendingPreview?.previewHash || undefined,
+                        },
+                      });
+                    } finally {
+                      busy(btn, false);
+                    }
+                    if (!rr.ok) {
+                      show(rkOut, rr.status === 409 ? alertBox('تغيّرت التسليمات بعد المعاينة (409) — أعد معاينة الأثر قبل الاعتماد.', 'warn') : fail(rr));
+                      return;
+                    }
+                    pendingPreview = null;
+                    show(rkPreviewBox);
+                    const rd = rr.data || {};
+                    const rbBtn = h('button', {
+                      type: 'button',
+                      class: 'wisaa-btn wisaa-btn-secondary',
+                      'data-rekey-rollback': '1',
+                      onclick: e2 => runRollback(rd.rekeyId, e2.currentTarget),
+                    }, 'استرجاع التعديل (Rollback)');
+                    show(rkOut,
+                      alertBox((rd.noteAr || 'تم اعتماد تصحيح المفتاح وحفظ سجل التدقيق.') + (rd.rekeyId ? (' · معرّف التدقيق: ' + rd.rekeyId) : ''), 'ok'),
+                      h('div', {class: 'wisaa-actions-row wisaa-mt'}, rbBtn));
+                  },
+                }, 'اعتماد تصحيح المفتاح وحفظ سجل التدقيق'),
+                h('button', {
+                  type: 'button',
+                  class: 'wisaa-btn wisaa-btn-ghost',
+                  'data-rekey-cancel': '1',
+                  onclick: () => {
+                    pendingPreview = null;
+                    show(rkPreviewBox);
+                    show(rkOut, alertBox('تم إلغاء تصحيح المفتاح — بقيت جميع الدرجات (' + arNum(pv.totalSubmissions ?? 0) + ') دون أي تغيير.', 'ok'));
+                  },
+                }, 'إلغاء (بدون حفظ)'))));
+        }
+
         const rkBox = h('details', {class: 'wisaa-details'},
-          h('summary', {}, 'تصحيح مفتاح سؤال وتتبع الأثر (v' + (a.version || 1) + ')'),
-          h('div', {class: 'wisaa-form-grid'}, h('label', {}, 'معرّف السؤال', qIdInp), h('label', {}, 'المفتاح المصحّح', keyInp), h('label', {class: 'wisaa-field-full'}, 'سياسة الأثر', polSel), h('label', {class: 'wisaa-field-full'}, 'السبب', rsnInp)),
-          h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: async e => {
-            const btn = e.currentTarget;
-            busy(btn, true);
-            let rr;
-            try {
-              rr = await api('/api/wisaa/assessments/' + encodeURIComponent(a.id) + '/rekey', {method: 'POST', body: {questionId: qIdInp.value, newAnswerKey: keyInp.value, policy: polSel.value, reason: rsnInp.value}});
-            } finally {
-              busy(btn, false);
-            }
-            show(rkOut, rr.ok ? alertBox(rr.data.noteAr, 'ok') : fail(rr));
-          }}, 'تطبيق تصحيح المفتاح'),
+          h('summary', {}, 'تصحيح مفتاح سؤال (معاينة الأثر → اعتماد + تدقيق → استرجاع) (v' + (a.version || 1) + ')'),
+          h('div', {class: 'wisaa-form-grid'}, h('label', {}, 'معرّف السؤال', qIdInp), h('label', {}, 'المفتاح المصحّح', keyInp), h('label', {class: 'wisaa-field-full'}, 'سياسة الأثر', polSel), h('label', {class: 'wisaa-field-full'}, 'السبب (لسجل التدقيق)', rsnInp)),
+          h('div', {class: 'wisaa-actions-row wisaa-mt'},
+            h('button', {
+              type: 'button',
+              class: 'wisaa-btn wisaa-btn-secondary',
+              'data-rekey-preview': '1',
+              onclick: async e => {
+                const btn = e.currentTarget;
+                if (!qIdInp.value.trim() || !keyInp.value.trim()) {
+                  return show(rkOut, alertBox('أدخل معرّف السؤال والمفتاح المصحّح أولًا لمعاينة الأثر.', 'warn'));
+                }
+                busy(btn, true);
+                show(rkOut);
+                let pr;
+                try {
+                  pr = await api('/api/wisaa/assessments/' + encodeURIComponent(a.id) + '/rekey/preview', {
+                    method: 'POST',
+                    body: {questionId: qIdInp.value.trim(), newAnswerKey: keyInp.value.trim(), policy: polSel.value},
+                  });
+                } finally {
+                  busy(btn, false);
+                }
+                if (!pr.ok) return show(rkOut, fail(pr));
+                renderRekeyPreview(pr.data || {});
+              },
+            }, 'معاينة الأثر قبل الاعتماد'),
+            h('button', {
+              type: 'button',
+              class: 'wisaa-btn wisaa-btn-ghost',
+              'data-rekey-history': '1',
+              onclick: async e => {
+                const btn = e.currentTarget;
+                busy(btn, true);
+                let hr;
+                try {
+                  hr = await api('/api/wisaa/assessments/' + encodeURIComponent(a.id) + '/rekey/history');
+                } finally {
+                  busy(btn, false);
+                }
+                if (!hr.ok) return show(rkOut, fail(hr));
+                const hist = Array.isArray(hr.data?.rekeyHistory) ? hr.data.rekeyHistory : [];
+                if (!hist.length) return show(rkOut, h('p', {class: 'wisaa-muted'}, 'لا توجد تعديلات مفاتيح مسجلة لهذا الاختبار بعد.'));
+                show(rkOut, h('div', {class: 'wisaa-stack wisaa-mt'}, hist.slice().reverse().map(entry =>
+                  h('div', {class: 'wisaa-subcard'},
+                    h('strong', {}, 'السؤال ' + (entry.questionId || '—') + ' (v' + arNum(entry.version || 1) + ')'), ' ',
+                    entry.rolledBack ? h('span', {class: 'wisaa-badge'}, 'تم الاسترجاع') : h('span', {class: 'wisaa-badge wisaa-badge--emerald'}, 'مطبّق'),
+                    h('p', {class: 'wisaa-muted'}, 'السبب: ' + (entry.reason || '—')),
+                    !entry.rolledBack && entry.rekeyId ? h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', 'data-rekey-rollback': '1', onclick: ev => runRollback(entry.rekeyId, ev.currentTarget)}, 'استرجاع هذا التعديل') : null))));
+              },
+            }, 'سجل تعديلات المفاتيح')),
+          rkPreviewBox,
           rkOut);
         const varSel = h('select', {class: 'wisaa-input', 'aria-label': 'اختر النموذج للمطابقة'},
           h('option', {value: '0'}, 'النموذج أ'),
@@ -2046,7 +2187,59 @@
       window.WisaaOmrStudio?.renderAmbiguityResolver?.('omr-resolve-box', r.data, letters, {formCode});
       window.WisaaOmrStudio?.renderBatchQueue?.('omr-batch-box');
     }
-    $('omr-read-btn')?.addEventListener('click', e => runOmrScan($('omr-file')?.files?.[0], e.currentTarget));
+    const omrFileEl = $('omr-file');
+    if (omrFileEl) omrFileEl.multiple = true;
+    async function runOmrBatchScan(fileList, triggerBtn) {
+      const files = Array.from(fileList || []).filter(Boolean);
+      if (!files.length) return show('omr-out', alertBox('اختر صورة ورقة أو عدة أوراق (دفعة واحدة) أو التقط بالكاميرا أولًا.'));
+      if (files.length === 1) return runOmrScan(files[0], triggerBtn);
+      const n = Number($('omr-count').value);
+      const letters = [...valOrSample('omr-key').replace(/\s/g, '')].slice(0, n);
+      if (letters.length !== n) return show('omr-out', alertBox('المفتاح يجب أن يحوي ' + arNum(n) + ' حرفًا.'));
+      const formCode = $('omr-form-code')?.value || 'أ';
+      const targetFormId = 'FORM-' + formCode;
+      busy(triggerBtn, true);
+      show('omr-resolve-box');
+      let readyCnt = 0, reviewCnt = 0, dupCnt = 0, errCnt = 0;
+      const reviewQueue = [];
+      try {
+        for (let i = 0; i < files.length; i++) {
+          show('omr-out', h('p', {class: 'wisaa-muted'}, 'جارٍ قراءة الورقة ' + arNum(i + 1) + ' من ' + arNum(files.length) + '…'));
+          try {
+            const pngBase64 = await imageToPng(files[i]);
+            const r = await api('/api/wisaa/omr/read', {method: 'POST', body: {pngBase64, questionCount: n, writtenItems: [{id: 'w1', maxPoints: 10}], formIdByCode: {'أ': 'FORM-أ', 'ب': 'FORM-ب', 'ج': 'FORM-ج', 'د': 'FORM-د'}, persist: $('omr-persist').checked,
+              answerKey: {formId: targetFormId, answerKey: letters.map((l, qi) => ({slot: qi + 1, questionId: 'q' + (qi + 1), correctSlotLetter: l, points: 1}))}}});
+            if (!r.ok) { errCnt++; continue; }
+            if (r.data.duplicate) dupCnt++;
+            const g = r.data.graded || {};
+            if (g.status === 'ready_for_approval' && !(g.needsReview || []).length) {
+              readyCnt++;
+              window.WisaaOmrStudio?.addSheetToBatch?.({
+                fingerprint: r.data.fingerprint || (files[i].name + '_' + i),
+                studentLabel: files[i].name.replace(/\.[^.]+$/, ''),
+                formCode,
+                earned: g.totalEarned ?? 0,
+                possible: g.totalPossible ?? n,
+              });
+            } else {
+              reviewCnt++;
+              reviewQueue.push({name: files[i].name, data: r.data, count: (g.needsReview || []).length});
+            }
+          } catch { errCnt++; }
+        }
+      } finally {
+        busy(triggerBtn, false);
+      }
+      show('omr-out',
+        alertBox('انتهى مسح الدفعة (' + arNum(files.length) + ' ورقة): جاهزة للاعتماد ' + arNum(readyCnt) + ' · محالة للمراجعة اليدوية ' + arNum(reviewCnt) + (dupCnt ? ' · مكررة ' + arNum(dupCnt) : '') + (errCnt ? ' · تعذّرت ' + arNum(errCnt) : '') + ' — لم تُعتمد أي ورقة بها تظليل ملتبس تلقائيًا.', reviewCnt > 0 || errCnt > 0 ? 'warn' : 'ok'),
+        reviewQueue.length ? h('div', {class: 'wisaa-stack wisaa-mt'}, reviewQueue.map((rq, idx) =>
+          h('div', {class: 'wisaa-actions-row'},
+            h('span', {class: 'wisaa-badge wisaa-badge--amber'}, rq.name + ' (' + arNum(rq.count) + ' موضع للمراجعة)'),
+            h('button', {type: 'button', class: 'wisaa-btn wisaa-btn-secondary', onclick: () => window.WisaaOmrStudio?.renderAmbiguityResolver?.('omr-resolve-box', rq.data, letters, {formCode})}, 'مراجعة الورقة #' + arNum(idx + 1))))) : null);
+      if (reviewQueue.length) window.WisaaOmrStudio?.renderAmbiguityResolver?.('omr-resolve-box', reviewQueue[0].data, letters, {formCode});
+      window.WisaaOmrStudio?.renderBatchQueue?.('omr-batch-box');
+    }
+    $('omr-read-btn')?.addEventListener('click', e => runOmrBatchScan($('omr-file')?.files, e.currentTarget));
     $('omr-cam-btn')?.addEventListener('click', e => {
       const btn = e.currentTarget;
       if (!window.WisaaOmrStudio?.openCameraModal) {
@@ -2177,7 +2370,11 @@
       d.persisted ? h('p', {class: 'wisaa-muted'}, d.persisted.reimport ? 'الملف نفسه مستورد سابقًا؛ لم يتكرر.' : 'حُفظ الاستيراد.') : null];
   }
   if (page === 'analytics') {
+    let plansInFlight = null;
     async function loadSavedPlans() {
+      if (plansInFlight) return plansInFlight;
+      plansInFlight = (async () => {
+      try {
       const r = await api('/api/wisaa/plans');
       if (!r.ok) return show('plans-list-out', r.status === 401 ? h('p', {class: 'wisaa-muted'}, 'سجّل الدخول كمعلم لعرض خططك العلاجية وإعادة القياس.') : fail(r));
       const list = r.data.plans || [];
@@ -2250,6 +2447,11 @@
             }}, 'احسب فرق القياس البعدي')),
           msgBox);
       }) : [h('p', {class: 'wisaa-muted'}, 'لا توجد خطط علاجية محفوظة بعد؛ حلّل النتائج واضغط «بناء الحزمة المتصلة».')]);
+      } finally {
+        plansInFlight = null;
+      }
+      })();
+      return plansInFlight;
     }
     $('plans-refresh-btn')?.addEventListener('click', loadSavedPlans);
     accountReady.then(() => { if (me) loadSavedPlans(); });

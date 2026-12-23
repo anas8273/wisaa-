@@ -2409,3 +2409,121 @@ html[data-theme="dark"] .wh-qr-preset {
   .wh-mode-pill, .wh-count-pill { padding: 6px 6px; font-size: 0.76rem; text-align: center; }
   .wh-qr-link { margin-inline-start: 0; inline-size: 100%; justify-content: center; }
 }
+
+/* ==========================================================================
+   V7-Final /wisaa/home Editable Pre-Generation Intent Summary & Conflict Card
+   ========================================================================== */
+.wh-intent-conflict {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #d97706;
+  background: #fffbeb;
+  color: #78350f;
+}
+html[data-theme="dark"] .wh-intent-conflict {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+.wh-ic-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+.wh-ic-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wh-ic-choice {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+
+.wh-intent-summary {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--wisaa-border-strong, rgba(10, 22, 40, 0.16));
+  background: var(--wisaa-surface, #ffffff);
+  min-inline-size: 0;
+}
+html[data-theme="dark"] .wh-intent-summary {
+  background: #111c33;
+  border-color: rgba(148, 163, 184, 0.28);
+}
+.wh-is-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.wh-is-head strong {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--wisaa-text, #0a1628);
+}
+html[data-theme="dark"] .wh-is-head strong { color: #f8fafc; }
+.wh-is-iso-note {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+html[data-theme="dark"] .wh-is-iso-note {
+  background: rgba(16, 185, 129, 0.18);
+  color: #a7f3d0;
+  border-color: rgba(52, 211, 153, 0.4);
+}
+.wh-is-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 10px;
+  min-inline-size: 0;
+}
+.wh-is-field {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+}
+.wh-is-lbl {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--wisaa-text-muted, #475569);
+}
+html[data-theme="dark"] .wh-is-lbl { color: #cbd5e1; }
+.wh-is-ctrl {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+}
+.wh-is-ed-warn {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+html[data-theme="dark"] .wh-is-ed-warn {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fde68a;
+}
+@media (max-width: 900px) {
+  .wh-is-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .wh-is-grid { grid-template-columns: minmax(0, 1fr); }
+}

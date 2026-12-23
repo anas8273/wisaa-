@@ -20,6 +20,9 @@ var LONG_TYPES = ["essay", "guided_writing", "rewrite"];
 var SAFE_IMG_RE = /^(?:\/[A-Za-z0-9/_.-]+|data:image\/(?:png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+|https:\/\/[^\s"'<>]+)$/i;
 var SAFE_LOGO_RE = /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+$/;
 var SAFE_LINK_RE = /^(?:https:\/\/[^\s"'<>]+|\/[A-Za-z0-9/_?.=&%#-]*)$/i;
+var AUDIO_LOCAL_HOST_RE = /^(?:localhost|.*\.localhost|0\.0\.0\.0|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}|.*\.local|.*\.internal|.*\.test|.*\.invalid|.*\.example)$/i;
+var AUDIO_FORBIDDEN_RE = /(?:^|[?&#/])(transcript|script|audio_text|ttstext|tts_text|answerkey|answer_key|correctoption|correct_option|correctindex|withkey|with_key|keyonly|key_only|teacherkey|teacher_key|modelanswer|model_answer|solution|rubric|email|phone|password|secret|token|csrf|session)(?:[=&/]|$)/i;
+var BLOOM_KEYS = ["remember", "understand", "apply", "analyze"];
 var S_GOV1 = "المملكة العربية السعودية", S_GOV2 = "";
 var AR_EN_FORM = { "أ": "A", "ب": "B", "ج": "C", "د": "D", "هـ": "E", "و": "F" };
 var EN_AR_FORM = { A: "أ", B: "ب", C: "ج", D: "د", E: "هـ", F: "و" };
@@ -618,6 +621,24 @@ function appendSciInnerDom(target, val) {
   }
   if (last < s.length) target.appendChild(document.createTextNode(s.slice(last)));
 }
+function appendFallbackFractionNodes(parent, str) {
+  var re = /([0-9٠-٩]+)\s*\/\s*([0-9٠-٩]+)/g;
+  var last = 0, m, hit = false;
+  while ((m = re.exec(str)) !== null) {
+    hit = true;
+    if (m.index > last) parent.appendChild(document.createTextNode(str.slice(last, m.index)));
+    var wrap = el("bdi", "w-math w-fexpr");
+    wrap.setAttribute("dir", "ltr");
+    var frac = el("span", "w-frac");
+    frac.appendChild(el("span", "w-num", m[1]));
+    frac.appendChild(el("span", "w-den", m[2]));
+    wrap.appendChild(frac);
+    parent.appendChild(wrap);
+    last = m.index + m[0].length;
+  }
+  if (!hit) { parent.appendChild(document.createTextNode(str)); return; }
+  if (last < str.length) parent.appendChild(document.createTextNode(str.slice(last)));
+}
 function appendMathPlain(parent, str, ltrPara) {
   if (!str) return;
   if (ltrPara && !/\[\s*\[/.test(str)) {
@@ -632,7 +653,7 @@ function appendMathPlain(parent, str, ltrPara) {
     if (typeof window !== "undefined" && window.WisaaMath && window.WisaaMath.appendMathNodes) {
       window.WisaaMath.appendMathNodes(parent, str, true);
     } else {
-      parent.appendChild(document.createTextNode(str));
+      appendFallbackFractionNodes(parent, str);
     }
     return;
   }
@@ -644,7 +665,7 @@ function appendMathPlain(parent, str, ltrPara) {
       if (sm.index > lastS) {
         var pre = str.slice(lastS, sm.index);
         if (typeof window !== "undefined" && window.WisaaMath && window.WisaaMath.appendMathNodes) window.WisaaMath.appendMathNodes(parent, pre, false);
-        else parent.appendChild(document.createTextNode(pre));
+        else appendFallbackFractionNodes(parent, pre);
       }
       var sbdi = document.createElement("bdi");
       sbdi.className = "w-math w-sci";
@@ -657,7 +678,7 @@ function appendMathPlain(parent, str, ltrPara) {
       if (lastS < str.length) {
         var tail = str.slice(lastS);
         if (typeof window !== "undefined" && window.WisaaMath && window.WisaaMath.appendMathNodes) window.WisaaMath.appendMathNodes(parent, tail, false);
-        else parent.appendChild(document.createTextNode(tail));
+        else appendFallbackFractionNodes(parent, tail);
       }
       return;
     }
@@ -665,7 +686,7 @@ function appendMathPlain(parent, str, ltrPara) {
   if (typeof window !== "undefined" && window.WisaaMath && window.WisaaMath.appendMathNodes) {
     window.WisaaMath.appendMathNodes(parent, str, ltrPara);
   } else {
-    parent.appendChild(document.createTextNode(str));
+    appendFallbackFractionNodes(parent, str);
   }
 }
 function appendMathNodes(parent, text, ltrPara) {
@@ -1141,12 +1162,306 @@ function renderQuestion(q, i, o) {
   }
   return box;
 }
+function isBoolTrue(v) {
+  return v === true || v === "1" || v === 1 || v === "true";
+}
+function normalizeTurnOverStyle(v) {
+  if (v === false) return "none";
+  var raw = String(v == null ? "" : v).trim();
+  var s = raw.toLowerCase();
+  if (s === "auto" || s === "ar_arrow" || s === "ar_flip" || s === "en_turnover" || s === "none") return s;
+  if (s === "off" || s === "false" || s === "بدون") return "none";
+  if (s === "flip" || raw.indexOf("اقلب") >= 0) return "ar_flip";
+  if (s === "arrow" || raw.indexOf("يتبع") >= 0) return "ar_arrow";
+  if (s === "en" || s.indexOf("turn over") >= 0 || s.indexOf("turnover") >= 0) return "en_turnover";
+  return "auto";
+}
+function resolveTurnOverMarker(style, isLtr) {
+  var st = normalizeTurnOverStyle(style);
+  if (st === "none") return { style: "none", text: "", isLtr: !!isLtr };
+  if (st === "ar_arrow") return { style: "ar_arrow", text: "يتبع ←", isLtr: false };
+  if (st === "ar_flip") return { style: "ar_flip", text: "اقلب الصفحة ←", isLtr: false };
+  if (st === "en_turnover") return { style: "en_turnover", text: "Turn over →", isLtr: true };
+  return isLtr
+    ? { style: "en_turnover", text: "Turn over →", isLtr: true }
+    : { style: "ar_arrow", text: "يتبع ←", isLtr: false };
+}
+function isPrivateOrLocalAudioHost(rawHost) {
+  var host = String(rawHost || "").trim().toLowerCase().replace(/\.+$/, "");
+  if (!host || AUDIO_LOCAL_HOST_RE.test(host)) return true;
+  var h = host.replace(/^\[|\]$/g, "").replace(/\.+$/, "");
+  if (h === "::1" || h === "::" || /^(?:0+:){1,7}0*1?$/.test(h) || /^fe[89ab][0-9a-f]:/.test(h) || /^f[cd][0-9a-f]{2}:/.test(h)) return true;
+  if (h.indexOf("::ffff:") === 0) {
+    var tail = h.slice(7).replace(/\.+$/, "");
+    if (AUDIO_LOCAL_HOST_RE.test(tail)) return true;
+    var hm = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(tail);
+    if (hm) {
+      var hi = parseInt(hm[1], 16), a = (hi >>> 8) & 255, b = hi & 255;
+      if (a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return true;
+    }
+  }
+  return host.indexOf(".") < 0;
+}
+function resolveSafePublicAudioUrl(rawUrl, publicOrigin) {
+  var s = String(rawUrl == null ? "" : rawUrl).trim();
+  if (!s || s.length > 512 || s.indexOf("//") === 0 || /^\s*(?:javascript|data|vbscript|file|blob):/i.test(s)) return "";
+  if (s.charAt(0) === "/") {
+    var orig = String(publicOrigin || (typeof location !== "undefined" && location.origin ? location.origin : "")).trim();
+    if (!orig || !/^https:\/\//i.test(orig)) return "";
+    try { s = new URL(s, orig).toString(); } catch (e) { return ""; }
+  }
+  var u;
+  try { u = new URL(s); } catch (e) { return ""; }
+  if (u.protocol !== "https:" || u.username || u.password || isPrivateOrLocalAudioHost(u.hostname)) return "";
+  var dec = s;
+  try { dec = decodeURIComponent(s); } catch (e) { /* keep raw */ }
+  if (AUDIO_FORBIDDEN_RE.test(s) || AUDIO_FORBIDDEN_RE.test(dec) || /@/.test((u.search || "") + (u.hash || ""))) return "";
+  return u.toString();
+}
+function collectAuthorizedAudioClips(items, opts, sheet, isKey) {
+  var o = opts || {};
+  var sh = sheet || {};
+  if (o.audioAuthorized === false || sh.audioAuthorized === false) return [];
+  var pubOrig = o.publicOrigin || sh.publicOrigin || (typeof location !== "undefined" && location.origin ? location.origin : "");
+  var sheetAuth = isBoolTrue(o.audioAuthorized) || isBoolTrue(o.audioSheetAuthorized) || isBoolTrue(sh.audioAuthorized);
+  var out = [], seen = {};
+  var pushClip = function(rawUrl, label, itemAuth) {
+    if (!isKey && !sheetAuth && !itemAuth) return;
+    var safe = resolveSafePublicAudioUrl(rawUrl, pubOrig);
+    if (!safe || seen[safe]) return;
+    seen[safe] = true;
+    out.push({ url: safe, label: stripInternalIds(String(label || "").trim()).slice(0, 120) });
+  };
+  if (o.audioUrl) pushClip(o.audioUrl, o.audioLabel || o.audioTitle || "", sheetAuth);
+  if (sh.audioUrl) pushClip(sh.audioUrl, sh.audioLabel || sh.audioTitle || "", sheetAuth);
+  if (sh.audio && typeof sh.audio === "object" && sh.audio.url && sh.audio.authorized !== false) {
+    pushClip(sh.audio.url, sh.audio.label || sh.audio.title || "", sheetAuth || isBoolTrue(sh.audio.authorized));
+  }
+  (Array.isArray(items) ? items : []).forEach(function(q) {
+    if (!q || typeof q !== "object") return;
+    if (q.audio && q.audio.authorized === false) return;
+    var u = q.audioUrl || (q.audio && q.audio.url) || "";
+    if (!u) return;
+    var lbl = q.audioLabel || (q.audio && (q.audio.label || q.audio.title)) || "";
+    var iAuth = isBoolTrue(q.audioAuthorized) || isBoolTrue(q.audio && q.audio.authorized);
+    pushClip(u, lbl, iAuth);
+  });
+  return out.slice(0, 3);
+}
+function buildAudioQrBoxEl(clips, isLtr) {
+  if (!Array.isArray(clips) || !clips.length) return null;
+  var frag = document.createDocumentFragment();
+  clips.forEach(function(clip, idx) {
+    var box = el("aside", "cp-audio-qr");
+    box.setAttribute("dir", isLtr ? "ltr" : "rtl");
+    box.setAttribute("data-audio-qr", "1");
+    box.setAttribute("aria-label", isLtr ? "Scan to Listen" : "امسح للاستماع");
+    var info = el("div", "cp-audio-qr-info");
+    info.appendChild(el("p", "cp-audio-qr-head", isLtr ? "Scan to Listen — Authorized Audio" : "امسح للاستماع — مقطع صوتي مأذون"));
+    var clipLbl = clip.label || (isLtr ? ("Listening Clip " + (idx + 1)) : ("المقطع الصوتي للاستماع (" + digits(idx + 1, "ar") + ")"));
+    info.appendChild(el("p", "cp-audio-qr-label", clipLbl));
+    var urlP = el("p", "cp-audio-qr-url w-ltr-iso", clip.url);
+    urlP.setAttribute("dir", "ltr");
+    info.appendChild(urlP);
+    info.appendChild(el("p", "cp-audio-qr-note", isLtr ? "Audio stream only — zero transcript or answer keys encoded." : "رابط صوتي فقط — خالٍ تمامًا من النص المسموع أو مفتاح الإجابة."));
+    var qrWrap = el("div", "cp-audio-qr-code");
+    qrWrap.appendChild(buildQrSvgEl(clip.url, 84, isLtr ? "Scan to Listen" : "امسح للاستماع"));
+    box.appendChild(info);
+    box.appendChild(qrWrap);
+    frag.appendChild(box);
+  });
+  return frag;
+}
+function normalizeBloomLevel(q) {
+  var raw = String((q && (q.bloom || q.bloomLevel || q.cognitiveLevel || q.cognitive_level || q.cognitive || q.dok)) || "").trim().toLowerCase();
+  if (raw) {
+    if (/^(remember|recall|knowledge|dok1|1|(?:ال)?(?:تذكر|معرفة|حفظ))/.test(raw)) return "remember";
+    if (/^(understand|comprehen|explain|dok2|2|(?:ال)?(?:فهم|استيعاب))/.test(raw)) return "understand";
+    if (/^(apply|application|use|solve|calculate|dok3|3|(?:ال)?تطبيق)/.test(raw)) return "apply";
+    if (/^(analy|evaluat|creat|synth|hots|higher|dok4|4|(?:ال)?(?:تحليل|تقويم|تركيب|استدلال)|عليا)/.test(raw)) return "analyze";
+  }
+  var t = String((q && q.type) || "").toLowerCase();
+  var stem = String((q && (q.stem || q.q)) || "");
+  var diff = String((q && q.difficulty) || "").toLowerCase();
+  if (LONG_TYPES.indexOf(t) >= 0 || t === "classification" || t === "reading_comprehension" || diff === "hard"
+    || /قارن|استنتج|حلّل|حلل|برهن|علّل|علل|ناقش|قيّم|أثبت|analyze|compare|evaluate|justify|infer/i.test(stem)) return "analyze";
+  if (t === "numeric" || t === "short_answer" || SEQ_TYPES.indexOf(t) >= 0
+    || /احسب|أوجد|حلّ|حل المعادلة|طبّق|ناتج|مساحة|حجم|وزن|calculate|solve|compute|apply|find the value/i.test(stem)) return "apply";
+  if (t === "true_false" || t === "tf" || t === "fill_blank" || MAP_TYPES.indexOf(t) >= 0 || diff === "medium"
+    || /فسّر|فسر|لماذا|اشرح|ما المقصود|يُعبّر|explain|describe|why|interpret|meaning/i.test(stem)) return "understand";
+  return "remember";
+}
+function hamiltonTenthsPct(values) {
+  var total = values.reduce(function(a, b) { return a + b; }, 0);
+  if (!(total > 0)) return values.map(function() { return 0; });
+  var raw = values.map(function(v) { return (v / total) * 1000; });
+  var floors = raw.map(Math.floor);
+  var rem = 1000 - floors.reduce(function(a, b) { return a + b; }, 0);
+  raw.map(function(v, i) { return [v - floors[i], i]; }).sort(function(a, b) { return b[0] - a[0]; }).forEach(function(pair) {
+    if (rem > 0) { floors[pair[1]] += 1; rem -= 1; }
+  });
+  return floors.map(function(x) { return x / 10; });
+}
+function computeSpecTable(items, explicitTotal, isLtr) {
+  var list = Array.isArray(items) ? items : [];
+  var ptInfo = resolveItemPoints(list, explicitTotal);
+  var pts = ptInfo.pts.slice();
+  if (pts.length && Math.abs(r2(pts.reduce(function(a, b) { return a + b; }, 0)) - ptInfo.total) >= 0.005) {
+    var diff = r2(ptInfo.total - pts.reduce(function(a, b) { return a + b; }, 0));
+    pts[pts.length - 1] = r2(Math.max(0, pts[pts.length - 1] + diff));
+  }
+  var byTopic = {}, order = [];
+  var totals = { remember: 0, understand: 0, apply: 0, analyze: 0, count: 0, weightPct: 0, points: 0 };
+  list.forEach(function(q, idx) {
+    var rawTopic = q && (q.unitAr || q.unitTitle || q.topic || q.unit || q.skillLabel || q.skill || q.skillId || q.s || q.sectionTitle);
+    var topic = stripInternalIds(String(rawTopic || "").trim()) || (isLtr ? "General" : "عام");
+    if (!byTopic[topic]) {
+      byTopic[topic] = { topic: topic, remember: 0, understand: 0, apply: 0, analyze: 0, count: 0, weightPct: 0, points: 0 };
+      order.push(topic);
+    }
+    var lvl = normalizeBloomLevel(q);
+    var p = Number(pts[idx]) || 0;
+    byTopic[topic][lvl] += 1;
+    byTopic[topic].count += 1;
+    byTopic[topic].points = r2(byTopic[topic].points + p);
+    totals[lvl] += 1;
+    totals.count += 1;
+    totals.points = r2(totals.points + p);
+  });
+  var rows = order.map(function(k) { return byTopic[k]; });
+  var wPcts = hamiltonTenthsPct(rows.map(function(r) { return r.points > 0 ? r.points : r.count; }));
+  rows.forEach(function(r, i) { r.weightPct = wPcts[i]; });
+  totals.weightPct = rows.length ? 100 : 0;
+  var bPcts = hamiltonTenthsPct(BLOOM_KEYS.map(function(k) { return totals[k]; }));
+  var bloomPct = { remember: bPcts[0], understand: bPcts[1], apply: bPcts[2], analyze: bPcts[3] };
+  return { rows: rows, totals: totals, bloomPct: bloomPct };
+}
+function buildSpecTableEl(items, opts, isLtr, mode, isInPlace) {
+  var spec = computeSpecTable(items, opts && opts.total, isLtr);
+  if (!spec.rows.length) return null;
+  var nm = numMode(mode, isLtr);
+  var fmtPct = function(v) { return digits(String(v), nm) + (isLtr ? "%" : "٪"); };
+  var wrap = el("section", "cp-spec-wrap" + (isInPlace ? " cp-spec-wrap--inplace" : ""));
+  wrap.setAttribute("dir", isLtr ? "ltr" : "rtl");
+  wrap.setAttribute("data-spec-table", "1");
+  wrap.appendChild(el("h3", "cp-spec-title", isLtr ? "Table of Specifications (Auto-Computed — Teacher Copy Only)" : "جدول المواصفات الوزاري (تلقائي — نسخة المعلم فقط)"));
+  var tbl = el("table", "cp-spec-table");
+  var thead = el("thead"), hr = el("tr");
+  (isLtr
+    ? ["Unit / Skill", "Remember", "Understand", "Apply", "Analyze", "Items", "Weight %", "Marks"]
+    : ["الوحدة / المهارة", "تذكر", "فهم", "تطبيق", "تحليل", "الفقرات", "الوزن ٪", "الدرجة"]
+  ).forEach(function(h) { hr.appendChild(el("th", "", h)); });
+  thead.appendChild(hr); tbl.appendChild(thead);
+  var tbody = el("tbody");
+  spec.rows.forEach(function(r) {
+    var tr = el("tr");
+    tr.appendChild(el("td", "cp-spec-topic", digits(r.topic, mode)));
+    tr.appendChild(el("td", "", digits(r.remember, nm)));
+    tr.appendChild(el("td", "", digits(r.understand, nm)));
+    tr.appendChild(el("td", "", digits(r.apply, nm)));
+    tr.appendChild(el("td", "", digits(r.analyze, nm)));
+    tr.appendChild(el("td", "", digits(r.count, nm)));
+    tr.appendChild(el("td", "", fmtPct(r.weightPct)));
+    tr.appendChild(el("td", "", digits(r.points, nm)));
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+  var tfoot = el("tfoot"), fr = el("tr");
+  fr.appendChild(el("td", "cp-spec-topic", isLtr ? "Total" : "المجموع الكلي"));
+  fr.appendChild(el("td", "", digits(spec.totals.remember, nm)));
+  fr.appendChild(el("td", "", digits(spec.totals.understand, nm)));
+  fr.appendChild(el("td", "", digits(spec.totals.apply, nm)));
+  fr.appendChild(el("td", "", digits(spec.totals.analyze, nm)));
+  fr.appendChild(el("td", "", digits(spec.totals.count, nm)));
+  fr.appendChild(el("td", "", fmtPct(spec.totals.weightPct)));
+  fr.appendChild(el("td", "", digits(spec.totals.points, nm)));
+  tfoot.appendChild(fr); tbl.appendChild(tfoot);
+  wrap.appendChild(tbl);
+  var bSummary = isLtr
+    ? ("Bloom Cognitive Mix: Remember " + fmtPct(spec.bloomPct.remember) + " · Understand " + fmtPct(spec.bloomPct.understand) + " · Apply " + fmtPct(spec.bloomPct.apply) + " · Analyze " + fmtPct(spec.bloomPct.analyze))
+    : ("توزيع مستويات بلوم: تذكر " + fmtPct(spec.bloomPct.remember) + " · فهم " + fmtPct(spec.bloomPct.understand) + " · تطبيق " + fmtPct(spec.bloomPct.apply) + " · تحليل " + fmtPct(spec.bloomPct.analyze));
+  wrap.appendChild(el("p", "cp-spec-summary", bSummary));
+  return wrap;
+}
+function buildEmbeddedOmrStripEl(items, formLabel, isLtr, mode, inPlaceKey) {
+  var lets = isLtr ? LETTERS_EN : LETTERS_AR;
+  var nm = numMode(mode, isLtr);
+  var eligible = [], excludedNos = [], maxOpts = 0;
+  (Array.isArray(items) ? items : []).forEach(function(q, idx) {
+    if (!isOmrEligible(q)) { excludedNos.push(idx + 1); return; }
+    var rawCnt = q.type === "true_false" ? Math.max(2, Array.isArray(q.options) && q.options.length ? q.options.length : 2) : q.options.length;
+    var cnt = Math.max(2, Math.min(6, rawCnt));
+    if (cnt > maxOpts) maxOpts = cnt;
+    eligible.push({ q: q, qNo: idx + 1, optCount: cnt });
+  });
+  var cols = eligible.length ? Math.max(4, Math.min(6, maxOpts)) : 4;
+  var groups = cols > 4 ? (eligible.length > 8 ? 2 : 1) : (eligible.length >= 25 ? 4 : eligible.length >= 13 ? 3 : eligible.length >= 6 ? 2 : 1);
+  var sec = el("section", "cp-omr-bottom");
+  sec.setAttribute("dir", isLtr ? "ltr" : "rtl");
+  sec.setAttribute("data-embedded-omr", "1");
+  sec.setAttribute("aria-label", isLtr ? "Embedded Compact OMR Bubble Strip" : "ورقة التظليل المدمجة OMR");
+  var head = el("div", "cp-omr-bottom-head");
+  head.appendChild(el("span", "cp-omr-bottom-title", isLtr ? "Compact OMR Answer Strip" : "ورقة التظليل المدمجة (OMR)"));
+  var meta = el("div", "cp-omr-bottom-meta");
+  var seat = el("span", "cp-omr-seat");
+  seat.appendChild(el("span", "", isLtr ? "Seat No.:" : "رقم الجلوس:"));
+  for (var sb = 0; sb < 5; sb++) seat.appendChild(el("span", "cp-omr-seat-box"));
+  meta.appendChild(seat);
+  var fCode = formLabel ? cleanFormLabel(formLabel, isLtr) : (isLtr ? "A" : "أ");
+  var fPill = /Form|النموذج/i.test(fCode) ? fCode : (isLtr ? "Form (" + fCode + ")" : "النموذج (" + fCode + ")");
+  meta.appendChild(el("span", "cp-omr-form-pill", fPill));
+  head.appendChild(meta);
+  sec.appendChild(head);
+  sec.appendChild(el("p", "cp-omr-bottom-inst", isLtr ? "Shade one bubble completely per question using a dark pencil or pen." : "ظلّل الدائرة المقابلة لإجابتك تظليلًا كاملًا بالقلم الرصاص أو الأسود."));
+  if (eligible.length) {
+    var grid = el("div", "cp-omr-bottom-grid cp-omr-bottom-grid--" + groups);
+    var perCol = Math.ceil(eligible.length / groups);
+    for (var g = 0; g < groups; g++) {
+      var slice = eligible.slice(g * perCol, (g + 1) * perCol);
+      if (!slice.length) continue;
+      var tbl = el("table", "cp-omr-bottom-tbl");
+      var thead = el("thead"), hr = el("tr");
+      hr.appendChild(el("th", "", isLtr ? "#" : "س"));
+      for (var c = 0; c < cols; c++) hr.appendChild(el("th", "", lets[c] || String(c + 1)));
+      thead.appendChild(hr); tbl.appendChild(thead);
+      var tbody = el("tbody");
+      slice.forEach(function(entry) {
+        var tr = el("tr");
+        tr.appendChild(el("td", "cp-omr-n", digits(entry.qNo, nm)));
+        var corIdx = inPlaceKey ? keyIndexes(entry.q) : [];
+        for (var k = 0; k < cols; k++) {
+          var td = el("td");
+          if (k < entry.optCount) {
+            var isCor = corIdx.indexOf(k) >= 0;
+            td.appendChild(el("span", "cp-omr-cb" + (isCor ? " cp-omr-b--correct" : ""), lets[k] || String(k + 1)));
+          }
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      grid.appendChild(tbl);
+    }
+    sec.appendChild(grid);
+  } else {
+    sec.appendChild(el("p", "cp-omr-bottom-note", isLtr ? "No objective bubble items in this sheet." : "لا توجد فقرات موضوعية للتظليل في هذه الورقة."));
+  }
+  if (excludedNos.length) {
+    sec.appendChild(el("p", "cp-omr-bottom-note", isLtr
+      ? ("Written / non-objective items graded manually: Q" + excludedNos.map(function(n) { return digits(n, nm); }).join(", "))
+      : ("الأسئلة المقالية / غير الموضوعية تُصحَّح يدويًا: س" + excludedNos.map(function(n) { return digits(n, nm); }).join("، "))));
+  }
+  return sec;
+}
 function renderSheetInternal(sheet, opts, inPlaceKey) {
   var o = opts || {};
   var mode = normMode(o.digits);
   var items = Array.isArray(sheet.items) ? sheet.items : [];
   var isLtr = isEnglishSheet(sheet);
   var nm = numMode(mode, isLtr);
+  var inkSaver = isBoolTrue(o.inkSaver);
+  var turnMarker = resolveTurnOverMarker(o.turnOverStyle, isLtr);
+  var embedOmr = isBoolTrue(o.embeddedOmrStrip) || isBoolTrue(sheet.embeddedOmrStrip);
   var tpl = o.template || o.tpl || sheet.template || "exam";
   if (tpl !== "worksheet" && tpl !== "booklet") tpl = "exam";
   var ctx = resolveSaudiCtx(sheet, o, tpl);
@@ -1161,16 +1476,22 @@ function renderSheetInternal(sheet, opts, inPlaceKey) {
   var sections = groupExamSections(items, total, mode, isLtr, pts);
   var pages = ctx.isSaudi ? estimateSaudiPages(items, sections, { sigTable: ctx.sigTable, mirror: ctx.mirror, tpl: tpl }) : Math.max(1, Math.ceil(items.length / 8));
   var paperCls = "cp-paper cp-paper--" + tpl
-    + (o.color === "bw" ? " cp-paper--bw" : "")
+    + (o.color === "bw" || inkSaver ? " cp-paper--bw" : "")
+    + (inkSaver ? " cp-ink-saver" : "")
     + (ctx.isSaudi ? " cp-paper--saudi cp-paper--" + ctx.mirror + (isLtr ? " cp-paper--saudi-en" : "") + (pages > 1 ? " cp-paper--saudi-multi" : "") : "")
+    + (pages > 1 ? " cp-paper--multi" : "")
+    + " cp-turnover--" + turnMarker.style
     + (ctx.border ? " cp-paper--border" : "")
     + (inPlaceKey ? " cp-paper--inplace-key" : "");
   var paper = el("article", paperCls);
-  paper.style.setProperty("--cp-accent", COLORS[o.color] || COLORS.teal);
+  paper.style.setProperty("--cp-accent", inkSaver ? "#000000" : (COLORS[o.color] || COLORS.teal));
   var cleanTitle = stripInternalIds(sheet.title || (isLtr ? "Exam Sheet" : "ورقة أسئلة"));
   paper.setAttribute("data-digits-mode", nm);
   paper.setAttribute("data-is-ltr", isLtr ? "1" : "0");
   paper.setAttribute("data-cliche-template", ctx.mirror);
+  paper.setAttribute("data-ink-saver", inkSaver ? "1" : "0");
+  paper.setAttribute("data-turnover-style", turnMarker.style);
+  paper.setAttribute("data-turnover-text", turnMarker.text);
   paper.setAttribute("data-cont-header", isLtr ? ("Continued: " + cleanTitle) : ("تابع اختبار: " + cleanTitle));
   if (o.font && (o.font === "majalla" || o.font === "traditional" || o.font === "arial")) paper.setAttribute("data-exam-font", o.font);
   if (ctx.border) {
@@ -1248,6 +1569,11 @@ function renderSheetInternal(sheet, opts, inPlaceKey) {
     tb.appendChild(tr1); tb.appendChild(tr2);
     target.appendChild(tb);
   }
+  var sheetAudioClips = collectAuthorizedAudioClips(items, o, sheet, !!inPlaceKey);
+  if (sheetAudioClips.length) {
+    var sheetAudioEl = buildAudioQrBoxEl(sheetAudioClips, isLtr);
+    if (sheetAudioEl) target.appendChild(sheetAudioEl);
+  }
   var bodyContent;
   if (ctx.isSaudi) {
     bodyContent = el("div", "cp-saudi-body");
@@ -1314,13 +1640,16 @@ function renderSheetInternal(sheet, opts, inPlaceKey) {
       bodyContent.appendChild(node);
     });
   }
-  if (o.omr || sheet.omr) {
+  if (!embedOmr && (o.omr || sheet.omr)) {
     var cols = el("div", "cp-body-cols cp-body-cols--omr");
     cols.appendChild(bodyContent);
     cols.appendChild(buildOmrStrip(items, cleanForm, isLtr, mode, !!inPlaceKey));
     target.appendChild(cols);
   } else {
     target.appendChild(bodyContent);
+  }
+  if (embedOmr && items.length) {
+    target.appendChild(buildEmbeddedOmrStripEl(items, sheet.formLabel, isLtr, mode, !!inPlaceKey));
   }
   if (tpl === "booklet") {
     var chk = el("table", "cp-grade cp-booklet-check");
@@ -1346,6 +1675,10 @@ function renderSheetInternal(sheet, opts, inPlaceKey) {
       ? (isLtr ? "Answer Key — Teacher Copy · Prepared via Wisaa Platform" : "مفتاح إجابة خاص بالمعلم — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي")
       : (isLtr ? "End of Questions · Prepared via Wisaa Platform — For Internal School Use" : "انتهت الأسئلة — بالتوفيق · أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي")));
   }
+  if (inPlaceKey && isBoolTrue(o.includeSpecTable)) {
+    var inPlaceSpec = buildSpecTableEl(items, o, isLtr, mode, true);
+    if (inPlaceSpec) target.appendChild(inPlaceSpec);
+  }
   return paper;
 }
 function render(sheet, opts) {
@@ -1365,14 +1698,24 @@ function renderKey(sheet, opts) {
   if (tpl !== "worksheet" && tpl !== "booklet") tpl = "exam";
   var ctx = resolveSaudiCtx(sheet, o, tpl);
   var showExplain = o.showExplain !== void 0 ? Boolean(o.showExplain) : Boolean(o.explain);
+  var inkSaver = isBoolTrue(o.inkSaver);
+  var turnMarker = resolveTurnOverMarker(o.turnOverStyle, isLtr);
   var cleanForm = cleanFormLabel(sheet.formLabel, isLtr);
   var formBadge = saudiFormText(sheet.formLabel, isLtr, o);
-  var paperCls = "cp-paper cp-paper--key" + (o.color === "bw" ? " cp-paper--bw" : "") + (ctx.isSaudi ? " cp-paper--saudi cp-paper--" + ctx.mirror + (isLtr ? " cp-paper--saudi-en" : "") : "") + (ctx.border ? " cp-paper--border" : "");
+  var paperCls = "cp-paper cp-paper--key"
+    + (o.color === "bw" || inkSaver ? " cp-paper--bw" : "")
+    + (inkSaver ? " cp-ink-saver" : "")
+    + (ctx.isSaudi ? " cp-paper--saudi cp-paper--" + ctx.mirror + (isLtr ? " cp-paper--saudi-en" : "") : "")
+    + " cp-turnover--" + turnMarker.style
+    + (ctx.border ? " cp-paper--border" : "");
   var paper = el("article", paperCls);
-  paper.style.setProperty("--cp-accent", COLORS[o.color] || COLORS.teal);
+  paper.style.setProperty("--cp-accent", inkSaver ? "#000000" : (COLORS[o.color] || COLORS.teal));
   paper.setAttribute("data-digits-mode", nm);
   paper.setAttribute("data-is-ltr", isLtr ? "1" : "0");
   paper.setAttribute("data-cliche-template", ctx.mirror);
+  paper.setAttribute("data-ink-saver", inkSaver ? "1" : "0");
+  paper.setAttribute("data-turnover-style", turnMarker.style);
+  paper.setAttribute("data-turnover-text", turnMarker.text);
   if (o.font && (o.font === "majalla" || o.font === "traditional" || o.font === "arial")) paper.setAttribute("data-exam-font", o.font);
   if (ctx.border) {
     var frame = el("div", "cp-page-frame");
@@ -1383,8 +1726,13 @@ function renderKey(sheet, opts) {
   var cleanKeyTitle = stripInternalIds(sheet.title || (isLtr ? "Exam Sheet" : "ورقة أسئلة"));
   var total = resolveItemPoints(items, o.total).total;
   var bias = checkKeyDistributionBias(items);
+  var keyAudioClips = collectAuthorizedAudioClips(items, o, sheet, true);
   if (ctx.isSaudi) {
     target.appendChild(buildSaudiCliche(ctx, { title: cleanKeyTitle, formBadge: formBadge, tplTag: "", isKey: true, inPlaceKey: false, isLtr: isLtr, showStudent: false, sections: [], count: items.length, pages: 1, total: total, mode: mode }));
+    if (keyAudioClips.length) {
+      var kAudEl = buildAudioQrBoxEl(keyAudioClips, isLtr);
+      if (kAudEl) target.appendChild(kAudEl);
+    }
     if (bias.flagged) target.appendChild(el("p", "cp-bias-warn", bias.warningAr));
     var strip = el("div", "cp-key-strip");
     if (isLtr) strip.setAttribute("dir", "ltr");
@@ -1423,6 +1771,10 @@ function renderKey(sheet, opts) {
     });
     ktbl.appendChild(ktb);
     target.appendChild(ktbl);
+    if (isBoolTrue(o.includeSpecTable)) {
+      var saudiSpec = buildSpecTableEl(items, o, isLtr, mode, false);
+      if (saudiSpec) target.appendChild(saudiSpec);
+    }
     target.appendChild(buildSaudiClosing(ctx, isLtr, true));
     target.appendChild(el("footer", "cp-foot", isLtr ? "Answer Key — Teacher Copy · Prepared via Wisaa Platform" : "نموذج إجابة خاص بالمعلم — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي"));
     return paper;
@@ -1436,6 +1788,10 @@ function renderKey(sheet, opts) {
   topRow.appendChild(buildMonoBrandEl());
   head.appendChild(topRow);
   paper.appendChild(head);
+  if (keyAudioClips.length) {
+    var kAudPlain = buildAudioQrBoxEl(keyAudioClips, isLtr);
+    if (kAudPlain) paper.appendChild(kAudPlain);
+  }
   if (bias.flagged) paper.appendChild(el("p", "cp-bias-warn", bias.warningAr));
   var list = el("ol", "cp-key");
   if (isLtr) list.setAttribute("dir", "ltr");
@@ -1456,6 +1812,10 @@ function renderKey(sheet, opts) {
     list.appendChild(li);
   });
   paper.appendChild(list);
+  if (isBoolTrue(o.includeSpecTable)) {
+    var plainSpec = buildSpecTableEl(items, o, isLtr, mode, false);
+    if (plainSpec) paper.appendChild(plainSpec);
+  }
   paper.appendChild(el("footer", "cp-foot", isLtr ? "Answer Key — Teacher Copy · Prepared via Wisaa Platform" : "مفتاح إجابة خاص بالمعلم — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي"));
   return paper;
 }
@@ -1985,6 +2345,9 @@ window.WisaaPaper = {
   renderKey: renderKey,
   renderInPlaceKey: renderInPlaceKey,
   checkKeyDistributionBias: checkKeyDistributionBias,
+  computeSpecTable: computeSpecTable,
+  resolveTurnOverMarker: resolveTurnOverMarker,
+  resolveSafePublicAudioUrl: resolveSafePublicAudioUrl,
   renderSchoolPortfolio: renderSchoolPortfolio,
   buildGoogleFormsAppsScript: buildGoogleFormsAppsScript,
   keyText: keyText,

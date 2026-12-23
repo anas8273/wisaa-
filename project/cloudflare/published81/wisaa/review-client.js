@@ -116,16 +116,25 @@
     } catch {}
   }
 
-  function inferItemSemester(it) {
-    const t = Number(it && it.term);
-    if (t === 1 || t === 2) return String(t);
-    const idStr = String((it && (it.itemId || it.modelId)) || '');
-    if (/(?:^|[-_])s1(?:[-_]|$)/i.test(idStr)) return '1';
-    if (/(?:^|[-_])s2(?:[-_]|$)/i.test(idStr)) return '2';
-    const ar = String((it && it.termAr) || '');
-    if (ar.includes('الأول')) return '1';
-    if (ar.includes('الثاني')) return '2';
-    return '0';
+  function provenItemSemester(it) {
+    if (!it || typeof it !== 'object') return null;
+    const status = String(it.semesterStatus || it.curriculumMeta?.semesterStatus || '').trim().toLowerCase();
+    const isProven = status === 'proven' || status === 'verified' || it.semesterVerified === true || it.curriculumMeta?.semesterVerified === true;
+    // Strictly require explicit proven/verified 1447H semester metadata; NEVER infer from legacy term/period, unverified semester, or title/ID text.
+    if (!isProven) return null;
+    const rawSem = it.semester ?? it.curriculumMeta?.semester ?? null;
+    if (rawSem === 1 || rawSem === '1') return '1';
+    if (rawSem === 2 || rawSem === '2') return '2';
+    return null;
+  }
+
+  function itemMatchesSemester(it, sem) {
+    const want = String(sem || '').trim();
+    if (!want) return true;
+    const proven = provenItemSemester(it);
+    if (want === 'unknown' || want === '0') return proven === null;
+    if (want === '1' || want === '2') return proven === want;
+    return false;
   }
 
   function setStatus(box, tone, text) {
@@ -298,19 +307,19 @@
       kpiGrid.insertAdjacentElement('afterend', card);
     }
 
-    // 2. 1447H Semester Filter inside .rv-filters-grid
+    // 2. Proven 1447H Semester Filter inside .rv-filters-grid
     const filtersGrid = document.querySelector('.rv-filters-grid');
     if (filtersGrid && !$('rv-f-semester')) {
       const field = el('div', 'rv-field');
-      const lbl = el('label', 'wisaa-label', 'الفصل الدراسي (١٤٤٧ هـ)');
+      const lbl = el('label', 'wisaa-label', 'الفصل الدراسي الموثّق (طبعة ١٤٤٧ هـ)');
       lbl.htmlFor = 'rv-f-semester';
       semesterSelect = el('select', 'wisaa-select');
       semesterSelect.id = 'rv-f-semester';
       [
         ['', 'جميع الفصول (١٤٤٧ هـ)'],
-        ['1', 'الفصل الدراسي الأول (ف١ — ١٤٤٧ هـ)'],
-        ['2', 'الفصل الدراسي الثاني (ف٢ — ١٤٤٧ هـ)'],
-        ['0', 'مسارات عامة / قياس'],
+        ['1', 'الفصل الدراسي الأول (موثّق ١٤٤٧ هـ)'],
+        ['2', 'الفصل الدراسي الثاني (موثّق ١٤٤٧ هـ)'],
+        ['unknown', 'غير موثّق الفصل / مسارات عامة'],
       ].forEach(([v, txt]) => {
         const opt = document.createElement('option');
         opt.value = v;
@@ -667,6 +676,7 @@
     if (gradeSelect?.value) qs.set('grade', gradeSelect.value);
     if (subjectSelect?.value) qs.set('subject', subjectSelect.value);
     if (modelSelect?.value) qs.set('modelId', modelSelect.value);
+    if (semesterSelect?.value) qs.set('semester', semesterSelect.value);
     if (statusSelect?.value && statusSelect.value !== 'all') qs.set('status', statusSelect.value);
     const q = String(searchInput?.value || '').trim();
     if (q) qs.set('q', q);
@@ -681,7 +691,7 @@
   function applySemesterFilterAndPaint(keepItemId = null) {
     const semVal = semesterSelect ? semesterSelect.value : '';
     queueItems = semVal
-      ? rawQueueItems.filter(it => inferItemSemester(it) === semVal)
+      ? rawQueueItems.filter(it => itemMatchesSemester(it, semVal))
       : rawQueueItems.slice();
 
     const validIds = new Set(queueItems.map(it => it.itemId));
@@ -689,7 +699,7 @@
 
     if (queueCountPill) {
       if (semVal) {
-        const semLbl = semVal === '1' ? 'ف١ — ١٤٤٧ هـ' : semVal === '2' ? 'ف٢ — ١٤٤٧ هـ' : 'عام';
+        const semLbl = semVal === '1' ? 'ف١ موثّق — ١٤٤٧ هـ' : semVal === '2' ? 'ف٢ موثّق — ١٤٤٧ هـ' : 'غير موثّق الفصل';
         queueCountPill.textContent = queueItems.length
           ? ('عرض ' + fmtInt(queueItems.length) + ' سؤال (' + semLbl + ')')
           : ('٠ سؤال مطابق في ' + semLbl);
@@ -832,8 +842,8 @@
       btn.setAttribute('aria-selected', idx === activeIndex ? 'true' : 'false');
       btn.dataset.itemId = it.itemId;
 
-      const semCode = inferItemSemester(it);
-      const semTag = semCode === '1' ? 'ف١' : semCode === '2' ? 'ف٢' : '';
+      const semCode = provenItemSemester(it);
+      const semTag = semCode === '1' ? 'ف١ موثّق' : semCode === '2' ? 'ف٢ موثّق' : '';
 
       const top = el('div', 'rv-q-item-top');
       top.append(
@@ -1161,6 +1171,12 @@
       reviewerSpecialty: specialty,
       reviewerRole,
     };
+    if (selectedRating >= 1 && selectedRating <= 5) {
+      payload.qualityRating = selectedRating;
+    }
+    if (signerName) {
+      payload.reviewerDisplayName = signerName;
+    }
 
     const sendPost = async (forceCsrf = false) => {
       const tok = await fetchCsrf(forceCsrf);
@@ -1600,8 +1616,17 @@
           printTbodyEl.replaceChildren(frag);
         }
       }
-      if (printSignerEl) printSignerEl.textContent = reviewer?.name || reviewer?.email || '—';
-      if (printSignerSpecEl) printSignerSpecEl.textContent = String(specialtyInputEl?.value || '').trim() || readSavedSpecialty() || 'مختص / معلم محكّم';
+      if (printSignerEl) {
+        printSignerEl.textContent = String(signerNameInputEl?.value || '').trim() || readSavedSignerName() || reviewer?.name || reviewer?.email || '—';
+      }
+      if (printSignerSpecEl) {
+        const roleObj = REVIEWER_ROLES.find(r => r.value === (roleSelectEl?.value || readSavedRole()));
+        const sSpec = String(specialtyInputEl?.value || '').trim() || readSavedSpecialty();
+        const sRole = roleObj ? roleObj.label : '';
+        printSignerSpecEl.textContent = (sRole && sSpec && !sSpec.includes(sRole))
+          ? (sRole + ' — ' + sSpec)
+          : (sSpec || sRole || 'مختص / معلم محكّم');
+      }
 
       setStatus(exportStatusEl, 'ok', 'تم تجهيز شهادة الاعتماد A4 — افتح نافذة الطباعة لحفظها بصيغة PDF.');
       window.print();

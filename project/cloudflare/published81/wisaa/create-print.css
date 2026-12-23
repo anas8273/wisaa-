@@ -130,6 +130,26 @@ html, body {
 .cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-multi { page: saudi-detailed-multi; }
 .cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-en { page: saudi-detailed-en; }
 .cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-en.cp-paper--saudi-multi { page: saudi-detailed-en-multi; }
+/* V8 Customizable Turn-Over Marker Named Page Overrides (never on last page) */
+.cp-paper--multi.cp-turnover--ar_arrow { page: plain-multi-arrow; }
+.cp-paper--multi.cp-turnover--ar_flip { page: plain-multi-flip; }
+.cp-paper--multi.cp-turnover--en_turnover { page: plain-multi-enturn; }
+.cp-paper--saudi.cp-paper--saudi-multi.cp-turnover--ar_arrow { page: saudi-multi; }
+.cp-paper--saudi.cp-paper--saudi-multi.cp-turnover--ar_flip { page: saudi-multi-flip; }
+.cp-paper--saudi.cp-paper--saudi-multi.cp-turnover--en_turnover { page: saudi-multi-enturn; }
+.cp-paper--saudi.cp-paper--saudi-multi.cp-turnover--none { page: saudi-multi-noturn; }
+.cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-multi.cp-turnover--ar_arrow { page: saudi-detailed-multi; }
+.cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-multi.cp-turnover--ar_flip { page: saudi-detailed-multi-flip; }
+.cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-multi.cp-turnover--en_turnover { page: saudi-detailed-multi-enturn; }
+.cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-multi.cp-turnover--none { page: saudi-detailed-multi-noturn; }
+.cp-paper--saudi.cp-paper--saudi-en.cp-paper--saudi-multi.cp-turnover--ar_arrow { page: saudi-en-multi-arrow; }
+.cp-paper--saudi.cp-paper--saudi-en.cp-paper--saudi-multi.cp-turnover--ar_flip { page: saudi-en-multi-flip; }
+.cp-paper--saudi.cp-paper--saudi-en.cp-paper--saudi-multi.cp-turnover--en_turnover { page: saudi-en-multi; }
+.cp-paper--saudi.cp-paper--saudi-en.cp-paper--saudi-multi.cp-turnover--none { page: saudi-en-multi-noturn; }
+.cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-en.cp-paper--saudi-multi.cp-turnover--ar_arrow { page: saudi-detailed-en-multi-arrow; }
+.cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-en.cp-paper--saudi-multi.cp-turnover--ar_flip { page: saudi-detailed-en-multi-flip; }
+.cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-en.cp-paper--saudi-multi.cp-turnover--en_turnover { page: saudi-detailed-en-multi; }
+.cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-en.cp-paper--saudi-multi.cp-turnover--none { page: saudi-detailed-en-multi-noturn; }
 .cp-paper--detailed .cp-saudi-cliche,
 .cp-paper--detailed .cp-saudi-body,
 .cp-paper--detailed .cp-closing,
@@ -238,10 +258,10 @@ html, body {
 .cp-sh-kv span { font-weight: 700; min-inline-size: 0; overflow-wrap: anywhere; }
 .cp-sh-date-kv span { white-space: nowrap; }
 .cp-cliche-t2 { display: grid; grid-template-columns: 54% 22% 24%; border-block-start: 1.4px solid #111827; background: #fff; font-size: .8rem; color: #111827; }
-.cp-ss-cell { display: flex; align-items: baseline; gap: 5px; padding: 5px 8px; border-inline-end: 1px solid #111827; min-inline-size: 0; }
+.cp-ss-cell { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 5px; padding: 5px 8px; border-inline-end: 1px solid #111827; min-inline-size: 0; overflow-wrap: anywhere; }
 .cp-ss-cell:last-child { border-inline-end: 0; }
 .cp-ss-cell > b { font-weight: 800; white-space: nowrap; flex-shrink: 0; }
-.cp-ss-fill { flex: 1; min-inline-size: 16px; border-block-end: 1px dotted #64748b; min-block-size: 1.15em; }
+.cp-ss-fill { flex: 1; min-inline-size: 16px; border-block-end: 1px dotted #64748b; min-block-size: 1.15em; overflow-wrap: anywhere; word-break: break-word; }
 .cp-mirror-strip { display: flex; align-items: stretch; border-block-start: 1.4px solid #111827; background: #fff; font-size: .74rem; color: #111827; }
 .cp-ms-cell { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 4px; padding: 3px 5px; border-inline-end: 1px solid #111827; white-space: nowrap; }
 .cp-ms-cell:last-child { border-inline-end: 0; }
@@ -282,14 +302,15 @@ html, body {
 .cp-tf-opt--correct { background: #FEF08A !important; border-color: #DC2626 !important; color: #DC2626 !important; font-weight: 900; text-decoration: underline; }
 .cp-tf-cell { display: flex; justify-content: center; align-items: center; }
 .cp-tf-box { display: inline-block; inline-size: 24px; block-size: 24px; border: 1.5px solid #334155; border-radius: 3px; background: #fff; }
-.cp-q--written { border: 1px solid #94a3b8; border-radius: 3px; padding: 8px 10px !important; background: #fff; }
+.cp-paper--saudi .cp-q--written, .cp-q--written { border: 1px solid #94a3b8; border-radius: 3px; padding: 8px 10px !important; background: #fff; }
 .cp-lines--saudi { gap: 18px; margin-block-start: 10px; }
 .cp-lines--saudi .cp-line { border-block-end: 1px dashed #64748b; }
 .cp-closing { margin-block-start: 10px; break-inside: avoid; break-before: avoid; page-break-before: avoid; }
 .cp-closing .cp-foot { margin-block-start: 6px; padding-block-start: 5px; font-size: .74rem; }
 .cp-paper--saudi.cp-paper--compact .cp-closing .cp-foot { margin-block-start: 3px; padding-block-start: 3px; font-size: .7rem; }
 .cp-closing-banner { text-align: center; font-weight: 900; font-size: .88rem; color: #111827; padding: 5px 10px; border-block: 1.2px solid #111827; background: #f3f4f6; margin-block-end: 8px; }
-.cp-closing-sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: .84rem; font-weight: 700; color: #1e293b; padding-inline: 6px; line-height: 1.7; }
+.cp-closing-sigs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; font-size: .84rem; font-weight: 700; color: #1e293b; padding-inline: 6px; line-height: 1.7; }
+.cp-closing-sigs > div { min-inline-size: 0; overflow-wrap: anywhere; }
 .cp-closing-sigs strong { color: #111827; font-weight: 900; }
 .cp-key-strip { display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 9px; margin-block-end: 10px; border: 1px solid #111827; background: #fff; }
 .cp-key-strip span { padding: 2px 7px; border-radius: 3px; border: 1px solid #111827; background: #fff; font-size: .8rem; font-weight: 800; color: #111827; }
@@ -375,9 +396,9 @@ html, body {
   background: #f8fafc;
   border: 1px solid #cbd5e1;
 }
-.cp-field { display: flex; align-items: baseline; gap: 6px; font-size: .88rem; }
+.cp-field { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; font-size: .88rem; min-inline-size: 0; }
 .cp-field-l { font-weight: 800; color: #334155; white-space: nowrap; }
-.cp-field-v { flex: 1; min-inline-size: 40px; border-block-end: 1px dotted #94a3b8; color: #0f172a; font-weight: 700; }
+.cp-field-v { flex: 1; min-inline-size: 40px; border-block-end: 1px dotted #94a3b8; color: #0f172a; font-weight: 700; overflow-wrap: anywhere; word-break: break-word; }
 .cp-grade {
   inline-size: 100%;
   border-collapse: collapse;
@@ -406,7 +427,7 @@ html, body {
   padding-block-end: 10px;
   border-block-end: 1px dashed #e2e8f0;
 }
-.cp-q:last-child { border-block-end: 0; }
+.cp-q:last-child:not(.cp-q--written) { border-block-end: 0; }
 .cp-q-head { display: flex; align-items: flex-start; gap: 8px; }
 .cp-q-num {
   display: inline-flex;
@@ -712,7 +733,7 @@ html, body {
 @page saudi-en-multi:first {
   @top-center { content: none; }
   @bottom-right {
-    content: "Continued →";
+    content: "Turn over →";
     direction: ltr;
     font-family: 'Segoe UI', Arial, sans-serif;
     font-size: 8.5pt;
@@ -753,13 +774,444 @@ html, body {
 @page saudi-detailed-en-multi:first {
   @top-center { content: none; }
   @bottom-right {
-    content: "Continued →";
+    content: "Turn over →";
     direction: ltr;
     font-family: 'Segoe UI', Arial, sans-serif;
     font-size: 8.5pt;
     font-weight: 700;
     color: #334155;
   }
+}
+@page saudi-multi-flip {
+  size: A4 portrait;
+  margin: 12mm 12mm 13.8mm 12mm;
+  @top-center { content: "تابع أسئلة الاختبار"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
+  @bottom-center { content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic); font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; color: #334155; }
+}
+@page saudi-multi-flip:first {
+  @top-center { content: none; }
+  @bottom-left { content: "اقلب الصفحة ←"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; }
+}
+@page saudi-multi-enturn {
+  size: A4 portrait;
+  margin: 12mm 12mm 13.8mm 12mm;
+  @top-center { content: "تابع أسئلة الاختبار"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
+  @bottom-center { content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic); font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; color: #334155; }
+}
+@page saudi-multi-enturn:first {
+  @top-center { content: none; }
+  @bottom-right { content: "Turn over →"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; }
+}
+@page saudi-multi-noturn {
+  size: A4 portrait;
+  margin: 12mm 12mm 13.8mm 12mm;
+  @top-center { content: "تابع أسئلة الاختبار"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
+  @bottom-center { content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic); font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; color: #334155; }
+}
+@page saudi-multi-noturn:first { @top-center { content: none; } }
+@page saudi-detailed-multi-flip {
+  size: A4 portrait;
+  margin: 11.6mm 12mm 18mm 12mm;
+  @top-center { content: "تابع أسئلة الاختبار"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
+  @bottom-center { content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic); font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; color: #334155; }
+}
+@page saudi-detailed-multi-flip:first {
+  @top-center { content: none; }
+  @bottom-left { content: "اقلب الصفحة ←"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; }
+}
+@page saudi-detailed-multi-enturn {
+  size: A4 portrait;
+  margin: 11.6mm 12mm 18mm 12mm;
+  @top-center { content: "تابع أسئلة الاختبار"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
+  @bottom-center { content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic); font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; color: #334155; }
+}
+@page saudi-detailed-multi-enturn:first {
+  @top-center { content: none; }
+  @bottom-right { content: "Turn over →"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; }
+}
+@page saudi-detailed-multi-noturn {
+  size: A4 portrait;
+  margin: 11.6mm 12mm 18mm 12mm;
+  @top-center { content: "تابع أسئلة الاختبار"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
+  @bottom-center { content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic); font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; color: #334155; }
+}
+@page saudi-detailed-multi-noturn:first { @top-center { content: none; } }
+@page saudi-en-multi-arrow {
+  size: A4 portrait;
+  margin: 12mm 12mm 13.8mm 12mm;
+  @top-center { content: "Continued — Exam Questions"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
+  @bottom-center { content: "Page " counter(page) " of " counter(pages); direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #334155; }
+}
+@page saudi-en-multi-arrow:first {
+  @top-center { content: none; }
+  @bottom-left { content: "يتبع ←"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; }
+}
+@page saudi-en-multi-flip {
+  size: A4 portrait;
+  margin: 12mm 12mm 13.8mm 12mm;
+  @top-center { content: "Continued — Exam Questions"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
+  @bottom-center { content: "Page " counter(page) " of " counter(pages); direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #334155; }
+}
+@page saudi-en-multi-flip:first {
+  @top-center { content: none; }
+  @bottom-left { content: "اقلب الصفحة ←"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; }
+}
+@page saudi-en-multi-noturn {
+  size: A4 portrait;
+  margin: 12mm 12mm 13.8mm 12mm;
+  @top-center { content: "Continued — Exam Questions"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
+  @bottom-center { content: "Page " counter(page) " of " counter(pages); direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #334155; }
+}
+@page saudi-en-multi-noturn:first { @top-center { content: none; } }
+@page saudi-detailed-en-multi-arrow {
+  size: A4 portrait;
+  margin: 11.6mm 12mm 18mm 12mm;
+  @top-center { content: "Continued — Exam Questions"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
+  @bottom-center { content: "Page " counter(page) " of " counter(pages); direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #334155; }
+}
+@page saudi-detailed-en-multi-arrow:first {
+  @top-center { content: none; }
+  @bottom-left { content: "يتبع ←"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; }
+}
+@page saudi-detailed-en-multi-flip {
+  size: A4 portrait;
+  margin: 11.6mm 12mm 18mm 12mm;
+  @top-center { content: "Continued — Exam Questions"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
+  @bottom-center { content: "Page " counter(page) " of " counter(pages); direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #334155; }
+}
+@page saudi-detailed-en-multi-flip:first {
+  @top-center { content: none; }
+  @bottom-left { content: "اقلب الصفحة ←"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; }
+}
+@page saudi-detailed-en-multi-noturn {
+  size: A4 portrait;
+  margin: 11.6mm 12mm 18mm 12mm;
+  @top-center { content: "Continued — Exam Questions"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
+  @bottom-center { content: "Page " counter(page) " of " counter(pages); direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #334155; }
+}
+@page saudi-detailed-en-multi-noturn:first { @top-center { content: none; } }
+@page plain-multi-arrow { size: A4 portrait; margin: 10mm 10mm 13mm 10mm; }
+@page plain-multi-arrow:first { @bottom-left { content: "يتبع ←"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; } }
+@page plain-multi-flip { size: A4 portrait; margin: 10mm 10mm 13mm 10mm; }
+@page plain-multi-flip:first { @bottom-left { content: "اقلب الصفحة ←"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; } }
+@page plain-multi-enturn { size: A4 portrait; margin: 10mm 10mm 13mm 10mm; }
+@page plain-multi-enturn:first { @bottom-right { content: "Turn over →"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; } }
+
+/* ==========================================================================
+   V8 Pro Print Features: Ink-Saver B&W, Table of Specifications,
+   Embedded Bottom OMR Bubble Strip, and Authorized Audio QR Badge
+   ========================================================================== */
+.cp-omr-bottom {
+  margin-block: 8px 6px;
+  border: 1.5px solid #111827;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111827;
+  overflow: hidden;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.cp-omr-bottom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 5px 9px;
+  background: #f3f4f6;
+  border-block-end: 1.2px solid #111827;
+  font-size: .78rem;
+  font-weight: 800;
+}
+.cp-omr-bottom-title { font-weight: 900; font-size: .82rem; color: #111827; }
+.cp-omr-bottom-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.cp-omr-seat { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.cp-omr-seat-box {
+  display: inline-block;
+  inline-size: 14px;
+  block-size: 16px;
+  border: 1.2px solid #111827;
+  background: #ffffff;
+}
+.cp-omr-form-pill {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1.2px solid #111827;
+  border-radius: 999px;
+  background: #ffffff;
+  font-weight: 900;
+  font-size: .74rem;
+}
+.cp-omr-bottom-inst {
+  margin: 0;
+  padding: 3px 9px;
+  border-block-end: 1px solid #cbd5e1;
+  font-size: .7rem;
+  font-weight: 700;
+  color: #334155;
+  text-align: center;
+}
+.cp-omr-bottom-grid {
+  display: grid;
+  gap: 6px;
+  padding: 5px 7px;
+}
+.cp-omr-bottom-grid--1 { grid-template-columns: minmax(0, 1fr); }
+.cp-omr-bottom-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cp-omr-bottom-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cp-omr-bottom-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cp-omr-bottom-tbl {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: .72rem;
+}
+.cp-omr-bottom-tbl th, .cp-omr-bottom-tbl td {
+  border: 1px solid #cbd5e1;
+  padding: 2px 2px;
+  text-align: center;
+  vertical-align: middle;
+}
+.cp-omr-bottom-tbl th {
+  background: #f8fafc;
+  color: #111827;
+  font-weight: 900;
+}
+.cp-omr-cb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 15px;
+  block-size: 15px;
+  border-radius: 50%;
+  border: 1.2px solid #111827;
+  background: #ffffff;
+  color: #111827;
+  font-size: .62rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.cp-omr-bottom-note {
+  margin: 0;
+  padding: 3px 9px 5px;
+  font-size: .7rem;
+  font-weight: 700;
+  color: #475569;
+  text-align: center;
+  border-block-start: 1px dashed #cbd5e1;
+}
+
+/* Table of Specifications (Teacher Key ONLY) */
+.cp-spec-wrap {
+  margin-block: 10px 8px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.cp-spec-wrap--inplace {
+  break-before: page;
+  page-break-before: always;
+  margin-block-start: 14px;
+}
+.cp-spec-title {
+  margin: 0 0 6px;
+  padding: 4px 8px;
+  border: 1.2px solid #111827;
+  background: #f3f4f6;
+  color: #111827;
+  font-size: .88rem;
+  font-weight: 900;
+  text-align: center;
+}
+.cp-spec-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: .78rem;
+  color: #111827;
+}
+.cp-spec-table th, .cp-spec-table td {
+  border: 1px solid #334155;
+  padding: 4px 5px;
+  text-align: center;
+  vertical-align: middle;
+}
+.cp-spec-table th {
+  background: #f3f4f6;
+  color: #111827;
+  font-weight: 900;
+}
+.cp-spec-table td.cp-spec-topic { text-align: start; font-weight: 800; }
+.cp-spec-table tbody tr:nth-child(even) { background: #f8fafc; }
+.cp-spec-table tfoot td {
+  background: #eff6ff;
+  font-weight: 900;
+  border-block-start: 1.6px solid #111827;
+}
+.cp-spec-summary {
+  margin: 5px 0 0;
+  font-size: .74rem;
+  font-weight: 800;
+  color: #334155;
+  text-align: center;
+}
+
+/* Listening Audio QR Badge (Non-Localhost Authorized Origins Only) */
+.cp-audio-qr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  margin-block: 6px 8px;
+  border: 1.4px solid #111827;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #111827;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.cp-audio-qr-info { flex: 1; min-inline-size: 0; display: grid; gap: 2px; }
+.cp-audio-qr-head { margin: 0; font-size: .86rem; font-weight: 900; color: #111827; }
+.cp-audio-qr-label { margin: 0; font-size: .78rem; font-weight: 700; color: #1f2937; overflow-wrap: anywhere; }
+.cp-audio-qr-url { margin: 0; font-size: .7rem; font-weight: 700; color: #334155; word-break: break-all; }
+.cp-audio-qr-note { margin: 0; font-size: .68rem; font-weight: 700; color: #475569; }
+.cp-audio-qr-code {
+  flex-shrink: 0;
+  padding: 3px;
+  border: 1px solid #111827;
+  border-radius: 4px;
+  background: #ffffff;
+  line-height: 0;
+}
+.cp-audio-qr-code svg { display: block; }
+
+/* Ink-Saver High-Contrast Pure B&W Mode (Zero Muddy Grayscale, Maximum Toner Savings) */
+.cp-paper.cp-ink-saver {
+  --cp-accent: #000000;
+  --saudi-tint: #ffffff;
+  background: #ffffff !important;
+  color: #000000 !important;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.cp-paper.cp-ink-saver,
+.cp-paper.cp-ink-saver .cp-saudi-cliche,
+.cp-paper.cp-ink-saver .cp-sec-banner,
+.cp-paper.cp-ink-saver .cp-page-frame,
+.cp-paper.cp-ink-saver .cp-head,
+.cp-paper.cp-ink-saver .cp-omr-bottom,
+.cp-paper.cp-ink-saver .cp-omr-strip,
+.cp-paper.cp-ink-saver .cp-audio-qr {
+  border-color: #000000 !important;
+  outline-color: #000000 !important;
+}
+.cp-paper.cp-ink-saver .cp-title,
+.cp-paper.cp-ink-saver .cp-meta,
+.cp-paper.cp-ink-saver .cp-instr,
+.cp-paper.cp-ink-saver .cp-q-stem,
+.cp-paper.cp-ink-saver .cp-q-pts,
+.cp-paper.cp-ink-saver .cp-sh-gov,
+.cp-paper.cp-ink-saver .cp-sh-line,
+.cp-paper.cp-ink-saver .cp-sh-meta,
+.cp-paper.cp-ink-saver .cp-sh-kv,
+.cp-paper.cp-ink-saver .cp-closing-sigs,
+.cp-paper.cp-ink-saver .cp-closing-sigs strong,
+.cp-paper.cp-ink-saver .cp-foot,
+.cp-paper.cp-ink-saver .cp-sec-r2,
+.cp-paper.cp-ink-saver .cp-sec-breakdown,
+.cp-paper.cp-ink-saver .cp-spec-summary,
+.cp-paper.cp-ink-saver .cp-audio-qr-url,
+.cp-paper.cp-ink-saver .cp-audio-qr-note,
+.cp-paper.cp-ink-saver .cp-omr-bottom-inst,
+.cp-paper.cp-ink-saver .cp-omr-bottom-note {
+  color: #000000 !important;
+}
+.cp-paper.cp-ink-saver .cp-q-num {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1.5px solid #000000 !important;
+}
+.cp-paper.cp-ink-saver .cp-sec-r1,
+.cp-paper.cp-ink-saver .cp-sec-max,
+.cp-paper.cp-ink-saver .cp-sec-earned,
+.cp-paper.cp-ink-saver .cp-closing-banner,
+.cp-paper.cp-ink-saver .cp-ss-score,
+.cp-paper.cp-ink-saver .cp-ms-tot,
+.cp-paper.cp-ink-saver .cp-sig-tot td,
+.cp-paper.cp-ink-saver .cp-cliche-mirror th,
+.cp-paper.cp-ink-saver .cp-grade th,
+.cp-paper.cp-ink-saver .cp-student,
+.cp-paper.cp-ink-saver .cp-passage,
+.cp-paper.cp-ink-saver .cp-word-bank,
+.cp-paper.cp-ink-saver .cp-opt,
+.cp-paper.cp-ink-saver .cp-opt-l,
+.cp-paper.cp-ink-saver .cp-tf-row,
+.cp-paper.cp-ink-saver .cp-tf-opt,
+.cp-paper.cp-ink-saver .cp-chip,
+.cp-paper.cp-ink-saver .cp-sh-subtag,
+.cp-paper.cp-ink-saver .cp-key-strip,
+.cp-paper.cp-ink-saver .cp-key-strip span,
+.cp-paper.cp-ink-saver .cp-key-row,
+.cp-paper.cp-ink-saver .cp-key-table th,
+.cp-paper.cp-ink-saver .cp-key-table tbody tr:nth-child(even),
+.cp-paper.cp-ink-saver .cp-spec-title,
+.cp-paper.cp-ink-saver .cp-spec-table th,
+.cp-paper.cp-ink-saver .cp-spec-table tbody tr:nth-child(even),
+.cp-paper.cp-ink-saver .cp-spec-table tfoot td,
+.cp-paper.cp-ink-saver .cp-omr-bottom-head,
+.cp-paper.cp-ink-saver .cp-omr-bottom-tbl th,
+.cp-paper.cp-ink-saver .cp-audio-qr,
+.cp-paper.cp-ink-saver .cp-sp-kpi,
+.cp-paper.cp-ink-saver .cp-sp-safe-note,
+.cp-paper.cp-ink-saver .cp-sp-toc-item,
+.cp-paper.cp-ink-saver .cp-sp-card-tag {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #333333 !important;
+}
+.cp-paper.cp-ink-saver .cp-opt,
+.cp-paper.cp-ink-saver .cp-opt-l,
+.cp-paper.cp-ink-saver .cp-q--written,
+.cp-paper.cp-ink-saver .cp-lines--saudi .cp-line,
+.cp-paper.cp-ink-saver .cp-key-table th,
+.cp-paper.cp-ink-saver .cp-key-table td,
+.cp-paper.cp-ink-saver .cp-spec-table th,
+.cp-paper.cp-ink-saver .cp-spec-table td,
+.cp-paper.cp-ink-saver .cp-omr-bottom-tbl th,
+.cp-paper.cp-ink-saver .cp-omr-bottom-tbl td,
+.cp-paper.cp-ink-saver .cp-omr-cb,
+.cp-paper.cp-ink-saver .cp-omr-seat-box,
+.cp-paper.cp-ink-saver .cp-omr-form-pill {
+  border-color: #333333 !important;
+  color: #000000 !important;
+}
+.cp-paper.cp-ink-saver .cp-inplace-badge,
+.cp-paper.cp-ink-saver .cp-bias-warn,
+.cp-paper.cp-ink-saver .cp-opt--correct,
+.cp-paper.cp-ink-saver .cp-tf-opt--correct,
+.cp-paper.cp-ink-saver .cp-tf-box--correct,
+.cp-paper.cp-ink-saver .cp-ans-inplace,
+.cp-paper.cp-ink-saver .cp-omr-b--correct {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  font-weight: 900 !important;
+}
+.cp-paper.cp-ink-saver .cp-opt--correct .cp-opt-l {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-inline-end: 2px solid #000000 !important;
+  font-weight: 900 !important;
+}
+.cp-paper.cp-ink-saver .cp-opt--correct .cp-opt-t {
+  color: #000000 !important;
+  text-decoration: underline !important;
+}
+@media screen and (max-width: 640px) {
+  .cp-omr-bottom-grid--2,
+  .cp-omr-bottom-grid--3,
+  .cp-omr-bottom-grid--4 { grid-template-columns: minmax(0, 1fr); }
+  .cp-audio-qr { flex-direction: column; align-items: stretch; }
+  .cp-audio-qr-code { align-self: center; }
+  .cp-tf-row { grid-template-columns: auto minmax(0, 1fr); }
 }
 @media print {
   html, body { background: #ffffff; }
