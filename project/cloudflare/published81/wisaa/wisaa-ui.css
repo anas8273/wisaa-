@@ -693,6 +693,14 @@ html[data-theme="dark"] .wisaa-btn-dark:disabled {
   block-size: auto;
   overflow: visible;
 }
+.wisaa-rekey-preview {
+  border-inline-start: 4px solid #d97706;
+  background: color-mix(in srgb, #fffbeb 60%, var(--wisaa-surface, #ffffff));
+}
+html[data-theme="dark"] .wisaa-rekey-preview {
+  background: rgba(245, 158, 11, 0.14);
+  border-inline-start-color: #fbbf24;
+}
 
 .wisaa-body select.wisaa-input,
 .wisaa-body select.wisaa-select,
@@ -1315,5 +1323,23 @@ dialog::backdrop {
   .wisaa-print-doc thead { display: table-header-group; }
   .wisaa-print-doc tr { page-break-inside: avoid; }
   .wisaa-print-doc h2 { page-break-after: avoid; }
+  .wisaa-table-wrap { overflow: visible !important; }
+  .wisaa-table { inline-size: 100%; border-collapse: collapse; }
+  .wisaa-table th, .wisaa-table td { border: 1px solid #374151 !important; color: #000000 !important; }
+  .wisaa-actions-row, .wisaa-form-grid, .wisaa-details > summary { display: none !important; }
   a { color: #000000 !important; text-decoration: none !important; }
+}
+
+/* Post-grading rekey impact preview table polish */
+.wisaa-rekey-preview .wisaa-table th {
+  white-space: nowrap;
+  padding: 6px 8px;
+  font-size: 0.8rem;
+}
+.wisaa-rekey-preview .wisaa-table td {
+  padding: 6px 8px;
+  font-size: 0.82rem;
+}
+.wisaa-rekey-preview .wisaa-table td:not(:first-child) {
+  white-space: nowrap;
 }

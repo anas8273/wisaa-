@@ -547,7 +547,7 @@ try {
       const ratingCount = document.querySelectorAll('#rv-rating-group .rv-rating-btn').length;
       return { semOpts, roleOpts, ratingCount };
     })()`);
-    assert.deepEqual(reviewUi.semOpts, ['', '1', '2', '0'], '1447H semester filter options must exist');
+    assert.deepEqual(reviewUi.semOpts, ['', '1', '2', 'unknown'], '1447H semester filter options must exist');
     assert.ok(reviewUi.roleOpts.includes('curriculum_specialist') && reviewUi.roleOpts.includes('subject_supervisor'));
     assert.equal(reviewUi.ratingCount, 5, '5-level quality rating pills must exist');
 

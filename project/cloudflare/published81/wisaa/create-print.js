@@ -55,7 +55,7 @@
   }
 
   function simulateFragmentPages(paper, printablePx) {
-    var blocks = paper.querySelectorAll('.cp-saudi-cliche, .cp-head, .cp-student, .cp-grade, .cp-sec-banner, .cp-q, .cp-omr, .cp-closing, .cp-foot, .cp-key-strip, .cp-key-row');
+    var blocks = paper.querySelectorAll('.cp-saudi-cliche, .cp-head, .cp-student, .cp-grade, .cp-audio-qr, .cp-sec-banner, .cp-q, .cp-omr, .cp-omr-bottom, .cp-spec-wrap, .cp-closing, .cp-foot, .cp-key-strip, .cp-key-row');
     if (!blocks.length) return 1;
     var pages = 1;
     var curY = 0;
@@ -103,9 +103,12 @@
         }
       }
       paper.setAttribute('data-measured-pages', String(pages));
+      paper.classList.toggle('cp-paper--multi', pages > 1);
       if (paper.classList.contains('cp-paper--saudi')) {
         paper.classList.toggle('cp-paper--saudi-multi', pages > 1);
       }
+      var turnStyle = paper.getAttribute('data-turnover-style') || 'auto';
+      paper.setAttribute('data-turnover-active', pages > 1 && turnStyle !== 'none' ? '1' : '0');
       var nm = paper.getAttribute('data-digits-mode') || 'ar';
       var formatted = P.digits ? P.digits(pages, nm) : String(pages);
       var vals = paper.querySelectorAll('[data-pages-val]');

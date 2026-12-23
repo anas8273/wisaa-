@@ -2122,6 +2122,10 @@ COUNT_OPTIONS.forEach(([cnt, label]) => {
     } else {
       selectedCount = cnt;
       setPressed(countPills, b);
+      if (homeSummaryState) {
+        homeSummaryState.questionCount = cnt;
+        runPromptPreview(input.value, Object.assign({}, homeSummaryState, { conflict: null }));
+      }
     }
   });
   countPills.append(b);
@@ -2191,41 +2195,225 @@ let psTimer = 0;
 let psReq = 0;
 const SUBJ_AR_MAP = { math: "الرياضيات", reading: "لغتي", science: "العلوم", english: "اللغة الإنجليزية", islamic: "الدراسات الإسلامية", social: "الدراسات الاجتماعية", digital: "المهارات الرقمية", physics: "الفيزياء", chemistry: "الكيمياء", biology: "الأحياء", business: "إدارة الأعمال", critical: "التفكير الناقد", art: "التربية الفنية", step_en: "كفايات STEP" };
 const GRADE_AR_MAP = { p1: "أول ابتدائي", p2: "ثاني ابتدائي", p3: "ثالث ابتدائي", p4: "رابع ابتدائي", p5: "خامس ابتدائي", p6: "سادس ابتدائي", m1: "أول متوسط", m2: "ثاني متوسط", m3: "ثالث متوسط", s1: "أول ثانوي", s2: "ثاني ثانوي", s3: "ثالث ثانوي" };
+const normPromptAr = (raw) => String(raw || "")
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+  .replace(/[أإآٱ]/g, "ا")
+  .replace(/ة/g, "ه")
+  .replace(/[ىئئی]/g, "ي")
+  .replace(/[٠-٩۰-۹]/g, (c) => String(c.charCodeAt(0) & 15))
+  .replace(/٫/g, ".")
+  .replace(/\s+/g, " ")
+  .trim();
+const parseArWordNum = (phrase) => {
+  const s = normPromptAr(phrase);
+  if (!s) return null;
+  if (/^\d+(?:\.\d+)?$/.test(s)) return Number(s);
+  const ones = { واحد: 1, واحده: 1, اثنان: 2, اثنين: 2, ثنتين: 2, ثلاث: 3, ثلاثه: 3, اربع: 4, اربعه: 4, خمس: 5, خمسه: 5, ست: 6, سته: 6, سبع: 7, سبعه: 7, ثمان: 8, ثماني: 8, ثمانيه: 8, تسع: 9, تسعه: 9, عشر: 10, عشره: 10 };
+  const teens = { "احد عشر": 11, "احدي عشره": 11, "اثنا عشر": 12, "اثني عشر": 12, "ثلاثه عشر": 13, "ثلاث عشره": 13, "اربعه عشر": 14, "اربع عشره": 14, "خمسه عشر": 15, "خمس عشره": 15, "خمستعش": 15, "سته عشر": 16, "ست عشره": 16, "سبعه عشر": 17, "سبع عشره": 17, "ثمانيه عشر": 18, "ثماني عشره": 18, "تسعه عشر": 19, "تسع عشره": 19 };
+  const tens = { عشرون: 20, عشرين: 20, ثلاثون: 30, ثلاثين: 30, اربعون: 40, اربعين: 40, خمسون: 50, خمسين: 50, ستون: 60, ستين: 60, سبعون: 70, سبعين: 70, ثمانون: 80, ثمانين: 80, تسعون: 90, تسعين: 90, ميه: 100, مئه: 100, مايه: 100 };
+  if (teens[s] != null) return teens[s];
+  if (tens[s] != null) return tens[s];
+  if (ones[s] != null) return ones[s];
+  const comp = /^(\S+)\s+و\s*(\S+)$/.exec(s);
+  if (comp && ones[comp[1]] != null && tens[comp[2]] != null) return ones[comp[1]] + tens[comp[2]];
+  return null;
+};
+const enrichClientIntent = (rawQuery, data) => {
+  const srv = data && data.intent && typeof data.intent === "object" ? data.intent : {};
+  const hasServerV7Parser = Boolean(
+    data && (
+      Object.prototype.hasOwnProperty.call(srv, "edition")
+      || Object.prototype.hasOwnProperty.call(data, "requestedEdition")
+      || Object.prototype.hasOwnProperty.call(data, "editionMismatch")
+    )
+  );
+  const qn = normPromptAr(rawQuery);
+  const out = {
+    grade: srv.grade || null,
+    subject: srv.subject || null,
+    semester: srv.semester === 1 || srv.semester === 2 ? srv.semester : null,
+    edition: srv.edition ? String(srv.edition).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))) : (data && data.requestedEdition ? String(data.requestedEdition) : null),
+    questionCount: Number(srv.questionCount) > 0 ? Number(srv.questionCount) : null,
+    totalPoints: Number(srv.totalPoints) > 0 ? Number(srv.totalPoints) : null,
+    variants: Number(srv.variants) > 0 ? Math.min(4, Number(srv.variants)) : null,
+    includeKey: typeof srv.includeKey === "boolean" ? srv.includeKey : null,
+    examType: srv.examType || null,
+    conflict: srv.conflict && typeof srv.conflict === "object" ? srv.conflict : null,
+    editionMismatch: Boolean(data && data.editionMismatch),
+  };
+  if (out.conflict && out.conflict.field === "includeKey") out.includeKey = null;
+  // When authoritative server V7 parser (Role 2) responded, NEVER overwrite or clear server intent/conflict.
+  if (hasServerV7Parser) return out;
+  if (!out.edition) {
+    const edM = /(?:طبعه|منهج|نسخه)\s*(144[6-9]|202[4-9])|(144[6-9])\s*ه/.exec(qn);
+    if (edM) out.edition = edM[1] || edM[2];
+  }
+  if (out.edition && out.edition !== "1447") out.editionMismatch = true;
+  if (!out.totalPoints) {
+    const pAttached = /(?:^|\s)(?:ب|من|علي|درجته|مجموعه)\s*(\d+(?:\.\d+)?)\s*(?:درجه|درجات|نقطه|نقاط)(?=\s|$|[،,])/.exec(qn)
+      || /(?:^|\s)ب(\d+(?:\.\d+)?)\s*(?:درجه|درجات|نقطه|نقاط)(?=\s|$|[،,])/.exec(qn);
+    if (pAttached && Number(pAttached[1]) > 0) out.totalPoints = Number(pAttached[1]);
+    else {
+      const pWord = /(?:^|\s)(?:و)?((?:احد|احدي|اثنا|اثني|ثلاثه?|اربعه?|خمسه?|سته?|سبعه?|ثماني?ه?|تسعه?)\s+(?:عشره?|و(?:عشر|ثلاث|اربع|خمس|ست|سبع|ثمان|تسع)(?:ون|ين))|(?:عشر|ثلاث|اربع|خمس|ست|سبع|ثمان|تسع)(?:ون|ين)|م[يئ]ه|خمسه?|عشره?)\s*(?:درجه|درجات|نقطه|نقاط)(?=\s|$|[،,])/.exec(qn);
+      const pv = pWord ? parseArWordNum(pWord[1]) : null;
+      if (pv) out.totalPoints = pv;
+    }
+  }
+  if (!out.questionCount) {
+    const qWord = /(?:^|\s)(?:من\s+)?((?:احد|احدي|اثنا|اثني|ثلاثه?|اربعه?|خمسه?|سته?|سبعه?|ثماني?ه?|تسعه?)\s+(?:عشره?|و(?:عشر|ثلاث|اربع|خمس|ست|سبع|ثمان|تسع)(?:ون|ين))|(?:عشر|ثلاث|اربع|خمس|ست|سبع|ثمان|تسع)(?:ون|ين)|خمستعش|عشره?|خمسه?)\s*(?:سوالا?|اسيله|فقره|فقرات)(?=\s|$|[،,])/.exec(qn);
+    const qv = qWord ? parseArWordNum(qWord[1]) : null;
+    if (qv) out.questionCount = qv;
+  }
+  if (!(out.conflict && out.conflict.field === "includeKey")) {
+    const negKeyRe = /(?:^|\s)(?:و)?(?:بدون|بلا|دون|من\s*غير|لا\s*تحط|ما\s*ابي)\s*(?:ال)?(?:نموذج\s*(?:ال)?(?:اجابه|حل)|حل|مفتاح|اجابه|اجابات)(?=\s|$|[،,])|(?:^|\s)وبدونه(?=\s|$|[،,])/;
+    const hasNegKey = negKeyRe.test(qn);
+    const qWithoutNegKey = qn.replace(new RegExp(negKeyRe.source, "g"), " ");
+    const hasPosKey = /(?:^|\s)(?:مع\s*(?:ال)?(?:نموذج\s*(?:ال)?(?:اجابه|حل)|حل|مفتاح|اجابه)|بنموذج\s*(?:ال)?(?:اجابه|حل)|شامل\s*(?:ال)?حل|بالمفتاح|بالحل)(?=\s|$|[،,])/.test(qWithoutNegKey);
+    if (hasNegKey && hasPosKey) {
+      out.includeKey = null;
+      if (!out.conflict) out.conflict = { field: "includeKey", values: [true, false], messageAr: "تعارض في مفتاح الإجابة: مع الحل وبدونه", questionAr: "هل تريد مفتاح إجابة منفصلًا للمعلم أم بدون مفتاح؟" };
+    } else if (hasNegKey && !hasPosKey && !out.conflict) {
+      out.includeKey = false;
+    } else if (hasPosKey && out.includeKey === null && !out.conflict) {
+      out.includeKey = true;
+    }
+  }
+  if (!out.conflict) {
+    const subjHits = [];
+    [
+      ["science", /(?:^|\s)(?:ال)?علوم(?=\s|$|[،,])/],
+      ["math", /(?:^|\s)(?:ال)?(?:رياضيات|حساب)(?=\s|$|[،,])/],
+      ["english", /(?:^|\s)(?:ال)?(?:ان[جقك]ليزيه?|english)(?=\s|$|[،,])/],
+      ["reading", /(?:^|\s)(?:لغتي|(?:ال)?عربيه?|قراءه)(?=\s|$|[،,])/],
+      ["islamic", /(?:^|\s)(?:ال)?(?:اسلاميه?|فقه|توحيد|حديث)(?=\s|$|[،,])/],
+      ["physics", /(?:^|\s)(?:ال)?فيزياء?(?=\s|$|[،,])/],
+      ["chemistry", /(?:^|\s)(?:ال)?كيمياء?(?=\s|$|[،,])/],
+      ["biology", /(?:^|\s)(?:ال)?احياء?(?=\s|$|[،,])/],
+    ].forEach(([sid, re]) => { if (re.test(qn)) subjHits.push(sid); });
+    if (subjHits.length > 1) {
+      out.subject = null;
+      out.conflict = {
+        field: "subject",
+        values: subjHits.slice(0, 2),
+        messageAr: "تم رصد أكثر من مادة في الطلب",
+        questionAr: "أي مادة تقصد: " + (SUBJ_AR_MAP[subjHits[0]] || subjHits[0]) + " أم " + (SUBJ_AR_MAP[subjHits[1]] || subjHits[1]) + "؟",
+      };
+    }
+  }
+  if (!out.conflict) {
+    const hasS1 = /(?:^|\s)(?:و)?(?:ف\s*1|الفصل\s*(?:الدراسي\s*)?الاول|ترم\s*1)(?=\s|$|[،,])/.test(qn);
+    const hasS2 = /(?:^|\s)(?:و)?(?:ف\s*2|الفصل\s*(?:الدراسي\s*)?الثاني|ترم\s*2)(?=\s|$|[،,])/.test(qn);
+    if (hasS1 && hasS2) {
+      out.semester = null;
+      out.conflict = {
+        field: "semester",
+        values: [1, 2],
+        messageAr: "تم رصد أكثر من فصل دراسي في الطلب",
+        questionAr: "أي فصل دراسي تقصد: الفصل الأول (ف١) أم الفصل الثاني (ف٢)؟",
+      };
+    }
+  }
+  if (!out.conflict) {
+    const qnNoSem = qn.replace(/(?:ال)?(?:فصل|دور|ترم)\s*(?:الدراسي\s*)?(?:ال)?(?:اول|ثاني|ثالث)/g, " ");
+    const gradeHits = [];
+    const hasMid = /متوسط/.test(qnNoSem), hasSec = /ثانوي/.test(qnNoSem);
+    const pfx = hasSec ? "s" : (hasMid ? "m" : "p");
+    [
+      [pfx + "1", /(?:^|\s)(?:ال)?اول\s*(?:ابتدا[ئي]ي|متوسط|ثانوي)(?=\s|$|[،,])/],
+      [pfx + "2", /(?:^|\s)(?:ال)?ثاني\s*(?:ابتدا[ئي]ي|متوسط|ثانوي)(?=\s|$|[،,])/],
+      [pfx + "3", /(?:^|\s)(?:ال)?ثالث\s*(?:ابتدا[ئي]ي|متوسط|ثانوي)(?=\s|$|[،,])/],
+      ["p4", /(?:^|\s)(?:ال)?رابع(?:\s*ابتدا[ئي]ي)?(?=\s|$|[،,])/],
+      ["p5", /(?:^|\s)(?:ال)?خامس(?:\s*ابتدا[ئي]ي)?(?=\s|$|[،,])/],
+      ["p6", /(?:^|\s)(?:ال)?سادس(?:\s*ابتدا[ئي]ي)?(?=\s|$|[،,])/],
+    ].forEach(([gid, re]) => { if (re.test(qnNoSem)) gradeHits.push(gid); });
+    if (gradeHits.length > 1) {
+      out.grade = null;
+      out.conflict = {
+        field: "grade",
+        values: gradeHits.slice(0, 2),
+        messageAr: "تم رصد أكثر من صف في الطلب",
+        questionAr: "أي صف تقصد: " + (GRADE_AR_MAP[gradeHits[0]] || gradeHits[0]) + " أم " + (GRADE_AR_MAP[gradeHits[1]] || gradeHits[1]) + "؟",
+      };
+    }
+  }
+  return out;
+};
 const formatIntentSummary = (intent, filters) => {
 if (!intent || typeof intent !== "object") return "";
 const f = filters && typeof filters === "object" ? filters : {};
 const parts = [];
 if (intent.examType) parts.push(EXAM_TYPE_LABELS[intent.examType] || intent.examType);
-const subjLbl = f.subject || SUBJ_AR_MAP[String(intent.subject || "").toLowerCase()] || "";
+const subjLbl = SUBJ_AR_MAP[String(intent.subject || "").toLowerCase()] || (!intent.conflict || intent.conflict.field !== "subject" ? f.subject : "") || "";
 if (subjLbl) parts.push(String(subjLbl));
-const gradeLbl = f.grade || GRADE_AR_MAP[String(intent.grade || "").toLowerCase()] || "";
+const gradeLbl = GRADE_AR_MAP[String(intent.grade || "").toLowerCase()] || f.grade || "";
 if (gradeLbl) parts.push(String(gradeLbl));
 if (intent.semester) parts.push("الفصل " + AR(intent.semester));
+if (intent.edition) parts.push("طبعة المنهج " + AR(intent.edition) + "هـ");
 if (intent.totalPoints) parts.push("من " + AR(intent.totalPoints) + " درجة");
 if (intent.questionCount) parts.push(nQ(intent.questionCount));
+if (intent.includeKey === false) parts.push("بدون مفتاح");
+else if (intent.includeKey === true) parts.push("مفتاح منفصل للمعلم");
 return parts.join(" | ");
 };
 
-const runPromptPreview = async (rawVal) => {
+let homeSummaryState = null;
+const buildHomeCreateHref = (rawPrompt) => {
+  const qsOut = new URLSearchParams();
+  const q = String(rawPrompt || "").trim();
+  if (q) qsOut.set("prompt", q);
+  if (selectedMode && selectedMode !== "test") qsOut.set("kind", selectedMode);
+  if (homeSummaryState) {
+    if (homeSummaryState.grade) qsOut.set("grade", homeSummaryState.grade);
+    if (homeSummaryState.subject) qsOut.set("subject", homeSummaryState.subject);
+    if (homeSummaryState.semester) qsOut.set("semester", String(homeSummaryState.semester));
+    if (homeSummaryState.edition) qsOut.set("edition", String(homeSummaryState.edition));
+    if (homeSummaryState.questionCount > 0) qsOut.set("count", String(homeSummaryState.questionCount));
+    if (homeSummaryState.totalPoints > 0) qsOut.set("points", String(homeSummaryState.totalPoints));
+    if (homeSummaryState.forms > 0) qsOut.set("forms", String(homeSummaryState.forms));
+    if (homeSummaryState.includeKey === false) qsOut.set("includeKey", "0");
+    else if (homeSummaryState.includeKey === true) qsOut.set("includeKey", "1");
+    qsOut.set("fresh", "1");
+  } else if (selectedCount > 0) {
+    qsOut.set("count", String(selectedCount));
+  }
+  const s = qsOut.toString();
+  return s ? ("/wisaa/create?" + s) : "/wisaa/create";
+};
+
+const runPromptPreview = async (rawVal, overrideState = null) => {
 const q = String(rawVal || "").replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "").trim();
-if (q.length < 2) {
+if (q.length < 2 && !overrideState) {
 psReq += 1;
+homeSummaryState = null;
 previewBox.hidden = true;
 previewBox.replaceChildren();
 return;
 }
 const my = ++psReq;
 previewBox.hidden = false;
-previewBox.replaceChildren(el("p", "wh-ps-preview-empty", "جارٍ البحث عن نماذج مطابقة…"));
-const res = await getJson("/api/wisaa/search?q=" + encodeURIComponent(q) + "&limit=4");
+if (!overrideState) previewBox.replaceChildren(el("p", "wh-ps-preview-empty", "جارٍ تحليل الطلب وفحص المتاح الموثّق…"));
+let queryForSearch = q;
+if (overrideState) {
+  const parts = [];
+  if (overrideState.subject && SUBJ_AR_MAP[overrideState.subject]) parts.push(SUBJ_AR_MAP[overrideState.subject]);
+  if (overrideState.grade && GRADE_AR_MAP[overrideState.grade]) parts.push(GRADE_AR_MAP[overrideState.grade]);
+  if (overrideState.semester) parts.push("ف" + overrideState.semester);
+  if (overrideState.edition) parts.push("طبعة " + overrideState.edition);
+  if (overrideState.questionCount) parts.push(overrideState.questionCount + " سؤال");
+  if (overrideState.totalPoints) parts.push("بـ" + overrideState.totalPoints + " درجة");
+  if (overrideState.includeKey === false) parts.push("بدون مفتاح");
+  else if (overrideState.includeKey === true) parts.push("مع مفتاح منفصل");
+  if (parts.length) queryForSearch = parts.join(" ");
+}
+const res = await getJson("/api/wisaa/search?q=" + encodeURIComponent(queryForSearch) + "&limit=4");
 if (my !== psReq) return;
 if (!res.ok) {
 previewBox.replaceChildren();
 const row = el("div", "wh-ps-retry-row");
-row.append(el("span", "wh-ps-preview-empty", "تعذّر البحث الآن — يمكنك المتابعة في معالج الإنشاء أو إعادة المحاولة."));
+row.append(el("span", "wh-ps-preview-empty", "تعذّر الاتصال بخدمة البحث — يمكنك المتابعة في معالج الإنشاء دون فقد عملك أو إعادة المحاولة."));
 const retryBtn = el("button", "wisaa-btn wisaa-btn-secondary", "إعادة المحاولة");
 retryBtn.type = "button";
-retryBtn.addEventListener("click", () => runPromptPreview(q));
+retryBtn.addEventListener("click", () => runPromptPreview(q, overrideState));
 row.append(retryBtn);
 previewBox.append(row);
 previewBox.hidden = false;
@@ -2233,12 +2421,26 @@ return;
 }
 const data = res.ok && res.data ? res.data : {};
 const models = Array.isArray(data.models) ? data.models.slice(0, 4) : (Array.isArray(data.results) ? data.results.filter((x) => x && x.href && x.href.includes("/wisaa/model/")).slice(0, 4) : []);
-const intentLine = formatIntentSummary(data.intent, data.filters);
-const reqCount = Number(data.requestedCount || (data.intent && data.intent.questionCount) || 0);
+const effIntent = overrideState ? Object.assign({}, enrichClientIntent(queryForSearch, data), overrideState, { conflict: null }) : enrichClientIntent(q, data);
+homeSummaryState = {
+  grade: effIntent.grade || "",
+  subject: effIntent.subject || "",
+  semester: effIntent.semester || 0,
+  edition: effIntent.edition || "",
+  questionCount: Number(effIntent.questionCount || 0) || (selectedCount > 0 ? selectedCount : 20),
+  totalPoints: Number(effIntent.totalPoints || 0) || Number(effIntent.questionCount || 0) || (selectedCount > 0 ? selectedCount : 20),
+  forms: Number(effIntent.variants || (overrideState && overrideState.forms) || 2),
+  includeKey: effIntent.includeKey !== null ? effIntent.includeKey : true,
+  examType: effIntent.examType || "",
+  conflict: effIntent.conflict || null,
+};
+const intentLine = formatIntentSummary(effIntent, data.filters);
+const reqCount = Number(overrideState ? overrideState.questionCount : (effIntent.questionCount || data.requestedCount || 0));
 const availItems = Number(data.availableScopedItems != null ? data.availableScopedItems : models.reduce((mx, m) => Math.max(mx, Number(m.count || 0)), 0));
-const deficit = reqCount > 0 ? Math.max(0, Number(data.countDeficit != null ? data.countDeficit : (reqCount - availItems))) : 0;
+const deficit = reqCount > 0 ? Math.max(0, Number(data.countDeficit != null && !overrideState ? data.countDeficit : (reqCount - availItems))) : 0;
 const semUnverified = Boolean(data.semesterUnverified);
-const outputLabel = (data.intent && data.intent.examType === "worksheet") ? "ورقة عمل A4 + Word" : "اختبار A4 + Word + رابط طالب";
+const edMismatch = Boolean(effIntent.editionMismatch || (homeSummaryState.edition && homeSummaryState.edition !== "1447"));
+const outputLabel = (effIntent.examType === "worksheet") ? "ورقة عمل A4 + Word" : "اختبار A4 + Word + رابط طالب";
 previewBox.replaceChildren();
 const topBar = el("div", "wh-ps-preview-head");
 const headLabel = el("span", "wh-ps-preview-title", models.length ? "نماذج مطابقة في النطاق (" + AR(data.matchedCount || models.length) + ")" : "جاهز للإنشاء المخصّص");
@@ -2246,9 +2448,121 @@ topBar.append(headLabel);
 if (intentLine) topBar.append(el("span", "wh-ps-intent-pill", intentLine));
 previewBox.append(topBar);
 
+// Inline single-choice conflict clarification card (T06 includeKey, T07 subject, T08 semester, T09 grade)
+if (effIntent.conflict && effIntent.conflict.field) {
+  const cf = effIntent.conflict;
+  const cfBox = el("div", "wh-intent-conflict");
+  cfBox.id = "wh-intent-conflict";
+  cfBox.dataset.conflictField = String(cf.field || "");
+  cfBox.setAttribute("role", "alert");
+  cfBox.append(el("strong", "wh-ic-title", cf.questionAr || cf.messageAr || "يوجد تعارض في الطلب — اختر المقصود:"));
+  const cfActs = el("div", "wh-ic-acts");
+  const vals = Array.isArray(cf.values) ? cf.values : [];
+  const labelChoice = (field, val) => {
+    if (field === "includeKey") return val === true ? "مفتاح منفصل للمعلم (ورقة الطالب بلا حل)" : "بدون مفتاح إجابة";
+    if (field === "subject") return SUBJ_AR_MAP[val] || String(val);
+    if (field === "grade") return GRADE_AR_MAP[val] || String(val);
+    if (field === "semester") return Number(val) === 2 ? "الفصل الدراسي الثاني (ف٢)" : "الفصل الدراسي الأول (ف١)";
+    return String(val);
+  };
+  vals.forEach((v) => {
+    const cb = el("button", "wisaa-btn wisaa-btn-secondary wh-ic-choice", labelChoice(cf.field, v));
+    cb.type = "button";
+    cb.dataset.conflictField = cf.field;
+    cb.dataset.conflictValue = String(v);
+    cb.addEventListener("click", () => {
+      const nextSt = Object.assign({}, homeSummaryState, { conflict: null });
+      if (cf.field === "includeKey") nextSt.includeKey = v === true || v === "true";
+      else if (cf.field === "subject") nextSt.subject = String(v);
+      else if (cf.field === "grade") nextSt.grade = String(v);
+      else if (cf.field === "semester") nextSt.semester = Number(v) === 2 ? 2 : 1;
+      else if (cf.field === "edition") nextSt.edition = String(v);
+      runPromptPreview(q, nextSt);
+    });
+    cfActs.append(cb);
+  });
+  cfBox.append(cfActs);
+  previewBox.append(cfBox);
+}
+
+// Editable Pre-Generation Intent Summary Card (Parity with /wisaa/create)
+const sumCard = el("div", "wh-intent-summary");
+sumCard.id = "wh-intent-summary-card";
+sumCard.setAttribute("role", "region");
+sumCard.setAttribute("aria-label", "ملخص الطلب القابل للتعديل قبل الإنشاء");
+const sumHead = el("div", "wh-is-head");
+sumHead.append(
+  el("strong", "", "ملخص ما فهمته المنصة (قابل للتعديل قبل الإنشاء)"),
+  el("span", "wh-is-iso-note", "نسخة الطالب خالية تمامًا من مفتاح الإجابة دائمًا")
+);
+const sumGrid = el("div", "wh-is-grid");
+const mkField = (labelText, control) => {
+  const wrap = el("label", "wh-is-field");
+  wrap.append(el("span", "wh-is-lbl", labelText), control);
+  return wrap;
+};
+const mkSel = (id, opts, val, onChg) => {
+  const s = el("select", "wisaa-select wh-is-ctrl");
+  s.id = id;
+  opts.forEach(([v, t]) => {
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = t;
+    if (String(v) === String(val)) o.selected = true;
+    s.append(o);
+  });
+  s.addEventListener("change", () => onChg(s.value));
+  return s;
+};
+const triggerEditRefresh = () => {
+  if (footLink) footLink.href = buildHomeCreateHref(q);
+  runPromptPreview(q, Object.assign({}, homeSummaryState, { conflict: null }));
+};
+const gradeOpts = [["", "اختر الصف"]].concat(Object.entries(GRADE_AR_MAP));
+const subjOpts = [["", "اختر المادة"]].concat(Object.entries(SUBJ_AR_MAP).filter(([k]) => k !== "step_en"));
+const semOpts = [["0", "غير محدد"], ["1", "الفصل الأول (ف١)"], ["2", "الفصل الثاني (ف٢)"]];
+const edOpts = [["", "طبعة ١٤٤٧ هـ (افتراضي الموثّق)"], ["1447", "طبعة ١٤٤٧ هـ (موثّق)"], ["1448", "طبعة ١٤٤٨ هـ"]];
+const formsOpts = [["1", "نموذج واحد (أ)"], ["2", "نموذجان (أ، ب)"], ["4", "٤ نماذج (أ–د)"]];
+const keyOpts = [["1", "مفتاح منفصل للمعلم"], ["0", "بدون مفتاح إجابة"]];
+
+const cntIn = el("input", "wisaa-input wh-is-ctrl");
+cntIn.id = "wh-ed-count"; cntIn.type = "number"; cntIn.min = "4"; cntIn.max = "60";
+cntIn.value = String(homeSummaryState.questionCount);
+cntIn.addEventListener("change", () => {
+  const n = Math.max(4, Math.min(60, Math.round(Number(cntIn.value) || 20)));
+  homeSummaryState.questionCount = n;
+  triggerEditRefresh();
+});
+const ptsIn = el("input", "wisaa-input wh-is-ctrl");
+ptsIn.id = "wh-ed-points"; ptsIn.type = "number"; ptsIn.min = "1"; ptsIn.max = "200"; ptsIn.step = "0.5";
+ptsIn.value = String(homeSummaryState.totalPoints);
+ptsIn.addEventListener("change", () => {
+  const n = Math.max(1, Math.min(200, Math.round((Number(ptsIn.value) || 20) * 100) / 100));
+  homeSummaryState.totalPoints = n;
+  if (footLink) footLink.href = buildHomeCreateHref(q);
+});
+
+sumGrid.append(
+  mkField("الصف", mkSel("wh-ed-grade", gradeOpts, homeSummaryState.grade, (v) => { homeSummaryState.grade = v; triggerEditRefresh(); })),
+  mkField("المادة", mkSel("wh-ed-subject", subjOpts, homeSummaryState.subject, (v) => { homeSummaryState.subject = v; triggerEditRefresh(); })),
+  mkField("الفصل الدراسي", mkSel("wh-ed-semester", semOpts, String(homeSummaryState.semester || 0), (v) => { homeSummaryState.semester = Number(v) || 0; triggerEditRefresh(); })),
+  mkField("طبعة المنهج (غير سنة التقويم)", mkSel("wh-ed-edition", edOpts, homeSummaryState.edition, (v) => { homeSummaryState.edition = v; triggerEditRefresh(); })),
+  mkField("عدد الأسئلة", cntIn),
+  mkField("الدرجة الكلية", ptsIn),
+  mkField("النماذج (أ/ب)", mkSel("wh-ed-forms", formsOpts, String(homeSummaryState.forms || 2), (v) => { homeSummaryState.forms = Number(v) || 1; if (footLink) footLink.href = buildHomeCreateHref(q); })),
+  mkField("تفضيل المفتاح (للمعلم)", mkSel("wh-ed-key", keyOpts, homeSummaryState.includeKey === false ? "0" : "1", (v) => { homeSummaryState.includeKey = v === "1"; if (footLink) footLink.href = buildHomeCreateHref(q); }))
+);
+sumCard.append(sumHead, sumGrid);
+if (edMismatch) {
+  const edWarn = el("p", "wh-is-ed-warn", "تنبيه طبعة المنهج: طلبت طبعة " + AR(homeSummaryState.edition) + "هـ، بينما المحتوى الموثّق حاليًا لطبعة ١٤٤٧هـ (لا تُخلط الطبعات تلقائيًا).");
+  edWarn.setAttribute("role", "status");
+  sumCard.append(edWarn);
+}
+previewBox.append(sumCard);
+
 // UX-03 Honest Availability, Deficit & Output Strip before user action
-const honestyBox = el("div", "wh-ps-honesty " + (deficit > 0 || semUnverified ? "wh-ps-honesty--warn" : "wh-ps-honesty--ok"));
-if (deficit > 0 || semUnverified) honestyBox.setAttribute("role", "alert");
+const honestyBox = el("div", "wh-ps-honesty " + (deficit > 0 || semUnverified || edMismatch ? "wh-ps-honesty--warn" : "wh-ps-honesty--ok"));
+if (deficit > 0 || semUnverified || edMismatch) honestyBox.setAttribute("role", "alert");
 const metricsLine = [];
 if (reqCount > 0) metricsLine.push("المطلوب: " + AR(reqCount) + " سؤالًا");
 if (availItems > 0 || reqCount > 0) metricsLine.push("المتاح الموثّق: " + AR(availItems));
@@ -2281,10 +2595,11 @@ listEl.append(item);
 });
 previewBox.append(listEl);
 } else {
-previewBox.append(el("p", "wh-ps-preview-empty", "اضغط «جهّز مسودتي» لنبني لك مسودة اختبار منظّمة فورًا وفق وصفك."));
+previewBox.append(el("p", "wh-ps-preview-empty", "اضغط «جهّز مسودتي» لنبني لك مسودة اختبار منظّمة فورًا وفق ملخصك."));
 }
 const footLink = el("a", "wh-ps-open-create", deficit > 0 ? "افتح المسودة ومعالجة العجز في المعالج ←" : "افتح المسودة في معالج الإنشاء ←");
-footLink.href = "/wisaa/create?prompt=" + encodeURIComponent(q);
+footLink.id = "wh-open-create-summary";
+footLink.href = buildHomeCreateHref(q);
 previewBox.append(footLink);
 previewBox.hidden = false;
 };
@@ -2298,12 +2613,7 @@ input.addEventListener("input", () => schedulePromptPreview(input.value));
 form.addEventListener("submit", (e) => {
 e.preventDefault();
 const q = String(input.value || "").trim();
-const qsOut = new URLSearchParams();
-if (q) qsOut.set("prompt", q);
-if (selectedMode && selectedMode !== "test") qsOut.set("kind", selectedMode);
-if (selectedCount > 0) qsOut.set("count", String(selectedCount));
-const qStr = qsOut.toString();
-location.href = qStr ? ("/wisaa/create?" + qStr) : "/wisaa/create";
+location.href = buildHomeCreateHref(q);
 });
 }
 }

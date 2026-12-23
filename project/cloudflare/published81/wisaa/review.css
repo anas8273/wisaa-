@@ -1858,4 +1858,8 @@ html[data-theme="dark"] .rv-q-row.is-checked .rv-q-item {
     flex: 1 1 100%;
     justify-content: center;
   }
+  .rv-btn-sm,
+  .rv-preset-chip {
+    min-block-size: 44px;
+  }
 }
