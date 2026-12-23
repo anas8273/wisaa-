@@ -476,7 +476,17 @@ function applySchoolProfileToPrint(targetState, forceOverwrite) {
   p.embeddedOmrStrip = Boolean(prof.embeddedOmrStrip);
   p.includeSpecTable = prof.includeSpecTable !== false;
   if (forceOverwrite || !targetState.items || !targetState.items.length) {
-    if (Number(prof.defaultTotal) >= 1) p.total = round2(Number(prof.defaultTotal));
+    if (Number(prof.defaultTotal) >= 1) {
+      var nextTot = round2(Number(prof.defaultTotal));
+      p.total = nextTot;
+      if (Array.isArray(targetState.items) && targetState.items.length) {
+        var incItems = targetState.items.filter(function(q) { return !(p.exclude && p.exclude[q.id]); });
+        if (incItems.length) {
+          var dist = distributeHalfStepPoints(incItems, nextTot);
+          incItems.forEach(function(q, qi) { q.points = dist[qi]; });
+        }
+      }
+    }
   }
   return true;
 }
@@ -497,7 +507,12 @@ function resetSchoolProfile(targetState) {
     p.turnOverStyle = "auto";
     p.embeddedOmrStrip = false;
     p.includeSpecTable = true;
-    p.total = (targetState.items && targetState.items.length) ? targetState.items.length : 20;
+    var incReset = Array.isArray(targetState.items) ? targetState.items.filter(function(q) { return !(p.exclude && p.exclude[q.id]); }) : [];
+    p.total = incReset.length ? incReset.length : 20;
+    if (incReset.length) {
+      var distReset = distributeHalfStepPoints(incReset, p.total);
+      incReset.forEach(function(q, qi) { q.points = distReset[qi]; });
+    }
   }
 }
 function readRecentPresets() {
@@ -2341,8 +2356,10 @@ if (statusEl) showInlineStatus(statusEl, "تعذر تحليل الوصف حال�
 return null;
 }
 }
+var profileSaveFlash = { cardId: "", msg: "" };
 function buildSchoolProfileCard(opts) {
 opts = opts || {};
+var cardId = opts.id || "cw-school-profile-card";
 var prof = readSchoolProfile() || defaultSchoolProfile();
 var hasProf = hasSchoolProfileData(prof);
 var cur = {
@@ -2351,15 +2368,17 @@ var cur = {
   school: (opts.syncFromCurrent ? S.print.school : prof.school) || S.print.school || "",
   teacher: (opts.syncFromCurrent ? S.print.teacher : prof.teacher) || S.print.teacher || "",
   principal: (opts.syncFromCurrent ? S.print.principal : prof.principal) || S.print.principal || "",
-  autoFeminine: prof.autoFeminine || S.print.staffGender === "female",
-  inkSaver: prof.inkSaver || Boolean(S.print.inkSaver),
-  turnOverStyle: prof.turnOverStyle || S.print.turnOverStyle || "auto",
-  defaultTotal: Number(prof.defaultTotal) || Number(S.print.total) || 20,
-  embeddedOmrStrip: prof.embeddedOmrStrip || Boolean(S.print.embeddedOmrStrip),
-  includeSpecTable: prof.includeSpecTable !== false && S.print.includeSpecTable !== false
+  autoFeminine: opts.syncFromCurrent ? (S.print.staffGender === "female") : (prof.autoFeminine || S.print.staffGender === "female"),
+  inkSaver: opts.syncFromCurrent ? Boolean(S.print.inkSaver) : (prof.inkSaver || Boolean(S.print.inkSaver)),
+  turnOverStyle: (opts.syncFromCurrent ? S.print.turnOverStyle : prof.turnOverStyle) || S.print.turnOverStyle || "auto",
+  defaultTotal: Number(opts.syncFromCurrent ? S.print.total : prof.defaultTotal) || Number(S.print.total) || 20,
+  embeddedOmrStrip: opts.syncFromCurrent ? Boolean(S.print.embeddedOmrStrip) : (prof.embeddedOmrStrip || Boolean(S.print.embeddedOmrStrip)),
+  includeSpecTable: opts.syncFromCurrent ? (S.print.includeSpecTable !== false) : (prof.includeSpecTable !== false && S.print.includeSpecTable !== false)
 };
-var det = h("details", { class: "cw-card cw-card--flat cw-profile-det", id: opts.id || "cw-school-profile-card" });
-if (opts.open) det.open = true;
+var flashMsg = profileSaveFlash.cardId === cardId ? profileSaveFlash.msg : "";
+if (flashMsg) profileSaveFlash = { cardId: "", msg: "" };
+var det = h("details", { class: "cw-card cw-card--flat cw-profile-det", id: cardId });
+if (opts.open || flashMsg) det.open = true;
 var sumMeta = hasProf
   ? ([prof.school, prof.teacher, prof.eduDir].filter(Boolean).join(" · ") || "مفعّل ومخزّن محليًا")
   : "احفظ كليشتك مرة واحدة لتعبئة كل اختبار تلقائيًا (بلا افتراضي مُجبر)";
@@ -2367,13 +2386,14 @@ det.appendChild(h("summary", { class: "cw-profile-sum" },
   tile("school", hasProf ? "emerald" : "teal", 18),
   h("span", { class: "cw-opt-body" },
     h("strong", { class: "cw-opt-title", text: "ملف مدرستي وكليشتي المحفوظة" }),
-    h("span", { class: "cw-opt-sub", id: (opts.id || "cw-school-profile-card") + "-meta", text: sumMeta })
+    h("span", { class: "cw-opt-sub", id: cardId + "-meta", text: sumMeta })
   ),
   hasProf ? h("span", { class: "cw-badge cw-badge--teal", text: "محفوظ ✓" }) : null,
   icon("down", 14)
 ));
 var body = h("div", { class: "cw-profile-body" });
-var status = h("p", { class: "cw-alert", id: (opts.id || "cw-school-profile-card") + "-status", hidden: true, role: "status" });
+var status = h("p", { class: "cw-alert", id: cardId + "-status", hidden: true, role: "status" });
+if (flashMsg) showInlineStatus(status, flashMsg, false);
 
 var teacherLbl = h("label", { class: "cw-label", for: "cw-prof-teacher", text: cur.autoFeminine ? "اسم المعلمة" : "اسم المعلم" });
 var principalLbl = h("label", { class: "cw-label", for: "cw-prof-principal", text: cur.autoFeminine ? "مديرة المدرسة" : "مدير المدرسة" });
@@ -2432,15 +2452,16 @@ var actions = h("div", { class: "cw-row" },
       includeSpecTable: specVal
     });
     applySchoolProfileToPrint(S, true);
-    save();
-    showInlineStatus(status, "تم حفظ ملف مدرستي وتطبيقه على الورقة الحالية ✓ (" + ([savedP.school, savedP.teacher].filter(Boolean).join(" · ") || "إعدادات الطباعة المحفوظة") + ")", false);
-    if (S.phase === 3) refreshPreview();
-    renderChrome();
+    if (Array.isArray(S.items) && S.items.length) onContentMutated();
+    var okText = "تم حفظ ملف مدرستي وتطبيقه على الورقة الحالية ✓ (" + ([savedP.school, savedP.teacher].filter(Boolean).join(" · ") || "إعدادات الطباعة المحفوظة") + ")";
+    profileSaveFlash = { cardId: cardId, msg: okText };
+    rerender(false);
     var deskSchool = document.querySelector("#cw-desk-inline-bar input[type='text']");
     if (deskSchool) deskSchool.value = S.print.school || "";
   } }, icon("save", 16), "حفظ ملف مدرستي وتطبيقه"),
   h("button", { type: "button", class: "cw-btn cw-btn--sm", id: "cw-profile-reset-btn", onclick: function() {
     resetSchoolProfile(S);
+    if (Array.isArray(S.items) && S.items.length) onContentMutated();
     eduDirIn.value = "";
     eduOfficeIn.value = "";
     schoolIn.value = "";
@@ -2454,6 +2475,8 @@ var actions = h("div", { class: "cw-row" },
     specVal = true;
     save();
     rerender(false);
+    var deskSchoolR = document.querySelector("#cw-desk-inline-bar input[type='text']");
+    if (deskSchoolR) deskSchoolR.value = "";
   } }, icon("trash", 15), "إعادة تعيين الملف")
 );
 add(body, [grid, toggles, actions, status]);
@@ -6180,12 +6203,6 @@ else desk.appendChild(inlineBar);
 syncDeskHeader();
 }
 }
-dockMobilePreviewAndDesk();
-if (S.phase === 1 && steps().indexOf(S.step) < 0) S.step = "kind";
-if (S.phase > 1 && S.phase === 3 && !S.items.length) S.phase = 2;
-if (S.items.length && !S.contentVersionId) S.contentVersionId = computeContentVersionId();
-app.setAttribute("data-ready", "1");
-rerender(false);
 var promptParam = qs.get("prompt");
 var modeParam = qs.get("mode");
 var kindParam = qs.get("kind");
@@ -6198,6 +6215,10 @@ S = fresh();
 S.trackId = tKeep;
 tempImage = "";
 tempLogo = "";
+try {
+sessionStorage.removeItem(STORE);
+localStorage.removeItem("wisaa_create_v1");
+} catch (e) {}
 if (typeof history.replaceState === "function") {
 try {
 var cleanQs = new URLSearchParams(location.search);
@@ -6207,6 +6228,12 @@ history.replaceState(null, "", location.pathname + (nextSearch ? "?" + nextSearc
 } catch (e) {}
 }
 }
+dockMobilePreviewAndDesk();
+if (S.phase === 1 && steps().indexOf(S.step) < 0) S.step = "kind";
+if (S.phase > 1 && S.phase === 3 && !S.items.length) S.phase = 2;
+if (S.items.length && !S.contentVersionId) S.contentVersionId = computeContentVersionId();
+app.setAttribute("data-ready", "1");
+rerender(false);
 if (recallParam !== null && recallParam !== "") {
 var recIdx = Number(recallParam);
 var recList = readRecentPresets();

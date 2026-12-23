@@ -258,6 +258,27 @@ try {
     assert.equal(recalled.grade, 5);
     assert.equal(recalled.term, 1);
 
+    // Verify clean colleague template (?template=1 WITHOUT &prompt=) clears prior draft & does NOT leak saved school profile!
+    await cdp.goto(origin + '/wisaa/create?template=1');
+    await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-ready") === "1"', 'clean ?template=1 (no prompt) hydrated');
+    const cleanTplOnly = await cdp.evaluate(`(() => {
+      const cur = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
+      const deskInp = document.querySelector('#cw-desk-inline-bar input[type="text"]');
+      return {
+        school: cur.print?.school || '',
+        teacher: cur.print?.teacher || '',
+        eduDir: cur.print?.eduDir || '',
+        principal: cur.print?.principal || '',
+        deskSchoolVal: deskInp ? deskInp.value : '',
+        hasTemplateParam: location.search.includes('template='),
+      };
+    })()`);
+    assert.equal(cleanTplOnly.school, '', 'bare ?template=1 must NOT leak prior draft or saved school into sessionStorage');
+    assert.equal(cleanTplOnly.teacher, '', 'bare ?template=1 must NOT leak prior teacher');
+    assert.equal(cleanTplOnly.eduDir, '', 'bare ?template=1 must NOT leak prior eduDir');
+    assert.equal(cleanTplOnly.deskSchoolVal, '', 'bare ?template=1 must NOT leak prior school into live desk DOM');
+    assert.equal(cleanTplOnly.hasTemplateParam, false, 'bare ?template=1 must strip template param from URL');
+
     // Test 1-click Reset of school profile
     await cdp.setViewport(1366, 900, false);
     await cdp.evaluate(`(() => { sessionStorage.removeItem('wisaa_create_v1'); localStorage.removeItem('wisaa_create_v1'); })()`);
@@ -415,7 +436,57 @@ try {
     assert.equal(p3.curPrint.embeddedOmrStrip, true);
     assert.equal(p3.curPrint.includeSpecTable, true);
     assert.ok(p3.formsEquiv.includes('shuffled_copy'), `4-form label must transparently note C/D shuffled_copy: ${p3.formsEquiv}`);
-    return { dist15Sum: dist15.sum, afterSwap, p3TurnOpts: p3.turnOpts, hasInkClass: p3.hasInkClass };
+
+    // Verify Phase 3 school profile save syncs ALL Phase 3 DOM inputs AND redistributes item points with zero sum mismatch!
+    await cdp.evaluate(`(() => {
+      const det = document.getElementById('cw-school-profile-p3');
+      det.open = true;
+      document.getElementById('cw-prof-school').value = 'مدرسة الفلاح الابتدائية';
+      document.getElementById('cw-prof-teacher').value = 'أ. فهد الشمري';
+      document.getElementById('cw-prof-edudir').value = 'تعليم جدة';
+      document.getElementById('cw-prof-total').value = '25';
+      document.getElementById('cw-prof-turnover').value = 'en_turnover';
+      const inkP = document.getElementById('cw-prof-ink');
+      inkP.checked = true; inkP.dispatchEvent(new Event('change', { bubbles: true }));
+      const omrP = document.getElementById('cw-prof-omr-strip');
+      omrP.checked = true; omrP.dispatchEvent(new Event('change', { bubbles: true }));
+      const spP = document.getElementById('cw-prof-spec');
+      spP.checked = false; spP.dispatchEvent(new Event('change', { bubbles: true }));
+      document.getElementById('cw-profile-save-btn').click();
+    })()`);
+    await sleep(220);
+    const p3Sync = await cdp.evaluate(`(() => {
+      const cur = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
+      const pts = (cur.items || []).map(q => Number(q.points) || 0);
+      const ptsSum = Math.round(pts.reduce((a, b) => a + b, 0) * 100) / 100;
+      return {
+        pfSchool: document.getElementById('cw-pf-school')?.value || '',
+        pfTeacher: document.getElementById('cw-pf-teacher')?.value || '',
+        pfEduDir: document.getElementById('cw-pf-eduDir')?.value || '',
+        inlineSchool: document.getElementById('cw-inline-school')?.value || '',
+        pInk: Boolean(document.getElementById('cw-p-inksaver')?.checked),
+        pTurn: document.getElementById('cw-p-turnover')?.value || '',
+        pOmr: Boolean(document.getElementById('cw-p-embedded-omr')?.checked),
+        pSpec: Boolean(document.getElementById('cw-p-spec-table')?.checked),
+        statusVis: Boolean(document.getElementById('cw-school-profile-p3-status') && !document.getElementById('cw-school-profile-p3-status').hidden),
+        total: cur.print?.total,
+        ptsSum,
+      };
+    })()`);
+    assert.equal(p3Sync.pfSchool, 'مدرسة الفلاح الابتدائية', 'Phase 3 #cw-pf-school must sync after profile save');
+    assert.equal(p3Sync.pfTeacher, 'أ. فهد الشمري', 'Phase 3 #cw-pf-teacher must sync after profile save');
+    assert.equal(p3Sync.pfEduDir, 'تعليم جدة', 'Phase 3 #cw-pf-eduDir must sync after profile save');
+    assert.equal(p3Sync.inlineSchool, 'مدرسة الفلاح الابتدائية', 'Phase 3 #cw-inline-school must sync after profile save');
+    assert.equal(p3Sync.pInk, true, 'Phase 3 #cw-p-inksaver must sync after profile save');
+    assert.equal(p3Sync.pTurn, 'en_turnover', 'Phase 3 #cw-p-turnover must sync after profile save');
+    assert.equal(p3Sync.pOmr, true, 'Phase 3 #cw-p-embedded-omr must sync after profile save');
+    assert.equal(p3Sync.pSpec, false, 'Phase 3 #cw-p-spec-table must sync after profile save');
+    assert.equal(p3Sync.statusVis, true, 'Phase 3 profile save confirmation banner must remain visible after re-render');
+    assert.equal(p3Sync.total, 25, 'Phase 3 total must update to 25');
+    assert.equal(p3Sync.ptsSum, 25, `Phase 3 item points must redistribute cleanly to 25 (got ${p3Sync.ptsSum})`);
+    // Clean up saved profile so subsequent checks start cleanly
+    await cdp.evaluate(`localStorage.removeItem('wisaa_school_profile_v8')`);
+    return { dist15Sum: dist15.sum, afterSwap, p3TurnOpts: p3.turnOpts, hasInkClass: p3.hasInkClass, p3Sync };
   });
 
   // 4. V8-UX-04: All 5 Creation Modes (incl. مهمة أدائية) + Quick Count Presets on /wisaa/home & /wisaa/create (390x844)
