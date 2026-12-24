@@ -119,7 +119,10 @@ export function computeBlueprintTable({units = [], totalQuestions = 20, totalMar
   const cleanUnits = (Array.isArray(units) ? units : [])
     .slice(0, 30)
     .map((u, idx) => ({
-      title: clip(u?.title, 120) || `الوحدة ${AR(idx + 1)}`,
+      unitId: clip(u?.unitId, 64) || null,
+      lessonId: clip(u?.lessonId, 64) || null,
+      lessonAr: clip(u?.lessonAr, 120) || null,
+      title: clip(u?.title || u?.unitAr || u?.lessonAr, 120) || `الوحدة ${AR(idx + 1)}`,
       periods: Math.max(0.5, Math.min(200, Number(u?.periods) || 0)),
     }))
     .filter(u => Number.isFinite(u.periods) && u.periods > 0);
@@ -197,6 +200,9 @@ export function computeBlueprintTable({units = [], totalQuestions = 20, totalMar
   }
 
   const rows = cleanUnits.map((u, i) => ({
+    ...(u.unitId ? {unitId: u.unitId} : {}),
+    ...(u.lessonId ? {lessonId: u.lessonId} : {}),
+    ...(u.lessonAr ? {lessonAr: u.lessonAr} : {}),
     title: u.title,
     periods: u.periods,
     weightPct: weightTenths[i] / 10,
@@ -241,6 +247,16 @@ function isReassessmentRef(str) {
   return /reassess/i.test(String(str || ''));
 }
 
+function resolveItemCurriculumFields(it, meta) {
+  const cm = it?.curriculumMeta && typeof it.curriculumMeta === 'object' ? it.curriculumMeta : null;
+  const lessonAr = clip(it?.lessonAr || cm?.lessonAr || meta?.lessonAr || '', 160);
+  const lessonId = clip(it?.lessonId || cm?.lessonId || meta?.lessonId || (lessonAr ? 'lsn_' + hash32(lessonAr).toString(36) : ''), 80);
+  const unitAr = clip(it?.unitAr || cm?.unitAr || meta?.unitAr || lessonAr || '', 160);
+  const unitId = clip(it?.unitId || cm?.unitId || meta?.unitId || (unitAr ? 'unt_' + hash32(unitAr).toString(36) : ''), 80);
+  const outcomeAr = clip(it?.outcomeAr || cm?.outcomeAr || meta?.outcomeAr || '', 240);
+  return {lessonId, lessonAr, unitId, unitAr, outcomeAr};
+}
+
 function getCatalogIndex() {
   if (CATALOG_INDEX) return CATALOG_INDEX;
   const itemMeta = new Map();
@@ -265,11 +281,15 @@ function getCatalogIndex() {
       if (!it || !it.q || !Array.isArray(it.o) || it.o.length < 2) continue;
       validIds.push(id);
       if (!itemMeta.has(id)) {
+        const cf = resolveItemCurriculumFields(it, {unitId: m.unitId, unitAr: m.unitAr});
         itemMeta.set(id, {
           id,
           modelId: m.id,
-          unitId: m.unitId,
-          unitAr: m.unitAr,
+          unitId: cf.unitId || m.unitId,
+          unitAr: cf.unitAr || m.unitAr,
+          lessonId: cf.lessonId,
+          lessonAr: cf.lessonAr,
+          outcomeAr: cf.outcomeAr,
           gradeId: m.gradeId,
           gradeAr: m.gradeAr,
           stage: m.stage,
@@ -483,8 +503,12 @@ function resolveItemMeta(id, idx, extraMap = null) {
   if (idx.itemMeta.has(id)) return idx.itemMeta.get(id);
   for (const m of getCachedOffloadedModels()) {
     if (Array.isArray(m.items) && m.items.includes(id)) {
+      const it = fullItem(id, m);
+      const cf = resolveItemCurriculumFields(it, {unitId: m.unitId, unitAr: m.unitAr});
       return {
-        id, modelId: m.id, unitId: m.unitId, unitAr: m.unitAr,
+        id, modelId: m.id,
+        unitId: cf.unitId || m.unitId, unitAr: cf.unitAr || m.unitAr,
+        lessonId: cf.lessonId, lessonAr: cf.lessonAr, outcomeAr: cf.outcomeAr,
         gradeId: m.gradeId, gradeAr: m.gradeAr, stage: m.stage,
         subject: m.subject, subjectAr: m.subjectAr, track: m.track || 'general-ed', term: Number(m.term) || 1,
       };
@@ -540,8 +564,12 @@ export function assembleBankItems(params = {}, opts = {}) {
     if (!validIds.length) continue;
     normalizedExtra.push({...m, validIds});
     for (const id of validIds) {
+      const it = fullItem(id, m);
+      const cf = resolveItemCurriculumFields(it, {unitId: m.unitId, unitAr: m.unitAr});
       extraMetaMap.set(id, {
-        id, modelId: m.id, unitId: m.unitId, unitAr: m.unitAr,
+        id, modelId: m.id,
+        unitId: cf.unitId || m.unitId, unitAr: cf.unitAr || m.unitAr,
+        lessonId: cf.lessonId, lessonAr: cf.lessonAr, outcomeAr: cf.outcomeAr,
         gradeId: m.gradeId, gradeAr: m.gradeAr, stage: m.stage,
         subject: m.subject, subjectAr: m.subjectAr, track: m.track || 'general-ed', term: Number(m.term) || 1,
       });
@@ -727,6 +755,7 @@ export function assembleBankItems(params = {}, opts = {}) {
   const passages = {};
   const skillCounts = new Map();
   const unitCounts = new Map();
+  const lessonCounts = new Map();
   const bloomSummary = {remember: 0, understand: 0, apply: 0, analyze: 0};
 
   for (const id of orderedIds) {
@@ -735,6 +764,7 @@ export function assembleBankItems(params = {}, opts = {}) {
     if (!it || !meta) continue;
     const bLvl = inferItemBloom(it);
     bloomSummary[bLvl] += 1;
+    const cf = resolveItemCurriculumFields(it, meta);
     const pub = {
       id,
       q: it.q,
@@ -742,8 +772,11 @@ export function assembleBankItems(params = {}, opts = {}) {
       s: it.s || '',
       bloom: bLvl,
       kind: itemKind(it),
-      unitId: meta.unitId,
-      unitAr: meta.unitAr,
+      unitId: cf.unitId || meta.unitId,
+      unitAr: cf.unitAr || meta.unitAr,
+      lessonId: cf.lessonId,
+      lessonAr: cf.lessonAr,
+      ...(cf.outcomeAr ? {outcomeAr: cf.outcomeAr} : {}),
       modelId: meta.modelId,
     };
     if (it.p) {
@@ -760,9 +793,16 @@ export function assembleBankItems(params = {}, opts = {}) {
     items.push(pub);
 
     if (it.s) skillCounts.set(it.s, (skillCounts.get(it.s) || 0) + 1);
-    const uEntry = unitCounts.get(meta.unitId) || {unitId: meta.unitId, unitAr: meta.unitAr, count: 0};
+    const uKey = pub.unitId || pub.unitAr;
+    const uEntry = unitCounts.get(uKey) || {unitId: pub.unitId, unitAr: pub.unitAr, count: 0};
     uEntry.count += 1;
-    unitCounts.set(meta.unitId, uEntry);
+    unitCounts.set(uKey, uEntry);
+    if (pub.lessonAr) {
+      const lKey = pub.lessonId || pub.lessonAr;
+      const lEntry = lessonCounts.get(lKey) || {lessonId: pub.lessonId, lessonAr: pub.lessonAr, unitId: pub.unitId, unitAr: pub.unitAr, count: 0};
+      lEntry.count += 1;
+      lessonCounts.set(lKey, lEntry);
+    }
   }
 
   const skillsSummary = [...skillCounts.entries()]
@@ -771,6 +811,8 @@ export function assembleBankItems(params = {}, opts = {}) {
 
   const unitsSummary = [...unitCounts.values()]
     .sort((a, b) => b.count - a.count || a.unitAr.localeCompare(b.unitAr, 'ar'));
+  const lessonsSummary = [...lessonCounts.values()]
+    .sort((a, b) => b.count - a.count || a.lessonAr.localeCompare(b.lessonAr, 'ar'));
 
   const gapAr = availableCount < requestedCount
     ? `المتاح في البنك للنطاق المختار هو ${AR(availableCount)} سؤالًا فقط من أصل ${AR(requestedCount)} مطلوبًا (نقص ${AR(requestedCount - availableCount)}). لم يُضَف أي سؤال وهمي — يمكنك توسيع الوحدات أو إكمال النقص من معالج الإنشاء.`
@@ -805,6 +847,7 @@ export function assembleBankItems(params = {}, opts = {}) {
     passages,
     skillsSummary,
     unitsSummary,
+    lessonsSummary,
     bloomSummary,
     ...(hasExplicitQuotas ? {quotasApplied: true} : {}),
     ...(bloomSpec ? {bloomSpec} : {}),
@@ -874,12 +917,16 @@ export function buildAssembledForms(rawItemIds, formCount = 1, seed = 0, {withKe
         const meta = resolveItemMeta(id, idx);
         const indices = it.o.map((_, i) => i);
         const perm = f === 0 || it.o.some(o => FIXED_ORDER.test(o)) ? indices : shuffleWith(indices, rand);
+        const cf = resolveItemCurriculumFields(it, meta);
         const q = {
           id,
           q: it.q,
           o: perm.map(i => it.o[i]),
           s: it.s || '',
-          unitAr: meta?.unitAr || '',
+          unitId: cf.unitId || meta?.unitId || '',
+          unitAr: cf.unitAr || meta?.unitAr || '',
+          lessonId: cf.lessonId || '',
+          lessonAr: cf.lessonAr || '',
           gradeAr: meta?.gradeAr || '',
           subjectAr: meta?.subjectAr || '',
         };
@@ -895,6 +942,76 @@ export function buildAssembledForms(rawItemIds, formCount = 1, seed = 0, {withKe
     forms.push({label: FORM_LABELS[f], questions});
   }
   return {ids: groupedIds, forms};
+}
+
+/**
+ * Builds a question-by-question traceable Table of Specifications strictly from each item's
+ * real lessonId/lessonAr & unitId/unitAr (NEVER clobbering with positional or pack-wide units).
+ */
+export function buildTraceableBlueprintFromItems(rawItems = [], {groupBy = 'lesson', defaultPoints = 1} = {}) {
+  const idx = getCatalogIndex();
+  const list = Array.isArray(rawItems) ? rawItems : [];
+  const itemTrace = [];
+  const groups = new Map();
+  const totals = {remember: 0, understand: 0, apply: 0, analyze: 0, questions: 0, marks: 0, weightPct: 100};
+
+  for (let i = 0; i < list.length; i++) {
+    const raw = list[i];
+    const id = typeof raw === 'string' ? clip(raw, 120) : clip(raw?.id || raw?.questionId, 120);
+    const catIt = id ? fullItem(id) : null;
+    const catMeta = id ? resolveItemMeta(id, idx) : null;
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const mergedIt = catIt ? {...catIt, ...src} : src;
+    const cf = resolveItemCurriculumFields(mergedIt, catMeta);
+    const bLvl = inferItemBloom(mergedIt);
+    const pts = Math.round(((Number(src.points) > 0 ? Number(src.points) : Number(defaultPoints) || 1) + Number.EPSILON) * 100) / 100;
+    const grpUseLesson = groupBy === 'lesson' && cf.lessonAr;
+    const gKey = grpUseLesson ? `l:${cf.lessonId || cf.lessonAr}` : `u:${cf.unitId || cf.unitAr || cf.lessonId || cf.lessonAr || 'unassigned'}`;
+    const gTitle = grpUseLesson ? cf.lessonAr : (cf.unitAr || cf.lessonAr || 'غير مصنف');
+    let g = groups.get(gKey);
+    if (!g) {
+      g = {
+        unitId: cf.unitId || '',
+        unitAr: cf.unitAr || '',
+        lessonId: grpUseLesson ? cf.lessonId : '',
+        lessonAr: grpUseLesson ? cf.lessonAr : '',
+        title: gTitle,
+        remember: 0, understand: 0, apply: 0, analyze: 0,
+        questions: 0, marks: 0, itemIds: [],
+      };
+      groups.set(gKey, g);
+    }
+    g[bLvl] += 1;
+    g.questions += 1;
+    g.marks = Math.round((g.marks + pts + Number.EPSILON) * 100) / 100;
+    g.itemIds.push(id || `q_${i + 1}`);
+    totals[bLvl] += 1;
+    totals.questions += 1;
+    totals.marks = Math.round((totals.marks + pts + Number.EPSILON) * 100) / 100;
+    itemTrace.push({
+      slot: i + 1,
+      id: id || `q_${i + 1}`,
+      lessonId: cf.lessonId,
+      lessonAr: cf.lessonAr,
+      unitId: cf.unitId,
+      unitAr: cf.unitAr,
+      skill: clip(mergedIt.s || mergedIt.skillId || '', 160),
+      bloom: bLvl,
+      points: pts,
+    });
+  }
+  const rows = [...groups.values()];
+  const weightTenths = hamiltonAllocate(rows.map(r => r.marks), 1000);
+  rows.forEach((r, i) => { r.weightPct = weightTenths[i] / 10; });
+  return {
+    ok: rows.length > 0,
+    groupBy,
+    rows,
+    totals,
+    itemTrace,
+    marksSumExact: Math.abs(rows.reduce((s, r) => s + r.marks, 0) - totals.marks) < 1e-6,
+    questionsSumExact: rows.reduce((s, r) => s + r.questions, 0) === totals.questions,
+  };
 }
 
 // ---------- Same-Origin & Auth helpers (matches catalog-api.mjs) ----------
@@ -1125,6 +1242,18 @@ export async function handleApi(request, env, ctx, helpers) {
     const body = await readJson(request, 32 * 1024);
     const bytes = await blueprintDocxBytes(body, helpers);
     return binaryRes(bytes, docxMime, 'wisaa-table-of-specs.docx');
+  }
+
+  if (path === '/api/wisaa/blueprint/traceable' && method === 'POST') {
+    sameOrigin(request, url, WisaaError);
+    const body = await readJson(request, 64 * 1024);
+    const ids = (Array.isArray(body?.items) ? body.items : (Array.isArray(body?.itemIds) ? body.itemIds : []))
+      .map(x => (typeof x === 'string' ? x : x?.id)).filter(Boolean);
+    if (ids.length) await preloadOffloadedPacksForIds(env, ids);
+    return jsonRes(buildTraceableBlueprintFromItems(body?.items || body?.itemIds || [], {
+      groupBy: body?.groupBy === 'unit' ? 'unit' : 'lesson',
+      defaultPoints: Number(body?.defaultPoints) || 1,
+    }), 200, {'Cache-Control': 'no-store'});
   }
 
   if (path === '/api/wisaa/builder/assemble' && method === 'POST') {

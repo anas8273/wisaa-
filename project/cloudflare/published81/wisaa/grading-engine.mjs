@@ -13,6 +13,15 @@ import {
 
 const round2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const OMR_MANUAL_TYPES = new Set([...MANUAL_RUBRIC_TYPES, ...TEACHER_CHECK_TYPES, 'written', 'oral', 'practical']);
+const OMR_TF_T = new Set('0,أ,ا,a,t,true,ص,صح,صواب,opt_1'.split(','));
+const OMR_TF_F = new Set('1,ب,b,f,false,خ,خطأ,خطا,opt_2'.split(','));
+export const OMR_TF_LEGEND = Object.freeze({trueIndex: 0, falseIndex: 1, trueCode: 'ص', falseCode: 'خ', trueEn: 'T', falseEn: 'F', trueBubble: 'أ', falseBubble: 'ب'});
+const parseOmrTf = v => (v === true || v === 0 || OMR_TF_T.has(String(v ?? '').trim().toLowerCase()))
+  ? {index: 0, code: 'ص', codeEn: 'T', bubble: 'أ'}
+  : (v === false || v === 1 || OMR_TF_F.has(String(v ?? '').trim().toLowerCase()))
+    ? {index: 1, code: 'خ', codeEn: 'F', bubble: 'ب'}
+    : null;
 
 function isEmptyResponse(response) {
   if (response === undefined || response === null || response === '') return true;
@@ -274,10 +283,27 @@ export function processOmrStrip(stripInput, formAnswerKey, options = {}) {
     };
   }
 
-  // Items flagged bubble:false (multi-form builder: non-option / multi-answer types) are graded outside the strip.
-  const keyItems = Array.isArray(formAnswerKey.answerKey)
-    ? formAnswerKey.answerKey.filter(k => k.bubble !== false).slice(0, maxCapacity)
-    : [];
+  // Strictly exclude essay/written/manual items (`bubble:false` or manual type) from automated bubble scoring.
+  const rawKeyList = Array.isArray(formAnswerKey.answerKey) ? formAnswerKey.answerKey : [];
+  const manualGradingItems = [];
+  const keyItems = [];
+  for (const k of rawKeyList) {
+    const kType = String(k?.type || '').trim().toLowerCase();
+    if (k?.bubble === false || k?.manual === true || OMR_MANUAL_TYPES.has(kType)) {
+      manualGradingItems.push({
+        slot: k?.slot ?? null,
+        questionId: k?.questionId || null,
+        type: kType || 'essay',
+        maxPoints: Number(k?.points ?? 0),
+        earnedPoints: null,
+        status: 'manual_grading_required',
+        excludedFromOmr: true,
+        messageAr: `السؤال (${k?.questionId || k?.slot || 'مقالي'}): يُصحَّح يدويًا من المعلم ومستبعد تمامًا من تصحيح التظليل الآلي.`,
+      });
+    } else if (keyItems.length < maxCapacity) {
+      keyItems.push(k);
+    }
+  }
   const marks = Array.isArray(stripInput.marks) ? stripInput.marks : [];
   const markBySlot = new Map(marks.map(m => [Number(m.slot), m]));
 
@@ -285,12 +311,20 @@ export function processOmrStrip(stripInput, formAnswerKey, options = {}) {
   const gradedSlots = [];
   let objectiveEarned = 0;
   let objectivePossible = 0;
+  const minConf = options.minConfidence ?? 0.75;
 
   for (const k of keyItems) {
     const slot = Number(k.bubbleSlot ?? k.slot);
     const pts = Number(k.points ?? 1);
-    objectivePossible += pts;
     const m = markBySlot.get(slot);
+
+    if (m?.excludedFromOmr === true || m?.status === 'manual_grading_required') {
+      manualGradingItems.push({ slot, questionId: k.questionId, type: m.questionType || k.type || 'essay', maxPoints: pts, earnedPoints: null, status: 'manual_grading_required', excludedFromOmr: true, messageAr: `السؤال ${slot}: مستبعد من التظليل الآلي ويتطلب تصحيحًا يدويًا.` });
+      gradedSlots.push({ slot, questionId: k.questionId, status: 'manual_grading_required', earnedPoints: null, maxPoints: pts, excludedFromOmr: true });
+      continue;
+    }
+
+    objectivePossible += pts;
 
     if (!m || !m.selected || (Array.isArray(m.selected) && m.selected.length === 0)) {
       needsReview.push({ slot, questionId: k.questionId, issue: 'blank_bubble', messageAr: `السؤال ${slot}: خانة فارغة أو تظليل غير مقروء — يلزم التحقق قبل الاعتماد.` });
@@ -298,20 +332,43 @@ export function processOmrStrip(stripInput, formAnswerKey, options = {}) {
       continue;
     }
 
-    if (Array.isArray(m.selected) && m.selected.length > 1) {
+    if ((Array.isArray(m.selected) && m.selected.length > 1) || m.status === 'multiple') {
       needsReview.push({ slot, questionId: k.questionId, issue: 'multiple_marks', selected: m.selected, messageAr: `السؤال ${slot}: تظليل متعدد (${m.selected.join('، ')}) — يلزم مراجعة المعلم.` });
       gradedSlots.push({ slot, questionId: k.questionId, status: 'needs_review', earnedPoints: null, maxPoints: pts });
       continue;
     }
 
-    if (Number.isFinite(m.confidence) && m.confidence < (options.minConfidence ?? 0.75)) {
+    if (m.status === 'invalid_tf_option') {
+      needsReview.push({ slot, questionId: k.questionId, issue: 'invalid_tf_option', selected: m.selected, messageAr: `السؤال ${slot}: تظليل خارج خيارات صح/خطأ (أ=ص/T، ب=خ/F) — يلزم مراجعة المعلم.` });
+      gradedSlots.push({ slot, questionId: k.questionId, status: 'needs_review', earnedPoints: null, maxPoints: pts });
+      continue;
+    }
+
+    if (m.status === 'weak_second' || m.status === 'weak' || m.status === 'ambiguous' || (Number.isFinite(m.confidence) && m.confidence < minConf)) {
       const detail = m.status === 'weak_second' ? 'partial_erasure' : (m.status === 'weak' ? 'faint_mark' : 'low_confidence');
-      needsReview.push({ slot, questionId: k.questionId, issue: 'low_confidence', detail, confidence: m.confidence, messageAr: `السؤال ${slot}: تظليل ضعيف أو أثر ممحاة (ثقة ${Math.round(m.confidence * 100)}%) — يلزم تأكيد.` });
+      const pct = Number.isFinite(m.confidence) ? Math.round(m.confidence * 100) : 0;
+      needsReview.push({ slot, questionId: k.questionId, issue: 'low_confidence', detail, confidence: m.confidence ?? null, messageAr: `السؤال ${slot}: تظليل ضعيف أو أثر ممحاة (ثقة ${pct}%) — يلزم تأكيد.` });
       gradedSlots.push({ slot, questionId: k.questionId, status: 'needs_review', earnedPoints: null, maxPoints: pts });
       continue;
     }
 
     const chosen = Array.isArray(m.selected) ? m.selected[0] : m.selected;
+    const isTf = k.type === 'true_false' || k.type === 'tf' || m.questionType === 'true_false';
+    if (isTf) {
+      const chosenTf = parseOmrTf(chosen);
+      const expectedTf = parseOmrTf(k.correctSlotLetter ?? k.answerKey ?? k.correctOptionId);
+      if (!chosenTf) {
+        needsReview.push({ slot, questionId: k.questionId, issue: 'invalid_tf_option', selected: [chosen], messageAr: `السؤال ${slot}: علامة غير صالحة لسؤال صح/خطأ (${chosen})؛ الترميز الصريح أ=ص/T وب=خ/F.` });
+        gradedSlots.push({ slot, questionId: k.questionId, status: 'needs_review', earnedPoints: null, maxPoints: pts });
+        continue;
+      }
+      const isCorrect = Boolean(expectedTf && chosenTf.index === expectedTf.index);
+      const earned = isCorrect ? pts : 0;
+      objectiveEarned += earned;
+      gradedSlots.push({ slot, questionId: k.questionId, questionType: 'true_false', status: 'graded', chosen, tfIndex: chosenTf.index, tfCode: chosenTf.code, tfCodeEn: chosenTf.codeEn, isCorrect, earnedPoints: earned, maxPoints: pts });
+      continue;
+    }
+
     const isCorrect = String(chosen) === String(k.correctSlotLetter) || String(chosen) === String(k.correctOptionId);
     const earned = isCorrect ? pts : 0;
     objectiveEarned += earned;
@@ -322,6 +379,7 @@ export function processOmrStrip(stripInput, formAnswerKey, options = {}) {
   let writtenEarned = 0;
   let writtenPossible = 0;
   const writtenMarks = Array.isArray(stripInput.teacherWrittenMarks) ? stripInput.teacherWrittenMarks : [];
+  const coveredWrittenIds = new Set();
   for (const wm of writtenMarks) {
     const maxW = Number(wm.maxPoints ?? 0);
     // null / undefined / '' / non-numeric must NOT silently become 0 (Number(null) === 0).
@@ -332,8 +390,13 @@ export function processOmrStrip(stripInput, formAnswerKey, options = {}) {
       needsReview.push({ writtenItemId: wm.id, issue: 'invalid_written_mark', messageAr: `درجة السؤال الكتابي (${wm.id}) خارج النطاق (0..${maxW}) وتحتاج مراجعة.` });
     } else {
       writtenEarned += earnedW;
+      if (wm.id) coveredWrittenIds.add(String(wm.id));
     }
   }
+  const uncoveredManualItems = manualGradingItems.filter(it => !it.questionId || !coveredWrittenIds.has(String(it.questionId)));
+  const manualGradingRequired = uncoveredManualItems.length > 0;
+  const needsManualReview = needsReview.length > 0 || manualGradingRequired;
+  const manualPossibleExtra = uncoveredManualItems.reduce((s, it) => s + (Number(it.maxPoints) || 0), 0);
 
   return {
     ok: true,
@@ -344,14 +407,19 @@ export function processOmrStrip(stripInput, formAnswerKey, options = {}) {
     capacityTested: maxCapacity,
     processedObjectiveCount: keyItems.length,
     processedWrittenCount: writtenMarks.length,
-    status: needsReview.length > 0 ? 'pending_teacher_review' : 'ready_for_approval',
+    status: needsReview.length > 0 ? 'pending_teacher_review' : (manualGradingRequired ? 'manual_grading_required' : 'ready_for_approval'),
+    needsManualReview,
+    autoApproved: !needsManualReview,
+    manualGradingRequired,
+    manualGradingItems,
+    tfCoding: OMR_TF_LEGEND,
     objectiveEarned,
     objectivePossible,
     writtenEarned,
     writtenPossible,
-    totalEarned: needsReview.length > 0 ? null : (objectiveEarned + writtenEarned),
-    totalPossible: objectivePossible + writtenPossible,
-    mixedGradingNoticeAr: writtenMarks.length > 0 ? 'التصحيح المختلط يقرأ الدرجة التي وضعها المعلم للأسئلة الكتابية ولا يدّعي فهمًا آليًا للإجابة المقالية.' : null,
+    totalEarned: needsManualReview ? null : (objectiveEarned + writtenEarned),
+    totalPossible: objectivePossible + writtenPossible + manualPossibleExtra,
+    mixedGradingNoticeAr: (writtenMarks.length > 0 || manualGradingItems.length > 0) ? 'التصحيح المختلط يقرأ الدرجة التي وضعها المعلم للأسئلة الكتابية ويستبعد الأسئلة المقالية من التظليل الآلي دون منحها صفرًا صامتًا.' : null,
     needsReview,
     gradedSlots,
   };

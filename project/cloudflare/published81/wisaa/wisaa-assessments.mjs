@@ -313,6 +313,11 @@ function enrichFormItemWithFrozenQuestion(formItem, src) {
     ...(Array.isArray(src.labelBank) ? { labelBank: src.labelBank } : {}),
     ...(Array.isArray(src.cells) ? { cells: src.cells } : {}),
     ...(typeof src.modelAnswer === 'string' ? { modelAnswer: src.modelAnswer } : {}),
+    ...(src.rights !== undefined ? { rights: src.rights } : {}),
+    ...(src.rightsStatus !== undefined ? { rightsStatus: src.rightsStatus } : {}),
+    ...(src.productionEnabled === false ? { productionEnabled: false } : {}),
+    ...(src.curriculumMeta && isPlainObject(src.curriculumMeta) ? { curriculumMeta: src.curriculumMeta } : {}),
+    ...(src.reviewStatus === 'pending' || src.reviewStatus === 'rejected' ? { reviewStatus: src.reviewStatus } : {}),
     // Authoritative multi-form slot, shuffled options, and fixed-ID answer key always take precedence
     ...formItem,
   };
@@ -375,6 +380,11 @@ export async function createSavedAssessment(db, actor, body, now = Date.now()) {
         ...(Array.isArray(raw.cells) ? { cells: raw.cells } : {}),
         ...(typeof raw.modelAnswer === 'string' ? { modelAnswer: raw.modelAnswer } : {}),
         ...(raw.shuffleOptions === false ? { shuffleOptions: false } : {}),
+        ...(raw.rights !== undefined ? { rights: raw.rights } : {}),
+        ...(raw.rightsStatus !== undefined ? { rightsStatus: raw.rightsStatus } : {}),
+        ...(raw.productionEnabled === false ? { productionEnabled: false } : {}),
+        ...(raw.curriculumMeta && isPlainObject(raw.curriculumMeta) ? { curriculumMeta: raw.curriculumMeta } : {}),
+        ...(raw.reviewStatus === 'pending' || raw.reviewStatus === 'rejected' ? { reviewStatus: raw.reviewStatus } : {}),
       };
       if (!seenIds.has(norm.id)) {
         seenIds.add(norm.id);
@@ -427,11 +437,12 @@ export async function createSavedAssessment(db, actor, body, now = Date.now()) {
   const parsedExpires = rawExpires !== undefined && rawExpires !== null && rawExpires !== '' ? Number(rawExpires) : NaN;
   const expiresAt = Number.isFinite(parsedExpires) && parsedExpires > 0 ? Math.trunc(parsedExpires) : null;
 
+  const includeKey = (rawPolicy.includeKey ?? body.includeKey) !== false;
   const policy = {
     gradingPolicyVersion,
     restricted: Boolean(rawPolicy.restricted ?? body.restricted ?? false),
-    includeKey: (rawPolicy.includeKey ?? body.includeKey) !== false,
-    revealKeyAfterSubmit: Boolean(rawPolicy.revealKeyAfterSubmit ?? false),
+    includeKey,
+    revealKeyAfterSubmit: includeKey && Boolean(rawPolicy.revealKeyAfterSubmit ?? false),
     revealScoreOnSubmit: rawPolicy.revealScoreOnSubmit !== false,
     durationMinutes,
     allowExtraMinutes,
@@ -445,6 +456,9 @@ export async function createSavedAssessment(db, actor, body, now = Date.now()) {
     ...(rawPolicy.adjacentPairCredit !== undefined ? { adjacentPairCredit: Boolean(rawPolicy.adjacentPairCredit) } : {}),
     ...(rawPolicy.numericTolerance !== undefined && Number.isFinite(Number(rawPolicy.numericTolerance)) ? { numericTolerance: Number(rawPolicy.numericTolerance) } : {}),
     ...(rawPolicy.requireUnit !== undefined ? { requireUnit: Boolean(rawPolicy.requireUnit) } : {}),
+    ...(rawPolicy.rights !== undefined ? { rights: rawPolicy.rights } : (body.rights !== undefined ? { rights: body.rights } : {})),
+    ...(rawPolicy.rightsStatus !== undefined ? { rightsStatus: rawPolicy.rightsStatus } : (body.rightsStatus !== undefined ? { rightsStatus: body.rightsStatus } : {})),
+    ...(rawPolicy.productionEnabled === false || body.productionEnabled === false ? { productionEnabled: false } : {}),
     trackPolicy: trackMeta?.policy || null,
   };
 
@@ -754,7 +768,7 @@ const publicStudentPolicy = (policy, durationMinutes) => ({
   durationMinutes,
   allowExtraMinutes: Boolean(policy.allowExtraMinutes),
   maxExtraMinutes: Number(policy.maxExtraMinutes || 0),
-  revealKeyAfterSubmit: Boolean(!policy.restricted && policy.revealKeyAfterSubmit),
+  revealKeyAfterSubmit: Boolean(!policy.restricted && policy.includeKey !== false && policy.revealKeyAfterSubmit),
   revealScoreOnSubmit: Boolean(!policy.restricted && policy.revealScoreOnSubmit !== false),
 });
 
@@ -1064,7 +1078,7 @@ function buildSubmissionReceipt(subRow, { row, policy, forms, formsData, replaye
   const mSum = isPlainObject(mp.summary) ? mp.summary : {};
   const mItems = Array.isArray(mp.items) ? mp.items : [];
   const restricted = Boolean(policy.restricted);
-  const allowRevealKey = !restricted && policy.revealKeyAfterSubmit === true;
+  const allowRevealKey = !restricted && policy.includeKey !== false && policy.revealKeyAfterSubmit === true;
   const hideScore = restricted || policy.revealScoreOnSubmit === false;
   const mForm = forms.find(f => f.formCode === subRow.form_code || f.formId === mp.formId) || forms[0];
   const byQid = new Map((Array.isArray(mForm?.items) ? mForm.items : []).map(it => [String(it.questionId), it]));
