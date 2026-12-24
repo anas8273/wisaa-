@@ -125,6 +125,15 @@ try{
    for(const entry of visualEntries)await fs.copyFile(path.join(wisaaVisualsSrc,entry.name),path.join(dst,entry.name));
   }
  }
+ const exam5aSrc=path.join(wisaaVisualsSrc,'exam-5a');
+ const exam5aEntries=(await fs.readdir(exam5aSrc,{withFileTypes:true}).catch(()=>[])).filter(e=>e.isFile()&&/\.svg$/i.test(e.name));
+ if(exam5aEntries.length){
+  for(const dst of wisaaVisualsDsts){
+   const sub=path.join(dst,'exam-5a');
+   await fs.mkdir(sub,{recursive:true});
+   for(const entry of exam5aEntries)await fs.copyFile(path.join(exam5aSrc,entry.name),path.join(sub,entry.name));
+  }
+ }
 }catch(err){if(err?.code!=='ENOENT')throw err;}
 export const WISAA_OFFLOADED_ASSETS=[
  // Pure-browser JS served standalone via /wisaa/*.js (wisaa-shell.js is pre-prefixed with CLIENT_MATH_INIT at build time)
