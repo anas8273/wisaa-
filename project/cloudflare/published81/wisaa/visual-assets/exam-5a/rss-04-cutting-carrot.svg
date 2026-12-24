@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- Cutting board -->
+    <path d="M12 88 L30 68 L108 68 L94 98 L12 98 Z" fill="#F3F4F6"/>
+    <path d="M12 98 L12 103 L94 103 L108 73 L108 68" fill="#FFFFFF"/>
+    <!-- Carrot body -->
+    <path d="M30 82 L68 74 C74 73 76 83 70 86 L31 89 C27 89 26 83 30 82 Z" fill="#E5E7EB"/>
+    <path d="M40 80 L41 87 M52 78 L53 86 M61 76 L62 84" stroke-width="1.8"/>
+    <!-- Carrot slices -->
+    <ellipse cx="78" cy="83" rx="4.5" ry="6.5" fill="#FFFFFF"/>
+    <ellipse cx="89" cy="85" rx="4.5" ry="6.5" fill="#FFFFFF"/>
+    <!-- Leafy carrot top -->
+    <path d="M29 84 C20 78 16 70 22 68 C25 72 27 78 29 84 Z" fill="#FFFFFF"/>
+    <path d="M28 86 C18 85 14 78 19 75" stroke-width="2"/>
+    <path d="M29 87 C20 91 17 87 20 84" stroke-width="2"/>
+    <!-- Chef knife cutting -->
+    <path d="M58 58 L84 40 L92 50 L68 78 L58 68 Z" fill="#FFFFFF"/>
+    <path d="M84 40 L103 26 C106 24 110 27 108 31 L91 48 Z" fill="#111827"/>
+    <!-- Holding hand on carrot -->
+    <path d="M36 42 C34 54 35 68 41 74 C46 78 55 76 55 70 L53 56 C52 48 48 42 44 38" fill="#FFFFFF"/>
+    <path d="M42 63 L43 73 M48 63 L49 72" stroke-width="2"/>
+</svg>

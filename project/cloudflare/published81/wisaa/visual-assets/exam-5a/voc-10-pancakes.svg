@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- Serving plate -->
+    <ellipse cx="60" cy="92" rx="48" ry="14" fill="#FFFFFF"/>
+    <ellipse cx="60" cy="90" rx="38" ry="10" fill="#F3F4F6" stroke-width="1.8"/>
+    <!-- Bottom pancake -->
+    <path d="M24 82 C24 90 40 95 60 95 C80 95 96 90 96 82 L96 76 L24 76 Z" fill="#FFFFFF"/>
+    <ellipse cx="60" cy="76" rx="36" ry="11" fill="#FFFFFF"/>
+    <!-- Middle pancake -->
+    <path d="M26 68 C26 76 41 81 60 81 C79 81 94 76 94 68 L94 62 L26 62 Z" fill="#FFFFFF"/>
+    <ellipse cx="60" cy="62" rx="34" ry="11" fill="#FFFFFF"/>
+    <!-- Top pancake -->
+    <path d="M28 54 C28 62 42 67 60 67 C78 67 92 62 92 54 L92 48 L28 48 Z" fill="#FFFFFF"/>
+    <ellipse cx="60" cy="48" rx="32" ry="11" fill="#F3F4F6"/>
+    <!-- Melting syrup drip -->
+    <path d="M36 52 C38 66 44 68 46 58 C52 72 60 72 62 59 C68 66 76 64 78 52" fill="#E5E7EB" stroke-width="2"/>
+    <!-- Square pat of butter on top -->
+    <polygon points="60,34 73,41 60,48 47,41" fill="#FFFFFF"/>
+    <path d="M47 41 L47 46 L60 53 L73 46 L73 41" fill="#FFFFFF"/>
+</svg>

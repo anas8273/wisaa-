@@ -19,6 +19,7 @@ import {
   buildExamSheetDocx, buildExamKeyDocx, extractDocxXmlEntries,
   normalizeSaudiPrintOpts, normalizeTurnOverStyle, resolveTurnOverMarker,
   computeSpecTable, resolveSafePublicAudioUrl, isSafePublicAudioUrl,
+  collectAuthorizedAudioClips,
 } from '../cloudflare/published81/wisaa/docx-export.mjs';
 import { CLIENT_MATH_INIT } from '../cloudflare/published81/wisaa/doc-math-qr.mjs';
 import { OMR_LAYOUT_V1 } from '../cloudflare/published81/wisaa/omr-sheet.mjs';
@@ -397,15 +398,16 @@ const OMR_20_QS = [
 const PACK09_AUDIO_QS = [
   {
     id: 'p09_1', type: 'mcq', unitAr: 'فهم المسموع', bloom: 'understand', points: 2,
-    audioUrl: 'https://wisaa.sa/api/wisaa/audio/clip/step-listen-1.mp3',
-    audioLabel: 'المقطع الصوتي الأول — إعلان المكتبة العلمية',
+    audioUrl: 'https://wisaa.sa/api/wisaa/audio/clip/exam-listen-09-water.m4a',
+    audioLang: 'ar-SA',
+    audioLabel: 'المقطع الصوتي الأول — ترشيد استهلاك المياه',
     stem: 'ما الموضوع الرئيس للمقطع الصوتي المسموع؟',
-    options: ['موعد إغلاق المكتبة مبكرًا للصيانة', 'افتتاح معرض الكتاب السنوي', 'تغيير جدول الحافلات', 'رحلة مدرسية إلى المتحف'],
-    correctIndex: 0, answerKey: 'موعد إغلاق المكتبة مبكرًا للصيانة',
+    options: ['ترشيد استهلاك المياه في المدرسة والمنزل', 'افتتاح معرض الكتاب السنوي', 'تغيير جدول الحافلات', 'رحلة مدرسية إلى المتحف'],
+    correctIndex: 0, answerKey: 'ترشيد استهلاك المياه في المدرسة والمنزل',
   },
   {
     id: 'p09_2', type: 'true_false', unitAr: 'فهم المسموع', bloom: 'remember', points: 2,
-    stem: 'تُعاد فتح قاعات المذاكرة صباح اليوم التالي عند الثامنة صباحًا.',
+    stem: 'يسهم إصلاح التسريبات المائية في الحفاظ على الموارد الطبيعية.',
     options: ['صواب', 'خطأ'], correctIndex: 0, answerKey: 'صواب',
   },
 ];
@@ -567,6 +569,20 @@ await check('V8-PRINT-00-UNIT: OMR studentY0=72 Lock, Spec Table Math, Turn-Over
   assert.equal(sb.WisaaPaper.resolveSafePublicAudioUrl('/api/wisaa/audio/clip/step-listen-1.mp3', 'https://wisaa.sa'), 'https://wisaa.sa/api/wisaa/audio/clip/step-listen-1.mp3');
   assert.equal(isSafePublicAudioUrl('https://wisaa.sa/api/wisaa/audio/clip/step-listen-1.mp3'), true);
 
+  // V8-RV-08: Audio QR language & origin guard (no cross-language leak, no fake wisaa.sa fallback)
+  assert.equal(collectAuthorizedAudioClips(PACK09_AUDIO_QS, { audioAuthorized: true }, false, true).length, 0, 'Arabic audio clip MUST be blocked on English exam');
+  assert.equal(collectAuthorizedAudioClips([{ audioUrl: 'https://demo.workers.dev/api/wisaa/audio/clip/step-listen-1.mp3', audioLang: 'en-US' }], { audioAuthorized: true }, false, false).length, 0, 'English audio clip MUST be blocked on Arabic exam');
+  assert.equal(collectAuthorizedAudioClips([{ audioUrl: '/api/wisaa/audio/clip/exam-listen-09-water.m4a', audioLang: 'ar-SA' }], { audioAuthorized: true, publicOrigin: '' }, false, false).length, 0, 'Relative audio URL without publicOrigin MUST NOT invent fake wisaa.sa');
+  assert.equal(collectAuthorizedAudioClips([{ audioUrl: 'https://other.example.org/api/wisaa/audio/clip/exam-listen-09-water.m4a', audioLang: 'ar-SA' }], { audioAuthorized: true, publicOrigin: 'https://demo.workers.dev' }, false, false).length, 0, 'Audio URL from mismatched origin MUST be blocked when publicOrigin is set');
+  assert.equal(collectAuthorizedAudioClips([{ audioUrl: '/api/wisaa/audio/clip/exam-listen-09-water.m4a', audioLang: 'ar-SA' }], { audioAuthorized: true, publicOrigin: 'https://demo.workers.dev' }, false, false).length, 1, 'Language-matched authorized relative audio with publicOrigin MUST pass');
+
+  // V8-RV-14: computeSpecTable prefers real lessonAr over unitAr when present
+  const lessonSpec = computeSpecTable([
+    { id: 'l1', type: 'mcq', lessonAr: 'الخلايا', unitAr: 'الوحدة الأولى', bloom: 'remember', points: 2 },
+    { id: 'l2', type: 'mcq', lessonAr: 'جهاز الدوران', unitAr: 'الوحدة الأولى', bloom: 'apply', points: 2 },
+  ], 4, false);
+  assert.deepEqual(lessonSpec.rows.map(r => r.topic), ['الخلايا', 'جهاز الدوران'], 'computeSpecTable MUST trace real lessonAr over synthetic/coarse unitAr');
+
   return { blockedTested: blockedUrls.length, specUnits: specDocx.rows.length, specTotal: specDocx.totals.points };
 });
 
@@ -670,6 +686,14 @@ await check('V8-PRINT-02-WORD-AUDIT: Ink-Saver, All 5 Turn-Over Styles, Spec Tab
     assert.ok(!inkIpXml.includes(badCol), `Ink-saver in-place key DOCX must not contain color ${badCol}`);
   }
   assert.ok(inkStuXml.includes('000000') && inkStuXml.includes('F5F5F5'), 'Ink-saver DOCX uses crisp #000000 and #F5F5F5');
+  // V8-RV-09 / V8-RV-11: Detailed standalone Cover Page 1 (page break before Q1, zero ministry default, zero dev tokens)
+  assert.ok(inkStuXml.includes('<w:br w:type="page"/>'), 'Detailed template MUST have explicit page break after standalone Cover Page 1');
+  const inkCoverPart = inkStuXml.slice(0, inkStuXml.indexOf('<w:br w:type="page"/>'));
+  assert.ok(!inkCoverPart.includes('القيمة المنزلية'), 'Standalone Cover Page 1 MUST contain ZERO questions');
+  assert.ok(!inkStuXml.includes('وزارة التعليم'), 'Default DOCX MUST NOT hardcode وزارة التعليم');
+  for (const devTok of ['توفير الحبر', 'نموذج V8', 'Ink-Saver', 'K01', 'ws-']) {
+    assert.ok(!inkStuXml.includes(devTok), `Student DOCX MUST strip internal dev token: ${devTok}`);
+  }
 
   // 2. Spec Table: 0 leakage in Student DOCX/PDF even though includeSpecTable:true was passed!
   assert.ok(!inkStuXml.includes('جدول المواصفات') && !inkStuXml.includes('Table of Specifications'), 'Student DOCX MUST NEVER leak Table of Specifications');
@@ -709,9 +733,11 @@ await check('V8-PRINT-02-WORD-AUDIT: Ink-Saver, All 5 Turn-Over Styles, Spec Tab
   assert.equal(t1Pdf.numPages, 1, '1-page doc must be 1 page');
   assert.ok(!normArSearch(t1Pdf.pages[0].text).includes('اقلبالصفحه'), '1-page doc MUST NOT show turn-over marker even when ar_flip set');
 
-  // 4. Embedded Compact Bottom OMR Bubble Strip (Student AR + EN, 0 answer leaks, 0 tofu)
+  // 4. Embedded Compact Bottom OMR Bubble Strip (Student AR + EN, T/F labels + legend + manual essay box, 0 answer leaks, 0 tofu)
   const omrArXml = omrStuAr.xmlEntries['word/document.xml'];
   assert.ok(omrArXml.includes('ورقة التظليل المدمجة') && omrArXml.includes('رقم الجلوس') && omrArXml.includes('◯'), 'Arabic embedded OMR strip XML present');
+  assert.ok(omrArXml.includes('◯ ص') && omrArXml.includes('◯ خ') && omrArXml.includes('دليل الصواب والخطأ'), 'Arabic OMR strip MUST explicitly label T/F rows (ص/خ) + legend');
+  assert.ok(omrArXml.includes('جدول رصد الأسئلة المقالية'), 'Arabic OMR strip MUST include manual-grading score table for excluded written items');
   assert.ok(!omrArXml.includes('●') && !omrArXml.includes('DC2626') && !omrArXml.includes('FEF08A'), 'Student embedded OMR strip must have 0 filled answer keys');
   assert.ok(omrArXml.indexOf('ورقة التظليل المدمجة') < omrArXml.indexOf('انتهت الأسئلة'), 'Embedded OMR strip MUST appear ABOVE signatures/closing banner');
   const omrArPdf = await analyzePdf(omrStuAr.pdfPath, { renderDir: RENDER_DIR, prefix: 'word-embedded-omr-ar' });
@@ -759,7 +785,7 @@ await check('V8-PRINT-03-CHROME-CDP: Ink-Saver, All 5 Turn-Over Styles, Spec Tab
         pdfPath: path.join(WORK_DIR, 'chrome-key-spec-audio-public.pdf'),
         payload: {
           withKey: true, keyOnly: true,
-          opts: { ...saudiBase, clicheTemplate: 'compact', mirror: 'compact', inkSaver: true, includeSpecTable: true, audioUrl: 'https://wisaa.sa/api/wisaa/audio/clip/step-listen-1.mp3', audioLabel: 'المقطع الصوتي المعتمد', total: 20 },
+          opts: { ...saudiBase, clicheTemplate: 'compact', mirror: 'compact', inkSaver: true, includeSpecTable: true, audioUrl: 'https://wisaa.sa/api/wisaa/audio/clip/exam-listen-09-water.m4a', audioLang: 'ar-SA', audioLabel: 'المقطع الصوتي المعتمد', total: 20 },
           sheets: [{ title: 'نموذج إجابة الرياضيات مع جدول المواصفات والصوت', subjectLabel: 'الرياضيات', gradeLabel: 'الخامس الابتدائي', formLabel: 'أ', items: SPEC_QS }],
         },
       },
@@ -1000,7 +1026,7 @@ await check('V8-PRINT-04-API-HARDENING: Forms ?format=docx 422 teacherChoice Gat
     // 6. Studio & Create DOCX endpoints forward inkSaver, turnOverStyle, embeddedOmrStrip, includeSpecTable, audioUrl!
     const stStu = await call('/api/wisaa/studio/export.docx', {
       title: 'اختبار الاستوديو V8', mode: 'student', questions: SPEC_QS,
-      opts: { inkSaver: true, turnOverStyle: 'ar_flip', embeddedOmrStrip: true, includeSpecTable: true, audioUrl: '/api/wisaa/audio/clip/step-listen-1.mp3' },
+      opts: { inkSaver: true, turnOverStyle: 'ar_flip', embeddedOmrStrip: true, includeSpecTable: true, audioUrl: '/api/wisaa/audio/clip/exam-listen-09-water.m4a', audioLang: 'ar-SA' },
     }, { binary: true });
     assert.equal(stStu.status, 200, `studio student export failed: ${stStu.status}`);
     const stStuEntries = extractDocxXmlEntries(stStu.bytes);
@@ -1012,7 +1038,7 @@ await check('V8-PRINT-04-API-HARDENING: Forms ?format=docx 422 teacherChoice Gat
 
     const stKey = await call('/api/wisaa/studio/export.docx', {
       title: 'اختبار الاستوديو V8', mode: 'key', questions: SPEC_QS,
-      opts: { inkSaver: true, turnOverStyle: 'ar_flip', includeSpecTable: true, audioUrl: '/api/wisaa/audio/clip/step-listen-1.mp3' },
+      opts: { inkSaver: true, turnOverStyle: 'ar_flip', includeSpecTable: true, audioUrl: '/api/wisaa/audio/clip/exam-listen-09-water.m4a', audioLang: 'ar-SA' },
     }, { binary: true });
     assert.equal(stKey.status, 200, `studio key export failed: ${stKey.status}`);
     const stKeyEntries = extractDocxXmlEntries(stKey.bytes);
@@ -1024,7 +1050,7 @@ await check('V8-PRINT-04-API-HARDENING: Forms ?format=docx 422 teacherChoice Gat
     const crKey = await call('/api/wisaa/create/key.docx', {
       title: 'معالج وِساع V8',
       sheets: [{ formLabel: 'أ', items: SPEC_QS }],
-      opts: { inkSaver: true, turnOverStyle: 'en_turnover', includeSpecTable: true, audioUrl: 'https://wisaa.sa/api/wisaa/audio/clip/step-listen-1.mp3' },
+      opts: { inkSaver: true, turnOverStyle: 'en_turnover', includeSpecTable: true, audioUrl: 'https://wisaa.sa/api/wisaa/audio/clip/exam-listen-09-water.m4a', audioLang: 'ar-SA' },
     }, { binary: true });
     assert.equal(crKey.status, 200, `create/key.docx failed: ${crKey.status}`);
     const crKeyEntries = extractDocxXmlEntries(crKey.bytes);

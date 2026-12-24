@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- Stove top burners -->
+    <path d="M22 28 L32 20 L88 20 L98 28 Z" fill="#E5E7EB"/>
+    <!-- Oven body -->
+    <rect x="20" y="28" width="80" height="72" rx="4" fill="#FFFFFF"/>
+    <!-- Control panel & 4 knobs -->
+    <rect x="20" y="28" width="80" height="16" fill="#F3F4F6"/>
+    <circle cx="34" cy="36" r="4" fill="#FFFFFF"/>
+    <circle cx="51" cy="36" r="4" fill="#FFFFFF"/>
+    <circle cx="69" cy="36" r="4" fill="#FFFFFF"/>
+    <circle cx="86" cy="36" r="4" fill="#FFFFFF"/>
+    <!-- Oven handle -->
+    <rect x="34" y="50" width="52" height="5" rx="2.5" fill="#111827"/>
+    <!-- Oven glass door & rack -->
+    <rect x="30" y="60" width="60" height="32" rx="3" fill="#F3F4F6"/>
+    <line x1="34" y1="74" x2="86" y2="74" stroke-width="2"/>
+    <line x1="34" y1="82" x2="86" y2="82" stroke-width="2"/>
+    <path d="M46 74 L48 66 L72 66 L74 74 Z" fill="#FFFFFF" stroke-width="1.8"/>
+    <!-- Oven feet -->
+    <rect x="26" y="100" width="10" height="5" rx="1" fill="#111827"/>
+    <rect x="84" y="100" width="10" height="5" rx="1" fill="#111827"/>
+</svg>
