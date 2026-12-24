@@ -378,7 +378,7 @@ export function renderMathHtml(text, { ltrParagraph = false } = {}) {
 // ============================================================================
 // 4. Native WordprocessingML OMML (<m:oMath>) + BiDi-Safe Runs Builder
 // ============================================================================
-function ommlRun(text, { size = 22, color = '0A1628', bold = false, upright = false, csFont = 'Arial' } = {}) {
+function ommlRun(text, { size = 22, color = '0A1628', bold = false, underline = false, shading = '', upright = false, csFont = 'Arial' } = {}) {
   const s = String(text ?? '');
   const hasArLetter = /[\u0621-\u064A]/.test(s);
   const hasArDigit = /[\u0660-\u0669\u066B\u066C]/.test(s);
@@ -389,8 +389,10 @@ function ommlRun(text, { size = 22, color = '0A1628', bold = false, upright = fa
   const langXml = hasArLetter
     ? '<w:rtl/><w:lang w:val="en-US" w:bidi="ar-SA"/>'
     : '<w:rtl w:val="0"/><w:lang w:val="en-US"/>';
+  const uXml = underline === 'thick' ? '<w:u w:val="thick"/>' : underline ? '<w:u w:val="single"/>' : '';
+  const sXml = shading && /^[0-9A-Fa-f]{6}$/.test(shading) ? `<w:shd w:val="clear" w:color="auto" w:fill="${shading}"/>` : '';
   return `<m:r>${useNor ? '<m:rPr><m:nor/></m:rPr>' : ''}<w:rPr>${rFonts}`
-    + `${bold ? '<w:b/><w:bCs/>' : ''}<w:color w:val="${color}"/><w:sz w:val="${size}"/><w:szCs w:val="${size}"/>${langXml}</w:rPr>`
+    + `${bold ? '<w:b/><w:bCs/>' : ''}<w:color w:val="${color}"/><w:sz w:val="${size}"/><w:szCs w:val="${size}"/>${uXml}${sXml}${langXml}</w:rPr>`
     + `<m:t xml:space="preserve">${XML_ESC(s)}</m:t></m:r>`;
 }
 
@@ -431,7 +433,7 @@ function renderSciDocxRuns(val, runXmlFn, { bold, size, color, font, csFont, rtl
   return runs.join('');
 }
 
-export function buildDocxRichContent(text, runXmlFn, { rtlParagraph = true, bold = false, size = 22, color = '0A1628', font = 'Arial', csFont = font, enableOmml = true, richMode = 'auto' } = {}) {
+export function buildDocxRichContent(text, runXmlFn, { rtlParagraph = true, bold = false, underline = false, shading = '', size = 22, color = '0A1628', font = 'Arial', csFont = font, enableOmml = true, richMode = 'auto' } = {}) {
   const s = String(text ?? '');
   if (!s) return runXmlFn('', { bold, size, color, font, csFont, rtl: rtlParagraph });
 
@@ -457,14 +459,15 @@ export function buildDocxRichContent(text, runXmlFn, { rtlParagraph = true, bold
     }
   }
 
+  const omOpts = { bold, underline, shading, size, color, csFont };
   const out = [];
   for (const tok of tokens) {
     if (tok.type === 'text') {
       out.push(runXmlFn(tok.value, { bold, size, color, font, csFont, rtl: rtlParagraph }));
     } else if (enableOmml && tok.type === 'matrix') {
-      out.push(buildOmmlMatrixXml(tok.lhs, tok.rows, { bold, size, color, csFont }));
+      out.push(buildOmmlMatrixXml(tok.lhs, tok.rows, omOpts));
     } else if (enableOmml && tok.type === 'fraction_expr') {
-      out.push(buildOmmlFractionExprXml(tok.parts, { bold, size, color, csFont }));
+      out.push(buildOmmlFractionExprXml(tok.parts, omOpts));
     } else if (tok.type === 'sci') {
       out.push(renderSciDocxRuns(tok.value, runXmlFn, { bold, size, color, font, csFont, rtlParagraph }));
     } else if (enableOmml && tok.type === 'math') {
@@ -475,13 +478,14 @@ export function buildDocxRichContent(text, runXmlFn, { rtlParagraph = true, bold
         out.push(renderSciDocxRuns(val, runXmlFn, { bold, size, color, font, csFont, rtlParagraph }));
       } else {
         const upright = !/[A-Za-z]/.test(val);
-        out.push(`<m:oMath>${ommlRun(val, { bold, size, color, upright, csFont })}</m:oMath>`);
+        out.push(`<m:oMath>${ommlRun(val, { ...omOpts, upright })}</m:oMath>`);
       }
     } else if (tok.type === 'code') {
       const safeCode = rtlParagraph ? `\u200E${tok.value}\u200E` : tok.value;
       out.push(runXmlFn(safeCode, { bold, size, color, font: 'Calibri', csFont: 'Calibri', rtl: false, forceLtr: true }));
     } else {
-      const safeLtr = rtlParagraph && /^[^A-Za-z]|[^A-Za-z]$/.test(tok.value) ? `\u200E${tok.value}\u200E` : tok.value;
+      const raw = String(tok.value ?? tok.raw ?? '');
+      const safeLtr = rtlParagraph && /^[^A-Za-z]|[^A-Za-z]$/.test(raw) ? `\u200E${raw}\u200E` : raw;
       out.push(runXmlFn(safeLtr, { bold, size, color, font, csFont: font, rtl: false, forceLtr: true }));
     }
   }

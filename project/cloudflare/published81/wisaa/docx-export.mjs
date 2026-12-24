@@ -162,7 +162,7 @@ export function docxParagraph(text, opts = {}) {
     ? `<w:ind w:start="${safeInt(indentStart, 0, 0, 5000)}" w:end="${safeInt(indentEnd, 0, 0, 5000)}"/>`
     : '';
 
-  const richRun = (s, o, u = underline) => buildDocxRichContent(s, (t, ro) => runXml(t, { ...ro, underline: u || ro.underline, shading: o.shading, forceLtr: (ro.forceLtr ?? o.forceLtr) && !ro.rtl }), { ...o, rtlParagraph: rtl, enableOmml, richMode });
+  const richRun = (s, o, u = underline) => buildDocxRichContent(s, (t, ro) => runXml(t, { ...ro, underline: u || ro.underline, shading: o.shading, forceLtr: (ro.forceLtr ?? o.forceLtr) && !ro.rtl }), { ...o, underline: u, rtlParagraph: rtl, enableOmml, richMode });
   let innerRuns = '';
   if (rawRunXml) innerRuns = rawRunXml;
   else if (Array.isArray(runs) && runs.length) {
@@ -191,8 +191,8 @@ export function docxParagraph(text, opts = {}) {
     innerRuns = text.includes('<u>')
       ? text.split(/(<u>[^<]{1,80}<\/u>)/g).filter(Boolean).map(pt => (pt.startsWith('<u>') && pt.endsWith('</u>') ? richFn(pt.slice(3, -4), true) : renderRichSeg(pt))).join('')
       : renderRichSeg(text);
-    if (innerRuns.startsWith('<m:oMath>') && !innerRuns.includes('<w:r>')) innerRuns = '<w:r><w:t/></w:r>' + innerRuns;
   } else innerRuns = runXml(text, { bold, italic, underline, shading: runShading, size: sz, color: col, font: f, csFont: cf, rtl, forceLtr });
+  if (innerRuns.startsWith('<m:oMath>') && !innerRuns.includes('<w:r>')) innerRuns = '<w:r><w:t/></w:r>' + innerRuns;
   // Keep Arabic-Indic operator math runs strictly LTR inside <m:t> (NEVER wrap pure digits or Latin letters,
   // which triggers Word 16 OMML collapsed barless mixed fractions and missing-glyph boxes!).
   if (innerRuns.includes('<m:t')) {
@@ -1002,10 +1002,8 @@ function finishExamDocx(bodyParts, env, { title, subject, headerText, footerNote
   if (env.isSaudi) {
     let base = cleanFoot.includes('للاستخدام المدرسي الداخلي') ? cleanFoot : (isKey ? SAUDI_KEY_DISC : `${cleanFoot ? `${cleanFoot} · ` : ''}${SAUDI_DISC}`);
     if (singleTag) base = base.replace(/\s*·\s*[A-Za-z0-9_-]+$/, '');
-    const fCol = isKey ? env.kCol : env.ic('64748B'), tCol = isKey ? env.kCol : env.ic('475569');
-    effFoot = singleTag?.id
-      ? [{ text: `${base} · رمز المطابقة: `, bold: isKey, color: fCol, rtl: true }, ...pairTagRuns(singleTag, { size: 15, color: tCol, font: env.font, csFont: env.csFont }), ...(singleName ? [{ text: ` · ${singleName}`, color: env.ic('64748B'), rtl: true }] : [])]
-      : (singleName ? `${base} · ${singleName}` : base);
+    const fTag = singleTag?.lbl ? (hasArTxt(singleTag.lbl) ? `النموذج (${singleTag.lbl})` : `Form (${singleTag.lbl})`) : '';
+    effFoot = [base, fTag, singleName].filter(Boolean).join(' · ');
   }
   const bdrD = env.hasBorder ? 560 : 520, detFull = env.isDetailed && (!isKey || inPlaceKey);
   const detGrade = env.saudiGrade ? (hasArTxt(env.saudiGrade) ? (env.saudiGrade.startsWith('الصف') ? env.saudiGrade : `الصف ${env.saudiGrade}`) : env.saudiGrade) : '';
@@ -1552,9 +1550,9 @@ function renderFramedSection(env, sec, si, secMark, { svgByPath, pageIdx, inPlac
         for (let c = 0; c < cpr; c++) {
           const oi = r + c, isL = c === cpr - 1, tabW = grid[c * 2], valW = grid[c * 2 + 1] + (isL ? 1262 : 0), vSp = isL ? 2 : 1;
           if (oi < opts.length) {
-            const txt = D(opts[oi]), oLtr = qLtr || isMostlyLatin(txt), al = cpr >= 3 ? 'center' : 'start', sz = c3 ? 20 : 21;
-            cells.push(dxaCell(tabW, pF(qLets[oi] || num(oi + 1), c3 ? 19 : 20, 'center', kn, { rtl: !qLtr }), letBg, 1, 20));
-            cells.push(dxaCell(valW, hits?.has(oi) ? pF('', sz, al, kn, { rtl: !oLtr, runs: [{ text: txt, ...kRun, size: sz, ...dir(!oLtr), rich: true }] }) : pF(txt, sz, al, kn, { rtl: !oLtr, omml: true, richMode: 'full' }), '', vSp, 70));
+            const txt = D(opts[oi]), oLtr = qLtr || isMostlyLatin(txt), al = cpr >= 3 ? 'center' : 'start', sz = c3 ? 20 : 21, hit = hits?.has(oi);
+            cells.push(dxaCell(tabW, pF(qLets[oi] || num(oi + 1), c3 ? 19 : 20, 'center', kn, { rtl: !qLtr }), hit && /\/|\[\[/.test(txt) ? kBg : letBg, 1, 20));
+            cells.push(dxaCell(valW, hit ? pF('', sz, al, kn, { rtl: !oLtr, omml: true, richMode: 'full', runs: [{ text: txt, ...kRun, size: sz, ...dir(!oLtr), rich: true }] }) : pF(txt, sz, al, kn, { rtl: !oLtr, omml: true, richMode: 'full' }), hit && /\/|\[\[/.test(txt) ? kBg : '', vSp, 70));
           } else cells.push(dxaCell(tabW, '', 'FFFFFF'), dxaCell(valW, '', '', vSp));
         }
         rows.push(dxaRow(cells, c3 ? 408 : (isRef2 ? 552 : (m2 ? 330 : 420))));

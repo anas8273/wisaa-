@@ -307,7 +307,7 @@ const dAudArOk = emit('Listening-AR-Match', buildExamSheetDocx({
   title: 'اختبار الاستماع — لغتي', modelId: 'listen-ar-1',
   forms: [{ label: 'أ', questions: LUGHATI_QS.slice(0, 2) }],
   opts: {
-    ...sciOpts, embeddedOmrStrip: false, includeSpecTable: false,
+    ...sciOpts, subject: 'لغتي الجميلة', grade: 'الصف الخامس الابتدائي', embeddedOmrStrip: false, includeSpecTable: false,
     publicOrigin: 'https://demo-school.workers.dev', audioAuthorized: true,
     audioUrl: '/api/wisaa/audio/clip/exam-listen-09-water.m4a', audioLang: 'ar-SA',
     audioLabel: 'المقطع الصوتي — ترشيد استهلاك المياه',
@@ -350,10 +350,16 @@ assert.ok(dSciStu.xml['word/document.xml'].includes('جدول رصد الأسئ�
 assert.ok(!dSciStu.xml['word/document.xml'].includes('جدول المواصفات'), 'Science Student MUST NOT leak Spec Table');
 const sciSpec = computeSpecTable(SCIENCE_OMR_QS, 10, false);
 assert.deepEqual(sciSpec.rows.map(r => r.topic), ['الخلايا', 'جهاز الدوران', 'الصخور والمعادن', 'الطاقة وتحولاتها'], 'Spec table MUST trace real lessonAr, not synthetic groups');
-// Audio QR Language & Origin Guard checks
+// Audio QR Language & Origin Guard + Compact Footer Hygiene checks
 assert.ok(dAudArOk.xml['word/document.xml'].includes('امسح للاستماع'), 'Language-matched Arabic listening clip MUST render QR');
+assert.ok(!dAudArOk.xml['word/footer1.xml'].includes('listen-ar-1'), 'Compact footer MUST NOT leak raw modelId slug listen-ar-1');
+assert.ok(!dAudEnMismatch.xml['word/footer1.xml'].includes('listen-en-bad'), 'Compact footer MUST NOT leak raw modelId slug listen-en-bad');
 assert.ok(!dAudEnMismatch.xml['word/document.xml'].includes('Scan to Listen') && !dAudEnMismatch.xml['word/document.xml'].includes('امسح للاستماع'), 'Mismatched Arabic clip on English exam MUST hide QR completely');
 assert.equal(collectAuthorizedAudioClips([], { audioUrl: '/api/wisaa/audio/clip/exam-listen-09-water.m4a', audioLang: 'ar', audioAuthorized: true }, true, false).length, 0, 'Relative URL without HTTPS publicOrigin MUST NOT fabricate wisaa.sa fallback');
+// P0 Regression: Math-Detailed-Key highlighted OMML fraction answers (3/4 and 2 3/4) MUST NOT disappear!
+const mkXml = dMathKey.xml['word/document.xml'];
+assert.ok(/<m:f><m:num>[^<]*<m:r>.*?B91C1C.*?<m:t[^>]*>٣<\/m:t>.*?<m:den>.*?<m:t[^>]*>٤<\/m:t>/.test(mkXml), 'Math-Detailed-Key MUST preserve highlighted 3/4 OMML fraction');
+assert.ok(/<m:oMath><m:r>.*?B91C1C.*?<m:t[^>]*>٢ <\/m:t>.*?<m:f>.*?<m:t[^>]*>٣<\/m:t>.*?<m:t[^>]*>٤<\/m:t>/.test(mkXml), 'Math-Detailed-Key MUST preserve highlighted 2 3/4 mixed OMML fraction');
 
 // ============================================================================
 // 6. Real Microsoft Word 16 COM Conversion + Long Arabic School Round-Trip Edit
