@@ -126,7 +126,7 @@ html, body {
 .cp-paper--saudi.cp-paper--saudi-multi { page: saudi-multi; }
 .cp-paper--saudi.cp-paper--saudi-en { page: saudi-en; }
 .cp-paper--saudi.cp-paper--saudi-en.cp-paper--saudi-multi { page: saudi-en-multi; }
-.cp-paper--saudi.cp-paper--detailed { page: saudi-detailed; padding: 11.6mm 12mm 18mm 12mm; }
+.cp-paper--saudi.cp-paper--detailed { page: saudi-detailed; padding: 11.8mm 12.1mm 11.5mm 12.1mm; }
 .cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-multi { page: saudi-detailed-multi; }
 .cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-en { page: saudi-detailed-en; }
 .cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-en.cp-paper--saudi-multi { page: saudi-detailed-en-multi; }
@@ -150,12 +150,14 @@ html, body {
 .cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-en.cp-paper--saudi-multi.cp-turnover--ar_flip { page: saudi-detailed-en-multi-flip; }
 .cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-en.cp-paper--saudi-multi.cp-turnover--en_turnover { page: saudi-detailed-en-multi; }
 .cp-paper--saudi.cp-paper--detailed.cp-paper--saudi-en.cp-paper--saudi-multi.cp-turnover--none { page: saudi-detailed-en-multi-noturn; }
+.cp-paper--detailed .cp-cover-page,
 .cp-paper--detailed .cp-saudi-cliche,
 .cp-paper--detailed .cp-saudi-body,
 .cp-paper--detailed .cp-closing,
-.cp-paper--detailed .cp-frame-tbl { inline-size: 100%; max-inline-size: 185.6mm; margin-inline: auto; }
+.cp-paper--detailed .cp-frame-tbl { inline-size: 100%; max-inline-size: 185.5mm; margin-inline: auto; }
 .cp-paper--border { outline: 3.5px double var(--cp-accent); outline-offset: -5mm; }
 .cp-paper--saudi.cp-paper--border { outline-color: #111827; }
+.cp-paper--saudi.cp-paper--detailed.cp-paper--border { outline: 1.3px solid #3A484C; outline-offset: -8.2mm; }
 .cp-saudi-cliche { position: relative; border: 1.6px solid #111827; background: #fff; color: #111827; margin-block-end: 8px; break-inside: avoid; }
 .cp-cliche-t1 { display: grid; grid-template-columns: 32% 38% 30%; }
 .cp-cliche-t1--detailed { grid-template-columns: 44.5% 19.4% 36.1%; }
@@ -185,42 +187,45 @@ html, body {
 }
 .cp-opt--correct {
   background: #FEF08A !important;
-  border-color: #DC2626 !important;
-  color: #DC2626 !important;
-  font-weight: 900;
+  border-color: #B91C1C !important;
+  color: #B91C1C !important;
+  font-weight: 700;
 }
 .cp-opt--correct .cp-opt-l {
-  background: #DC2626 !important;
+  background: #B91C1C !important;
   color: #ffffff !important;
-  border-color: #DC2626 !important;
+  border-color: #B91C1C !important;
 }
 .cp-opt--correct .cp-opt-t {
-  color: #DC2626;
-  font-weight: 900;
+  color: #B91C1C;
+  font-weight: 700;
   text-decoration: underline;
-  text-underline-thickness: 1.5px;
+  text-decoration-thickness: 2px;
   text-underline-offset: 2px;
+  border-block-end: 1.5px solid #111111;
 }
 .cp-tf-box--correct {
   background: #FEF08A !important;
-  border-color: #DC2626 !important;
-  color: #DC2626;
-  font-weight: 900;
+  border-color: #B91C1C !important;
+  color: #B91C1C;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: .95rem;
   line-height: 1;
 }
-.cp-ans-inplace {
-  color: #DC2626;
-  font-weight: 900;
+.cp-ans-inplace,
+.cp-key-banner-hi {
+  color: #B91C1C;
+  font-weight: 700;
   text-decoration: underline;
-  text-underline-thickness: 1.5px;
+  text-decoration-thickness: 2px;
   text-underline-offset: 2px;
   background: #FEF08A;
+  border-block-end: 1.5px solid #111111;
   padding: 0 4px;
-  border-radius: 2px;
+  border-radius: 1px;
 }
 .cp-line--filled { block-size: auto; min-block-size: 14px; line-height: 1.35; padding-block-end: 2px; }
 .cp-omr-b--correct { background: #FEF08A; border-color: #DC2626; color: #DC2626; font-weight: 900; }
@@ -470,6 +475,7 @@ html, body {
 }
 .cp-ltr .cp-opts { padding: 0 0 0 34px; }
 .cp-opts--row, .cp-opts--2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cp-opts--3col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cp-opts--4col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cp-opts--1col { grid-template-columns: minmax(0, 1fr); }
 .cp-opt { display: flex; align-items: baseline; gap: 7px; font-size: .9rem; }
@@ -664,7 +670,7 @@ html, body {
 }
 @page saudi-detailed {
   size: A4 portrait;
-  margin: 11.6mm 12mm 18mm 12mm;
+  margin: 8.2mm 8.2mm 8.5mm 8.2mm;
   @bottom-center {
     content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic);
     font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif;
@@ -674,7 +680,7 @@ html, body {
 }
 @page saudi-detailed-multi {
   size: A4 portrait;
-  margin: 11.6mm 12mm 18mm 12mm;
+  margin: 8.2mm 8.2mm 8.5mm 8.2mm;
   @top-center {
     content: "تابع أسئلة الاختبار";
     font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif;
@@ -691,6 +697,7 @@ html, body {
 }
 @page saudi-detailed-multi:first {
   @top-center { content: none; }
+  @bottom-center { content: none; }
   @bottom-left {
     content: "يتبع ←";
     font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif;
@@ -742,7 +749,7 @@ html, body {
 }
 @page saudi-detailed-en {
   size: A4 portrait;
-  margin: 11.6mm 12mm 18mm 12mm;
+  margin: 8.2mm 8.2mm 8.5mm 8.2mm;
   @bottom-center {
     content: "Page " counter(page) " of " counter(pages);
     direction: ltr;
@@ -753,7 +760,7 @@ html, body {
 }
 @page saudi-detailed-en-multi {
   size: A4 portrait;
-  margin: 11.6mm 12mm 18mm 12mm;
+  margin: 8.2mm 8.2mm 8.5mm 8.2mm;
   @top-center {
     content: "Continued — Exam Questions";
     direction: ltr;
@@ -772,6 +779,7 @@ html, body {
 }
 @page saudi-detailed-en-multi:first {
   @top-center { content: none; }
+  @bottom-center { content: none; }
   @bottom-right {
     content: "Turn over →";
     direction: ltr;
@@ -810,31 +818,33 @@ html, body {
 @page saudi-multi-noturn:first { @top-center { content: none; } }
 @page saudi-detailed-multi-flip {
   size: A4 portrait;
-  margin: 11.6mm 12mm 18mm 12mm;
+  margin: 8.2mm 8.2mm 8.5mm 8.2mm;
   @top-center { content: "تابع أسئلة الاختبار"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
   @bottom-center { content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic); font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; color: #334155; }
 }
 @page saudi-detailed-multi-flip:first {
   @top-center { content: none; }
+  @bottom-center { content: none; }
   @bottom-left { content: "اقلب الصفحة ←"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; }
 }
 @page saudi-detailed-multi-enturn {
   size: A4 portrait;
-  margin: 11.6mm 12mm 18mm 12mm;
+  margin: 8.2mm 8.2mm 8.5mm 8.2mm;
   @top-center { content: "تابع أسئلة الاختبار"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
   @bottom-center { content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic); font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; color: #334155; }
 }
 @page saudi-detailed-multi-enturn:first {
   @top-center { content: none; }
+  @bottom-center { content: none; }
   @bottom-right { content: "Turn over →"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; }
 }
 @page saudi-detailed-multi-noturn {
   size: A4 portrait;
-  margin: 11.6mm 12mm 18mm 12mm;
+  margin: 8.2mm 8.2mm 8.5mm 8.2mm;
   @top-center { content: "تابع أسئلة الاختبار"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
   @bottom-center { content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic); font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; color: #334155; }
 }
-@page saudi-detailed-multi-noturn:first { @top-center { content: none; } }
+@page saudi-detailed-multi-noturn:first { @top-center { content: none; } @bottom-center { content: none; } }
 @page saudi-en-multi-arrow {
   size: A4 portrait;
   margin: 12mm 12mm 13.8mm 12mm;
@@ -864,31 +874,33 @@ html, body {
 @page saudi-en-multi-noturn:first { @top-center { content: none; } }
 @page saudi-detailed-en-multi-arrow {
   size: A4 portrait;
-  margin: 11.6mm 12mm 18mm 12mm;
+  margin: 8.2mm 8.2mm 8.5mm 8.2mm;
   @top-center { content: "Continued — Exam Questions"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
   @bottom-center { content: "Page " counter(page) " of " counter(pages); direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #334155; }
 }
 @page saudi-detailed-en-multi-arrow:first {
   @top-center { content: none; }
+  @bottom-center { content: none; }
   @bottom-left { content: "يتبع ←"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; }
 }
 @page saudi-detailed-en-multi-flip {
   size: A4 portrait;
-  margin: 11.6mm 12mm 18mm 12mm;
+  margin: 8.2mm 8.2mm 8.5mm 8.2mm;
   @top-center { content: "Continued — Exam Questions"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
   @bottom-center { content: "Page " counter(page) " of " counter(pages); direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #334155; }
 }
 @page saudi-detailed-en-multi-flip:first {
   @top-center { content: none; }
+  @bottom-center { content: none; }
   @bottom-left { content: "اقلب الصفحة ←"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; }
 }
 @page saudi-detailed-en-multi-noturn {
   size: A4 portrait;
-  margin: 11.6mm 12mm 18mm 12mm;
+  margin: 8.2mm 8.2mm 8.5mm 8.2mm;
   @top-center { content: "Continued — Exam Questions"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8pt; font-weight: 700; color: #475569; }
   @bottom-center { content: "Page " counter(page) " of " counter(pages); direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #334155; }
 }
-@page saudi-detailed-en-multi-noturn:first { @top-center { content: none; } }
+@page saudi-detailed-en-multi-noturn:first { @top-center { content: none; } @bottom-center { content: none; } }
 @page plain-multi-arrow { size: A4 portrait; margin: 10mm 10mm 13mm 10mm; }
 @page plain-multi-arrow:first { @bottom-left { content: "يتبع ←"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; } }
 @page plain-multi-flip { size: A4 portrait; margin: 10mm 10mm 13mm 10mm; }
@@ -1246,6 +1258,480 @@ html, body {
 .cp-paper.cp-ink-saver .cp-turnover-text {
   color: #000000 !important;
 }
+/* ==========================================================================
+   V8-Recheck Chrome A4 Parity: Standalone Cover Page (5A/5AK Detailed),
+   Rich Multi-Section Renderers, OMR T/F Clarity & Orphan Tail Pull-Up
+   ========================================================================== */
+.cp-cover-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-block-size: 256mm;
+  max-block-size: 266mm;
+  color: #161D1E;
+  break-after: page;
+  page-break-after: always;
+  break-inside: avoid;
+}
+.cp-cov-klisha,
+.cp-cov-banner,
+.cp-cov-student,
+.cp-cov-grade {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: #161D1E;
+  background: #ffffff;
+}
+.cp-cov-klisha td {
+  border: 1px solid #3A484C;
+  padding: 1.8mm 2.8mm;
+  vertical-align: middle;
+  block-size: 28mm;
+}
+.cp-cov-org { text-align: center; font-size: 9.8pt; font-weight: 800; line-height: 1.45; }
+.cp-cov-gov { font-weight: 900; font-size: 10.2pt; }
+.cp-cov-org-line { font-weight: 800; overflow-wrap: anywhere; }
+.cp-cov-school-name { font-size: 9.2pt; line-height: 1.35; }
+.cp-cov-org-fill { display: flex; align-items: baseline; gap: 5px; font-weight: 800; font-size: 9.4pt; }
+.cp-cov-mid { text-align: center; }
+.cp-cov-basmala { font-size: 8.5pt; font-weight: 800; margin-block-end: 2px; }
+.cp-cov-logo { display: block; max-inline-size: 26mm; max-block-size: 20mm; object-fit: contain; margin: 2px auto 0; }
+.cp-cov-meta { text-align: center; font-size: 9.6pt; font-weight: 800; line-height: 1.48; }
+.cp-cov-meta-line { overflow-wrap: anywhere; }
+
+.cp-cov-banner { margin-block-start: 1.6mm; }
+.cp-cov-banner td { border: 1px solid #3A484C; text-align: center; vertical-align: middle; padding: 1.2mm 3mm; }
+.cp-cov-banner-r1 td { background: #E7EDEF; block-size: 8.5mm; font-size: 11.2pt; font-weight: 900; }
+.cp-cov-banner-r2 td { background: #ffffff; block-size: 7.4mm; font-size: 9.8pt; font-weight: 800; }
+
+.cp-cov-instr {
+  margin-block-start: 2.4mm;
+  border: 1px solid #3A484C;
+  background: #ffffff;
+  padding: 2.2mm 4.5mm;
+  min-block-size: 23mm;
+  font-size: 9.5pt;
+  font-weight: 700;
+  line-height: 1.48;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.cp-cov-instr p { margin: 0 0 0.8mm; }
+.cp-cov-instr p:last-child { margin-block-end: 0; }
+.cp-cov-instr-greet { font-weight: 900; }
+
+.cp-cov-student { margin-block-start: 2.4mm; font-size: 9.6pt; }
+.cp-cov-student th,
+.cp-cov-student td {
+  border: 1px solid #3A484C;
+  padding: 1.5mm 3mm;
+  block-size: 9mm;
+  vertical-align: middle;
+}
+.cp-cov-st-lbl { background: #E7EDEF; font-weight: 900; text-align: center; }
+.cp-cov-st-val { background: #ffffff; }
+.cp-cov-st-cell { font-weight: 700; text-align: start; }
+.cp-cov-st-center { text-align: center; font-weight: 800; }
+
+.cp-cov-grade {
+  margin-block-start: 3mm;
+  border: 1px solid #3A484C !important;
+  flex: 1 1 auto;
+  font-size: 9.3pt;
+}
+.cp-cov-grade th,
+.cp-cov-grade td {
+  border: 1px solid #3A484C !important;
+  padding: 1.4mm 2.5mm;
+  text-align: center;
+  vertical-align: middle;
+}
+.cp-cov-grade thead th {
+  background: #E7EDEF;
+  font-weight: 900;
+  block-size: 11.5mm;
+  line-height: 1.28;
+}
+.cp-cov-grade-row td { block-size: 12mm; background: #ffffff; }
+.cp-cov-grade--dense .cp-cov-grade-row td { block-size: 10.2mm; padding: 1mm 2.2mm; font-size: 8.8pt; line-height: 1.22; }
+.cp-cov-grade-qname { font-weight: 800; line-height: 1.2; }
+.cp-cov-grade-qmax { font-weight: 700; font-size: 8.6pt; margin-block-start: 1px; }
+.cp-cov-grade-words { text-align: end !important; padding-inline-end: 3.5mm !important; }
+.cp-cov-faqat { font-weight: 800; font-size: 8.8pt; }
+.cp-cov-grade-tot td { background: #E7EDEF !important; block-size: 12mm; font-weight: 900; font-size: 10pt; }
+.cp-cov-tot-frac { display: inline-flex; flex-direction: column; align-items: center; min-inline-size: 9mm; }
+.cp-cov-tot-top { display: block; inline-size: 100%; block-size: 4mm; border-block-end: 1.3px solid #161D1E; }
+.cp-cov-tot-bot { display: block; padding-block-start: 1px; font-weight: 900; }
+
+.cp-cov-sigs {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10mm;
+  margin-block-start: 3.5mm;
+  padding-inline: 6mm;
+  font-size: 10pt;
+  font-weight: 800;
+}
+.cp-cov-foot {
+  margin-block-start: 2mm;
+  text-align: center;
+  font-size: 8.8pt;
+  font-weight: 700;
+  color: #161D1E;
+}
+
+/* Rich Multi-Section Renderers (5A/5AK & Authentic Saudi Exam Sections) */
+.cp-sec-box {
+  border: 1px solid #3A484C;
+  background: #ffffff;
+  margin-block-end: 5mm;
+}
+.cp-sec-break-before {
+  break-before: page;
+  page-break-before: always;
+}
+.cp-sec-banner--framed {
+  border: 0;
+  border-block-end: 1px solid #3A484C;
+  margin: 0;
+}
+.cp-sec-banner--framed .cp-sec-r1 {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: #E7EDEF;
+}
+.cp-sec-title-accent {
+  padding: 2mm 3.5mm;
+  font-size: 11.5pt;
+  font-weight: 900;
+  color: #9E2A2B;
+  flex: 1;
+}
+.cp-sec-score-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 20mm;
+  padding: 2mm 3mm;
+  border-inline-start: 1px solid #3A484C;
+  background: #E7EDEF;
+  font-size: 10pt;
+  font-weight: 900;
+  color: #161D1E;
+  white-space: nowrap;
+}
+.cp-sec-banner--framed .cp-sec-r2 {
+  padding: 1.8mm 3.5mm;
+  background: #ffffff;
+  border-block-start: 1px solid #3A484C;
+  font-size: 9.8pt;
+  font-weight: 800;
+  color: #161D1E;
+}
+
+/* Framed MCQ Grid (2-col, 3-col, 4-col with shaded letter cells) */
+.cp-framed-mcq-list { display: block; }
+.cp-fm-item {
+  padding: 0 !important;
+  border: 0 !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.cp-fm-stem {
+  padding: 1.8mm 3.5mm;
+  border-block-end: 1px solid #94A3B8;
+  font-size: 10pt;
+  font-weight: 800;
+  color: #161D1E;
+  background: #ffffff;
+}
+.cp-fm-opts {
+  display: grid;
+  border-block-end: 1px solid #3A484C;
+}
+.cp-fm-item:last-child .cp-fm-opts { border-block-end: 0; }
+.cp-fm-opt {
+  display: flex;
+  align-items: stretch;
+  border-inline-end: 1px solid #94A3B8;
+  min-block-size: 8.6mm;
+  background: #ffffff;
+}
+.cp-fm-opt:last-child { border-inline-end: 0; }
+.cp-fm-let {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 8.5mm;
+  padding: 1.5mm 2mm;
+  background: #E7EDEF;
+  border-inline-end: 1px solid #94A3B8;
+  font-weight: 900;
+  font-size: 9.6pt;
+  color: #161D1E;
+  flex-shrink: 0;
+}
+.cp-fm-txt {
+  flex: 1;
+  padding: 1.5mm 3mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 9.8pt;
+  color: #161D1E;
+}
+.cp-fm-opts.cp-opts--2col .cp-fm-txt { justify-content: flex-start; }
+
+/* Guided Composition / Word Bank */
+.cp-gc-wordbank {
+  padding: 2.6mm 4mm;
+  background: #F1F5F6;
+  border-block-end: 1px solid #3A484C;
+  text-align: center;
+  font-size: 10.5pt;
+  font-weight: 800;
+  color: #161D1E;
+}
+.cp-gc-row {
+  padding: 3.5mm 3.5mm !important;
+  min-block-size: 15.2mm;
+  border-block-end: 1px solid #94A3B8 !important;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.2pt;
+  font-weight: 700;
+  color: #161D1E;
+  break-inside: avoid;
+}
+.cp-gc-row:last-child { border-block-end: 0 !important; }
+.cp-gc-blank {
+  display: inline-block;
+  min-inline-size: 36mm;
+  border-block-end: 1.2px solid #161D1E;
+  vertical-align: baseline;
+  margin-inline: 2px;
+}
+
+/* Picture-Sentence True/False Table */
+.cp-pic-tf-tbl {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.cp-pic-tf-row td {
+  border-block-end: 1px solid #94A3B8;
+  border-inline-end: 1px solid #94A3B8;
+  padding: 1.2mm 2.5mm;
+  block-size: 15.6mm;
+  vertical-align: middle;
+  font-size: 9.8pt;
+  font-weight: 700;
+  color: #161D1E;
+}
+.cp-pic-tf-row:last-child td { border-block-end: 0; }
+.cp-pic-tf-row td:last-child { border-inline-end: 0; }
+.cp-ptf-num { text-align: center; font-weight: 800; }
+.cp-ptf-sent { text-align: start; }
+.cp-ptf-pic { text-align: center; padding: 0.8mm 1.5mm !important; }
+.cp-ptf-img { display: inline-block; max-inline-size: 24mm; max-block-size: 13.8mm; object-fit: contain; vertical-align: middle; }
+.cp-ptf-tf { text-align: center; font-weight: 800; }
+
+/* Picture-Word Matching Grid (2x5) */
+.cp-vocab-bank {
+  padding: 2.5mm 4mm;
+  border-block-end: 1px solid #3A484C;
+  text-align: center;
+  background: #ffffff;
+  font-size: 9.8pt;
+  line-height: 1.65;
+}
+.cp-vocab-bank-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 2mm 4.5mm; }
+.cp-vocab-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.cp-vocab-cell {
+  border-inline-end: 1px solid #94A3B8;
+  border-block-end: 1px solid #3A484C;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  break-inside: avoid;
+}
+.cp-vocab-cell:nth-child(5n) { border-inline-end: 0; }
+.cp-vocab-cell:nth-last-child(-n+5) { border-block-end: 0; }
+.cp-vocab-pic {
+  block-size: 36mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2mm;
+  border-block-end: 1px solid #94A3B8;
+}
+.cp-vocab-img { max-inline-size: 30mm; max-block-size: 30mm; object-fit: contain; }
+.cp-vocab-ans {
+  block-size: 10mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.8pt;
+  font-weight: 800;
+  gap: 2px;
+}
+
+/* Orthography / Missing-Letter Picture Grid (1x5) */
+.cp-ortho-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.cp-ortho-cell {
+  border-inline-end: 1px solid #94A3B8;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  break-inside: avoid;
+}
+.cp-ortho-cell:last-child { border-inline-end: 0; }
+.cp-ortho-pic {
+  block-size: 35mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2mm;
+  border-block-end: 1px solid #94A3B8;
+}
+.cp-ortho-img { max-inline-size: 30mm; max-block-size: 29mm; object-fit: contain; }
+.cp-ortho-word {
+  block-size: 10.5mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-block-end: 1px solid #94A3B8;
+  font-size: 10pt;
+  font-weight: 800;
+}
+.cp-ortho-opts {
+  block-size: 10.5mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5pt;
+  font-weight: 800;
+  gap: 4px;
+}
+
+/* OMR Strip T/F Clarity & Manual Grading Rows + Spec Table Q-Numbers */
+.cp-omr-tf-legend {
+  margin: 0 0 4px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: #F1F5F9;
+  font-size: .64rem;
+  font-weight: 800;
+  color: #0F172A;
+  text-align: center;
+}
+.cp-omr-b--tf,
+.cp-omr-cb--tf {
+  inline-size: 18px;
+  block-size: 18px;
+  font-size: .58rem;
+  border-style: dashed;
+  font-weight: 900;
+}
+.cp-omr-manual {
+  margin-block-start: 6px;
+  padding-block-start: 5px;
+  border-block-start: 1px dashed #64748B;
+}
+.cp-omr-manual-h {
+  font-size: .66rem;
+  font-weight: 900;
+  color: #111827;
+  text-align: center;
+  margin-block-end: 3px;
+}
+.cp-omr-manual-rows {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px 6px;
+  font-size: .66rem;
+  font-weight: 800;
+  color: #1E293B;
+}
+.cp-omr-bottom-manual {
+  padding: 4px 9px 5px;
+  border-block-start: 1px solid #334155;
+  background: #F8FAFC;
+  font-size: .72rem;
+  font-weight: 700;
+  color: #111827;
+  text-align: center;
+}
+.cp-omr-manual-pill {
+  display: inline-block;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cp-spec-qnos {
+  font-size: .7rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+/* Orphan Closing Pull-Up Compaction (never alters readable body font size!) */
+.cp-closing--compact {
+  margin-block-start: 3px !important;
+}
+.cp-closing--compact .cp-closing-banner {
+  padding: 2px 6px !important;
+  margin-block-end: 3px !important;
+  font-size: .78rem !important;
+}
+.cp-closing--compact .cp-closing-sigs {
+  line-height: 1.3 !important;
+  font-size: .76rem !important;
+}
+.cp-paper--tight-tail .cp-saudi-body { gap: 3px !important; }
+.cp-paper--tight-tail .cp-qs { gap: 4px !important; }
+.cp-paper--tight-tail .cp-q { padding-block-end: 2px !important; }
+.cp-paper--tight-tail-2 .cp-saudi-body { gap: 1.5px !important; }
+.cp-paper--tight-tail-2 .cp-qs { gap: 2px !important; }
+.cp-paper--tight-tail-2 .cp-sec-banner { margin-block: 2px !important; }
+
+/* Ink-Saver Parity for Cover Page & Rich Sections */
+.cp-paper.cp-ink-saver .cp-cov-banner-r1 td,
+.cp-paper.cp-ink-saver .cp-cov-st-lbl,
+.cp-paper.cp-ink-saver .cp-cov-grade thead th,
+.cp-paper.cp-ink-saver .cp-cov-grade-tot td,
+.cp-paper.cp-ink-saver .cp-sec-banner--framed .cp-sec-r1,
+.cp-paper.cp-ink-saver .cp-sec-score-box,
+.cp-paper.cp-ink-saver .cp-fm-let,
+.cp-paper.cp-ink-saver .cp-gc-wordbank,
+.cp-paper.cp-ink-saver .cp-omr-tf-legend,
+.cp-paper.cp-ink-saver .cp-omr-bottom-manual {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+.cp-paper.cp-ink-saver .cp-sec-title-accent,
+.cp-paper.cp-ink-saver .cp-key-banner-hi {
+  color: #000000 !important;
+}
+.cp-paper.cp-ink-saver .cp-key-banner-hi {
+  background: #ffffff !important;
+  border-block-end: 2px solid #000000 !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 2px !important;
+}
+
 @media print {
   html, body { background: #ffffff; }
   .cp-toolbar { display: none !important; }
@@ -1253,6 +1739,9 @@ html, body {
   .cp-root, .cp-portfolio { margin: 0; padding: 0; max-inline-size: none; gap: 0; }
   .cp-page-frame { display: block; position: fixed; inset: 0; border: 3.5px double var(--cp-accent); pointer-events: none; z-index: 10; }
   .cp-paper--saudi .cp-page-frame { border-color: #111827; }
+  .cp-paper--saudi.cp-paper--detailed .cp-page-frame { border: 1.3px solid #3A484C; }
+  .cp-paper--saudi.cp-paper--detailed .cp-frame-gap { block-size: 3.5mm; }
+  .cp-paper--saudi.cp-paper--detailed .cp-frame-cell { padding: 0 3.9mm; }
   .cp-paper {
     display: block;
     box-shadow: none;
