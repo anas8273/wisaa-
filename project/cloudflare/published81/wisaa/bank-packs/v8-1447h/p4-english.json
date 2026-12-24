@@ -44,10 +44,14 @@
               "e": "Always is an adverb of frequency used for habits, which fits the present simple context of a routine.",
               "s": "Adverbs of Frequency always usually sometimes never",
               "h": "Think of a word that means every single time.",
-              "bloom": "remember",
+              "bloom": "understand",
               "difficulty": "easy",
               "lessonAr": "Adverbs of Frequency",
-              "outcomeAr": "Identify and use adverbs of frequency to describe routines."
+              "outcomeAr": "Identify and use adverbs of frequency to describe routines.",
+              "unitId": "wsu-v8-p4-english-s1-u1",
+              "unitAr": "الوحدة ١: احتفالات العائلة والروتين اليومي",
+              "lessonId": "wsl-v8-p4-english-s1-u1-l1",
+              "bloomRationaleAr": "فهم واستخدام ظرف التكرار المناسب للسياق الزمني المضارع البسيط — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s1-a-q2",
@@ -62,10 +66,14 @@
               "e": "Do is used with plural subjects like Noura and Sara in present simple questions.",
               "s": "Present Simple Questions with Do and Does",
               "h": "Check if the subject is plural (Noura and Sara).",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Present Simple Questions",
-              "outcomeAr": "Form correct present simple questions using Do and Does."
+              "outcomeAr": "Form correct present simple questions using Do and Does.",
+              "unitId": "wsu-v8-p4-english-s1-u1",
+              "unitAr": "الوحدة ١: احتفالات العائلة والروتين اليومي",
+              "lessonId": "wsl-v8-p4-english-s1-u1-l2",
+              "bloomRationaleAr": "تطبيق قاعدة السؤال في المضارع البسيط مع الفاعل الجمع — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s1-a-q3",
@@ -80,10 +88,14 @@
               "e": "Party is the correct family event and celebration vocabulary term.",
               "s": "Family Events and Celebrations Vocabulary",
               "h": "Look for a social gathering to celebrate a happy occasion.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Family Events and Celebrations",
-              "outcomeAr": "Recognize and use vocabulary related to family events."
+              "outcomeAr": "Recognize and use vocabulary related to family events.",
+              "unitId": "wsu-v8-p4-english-s1-u1",
+              "unitAr": "الوحدة ١: احتفالات العائلة والروتين اليومي",
+              "lessonId": "wsl-v8-p4-english-s1-u1-l3",
+              "bloomRationaleAr": "استرجاع مفردات الاحتفالات العائلية المناسبة للسياق — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s1-a-q4",
@@ -98,10 +110,14 @@
               "e": "Has to is used for singular third-person subjects in present obligation chores.",
               "s": "Household Chores and Obligations with have to",
               "h": "Match the obligation verb with the singular subject Omar.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Household Chores and Obligations",
-              "outcomeAr": "Express chores and obligations using have to / has to."
+              "outcomeAr": "Express chores and obligations using have to / has to.",
+              "unitId": "wsu-v8-p4-english-s1-u2",
+              "unitAr": "الوحدة ٢: الأعمال المنزلية والالتزامات",
+              "lessonId": "wsl-v8-p4-english-s1-u2-l1",
+              "bloomRationaleAr": "تطبيق قاعدة الالتزام المنزلي باستخدام الفعل المناسب للفاعل المفرد الغائب — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s1-a-q5",
@@ -116,10 +132,14 @@
               "e": "Helped is the correct past simple regular verb form for an action finished yesterday.",
               "s": "Past Simple Regular Verbs (-ed)",
               "h": "Look for the past tense marker ending in -ed.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "apply",
+              "difficulty": "easy",
               "lessonAr": "Past Simple Regular Verbs",
-              "outcomeAr": "Use regular past simple verbs correctly in sentences."
+              "outcomeAr": "Use regular past simple verbs correctly in sentences.",
+              "unitId": "wsu-v8-p4-english-s1-u3",
+              "unitAr": "الوحدة ٣: القصص والأحداث الماضية",
+              "lessonId": "wsl-v8-p4-english-s1-u3-l1",
+              "bloomRationaleAr": "تطبيق صيغة الماضي البسيط للأفعال المنتظمة — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s1-a-q6",
@@ -134,10 +154,14 @@
               "e": "Went is the correct past simple irregular form of the verb go.",
               "s": "Past Simple Irregular Verbs went saw ate",
               "h": "Find the irregular past form of go for last weekend.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Past Simple Irregular Verbs",
-              "outcomeAr": "Apply irregular past simple verbs correctly in context."
+              "outcomeAr": "Apply irregular past simple verbs correctly in context.",
+              "unitId": "wsu-v8-p4-english-s1-u3",
+              "unitAr": "الوحدة ٣: القصص والأحداث الماضية",
+              "lessonId": "wsl-v8-p4-english-s1-u3-l2",
+              "bloomRationaleAr": "استرجاع التصريف الشاذ للفعال في الزمن الماضي البسيط — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s1-a-q7",
@@ -155,7 +179,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Past Simple Negative",
-              "outcomeAr": "Form negative sentences in the past simple tense using did not."
+              "outcomeAr": "Form negative sentences in the past simple tense using did not.",
+              "unitId": "wsu-v8-p4-english-s1-u3",
+              "unitAr": "الوحدة ٣: القصص والأحداث الماضية",
+              "lessonId": "wsl-v8-p4-english-s1-u3-l3",
+              "bloomRationaleAr": "تطبيق صيغة النفي في الزمن الماضي البسيط — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s1-a-q8",
@@ -173,7 +201,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Object Pronouns",
-              "outcomeAr": "Use object pronouns like me, him, her, us, them correctly."
+              "outcomeAr": "Use object pronouns like me, him, her, us, them correctly.",
+              "unitId": "wsu-v8-p4-english-s1-u4",
+              "unitAr": "الوحدة ٤: أوقات الفراغ والجدول اليومي",
+              "lessonId": "wsl-v8-p4-english-s1-u4-l1",
+              "bloomRationaleAr": "تطبيق ضمير المفعول به المناسب للتعويض عن الاسم الجمع — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s1-a-q9",
@@ -188,10 +220,14 @@
               "e": "Six o clock is thirty minutes before quarter past six, allowing enough time to get ready.",
               "s": "Telling Time and Daily Schedules",
               "h": "Calculate a logical wake-up time before the bus arrives at 6:15.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "Telling Time and Daily Schedules",
-              "outcomeAr": "Analyze time expressions to determine logical daily schedules."
+              "outcomeAr": "Analyze time expressions to determine logical daily schedules.",
+              "unitId": "wsu-v8-p4-english-s1-u4",
+              "unitAr": "الوحدة ٤: أوقات الفراغ والجدول اليومي",
+              "lessonId": "wsl-v8-p4-english-s1-u4-l2",
+              "bloomRationaleAr": "فهم الوقت والجداول الزمنية واستنتاج التوقيت المنطقي — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s1-a-q10",
@@ -206,10 +242,14 @@
               "e": "The dialogue specifically mentions cleaning his room, which means tidying his bedroom.",
               "s": "Short Functional Dialogue Comprehension",
               "h": "Match Ziyad's reply about cleaning to the correct household chore.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Short Functional Dialogue Comprehension",
-              "outcomeAr": "Analyze short dialogues to extract key information about chores."
+              "outcomeAr": "Analyze short dialogues to extract key information about chores.",
+              "unitId": "wsu-v8-p4-english-s1-u4",
+              "unitAr": "الوحدة ٤: أوقات الفراغ والجدول اليومي",
+              "lessonId": "wsl-v8-p4-english-s1-u4-l3",
+              "bloomRationaleAr": "استيعاب وفهم محادثة قصيرة واستخراج المعنى المطلوب — مستوى سهل"
             }
           ]
         },
@@ -235,28 +275,40 @@
               "e": "Usually is an adverb of frequency that describes habitual evening actions in the present simple.",
               "s": "Adverbs of Frequency always usually sometimes never",
               "h": "Think of a word that indicates a regular habit.",
-              "bloom": "remember",
+              "bloom": "understand",
               "difficulty": "easy",
               "lessonAr": "Adverbs of Frequency",
-              "outcomeAr": "Identify and use adverbs of frequency to describe routines."
+              "outcomeAr": "Identify and use adverbs of frequency to describe routines.",
+              "unitId": "wsu-v8-p4-english-s1-u1",
+              "unitAr": "الوحدة ١: احتفالات العائلة والروتين اليومي",
+              "lessonId": "wsl-v8-p4-english-s1-u1-l1",
+              "bloomRationaleAr": "فهم واستخدام ظرف التكرار المناسب لروتين المساء — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s1-b-q2",
               "q": "What time _____ your family eat dinner together on normal weekdays?",
               "o": [
+                "did",
+                "are",
                 "does",
-                "is",
-                "do",
-                "are"
+                "were"
               ],
               "c": 2,
-              "e": "The subject your family is singular, so the present simple auxiliary verb is does.",
+              "e": "The subject \"your family\" is treated as singular here, so the present simple question requires the auxiliary verb \"does\".",
               "s": "Present Simple Questions with Do and Does",
               "h": "Think about whether family takes do or does in the present simple.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Present Simple Questions with Do and Does",
-              "outcomeAr": "Identify correct auxiliary verbs in present simple questions."
+              "outcomeAr": "Identify correct auxiliary verbs in present simple questions.",
+              "revision": 2,
+              "previousKeyHash": "1e568343904b17b6a3466f5f855a27760e03dea6b3167117da499bd0925b8420",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true,
+              "unitId": "wsu-v8-p4-english-s1-u1",
+              "unitAr": "الوحدة ١: احتفالات العائلة والروتين اليومي",
+              "lessonId": "wsl-v8-p4-english-s1-u1-l4",
+              "bloomRationaleAr": "تطبيق قاعدة السؤال في المضارع البسيط وتصحيح فعل المساعدة للفاعل — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s1-b-q3",
@@ -271,10 +323,14 @@
               "e": "Dinner is the correct vocabulary word for a family gathering and meal celebration.",
               "s": "Family Events and Celebrations Vocabulary",
               "h": "Look for an evening meal shared with family members.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Family Events and Celebrations",
-              "outcomeAr": "Recognize and use vocabulary related to family events."
+              "outcomeAr": "Recognize and use vocabulary related to family events.",
+              "unitId": "wsu-v8-p4-english-s1-u1",
+              "unitAr": "الوحدة ١: احتفالات العائلة والروتين اليومي",
+              "lessonId": "wsl-v8-p4-english-s1-u1-l3",
+              "bloomRationaleAr": "استرجاع مفردات العزائم والوجبات العائلية المناسبة — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s1-b-q4",
@@ -289,10 +345,14 @@
               "e": "Have to is used with plural subjects like all the children for present obligations.",
               "s": "Household Chores and Obligations with have to",
               "h": "Match the obligation phrase with the plural subject children.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "Household Chores and Obligations",
-              "outcomeAr": "Express chores and obligations using have to / has to."
+              "lessonAr": "Household Chores and Obligations with have to",
+              "outcomeAr": "Express chores and obligations using have to / has to.",
+              "unitId": "wsu-v8-p4-english-s1-u2",
+              "unitAr": "الوحدة ٢: الأعمال المنزلية والالتزامات",
+              "lessonId": "wsl-v8-p4-english-s1-u2-l2",
+              "bloomRationaleAr": "تطبيق قاعدة الالتزام المنزلي مع فاعل جمع — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s1-b-q5",
@@ -307,10 +367,14 @@
               "e": "Watched is the correct past simple regular verb indicating an action completed last night.",
               "s": "Past Simple Regular Verbs (-ed)",
               "h": "Look for the past tense verb ending in -ed.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "apply",
+              "difficulty": "easy",
               "lessonAr": "Past Simple Regular Verbs",
-              "outcomeAr": "Use regular past simple verbs correctly in sentences."
+              "outcomeAr": "Use regular past simple verbs correctly in sentences.",
+              "unitId": "wsu-v8-p4-english-s1-u3",
+              "unitAr": "الوحدة ٣: القصص والأحداث الماضية",
+              "lessonId": "wsl-v8-p4-english-s1-u3-l1",
+              "bloomRationaleAr": "تطبيق الفعل المنتظم بصيغة الماضي البسيط — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s1-b-q6",
@@ -325,10 +389,14 @@
               "e": "Saw is the correct past simple irregular form of the verb see.",
               "s": "Past Simple Irregular Verbs went saw ate",
               "h": "Find the irregular past tense of see for the school trip.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Past Simple Irregular Verbs",
-              "outcomeAr": "Apply irregular past simple verbs correctly in context."
+              "outcomeAr": "Apply irregular past simple verbs correctly in context.",
+              "unitId": "wsu-v8-p4-english-s1-u3",
+              "unitAr": "الوحدة ٣: القصص والأحداث الماضية",
+              "lessonId": "wsl-v8-p4-english-s1-u3-l2",
+              "bloomRationaleAr": "استرجاع التصريف الشاذ للفعل في الماضي — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s1-b-q7",
@@ -345,8 +413,12 @@
               "h": "Look for the past tense negative helper word.",
               "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "Past Simple Negative",
-              "outcomeAr": "Form negative sentences in the past simple tense using did not."
+              "lessonAr": "Past Simple Negative with did not",
+              "outcomeAr": "Form negative sentences in the past simple tense using did not.",
+              "unitId": "wsu-v8-p4-english-s1-u3",
+              "unitAr": "الوحدة ٣: القصص والأحداث الماضية",
+              "lessonId": "wsl-v8-p4-english-s1-u3-l4",
+              "bloomRationaleAr": "تطبيق صيغة النفي المناسبة للزمن الماضي البسيط — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s1-b-q8",
@@ -364,7 +436,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Object Pronouns",
-              "outcomeAr": "Use object pronouns like me, him, her, us, them correctly."
+              "outcomeAr": "Use object pronouns like me, him, her, us, them correctly.",
+              "unitId": "wsu-v8-p4-english-s1-u4",
+              "unitAr": "الوحدة ٤: أوقات الفراغ والجدول اليومي",
+              "lessonId": "wsl-v8-p4-english-s1-u4-l1",
+              "bloomRationaleAr": "تطبيق ضمير المفعول به المناسب بعد حرف الجر — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s1-b-q9",
@@ -379,10 +455,14 @@
               "e": "Six forty is twenty minutes before seven o clock, providing a logical travel time.",
               "s": "Telling Time and Daily Schedules",
               "h": "Calculate a departure time that comes right before seven o clock.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "Telling Time and Daily Schedules",
-              "outcomeAr": "Analyze time expressions to determine logical daily schedules."
+              "outcomeAr": "Analyze time expressions to determine logical daily schedules.",
+              "unitId": "wsu-v8-p4-english-s1-u4",
+              "unitAr": "الوحدة ٤: أوقات الفراغ والجدول اليومي",
+              "lessonId": "wsl-v8-p4-english-s1-u4-l2",
+              "bloomRationaleAr": "فهم الوقت وحساب الفارق الزمني لتحديد موعد الخروج المناسب — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s1-b-q10",
@@ -397,11 +477,54 @@
               "e": "Waleed answered that he did not water the garden when asked by his father.",
               "s": "Short Functional Dialogue Comprehension",
               "h": "Match the father's question about the garden to Waleed's negative reply.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Short Functional Dialogue Comprehension",
-              "outcomeAr": "Analyze short dialogues to extract key information about chores."
+              "outcomeAr": "Analyze short dialogues to extract key information about chores.",
+              "unitId": "wsu-v8-p4-english-s1-u4",
+              "unitAr": "الوحدة ٤: أوقات الفراغ والجدول اليومي",
+              "lessonId": "wsl-v8-p4-english-s1-u4-l3",
+              "bloomRationaleAr": "استيعاب محادثة قصيرة ونفي فعل معين بناء على الحوار — مستوى سهل"
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-p4-english-s1-u1",
+          "unitAr": "الوحدة ١: احتفالات العائلة والروتين اليومي",
+          "lessonIds": [
+            "wsl-v8-p4-english-s1-u1-l1",
+            "wsl-v8-p4-english-s1-u1-l2",
+            "wsl-v8-p4-english-s1-u1-l3",
+            "wsl-v8-p4-english-s1-u1-l4"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p4-english-s1-u2",
+          "unitAr": "الوحدة ٢: الأعمال المنزلية والالتزامات",
+          "lessonIds": [
+            "wsl-v8-p4-english-s1-u2-l1",
+            "wsl-v8-p4-english-s1-u2-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p4-english-s1-u3",
+          "unitAr": "الوحدة ٣: القصص والأحداث الماضية",
+          "lessonIds": [
+            "wsl-v8-p4-english-s1-u3-l1",
+            "wsl-v8-p4-english-s1-u3-l2",
+            "wsl-v8-p4-english-s1-u3-l3",
+            "wsl-v8-p4-english-s1-u3-l4"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p4-english-s1-u4",
+          "unitAr": "الوحدة ٤: أوقات الفراغ والجدول اليومي",
+          "lessonIds": [
+            "wsl-v8-p4-english-s1-u4-l1",
+            "wsl-v8-p4-english-s1-u4-l2",
+            "wsl-v8-p4-english-s1-u4-l3"
           ]
         }
       ]
@@ -432,10 +555,14 @@
               "e": "We use the -er suffix with short adjectives like tall when comparing two things directly.",
               "s": "Comparative Adjectives (-er and more)",
               "h": "Think about comparing two objects using the -er ending.",
-              "bloom": "remember",
+              "bloom": "apply",
               "difficulty": "easy",
               "lessonAr": "Comparative Adjectives",
-              "outcomeAr": "Compare two objects using -er adjectives"
+              "outcomeAr": "Compare two objects using -er adjectives",
+              "unitId": "wsu-v8-p4-english-s2-u1",
+              "unitAr": "Unit 5: Activities",
+              "lessonId": "wsl-v8-p4-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة الصفات المقارنة بإضافة اللاحقة er للمقارنة بين شيئين — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s2-a-q2",
@@ -450,10 +577,14 @@
               "e": "We use the -est suffix for superlative adjectives when comparing one thing to a whole group.",
               "s": "Superlative Adjectives (-est and most)",
               "h": "Look for the superlative ending for a single item in a group.",
-              "bloom": "remember",
+              "bloom": "apply",
               "difficulty": "easy",
               "lessonAr": "Superlative Adjectives",
-              "outcomeAr": "Identify the superlative form of adjectives"
+              "outcomeAr": "Identify the superlative form of adjectives",
+              "unitId": "wsu-v8-p4-english-s2-u1",
+              "unitAr": "Unit 5: Activities",
+              "lessonId": "wsl-v8-p4-english-s2-u1-l2",
+              "bloomRationaleAr": "تطبيق قاعدة صيغة التفضيل بإضافة اللاحقة est للمقارنة بين عنصر ومجموعة — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s2-a-q3",
@@ -468,10 +599,14 @@
               "e": "Subject Faisal is singular third-person, so it takes the auxiliary verb is followed by going to.",
               "s": "Future with going to for Plans",
               "h": "Match the singular subject with the correct form of be going to.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "apply",
+              "difficulty": "easy",
               "lessonAr": "Future Plans",
-              "outcomeAr": "Express future plans using going to"
+              "outcomeAr": "Express future plans using going to",
+              "unitId": "wsu-v8-p4-english-s2-u1",
+              "unitAr": "Unit 5: Activities",
+              "lessonId": "wsl-v8-p4-english-s2-u1-l3",
+              "bloomRationaleAr": "تطبيق قاعدة المستقبل باستخدام صيغة going to مع الضمير المفرد — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s2-a-q4",
@@ -487,9 +622,13 @@
               "s": "Modal Verb should and should not for Advice",
               "h": "Select the modal verb used for giving good advice.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Giving Advice",
-              "outcomeAr": "Use should and should not for advice"
+              "outcomeAr": "Use should and should not for advice",
+              "unitId": "wsu-v8-p4-english-s2-u3",
+              "unitAr": "Unit 7: Trips",
+              "lessonId": "wsl-v8-p4-english-s2-u3-l1",
+              "bloomRationaleAr": "فهم واختيار فعل الإلزام المناسب لتقديم النصيحة الطبية — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s2-a-q5",
@@ -507,7 +646,11 @@
               "bloom": "understand",
               "difficulty": "medium",
               "lessonAr": "Prepositions of Movement and Place",
-              "outcomeAr": "Understand prepositions of movement and place"
+              "outcomeAr": "Understand prepositions of movement and place",
+              "unitId": "wsu-v8-p4-english-s2-u2",
+              "unitAr": "Unit 6: House",
+              "lessonId": "wsl-v8-p4-english-s2-u2-l1",
+              "bloomRationaleAr": "فهم وتمييز حرف الجر المناسب لوصف الحركة من جانب لآخر — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s2-a-q6",
@@ -525,7 +668,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Countable and Uncountable Nouns",
-              "outcomeAr": "Apply quantifiers to countable nouns correctly"
+              "outcomeAr": "Apply quantifiers to countable nouns correctly",
+              "unitId": "wsu-v8-p4-english-s2-u2",
+              "unitAr": "Unit 6: House",
+              "lessonId": "wsl-v8-p4-english-s2-u2-l2",
+              "bloomRationaleAr": "تطبيق استخدام محددات الكمية مع الأسماء المعدودة في الجمل المثبتة — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s2-a-q7",
@@ -540,10 +687,14 @@
               "e": "We use the conjunction but to connect two contrasting clauses or ideas.",
               "s": "Conjunctions and but because so",
               "h": "Look for the conjunction that connects a wish with a surprising obstacle.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Conjunctions",
-              "outcomeAr": "Connect contrasting ideas using conjunctions"
+              "outcomeAr": "Connect contrasting ideas using conjunctions",
+              "unitId": "wsu-v8-p4-english-s2-u3",
+              "unitAr": "Unit 7: Trips",
+              "lessonId": "wsl-v8-p4-english-s2-u3-l2",
+              "bloomRationaleAr": "فهم أداة الربط المناسبة للربط بين جملتين متناقضتين — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s2-a-q8",
@@ -561,7 +712,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Past Continuous Action",
-              "outcomeAr": "Use past continuous for interrupted actions"
+              "outcomeAr": "Use past continuous for interrupted actions",
+              "unitId": "wsu-v8-p4-english-s2-u1",
+              "unitAr": "Unit 5: Activities",
+              "lessonId": "wsl-v8-p4-english-s2-u1-l4",
+              "bloomRationaleAr": "تطبيق زمن الماضي المستمر للتعبير عن حدث طويل قطعه حدث آخر — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s2-a-q9",
@@ -576,10 +731,14 @@
               "e": "Gazelle is a natural desert animal fitting the travel and wildlife vocabulary unit.",
               "s": "Nature Animals and Travel Vocabulary",
               "h": "Select the animal that belongs in a desert nature setting.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Nature and Travel",
-              "outcomeAr": "Analyze vocabulary related to nature and travel"
+              "outcomeAr": "Analyze vocabulary related to nature and travel",
+              "unitId": "wsu-v8-p4-english-s2-u4",
+              "unitAr": "Unit 8: Weather & Nature",
+              "lessonId": "wsl-v8-p4-english-s2-u4-l1",
+              "bloomRationaleAr": "استرجاع مفردات الحيوانات البرية المرتبطة بوحدة السفر والطبيعة — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s2-a-q10",
@@ -595,9 +754,13 @@
               "s": "Short Informational Text Inference",
               "h": "Infer the weather condition from the clothing items mentioned.",
               "bloom": "analyze",
-              "difficulty": "hard",
+              "difficulty": "medium",
               "lessonAr": "Informational Text Inference",
-              "outcomeAr": "Infer details from short informational text"
+              "outcomeAr": "Infer details from short informational text",
+              "unitId": "wsu-v8-p4-english-s2-u4",
+              "unitAr": "Unit 8: Weather & Nature",
+              "lessonId": "wsl-v8-p4-english-s2-u4-l2",
+              "bloomRationaleAr": "استنتاج حالة الطقس من خلال ربط الملابس الشتوية ببيئتها — مستوى متوسط"
             }
           ]
         },
@@ -623,10 +786,14 @@
               "e": "We add the -er suffix to the short adjective fast when comparing two items directly.",
               "s": "Comparative Adjectives (-er and more)",
               "h": "Think about comparing two vehicles using the -er ending.",
-              "bloom": "remember",
+              "bloom": "apply",
               "difficulty": "easy",
               "lessonAr": "Comparative Adjectives",
-              "outcomeAr": "Compare two objects using -er adjectives"
+              "outcomeAr": "Compare two objects using -er adjectives",
+              "unitId": "wsu-v8-p4-english-s2-u1",
+              "unitAr": "Unit 5: Activities",
+              "lessonId": "wsl-v8-p4-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة صفات المقارنة بإضافة er للسرعة — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s2-b-q2",
@@ -641,10 +808,14 @@
               "e": "We use the -est suffix for superlative adjectives when picking one extreme from a group.",
               "s": "Superlative Adjectives (-est and most)",
               "h": "Look for the superlative ending for a single item in a group.",
-              "bloom": "remember",
+              "bloom": "apply",
               "difficulty": "easy",
               "lessonAr": "Superlative Adjectives",
-              "outcomeAr": "Identify the superlative form of adjectives"
+              "outcomeAr": "Identify the superlative form of adjectives",
+              "unitId": "wsu-v8-p4-english-s2-u1",
+              "unitAr": "Unit 5: Activities",
+              "lessonId": "wsl-v8-p4-english-s2-u1-l2",
+              "bloomRationaleAr": "تطبيق صيغة التفضيل est لتحديد الحيوان الأطول — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s2-b-q3",
@@ -659,10 +830,14 @@
               "e": "Subject Latifah is singular third-person, so it requires is going to for a future plan.",
               "s": "Future with going to for Plans",
               "h": "Match the singular subject with the correct future be going to form.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "apply",
+              "difficulty": "easy",
               "lessonAr": "Future Plans",
-              "outcomeAr": "Express future plans using going to"
+              "outcomeAr": "Express future plans using going to",
+              "unitId": "wsu-v8-p4-english-s2-u1",
+              "unitAr": "Unit 5: Activities",
+              "lessonId": "wsl-v8-p4-english-s2-u1-l3",
+              "bloomRationaleAr": "تطبيق صيغة المستقبل going to مع فاعل مفرد — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s2-b-q4",
@@ -678,9 +853,13 @@
               "s": "Modal Verb should and should not for Advice",
               "h": "Select the modal verb used for giving constructive advice.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Giving Advice",
-              "outcomeAr": "Use should and should not for advice"
+              "outcomeAr": "Use should and should not for advice",
+              "unitId": "wsu-v8-p4-english-s2-u3",
+              "unitAr": "Unit 7: Trips",
+              "lessonId": "wsl-v8-p4-english-s2-u3-l1",
+              "bloomRationaleAr": "فهم واختيار أداة إعطاء النصيحة المناسبة لشخص متعب — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s2-b-q5",
@@ -698,7 +877,11 @@
               "bloom": "understand",
               "difficulty": "medium",
               "lessonAr": "Prepositions of Movement and Place",
-              "outcomeAr": "Understand prepositions of movement and place"
+              "outcomeAr": "Understand prepositions of movement and place",
+              "unitId": "wsu-v8-p4-english-s2-u2",
+              "unitAr": "Unit 6: House",
+              "lessonId": "wsl-v8-p4-english-s2-u2-l1",
+              "bloomRationaleAr": "فهم حرف الجر المناسب لاتجاه الحركة نحو بوابة — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s2-b-q6",
@@ -716,7 +899,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Countable and Uncountable Nouns",
-              "outcomeAr": "Apply quantifiers to countable nouns correctly"
+              "outcomeAr": "Apply quantifiers to countable nouns correctly",
+              "unitId": "wsu-v8-p4-english-s2-u2",
+              "unitAr": "Unit 6: House",
+              "lessonId": "wsl-v8-p4-english-s2-u2-l2",
+              "bloomRationaleAr": "تطبيق استخدام بعض المحددات مع الأسماء المعدودة بالجمع — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s2-b-q7",
@@ -731,10 +918,14 @@
               "e": "We use the conjunction so to introduce the resulting outcome of an action.",
               "s": "Conjunctions and but because so",
               "h": "Look for the conjunction that shows a direct result.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Conjunctions",
-              "outcomeAr": "Connect contrasting ideas using conjunctions"
+              "outcomeAr": "Connect contrasting ideas using conjunctions",
+              "unitId": "wsu-v8-p4-english-s2-u3",
+              "unitAr": "Unit 7: Trips",
+              "lessonId": "wsl-v8-p4-english-s2-u3-l2",
+              "bloomRationaleAr": "فهم أداة الربط المناسبة للتعبير عن النتيجة أو الأثر — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s2-b-q8",
@@ -752,7 +943,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Past Continuous Action",
-              "outcomeAr": "Use past continuous for interrupted actions"
+              "outcomeAr": "Use past continuous for interrupted actions",
+              "unitId": "wsu-v8-p4-english-s2-u1",
+              "unitAr": "Unit 5: Activities",
+              "lessonId": "wsl-v8-p4-english-s2-u1-l4",
+              "bloomRationaleAr": "تطبيق الماضي المستمر للحديث عن حدث مستمر قطعه المطر — مستوى متوسط"
             },
             {
               "id": "ws-p4-english-final-s2-b-q9",
@@ -767,10 +962,14 @@
               "e": "Wolf is a wild animal matching the nature and travel vocabulary context.",
               "s": "Nature Animals and Travel Vocabulary",
               "h": "Select the wild animal that fits in a valley nature environment.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Nature and Travel",
-              "outcomeAr": "Analyze vocabulary related to nature and travel"
+              "outcomeAr": "Analyze vocabulary related to nature and travel",
+              "unitId": "wsu-v8-p4-english-s2-u4",
+              "unitAr": "Unit 8: Weather & Nature",
+              "lessonId": "wsl-v8-p4-english-s2-u4-l1",
+              "bloomRationaleAr": "استرجاع مفردات الحيوانات البرية ضمن سياق الطبيعة — مستوى سهل"
             },
             {
               "id": "ws-p4-english-final-s2-b-q10",
@@ -786,10 +985,50 @@
               "s": "Short Informational Text Inference",
               "h": "Infer the weather condition from the sun protection items mentioned.",
               "bloom": "analyze",
-              "difficulty": "hard",
+              "difficulty": "medium",
               "lessonAr": "Informational Text Inference",
-              "outcomeAr": "Infer details from short informational text"
+              "outcomeAr": "Infer details from short informational text",
+              "unitId": "wsu-v8-p4-english-s2-u4",
+              "unitAr": "Unit 8: Weather & Nature",
+              "lessonId": "wsl-v8-p4-english-s2-u4-l2",
+              "bloomRationaleAr": "استنتاج حالة الطقس المشمس الدافئ من نوعية الملابس الواقية — مستوى متوسط"
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-p4-english-s2-u1",
+          "unitAr": "Unit 5: Activities",
+          "lessonIds": [
+            "wsl-v8-p4-english-s2-u1-l1",
+            "wsl-v8-p4-english-s2-u1-l2",
+            "wsl-v8-p4-english-s2-u1-l3",
+            "wsl-v8-p4-english-s2-u1-l4"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p4-english-s2-u2",
+          "unitAr": "Unit 6: House",
+          "lessonIds": [
+            "wsl-v8-p4-english-s2-u2-l1",
+            "wsl-v8-p4-english-s2-u2-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p4-english-s2-u3",
+          "unitAr": "Unit 7: Trips",
+          "lessonIds": [
+            "wsl-v8-p4-english-s2-u3-l1",
+            "wsl-v8-p4-english-s2-u3-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p4-english-s2-u4",
+          "unitAr": "Unit 8: Weather & Nature",
+          "lessonIds": [
+            "wsl-v8-p4-english-s2-u4-l1",
+            "wsl-v8-p4-english-s2-u4-l2"
           ]
         }
       ]

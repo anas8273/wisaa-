@@ -44,10 +44,14 @@
               "e": "We use the present perfect continuous tense to describe an action that started in the past and is still continuing or has just finished, emphasized by the duration phrase 'all morning long'.",
               "s": "Present Perfect Simple vs Present Perfect Continuous",
               "h": "Look for the continuous form showing ongoing duration.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Present Perfect Simple vs Present Perfect Continuous",
-              "outcomeAr": "التمييز بين المضارع التام البسيط والمضارع التام المستمر"
+              "outcomeAr": "التمييز بين المضارع التام البسيط والمضارع التام المستمر",
+              "unitId": "wsu-v8-m3-english-s1-u1",
+              "unitAr": "الوحدة ١: الفترات الزمنية والأزمنة المضارع التام المستمر",
+              "lessonId": "wsl-v8-m3-english-s1-u1-l1",
+              "bloomRationaleAr": "تطبيق زمن المضارع التام المستمر في جملة إنجليزية ملائمة للسياق الزمني — مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s1-a-q2",
@@ -62,10 +66,14 @@
               "e": "The past simple passive is formed using 'was/were' plus the past participle of the main verb. The action happened 'yesterday evening'.",
               "s": "Passive Voice in Present Past and Future Simple",
               "h": "Identify the correct past passive structure.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Passive Voice in Present Past and Future Simple",
-              "outcomeAr": "استخدام المبني للمجهول في زمن الماضي البسيط"
+              "outcomeAr": "استخدام المبني للمجهول في زمن الماضي البسيط",
+              "unitId": "wsu-v8-m3-english-s1-u2",
+              "unitAr": "الوحدة ٢: المبني للمجهول والضمائر الموصولة",
+              "lessonId": "wsl-v8-m3-english-s1-u2-l1",
+              "bloomRationaleAr": "تطبيق صيغة المبني للمجهول في الزمن الماضي البسيط بناءً على الفاعل — مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s1-a-q3",
@@ -81,9 +89,13 @@
               "s": "Defining and Non-Defining Relative Clauses",
               "h": "Choose the relative pronoun that refers to a person.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Relative Clauses",
-              "outcomeAr": "Use relative clauses with who correctly"
+              "outcomeAr": "Use relative clauses with who correctly",
+              "unitId": "wsu-v8-m3-english-s1-u2",
+              "unitAr": "الوحدة ٢: المبني للمجهول والضمائر الموصولة",
+              "lessonId": "wsl-v8-m3-english-s1-u2-l2",
+              "bloomRationaleAr": "فهم واختيار ضمير الوصل المناسب للعاقل في جملة صلة الموصول — مستوى سهل"
             },
             {
               "id": "ws-m3-english-final-s1-a-q4",
@@ -99,9 +111,13 @@
               "s": "Modals of Obligation and Prohibition must have to need not",
               "h": "Think about rules that are strictly required.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Modals of Obligation",
-              "outcomeAr": "Distinguish modals of obligation and prohibition"
+              "outcomeAr": "Distinguish modals of obligation and prohibition",
+              "unitId": "wsu-v8-m3-english-s1-u3",
+              "unitAr": "الوحدة ٣: أفعال الإلزام والمصادر والمشتقات",
+              "lessonId": "wsl-v8-m3-english-s1-u3-l1",
+              "bloomRationaleAr": "فهم فعل الإلزام المناسب للقواعد المدرسية الصارمة — مستوى سهل"
             },
             {
               "id": "ws-m3-english-final-s1-a-q5",
@@ -116,10 +132,14 @@
               "e": "The verb enjoy is followed by a gerund ending in -ing.",
               "s": "Gerunds vs Infinitives after Verbs and Adjectives",
               "h": "Certain verbs like enjoy take the -ing form.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Gerunds vs Infinitives",
-              "outcomeAr": "Use gerunds correctly after specific verbs"
+              "outcomeAr": "Use gerunds correctly after specific verbs",
+              "unitId": "wsu-v8-m3-english-s1-u3",
+              "unitAr": "الوحدة ٣: أفعال الإلزام والمصادر والمشتقات",
+              "lessonId": "wsl-v8-m3-english-s1-u3-l2",
+              "bloomRationaleAr": "تطبيق قاعدة استخدام اسم الفاعل (Gerund) بعد أفعال محددة — مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s1-a-q6",
@@ -137,7 +157,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Verb Object Infinitive",
-              "outcomeAr": "Apply verb plus object plus infinitive structures"
+              "outcomeAr": "Apply verb plus object plus infinitive structures",
+              "unitId": "wsu-v8-m3-english-s1-u3",
+              "unitAr": "الوحدة ٣: أفعال الإلزام والمصادر والمشتقات",
+              "lessonId": "wsl-v8-m3-english-s1-u3-l3",
+              "bloomRationaleAr": "تطبيق قاعدة الفعل المتبوع بمفعول ثم المصدر بـ to — مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s1-a-q7",
@@ -155,7 +179,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Past Perfect Simple",
-              "outcomeAr": "Use the past perfect simple with before and after"
+              "outcomeAr": "Use the past perfect simple with before and after",
+              "unitId": "wsu-v8-m3-english-s1-u1",
+              "unitAr": "الوحدة ١: الفترات الزمنية والأزمنة المضارع التام المستمر",
+              "lessonId": "wsl-v8-m3-english-s1-u1-l2",
+              "bloomRationaleAr": "تطبيق زمن الماضي التام للترتيب الزمني للأحداث في الماضي — مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s1-a-q8",
@@ -164,16 +192,24 @@
                 "up",
                 "on",
                 "off",
-                "out"
+                "over"
               ],
               "c": 2,
-              "e": "Turn off is a phrasal verb meaning to stop the flow of electricity.",
+              "e": "\"Turn off\" is the standard phrasal verb meaning to switch off lights or electrical devices.",
               "s": "Two-Word and Three-Word Phrasal Verbs",
               "h": "Choose the particle that means to deactivate electronic devices.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Phrasal Verbs",
-              "outcomeAr": "Master two-word and three-word phrasal verbs"
+              "outcomeAr": "Master two-word and three-word phrasal verbs",
+              "revision": 2,
+              "previousKeyHash": "741d246df866156104e9ae6e317fcd97215be39d97c4e9731d5792be231fe0cc",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true,
+              "unitId": "wsu-v8-m3-english-s1-u4",
+              "unitAr": "الوحدة ٤: القراءة المتقدمة والمفردات العلمية",
+              "lessonId": "wsl-v8-m3-english-s1-u4-l1",
+              "bloomRationaleAr": "استرجاع معنى الفعل المركب المناسب لسياق إطفاء الأنوار — مستوى سهل"
             },
             {
               "id": "ws-m3-english-final-s1-a-q9",
@@ -188,10 +224,14 @@
               "e": "Harness means to utilize or capture natural resources for power generation.",
               "s": "Science Innovation Careers and Culture Vocabulary",
               "h": "Look for a synonym of utilize or collect.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Science and Innovation Vocabulary",
-              "outcomeAr": "Analyze advanced career and technology vocabulary"
+              "outcomeAr": "Analyze advanced career and technology vocabulary",
+              "unitId": "wsu-v8-m3-english-s1-u4",
+              "unitAr": "الوحدة ٤: القراءة المتقدمة والمفردات العلمية",
+              "lessonId": "wsl-v8-m3-english-s1-u4-l2",
+              "bloomRationaleAr": "فهم مرادفات المفردات العلمية وتفسير معناها السياقي — مستوى سهل"
             },
             {
               "id": "ws-m3-english-final-s1-a-q10",
@@ -206,10 +246,14 @@
               "e": "The text states that AI helps doctors diagnose illnesses faster, which matches option two.",
               "s": "Short Academic Reading Comprehension",
               "h": "Match the statement in the quotation directly with the correct choice.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "Short Academic Reading",
-              "outcomeAr": "Analyze academic reading passages for key details"
+              "outcomeAr": "Analyze academic reading passages for key details",
+              "unitId": "wsu-v8-m3-english-s1-u4",
+              "unitAr": "الوحدة ٤: القراءة المتقدمة والمفردات العلمية",
+              "lessonId": "wsl-v8-m3-english-s1-u4-l3",
+              "bloomRationaleAr": "استيعاب النص الأكاديمي القصير واستخراج الفكرة الرئيسة بدقة — مستوى متوسط"
             }
           ]
         },
@@ -235,10 +279,14 @@
               "e": "The present perfect continuous tense indicates an activity that began in the past and continues up to the present moment, supported by 'since early morning'.",
               "s": "Present Perfect Simple vs Present Perfect Continuous",
               "h": "Choose the option that shows continuous duration up to now.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Present Perfect Simple vs Present Perfect Continuous",
-              "outcomeAr": "التمييز بين المضارع التام البسيط والمضارع التام المستمر"
+              "outcomeAr": "التمييز بين المضارع التام البسيط والمضارع التام المستمر",
+              "unitId": "wsu-v8-m3-english-s1-u1",
+              "unitAr": "الوحدة ١: الفترات الزمنية والأزمنة المضارع التام المستمر",
+              "lessonId": "wsl-v8-m3-english-s1-u1-l1",
+              "bloomRationaleAr": "تطبيق المضارع التام المستمر مع الكلمات الدالة على الاستمرارية — مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s1-b-q2",
@@ -253,10 +301,14 @@
               "e": "Past simple passive voice uses 'was' or 'were' followed by the past participle. 'Meals' is plural, so we use 'were prepared'.",
               "s": "Passive Voice in Present Past and Future Simple",
               "h": "Check the plural past passive form.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Passive Voice in Present Past and Future Simple",
-              "outcomeAr": "استخدام المبني للمجهول في زمن الماضي البسيط"
+              "outcomeAr": "استخدام المبني للمجهول في زمن الماضي البسيط",
+              "unitId": "wsu-v8-m3-english-s1-u2",
+              "unitAr": "الوحدة ٢: المبني للمجهول والضمائر الموصولة",
+              "lessonId": "wsl-v8-m3-english-s1-u2-l1",
+              "bloomRationaleAr": "تطبيق المبني للمجهول في الماضي البسيط مع مراعاة جمع المفردات — مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s1-b-q3",
@@ -272,9 +324,13 @@
               "s": "Defining and Non-Defining Relative Clauses",
               "h": "Select the correct relative pronoun for a person.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Defining and Non-Defining Relative Clauses",
-              "outcomeAr": "استخدام ضمائر الوصل المحددة وغير المحددة"
+              "outcomeAr": "استخدام ضمائر الوصل المحددة وغير المحددة",
+              "unitId": "wsu-v8-m3-english-s1-u2",
+              "unitAr": "الوحدة ٢: المبني للمجهول والضمائر الموصولة",
+              "lessonId": "wsl-v8-m3-english-s1-u2-l3",
+              "bloomRationaleAr": "فهم واختيار ضمير الوصل الصحيح للعاقل الفاعل في جملة الوصل — مستوى سهل"
             },
             {
               "id": "ws-m3-english-final-s1-b-q4",
@@ -289,10 +345,14 @@
               "e": "Citizens are required to obey traffic laws for safety.",
               "s": "Modals of Obligation and Prohibition must have to need not",
               "h": "Look for the modal verb expressing strong necessity or obligation.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Modals of Obligation and Prohibition",
-              "outcomeAr": "Identify correct modals of obligation and prohibition"
+              "outcomeAr": "Identify correct modals of obligation and prohibition",
+              "unitId": "wsu-v8-m3-english-s1-u3",
+              "unitAr": "الوحدة ٣: أفعال الإلزام والمصادر والمشتقات",
+              "lessonId": "wsl-v8-m3-english-s1-u3-l4",
+              "bloomRationaleAr": "تطبيق أفعال الإلزام مع الظروف لتعزيز القواعد المرورية — مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s1-b-q5",
@@ -307,10 +367,14 @@
               "e": "The verb hope is followed by an infinitive with to.",
               "s": "Gerunds vs Infinitives after Verbs and Adjectives",
               "h": "Certain verbs like hope take the infinitive form.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Gerunds vs Infinitives",
-              "outcomeAr": "Use infinitives correctly after specific verbs"
+              "outcomeAr": "Use infinitives correctly after specific verbs",
+              "unitId": "wsu-v8-m3-english-s1-u3",
+              "unitAr": "الوحدة ٣: أفعال الإلزام والمصادر والمشتقات",
+              "lessonId": "wsl-v8-m3-english-s1-u3-l2",
+              "bloomRationaleAr": "تطبيق قاعدة استخدام المصدر بـ to بعد الفعل hope — مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s1-b-q6",
@@ -328,7 +392,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Verb Object Infinitive",
-              "outcomeAr": "Apply verb plus object plus infinitive structures"
+              "outcomeAr": "Apply verb plus object plus infinitive structures",
+              "unitId": "wsu-v8-m3-english-s1-u3",
+              "unitAr": "الوحدة ٣: أفعال الإلزام والمصادر والمشتقات",
+              "lessonId": "wsl-v8-m3-english-s1-u3-l3",
+              "bloomRationaleAr": "تطبيق تركيب الفعل remind متبوعاً بالمفعول والمصدر — مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s1-b-q7",
@@ -346,7 +414,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Past Perfect Simple",
-              "outcomeAr": "Use the past perfect simple with before and after"
+              "outcomeAr": "Use the past perfect simple with before and after",
+              "unitId": "wsu-v8-m3-english-s1-u1",
+              "unitAr": "الوحدة ١: الفترات الزمنية والأزمنة المضارع التام المستمر",
+              "lessonId": "wsl-v8-m3-english-s1-u1-l2",
+              "bloomRationaleAr": "تطبيق الماضي التام لتحديد الحدث الأسبق في جمل الزمن الماضي — مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s1-b-q8",
@@ -361,10 +433,14 @@
               "e": "Look up is a phrasal verb meaning to search for information in a reference book.",
               "s": "Two-Word and Three-Word Phrasal Verbs",
               "h": "Choose the particle that pairs with look to mean searching for a word.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Phrasal Verbs",
-              "outcomeAr": "Master two-word and three-word phrasal verbs"
+              "outcomeAr": "Master two-word and three-word phrasal verbs",
+              "unitId": "wsu-v8-m3-english-s1-u4",
+              "unitAr": "الوحدة ٤: القراءة المتقدمة والمفردات العلمية",
+              "lessonId": "wsl-v8-m3-english-s1-u4-l1",
+              "bloomRationaleAr": "استرجاع حرف الجر المناسب للفعل المركب الخاص بالبحث في القاموس — مستوى سهل"
             },
             {
               "id": "ws-m3-english-final-s1-b-q9",
@@ -379,10 +455,14 @@
               "e": "Precision means exactness and accuracy in scientific work.",
               "s": "Science Innovation Careers and Culture Vocabulary",
               "h": "Find a synonym for exactness.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Science and Innovation Vocabulary",
-              "outcomeAr": "Analyze advanced career and technology vocabulary"
+              "outcomeAr": "Analyze advanced career and technology vocabulary",
+              "unitId": "wsu-v8-m3-english-s1-u4",
+              "unitAr": "الوحدة ٤: القراءة المتقدمة والمفردات العلمية",
+              "lessonId": "wsl-v8-m3-english-s1-u4-l2",
+              "bloomRationaleAr": "فهم معاني المفردات العلمية المتقدمة وربطها بالدقة — مستوى سهل"
             },
             {
               "id": "ws-m3-english-final-s1-b-q10",
@@ -397,11 +477,53 @@
               "e": "The text explicitly mentions international cooperation as a requirement.",
               "s": "Short Academic Reading Comprehension",
               "h": "Look for the matching phrase in the quote regarding teamwork.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "Short Academic Reading",
-              "outcomeAr": "Analyze academic reading passages for key details"
+              "outcomeAr": "Analyze academic reading passages for key details",
+              "unitId": "wsu-v8-m3-english-s1-u4",
+              "unitAr": "الوحدة ٤: القراءة المتقدمة والمفردات العلمية",
+              "lessonId": "wsl-v8-m3-english-s1-u4-l3",
+              "bloomRationaleAr": "فهم النص واستخراج المتطلبات الأساسية لاستكشاف الفضاء — مستوى متوسط"
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-m3-english-s1-u1",
+          "unitAr": "الوحدة ١: الفترات الزمنية والأزمنة المضارع التام المستمر",
+          "lessonIds": [
+            "wsl-v8-m3-english-s1-u1-l1",
+            "wsl-v8-m3-english-s1-u1-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-m3-english-s1-u2",
+          "unitAr": "الوحدة ٢: المبني للمجهول والضمائر الموصولة",
+          "lessonIds": [
+            "wsl-v8-m3-english-s1-u2-l1",
+            "wsl-v8-m3-english-s1-u2-l2",
+            "wsl-v8-m3-english-s1-u2-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-m3-english-s1-u3",
+          "unitAr": "الوحدة ٣: أفعال الإلزام والمصادر والمشتقات",
+          "lessonIds": [
+            "wsl-v8-m3-english-s1-u3-l1",
+            "wsl-v8-m3-english-s1-u3-l2",
+            "wsl-v8-m3-english-s1-u3-l3",
+            "wsl-v8-m3-english-s1-u3-l4"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-m3-english-s1-u4",
+          "unitAr": "الوحدة ٤: القراءة المتقدمة والمفردات العلمية",
+          "lessonIds": [
+            "wsl-v8-m3-english-s1-u4-l1",
+            "wsl-v8-m3-english-s1-u4-l2",
+            "wsl-v8-m3-english-s1-u4-l3"
           ]
         }
       ]
@@ -432,10 +554,14 @@
               "e": "Second conditional uses past simple in the if-clause and would plus the base verb in the main clause.",
               "s": "Second Conditional If + Past Simple, would + base",
               "h": "Look for the modal verb used with base verbs in conditional sentences.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "القاعدة الشرطية الثانية",
-              "outcomeAr": "تطبيق القاعدة الشرطية الثانية بشكل صحيح"
+              "outcomeAr": "تطبيق القاعدة الشرطية الثانية بشكل صحيح",
+              "unitId": "wsu-v8-m3-english-s2-u1",
+              "unitAr": "الوحدة ٥: ماذا كنت ستفعل؟",
+              "lessonId": "wsl-v8-m3-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة الحالة الشرطية الثانية (If + Past Simple) لاختيار الصيغة المناسبة (would + base) - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-a-q2",
@@ -450,10 +576,14 @@
               "e": "Wishes about present states use the past subjunctive form were or a past simple verb.",
               "s": "Wishes and Regrets with I wish + Past Simple",
               "h": "Wishes about present unreal situations require a past tense verb.",
-              "bloom": "remember",
-              "difficulty": "easy",
-              "lessonAr": "Wishes and Regrets",
-              "outcomeAr": "Express wishes about present situations using past forms."
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "التمني والندم",
+              "outcomeAr": "Express wishes about present situations using past forms.",
+              "unitId": "wsu-v8-m3-english-s2-u1",
+              "unitAr": "الوحدة ٥: ماذا كنت ستفعل؟",
+              "lessonId": "wsl-v8-m3-english-s2-u1-l2",
+              "bloomRationaleAr": "تطبيق قاعدة التمني في الحاضر باستخدام الماضي البسيط (were) للتعبير عن حالة غير واقعية - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-a-q3",
@@ -468,10 +598,14 @@
               "e": "In reported speech, the simple past tense shifts back to the past perfect tense.",
               "s": "Reported Speech Statements Tense Backshift",
               "h": "Remember to backshift the verb tense one step into the past.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "Reported Speech Statements",
-              "outcomeAr": "Convert direct speech statements into reported speech with correct tense backshifting."
+              "lessonAr": "الكلام المنقول: الجمل الخبرية",
+              "outcomeAr": "Convert direct speech statements into reported speech with correct tense backshifting.",
+              "unitId": "wsu-v8-m3-english-s2-u2",
+              "unitAr": "الوحدة ٦: ماذا قالوا؟",
+              "lessonId": "wsl-v8-m3-english-s2-u2-l1",
+              "bloomRationaleAr": "تطبيق قواعد تحويل الزمن في الكلام المنقول من الماضي البسيط إلى الماضي التام - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-a-q4",
@@ -486,10 +620,14 @@
               "e": "Reported questions use statement word order subject before verb and proper tense backshifting.",
               "s": "Reported Questions and Reported Commands",
               "h": "In indirect questions, the subject comes before the auxiliary verb.",
-              "bloom": "understand",
-              "difficulty": "medium",
-              "lessonAr": "Reported Questions",
-              "outcomeAr": "Transform direct questions into reported questions using statement word order."
+              "bloom": "apply",
+              "difficulty": "hard",
+              "lessonAr": "الكلام المنقول: الأسئلة",
+              "outcomeAr": "Transform direct questions into reported questions using statement word order.",
+              "unitId": "wsu-v8-m3-english-s2-u2",
+              "unitAr": "الوحدة ٦: ماذا قالوا؟",
+              "lessonId": "wsl-v8-m3-english-s2-u2-l2",
+              "bloomRationaleAr": "تطبيق تحويل السؤال إلى جملة خبرية في الكلام المنقول مع تغيير ترتيب الكلمات والزمن - مستوى مرتفع"
             },
             {
               "id": "ws-m3-english-final-s2-a-q5",
@@ -497,17 +635,25 @@
               "o": [
                 "might be",
                 "can be",
-                "must be",
-                "cannot be"
+                "cannot be",
+                "must be"
               ],
               "c": 2,
-              "e": "Must be expresses a logical deduction of certainty based on strong positive evidence.",
+              "e": "\"Cannot be\" expresses strong logical certainty that something is impossible based on clear evidence (lights off and door locked).",
               "s": "Modals of Deduction must might cannot be",
               "h": "Look for clues that point to a strong logical conclusion.",
               "bloom": "understand",
               "difficulty": "medium",
-              "lessonAr": "Modals of Deduction",
-              "outcomeAr": "Use modal verbs to express logical deductions about present situations."
+              "lessonAr": "أفعال الاستنتاج الناقصة",
+              "outcomeAr": "Use modal verbs to express logical deductions about present situations.",
+              "revision": 2,
+              "previousKeyHash": "70fb31d3c207529914c11a7eea2a7d97a5adbe4d30056d33adce0821e4794d87",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true,
+              "unitId": "wsu-v8-m3-english-s2-u1",
+              "unitAr": "الوحدة ٥: ماذا كنت ستفعل؟",
+              "lessonId": "wsl-v8-m3-english-s2-u1-l3",
+              "bloomRationaleAr": "تفسير السياق المنطقي (الأضواء مطفأة) لاختيار فعل الاستنتاج المناسب لليقين - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-a-q6",
@@ -524,8 +670,12 @@
               "h": "Focus on the correct word order for the causative structure.",
               "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "Causative Have and Get",
-              "outcomeAr": "Apply causative verbs to describe services performed by others."
+              "lessonAr": "صيغة المسبب (Have/Get)",
+              "outcomeAr": "Apply causative verbs to describe services performed by others.",
+              "unitId": "wsu-v8-m3-english-s2-u4",
+              "unitAr": "الوحدة ٨: هل سبق لك أن...؟",
+              "lessonId": "wsl-v8-m3-english-s2-u4-l1",
+              "bloomRationaleAr": "تطبيق الهيكل القواعدي لصيغة المسبب (have + object + V3) في سياق الخدمة - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-a-q7",
@@ -540,10 +690,14 @@
               "e": "In spite of is a prepositional phrase followed by a noun phrase denoting concession.",
               "s": "Clauses of Concession although even though in spite of",
               "h": "Choose the concessive linker that is followed directly by a noun phrase rather than a clause.",
-              "bloom": "apply",
+              "bloom": "understand",
               "difficulty": "medium",
-              "lessonAr": "Clauses of Concession",
-              "outcomeAr": "Contrast ideas using appropriate concessive linkers."
+              "lessonAr": "أدوات الربط للتناقض",
+              "outcomeAr": "Contrast ideas using appropriate concessive linkers.",
+              "unitId": "wsu-v8-m3-english-s2-u4",
+              "unitAr": "الوحدة ٨: هل سبق لك أن...؟",
+              "lessonId": "wsl-v8-m3-english-s2-u4-l2",
+              "bloomRationaleAr": "التمييز بين أدوات الربط واختيار الأداة التي يتبعها اسم (In spite of) للتعبير عن التناقض - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-a-q8",
@@ -560,8 +714,12 @@
               "h": "Select the participle form that indicates a passive cause-and-effect relationship.",
               "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "Participle Clauses",
-              "outcomeAr": "Use participle clauses to combine sentences and modify nouns."
+              "lessonAr": "عبارات اسم الفاعل والمفعول",
+              "outcomeAr": "Use participle clauses to combine sentences and modify nouns.",
+              "unitId": "wsu-v8-m3-english-s2-u4",
+              "unitAr": "الوحدة ٨: هل سبق لك أن...؟",
+              "lessonId": "wsl-v8-m3-english-s2-u4-l3",
+              "bloomRationaleAr": "استخدام اسم المفعول (Past Participle) كصفة لوصف حالة المفعول به المتأثر - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-a-q9",
@@ -576,10 +734,14 @@
               "e": "Cooperation means working together globally, which is the logical term for solving environmental crises.",
               "s": "Environment Globalization and Problem Solving Vocabulary",
               "h": "Identify the vocabulary word that describes joint efforts among nations.",
-              "bloom": "analyze",
-              "difficulty": "hard",
-              "lessonAr": "Environment and Globalization Vocabulary",
-              "outcomeAr": "Analyze advanced environmental vocabulary in contextual problem-solving."
+              "bloom": "understand",
+              "difficulty": "easy",
+              "lessonAr": "مفردات البيئة والعولمة",
+              "outcomeAr": "Analyze advanced environmental vocabulary in contextual problem-solving.",
+              "unitId": "wsu-v8-m3-english-s2-u3",
+              "unitAr": "الوحدة ٧: المستقبل والبيئة",
+              "lessonId": "wsl-v8-m3-english-s2-u3-l1",
+              "bloomRationaleAr": "فهم السياق العام للجملة المتعلق بالبيئة واختيار المفردة المناسبة للمعنى - مستوى سهل"
             },
             {
               "id": "ws-m3-english-final-s2-a-q10",
@@ -595,9 +757,13 @@
               "s": "Inference Tone and Cohesion in a Short Text",
               "h": "Examine the words successfully and despite to determine the author attitude.",
               "bloom": "analyze",
-              "difficulty": "hard",
-              "lessonAr": "Inference and Tone in Reading",
-              "outcomeAr": "Analyze text tone and cohesion to infer author intent in short passages."
+              "difficulty": "medium",
+              "lessonAr": "القراءة: الاستنتاج والنبرة",
+              "outcomeAr": "Analyze text tone and cohesion to infer author intent in short passages.",
+              "unitId": "wsu-v8-m3-english-s2-u3",
+              "unitAr": "الوحدة ٧: المستقبل والبيئة",
+              "lessonId": "wsl-v8-m3-english-s2-u3-l2",
+              "bloomRationaleAr": "تحليل النص لاستنتاج نبرة الكاتب الإيجابية بناءً على النجاح رغم الصعوبات - مستوى متوسط"
             }
           ]
         },
@@ -623,10 +789,14 @@
               "e": "The second conditional requires would plus the base form of the verb in the result clause.",
               "s": "Second Conditional If + Past Simple, would + base",
               "h": "Check which modal verb indicates hypothetical future results with past simple.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "القاعدة الشرطية الثانية",
-              "outcomeAr": "تطبيق القاعدة الشرطية الثانية بشكل صحيح"
+              "outcomeAr": "تطبيق القاعدة الشرطية الثانية بشكل صحيح",
+              "unitId": "wsu-v8-m3-english-s2-u1",
+              "unitAr": "الوحدة ٥: ماذا كنت ستفعل؟",
+              "lessonId": "wsl-v8-m3-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة الحالة الشرطية الثانية لاختيار صيغة الفعل المناسبة في جواب الشرط - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-b-q2",
@@ -641,10 +811,14 @@
               "e": "Wishes about present possession use the past simple form had.",
               "s": "Wishes and Regrets with I wish + Past Simple",
               "h": "Use the past tense form to express a present unreal desire.",
-              "bloom": "remember",
-              "difficulty": "easy",
-              "lessonAr": "Wishes and Regrets",
-              "outcomeAr": "Express wishes about present situations using past forms."
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "التمني والندم",
+              "outcomeAr": "Express wishes about present situations using past forms.",
+              "unitId": "wsu-v8-m3-english-s2-u1",
+              "unitAr": "الوحدة ٥: ماذا كنت ستفعل؟",
+              "lessonId": "wsl-v8-m3-english-s2-u1-l2",
+              "bloomRationaleAr": "تطبيق قاعدة التمني في الوقت الحاضر باستخدام الماضي البسيط للتعبير عن رغبة حالية - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-b-q3",
@@ -659,10 +833,14 @@
               "e": "In reported speech, the present simple tense backs up to the past simple tense.",
               "s": "Reported Speech Statements Tense Backshift",
               "h": "Notice how present simple changes to past simple in reported statements.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "الكلام المنقول",
-              "outcomeAr": "تحويل الجمل الخبرية بدقة"
+              "lessonAr": "الكلام المنقول: الجمل الخبرية",
+              "outcomeAr": "تحويل الجمل الخبرية بدقة",
+              "unitId": "wsu-v8-m3-english-s2-u2",
+              "unitAr": "الوحدة ٦: ماذا قالوا؟",
+              "lessonId": "wsl-v8-m3-english-s2-u2-l1",
+              "bloomRationaleAr": "تطبيق قاعدة إرجاع الزمن خطوة للوراء من المضارع البسيط إلى الماضي البسيط في الكلام المنقول - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-b-q4",
@@ -677,10 +855,14 @@
               "e": "Reported questions use statement word order and backshift the present simple verb to the past simple.",
               "s": "Reported Questions and Reported Commands",
               "h": "Ensure the subject comes before the verb and the tense moves to the past.",
-              "bloom": "understand",
-              "difficulty": "medium",
-              "lessonAr": "Reported Questions",
-              "outcomeAr": "Transform direct questions into reported questions using statement word order."
+              "bloom": "apply",
+              "difficulty": "hard",
+              "lessonAr": "الكلام المنقول: الأسئلة",
+              "outcomeAr": "Transform direct questions into reported questions using statement word order.",
+              "unitId": "wsu-v8-m3-english-s2-u2",
+              "unitAr": "الوحدة ٦: ماذا قالوا؟",
+              "lessonId": "wsl-v8-m3-english-s2-u2-l2",
+              "bloomRationaleAr": "تطبيق تحويل السؤال المباشر إلى غير مباشر مع مراعاة ترتيب الجملة الخبرية والزمن - مستوى مرتفع"
             },
             {
               "id": "ws-m3-english-final-s2-b-q5",
@@ -697,8 +879,12 @@
               "h": "Look for clues indicating a high degree of certainty in the deduction.",
               "bloom": "understand",
               "difficulty": "medium",
-              "lessonAr": "Modals of Deduction",
-              "outcomeAr": "Use modal verbs to express logical deductions about present situations."
+              "lessonAr": "أفعال الاستنتاج الناقصة",
+              "outcomeAr": "Use modal verbs to express logical deductions about present situations.",
+              "unitId": "wsu-v8-m3-english-s2-u1",
+              "unitAr": "الوحدة ٥: ماذا كنت ستفعل؟",
+              "lessonId": "wsl-v8-m3-english-s2-u1-l3",
+              "bloomRationaleAr": "استنتاج الحالة بناءً على معطيات قوية (العيش لمدة ١٠ سنوات) لاختيار فعل اليقين - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-b-q6",
@@ -715,8 +901,12 @@
               "h": "Apply the correct causative pattern of have plus object plus past participle.",
               "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "Causative Have and Get",
-              "outcomeAr": "Apply causative verbs to describe services performed by others."
+              "lessonAr": "صيغة المسبب (Have/Get)",
+              "outcomeAr": "Apply causative verbs to describe services performed by others.",
+              "unitId": "wsu-v8-m3-english-s2-u4",
+              "unitAr": "الوحدة ٨: هل سبق لك أن...؟",
+              "lessonId": "wsl-v8-m3-english-s2-u4-l1",
+              "bloomRationaleAr": "تطبيق الترتيب الصحيح لعناصر جملة المسبب (فعل + مفعول به + تصريف ثالث) - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-b-q7",
@@ -731,10 +921,14 @@
               "e": "In spite of is followed by the noun phrase continuous heavy rain to show contrast.",
               "s": "Clauses of Concession although even though in spite of",
               "h": "Pick the transition that takes a noun phrase rather than a full clause.",
-              "bloom": "apply",
+              "bloom": "understand",
               "difficulty": "medium",
-              "lessonAr": "Clauses of Concession",
-              "outcomeAr": "Contrast ideas using appropriate concessive linkers."
+              "lessonAr": "أدوات الربط للتناقض",
+              "outcomeAr": "Contrast ideas using appropriate concessive linkers.",
+              "unitId": "wsu-v8-m3-english-s2-u4",
+              "unitAr": "الوحدة ٨: هل سبق لك أن...؟",
+              "lessonId": "wsl-v8-m3-english-s2-u4-l2",
+              "bloomRationaleAr": "اختيار أداة الربط المناسبة التي تسبق العبارة الاسمية للدلالة على التناقض - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-b-q8",
@@ -751,8 +945,12 @@
               "h": "Use the past participle form to show how the tourists were affected by the scenery.",
               "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "Participle Clauses",
-              "outcomeAr": "Use participle clauses to combine sentences and modify nouns."
+              "lessonAr": "عبارات اسم الفاعل والمفعول",
+              "outcomeAr": "Use participle clauses to combine sentences and modify nouns.",
+              "unitId": "wsu-v8-m3-english-s2-u4",
+              "unitAr": "الوحدة ٨: هل سبق لك أن...؟",
+              "lessonId": "wsl-v8-m3-english-s2-u4-l3",
+              "bloomRationaleAr": "استخدام صيغة اسم المفعول لوصف شعور الأشخاص المتأثرين بالمنظر الجمالي - مستوى متوسط"
             },
             {
               "id": "ws-m3-english-final-s2-b-q9",
@@ -767,10 +965,14 @@
               "e": "Conservation refers to the protection and preservation of the natural environment, fitting the crisis context.",
               "s": "Environment Globalization and Problem Solving Vocabulary",
               "h": "Look for the term related to protecting nature and wildlife.",
-              "bloom": "analyze",
-              "difficulty": "hard",
-              "lessonAr": "Environment and Globalization Vocabulary",
-              "outcomeAr": "Analyze advanced environmental vocabulary in contextual problem-solving."
+              "bloom": "understand",
+              "difficulty": "easy",
+              "lessonAr": "مفردات البيئة والعولمة",
+              "outcomeAr": "Analyze advanced environmental vocabulary in contextual problem-solving.",
+              "unitId": "wsu-v8-m3-english-s2-u3",
+              "unitAr": "الوحدة ٧: المستقبل والبيئة",
+              "lessonId": "wsl-v8-m3-english-s2-u3-l1",
+              "bloomRationaleAr": "اختيار المصطلح البيئي الصحيح (الحماية/الحفظ) بناءً على سياق حماية الأنواع المهددة - مستوى سهل"
             },
             {
               "id": "ws-m3-english-final-s2-b-q10",
@@ -786,10 +988,50 @@
               "s": "Inference Tone and Cohesion in a Short Text",
               "h": "Notice the positive emphasis on success despite difficulties.",
               "bloom": "analyze",
-              "difficulty": "hard",
-              "lessonAr": "Inference and Tone in Reading",
-              "outcomeAr": "Analyze text tone and cohesion to infer author intent in short passages."
+              "difficulty": "medium",
+              "lessonAr": "القراءة: الاستنتاج والنبرة",
+              "outcomeAr": "Analyze text tone and cohesion to infer author intent in short passages.",
+              "unitId": "wsu-v8-m3-english-s2-u3",
+              "unitAr": "الوحدة ٧: المستقبل والبيئة",
+              "lessonId": "wsl-v8-m3-english-s2-u3-l2",
+              "bloomRationaleAr": "تحليل النص لتحديد نبرة الإعجاب والتقدير تجاه المبتكرين الشباب ونجاحهم - مستوى متوسط"
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-m3-english-s2-u1",
+          "unitAr": "الوحدة ٥: ماذا كنت ستفعل؟",
+          "lessonIds": [
+            "wsl-v8-m3-english-s2-u1-l1",
+            "wsl-v8-m3-english-s2-u1-l2",
+            "wsl-v8-m3-english-s2-u1-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-m3-english-s2-u2",
+          "unitAr": "الوحدة ٦: ماذا قالوا؟",
+          "lessonIds": [
+            "wsl-v8-m3-english-s2-u2-l1",
+            "wsl-v8-m3-english-s2-u2-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-m3-english-s2-u3",
+          "unitAr": "الوحدة ٧: المستقبل والبيئة",
+          "lessonIds": [
+            "wsl-v8-m3-english-s2-u3-l1",
+            "wsl-v8-m3-english-s2-u3-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-m3-english-s2-u4",
+          "unitAr": "الوحدة ٨: هل سبق لك أن...؟",
+          "lessonIds": [
+            "wsl-v8-m3-english-s2-u4-l1",
+            "wsl-v8-m3-english-s2-u4-l2",
+            "wsl-v8-m3-english-s2-u4-l3"
           ]
         }
       ]

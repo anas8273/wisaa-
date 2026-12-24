@@ -44,10 +44,14 @@
               "e": "Negative inversion requires the auxiliary verb before the subject when starting with a negative adverbial like Never.",
               "s": "Negative Inversion (Never have I, Not only did, Seldom does)",
               "h": "Start with the auxiliary verb before the subject pronoun after Never.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Negative Inversion",
-              "outcomeAr": "Identify and apply negative inversion structures correctly."
+              "outcomeAr": "Identify and apply negative inversion structures correctly.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l1",
+              "bloomRationaleAr": "تطبيق قاعدة التقديم والتأخير (Inversion) بعد الظروف السالبة في جملة إنجليزية متقدمة."
             },
             {
               "id": "ws-s3-english-final-s1-a-q2",
@@ -62,10 +66,14 @@
               "e": "This mixed conditional connects a past condition (had studied) to a present result using would plus base verb.",
               "s": "Mixed Conditionals Connecting Past Conditions to Present Results",
               "h": "Look for the structure connecting past hypothesis to present consequence.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Mixed Conditionals",
-              "outcomeAr": "Construct mixed conditional sentences linking past conditions to present results."
+              "outcomeAr": "Construct mixed conditional sentences linking past conditions to present results.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l2",
+              "bloomRationaleAr": "تطبيق صيغة الجمل الشرطية المختلطة التي تربط ماضي بحاضر."
             },
             {
               "id": "ws-s3-english-final-s1-a-q3",
@@ -83,7 +91,11 @@
               "bloom": "understand",
               "difficulty": "medium",
               "lessonAr": "Cleft Sentences",
-              "outcomeAr": "Recognize and form cleft sentences with It is that for emphasis."
+              "outcomeAr": "Recognize and form cleft sentences with It is that for emphasis.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l1",
+              "bloomRationaleAr": "التعرف على تركيب الجمل الانشقاقية (Cleft sentences) لغرض التأكيد."
             },
             {
               "id": "ws-s3-english-final-s1-a-q4",
@@ -98,10 +110,14 @@
               "e": "After verbs of demand or recommendation like insist, the subjunctive mood uses the base form of the verb.",
               "s": "Subjunctive Mood and Formal Recommendations",
               "h": "Use the bare infinitive or base form of the verb after demand verbs.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Subjunctive Mood",
-              "outcomeAr": "Apply the subjunctive mood in formal recommendations and demands."
+              "outcomeAr": "Apply the subjunctive mood in formal recommendations and demands.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l3",
+              "bloomRationaleAr": "تطبيق صيغة المضارع الشكي (Subjunctive) بعد أفعال الطلب والإلزام."
             },
             {
               "id": "ws-s3-english-final-s1-a-q5",
@@ -116,10 +132,14 @@
               "e": "Advanced passive constructions with reporting verbs use is believed to have been for past actions.",
               "s": "Advanced Passive Structures (is believed to have been)",
               "h": "Choose the passive infinitive phrase indicating past completion.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "apply",
+              "difficulty": "hard",
               "lessonAr": "Advanced Passive Structures",
-              "outcomeAr": "Master advanced passive structures involving reporting verbs."
+              "outcomeAr": "Master advanced passive structures involving reporting verbs.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l4",
+              "bloomRationaleAr": "اختيار الهيكل المبني للمجهول المتقدم المناسب للسياق الزمني."
             },
             {
               "id": "ws-s3-english-final-s1-a-q6",
@@ -135,9 +155,13 @@
               "s": "Nominalization and Formal Academic Register",
               "h": "Change the verb analyze and adverb carefully into a noun and adjective combination.",
               "bloom": "apply",
-              "difficulty": "medium",
+              "difficulty": "hard",
               "lessonAr": "Nominalization",
-              "outcomeAr": "Convert clausal expressions into nominalized academic phrases."
+              "outcomeAr": "Convert clausal expressions into nominalized academic phrases.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l2",
+              "bloomRationaleAr": "تحويل جملة فعلية إلى تعبير اسمي أكاديمي رسمي بدقة."
             },
             {
               "id": "ws-s3-english-final-s1-a-q7",
@@ -152,10 +176,14 @@
               "e": "The auxiliary verb phrase can be followed by so to substitute for the repeated clause.",
               "s": "Ellipsis and Substitution to Avoid Repetition",
               "h": "Use the standard substitution word after auxiliary verbs to avoid repeating an action.",
-              "bloom": "apply",
+              "bloom": "understand",
               "difficulty": "medium",
               "lessonAr": "Ellipsis and Substitution",
-              "outcomeAr": "Apply ellipsis and substitution correctly to avoid redundancy."
+              "outcomeAr": "Apply ellipsis and substitution correctly to avoid redundancy.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l3",
+              "bloomRationaleAr": "فهم وتطبيق أدوات الاستبدال لتجنب التكرار في الجمل الإنجليزية."
             },
             {
               "id": "ws-s3-english-final-s1-a-q8",
@@ -170,10 +198,14 @@
               "e": "Consequently indicates a logical result or transition from gathering data to writing a report.",
               "s": "Cohesive Devices and Logical Paragraph Transitions",
               "h": "Choose the transition word that shows a cause-and-effect relationship.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Cohesive Devices",
-              "outcomeAr": "Use cohesive devices and logical transitions between ideas."
+              "outcomeAr": "Use cohesive devices and logical transitions between ideas.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l4",
+              "bloomRationaleAr": "اختيار اداة الربط المنطقية المناسبة للسياق النصي."
             },
             {
               "id": "ws-s3-english-final-s1-a-q9",
@@ -188,10 +220,14 @@
               "e": "An initiative refers to a new plan or program designed to promote research and innovation.",
               "s": "Academic Research Innovation and Leadership Vocabulary",
               "h": "Look for a positive term denoting a new leadership program or project.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Academic Research Vocabulary",
-              "outcomeAr": "Demonstrate understanding of academic research and leadership terminology."
+              "outcomeAr": "Demonstrate understanding of academic research and leadership terminology.",
+              "unitId": "wsu-v8-s3-english-s1-u1",
+              "unitAr": "Unit 1: Innovation and Research",
+              "lessonId": "wsl-v8-s3-english-s1-u1-l1",
+              "bloomRationaleAr": "استرجاع ومعرفة مفردات البحث العلمي والأكاديمي المناسبة للسياق."
             },
             {
               "id": "ws-s3-english-final-s1-a-q10",
@@ -207,9 +243,13 @@
               "s": "Critical Reading Inference and Author Attitude",
               "h": "Note the contrast between minor flaws and remaining optimistic.",
               "bloom": "analyze",
-              "difficulty": "hard",
+              "difficulty": "medium",
               "lessonAr": "Critical Reading Inference",
-              "outcomeAr": "Infer author attitude and tone from complex academic statements."
+              "outcomeAr": "Infer author attitude and tone from complex academic statements.",
+              "unitId": "wsu-v8-s3-english-s1-u4",
+              "unitAr": "Unit 4: Critical Reading and Inference",
+              "lessonId": "wsl-v8-s3-english-s1-u4-l1",
+              "bloomRationaleAr": "تحليل النص واستنتاج موقف واتجاه الكاتب بدقة."
             }
           ]
         },
@@ -235,10 +275,14 @@
               "e": "Negative inversion places the auxiliary verb before the subject after negative frequency adverbs like Seldom.",
               "s": "Negative Inversion (Never have I, Not only did, Seldom does)",
               "h": "Invert the subject and auxiliary verb after the initial negative adverb Seldom.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Negative Inversion",
-              "outcomeAr": "Identify and apply negative inversion structures correctly."
+              "outcomeAr": "Identify and apply negative inversion structures correctly.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l1",
+              "bloomRationaleAr": "تطبيق قاعدة التقديم والتأخير بعد ظرف نفي."
             },
             {
               "id": "ws-s3-english-final-s1-b-q2",
@@ -253,10 +297,14 @@
               "e": "The mixed conditional pairs a past hypothesis (had accepted) with a present continuous result (would be studying).",
               "s": "Mixed Conditionals Connecting Past Conditions to Present Results",
               "h": "Connect past condition to present state using the appropriate modal combination.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Mixed Conditionals",
-              "outcomeAr": "Construct mixed conditional sentences linking past conditions to present results."
+              "outcomeAr": "Construct mixed conditional sentences linking past conditions to present results.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l2",
+              "bloomRationaleAr": "تطبيق صيغة الجمل الشرطية المختلطة بدقة."
             },
             {
               "id": "ws-s3-english-final-s1-b-q3",
@@ -274,7 +322,11 @@
               "bloom": "understand",
               "difficulty": "medium",
               "lessonAr": "Cleft Sentences",
-              "outcomeAr": "Recognize and form cleft sentences with It is that for emphasis."
+              "outcomeAr": "Recognize and form cleft sentences with It is that for emphasis.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l1",
+              "bloomRationaleAr": "تحديد صيغة الجملة الانشقاقية المناسبة لتأكيد المكان."
             },
             {
               "id": "ws-s3-english-final-s1-b-q4",
@@ -289,10 +341,14 @@
               "e": "Verbs of formal request like request take the subjunctive mood, which requires the base verb form.",
               "s": "Subjunctive Mood and Formal Recommendations",
               "h": "Select the uninflected base verb form after official requirement verbs.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "apply",
+              "difficulty": "easy",
               "lessonAr": "Subjunctive Mood",
-              "outcomeAr": "Apply the subjunctive mood in formal recommendations and demands."
+              "outcomeAr": "Apply the subjunctive mood in formal recommendations and demands.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l3",
+              "bloomRationaleAr": "تطبيق قاعدة المضارع الشكي بعد أفعال الطلب."
             },
             {
               "id": "ws-s3-english-final-s1-b-q5",
@@ -307,10 +363,14 @@
               "e": "Advanced passive constructions utilize are reported to have been to describe past historical events.",
               "s": "Advanced Passive Structures (is believed to have been)",
               "h": "Choose the correct passive reporting construction for past events.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "apply",
+              "difficulty": "hard",
               "lessonAr": "Advanced Passive Structures",
-              "outcomeAr": "Master advanced passive structures involving reporting verbs."
+              "outcomeAr": "Master advanced passive structures involving reporting verbs.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l4",
+              "bloomRationaleAr": "اختيار صيغة المبني للمجهول المتقدم للأحداث التاريخية."
             },
             {
               "id": "ws-s3-english-final-s1-b-q6",
@@ -326,9 +386,13 @@
               "s": "Nominalization and Formal Academic Register",
               "h": "Nominalization turns action verbs into abstract nouns for formal registers.",
               "bloom": "apply",
-              "difficulty": "medium",
-              "lessonAr": "الاسمية والسجل الأكاديمي الرسمي",
-              "outcomeAr": "تحويل الجمل الفعلية إلى عبارات اسمية أكاديمية رسمية"
+              "difficulty": "hard",
+              "lessonAr": "Nominalization",
+              "outcomeAr": "تحويل الجمل الفعلية إلى عبارات اسمية أكاديمية رسمية",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l2",
+              "bloomRationaleAr": "تحويل جملة فعلية إلى تركيب اسمي أكاديمي رسمي."
             },
             {
               "id": "ws-s3-english-final-s1-b-q7",
@@ -343,10 +407,14 @@
               "e": "Using so after an auxiliary verb serves as a standard substitution to prevent repeating the full predicate.",
               "s": "Ellipsis and Substitution to Avoid Repetition",
               "h": "Use the word that replaces the verb phrase cleanly after auxiliary verbs.",
-              "bloom": "apply",
+              "bloom": "understand",
               "difficulty": "medium",
               "lessonAr": "Ellipsis and Substitution",
-              "outcomeAr": "Apply ellipsis and substitution correctly to avoid redundancy."
+              "outcomeAr": "Apply ellipsis and substitution correctly to avoid redundancy.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l3",
+              "bloomRationaleAr": "استخدام أدوات الاستبدال لتفادي التكرار اللفظي."
             },
             {
               "id": "ws-s3-english-final-s1-b-q8",
@@ -361,10 +429,14 @@
               "e": "Subsequently acts as a temporal and logical transition showing what happened next in sequence.",
               "s": "Cohesive Devices and Logical Paragraph Transitions",
               "h": "Choose the transition word indicating subsequent chronological action.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Cohesive Devices",
-              "outcomeAr": "Use cohesive devices and logical transitions between ideas."
+              "outcomeAr": "Use cohesive devices and logical transitions between ideas.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l4",
+              "bloomRationaleAr": "تحديد أداة الربط الزمنية والمنطقية المناسبة لتسلسل الأفكار."
             },
             {
               "id": "ws-s3-english-final-s1-b-q9",
@@ -379,10 +451,14 @@
               "e": "A fellowship is an academic award or program designed to support researchers and scholars.",
               "s": "Academic Research Innovation and Leadership Vocabulary",
               "h": "Look for a term representing academic support and grant funding.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Academic Research Vocabulary",
-              "outcomeAr": "Demonstrate understanding of academic research and leadership terminology."
+              "outcomeAr": "Demonstrate understanding of academic research and leadership terminology.",
+              "unitId": "wsu-v8-s3-english-s1-u1",
+              "unitAr": "Unit 1: Innovation and Research",
+              "lessonId": "wsl-v8-s3-english-s1-u1-l1",
+              "bloomRationaleAr": "استرجاع مفردات تخصصية أكاديمية لدعم الباحثين."
             },
             {
               "id": "ws-s3-english-final-s1-b-q10",
@@ -398,10 +474,50 @@
               "s": "Critical Reading Inference and Author Attitude",
               "h": "Focus on the reaction to unexpected delays in the statement.",
               "bloom": "analyze",
-              "difficulty": "hard",
+              "difficulty": "medium",
               "lessonAr": "Critical Reading Inference",
-              "outcomeAr": "Infer author attitude and tone from complex academic statements."
+              "outcomeAr": "Infer author attitude and tone from complex academic statements.",
+              "unitId": "wsu-v8-s3-english-s1-u4",
+              "unitAr": "Unit 4: Critical Reading and Inference",
+              "lessonId": "wsl-v8-s3-english-s1-u4-l1",
+              "bloomRationaleAr": "تحليل استنتاجي لموقف الكاتب واتجاهه من خلال سياق النص."
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-s3-english-s1-u1",
+          "unitAr": "Unit 1: Innovation and Research",
+          "lessonIds": [
+            "wsl-v8-s3-english-s1-u1-l1"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s3-english-s1-u2",
+          "unitAr": "Unit 2: Advanced Grammar and Style",
+          "lessonIds": [
+            "wsl-v8-s3-english-s1-u2-l1",
+            "wsl-v8-s3-english-s1-u2-l2",
+            "wsl-v8-s3-english-s1-u2-l3",
+            "wsl-v8-s3-english-s1-u2-l4"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s3-english-s1-u3",
+          "unitAr": "Unit 3: Academic Register and Cohesion",
+          "lessonIds": [
+            "wsl-v8-s3-english-s1-u3-l1",
+            "wsl-v8-s3-english-s1-u3-l2",
+            "wsl-v8-s3-english-s1-u3-l3",
+            "wsl-v8-s3-english-s1-u3-l4"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s3-english-s1-u4",
+          "unitAr": "Unit 4: Critical Reading and Inference",
+          "lessonIds": [
+            "wsl-v8-s3-english-s1-u4-l1"
           ]
         }
       ]
@@ -432,10 +548,14 @@
               "e": "The past intention or unfulfilled plan in the past is correctly expressed using the phrase was going to.",
               "s": "Future in the Past (was going to, would have)",
               "h": "Think about an intention in the past that was interrupted.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Future in the Past",
-              "outcomeAr": "Identify future in the past structures accurately."
+              "outcomeAr": "Identify future in the past structures accurately.",
+              "unitId": "wsu-v8-s3-english-s2-u1",
+              "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+              "lessonId": "wsl-v8-s3-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة الأزمنة في الماضي للتعبير عن خطط غير مكتملة — مستوى متوسط"
             },
             {
               "id": "ws-s3-english-final-s2-a-q2",
@@ -450,10 +570,14 @@
               "e": "A complex participle clause using the perfect participle Having followed correctly shows an action completed before the main clause.",
               "s": "Complex Participle and Prepositional Clauses",
               "h": "Use a past participle form showing prior completion.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Complex Participle and Prepositional Clauses",
-              "outcomeAr": "Recognize complex participle clauses in sentences."
+              "outcomeAr": "Recognize complex participle clauses in sentences.",
+              "unitId": "wsu-v8-s3-english-s2-u1",
+              "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+              "lessonId": "wsl-v8-s3-english-s2-u1-l2",
+              "bloomRationaleAr": "تطبيق بناء جملة اسم المفعول أو اسم الفاعل المتقدم — مستوى متوسط"
             },
             {
               "id": "ws-s3-english-final-s2-a-q3",
@@ -469,9 +593,13 @@
               "s": "Hedging and Modality in Academic Claims (tend to, arguably)",
               "h": "Choose the expression that avoids making an absolute claim.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Hedging and Modality",
-              "outcomeAr": "تحديد لغة التحفظ"
+              "outcomeAr": "تحديد لغة التحفظ",
+              "unitId": "wsu-v8-s3-english-s2-u2",
+              "unitAr": "الوحدة الثانية: Hedging, Rhetoric, and Academic Claims",
+              "lessonId": "wsl-v8-s3-english-s2-u2-l1",
+              "bloomRationaleAr": "فهم واستخدام أدوات التحوط الأكاديمي المناسبة — مستوى سهل"
             },
             {
               "id": "ws-s3-english-final-s2-a-q4",
@@ -486,10 +614,14 @@
               "e": "However is followed directly by an adjective or adverb to form a concessive clause meaning no matter how.",
               "s": "Concessive Clauses with Whatever, However, Albeit",
               "h": "Look for the concessive word that precedes an adjective directly.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Concessive Clauses with Whatever, However, Albeit",
-              "outcomeAr": "Distinguish among concessive clause markers."
+              "outcomeAr": "Distinguish among concessive clause markers.",
+              "unitId": "wsu-v8-s3-english-s2-u2",
+              "unitAr": "الوحدة الثانية: Hedging, Rhetoric, and Academic Claims",
+              "lessonId": "wsl-v8-s3-english-s2-u2-l2",
+              "bloomRationaleAr": "تطبيق أداة الربط المناسبة للظروف المعارضة مع الصفات — مستوى متوسط"
             },
             {
               "id": "ws-s3-english-final-s2-a-q5",
@@ -504,10 +636,14 @@
               "e": "The adjective dangling correctly modifies the noun modifiers to describe a common grammatical error.",
               "s": "Parallel Structure and Avoiding Dangling Modifiers",
               "h": "Choose the participial adjective that describes improperly attached modifiers.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Parallel Structure and Avoiding Dangling Modifiers",
-              "outcomeAr": "Identify parallel structure and dangling modifiers."
+              "outcomeAr": "Identify parallel structure and dangling modifiers.",
+              "unitId": "wsu-v8-s3-english-s2-u1",
+              "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+              "lessonId": "wsl-v8-s3-english-s2-u1-l3",
+              "bloomRationaleAr": "تطبيق القواعد النحوية لتجنب التعديلات المعلقة — مستوى متوسط"
             },
             {
               "id": "ws-s3-english-final-s2-a-q6",
@@ -522,10 +658,14 @@
               "e": "The phrasal collocation cope with means to handle or manage a difficult situation successfully.",
               "s": "Idiomatic Collocations and Phrasal Verbs in Context",
               "h": "Choose the verb that collocates with the preposition with.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Idiomatic Collocations and Phrasal Verbs in Context",
-              "outcomeAr": "Apply appropriate idiomatic collocations in context."
+              "outcomeAr": "Apply appropriate idiomatic collocations in context.",
+              "unitId": "wsu-v8-s3-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: Corporate Sustainability and Vocabulary",
+              "lessonId": "wsl-v8-s3-english-s2-u4-l1",
+              "bloomRationaleAr": "استرجاع المصطلحات الإنجليزية المترافقة في السياق — مستوى سهل"
             },
             {
               "id": "ws-s3-english-final-s2-a-q7",
@@ -540,10 +680,14 @@
               "e": "Stating statistical growth percentages that can be checked corresponds directly to a verifiable fact.",
               "s": "Distinguishing Fact, Assumption, and Bias in Short Texts",
               "h": "Determine if the statement contains measurable statistical data.",
-              "bloom": "apply",
+              "bloom": "analyze",
               "difficulty": "medium",
               "lessonAr": "Distinguishing Fact, Assumption, and Bias in Short Texts",
-              "outcomeAr": "Differentiate between facts, assumptions, and bias."
+              "outcomeAr": "Differentiate between facts, assumptions, and bias.",
+              "unitId": "wsu-v8-s3-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+              "lessonId": "wsl-v8-s3-english-s2-u3-l1",
+              "bloomRationaleAr": "تحليل النص للتمييز بين الحقائق والافتراضات — مستوى متوسط"
             },
             {
               "id": "ws-s3-english-final-s2-a-q8",
@@ -558,10 +702,14 @@
               "e": "Effective summarization requires capturing the main ideas concisely rather than copying text.",
               "s": "Summarizing and Paraphrasing Key Arguments Accurately",
               "h": "Focus on the primary goal of summary writing.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "تلخيص وإعادة صياغة الحجج الرئيسية",
-              "outcomeAr": "مهارات التلخيص الأكاديمي"
+              "outcomeAr": "مهارات التلخيص الأكاديمي",
+              "unitId": "wsu-v8-s3-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+              "lessonId": "wsl-v8-s3-english-s2-u3-l2",
+              "bloomRationaleAr": "فهم معايير التلخيص الأكاديمي السليم — مستوى سهل"
             },
             {
               "id": "ws-s3-english-final-s2-a-q9",
@@ -576,10 +724,14 @@
               "e": "The adjective environmental correctly modifies the noun responsibility in this corporate governance context.",
               "s": "Global Economy Sustainability and Ethics Vocabulary",
               "h": "Select the adjective form that modifies responsibility.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Global Economy Sustainability and Ethics Vocabulary",
-              "outcomeAr": "Analyze vocabulary related to sustainability and ethics."
+              "outcomeAr": "Analyze vocabulary related to sustainability and ethics.",
+              "unitId": "wsu-v8-s3-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: Corporate Sustainability and Vocabulary",
+              "lessonId": "wsl-v8-s3-english-s2-u4-l2",
+              "bloomRationaleAr": "استرجاع المفردات المرتبطة بالاستدامة والاقتصاد — مستوى سهل"
             },
             {
               "id": "ws-s3-english-final-s2-a-q10",
@@ -597,7 +749,11 @@
               "bloom": "analyze",
               "difficulty": "hard",
               "lessonAr": "تقييم قوة الأدلة في الحجج القصيرة",
-              "outcomeAr": "تحليل المغالطات والأدلة"
+              "outcomeAr": "تحليل المغالطات والأدلة",
+              "unitId": "wsu-v8-s3-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+              "lessonId": "wsl-v8-s3-english-s2-u3-l3",
+              "bloomRationaleAr": "تحليل المغالطات المنطقية وتقييم قوة الاستدلال — مستوى صعب"
             }
           ]
         },
@@ -612,7 +768,7 @@
           "items": [
             {
               "id": "ws-s3-english-final-s2-b-q1",
-              "q": "Omar _____ travel to Dammam for the seminar, but his flight was canceled due to weather.",
+              "q": "Omar _____ traveled to Dammam for the seminar, but his flight was canceled due to weather.",
               "o": [
                 "is having to",
                 "will have",
@@ -620,13 +776,21 @@
                 "would have"
               ],
               "c": 3,
-              "e": "The unfulfilled past plan is properly communicated using would have followed by a past participle.",
+              "e": "The unfulfilled past plan is communicated using \"would have\" followed by the past participle \"traveled\".",
               "s": "Future in the Past (was going to, would have)",
               "h": "Select the modal structure indicating an unrealized action in the past.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Future in the Past",
-              "outcomeAr": "Identify future in the past structures accurately."
+              "outcomeAr": "Identify future in the past structures accurately.",
+              "revision": 2,
+              "previousKeyHash": "ff78786287d2eb786a311cec8b75fb508c6be2f376943b9d5d273819fb41f4d4",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true,
+              "unitId": "wsu-v8-s3-english-s2-u1",
+              "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+              "lessonId": "wsl-v8-s3-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق الأزمنة المستقبلية في الماضي بدقة — مستوى متوسط"
             },
             {
               "id": "ws-s3-english-final-s2-b-q2",
@@ -641,10 +805,14 @@
               "e": "The participial clause beginning with Having reviewed denotes prior completed action before the main clause.",
               "s": "Complex Participle and Prepositional Clauses",
               "h": "Choose the perfect participle indicating completed prior action.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Complex Participle and Prepositional Clauses",
-              "outcomeAr": "Recognize complex participle clauses in sentences."
+              "outcomeAr": "Recognize complex participle clauses in sentences.",
+              "unitId": "wsu-v8-s3-english-s2-u1",
+              "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+              "lessonId": "wsl-v8-s3-english-s2-u1-l2",
+              "bloomRationaleAr": "تطبيق الجمل الموصولة واسم الفاعل المتقدم — مستوى متوسط"
             },
             {
               "id": "ws-s3-english-final-s2-b-q3",
@@ -660,9 +828,13 @@
               "s": "Hedging and Modality in Academic Claims (tend to, arguably)",
               "h": "Identify the adverb used for cautious academic hedging.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "التحوط والنمطية في الادعاءات الأكاديمية",
-              "outcomeAr": "تطبيق أدوات التحوط بفاعلية"
+              "outcomeAr": "تطبيق أدوات التحوط بفاعلية",
+              "unitId": "wsu-v8-s3-english-s2-u2",
+              "unitAr": "الوحدة الثانية: Hedging, Rhetoric, and Academic Claims",
+              "lessonId": "wsl-v8-s3-english-s2-u2-l3",
+              "bloomRationaleAr": "فهم استخدام ظروف التحوط الأكاديمي — مستوى سهل"
             },
             {
               "id": "ws-s3-english-final-s2-b-q4",
@@ -677,10 +849,14 @@
               "e": "However modifies the adjective difficult to construct a valid concessive clause.",
               "s": "Concessive Clauses with Whatever, However, Albeit",
               "h": "Identify the word that pairs with an adjective to show concession.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Concessive Clauses with Whatever, However, Albeit",
-              "outcomeAr": "Distinguish among concessive clause markers."
+              "outcomeAr": "Distinguish among concessive clause markers.",
+              "unitId": "wsu-v8-s3-english-s2-u2",
+              "unitAr": "الوحدة الثانية: Hedging, Rhetoric, and Academic Claims",
+              "lessonId": "wsl-v8-s3-english-s2-u2-l2",
+              "bloomRationaleAr": "تطبيق أدوات التباين والاعتراض بشكل صحيح — مستوى متوسط"
             },
             {
               "id": "ws-s3-english-final-s2-b-q5",
@@ -695,10 +871,14 @@
               "e": "The participial adjective misplaced correctly describes poorly positioned modifiers in sentence construction.",
               "s": "Parallel Structure and Avoiding Dangling Modifiers",
               "h": "Choose the adjective describing wrongly positioned modifiers.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Parallel Structure and Avoiding Dangling Modifiers",
-              "outcomeAr": "Identify parallel structure and dangling modifiers."
+              "outcomeAr": "Identify parallel structure and dangling modifiers.",
+              "unitId": "wsu-v8-s3-english-s2-u1",
+              "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+              "lessonId": "wsl-v8-s3-english-s2-u1-l3",
+              "bloomRationaleAr": "تطبيق قواعد النحو لتجنب التعديلات الخاطئة — مستوى متوسط"
             },
             {
               "id": "ws-s3-english-final-s2-b-q6",
@@ -713,10 +893,14 @@
               "e": "The phrasal verb ward off means to successfully prevent or avert an undesirable event.",
               "s": "Idiomatic Collocations and Phrasal Verbs in Context",
               "h": "Select the verb that pairs with off to mean deflect danger.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Idiomatic Collocations and Phrasal Verbs in Context",
-              "outcomeAr": "Apply appropriate idiomatic collocations in context."
+              "outcomeAr": "Apply appropriate idiomatic collocations in context.",
+              "unitId": "wsu-v8-s3-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: Corporate Sustainability and Vocabulary",
+              "lessonId": "wsl-v8-s3-english-s2-u4-l1",
+              "bloomRationaleAr": "استرجاع معاني الأفعال المركبة والمصطلحات — مستوى سهل"
             },
             {
               "id": "ws-s3-english-final-s2-b-q7",
@@ -731,10 +915,14 @@
               "e": "Words like enjoyable and definitely reflect personal preference rather than verifiable measurements, making it an opinion.",
               "s": "Distinguishing Fact, Assumption, and Bias in Short Texts",
               "h": "Check if the statement expresses personal feelings rather than hard data.",
-              "bloom": "apply",
+              "bloom": "analyze",
               "difficulty": "medium",
               "lessonAr": "Distinguishing Fact, Assumption, and Bias in Short Texts",
-              "outcomeAr": "Differentiate between facts, assumptions, and bias."
+              "outcomeAr": "Differentiate between facts, assumptions, and bias.",
+              "unitId": "wsu-v8-s3-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+              "lessonId": "wsl-v8-s3-english-s2-u3-l1",
+              "bloomRationaleAr": "تحليل النصوص للتمييز بين الآراء والحقائق — مستوى متوسط"
             },
             {
               "id": "ws-s3-english-final-s2-b-q8",
@@ -749,10 +937,14 @@
               "e": "A proper academic summary captures core findings concisely without introducing outside personal biases.",
               "s": "Summarizing and Paraphrasing Key Arguments Accurately",
               "h": "Select the option focusing on core findings without extra fluff.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Summarizing and Paraphrasing Key Arguments Accurately",
-              "outcomeAr": "Summarize and paraphrase key arguments accurately."
+              "outcomeAr": "Summarize and paraphrase key arguments accurately.",
+              "unitId": "wsu-v8-s3-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+              "lessonId": "wsl-v8-s3-english-s2-u3-l4",
+              "bloomRationaleAr": "فهم استراتيجيات التلخيص الأكاديمي الموضوعي — مستوى سهل"
             },
             {
               "id": "ws-s3-english-final-s2-b-q9",
@@ -767,10 +959,14 @@
               "e": "The adjective ethical correctly modifies the noun standards within a business ethics context.",
               "s": "Global Economy Sustainability and Ethics Vocabulary",
               "h": "Choose the adjective form that modifies standards.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Global Economy Sustainability and Ethics Vocabulary",
-              "outcomeAr": "Analyze vocabulary related to sustainability and ethics."
+              "outcomeAr": "Analyze vocabulary related to sustainability and ethics.",
+              "unitId": "wsu-v8-s3-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: Corporate Sustainability and Vocabulary",
+              "lessonId": "wsl-v8-s3-english-s2-u4-l2",
+              "bloomRationaleAr": "استرجاع مفردات الحوكمة والأخلاقيات المهنية — مستوى سهل"
             },
             {
               "id": "ws-s3-english-final-s2-b-q10",
@@ -788,8 +984,51 @@
               "bloom": "analyze",
               "difficulty": "hard",
               "lessonAr": "Evaluating Evidence Strength in a Short Argument",
-              "outcomeAr": "Evaluate the strength of evidence in short arguments."
+              "outcomeAr": "Evaluate the strength of evidence in short arguments.",
+              "unitId": "wsu-v8-s3-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+              "lessonId": "wsl-v8-s3-english-s2-u3-l5",
+              "bloomRationaleAr": "تحليل قوة الأدلة النقدية واكتشاف التعميمات المتسرعة — مستوى صعب"
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-s3-english-s2-u1",
+          "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+          "lessonIds": [
+            "wsl-v8-s3-english-s2-u1-l1",
+            "wsl-v8-s3-english-s2-u1-l2",
+            "wsl-v8-s3-english-s2-u1-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s3-english-s2-u2",
+          "unitAr": "الوحدة الثانية: Hedging, Rhetoric, and Academic Claims",
+          "lessonIds": [
+            "wsl-v8-s3-english-s2-u2-l1",
+            "wsl-v8-s3-english-s2-u2-l2",
+            "wsl-v8-s3-english-s2-u2-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s3-english-s2-u3",
+          "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+          "lessonIds": [
+            "wsl-v8-s3-english-s2-u3-l1",
+            "wsl-v8-s3-english-s2-u3-l2",
+            "wsl-v8-s3-english-s2-u3-l3",
+            "wsl-v8-s3-english-s2-u3-l4",
+            "wsl-v8-s3-english-s2-u3-l5"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s3-english-s2-u4",
+          "unitAr": "الوحدة الرابعة: Corporate Sustainability and Vocabulary",
+          "lessonIds": [
+            "wsl-v8-s3-english-s2-u4-l1",
+            "wsl-v8-s3-english-s2-u4-l2"
           ]
         }
       ]

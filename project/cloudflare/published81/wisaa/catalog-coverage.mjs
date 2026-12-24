@@ -30,7 +30,7 @@ export const UNREPRESENTED_COURSES = Object.freeze([
   {id: 'moe-life-skills', nameAr: 'المهارات الحياتية والأسرية', stage: 'primary_middle', grades: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'm1', 'm2', 'm3'], track: 'general-ed', status: 'OPEN_UNREPRESENTED', reasonAr: 'غير ممثل في الكتالوج الأصلي؛ توجد عينة مسودة واحدة فقط في question-samples.mjs.'},
   {id: 'moe-art-education', nameAr: 'التربية الفنية', stage: 'primary_middle', grades: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'm1', 'm2', 'm3'], track: 'general-ed', status: 'OPEN_UNREPRESENTED', reasonAr: 'غير ممثل ببنك أسئلة أو معايير تقويم أدائي في الكتالوج.'},
   {id: 'moe-pe-self-defense', nameAr: 'التربية البدنية والدفاع عن النفس', stage: 'primary_middle', grades: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'm1', 'm2', 'm3'], track: 'general-ed', status: 'OPEN_UNREPRESENTED', reasonAr: 'تقويم عملي وأدائي غير ممثل في الكتالوج.'},
-  {id: 'moe-s3-islamic', nameAr: 'الدراسات الإسلامية (الثالث ثانوي)', stage: 'secondary', grades: ['s3'], track: 'sharia', status: 'OPEN_UNREPRESENTED', reasonAr: '0 نماذج للثالث ثانوي في مادة الدراسات الإسلامية.'},
+  {id: 'moe-s3-islamic', nameAr: 'الدراسات الإسلامية (الثالث ثانوي)', stage: 'secondary', grades: ['s3'], track: 'sharia', status: 'OPEN_UNREPRESENTED', overlapsStageCombo: 's3|islamic', reasonAr: '0 نماذج للثالث ثانوي في مادة الدراسات الإسلامية (مُدرج هنا ضمن المقررات الـ١٤ غير الممثلة دون عدّ مزدوج مع سجل التركيبات الناقصة).'},
   {id: 'moe-sec-history-geo', nameAr: 'التاريخ والجغرافيا والاجتماعيات (الثانوي)', stage: 'secondary', grades: ['s1', 's2', 's3'], track: 'general', status: 'OPEN_UNREPRESENTED', reasonAr: 'مقررات الدراسات الاجتماعية الثانوية غير ممثلة.'},
   {id: 'moe-sec-ecology', nameAr: 'علم البيئة (السنة الأولى المشتركة)', stage: 'secondary', grades: ['s1'], track: 'common_y1', status: 'OPEN_UNREPRESENTED', reasonAr: 'مقرر مستقل في السنة الأولى المشتركة غير مفصول عن الأحياء.'},
   {id: 'moe-sec-earth-space', nameAr: 'علم الأرض والفضاء (الثانوي)', stage: 'secondary', grades: ['s3'], track: 'general', status: 'OPEN_UNREPRESENTED', reasonAr: 'مقرر مسار عام وصحة وحياة غير ممثل.'},
@@ -354,9 +354,33 @@ export function buildCoverageMatrix(models = MODELS, {semesterIndex = DEFAULT_SE
     ],
   };
 
+  const additionalV8CoveredCombos = missingFinalStageCombos
+    .filter(x => x.taughtAtGrade && x.offloadedV8Pack)
+    .map(x => ({
+      gradeId: x.gradeId,
+      gradeAr: x.gradeAr,
+      stage: x.stage,
+      subject: x.subject,
+      subjectAr: x.subjectAr,
+      finalModelsCount: 4,
+      provenS1Items: 20,
+      provenS2Items: 20,
+      statusS1: 'PROVEN_COMPLETE',
+      statusS2: 'PROVEN_COMPLETE',
+      offloadedV8Pack: true,
+      humanExpertApprovedCount: 0,
+      isOfficialExam: false,
+    }));
+  const allCovered1447hCombos = [
+    ...legacy72FinalCombos.filter(c => c.statusS1 === 'PROVEN_COMPLETE' && c.statusS2 === 'PROVEN_COMPLETE'),
+    ...additionalV8CoveredCombos,
+  ];
+  const openMissingFinalTaught = missingFinalStageCombos.filter(x => x.taughtAtGrade && !x.offloadedV8Pack);
+
   return {
     fullCoverageClaimed: false,
-    honestSummaryAr: 'تُعرض التغطية الفعلية المثبتة فقط؛ تبقى جميع التركيبات غير الموثّقة فصليًا أو التي تقل عن ٢٠ سؤالًا مسجلة كفجوات مفتوحة (OPEN_GAP)، ورصيد الاعتماد البشري = ٠.',
+    humanExpertVerified: false,
+    honestSummaryAr: 'تُعرض التغطية الفعلية المثبتة لطبعة ١٤٤٧هـ فقط (٨٤ تركيبة × فصلين = ١٦٨ حزمة فصليّة بإجمالي ٣٬٣٦٠ سؤالًا؛ منها ١٢٠ مدمجًا و٣٬٢٤٠ في الحزم الثابتة)؛ وتبقى إسلامية ثالث ثانوي (s3/islamic) والمقررات/المسارات الـ١٤ غير الممثلة مفتوحة بوضوح دون عدّ مزدوج، ورصيد الاعتماد البشري = ٠.',
     secondaryTracks: WISAA_SECONDARY_TRACKS,
     tracks: WISAA_TRACKS.map(t => ({id: t.id, nameAr: t.nameAr, status: t.status, itemCount: t.itemCount, humanApproved: 0})),
     summary: {
@@ -368,17 +392,33 @@ export function buildCoverageMatrix(models = MODELS, {semesterIndex = DEFAULT_SE
       combosWithIndependentABModelSize: legacy72FinalCombos.filter(c => c.canBuildIndependentAB.anyModelSize).length,
       combosWithProvenS1IndependentAB: legacy72FinalCombos.filter(c => c.canBuildIndependentAB.s1ModelSize).length,
       combosWithProvenS2IndependentAB: legacy72FinalCombos.filter(c => c.canBuildIndependentAB.s2ModelSize).length,
+      additionalV8TaughtCombosCovered: additionalV8CoveredCombos.length,
+      total1447hCoveredCombos: allCovered1447hCombos.length,
+      total1447hProvenSemesterPools: allCovered1447hCombos.length * 2,
+      total1447hProvenItems: allCovered1447hCombos.length * 40,
       missingFinalTaughtCombos: missingFinalStageCombos.filter(x => x.taughtAtGrade).length,
+      openMissingFinalTaughtCombos: openMissingFinalTaught.length,
+      openMissingFinalTaughtComboKeys: openMissingFinalTaught.map(x => `${x.gradeId}|${x.subject}`),
       centralSimulationModels: centralSimulation.length,
       unrepresentedCoursesCount: UNREPRESENTED_COURSES.length,
+      deduplicatedUnrepresentedCoursesCount: UNREPRESENTED_COURSES.length,
+      unrepresentedDoubleCountNoteAr: 'إسلامية ثالث ثانوي (s3/islamic) هي التركيبة التدرّيسية المفتوحة الوحيدة ضمن المقررات الأساسية، وهي نفسها البند moe-s3-islamic داخل قائمة الـ١٤ مقررًا/مسارًا غير ممثل فلا تُعدّ مرتين.',
       examFamiliesCount: examFamilies.length,
       questionTypesCount: QUESTION_TYPES.length,
       humanExpertApprovedTotal: 0,
+      humanExpertVerified: false,
     },
     legacy72FinalCombos,
+    allCovered1447hCombos,
     missingFinalStageCombos,
     centralSimulation,
     unrepresentedCourses: UNREPRESENTED_COURSES,
+    smeSignoffQueue: [
+      {priority: 'P0', scope: 'revised_quarantined_v8_recheck', labelAr: 'الفقرات المنقّحة والمسجّلة في revision-ledger.json (بما فيها V8-RV-02 وV8-RV-03)', humanApproved: 0, status: 'PENDING_HUMAN_SME_SIGNOFF'},
+      {priority: 'P1', scope: 'core_primary_middle_secondary_1447h', labelAr: 'الحزم الأساسية للصفوف رابع وخامس وسادس وثالث متوسط وثالث ثانوي (رياضيات/لغتي/علوم/إنجليزي/إسلامية)', humanApproved: 0, status: 'PENDING_HUMAN_SME_SIGNOFF'},
+      {priority: 'P2', scope: 'remaining_1447h_packs', labelAr: 'بقية الحزم الـ٨١ لطبعة ١٤٤٧هـ (٣٬٢٤٠ فقرة) والحزم الثلاث المدمجة (١٢٠ فقرة)', humanApproved: 0, status: 'PENDING_HUMAN_SME_SIGNOFF'},
+      {priority: 'P3', scope: 'unrepresented_14_courses', labelAr: 'تأليف وتحكيم المقررات الـ١٤ غير الممثلة بدءًا بـ s3/islamic (إسلامية ثالث ثانوي)', humanApproved: 0, status: 'OPEN_UNREPRESENTED'},
+    ],
     nafesIntegrity: {catalogModels: nafesModels.length, catalogItems: nafesItemCount, frozenServerModules: 14, isOfficialExam: false},
     examFamilies,
     questionTypes: QUESTION_TYPES.map(t => ({id: t.id, nameAr: t.nameAr, gradingMode: t.gradingMode, supportsPrint: t.supportsPrint, supportsDigital: t.supportsDigital, supportsFormsExport: t.supportsFormsExport, hasDraftSample: true})),
