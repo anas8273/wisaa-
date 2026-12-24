@@ -14,12 +14,21 @@ var STORE = "wisaa_create_v1";
 var PRINT_STORE = "wisaa_create_print_v1";
 var PROFILE_STORE = "wisaa_school_profile_v8";
 var RECENT_STORE = "wisaa_recent_presets_v8";
+var TEMPLATE_SCOPE_STORE = "wisaa_school_template_v8";
 var AR = "٠١٢٣٤٥٦٧٨٩";
 var NS = "http://www.w3.org/2000/svg";
 function ar(n) {
 return String(n).replace(/\d/g, function(d) {
 return AR[d];
 });
+}
+function nPagesAr(n) {
+var x = Math.max(1, Math.round(Number(n) || 1));
+if (x === 1) return "صفحة واحدة";
+if (x === 2) return "صفحتان";
+var r = x % 100;
+if (r >= 3 && r <= 10) return ar(x) + " صفحات";
+return ar(x) + " صفحة";
 }
 function nQuestions(n) {
 var x = Number(n) || 0;
@@ -347,6 +356,7 @@ weights: {},
 promptText: "",
 promptIntent: null,
 promptConflict: null,
+requestedType: "",
 edition: "",
 editionMismatch: false,
 totalExplicit: false,
@@ -380,7 +390,7 @@ contentVersionId: "",
 quickAiOpen: false,
 quickTopic: "",
 quickCount: 8,
-print: { exclude: {}, header: "saudi", template: "", border: true, sigTable: true, ministry: false, basmala: true, mirror: "detailed", clicheTemplate: "detailed", studentGender: "boys", staffGender: "male", keyStyle: "separate", previewMode: "student", logoDataUrl: "", colorTouched: false, gov1: "المملكة العربية السعودية", gov2: "", eduDir: "", eduOffice: "", school: "", teacher: "", principal: "", term: "", year: "١٤٤٨ هـ", round: "الدور الأول", day: "", period: "الأولى", duration: "٤٥ دقيقة", subject: "", grade: "", date: "", digits: "ar", font: "default", color: "bw", gradeTable: true, showExplain: false, studentInfo: true, omr: false, inkSaver: false, turnOverStyle: "auto", embeddedOmrStrip: false, includeSpecTable: true, forms: 1, total: 20, formIdx: 0 },
+print: { exclude: {}, header: "saudi", template: "", border: true, sigTable: true, ministry: false, basmala: true, mirror: "detailed", clicheTemplate: "detailed", studentGender: "boys", staffGender: "male", keyStyle: "separate", previewMode: "student", logoDataUrl: "", colorTouched: false, gov1: "المملكة العربية السعودية", gov2: "", eduDir: "", eduOffice: "", school: "", teacher: "", principal: "", term: "", examYear: "١٤٤٨ هـ", year: "١٤٤٨ هـ", round: "الدور الأول", day: "", period: "الأولى", duration: "٤٥ دقيقة", subject: "", grade: "", date: "", digits: "ar", font: "default", color: "bw", gradeTable: true, showExplain: false, studentInfo: true, omr: false, inkSaver: false, turnOverStyle: "auto", embeddedOmrStrip: false, includeSpecTable: true, forms: 1, total: 20, formIdx: 0 },
 saved: null
 };
 }
@@ -541,7 +551,70 @@ function applySchoolProfileToPrint(targetState, forceOverwrite) {
   }
   return true;
 }
+function activeSchoolScopeKey(explicitScope) {
+  var id = String(explicitScope || "").trim();
+  if (/^(?:id:|name:|default$)/.test(id)) return id;
+  if (!id) {
+    try { id = String(localStorage.getItem("wisaa_scope") || "").trim(); } catch (e) { id = ""; }
+  }
+  if (!id && typeof me === "object" && me) {
+    id = String(me.schoolId || me.scopeId || me.school_id || (me.school && me.school.id) || me.teacherId || "").trim();
+  }
+  if (id) return "id:" + id;
+  var nm = String((typeof S === "object" && S && S.print && S.print.school) || "").trim();
+  if (!nm) {
+    var prof = readSchoolProfile();
+    if (prof && prof.school) nm = String(prof.school).trim();
+  }
+  if (nm) return "name:" + fnv1aHex(nm.toLowerCase().replace(/\s+/g, " "));
+  return "default";
+}
+function readSchoolTemplateMap() {
+  try {
+    var raw = localStorage.getItem(TEMPLATE_SCOPE_STORE);
+    if (!raw) return {};
+    var parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+function readSchoolTemplate(explicitScope) {
+  var map = readSchoolTemplateMap();
+  var key = activeSchoolScopeKey(explicitScope);
+  var val = map[key];
+  return val === "compact" || val === "detailed" ? val : "";
+}
+function writeSchoolTemplate(tpl, explicitScope) {
+  var clean = tpl === "compact" ? "compact" : "detailed";
+  var key = activeSchoolScopeKey(explicitScope);
+  var map = readSchoolTemplateMap();
+  map[key] = clean;
+  try { localStorage.setItem(TEMPLATE_SCOPE_STORE, JSON.stringify(map)); } catch (e) {}
+  return clean;
+}
+function clearSchoolTemplate(explicitScope) {
+  var key = activeSchoolScopeKey(explicitScope);
+  var map = readSchoolTemplateMap();
+  if (Object.prototype.hasOwnProperty.call(map, key)) {
+    delete map[key];
+    try {
+      if (Object.keys(map).length) localStorage.setItem(TEMPLATE_SCOPE_STORE, JSON.stringify(map));
+      else localStorage.removeItem(TEMPLATE_SCOPE_STORE);
+    } catch (e) {}
+  }
+}
+function applySchoolScopedTemplate(targetState, explicitScope) {
+  if (!targetState || !targetState.print) return false;
+  var tpl = readSchoolTemplate(explicitScope);
+  if (!tpl) return false;
+  targetState.print.clicheTemplate = tpl;
+  targetState.print.mirror = tpl;
+  targetState.print.sigTable = tpl === "detailed";
+  return true;
+}
 function resetSchoolProfile(targetState) {
+  clearSchoolTemplate();
   try { localStorage.removeItem(PROFILE_STORE); } catch (e) {}
   if (targetState && targetState.print) {
     var p = targetState.print;
@@ -909,12 +982,14 @@ try {
 var stored = JSON.parse(sessionStorage.getItem(STORE) || localStorage.getItem("wisaa_create_v1") || "null");
 if (stored && stored.v === 1) {
 S = Object.assign(fresh(), stored, { print: Object.assign(fresh().print, stored.print || {}) });
+if (!S.print.examYear) S.print.examYear = S.print.year || "١٤٤٨ هـ";
 hadStoredDraft = true;
 }
 } catch (e) {
 }
 if (!hadStoredDraft && !(new URLSearchParams(location.search).get("template") === "1")) {
 applySchoolProfileToPrint(S, false);
+applySchoolScopedTemplate(S);
 }
 try {
 var bpRaw = sessionStorage.getItem("wisaa_blueprint_generated_v1");
@@ -1952,7 +2027,115 @@ try {
 var reqGrade = opts.gradeId || gradeId() || "p6";
 var reqSubj = opts.subject || (S.kind !== "text" && S.subject ? S.subject : "math");
 var reqTerm = (opts.term === 1 || opts.term === 2) ? opts.term : ((S.term === 1 || S.term === 2) ? S.term : 0);
-var reqCount = Math.max(4, Math.min(30, Number(opts.count || total() || 10)));
+var reqCount = Math.max(1, Math.min(60, Number(opts.count || total() || 10)));
+var actTypes = activeTypes();
+var reqType = opts.questionType || S.requestedType || (actTypes.length === 1 ? actTypes[0] : "mcq");
+if (S.editionMismatch && !opts.ignoreEdition) {
+var edActs = [
+h("button", { type: "button", class: "cw-btn cw-btn--main cw-btn--sm cw-status-act", onclick: function() {
+S.edition = "1447";
+S.editionMismatch = false;
+save();
+assembleFromBank(btn, statusEl, Object.assign({}, opts, { ignoreEdition: true }));
+} }, "التبديل صراحةً إلى طبعة ١٤٤٧ هـ"),
+h("button", { type: "button", class: "cw-btn cw-btn--sm cw-status-act", onclick: function(ev) {
+generateInApp(ev.currentTarget, statusEl, { edition: S.edition || "1448", count: reqCount, types: [reqType] });
+} }, "توليد مسودة بالذكاء الاصطناعي"),
+h("button", { type: "button", class: "cw-btn cw-btn--sm cw-status-act", onclick: function() {
+S.phase = 2;
+rerender(true);
+} }, "الإدخال اليدوي")
+];
+showInlineStatus(statusEl, "لا توجد أسئلة موثّقة لطبعة المنهج " + ar(S.edition) + " هـ (٠ من " + ar(reqCount) + ") — التغطية الموثّقة حاليًا لطبعة ١٤٤٧ هـ فقط، ولن نبدّل الطبعة تلقائيًا دون موافقتك:", true, edActs);
+return;
+}
+var apiOpts = ctrl ? { signal: ctrl.signal } : {};
+if (reqType && reqType !== "mcq") {
+var brTyped = await api("/api/wisaa/content/generate", {
+mode: "bank",
+gradeId: reqGrade,
+subjectId: reqSubj,
+semester: reqTerm || 1,
+edition: S.edition || "1447",
+types: [reqType],
+count: reqCount
+}, apiOpts);
+if (brTyped.aborted) {
+showInlineStatus(statusEl, "تم إلغاء التجميع — يمكنك المتابعة أو المحاولة مجددًا.", false);
+return;
+}
+var tList = brTyped.ok && brTyped.data && Array.isArray(brTyped.data.questions) ? brTyped.data.questions : [];
+if (!brTyped.ok) {
+showProviderRecovery(statusEl, brTyped.message || "تعذر التجميع من بنك وِساع حاليًا.", {
+status: brTyped.status,
+allowBankFallback: false,
+onRetry: function() { assembleFromBank(btn, statusEl, opts); }
+});
+return;
+}
+if (!tList.length) {
+showInlineStatus(statusEl, (brTyped.data && brTyped.data.note) || "لا تتوفر أسئلة موثّقة من هذا النوع في البنك لهذا النطاق (٠ من " + ar(reqCount) + ") — يمكنك التوليد بالذكاء الاصطناعي أو الإدخال اليدوي.", true);
+return;
+}
+if (!S.kind || S.kind === "text") S.kind = "test";
+applyGradeIdToState(reqGrade, "");
+if (reqSubj && SUBJECTS.some(function(sb) { return sb.id === reqSubj; })) S.subject = reqSubj;
+if (!S.term) S.term = reqTerm || currentTerm();
+if (!S.print.term) S.print.term = termLabel() || "الفصل الدراسي الأول";
+var tGradeAr = normalizeGradeDisplay(gradeLabel() || "");
+var tSubjAr = String(subjectLabel() || "").trim();
+if (tGradeAr) S.print.grade = tGradeAr;
+if (tSubjAr) S.print.subject = tSubjAr;
+S.items = tList.map(function(q, qIdx) {
+var optsArr = Array.isArray(q.options) ? q.options : [];
+var qid = q.id || ("bank_" + reqType + "_" + (qIdx + 1));
+return ensureOptionIdentity({
+id: qid,
+type: q.type || reqType,
+stem: String(q.stem || q.q || ""),
+options: optsArr.map(function(o, oi) {
+return o && typeof o === "object" ? { id: o.id || (qid + "_opt_" + (oi + 1)), text: String(o.text || "") } : { id: qid + "_opt_" + (oi + 1), text: String(o || "") };
+}),
+answerKey: q.answerKey != null ? q.answerKey : "",
+explanation: String(q.explanation || q.e || ""),
+skillId: q.skillId || q.lessonAr || q.unitAr || "",
+lessonAr: q.lessonAr || q.lesson || null,
+unitAr: q.unitAr || q.unit || null,
+unit: q.unitAr || q.unit || null,
+bloom: q.bloom || q.bloomLevel || null,
+difficulty: q.difficulty || "medium",
+media: q.media || null,
+passage: q.passage || null,
+sourceType: q.sourceType || "reviewed_practice",
+sourceRef: q.sourceRef || ("catalog:" + qid)
+}, qIdx);
+});
+var tDeficit = Math.max(0, reqCount - S.items.length);
+S.bankDeficit = tDeficit > 0 ? { requested: reqCount, available: S.items.length, gapAr: (brTyped.data && brTyped.data.note) || ("المتاح الموثّق من هذا النوع " + ar(S.items.length) + " من " + ar(reqCount) + " فقط — دون حشو.") } : null;
+S.title = normalizeGradeDisplay(defaultTitle());
+S.parsed = true;
+S.issues = [];
+S.print.exclude = {};
+if (!S.formsExplicit) S.print.forms = 1;
+S.print.formIdx = 0;
+if (S.totalExplicit && Number(S.print.total) > 0 && S.items.length) {
+var distT = distributeHalfStepPoints(S.items, Number(S.print.total));
+S.items.forEach(function(it, di) { it.points = distT[di]; });
+} else {
+S.print.total = S.items.length;
+}
+S.saved = null;
+S.bankAssembled = true;
+S.genSource = "bank";
+S.genNote = tDeficit > 0
+? ("المطلوب " + ar(reqCount) + " | المتاح " + ar(S.items.length) + " | العجز " + ar(tDeficit) + " — مسودة جزئية دون حشو.")
+: ("تم التجميع الفوري من بنك وِساع (" + nQuestions(S.items.length) + ").");
+onContentMutated();
+recordRecentPreset({ kind: S.kind, gradeId: reqGrade, subject: reqSubj, term: S.term, count: S.items.length, total: S.print.total, gradeAr: tGradeAr, subjectAr: tSubjAr });
+S.phase = tDeficit > 0 ? 2 : 3;
+rerender(true);
+return;
+}
 var payload = {
 gradeId: reqGrade,
 subject: reqSubj,
@@ -1960,11 +2143,10 @@ term: reqTerm,
 edition: S.edition || void 0,
 track: isNonSchoolTrack() ? S.trackId : "all",
 unitIds: !opts.ignoreUnits && S.units && S.units.length ? S.units.slice() : [],
-count: reqCount,
+count: Math.max(4, Math.min(30, reqCount)),
 forms: S.formsExplicit ? (Number(S.print.forms) || 1) : 4,
 seed: String(Date.now() % 2147483647)
 };
-var apiOpts = ctrl ? { signal: ctrl.signal } : {};
 var r = await api("/api/wisaa/builder/assemble", payload, apiOpts);
 if (r.aborted) {
 showInlineStatus(statusEl, "تم إلغاء التجميع — يمكنك المتابعة أو المحاولة مجددًا.", false);
@@ -2018,8 +2200,11 @@ return { id: String(it.id) + "_opt_" + (idx + 1), text: String(txt || "") };
 }),
 answerKey: "",
 explanation: "",
-skillId: it.s || it.unitAr || "",
-difficulty: "medium",
+skillId: it.s || it.lessonAr || it.unitAr || "",
+lessonAr: it.lessonAr || it.lesson || null,
+unitAr: it.unitAr || null,
+bloom: it.bloom || it.bloomLevel || null,
+difficulty: it.difficulty || "medium",
 media: it.img ? { type: "image", src: it.img, alt: it.alt || "شكل توضيحي" } : null,
 passage: ps ? (ps.title ? ps.title + "\n" : "") + (ps.text || "") : null,
 unit: it.unitAr || null,
@@ -2402,9 +2587,17 @@ totalPoints: Number(srv.totalPoints) > 0 ? Number(srv.totalPoints) : null,
 variants: Number(srv.variants) > 0 ? Math.min(4, Number(srv.variants)) : null,
 includeKey: typeof srv.includeKey === "boolean" ? srv.includeKey : null,
 examType: srv.examType || null,
+questionType: srv.questionType || null,
 conflict: srv.conflict && typeof srv.conflict === "object" ? srv.conflict : null,
 editionMismatch: Boolean(data && data.editionMismatch)
 };
+if (!out.questionType) {
+if (/صح\s*و\s*خطا|صواب\s*و\s*خطا|true[_\s-]*false/i.test(qn)) out.questionType = "true_false";
+else if (/اكمال\s*(?:ال)?فراغ|اكمل\s*(?:ال)?فراغ|فراغات|fill[_\s-]*blank/i.test(qn)) out.questionType = "fill_blank";
+else if (/اختيار\s*(?:من\s*)?متعدد|موضوعي|\bmcq\b/i.test(qn)) out.questionType = "mcq";
+else if (/توصيل|مزاوج|صل\s*بين|matching/i.test(qn)) out.questionType = "matching";
+else if (/اجابه\s*قصيره|short[_\s-]*answer/i.test(qn)) out.questionType = "short_answer";
+}
 if (out.conflict && out.conflict.field === "includeKey") out.includeKey = null;
 // When authoritative server V7 parser (Role 2) responded, NEVER overwrite or clear server intent/conflict.
 if (hasServerV7Parser) return out;
@@ -2546,10 +2739,12 @@ if (Number(explicitOverrides.count) >= 3) intent.questionCount = Math.round(Numb
 if (Number(explicitOverrides.points) >= 1) intent.totalPoints = round2(Number(explicitOverrides.points));
 if (Number(explicitOverrides.forms) >= 1) intent.variants = Math.min(4, Number(explicitOverrides.forms));
 if (typeof explicitOverrides.includeKey === "boolean") intent.includeKey = explicitOverrides.includeKey;
+if (explicitOverrides.questionType) intent.questionType = explicitOverrides.questionType;
 if (explicitOverrides.resolvedConflict) intent.conflict = null;
 }
 S.promptIntent = intent;
 S.promptConflict = intent.conflict || null;
+S.requestedType = intent.questionType || (explicitOverrides && explicitOverrides.questionType) || "mcq";
 // Current prompt ALWAYS overrides stale saved preferences
 if (explicitOverrides && explicitOverrides.kind && KINDS.some(function(k) { return k.id === explicitOverrides.kind; })) {
 S.kind = explicitOverrides.kind;
@@ -2600,7 +2795,14 @@ if (mCnt) parsedQCount = Number(mCnt[1]);
 if (parsedQCount >= 3 && parsedQCount <= 60) {
 var qCnt = Math.round(parsedQCount);
 S.aiChooses = false;
-S.groups = { mcq: [{ skill: "", count: qCnt }] };
+var tgtType = S.requestedType || "mcq";
+S.groups = {};
+S.groups[tgtType] = [{ skill: "", count: qCnt }];
+} else if (S.requestedType && S.requestedType !== "mcq") {
+var defCnt = total() || 20;
+S.aiChooses = false;
+S.groups = {};
+S.groups[S.requestedType] = [{ skill: "", count: defCnt }];
 }
 if (Number(intent.totalPoints) >= 1 && Number(intent.totalPoints) <= 1000) {
 S.print.total = round2(Number(intent.totalPoints));
@@ -2618,6 +2820,7 @@ S.formsExplicit = true;
 }
 if (intent.includeKey === false) {
 S.print.keyStyle = "none";
+S.print.previewMode = "student";
 } else if (intent.includeKey === true) {
 S.print.keyStyle = "separate";
 }
@@ -2709,6 +2912,7 @@ grade: gradeId() || "",
 subject: S.subject || "",
 semester: S.term || 0,
 edition: S.edition || "",
+questionType: S.requestedType || "mcq",
 count: total() || 20,
 points: Number(S.print.total) || 20,
 forms: Number(S.print.forms) || 2,
@@ -2730,6 +2934,7 @@ var gOpts = [["", "اختر الصف"]].concat(Object.keys(WIZ_GRADE_AR).map(fun
 var sOpts = [["", "اختر المادة"]].concat(SUBJECTS.map(function(sb) { return [sb.id, sb.title]; }));
 var tOpts = [["0", "غير محدد"], ["1", "الفصل الأول (ف١)"], ["2", "الفصل الثاني (ف٢)"]];
 var edOpts = [["", "طبعة ١٤٤٧ هـ (افتراضي الموثّق)"], ["1447", "طبعة ١٤٤٧ هـ (موثّق)"], ["1448", "طبعة ١٤٤٨ هـ"]];
+var qtOpts = [["mcq", "اختيار من متعدد"], ["true_false", "صح وخطأ"], ["fill_blank", "إكمال فراغ"], ["matching", "توصيل"], ["short_answer", "إجابة قصيرة"]];
 var fmOpts = [["1", "نموذج واحد (أ)"], ["2", "نموذجان (أ، ب)"], ["4", "٤ نماذج (أ–د)"]];
 var kyOpts = [["separate", "مفتاح منفصل للمعلم"], ["none", "بدون مفتاح إجابة"]];
 var cntCtrl = h("input", { class: "cw-input cw-is-ctrl", id: "cw-ed-count", type: "number", min: "4", max: "60", value: String(total() || 20), onchange: function(e) {
@@ -2748,32 +2953,37 @@ mkSelField("cw-ed-grade", "الصف", gOpts, gradeId() || "", function(v) { appl
 mkSelField("cw-ed-subject", "المادة", sOpts, S.subject || "", function(v) { applyPromptIntent(q, statusEl, resBox, currentOv({ subject: v, resolvedConflict: true })); }),
 mkSelField("cw-ed-semester", "الفصل الدراسي", tOpts, String(S.term || 0), function(v) { applyPromptIntent(q, statusEl, resBox, currentOv({ semester: Number(v) || 0, resolvedConflict: true })); }),
 mkSelField("cw-ed-edition", "طبعة المنهج (غير سنة التقويم)", edOpts, S.edition || "", function(v) { applyPromptIntent(q, statusEl, resBox, currentOv({ edition: v })); }),
+mkSelField("cw-ed-type", "نوع الأسئلة", qtOpts, S.requestedType || "mcq", function(v) { applyPromptIntent(q, statusEl, resBox, currentOv({ questionType: v })); }),
 h("label", { class: "cw-is-field", for: "cw-ed-count" }, h("span", { class: "cw-is-lbl", text: "عدد الأسئلة" }), cntCtrl),
 h("label", { class: "cw-is-field", for: "cw-ed-points" }, h("span", { class: "cw-is-lbl", text: "الدرجة الكلية" }), ptsCtrl),
 mkSelField("cw-ed-forms", "النماذج (أ/ب)", fmOpts, String(Number(S.print.forms) || 2), function(v) { S.print.forms = Number(v) || 1; S.formsExplicit = true; save(); renderChrome(); }),
-mkSelField("cw-ed-key", "تفضيل المفتاح (للمعلم)", kyOpts, S.print.keyStyle === "none" ? "none" : "separate", function(v) { S.print.keyStyle = v; save(); renderChrome(); })
+mkSelField("cw-ed-key", "تفضيل المفتاح (للمعلم)", kyOpts, S.print.keyStyle === "none" ? "none" : "separate", function(v) { S.print.keyStyle = v; if (v === "none") S.print.previewMode = "student"; save(); renderChrome(); })
 );
 sumCard.appendChild(sumGrid);
 if (S.editionMismatch) {
-sumCard.appendChild(h("p", { class: "cw-is-ed-warn", id: "cw-ed-mismatch-note", role: "status", text: "تنبيه طبعة المنهج: طلبت طبعة " + ar(S.edition) + "هـ بينما التغطية الموثّقة حاليًا لطبعة ١٤٤٧هـ (العام الدراسي المعروض على الواجهة ١٤٤٨هـ مستقل عن طبعة المنهج، ولا يُخلط بين الطبعتين تلقائيًا)." }));
+sumCard.appendChild(h("p", { class: "cw-is-ed-warn", id: "cw-ed-mismatch-note", role: "status", text: "تنبيه طبعة المنهج: طلبت طبعة " + ar(S.edition) + "هـ بينما التغطية الموثّقة حاليًا لطبعة ١٤٤٧هـ (عام الاختبار المستقل " + (S.print.examYear || "١٤٤٨ هـ") + " منفصل عن طبعة المنهج، ولا يُخلط بين الطبعتين تلقائيًا)." }));
 }
 resBox.appendChild(sumCard);
 
-// 3) Honest Verified Availability Strip
-var reqQ = total() || 10;
+// 3) Honest Verified Availability Strip + Explicit Reason & Clickable Alternatives (V8-RV-16)
+var reqQ = total() || 20;
+var reqTypeNow = S.requestedType || "mcq";
+var reqTypeLabel = (TYPES[reqTypeNow] && TYPES[reqTypeNow].nameAr) || (reqTypeNow === "true_false" ? "صح وخطأ" : reqTypeNow === "fill_blank" ? "إكمال فراغ" : reqTypeNow === "matching" ? "توصيل" : reqTypeNow === "short_answer" ? "إجابة قصيرة" : "اختيار من متعدد");
 var outputKindLabel = S.kind === "worksheet" ? "ورقة عمل (Word و PDF)" : S.kind === "performance" ? "مهمة أدائية (Word و PDF)" : S.kind === "plan" ? "خطة علاجية وإثرائية" : "اختبار (Word و PDF و OMR وإلكتروني)";
-var honestyStrip = h("div", { class: "cw-prompt-honesty", id: "cw-prompt-honesty", "data-honesty-strip": "1", role: "status" });
-var availValEl = h("strong", { text: "جارٍ فحص البنك…" });
-var deficitValEl = h("strong", { text: "—" });
-var honestyNoteEl = h("p", { class: "cw-hint cw-prompt-honesty-note", hidden: true });
+var honestyStrip = h("div", { class: "cw-prompt-honesty", id: "cw-prompt-honesty", "data-honesty-strip": "1", "data-requested-type": reqTypeNow, role: "status" });
+var availValEl = h("strong", { id: "cw-honesty-avail", text: "جارٍ فحص البنك…" });
+var deficitValEl = h("strong", { id: "cw-honesty-deficit", text: "—" });
+var honestyNoteEl = h("p", { class: "cw-hint cw-prompt-honesty-note cw-honesty-reason", id: "cw-honesty-reason", hidden: true });
+var honestyAltsEl = h("div", { class: "cw-honesty-alts", id: "cw-honesty-alternatives", hidden: true });
 add(honestyStrip, [
 h("div", { class: "cw-honesty-grid" },
 h("span", { class: "cw-honesty-cell" }, h("small", { text: "المخرج" }), h("strong", { text: outputKindLabel })),
-h("span", { class: "cw-honesty-cell" }, h("small", { text: "المطلوب" }), h("strong", { text: nQuestions(reqQ) })),
+h("span", { class: "cw-honesty-cell" }, h("small", { text: "النوع المطلوب" }), h("strong", { text: reqTypeLabel + " (" + ar(reqQ) + ")" })),
 h("span", { class: "cw-honesty-cell" }, h("small", { text: "المتاح الموثّق" }), availValEl),
 h("span", { class: "cw-honesty-cell" }, h("small", { text: "العجز" }), deficitValEl)
 ),
-honestyNoteEl
+honestyNoteEl,
+honestyAltsEl
 ]);
 resBox.appendChild(honestyStrip);
 var searchAvail = (data && data.availableScopedItems != null) ? Math.max(0, Number(data.availableScopedItems)) : null;
@@ -2782,35 +2992,128 @@ var semUnverified = Boolean(data && data.semesterUnverified);
 var searchNotice = (data && data.countNoticeAr) ? String(data.countNoticeAr) : (data && Array.isArray(data.notices) && data.notices.length ? String(data.notices[0]) : "");
 var updateHonesty = function(avail, meta) {
 meta = meta || {};
-var av = Math.max(0, Number(avail) || 0);
-var def = meta.explicitDeficit != null ? Math.max(0, Number(meta.explicitDeficit)) : Math.max(0, reqQ - av);
+var av = S.editionMismatch ? 0 : Math.max(0, Number(avail) || 0);
+var def = S.editionMismatch ? reqQ : (meta.explicitDeficit != null ? Math.max(0, Number(meta.explicitDeficit)) : Math.max(0, reqQ - av));
 var isUnver = Boolean(meta.semUnverified);
-availValEl.textContent = isUnver ? (nQuestions(av) + " (فصل غير موثّق)") : nQuestions(av);
+var isIncomplete = def > 0 || isUnver || S.editionMismatch;
+honestyStrip.setAttribute("data-avail-count", String(av));
+honestyStrip.setAttribute("data-req-count", String(reqQ));
+honestyStrip.setAttribute("data-deficit-count", String(def));
+availValEl.textContent = isUnver
+? (ar(av) + " من " + ar(reqQ) + " (فصل غير موثّق)")
+: (ar(av) + " من " + ar(reqQ));
 deficitValEl.textContent = def > 0 ? (nQuestions(def) + " (عجز)") : (isUnver ? "فصل غير موثّق" : "لا يوجد عجز ✓");
-honestyStrip.classList.toggle("is-deficit", def > 0 || isUnver || S.editionMismatch);
-if (meta.noticeAr) {
-honestyNoteEl.textContent = meta.noticeAr;
+honestyStrip.classList.toggle("is-deficit", isIncomplete);
+honestyAltsEl.textContent = "";
+honestyAltsEl.hidden = !isIncomplete;
+if (S.editionMismatch) {
+honestyNoteEl.textContent = "سبب النقص: طلبت طبعة المنهج " + ar(S.edition) + " هـ بينما التغطية الموثّقة حاليًا لطبعة ١٤٤٧ هـ فقط (٠ من " + ar(reqQ) + "). لن يُبدّل النظام الطبعة تلقائيًا ولن يضيف أسئلة غير موثّقة.";
+honestyNoteEl.hidden = false;
+} else if (av === 0 && (S.subject || gradeId())) {
+honestyNoteEl.textContent = "سبب النقص: لا تتوفر أسئلة موثّقة في البنك لمادة «" + (subjectLabel() || S.subject) + "» للصف «" + (gradeLabel() || gradeId()) + "» بنوع «" + reqTypeLabel + "» حاليًا (٠ من " + ar(reqQ) + "). لن يُنشئ النظام أسئلة وهمية أو من مادة أخرى.";
 honestyNoteEl.hidden = false;
 } else if (def > 0) {
-honestyNoteEl.textContent = "شفافية قبل البدء: المتاح الموثّق " + nQuestions(av) + " فقط من أصل " + ar(reqQ) + " — لن نضيف أسئلة وهمية؛ ستُفتح المسودة للمراجعة لإكمال العجز يدويًا أو بالتوليد الذكي أو اعتماد المتاح.";
+honestyNoteEl.textContent = "سبب النقص: يتوفر في البنك الموثّق " + ar(av) + " من " + ar(reqQ) + " فقط لنوع «" + reqTypeLabel + "» (العجز: " + nQuestions(def) + "). لن تُضاف أي أسئلة مكررة أو حشو تلقائي؛ اختر البديل المناسب قبل الاعتماد:";
+honestyNoteEl.hidden = false;
+} else if (meta.noticeAr) {
+honestyNoteEl.textContent = meta.noticeAr;
 honestyNoteEl.hidden = false;
 } else {
 honestyNoteEl.hidden = true;
 }
+if (isIncomplete && !S.promptConflict) {
+if (av > 0) {
+honestyAltsEl.appendChild(h("button", {
+type: "button",
+class: "cw-btn cw-btn--amber cw-btn--sm",
+id: "cw-alt-accept-avail",
+onclick: function(ev) {
+S.aiChooses = false;
+S.groups = {};
+S.groups[reqTypeNow] = [{ skill: "", count: av }];
+if (!S.totalExplicit) S.print.total = av;
+save();
+assembleFromBank(ev.currentTarget, statusEl, { allowDefaultFallback: false, ignoreUnits: true, count: av, questionType: reqTypeNow });
+}
+}, icon("check", 14), "اعتماد المتاح فقط (" + ar(av) + " من " + ar(reqQ) + ")"));
+}
+if (S.editionMismatch) {
+honestyAltsEl.appendChild(h("button", {
+type: "button",
+class: "cw-btn cw-btn--main cw-btn--sm",
+id: "cw-alt-switch-1447",
+onclick: function() {
+applyPromptIntent(q, statusEl, resBox, currentOv({ edition: "1447", resolvedConflict: true }));
+}
+}, icon("swap", 14), "التبديل صراحةً إلى طبعة ١٤٤٧ هـ الموثّقة"));
+}
+if (reqTypeNow !== "mcq" && !S.editionMismatch) {
+honestyAltsEl.appendChild(h("button", {
+type: "button",
+class: "cw-btn cw-btn--sm",
+id: "cw-alt-switch-mcq",
+onclick: function() {
+applyPromptIntent(q, statusEl, resBox, currentOv({ questionType: "mcq", resolvedConflict: true }));
+}
+}, icon("swap", 14), "التبديل صراحةً إلى اختيار من متعدد"));
+}
+honestyAltsEl.appendChild(h("button", {
+type: "button",
+class: "cw-btn cw-btn--sm",
+id: "cw-alt-ai-complete",
+onclick: function(ev) {
+generateInApp(ev.currentTarget, statusEl, { count: reqQ, types: [reqTypeNow] });
+}
+}, icon("spark", 14), av > 0 ? ("إكمال النقص بالذكاء الاصطناعي (" + nQuestions(def) + ")") : "توليد مسودة بالذكاء الاصطناعي (للمراجعة)"));
+honestyAltsEl.appendChild(h("button", {
+type: "button",
+class: "cw-btn cw-btn--sm",
+id: "cw-alt-manual",
+onclick: function() {
+S.phase = 2;
+rerender(true);
+}
+}, icon("edit", 14), "إدخال الأسئلة الناقصة يدويًا"));
+}
 };
-if (searchAvail !== null) {
+if (S.editionMismatch) {
+updateHonesty(0, { explicitDeficit: reqQ });
+} else if (searchAvail !== null && reqTypeNow === "mcq") {
 if (!S.units.length) availCache[availScopeKey()] = searchAvail;
 updateHonesty(searchAvail, { explicitDeficit: searchDeficit, semUnverified: semUnverified, noticeAr: searchNotice });
-} else {
-var cachedAv = getKnownAvailable();
-if (cachedAv !== null) {
-updateHonesty(cachedAv);
-} else if (gradeId() && S.subject) {
-checkBankAvailability(updateHonesty);
-} else {
+} else if (!gradeId() || !S.subject) {
 availValEl.textContent = "حدّد الصف والمادة";
 deficitValEl.textContent = "—";
+} else if (searchAvail !== null) {
+updateHonesty(searchAvail, { explicitDeficit: searchDeficit, semUnverified: semUnverified, noticeAr: searchNotice });
 }
+// Exact typed bank probe (non-blocking, silent on fault so UX-F4 503/offline tests are never affected)
+if (!S.promptConflict && !S.editionMismatch && !netFailed && gradeId() && S.subject && (reqTypeNow !== "mcq" || searchAvail === null || searchAvail === 0 || reqQ > 20)) {
+(function(probeGid, probeSubj, probeTerm, probeEd, probeType, probeCnt) {
+fetch("/api/wisaa/content/generate", {
+method: "POST",
+credentials: "same-origin",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+mode: "bank",
+gradeId: probeGid,
+subjectId: probeSubj,
+semester: probeTerm || 1,
+edition: probeEd || "1447",
+types: [probeType],
+count: probeCnt
+})
+}).then(function(pr) {
+if (!pr || !pr.ok) return null;
+return pr.json().catch(function() { return null; });
+}).then(function(pd) {
+if (!pd || !honestyStrip.isConnected) return;
+var matched = pd.matchedCount != null ? Number(pd.matchedCount) : (Array.isArray(pd.questions) ? pd.questions.length : null);
+if (matched === null || !Number.isFinite(matched)) return;
+var exactDef = Math.max(0, probeCnt - matched);
+updateHonesty(matched, { explicitDeficit: exactDef, noticeAr: pd.note || "" });
+}).catch(function() {});
+})(gradeId(), S.subject, S.term || 1, S.edition || "1447", reqTypeNow, reqQ);
 }
 var acts = h("div", { class: "cw-prompt-parsed-acts" },
 h("button", { type: "button", class: "cw-btn cw-btn--main cw-btn--sm", id: "cw-prompt-assemble-now", disabled: Boolean(S.promptConflict), onclick: function(ev) {
@@ -2818,7 +3121,7 @@ if (S.promptConflict) {
 showInlineStatus(statusEl, "اختر التوضيح المطلوب أعلاه أولًا قبل التجميع.", true);
 return;
 }
-assembleFromBank(ev.currentTarget, statusEl, { allowDefaultFallback: false, ignoreUnits: true, count: total() || 10 });
+assembleFromBank(ev.currentTarget, statusEl, { allowDefaultFallback: false, ignoreUnits: true, count: total() || 20, questionType: S.requestedType || "mcq" });
 } }, icon("layers", 16), "جمّع الأسئلة من البنك الآن"),
 h("button", { type: "button", class: "cw-btn cw-btn--sm", id: "cw-prompt-to-types", onclick: function() {
 if (!S.kind) S.kind = "test";
@@ -4401,7 +4704,7 @@ function computeTableOfSpecifications(items, targetTotal) {
   var map = {};
   var order = [];
   list.forEach(function(q, idx) {
-    var unitName = String((q && (q.unit || q.skillId)) || "").trim() || "مهارات عامة";
+    var unitName = String((q && (q.lessonAr || q.lessonTitle || q.lesson || q.unitAr || q.unit || q.skillId)) || "").trim() || "مهارات عامة";
     if (!map[unitName]) {
       map[unitName] = { unit: unitName, remember: 0, understand: 0, apply: 0, analyze: 0, count: 0, weightPct: 0, marks: 0 };
       order.push(unitName);
@@ -5314,6 +5617,7 @@ var activeLogo = p.logoDataUrl || tempLogo || "";
 var isStudentOnly = optsMode === "student";
 var incSpec = !isStudentOnly && p.includeSpecTable !== false;
 var specObj = incSpec ? computeTableOfSpecifications(includedItems(), p.total) : null;
+var resolvedExamYear = String(p.examYear || p.year || "١٤٤٨ هـ").trim() || "١٤٤٨ هـ";
 return {
 hdr: p.header,
 header: p.header,
@@ -5333,7 +5637,7 @@ turnOverStyle: p.turnOverStyle || "auto",
 embeddedOmrStrip: !!p.embeddedOmrStrip,
 includeSpecTable: incSpec,
 specTable: specObj,
-includeKey: p.keyStyle !== "none",
+includeKey: !isStudentOnly && p.keyStyle !== "none",
 curriculumEdition: S.edition || "",
 grades: p.gradeTable,
 gradeTable: p.gradeTable,
@@ -5348,7 +5652,7 @@ showFormBadge: (Number(p.forms) || 1) > 1,
 border: isSaudi ? p.border !== false : false,
 sigTable: isSaudi ? !!p.sigTable : false,
 basmala: isSaudi ? p.basmala !== false : false,
-mirror: isSaudi ? (p.clicheTemplate === "detailed" || p.mirror === "detailed") ? "detailed" : "compact" : "compact",
+mirror: isSaudi ? (p.clicheTemplate === "compact" ? "compact" : "detailed") : "compact",
 clicheTemplate: isSaudi ? (p.clicheTemplate === "compact" ? "compact" : "detailed") : "compact",
 studentGender: p.studentGender || "boys",
 staffGender: p.staffGender || "male",
@@ -5361,12 +5665,159 @@ eduDir: isSaudi ? p.eduDir : "",
 eduOffice: isSaudi ? p.eduOffice || "" : "",
 principal: isSaudi ? p.principal : "",
 term: isSaudi ? p.term !== void 0 && p.term !== "" ? p.term : S.term >= 2 ? "الفصل الدراسي الثاني" : "الفصل الدراسي الأول" : "",
-year: isSaudi ? p.year : "",
+examYear: isSaudi ? resolvedExamYear : "",
+year: isSaudi ? resolvedExamYear : "",
 round: isSaudi ? p.round : "",
 day: isSaudi ? p.day || "" : "",
 period: isSaudi ? p.period !== void 0 ? p.period : tpl === "exam" ? "الأولى" : "" : "",
 duration: isSaudi ? p.duration : ""
 };
+}
+function buildTemplateMiniSvg(tplId) {
+var isDet = tplId !== "compact";
+var s = svgNode("svg", { viewBox: isDet ? "0 0 180 96" : "0 0 180 96", width: "180", height: "96", fill: "none", "aria-hidden": "true" });
+if (isDet) {
+// Miniature Page 1 (Standalone Cover + 6-col Grading Table, ZERO questions)
+s.appendChild(svgNode("rect", { x: "94", y: "5", width: "76", height: "86", rx: "3", fill: "#ffffff", stroke: "#3A484C", "stroke-width": "1.2" }));
+s.appendChild(svgNode("rect", { x: "98", y: "9", width: "68", height: "78", fill: "none", stroke: "#3A484C", "stroke-width": "0.8" }));
+// 3-col Klisha bar
+s.appendChild(svgNode("rect", { x: "100", y: "11", width: "64", height: "12", fill: "#f8fafc", stroke: "#3A484C", "stroke-width": "0.6" }));
+s.appendChild(svgNode("line", { x1: "124", y1: "11", x2: "124", y2: "23", stroke: "#3A484C", "stroke-width": "0.5" }));
+s.appendChild(svgNode("line", { x1: "140", y1: "11", x2: "140", y2: "23", stroke: "#3A484C", "stroke-width": "0.5" }));
+// Shaded Title Banner (#E7EDEF)
+s.appendChild(svgNode("rect", { x: "100", y: "25", width: "64", height: "9", fill: "#E7EDEF", stroke: "#3A484C", "stroke-width": "0.6" }));
+s.appendChild(svgNode("rect", { x: "116", y: "28", width: "32", height: "3", rx: "1", fill: "#1F2A2E" }));
+// Instructions + Student Table
+s.appendChild(svgNode("rect", { x: "100", y: "36", width: "64", height: "11", fill: "#ffffff", stroke: "#64748b", "stroke-width": "0.5" }));
+s.appendChild(svgNode("rect", { x: "100", y: "49", width: "64", height: "9", fill: "#f1f5f9", stroke: "#3A484C", "stroke-width": "0.5" }));
+// 6-col Detailed Grading Table
+s.appendChild(svgNode("rect", { x: "100", y: "60", width: "64", height: "20", fill: "#ffffff", stroke: "#3A484C", "stroke-width": "0.6" }));
+s.appendChild(svgNode("rect", { x: "100", y: "60", width: "64", height: "5", fill: "#E7EDEF", stroke: "#3A484C", "stroke-width": "0.5" }));
+[111, 122, 133, 144, 154].forEach(function(lx) {
+s.appendChild(svgNode("line", { x1: lx, y1: "60", x2: lx, y2: "80", stroke: "#94a3b8", "stroke-width": "0.5" }));
+});
+[69, 74].forEach(function(ly) {
+s.appendChild(svgNode("line", { x1: "100", y1: ly, x2: "164", y2: ly, stroke: "#cbd5e1", "stroke-width": "0.5" }));
+});
+// Page 2 (Questions Start Here)
+s.appendChild(svgNode("rect", { x: "10", y: "5", width: "76", height: "86", rx: "3", fill: "#ffffff", stroke: "#3A484C", "stroke-width": "1.2" }));
+s.appendChild(svgNode("rect", { x: "14", y: "9", width: "68", height: "78", fill: "none", stroke: "#3A484C", "stroke-width": "0.8" }));
+s.appendChild(svgNode("rect", { x: "16", y: "12", width: "64", height: "8", fill: "#E7EDEF", stroke: "#3A484C", "stroke-width": "0.6" }));
+s.appendChild(svgNode("rect", { x: "16", y: "20", width: "64", height: "30", fill: "#ffffff", stroke: "#3A484C", "stroke-width": "0.6" }));
+[25, 33, 41].forEach(function(qy) {
+s.appendChild(svgNode("rect", { x: "24", y: qy, width: "50", height: "3", rx: "1", fill: "#334155" }));
+});
+s.appendChild(svgNode("rect", { x: "16", y: "53", width: "64", height: "8", fill: "#E7EDEF", stroke: "#3A484C", "stroke-width": "0.6" }));
+s.appendChild(svgNode("rect", { x: "16", y: "61", width: "64", height: "23", fill: "#ffffff", stroke: "#3A484C", "stroke-width": "0.6" }));
+[67, 75].forEach(function(qy) {
+s.appendChild(svgNode("rect", { x: "24", y: qy, width: "48", height: "3", rx: "1", fill: "#475569" }));
+});
+} else {
+// Compact: Single A4 Sheet starting Questions immediately on Page 1
+s.appendChild(svgNode("rect", { x: "44", y: "5", width: "92", height: "86", rx: "3", fill: "#ffffff", stroke: "#3A484C", "stroke-width": "1.2" }));
+s.appendChild(svgNode("rect", { x: "48", y: "9", width: "84", height: "78", fill: "none", stroke: "#3A484C", "stroke-width": "0.8" }));
+// Compact 3-col Klisha + Student Bar
+s.appendChild(svgNode("rect", { x: "51", y: "12", width: "78", height: "13", fill: "#f8fafc", stroke: "#3A484C", "stroke-width": "0.6" }));
+s.appendChild(svgNode("line", { x1: "79", y1: "12", x2: "79", y2: "25", stroke: "#3A484C", "stroke-width": "0.5" }));
+s.appendChild(svgNode("line", { x1: "101", y1: "12", x2: "101", y2: "25", stroke: "#3A484C", "stroke-width": "0.5" }));
+s.appendChild(svgNode("rect", { x: "51", y: "26", width: "78", height: "7", fill: "#E7EDEF", stroke: "#3A484C", "stroke-width": "0.6" }));
+// Section 1 + Questions directly on Page 1
+s.appendChild(svgNode("rect", { x: "51", y: "36", width: "78", height: "7", fill: "#E7EDEF", stroke: "#3A484C", "stroke-width": "0.6" }));
+s.appendChild(svgNode("rect", { x: "51", y: "43", width: "78", height: "41", fill: "#ffffff", stroke: "#3A484C", "stroke-width": "0.6" }));
+[49, 58, 67, 76].forEach(function(qy) {
+s.appendChild(svgNode("rect", { x: "62", y: qy, width: "62", height: "3.2", rx: "1", fill: "#1F2A2E" }));
+s.appendChild(svgNode("rect", { x: "55", y: qy, width: "4", height: "3.2", rx: "1", fill: "#1d4ed8" }));
+});
+}
+return s;
+}
+function paintTemplatePicker(activeSheet) {
+var host = $("cw-tpl-picker");
+if (!host) return;
+host.textContent = "";
+var isCompact = S.print.clicheTemplate === "compact";
+var curTpl = isCompact ? "compact" : "detailed";
+var detOpts = Object.assign({}, printOpts("student"), { header: "saudi", hdr: "saudi", clicheTemplate: "detailed", mirror: "detailed", sigTable: true });
+var cmpOpts = Object.assign({}, printOpts("student"), { header: "saudi", hdr: "saudi", clicheTemplate: "compact", mirror: "compact", sigTable: false });
+var estFn = P && typeof P.estimatePages === "function" ? P.estimatePages : function() { return 2; };
+var detPages = Math.max(2, Number(estFn(activeSheet, detOpts)) || 2);
+var cmpPages = Math.max(1, Number(estFn(activeSheet, cmpOpts)) || 1);
+if (detPages <= cmpPages) detPages = cmpPages + 1;
+var deltaPages = Math.max(1, detPages - cmpPages);
+var applyPick = function(nextTpl) {
+S.print.header = "saudi";
+S.print.clicheTemplate = nextTpl;
+S.print.mirror = nextTpl;
+S.print.sigTable = nextTpl === "detailed";
+S.print.border = true;
+writeSchoolTemplate(nextTpl);
+save();
+refreshPreview();
+paintExports();
+var activeLbl = $("cw-tpl-active-hint");
+if (activeLbl) activeLbl.textContent = nextTpl === "compact" ? "بدء الأسئلة من الصفحة الأولى" : "غلاف ورصد تفصيلي";
+};
+var cards = [
+{
+id: "detailed",
+title: "غلاف ورصد تفصيلي",
+pages: detPages,
+badge: "ص١ غلاف مستقل",
+diffs: [
+"صفحة ١ غلاف مستقل بلا أسئلة + تعليمات الاختبار",
+"جدول رصد الدرجات التفصيلي (٦ أعمدة) + التواقيع",
+"تبدأ الأسئلة منظمة من الصفحة ٢"
+]
+},
+{
+id: "compact",
+title: "بدء الأسئلة من الصفحة الأولى",
+pages: cmpPages,
+badge: "توفير " + nPagesAr(deltaPages),
+diffs: [
+"كليشة سعودية مختصرة (٣ أعمدة) أعلى ص١",
+"شريط بيانات الطالب والدرجة المدمج بدل الغلاف",
+"تبدأ الأسئلة مباشرة من الصفحة ١"
+]
+}
+];
+var grid = h("div", { class: "cw-tpl-grid", role: "radiogroup", "aria-label": "اختيار قالب ورقة الاختبار" });
+cards.forEach(function(c) {
+var isOn = curTpl === c.id && S.print.header === "saudi";
+var cardBtn = h("button", {
+type: "button",
+role: "radio",
+class: "cw-tpl-card" + (isOn ? " is-on" : ""),
+id: "cw-tpl-card-" + c.id,
+"data-template-option": c.id,
+"data-expected-pages": String(c.pages),
+"aria-checked": isOn ? "true" : "false",
+onclick: function() { applyPick(c.id); }
+},
+h("div", { class: "cw-tpl-thumb" }, buildTemplateMiniSvg(c.id)),
+h("div", { class: "cw-tpl-meta" },
+h("div", { class: "cw-tpl-title-row" },
+h("strong", { class: "cw-tpl-title", text: c.title }),
+h("span", { class: "cw-badge " + (isOn ? "cw-badge--blue" : "cw-badge--teal"), text: "المتوقع: " + nPagesAr(c.pages) })
+),
+h("ul", { class: "cw-tpl-diffs" }, c.diffs.map(function(d) {
+return h("li", { text: d });
+}))
+)
+);
+grid.appendChild(cardBtn);
+});
+var otherId = curTpl === "detailed" ? "compact" : "detailed";
+var impactText = otherId === "compact"
+? ("قبل التبديل إلى «بدء الأسئلة من الصفحة الأولى»: سيقل العدد المتوقع من " + nPagesAr(detPages) + " إلى " + nPagesAr(cmpPages) + "، ويُستبدل الغلاف وجدول الرصد التفصيلي (٦ أعمدة) بكليشة وشريط درجات مختصرين — وتبقى جميع أسئلتك وتعديلاتك محفوظة دون أي فقد.")
+: ("قبل التبديل إلى «غلاف ورصد تفصيلي»: سيزيد العدد المتوقع من " + nPagesAr(cmpPages) + " إلى " + nPagesAr(detPages) + " بإضافة صفحة غلاف مستقلة في ص١ (بلا أسئلة) تضم التعليمات وجدول الرصد التفصيلي (٦ أعمدة) والتواقيع — وتبقى جميع أسئلتك وتعديلاتك محفوظة دون أي فقد.");
+var scopeHint = "يُحفظ القالب الافتراضي تلقائيًا على نطاق مدرستك الحالية فقط دون التأثير على أي مدرسة أخرى.";
+host.appendChild(h("div", { class: "cw-tpl-head" },
+h("strong", { class: "cw-label", text: "اختر قالب الطباعة (قارن عدد الصفحات والحقول قبل التبديل):" }),
+h("span", { class: "cw-hint", text: scopeHint })
+));
+host.appendChild(grid);
+host.appendChild(h("p", { class: "cw-tpl-impact", id: "cw-tpl-impact", role: "status", text: impactText }));
 }
 var previewToken = 0;
 async function refreshPreview() {
@@ -5404,6 +5855,7 @@ refreshPreview();
 holder.textContent = "";
 holder.classList.toggle("cp-ink-saver", !!S.print.inkSaver);
 var activeSheet = sheets[S.print.formIdx];
+paintTemplatePicker(activeSheet);
 var optsNow = printOpts(S.print.previewMode === "key_inplace" ? "key" : "student");
 if (S.print.previewMode === "key_inplace" && P && typeof P.renderInPlaceKey === "function") {
 if (!signedIn && S.bankAssembled) {
@@ -5498,6 +5950,7 @@ placeholder: ph || "",
 value: val,
 oninput: function(e) {
 if (key === "title") S.title = e.target.value;
+else if (key === "examYear") { S.print.examYear = e.target.value; S.print.year = e.target.value; }
 else S.print[key] = e.target.value;
 schedulePreview();
 }
@@ -5514,16 +5967,9 @@ g2.appendChild(textField("التاريخ", "date"));
 headBody.appendChild(g2);
 } else if (p.header === "saudi") {
 var sb = h("div", { class: "cw-saudi-box" });
-sb.appendChild(h(
-"div",
-{ class: "cw-field" },
-h("span", { class: "cw-label", text: "قالب الكليشة السعودية" }),
-seg([["detailed", "كليشة المدرسة التفصيلية"], ["compact", "كليشة مختصرة تبدأ بالأسئلة"]], p.clicheTemplate === "compact" ? "compact" : "detailed", function(v) {
-S.print.clicheTemplate = v;
-S.print.mirror = v;
-S.print.sigTable = v === "detailed";
-rerender(false);
-}, "قالب الكليشة السعودية")
+sb.appendChild(h("p", { class: "cw-note", id: "cw-tpl-sync-note" },
+icon("layers", 16),
+h("span", {}, "القالب المفعّل: ", h("strong", { id: "cw-tpl-active-hint", text: p.clicheTemplate === "compact" ? "بدء الأسئلة من الصفحة الأولى" : "غلاف ورصد تفصيلي" }), " — يمكنك التبديل الفوري مع مقارنة عدد الصفحات من بطاقتي القالب فوق المعاينة.")
 ));
 sb.appendChild(h(
 "div",
@@ -5551,22 +5997,6 @@ sb.appendChild(toggle("إظهار البسملة (بسم الله الرحمن �
 S.print.basmala = v;
 refreshPreview();
 }, "cw-p-basmala"));
-sb.appendChild(toggle("جدول رصد الدرجات والتواقيع (المرآة)", !!p.sigTable, function(v) {
-S.print.sigTable = v;
-rerender(false);
-}, "cw-p-sig"));
-if (p.sigTable) {
-sb.appendChild(h(
-"div",
-{ class: "cw-field" },
-h("span", { class: "cw-label", text: "نمط جدول الرصد (المرآة)" }),
-seg([["compact", "مختصر"], ["detailed", "تفصيلي بالأسئلة"]], p.mirror === "detailed" ? "detailed" : "compact", function(v) {
-S.print.mirror = v;
-S.print.clicheTemplate = v;
-rerender(false);
-}, "نمط جدول الرصد")
-));
-}
 sb.appendChild(toggle("سطرا الترويسة العليا (اختياري)", p.ministry === true, function(v) {
 S.print.ministry = v;
 refreshPreview();
@@ -5611,7 +6041,9 @@ sg.appendChild(textField("إدارة التعليم", "eduDir", "مثال: ال�
 sg.appendChild(textField("مكتب التعليم (اختياري)", "eduOffice", "مثال: مكتب التعليم بشرق الرياض"));
 sg.appendChild(textField("مدير/ة المدرسة", "principal", "اختياري"));
 sg.appendChild(textField("الفصل الدراسي", "term", "الفصل الدراسي الأول"));
-sg.appendChild(textField("العام الدراسي", "year", "١٤٤٨ هـ"));
+var examYearField = textField("عام الاختبار (مستقل عن طبعة المنهج)", "examYear", "١٤٤٨ هـ");
+examYearField.appendChild(h("span", { class: "cw-hint", id: "cw-edition-sep-hint", text: "طبعة المنهج: " + (S.edition ? ar(S.edition) + " هـ" : "١٤٤٧ هـ (موثّق)") + " — مستقلة تمامًا عن عام الاختبار." }));
+sg.appendChild(examYearField);
 sg.appendChild(textField("الدور", "round", "الدور الأول"));
 sg.appendChild(textField("اليوم", "day", "مثال: الأحد"));
 sg.appendChild(textField("التاريخ", "date", "مثال: ١٥ / ١٠ / ١٤٤٨ هـ", "text"));
@@ -5807,10 +6239,11 @@ if (mirrorDur) mirrorDur.value = e.target.value;
 schedulePreview();
 }
 });
-var pvModeSeg = seg([["student", "ورقة الطالب"], ["key_inplace", "نموذج الإجابة على الورقة"]], p.previewMode === "key_inplace" ? "key_inplace" : "student", function(v) {
+var pvModeSeg = seg([["student", "ورقة الطالب"], ["key_inplace", "نموذج الإجابة على الورقة"]], (p.keyStyle !== "none" && p.previewMode === "key_inplace") ? "key_inplace" : "student", function(v) {
 S.print.previewMode = v;
-S.print.keyStyle = v === "key_inplace" ? "inplace" : "separate";
+S.print.keyStyle = v === "key_inplace" ? "inplace" : (S.print.keyStyle === "none" ? "none" : "separate");
 refreshPreview();
+paintExports();
 }, "وضع المعاينة");
 var pv = h(
 "div",
@@ -5819,6 +6252,7 @@ h(
 "div",
 { class: "cw-card cw-paper-card" },
 h("div", { class: "cw-card-head" }, tile("eye", "teal"), h("div", {}, h("h2", { class: "cw-h2", text: "معاينة A4" }), h("p", { class: "cw-opt-sub", text: "تتحدث مباشرة مع كل خيار دون تغيير الأسئلة" }))),
+h("div", { class: "cw-tpl-picker no-print", id: "cw-tpl-picker" }),
 h("div", { class: "cw-pv-toolbar no-print" }, pvModeSeg),
 h("div", { class: "cw-inline-paper-bar no-print" },
 h("label", { class: "cw-inline-paper-lbl" }, h("span", { text: "المدرسة:" }), inlineSchoolIn),
@@ -5883,12 +6317,12 @@ return clean;
 });
 }
 function storePrint(sheets, withKey, targetWin) {
-var includeKey = !!withKey;
+var includeKey = Boolean(withKey) && S.print.keyStyle !== "none";
 var safeSheets = (Array.isArray(sheets) ? sheets : []).map(function(sh) {
 return sanitizeSheetForPrint(sh, includeKey);
 });
 recordRecentPreset({ count: includedItems().length, total: S.print.total });
-var payload = JSON.stringify({ sheets: safeSheets, opts: printOpts(includeKey ? "key" : "student"), withKey: includeKey, keyOnly: withKey === "only", at: Date.now() });
+var payload = JSON.stringify({ sheets: safeSheets, opts: printOpts(includeKey ? "key" : "student"), withKey: includeKey, keyOnly: includeKey && withKey === "only", at: Date.now() });
 try {
 localStorage.removeItem(PRINT_STORE);
 } catch (e) {
@@ -5973,11 +6407,16 @@ window.location.assign(url);
 } catch (e) {}
 }
 async function openPrint(withKey) {
-var url = "/wisaa/create/print" + (withKey === "only" ? "?key=only" : withKey ? "?key=1" : "");
+if (withKey && S.print.keyStyle === "none") {
+setStatus("تفضيلك الحالي «بدون نموذج الإجابة» — فعّل خيار «إرفاق نموذج الإجابة للمعلم» أولًا إن رغبت في طباعة مفتاح الإجابة.", true);
+return;
+}
+var effectiveKey = S.print.keyStyle === "none" ? false : withKey;
+var url = "/wisaa/create/print" + (effectiveKey === "only" ? "?key=only" : effectiveKey ? "?key=1" : "");
 var w = openBlankPrintPopup();
 try {
 var data = await ensureForms();
-storePrint(formSheets(data), withKey, w);
+storePrint(formSheets(data), effectiveKey, w);
 finishPrintNavigation(url, w);
 } catch (e) {
 try {
@@ -6155,8 +6594,18 @@ var overFour = omrInfo.overFour;
 var hasDeficit = Boolean(S.bankDeficit && S.bankDeficit.requested > items.length);
 var partialTag = hasDeficit ? (" — مسودة جزئية (" + ar(items.length) + " من " + ar(S.bankDeficit.requested) + ")") : "";
 box.appendChild(h("div", { class: "cw-card-head" }, tile("download", "teal"), h("div", {}, h("h2", { class: "cw-h2", text: "التصدير والحفظ" }), h("p", { class: "cw-opt-sub", text: nQuestionsAdj(items.length, "مختار", "مختاران", "مختارة", "مختارًا") + " | " + (Number(S.print.forms) === 1 ? "نموذج واحد" : Number(S.print.forms) === 2 ? "نموذجان" : ar(Number(S.print.forms) || 1) + " نماذج") + partialTag }))));
-if (S.print.keyStyle === "none") {
-box.appendChild(h("p", { class: "cw-alert cw-alert--ok", id: "cw-key-pref-banner", role: "status", text: "تفضيلك الحالي: بدون مفتاح إجابة — ورقة الطالب وملفات التصدير خالية من الحلول (يمكنك تفعيل مفتاح منفصل للمعلم من الزر أدناه عند الحاجة)." }));
+var keyDisabledByPref = S.print.keyStyle === "none";
+box.appendChild(h("div", { class: "cw-key-pref-row", id: "cw-key-pref-row" },
+toggle("إرفاق نموذج الإجابة للمعلم (منفصل عن ورقة الطالب)", !keyDisabledByPref, function(v) {
+S.print.keyStyle = v ? "separate" : "none";
+if (!v) S.print.previewMode = "student";
+save();
+refreshPreview();
+paintExports();
+}, "cw-key-attach-toggle")
+));
+if (keyDisabledByPref) {
+box.appendChild(h("p", { class: "cw-alert cw-alert--ok", id: "cw-key-pref-banner", role: "status", text: "تفضيلك الحالي: بدون نموذج الإجابة — أُوقف تصدير وطباعة مفتاح الإجابة احترامًا لاختيارك (فعّل الخيار أعلاه في أي وقت لإرفاقه)." }));
 }
 var big = h(
 "div",
@@ -6181,7 +6630,7 @@ setStatus(hasDeficit
 );
 box.appendChild(big);
 var grid = h("div", { class: "cw-export-grid" });
-grid.appendChild(h("button", { type: "button", class: "cw-xrow", id: "cw-x-key", disabled: !items.length, onclick: function(e) {
+grid.appendChild(h("button", { type: "button", class: "cw-xrow" + (keyDisabledByPref ? " is-disabled" : ""), id: "cw-x-key", disabled: !items.length || keyDisabledByPref, "data-key-disabled-by-pref": keyDisabledByPref ? "1" : "0", onclick: function(e) {
 runBtn(e.currentTarget, async function() {
 await accountReady;
 if (!signedIn && S.bankAssembled) {
@@ -6208,10 +6657,10 @@ throw new Error(r.message);
 downloadBlob(r.blob, "wisaa-answer-key.docx");
 setStatus("نُزّل مفتاح الإجابة (Word)" + (Number(S.print.forms) > 1 ? " بمفتاح مستقل لكل نموذج." : "."));
 });
-} }, tile("key", "amber", 20), h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "مفتاح الإجابة" }), h("span", { class: "cw-opt-sub", text: (!signedIn && S.bankAssembled) ? "يتطلب دخول المعلم لحماية البنك" : ("Word" + (S.print.showExplain ? " — مع الشرح" : "") + (Number(S.print.forms) > 1 ? " — مفتاح لكل نموذج" : "")) }))));
+} }, tile("key", keyDisabledByPref ? "muted" : "amber", 20), h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "مفتاح الإجابة" }), h("span", { class: "cw-opt-sub", text: keyDisabledByPref ? "معطّل حسب طلبك (بدون نموذج الإجابة)" : ((!signedIn && S.bankAssembled) ? "يتطلب دخول المعلم لحماية البنك" : ("Word" + (S.print.showExplain ? " — مع الشرح" : "") + (Number(S.print.forms) > 1 ? " — مفتاح لكل نموذج" : ""))) }))));
 grid.appendChild(h(
 "button",
-{ type: "button", class: "cw-xrow", id: "cw-x-keypdf", disabled: !items.length, onclick: function(e) {
+{ type: "button", class: "cw-xrow" + (keyDisabledByPref ? " is-disabled" : ""), id: "cw-x-keypdf", disabled: !items.length || keyDisabledByPref, "data-key-disabled-by-pref": keyDisabledByPref ? "1" : "0", onclick: function(e) {
 runBtn(e.currentTarget, async function() {
 await accountReady;
 if (!signedIn && S.bankAssembled) {
@@ -6228,8 +6677,8 @@ return;
 await openPrint("only");
 });
 } },
-tile("print", "amber", 20),
-h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "مفتاح الإجابة PDF" }), h("span", { class: "cw-opt-sub", text: (!signedIn && S.bankAssembled) ? "يتطلب دخول المعلم لحماية البنك" : "صفحة طباعة للمعلم" }))
+tile("print", keyDisabledByPref ? "muted" : "amber", 20),
+h("span", { class: "cw-opt-body" }, h("strong", { class: "cw-opt-title", text: "مفتاح الإجابة PDF" }), h("span", { class: "cw-opt-sub", text: keyDisabledByPref ? "معطّل حسب طلبك (بدون نموذج الإجابة)" : ((!signedIn && S.bankAssembled) ? "يتطلب دخول المعلم لحماية البنك" : "صفحة طباعة للمعلم") }))
 ));
 var omrHref = "/api/wisaa/omr/print?questions=" + encodeURIComponent(String(Math.max(1, Math.min(60, bubbleN)))) + "&form=" + encodeURIComponent(FORM_LETTERS[S.print.formIdx] || "أ") + "&title=" + encodeURIComponent((S.title || defaultTitle()).slice(0, 110));
 if (overFour.length) {
@@ -6578,7 +7027,8 @@ title: "حقيبة المدرسة — " + examTitle,
 schoolName: (S.print.school || "").trim() || "",
 eduDir: (S.print.eduDir || "").trim() || "",
 term: S.print.term || termLabel() || "الفصل الدراسي الأول",
-year: S.print.year || "١٤٤٨ هـ",
+year: S.print.examYear || S.print.year || "١٤٤٨ هـ",
+examYear: S.print.examYear || S.print.year || "١٤٤٨ هـ",
 principal: (S.print.principal || "").trim() || "",
 coordinator: (S.print.teacher || "").trim() || "",
 staffGender: S.print.staffGender || "",
@@ -6773,7 +7223,7 @@ cardAudBadge.textContent = isCol ? "قالب نظيف قابل للتخصيص ل
 cardInstrEl.textContent = !chk.allowed
 ? (chk.isLocalPreview ? "معاينة محلية فقط — أُوقف رمز QR والنسخ حتى النشر على نطاق HTTPS مأذون" : "المشاركة موقوفة حتى حفظ نسخة الاختبار المسندة")
 : (isCol ? "امسح الرمز لنسخ قالب نظيف دون حلول" : "امسح الرمز أو أدخل رمز الدخول لبدء الاختبار");
-codeEl.textContent = isCol ? "wisaa.sa / قالب زميل نظيف" : (S.saved && S.saved.shareCode ? ("CODE: " + S.saved.shareCode) : "احفظ الاختبار أولًا لتوليد الرمز");
+codeEl.textContent = isCol ? ((location.host ? location.host + " / " : "") + "قالب زميل نظيف") : (S.saved && S.saved.shareCode ? ("CODE: " + S.saved.shareCode) : "احفظ الاختبار أولًا لتوليد الرمز");
 if (!chk.allowed) {
 guardBanner.textContent = chk.isLocalPreview
 ? "تنبيه معاينة محلية: رمز QR ونسخ الرابط موقوفان على هذا الجهاز (localhost) حمايةً للطلاب."
@@ -6830,7 +7280,7 @@ format: stateShare.format,
 audienceLabel: stateShare.audience === "colleague" ? "قالب اختبار نظيف للزملاء — وِساع" : "دعوة دخول الاختبار — وِساع",
 title: examTitle,
 metaLine: metaLinePlain,
-codeLabel: stateShare.audience === "colleague" ? "wisaa.sa/create" : ("CODE: " + S.saved.shareCode),
+codeLabel: stateShare.audience === "colleague" ? (location.host ? location.host + "/wisaa/create" : "قالب زميل نظيف") : ("CODE: " + S.saved.shareCode),
 qr: stateShare.qr
 });
 msgEl.className = "cw-hint cw-share-msg cw-share-msg--ok";
@@ -6914,7 +7364,7 @@ var clicheFirst = desk.querySelector(".cw-desk-cliche > div:first-child");
 if (clicheFirst) {
 var spans = clicheFirst.querySelectorAll("span");
 if (spans[0]) spans[0].textContent = (S.print.school || "").trim() || "إدارة التعليم — المدرسة";
-if (spans[1]) spans[1].textContent = "العام الدراسي ١٤٤٨ هـ — الزمن: " + ((S.print.duration || "").trim() || "٤٥ دقيقة");
+if (spans[1]) spans[1].textContent = "العام الدراسي " + ((S.print.examYear || S.print.year || "").trim() || "١٤٤٨ هـ") + " — الزمن: " + ((S.print.duration || "").trim() || "٤٥ دقيقة");
 }
 };
 var inlineBar = h("div", { class: "cw-inline-paper-bar cw-desk-inline-bar no-print", id: "cw-desk-inline-bar" },
@@ -7066,6 +7516,10 @@ if (signedIn === true) {
 app.querySelectorAll("[data-guest-only]").forEach(function(n) {
 n.remove();
 });
+if (!hadStoredDraft && templateParam !== "1" && applySchoolScopedTemplate(S)) {
+save();
+if (S.phase === 3) refreshPreview();
+}
 if (S.bankAssembled && hasUnresolvedBankKeys(S.items)) {
 hydrateBankKeys().then(function(ok) {
 if (ok) rerender(false);
@@ -7076,5 +7530,6 @@ rerender(false);
 paintExports();
 }
 }
+app.setAttribute("data-account-ready", "1");
 });
 })();

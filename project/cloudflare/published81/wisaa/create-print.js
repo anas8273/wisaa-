@@ -33,10 +33,10 @@
     var isSaudi = paper.classList.contains('cp-paper--saudi');
     var hasBorder = paper.classList.contains('cp-paper--border');
     // Match @page margins in create-print.css & docx-export.mjs exactly:
-    // saudi-detailed: 11.6mm top + 18mm bottom; saudi compact: 12mm top + 13.8mm bottom; default: 10mm + 10mm
-    var topMm = isDetailed ? 11.6 : (isSaudi ? 12 : 10);
-    var bottomMm = isDetailed ? 18 : (isSaudi ? 13.8 : 10);
-    var frameMm = !hasBorder ? 0 : (isSaudi ? (isDetailed ? 7 : 1.2) : 11);
+    // saudi-detailed: 8.2mm top + 8.5mm bottom + 7.0mm inner frame gap; saudi compact: 12mm top + 13.8mm bottom; default: 10mm + 10mm
+    var topMm = isDetailed ? 8.2 : (isSaudi ? 12 : 10);
+    var bottomMm = isDetailed ? 8.5 : (isSaudi ? 13.8 : 10);
+    var frameMm = !hasBorder ? 0 : (isSaudi ? (isDetailed ? 7.0 : 1.2) : 11);
     return 297 - topMm - bottomMm - frameMm;
   }
 
@@ -55,33 +55,58 @@
   }
 
   function simulateFragmentPages(paper, printablePx) {
-    var blocks = paper.querySelectorAll('.cp-saudi-cliche, .cp-head, .cp-student, .cp-grade, .cp-audio-qr, .cp-sec-banner, .cp-q, .cp-omr, .cp-omr-bottom, .cp-spec-wrap, .cp-closing, .cp-foot, .cp-key-strip, .cp-key-row, .cp-key-table tbody tr');
-    if (!blocks.length) return { pages: 1, breakBlocks: [] };
-    var pages = 1;
+    var cover = paper.querySelector('.cp-cover-page');
+    var selector = '.cp-saudi-cliche, .cp-head, .cp-student, .cp-grade, .cp-audio-qr, .cp-sec-box, .cp-sec-banner, .cp-q, .cp-omr, .cp-omr-bottom, .cp-spec-wrap, .cp-closing, .cp-foot, .cp-key-strip, .cp-key-row, .cp-key-table tbody tr';
+    var rawBlocks = paper.querySelectorAll(selector);
+    var blocks = [];
+    for (var i = 0; i < rawBlocks.length; i++) {
+      var b = rawBlocks[i];
+      if (cover && cover.contains(b)) continue;
+      if (b.classList.contains('cp-foot') && b.closest && b.closest('.cp-closing')) continue;
+      if (b.classList.contains('cp-omr') && b.closest && b.closest('.cp-body-cols--omr')) continue;
+      if ((b.classList.contains('cp-sec-banner') || b.classList.contains('cp-q')) && b.closest && b.closest('.cp-sec-box')) continue;
+      blocks.push(b);
+    }
+    if (!blocks.length) return { pages: cover ? 1 : 1, breakBlocks: [], lastPageBlocks: [], lastPageHeight: 0 };
+    var pages = cover ? 2 : 1;
     var breakBlocks = [];
+    var pageBlocks = cover ? [[cover], []] : [[]];
+    if (cover) {
+      var firstBodyAnchor = paper.querySelector('.cp-saudi-body') || blocks[0];
+      if (firstBodyAnchor) breakBlocks.push(firstBodyAnchor);
+    }
     var curY = 0;
     var prevBottom = null;
     for (var k = 0; k < blocks.length; k++) {
       var blk = blocks[k];
-      if (blk.classList.contains('cp-foot') && blk.closest && blk.closest('.cp-closing')) continue;
-      if (blk.classList.contains('cp-omr') && blk.closest && blk.closest('.cp-body-cols--omr')) continue;
       var rect = blk.getBoundingClientRect();
       var h = rect.height;
       if (!(h > 0)) continue;
       var gap = prevBottom !== null ? Math.max(0, rect.top - prevBottom) : 0;
       prevBottom = rect.bottom;
+      var forceBreak = blk.classList.contains('cp-sec-break-before') || blk.classList.contains('cp-spec-wrap--inplace');
       var isBanner = blk.classList.contains('cp-sec-banner');
       var nextH = (isBanner && k + 1 < blocks.length) ? (blocks[k + 1].getBoundingClientRect().height || 0) : 0;
       var needed = curY > 0 ? (gap + h + (isBanner ? Math.min(nextH, printablePx * 0.45) : 0)) : h;
-      if (curY > 0 && curY + needed > printablePx + 1.5) {
+      if (curY > 0 && (forceBreak || curY + needed > printablePx + 1.5)) {
         pages += 1;
         breakBlocks.push(blk);
+        pageBlocks.push([blk]);
         curY = h;
       } else {
         curY += (curY > 0 ? gap : 0) + h;
+        pageBlocks[pageBlocks.length - 1].push(blk);
       }
     }
-    return { pages: pages, breakBlocks: breakBlocks };
+    var lastPage = pageBlocks[pageBlocks.length - 1] || [];
+    return { pages: pages, breakBlocks: breakBlocks, lastPageBlocks: lastPage, lastPageHeight: curY };
+  }
+
+  function isOrphanClosingPage(lastPageBlocks) {
+    if (!Array.isArray(lastPageBlocks) || !lastPageBlocks.length) return false;
+    return lastPageBlocks.every(function (el) {
+      return el.classList.contains('cp-closing') || el.classList.contains('cp-foot');
+    });
   }
 
   function renderTurnOverMarkers(paper, pages, breakBlocks, turnStyle, turnText, nm) {
@@ -150,19 +175,41 @@
       var printablePx = printableHeightMm(paper) * pxPerMm;
       if (!(printablePx > 0)) continue;
       var foot = paper.querySelector('.cp-foot');
+      var closing = paper.querySelector('.cp-closing');
+      var hasCover = !!paper.querySelector('.cp-cover-page');
       if (foot) foot.classList.remove('cp-foot--compact');
-      var contentPx = measurePaperContentPx(paper);
-      var sim = simulateFragmentPages(paper, printablePx);
-      var pages = Math.max(1, Math.ceil((contentPx - 2) / printablePx), sim.pages);
-      // Prevent .cp-foot from orphaning alone onto a blank trailing page
-      if (pages > 1 && foot) {
-        var footH = foot.getBoundingClientRect().height || 26;
-        var spillPx = contentPx - (pages - 1) * printablePx;
-        if (spillPx > 0 && spillPx <= footH + 12) {
-          foot.classList.add('cp-foot--compact');
-          contentPx = measurePaperContentPx(paper);
-          sim = simulateFragmentPages(paper, printablePx);
-          pages = Math.max(1, Math.ceil((contentPx - 2) / printablePx), sim.pages);
+      if (closing) closing.classList.remove('cp-closing--compact');
+      paper.classList.remove('cp-paper--tight-tail', 'cp-paper--tight-tail-2');
+
+      var computePages = function () {
+        var cPx = measurePaperContentPx(paper);
+        var s = simulateFragmentPages(paper, printablePx);
+        var pCount = hasCover
+          ? Math.max(2, s.pages)
+          : Math.max(1, Math.ceil((cPx - 2) / printablePx), s.pages);
+        return { contentPx: cPx, sim: s, pages: pCount };
+      };
+      var m = computePages();
+      var pages = m.pages, sim = m.sim, contentPx = m.contentPx;
+
+      // V8-RV-12: Prevent .cp-closing or .cp-foot from spilling alone onto a sparse trailing orphan page
+      if (pages > (hasCover ? 2 : 1) && (closing || foot)) {
+        var tailEl = closing || foot;
+        var tailH = tailEl.getBoundingClientRect().height || 48;
+        var spillPx = hasCover ? sim.lastPageHeight : (contentPx - (pages - 1) * printablePx);
+        var orphanClosing = isOrphanClosingPage(sim.lastPageBlocks) || (spillPx > 0 && spillPx <= tailH + 36);
+        if (orphanClosing) {
+          if (closing) closing.classList.add('cp-closing--compact');
+          if (foot) foot.classList.add('cp-foot--compact');
+          paper.classList.add('cp-paper--tight-tail');
+          m = computePages();
+          pages = m.pages; sim = m.sim; contentPx = m.contentPx;
+          var stillOrphan = pages > (hasCover ? 2 : 1) && (isOrphanClosingPage(sim.lastPageBlocks) || ((hasCover ? sim.lastPageHeight : (contentPx - (pages - 1) * printablePx)) <= tailH + 44));
+          if (stillOrphan) {
+            paper.classList.add('cp-paper--tight-tail-2');
+            m = computePages();
+            pages = m.pages; sim = m.sim; contentPx = m.contentPx;
+          }
         }
       }
       paper.setAttribute('data-measured-pages', String(pages));
@@ -181,9 +228,11 @@
       paper.setAttribute('data-turnover-active', turnActive ? '1' : '0');
       var nm = paper.getAttribute('data-digits-mode') || 'ar';
       var formatted = P.digits ? P.digits(pages, nm) : String(pages);
+      var formattedAr = P.digits ? P.digits(pages, 'ar') : String(pages);
       var vals = paper.querySelectorAll('[data-pages-val]');
       for (var j = 0; j < vals.length; j++) {
-        vals[j].textContent = formatted;
+        var inCover = !!(vals[j].closest && vals[j].closest('.cp-cover-page'));
+        vals[j].textContent = inCover && !vals[j].closest('.cp-cov-foot') ? formattedAr : formatted;
       }
       if (turnActive) {
         renderTurnOverMarkers(paper, pages, sim.breakBlocks, turnStyle, turnText, nm);
