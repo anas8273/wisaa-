@@ -383,11 +383,9 @@ function ommlRun(text, { size = 22, color = '0A1628', bold = false, upright = fa
   const hasArLetter = /[\u0621-\u064A]/.test(s);
   const hasArDigit = /[\u0660-\u0669\u066B\u066C]/.test(s);
   const useNor = upright || hasArLetter || hasArDigit;
-  const rFonts = hasArDigit
-    ? `<w:rFonts w:ascii="${XML_ESC(csFont)}" w:hAnsi="${XML_ESC(csFont)}" w:cs="${XML_ESC(csFont)}"/>`
-    : hasArLetter
-      ? `<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="${XML_ESC(csFont)}"/>`
-      : `<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Cambria Math"/>`;
+  const rFonts = hasArLetter || hasArDigit
+    ? `<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="${XML_ESC(csFont)}"/>`
+    : '<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Cambria Math"/>';
   const langXml = hasArLetter
     ? '<w:rtl/><w:lang w:val="en-US" w:bidi="ar-SA"/>'
     : '<w:rtl w:val="0"/><w:lang w:val="en-US"/>';

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- Ground line -->
+    <path d="M8 104 L112 104"/>
+    <!-- Two tall chimneys on right -->
+    <path d="M70 52 L73 24 L82 24 L85 52 Z" fill="#E5E7EB"/>
+    <path d="M90 52 L93 28 L101 28 L104 52 Z" fill="#E5E7EB"/>
+    <!-- Smoke puffs -->
+    <path d="M77 20 C75 13 83 10 89 13 C95 8 105 11 104 18 C100 20 96 19 93 17" fill="#F3F4F6" stroke-width="2"/>
+    <path d="M97 24 C101 19 109 20 111 25" stroke-width="2"/>
+    <!-- Factory sawtooth roof building -->
+    <path d="M16 104 L16 64 L38 50 L38 64 L60 50 L60 64 L106 64 L106 104 Z" fill="#FFFFFF"/>
+    <!-- Windows row -->
+    <rect x="24" y="74" width="11" height="10" fill="#E5E7EB"/>
+    <rect x="42" y="74" width="11" height="10" fill="#E5E7EB"/>
+    <rect x="60" y="74" width="11" height="10" fill="#E5E7EB"/>
+    <rect x="78" y="74" width="11" height="10" fill="#E5E7EB"/>
+    <!-- Entrance door -->
+    <rect x="88" y="88" width="12" height="16" fill="#F3F4F6"/>
+    <rect x="24" y="90" width="22" height="14" fill="#F3F4F6"/>
+</svg>

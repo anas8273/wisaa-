@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- Drinking glass -->
+    <path d="M26 66 L31 106 C31.5 109 34 110 42 110 C50 110 52.5 109 53 106 L58 66 Z" fill="#FFFFFF"/>
+    <path d="M29 82 Q42 86 55 82 L53 106 C52 109 32 109 31 106 Z" fill="#E5E7EB" stroke="none"/>
+    <ellipse cx="42" cy="66" rx="16" ry="4" fill="#FFFFFF"/>
+    <path d="M29 82 Q42 86 55 82" stroke-width="2"/>
+    <!-- Milk stream -->
+    <path d="M62 47 C51 53 45 64 43 83" stroke="#111827" stroke-width="3.6"/>
+    <path d="M59 48 C50 54 44 65 42 82" stroke="#E5E7EB" stroke-width="1.6"/>
+    <!-- Tilted pitcher/jug -->
+    <path d="M61 45 L75 26 C81 19 92 22 97 30 L102 42 C105 49 101 58 93 61 L75 65 C69 66 64 61 63 54 L61 45 Z" fill="#FFFFFF"/>
+    <path d="M67 37 C72 34 78 36 81 40" stroke-width="2"/>
+    <!-- Pitcher handle + holding fingers -->
+    <path d="M97 30 C108 28 113 38 109 47 C106 53 100 54 96 52"/>
+    <path d="M84 18 C90 14 98 16 102 22 C105 26 104 31 100 33" fill="#F3F4F6"/>
+    <path d="M89 22 L96 28 M93 19 L99 25" stroke-width="2"/>
+    <!-- Splash droplets -->
+    <circle cx="38" cy="76" r="1.4" fill="#111827"/>
+    <circle cx="47" cy="75" r="1.4" fill="#111827"/>
+</svg>

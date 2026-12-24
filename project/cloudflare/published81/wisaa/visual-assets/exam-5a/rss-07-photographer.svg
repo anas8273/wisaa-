@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- Photographer head & hair -->
+    <circle cx="56" cy="34" r="15" fill="#FFFFFF"/>
+    <path d="M41 33 C40 19 50 14 61 15 C69 16 73 24 71 33 C66 25 48 25 41 33 Z" fill="#E5E7EB"/>
+    <!-- Shoulders & shirt -->
+    <path d="M26 106 L30 66 C32 54 44 50 56 50 C68 50 80 54 82 66 L86 106 Z" fill="#FFFFFF"/>
+    <!-- Neck strap -->
+    <path d="M44 51 L48 68 M68 51 L64 68" stroke-width="2"/>
+    <!-- Camera held up to eyes -->
+    <rect x="44" y="34" width="44" height="26" rx="4" fill="#F3F4F6"/>
+    <rect x="52" y="29" width="14" height="6" rx="2" fill="#FFFFFF"/>
+    <rect x="74" y="30" width="8" height="4" rx="1" fill="#111827"/>
+    <!-- Camera lens barrel -->
+    <circle cx="68" cy="47" r="10.5" fill="#FFFFFF"/>
+    <circle cx="68" cy="47" r="6" fill="#E5E7EB"/>
+    <circle cx="66" cy="45" r="1.8" fill="#111827"/>
+    <!-- Hands holding camera sides -->
+    <path d="M34 56 C34 45 40 39 45 40 L45 58 C40 60 34 59 34 56 Z" fill="#FFFFFF"/>
+    <path d="M96 54 C96 44 91 39 87 40 L87 58 C92 59 96 58 96 54 Z" fill="#FFFFFF"/>
+    <!-- Flash sparkle lines -->
+    <path d="M96 22 L102 18 M100 28 L108 28 M96 34 L102 38" stroke-width="2"/>
+</svg>

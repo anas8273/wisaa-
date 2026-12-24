@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- Easel legs & canvas on right -->
+    <line x1="78" y1="22" x2="66" y2="106" stroke-width="2.6"/>
+    <line x1="88" y1="22" x2="102" y2="106" stroke-width="2.6"/>
+    <rect x="64" y="28" width="42" height="48" rx="2" fill="#FFFFFF"/>
+    <!-- Mountain & sun sketch on canvas -->
+    <path d="M68 68 L79 50 L89 62 L95 54 L102 68 Z" fill="#E5E7EB" stroke-width="2"/>
+    <circle cx="94" cy="39" r="4" fill="#FFFFFF" stroke-width="2"/>
+    <line x1="60" y1="76" x2="110" y2="76" stroke-width="3"/>
+    <!-- Artist figure on left -->
+    <circle cx="34" cy="36" r="12" fill="#FFFFFF"/>
+    <!-- Beret hat -->
+    <path d="M20 31 C20 20 38 18 46 25 C48 27 46 31 42 31 Z" fill="#E5E7EB"/>
+    <line x1="33" y1="18" x2="34" y2="21"/>
+    <circle cx="38" cy="36" r="1.4" fill="#111827"/>
+    <path d="M35 42 Q39 44 41 42" stroke-width="2"/>
+    <!-- Smock -->
+    <path d="M18 106 L22 56 C24 49 30 48 36 48 C43 48 48 52 50 60 L52 106 Z" fill="#F3F4F6"/>
+    <!-- Paint palette -->
+    <ellipse cx="26" cy="78" rx="13" ry="9" fill="#FFFFFF"/>
+    <circle cx="21" cy="75" r="2" fill="#111827"/>
+    <circle cx="28" cy="73" r="2" fill="#111827"/>
+    <circle cx="32" cy="79" r="2" fill="#111827"/>
+    <!-- Paintbrush reaching canvas -->
+    <line x1="48" y1="62" x2="72" y2="54" stroke-width="2.6"/>
+    <path d="M72 54 L77 52 L75 56 Z" fill="#111827"/>
+</svg>

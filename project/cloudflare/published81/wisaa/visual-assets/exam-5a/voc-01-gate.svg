@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- Ground line -->
+    <path d="M8 102 L112 102"/>
+    <!-- Bushes left & right -->
+    <path d="M10 102 C8 90 14 82 22 85 C24 76 34 76 36 86" fill="#F3F4F6"/>
+    <path d="M84 86 C86 76 96 76 98 85 C106 82 112 90 110 102" fill="#F3F4F6"/>
+    <!-- Stone pillars -->
+    <rect x="20" y="34" width="12" height="68" fill="#E5E7EB"/>
+    <rect x="17" y="28" width="18" height="6" fill="#FFFFFF"/>
+    <rect x="88" y="34" width="12" height="68" fill="#E5E7EB"/>
+    <rect x="85" y="28" width="18" height="6" fill="#FFFFFF"/>
+    <!-- Double arched iron gate -->
+    <path d="M32 46 Q60 22 88 46 L88 98 L32 98 Z" fill="#FFFFFF"/>
+    <line x1="60" y1="34" x2="60" y2="98" stroke-width="3"/>
+    <!-- Vertical bars -->
+    <line x1="40" y1="41" x2="40" y2="98" stroke-width="2"/>
+    <line x1="48" y1="37" x2="48" y2="98" stroke-width="2"/>
+    <line x1="54" y1="35" x2="54" y2="98" stroke-width="2"/>
+    <line x1="66" y1="35" x2="66" y2="98" stroke-width="2"/>
+    <line x1="72" y1="37" x2="72" y2="98" stroke-width="2"/>
+    <line x1="80" y1="41" x2="80" y2="98" stroke-width="2"/>
+    <!-- Horizontal rails -->
+    <line x1="32" y1="56" x2="88" y2="56" stroke-width="2.4"/>
+    <line x1="32" y1="88" x2="88" y2="88" stroke-width="2.4"/>
+    <!-- Gate latch circles -->
+    <circle cx="55" cy="72" r="2.2" fill="#111827"/>
+    <circle cx="65" cy="72" r="2.2" fill="#111827"/>
+</svg>

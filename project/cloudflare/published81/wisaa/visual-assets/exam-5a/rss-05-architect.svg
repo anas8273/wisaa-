@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- Smiling architect person on left -->
+    <circle cx="40" cy="30" r="13" fill="#FFFFFF"/>
+    <path d="M27 28 C28 17 36 14 45 15 C51 16 54 22 53 28 C48 24 34 24 27 28 Z" fill="#E5E7EB"/>
+    <circle cx="36" cy="30" r="1.4" fill="#111827"/>
+    <circle cx="44" cy="30" r="1.4" fill="#111827"/>
+    <path d="M36 36 Q40 39 44 36" stroke-width="2"/>
+    <!-- Jacket & tie -->
+    <path d="M22 104 L24 58 C25 49 32 45 40 45 C48 45 55 49 56 58 L58 104 Z" fill="#FFFFFF"/>
+    <path d="M35 45 L40 58 L45 45" fill="#E5E7EB"/>
+    <path d="M40 52 L37 72 L40 76 L43 72 Z" fill="#111827"/>
+    <!-- Rolled blueprint under arm -->
+    <path d="M46 66 L76 54 L80 63 L50 75 Z" fill="#F3F4F6"/>
+    <ellipse cx="78" cy="58.5" rx="3" ry="5" fill="#FFFFFF"/>
+    <!-- House drawing/blueprint on desk right -->
+    <rect x="66" y="72" width="44" height="32" rx="2" fill="#FFFFFF"/>
+    <path d="M72 86 L88 76 L104 86" stroke-width="2.2"/>
+    <rect x="76" y="86" width="24" height="14" fill="#F3F4F6" stroke-width="2"/>
+    <rect x="85" y="92" width="6" height="8" fill="#FFFFFF" stroke-width="1.8"/>
+    <rect x="79" y="89" width="4" height="4" fill="#FFFFFF" stroke-width="1.5"/>
+    <rect x="93" y="89" width="4" height="4" fill="#FFFFFF" stroke-width="1.5"/>
+</svg>
