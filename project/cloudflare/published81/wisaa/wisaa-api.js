@@ -6,6 +6,7 @@ import {analyzeCohortScores, analyzePrePostMatched, analyzeItemsAndSkills, parse
 import {buildArabicDocx, buildExamSheetDocx, buildExamKeyDocx, normalizeSaudiPrintOpts, fetchLocalSvgAssets} from './docx-export.mjs';
 import {isEnglishModel, renderMathHtml} from './doc-math-qr.mjs';
 import {MODELS as CATALOG_MODELS, STAGES as CATALOG_STAGES, GRADES as CATALOG_GRADES, modelById, fullItem} from './catalog-lib.mjs';
+import {validateMapEntry} from './catalog-semester.mjs';
 import {
   WISAA_TRACKS, QUESTION_TYPES, WISAA_EXAM_FAMILIES, WISAA_AUTHOR_SOURCES, WISAA_SECONDARY_TRACKS,
   buildExternalAiPrompt, parseExternalAiResponse, buildMultiFormAssessment, validateQuestionRecord,
@@ -169,6 +170,30 @@ function resolveReqPrefs(raw) {
   const cf = parsed?.conflict?.field;
   const resolved = (cf === 'includeKey' && expK !== undefined) || (cf === 'subject' && (b.subjectId || b.subject)) || (cf === 'grade' && (b.gradeId || b.grade)) || (cf === 'semester' && b.semester != null && b.semester !== '');
   return {effectiveBody: merged, parsed, includeKey, edition: edition || null, conflict: cf && !resolved ? parsed.conflict : null};
+}
+
+const API_RIGHTS_OK = new Set(['authorised', 'original_authored_1447h']);
+const API_RIGHTS_BAD = new Set('pending,rejected,review_only,quarantined'.split(','));
+function assertAuthorizedRights(items, container = null) {
+  const blocked = [];
+  const low = v => String(v ?? '').trim().toLowerCase();
+  const scan = (o, lbl) => {
+    if (!o || typeof o !== 'object') return;
+    if (o.productionEnabled === false) blocked.push({target: lbl, code: 'not_production_enabled'});
+    if (Object.hasOwn(o, 'rights') && o.rights !== undefined && low(o.rights) !== 'authorised') blocked.push({target: lbl, code: 'rights_' + (low(o.rights) || 'empty')});
+    if (Object.hasOwn(o, 'rightsStatus') && o.rightsStatus !== undefined && !API_RIGHTS_OK.has(low(o.rightsStatus))) blocked.push({target: lbl, code: 'rights_status_' + (low(o.rightsStatus) || 'empty')});
+    if ((Object.hasOwn(o, 'reviewStatus') && API_RIGHTS_BAD.has(low(o.reviewStatus))) || (Object.hasOwn(o, 'status') && API_RIGHTS_BAD.has(low(o.status)))) blocked.push({target: lbl, code: 'status_quarantined'});
+    const cm = o.curriculumMeta;
+    if (cm && typeof cm === 'object') {
+      scan(cm, lbl + '.cm');
+      const v = validateMapEntry({...cm, gradeId: cm.gradeId || o.gradeId || container?.gradeId || 'p5', subject: cm.subject || o.subject || container?.subject || 'general', _inline: true});
+      const rErrs = v.errors.filter(e => /^(?:rights|not_production_enabled|draft_quarantined|status_quarantined|review_status)$/.test(e));
+      if (rErrs.length) blocked.push({target: lbl + '.cm', code: rErrs.join(',')});
+    }
+  };
+  if (container) scan(container, 'container');
+  for (const [i, q] of (Array.isArray(items) ? items : []).entries()) scan(q, q?.id || q?.questionId || `q_${i + 1}`);
+  if (blocked.length) throw new WisaaError(422, 'rights_unlicensed_or_pending', 'مُنع النشر أو التصدير لمحتوى بحقوق معلّقة أو غير مرخّص.', {blockedRights: blocked});
 }
 
 function evalReadiness(qs, s1 = {}, s2 = {}) {
@@ -550,7 +575,9 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       });
       if (!qs.length) throw new WisaaError(422, 'questions_required', 'أضف أسئلة أولًا قبل تصدير ملف Word.');
       const rawPrintOpts = b.opts && typeof b.opts === 'object' ? {...b.opts, ...b} : b;
-      const reqIncludeKey = parseOptBool(rawPrintOpts.includeKey);
+      const reqResolved = (b.prompt || b.query) ? resolveReqPrefs(b) : null;
+      const expPrintKey = parseOptBool(rawPrintOpts.includeKey);
+      const reqIncludeKey = expPrintKey !== undefined ? expPrintKey : (reqResolved ? reqResolved.includeKey : undefined);
       if (reqIncludeKey === false && b.mode === 'key') throw new WisaaError(422, 'key_excluded_by_request', 'تم طلب الاختبار بدون نموذج الإجابة (includeKey: false).');
       const opts = normalizeSaudiPrintOpts({...rawPrintOpts, hdr: rawPrintOpts.hdr || 'saudi', publicOrigin: rawPrintOpts.publicOrigin || url.origin}, {defaultHdr: 'saudi', duration: '٤٥ دقيقة'});
       const isLtr = b.isLtr !== undefined ? Boolean(b.isLtr) : isEnglishModel({id: b.modelId || '', subject: b.subject || '', title: b.title || '', subjectAr: opts.subject || b.subject || '', questions: qs});
@@ -561,7 +588,10 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const metaLine = [opts.grade, opts.subject, formObj.formId ? `معرّف المطابقة: ${formObj.formId}` : ''].filter(Boolean).join(' · ');
       const docTitle = String(b.title || 'اختبار — منصة وِساع').slice(0, 160);
       const isDraftPreview = b.preview === true || b.draftPreview === true || b.allowDraftPreview === true;
-      if (!isDraftPreview) assertReady(qs, {...b, language: b.language || (isLtr ? 'en' : '')}, opts, 'لا يمكن التصدير النهائي لوجود أخطاء حرجة في الأسئلة أو مفاتيح الإجابة؛ صحّح البنود المرفوضة أو استخدم المعاينة الخاصة للمسودة.');
+      if (!isDraftPreview) {
+        assertAuthorizedRights(qs, b);
+        assertReady(qs, {...b, language: b.language || (isLtr ? 'en' : '')}, opts, 'لا يمكن التصدير النهائي لوجود أخطاء حرجة في الأسئلة أو مفاتيح الإجابة؛ صحّح البنود المرفوضة أو استخدم المعاينة الخاصة للمسودة.');
+      }
       if (b.mode === 'key' && !isDraftPreview) {
         const bad = qs.filter(q => {
           const r = validateQuestionRecord({type: q.type || 'mcq', stem: q.q || q.stem || 'سؤال', options: q.o || q.options || [], answerKey: q.answerKey ?? (Number.isInteger(q.key) ? `opt_${q.key + 1}` : null)});
@@ -608,7 +638,8 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const image = await decodePng(png);
       const questionCount = Math.min(60, Math.max(1, Number(b.questionCount) || 20));
       const writtenItems = (Array.isArray(b.writtenItems) ? b.writtenItems : []).slice(0, 5);
-      const read = readOmrSheet(image, {questionCount, writtenItems});
+      const questionMeta = Array.isArray(b.questionMeta) ? b.questionMeta : (Array.isArray(b.answerKey?.answerKey) ? b.answerKey.answerKey : []);
+      const read = readOmrSheet(image, {questionCount, writtenItems, questionMeta});
       if (!read.ok) return jsonRes({ok: false, error: read.error, messageAr: 'تعذر تحديد علامات الزوايا الأربع؛ أعد التصوير بحيث تظهر الورقة كاملة. لم تُسجل أي إجابة.'}, 422);
       const strip = toStripInput(read, {formIdByCode: b.formIdByCode || {}, pageHash});
       const studentIssues = strip?.omr?.studentNumberIssues || [];
@@ -855,7 +886,18 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     m = /^\/api\/wisaa\/library\/([A-Za-z0-9_]+)\/(publish|copy|upstream-diff|flag)$/.exec(path);
     if (m) {
       const [, id, sub] = m, db = RDB(), now = NOW();
-      if (sub === 'publish' && method === 'POST') { const item = await library.publishLibraryItem(db, await auth(1), id, await readJson(request, 8192), now); invalidateCommunityCache(db); return jsonRes({item}); }
+      if (sub === 'publish' && method === 'POST') {
+        const a = await auth(1), pubBody = await readJson(request, 8192);
+        const libRow = await db.prepare('SELECT payload_json FROM wisaa_library_items WHERE id=?').bind(id).first().catch(() => null);
+        if (libRow?.payload_json) {
+          let lp = null;
+          try { lp = JSON.parse(libRow.payload_json); } catch {}
+          if (lp) assertAuthorizedRights(collectAssessmentQuestions(lp), lp);
+        }
+        const item = await library.publishLibraryItem(db, a, id, pubBody, now);
+        invalidateCommunityCache(db);
+        return jsonRes({item});
+      }
       if (sub === 'copy' && method === 'POST') { const a = await auth(1); await readJson(request, 4096); return jsonRes({item: await library.copyLibraryItem(db, a, id, now)}, 201); }
       if (sub === 'upstream-diff' && method === 'GET') return jsonRes(await library.compareUpstreamUpdate(db, await auth(0), id));
       if (sub === 'flag' && method === 'POST') { const item = await library.flagLibraryItem(db, await auth(1), id, (await readJson(request, 8192)).reason, now); invalidateCommunityCache(db); return jsonRes({item}); }
@@ -874,7 +916,15 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
     if (m && method === 'POST') return jsonRes(await assessments.versionBankQuestion(RDB(), await auth(1), m[1], await readJson(request, 128 * 1024), NOW()), 201);
     if (path === '/api/wisaa/assessments' && method === 'GET') return jsonRes({assessments: await assessments.listSavedAssessments(RDB(), await auth(0), {...Object.fromEntries(url.searchParams), now: NOW()})});
     if (path === '/api/wisaa/assessments' && method === 'POST') {
-      const a = await auth(1), b = await readJson(request, 512 * 1024), db = RDB();
+      const a = await auth(1), rawB = await readJson(request, 512 * 1024), db = RDB();
+      const b = (rawB?.prompt || rawB?.query)
+        ? (() => {
+            const rr = resolveReqPrefs(rawB);
+            const expPolKey = parseOptBool(rawB?.policy?.includeKey);
+            const effKey = expPolKey !== undefined ? expPolKey : rr.includeKey;
+            return {...rawB, includeKey: effKey, policy: {...(rawB.policy || {}), includeKey: effKey}};
+          })()
+        : rawB;
       const inspectPool = collectAssessmentQuestions(b).slice(0, 200);
       if (b?.status === 'assigned' && Array.isArray(b?.questionIds) && b.questionIds.length) {
         const ids = [...new Set(b.questionIds.slice(0, 200).map(String).filter(Boolean))];
@@ -883,6 +933,7 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
           for (const row of results || []) { try { inspectPool.push(JSON.parse(row.payload_json)); } catch {} }
         }
       }
+      if (b?.status === 'assigned') assertAuthorizedRights(inspectPool, b);
       const readiness = inspectPool.length ? evalReadiness(inspectPool, b, b?.blueprint) : null;
       if (b?.status === 'assigned' && readiness?.hasCriticalErrors) throw new WisaaError(422, 'critical_question_errors', 'لا يمكن إسناد الاختبار للطلاب لوجود أخطاء حرجة في الأسئلة؛ احفظه كمسودة وصحّح الأخطاء أولًا.', {exportReady: false, criticalErrors: readiness.criticalErrors});
       const created = await assessments.createSavedAssessment(db, a, b, NOW());
@@ -912,7 +963,9 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       let fd = {}, pol = {};
       try { fd = row?.forms_json ? JSON.parse(row.forms_json) : {}; } catch {}
       try { pol = row?.policy_json ? JSON.parse(row.policy_json) : {}; } catch {}
-      assertReady(collectAssessmentQuestions(fd, form ? {form} : undefined), {...pol, subject: pol?.subject || fd?.subject || row?.title || ''}, fd, errMsg);
+      const qs = collectAssessmentQuestions(fd, form ? {form} : undefined);
+      assertAuthorizedRights(qs, pol);
+      assertReady(qs, {...pol, subject: pol?.subject || fd?.subject || row?.title || ''}, fd, errMsg);
       return {fd, pol};
     };
     const handleExternalIngest = async (asmIdOverride = '') => {
@@ -1064,6 +1117,29 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       return jsonRes({revoked: r.revoked, linkId: r.linkId}, 200, r.setCookie ? {'Set-Cookie': r.setCookie} : {});
     }
 
+    if (path === '/api/wisaa/school/klisha-prefs' && (method === 'GET' || method === 'PUT' || method === 'POST')) {
+      const db = RDB(), opId = 'school_klisha_prefs';
+      if (method === 'GET') {
+        const a = await auth(0), row = await db.prepare("SELECT result_json, updated_at FROM wisaa_operations WHERE scope_id=? AND operation_id=? AND kind='school_klisha_prefs'").bind(a.scopeId, opId).first();
+        let prefs = null; try { prefs = row?.result_json ? JSON.parse(row.result_json) : null; } catch {}
+        return jsonRes({ok: true, scopeId: a.scopeId, schoolId: a.schoolId || null, saved: Boolean(prefs), updatedAt: row?.updated_at || null, preferences: prefs || {headerStyle: 'direct_first_page', schoolName: '', educationDept: '', academicYear: '', semester: '', genderLabel: '', showMinistryDefault: false}}, 200, {'Cache-Control': 'no-store'});
+      }
+      const a = await auth(1), b = await readJson(request, 128 * 1024), now = NOW();
+      const sClip = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
+      const rawLogo = typeof b.logoDataUrl === 'string' ? b.logoDataUrl.trim() : '';
+      const safeLogo = rawLogo.length <= 96 * 1024 && /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(rawLogo) ? rawLogo : '';
+      const cleanPrefs = {
+        scopeId: a.scopeId, schoolId: a.schoolId || null,
+        headerStyle: /^(?:detailed_cover|direct_first_page|saudi|compact)$/.test(String(b.headerStyle || '')) ? String(b.headerStyle) : 'direct_first_page',
+        schoolName: sClip(b.schoolName, 140), educationDept: sClip(b.educationDept, 120),
+        academicYear: sClip(b.academicYear, 24), semester: sClip(b.semester, 40), genderLabel: sClip(b.genderLabel, 32),
+        showMinistryDefault: false, ...(safeLogo ? {logoDataUrl: safeLogo} : {}),
+      };
+      const ser = JSON.stringify(cleanPrefs);
+      await db.prepare("INSERT INTO wisaa_operations (scope_id,operation_id,owner_id,kind,input_hash,status,provider,result_json,last_error,created_at,updated_at) VALUES (?,?,?,'school_klisha_prefs',?,'completed','klisha-v1',?,NULL,?,?) ON CONFLICT(scope_id,operation_id) DO UPDATE SET owner_id=excluded.owner_id,input_hash=excluded.input_hash,result_json=excluded.result_json,updated_at=excluded.updated_at")
+        .bind(a.scopeId, opId, a.teacherId, await sha256Hex(ser), ser, now, now).run();
+      return jsonRes({ok: true, scopeId: a.scopeId, schoolId: a.schoolId || null, saved: true, updatedAt: now, preferences: cleanPrefs}, 200, {'Cache-Control': 'no-store'});
+    }
     if (path === '/api/wisaa/school/lifecycle' && method === 'GET') return jsonRes(await schoolLifecycle.getSchoolLifecycleStatus(RDB(), await auth(0)));
     if (path === '/api/wisaa/school/rollover' && method === 'POST') return jsonRes(await schoolLifecycle.performTermRollover(RDB(), await auth(1), await readJson(request, 8192), NOW()));
     if (path === '/api/wisaa/school/handover' && method === 'POST') return jsonRes(await schoolLifecycle.handoverSchoolDirector(RDB(), await auth(1), await readJson(request, 8192), NOW()));
@@ -1091,13 +1167,16 @@ export async function routeWisaa(request, env, ctx, {previous} = {}) {
       const normChoice = rawChoice === 'partial_plus_supplementary_paper' ? 'proceed_partial_with_supplementary_paper' : rawChoice;
       const providedHash = String(b.approvalHash || b.approvalToken || b.expectedApprovalHash || b.teacherApproval?.approvalHash || url.searchParams.get('approvalHash') || '').trim();
       const providedVer = String(b.questionsVersion || b.expectedQuestionsVersion || b.teacherApproval?.questionsVersion || url.searchParams.get('questionsVersion') || '').trim();
-      const wantKey = isSuppRoute ? false : parseOptBool(b.includeKey ?? url.searchParams.get('includeKey')) !== false;
+      const wantKey = isSuppRoute ? false : (parseOptBool(b.includeKey ?? url.searchParams.get('includeKey')) ?? ((b.prompt || b.query) ? resolveReqPrefs(b).includeKey : true));
       const isExplicitPreview = b.preview === true || b.draftPreview === true || b.allowDraftPreview === true || b.dryRun === true || String(b.mode || url.searchParams.get('mode') || '').trim().toLowerCase() === 'preview' || url.searchParams.get('preview') === '1' || fmt === 'preview';
       const isSuppFormat = isSuppRoute || fmt === 'supplementary' || fmt === 'supplementary_docx';
       const isFinalBinary = isSuppFormat || fmt === 'docx' || fmt === 'zip';
       const pkg = buildFormsInterchangePackage(b.assessment || b.questions || b, {title: b.title || '', subject: b.subject || '', grade: b.grade || '', formCode: b.formCode || '', teacherChoice: normChoice || (isSuppRoute ? 'proceed_partial_with_supplementary_paper' : ''), includeKey: wantKey});
       const srcQs = collectAssessmentQuestions(b);
-      if ((isFinalBinary || !isExplicitPreview) && srcQs.length) assertReady(srcQs, b, b.assessment && typeof b.assessment === 'object' ? b.assessment : b, 'لا يمكن تصدير حزمة Forms النهائية لوجود أخطاء حرجة في الأسئلة؛ صحّحها أولًا.');
+      if ((isFinalBinary || !isExplicitPreview) && srcQs.length) {
+        assertAuthorizedRights(srcQs, b.assessment && typeof b.assessment === 'object' ? b.assessment : b);
+        assertReady(srcQs, b, b.assessment && typeof b.assessment === 'object' ? b.assessment : b, 'لا يمكن تصدير حزمة Forms النهائية لوجود أخطاء حرجة في الأسئلة؛ صحّحها أولًا.');
+      }
       const gate = validateFormsExportApproval(pkg, {teacherChoice: rawChoice, approvalHash: providedHash, questionsVersion: providedVer, targetLabel: fmt === 'docx' ? 'ملف Word (DOCX)' : (fmt === 'zip' ? 'حزمة ZIP' : 'الورقة المكملة (DOCX)'), isSupplementaryOnly: isSuppFormat, explicitChoiceProvided: isSuppRoute ? (Object.hasOwn(b, 'teacherChoice') || Object.hasOwn(b, 'teacherApproval') || url.searchParams.has('teacherChoice')) : true});
       const makeSupp = () => buildSupplementaryPaperDocx(pkg, {title: b.supplementaryTitle || '', schoolName: b.schoolName || '', includeMappingTable: b.includeMappingTable !== false});
       if (isFinalBinary) {

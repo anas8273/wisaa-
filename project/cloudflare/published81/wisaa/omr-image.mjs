@@ -18,6 +18,17 @@ export const OMR_THRESHOLDS = Object.freeze({
   minContrast: 0.12,
 });
 
+export const OMR_TF_CODING = Object.freeze({trueIndex: 0, falseIndex: 1, trueCode: 'ص', falseCode: 'خ', trueEn: 'T', falseEn: 'F', trueBubble: 'أ', falseBubble: 'ب', legendAr: 'ص/T = أ · خ/F = ب'});
+export const OMR_MANUAL_EXCLUDED_TYPES = Object.freeze('essay,written,guided_writing,rewrite,oral,practical,letter_tracing,manual_rubric'.split(','));
+const OMR_MANUAL_EXCLUDED_SET = new Set(OMR_MANUAL_EXCLUDED_TYPES);
+const TF_T = new Set('0,أ,ا,a,t,true,ص,صح,صواب,opt_1'.split(','));
+const TF_F = new Set('1,ب,b,f,false,خ,خطأ,خطا,opt_2'.split(','));
+export const normalizeOmrTfChoice = v => (v === true || v === 0 || TF_T.has(String(v ?? '').trim().toLowerCase()))
+  ? {index: 0, code: 'ص', codeEn: 'T', bubble: 'أ'}
+  : (v === false || v === 1 || TF_F.has(String(v ?? '').trim().toLowerCase()))
+    ? {index: 1, code: 'خ', codeEn: 'F', bubble: 'ب'}
+    : null;
+
 const omrError = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
 
 // ---------------------------------------------------------------------------
@@ -411,7 +422,7 @@ function inkSamplePoints(rMm) {
  * Read a grayscale page image.
  * @returns {{ok:boolean, error?:string, ...}}
  */
-export function readOmrSheet(image, { questionCount = 60, writtenItems = [], layout = OMR_LAYOUT_V1 } = {}) {
+export function readOmrSheet(image, { questionCount = 60, writtenItems = [], questionMeta = [], layout = OMR_LAYOUT_V1 } = {}) {
   const started = Date.now();
   const { gray, width: w, height: h } = image || {};
   if (!gray || !w || !h || gray.length !== w * h) return { ok: false, error: 'invalid_image' };
@@ -535,16 +546,54 @@ export function readOmrSheet(image, { questionCount = 60, writtenItems = [], lay
   const studentNumber = studentNumberIssues.length ? null : digits.join('');
   for (const s of studentNumberIssues) ambiguities.push({ kind: 'student_number', ...s });
 
-  // Answers.
+  // Answers (with explicit True/False coding & strict exclusion of essay/written items).
+  const metaBySlot = new Map();
+  for (const qm of (Array.isArray(questionMeta) ? questionMeta : [])) {
+    const sl = Number(qm?.bubbleSlot ?? qm?.slot);
+    if (Number.isInteger(sl) && sl >= 1) metaBySlot.set(sl, qm);
+  }
+  const manualGradingSlots = [];
   const marks = P.questions.map((q, qi) => {
+    const qm = metaBySlot.get(q.slot);
+    const qType = String(qm?.type || '').trim().toLowerCase();
+    if (qm && (qm.bubble === false || qm.manual === true || OMR_MANUAL_EXCLUDED_SET.has(qType))) {
+      manualGradingSlots.push({ slot: q.slot, questionId: qm.questionId || null, type: qType || 'essay', status: 'manual_grading_required' });
+      return {
+        slot: q.slot,
+        questionType: qType || 'essay',
+        excludedFromOmr: true,
+        manualGradingRequired: true,
+        selected: [],
+        confidence: null,
+        status: 'manual_grading_required',
+        fill: [],
+      };
+    }
     const f = qRaw[qi].map(norm);
     const d = decideGroup(f, noisePenalty);
     const selected = d.selected.map(i => q.options[i].letter);
-    const m = { slot: q.slot, selected, confidence: d.confidence, status: d.status, fill: f.map(round3) };
+    const isTf = qType === 'true_false' || qType === 'tf';
+    const m = {
+      slot: q.slot,
+      selected,
+      confidence: d.confidence,
+      status: d.status,
+      fill: f.map(round3),
+      ...(isTf ? { questionType: 'true_false', tfCoding: OMR_TF_CODING } : {}),
+    };
     if (d.status === 'multiple') ambiguities.push({ kind: 'question', slot: q.slot, issue: 'multiple_marks', selected, confidence: d.confidence });
     else if (d.status === 'weak') ambiguities.push({ kind: 'question', slot: q.slot, issue: 'weak_mark', selected, confidence: d.confidence });
     else if (d.status === 'weak_second') ambiguities.push({ kind: 'question', slot: q.slot, issue: 'faint_second_mark_or_eraser_residue', selected, faint: d.weakAlso.map(i => q.options[i].letter), confidence: d.confidence });
     else if (d.status === 'filled' && d.confidence < OMR_THRESHOLDS.confidentMin) ambiguities.push({ kind: 'question', slot: q.slot, issue: 'low_margin', selected, confidence: d.confidence });
+    else if (isTf && d.status === 'filled') {
+      const idx0 = d.selected[0];
+      if (idx0 > 1) {
+        m.status = 'invalid_tf_option';
+        ambiguities.push({ kind: 'question', slot: q.slot, issue: 'invalid_tf_option', selected, confidence: d.confidence });
+      } else {
+        m.tfSelected = normalizeOmrTfChoice(idx0);
+      }
+    }
     return m;
   });
 
@@ -573,7 +622,10 @@ export function readOmrSheet(image, { questionCount = 60, writtenItems = [], lay
     studentNumberIssues,
     marks,
     writtenMarks,
+    manualGradingSlots,
+    tfCoding: OMR_TF_CODING,
     ambiguities,
+    needsManualReview: ambiguities.length > 0 || manualGradingSlots.length > 0,
     quality: {
       skewDeg,
       contrast: round3(range),
@@ -617,7 +669,15 @@ export function toStripInput(readResult, { formIdByCode = {}, pageHash = '' } = 
     isAnswerKeySheet: readResult.isAnswerKeySheet === true,
     pageHash: pageHash || undefined,
     sheetFingerprint: `${formId}:${studentNumber ?? `unread-${pageHash || 'nohash'}`}`,
-    marks: readResult.marks.map(m => ({ slot: m.slot, selected: [...m.selected], confidence: m.confidence, status: m.status })),
+    marks: readResult.marks.map(m => ({
+      slot: m.slot,
+      selected: [...m.selected],
+      confidence: m.confidence,
+      status: m.status,
+      ...(m.questionType ? { questionType: m.questionType } : {}),
+      ...(m.excludedFromOmr ? { excludedFromOmr: true, manualGradingRequired: true } : {}),
+      ...(m.tfSelected ? { tfSelected: m.tfSelected } : {}),
+    })),
     teacherWrittenMarks: readResult.writtenMarks.map(wm => ({
       id: wm.id,
       maxPoints: wm.maxPoints,
