@@ -3,7 +3,7 @@
 // Pure ESM, safe for Cloudflare Worker SSR.
 import {WISAA_BRAND, WISAA_FAVICON_DATA_URI, renderWisaaBrandSvg} from './brand-assets.mjs';
 
-export const ASSET_VER = '20261224a';
+export const ASSET_VER = '20261224b';
 export const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 export const AR_DIGITS = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 

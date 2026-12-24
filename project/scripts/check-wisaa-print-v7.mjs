@@ -188,6 +188,8 @@ try {
       $ePages = $doc2.ComputeStatistics(2)
       $hdr1 = ''
       try { $hdr1 = $doc2.Sections.Item(1).Headers.Item(1).Range.Text.Trim() } catch {}
+      $ftr1 = ''
+      try { $ftr1 = $doc2.Sections.Item(1).Footers.Item(1).Range.Text.Trim() } catch {}
       $fullTxt = $doc2.Content.Text
       $doc2.ExportAsFixedFormat([string]$ep.editedPdf, 17, $false, 0, 0, 1, 1, 0, $true, $true, 0, $true, $true, $false)
       $out.edit = [ordered]@{
@@ -197,6 +199,7 @@ try {
         hasOldName = $fullTxt.Contains($ep.findText)
         hasAppendedQuestion = $fullTxt.Contains($ep.appendMarker)
         continuedHeader = $hdr1
+        footerText = $ftr1
         pdfExists = (Test-Path $ep.editedPdf)
       }
     } finally {
@@ -434,7 +437,7 @@ async function runChromePrintJobs(baseUrl, printJobs) {
             pagesValText: pv ? pv.textContent : '',
             contHeader: p ? p.getAttribute('data-cont-header') : '',
             hasClosing: Boolean(document.querySelector('.cp-closing')),
-            hasSigs: Boolean(document.querySelector('.cp-closing-sigs')),
+            hasSigs: Boolean(document.querySelector('.cp-closing-sigs, .cp-cov-sigs')),
             hasCvAsm: document.body.innerText.includes('cv_asm_'),
             frameCount: document.querySelectorAll('.cp-page-frame').length,
             tfOptsCount: document.querySelectorAll('.cp-tf-opt').length,
@@ -918,7 +921,8 @@ await check('PRINT-05-WORD16-COM: Open all DOCX (0 XML errors), Update Fields, E
   assert.equal(wordRes.edit.hasReplacedName, true, 'Edited school name did not persist after reopen');
   assert.equal(wordRes.edit.hasOldName, false, 'Old school name still present after edit');
   assert.equal(wordRes.edit.hasAppendedQuestion, true, 'Long appended question did not persist after reopen');
-  assert.ok(wordRes.edit.continuedHeader.includes('Continued:'), `Continuation header missing after field update: ${wordRes.edit.continuedHeader}`);
+  assert.equal(wordRes.edit.continuedHeader, '', `Detailed mode uses clean inside-frame footer without external Continued header (got: ${wordRes.edit.continuedHeader})`);
+  assert.ok(String(wordRes.edit.footerText || '').trim().length > 0, 'Detailed footer text missing after Word 16 field update');
   assert.equal(wordRes.edit.pdfExists, true, 'Edited PDF export missing');
   return { wordVersion: wVer, convertedCount: allConverted.length, editProof: wordRes.edit };
 });
@@ -985,12 +989,15 @@ await check('PRINT-04-PAGINATION-AND-TF: No Orphan Signature/Single-Q Pages, Cle
   assert.equal(preA.numPages, 1, `10b-pre-post-pair Form A must fit on 1 page without single-question p2 (got ${preA.numPages})`);
   assert.equal(postB.numPages, 1, `10b-pre-post-pair Form B must fit on 1 page without single-question p2 (got ${postB.numPages})`);
   assert.equal(accom.numPages, 1, `10c-special-ed must be 1 page (got ${accom.numPages})`);
-  assert.equal(isd.numPages, 2, `07-islamic-social-digital must be 2 pages without orphan Q12+signatures p3 (got ${isd.numPages})`);
+  // Detailed mode has standalone Official Cover Page 1 (0 questions on p1) + balanced questions on p2..p3 (zero single-Q orphan!)
+  assert.equal(isd.numPages, 3, `07-islamic-social-digital (detailed cover + 12 Qs) must be 3 balanced pages (got ${isd.numPages})`);
+  assert.ok(!normalizeArabicPdfSearch(isd.pages[0].text).includes('Excel'), '07-islamic-social-digital detailed Page 1 must remain a standalone cover page (0 questions)');
+  const isdLastNorm = normalizeArabicPdfSearch(isd.pages[isd.numPages - 1].text);
+  assert.ok(isdLastNorm.includes('Excel') || isdLastNorm.includes('SUM'), '07-islamic-social-digital final page must contain Digital Skills questions cleanly (no signature-only orphan)');
   for (const [k, info] of [['08b-chemA', chemA], ['08b-chemB', chemB], ['08-physA', physA], ['06-m3sciA', m3sci]]) {
-    if (info && info.numPages === 2) {
-      // Ensure p2 is NOT a single-question orphan (must contain at least Q8 & Q9 -> both ٨ and ٩ or >= 2 options grids)
-      const p2t = info.pages[1].text;
-      assert.ok(p2t.includes('٨') && p2t.includes('٩'), `${k}: Page 2 must not be a single-question orphan (expected >= 2 questions on p2)`);
+    if (info && info.numPages >= 2) {
+      const lastTxt = info.pages[info.numPages - 1].text;
+      assert.ok(lastTxt.includes('٨') && lastTxt.includes('٩'), `${k}: Final page must not be a single-question orphan (expected >= 2 questions on final page)`);
     }
   }
 
@@ -1127,28 +1134,45 @@ await check('PRINT-03-CHROME-PARITY-AND-CHK07: Real /wisaa/create/print Chrome C
       assert.equal(cPdf.numPages, wPdf.numPages, `Parity ${mode}: Chrome (${cPdf.numPages}p) !== Word 16 (${wPdf.numPages}p)`);
       const wLast = normalizeArabicPdfSearch(wPdf.pages[wPdf.numPages - 1].text);
       const cLast = normalizeArabicPdfSearch(cPdf.pages[cPdf.numPages - 1].text);
-      assert.ok(wLast.includes('السبيعي') || wLast.includes('عبدهللا') || wLast.includes('عبدالله'), `Word ${mode} missing teacher signature on final page`);
-      assert.ok(wLast.includes('العتيبي') || wLast.includes('فهد'), `Word ${mode} missing principal signature on final page`);
-      assert.ok(cLast.includes('السبيعي') || cLast.includes('عبدهللا') || cLast.includes('عبدالله') || cLast.includes('معلم'), `Chrome ${mode} missing teacher signature on final page`);
-      assert.ok(cLast.includes('العتيبي') || cLast.includes('فه') || cLast.includes('مدير'), `Chrome ${mode} missing principal signature on final page`);
+      const wSigPage = normalizeArabicPdfSearch(wPdf.pages[mode === 'detailed' ? 0 : (wPdf.numPages - 1)].text);
+      const cSigPage = normalizeArabicPdfSearch(cPdf.pages[mode === 'detailed' ? 0 : (cPdf.numPages - 1)].text);
+      assert.ok(wSigPage.includes('السبيعي') || wSigPage.includes('عبدهللا') || wSigPage.includes('عبدالله'), `Word ${mode} missing teacher signature on ${mode === 'detailed' ? 'cover page' : 'final page'}`);
+      assert.ok(wSigPage.includes('العتيبي') || wSigPage.includes('فهد'), `Word ${mode} missing principal signature on ${mode === 'detailed' ? 'cover page' : 'final page'}`);
+      assert.ok(cSigPage.includes('السبيعي') || cSigPage.includes('عبدهللا') || cSigPage.includes('عبدالله') || cSigPage.includes('معلم'), `Chrome ${mode} missing teacher signature on ${mode === 'detailed' ? 'cover page' : 'final page'}`);
+      assert.ok(cSigPage.includes('العتيبي') || cSigPage.includes('فه') || cSigPage.includes('مدير'), `Chrome ${mode} missing principal signature on ${mode === 'detailed' ? 'cover page' : 'final page'}`);
       assert.ok(wLast.includes('انتهت') && cLast.includes('انتهت'), `Parity ${mode} missing closing banner on final page`);
       if (mode === 'compact' && cPdf.numPages === 1) {
         const cAll = normalizeArabicPdfSearch(cPdf.pages[0].text);
         assert.ok(!cAll.includes('يتبع'), 'Compact 1-page Chrome PDF must NOT show يتبع');
         assert.equal(outSummary['parity-compact-chrome'].measuredPages, 1, 'Compact 1-page Chrome DOM measuredPages must equal 1');
       }
-      // Verify Q7 ("مثلث طول قاعدته") sits on Page 1 in BOTH Word 16 and Chrome (zero Q7 page-break shift!)
-      const wP1 = normalizeArabicPdfSearch(wPdf.pages[0].text);
-      const cP1 = normalizeArabicPdfSearch(cPdf.pages[0].text);
-      assert.ok(wP1.includes('مثلث') && cP1.includes('مثلث'), `Parity ${mode}: Q7 position mismatch between Word p1 and Chrome p1`);
-      if (wPdf.numPages >= 2) {
-        const wP2 = normalizeArabicPdfSearch(wPdf.pages[1].text);
-        const cP2 = normalizeArabicPdfSearch(cPdf.pages[1].text);
-        assert.ok(wP2.includes('منشور') && cP2.includes('منشور'), `Parity ${mode}: Q8 must start Page 2 identically in Word & Chrome`);
-        assert.ok(wP2.includes('مللتر') && cP2.includes('مللتر'), `Parity ${mode}: Q9 must appear on Page 2 identically in Word & Chrome`);
+      // Verify cross-engine Word 16 vs Chrome page-position parity for Q7/Q8/Q9:
+      // - detailed: standalone Official Cover Page 1 (0 questions on p1), then matching Q7/Q8/Q9 page positions on p2+
+      // - compact: questions start on Page 1 (Q7 on p1, Q8/Q9 on p2 if multi-page)
+      const findPage = (pdf, needle) => {
+        const idx = pdf.pages.findIndex(pg => normalizeArabicPdfSearch(pg.text).includes(needle));
+        return idx >= 0 ? idx + 1 : 0;
+      };
+      const wQ7 = findPage(wPdf, 'مثلث'), cQ7 = findPage(cPdf, 'مثلث');
+      const wQ8 = findPage(wPdf, 'منشور'), cQ8 = findPage(cPdf, 'منشور');
+      const wQ9 = findPage(wPdf, 'مللتر'), cQ9 = findPage(cPdf, 'مللتر');
+      if (mode === 'detailed') {
+        assert.ok(wQ7 >= 2 && cQ7 >= 2, `Parity detailed: Page 1 must remain a standalone cover page (Q7 Word p${wQ7}, Chrome p${cQ7})`);
+        assert.equal(wQ7, cQ7, `Parity detailed: Q7 page mismatch (Word p${wQ7} !== Chrome p${cQ7})`);
+        assert.equal(wQ8, cQ8, `Parity detailed: Q8 page mismatch (Word p${wQ8} !== Chrome p${cQ8})`);
+        assert.equal(wQ9, cQ9, `Parity detailed: Q9 page mismatch (Word p${wQ9} !== Chrome p${cQ9})`);
+      } else {
+        assert.equal(wQ7, 1, `Parity compact: Q7 must sit on Word p1 (got p${wQ7})`);
+        assert.equal(cQ7, 1, `Parity compact: Q7 must sit on Chrome p1 (got p${cQ7})`);
+        if (wPdf.numPages >= 2) {
+          assert.equal(wQ8, 2, `Parity compact: Q8 must start Word p2 (got p${wQ8})`);
+          assert.equal(cQ8, 2, `Parity compact: Q8 must start Chrome p2 (got p${cQ8})`);
+          assert.equal(wQ9, 2, `Parity compact: Q9 must appear on Word p2 (got p${wQ9})`);
+          assert.equal(cQ9, 2, `Parity compact: Q9 must appear on Chrome p2 (got p${cQ9})`);
+        }
       }
       assert.ok(!wPdf.pages.map(p => p.text).join('').includes('cv_asm_'), `Word ${mode} leaked cv_asm`);
-      outSummary[`parity-${mode}-word16`] = { wordPages: wPdf.numPages, chromePages: cPdf.numPages, q7PageWord: 1, q7PageChrome: 1 };
+      outSummary[`parity-${mode}-word16`] = { wordPages: wPdf.numPages, chromePages: cPdf.numPages, q7PageWord: wQ7, q7PageChrome: cQ7 };
     }
     // Verify Chemistry Chrome PDF also has 0 tofu, 0 overlap, and clean visual LTR formulas!
     const chemCPdf = await analyzePdf(path.join(parityDir, '08b-chemA-chrome.pdf'));
