@@ -600,7 +600,7 @@ function buildDetailedCoverPage(ctx, cfg) {
   tdMeta.appendChild(el("div", "cp-cov-meta-line", "الزمن : " + durAr));
   var pgLine = el("div", "cp-cov-meta-line");
   pgLine.appendChild(document.createTextNode("عدد الصفحات : "));
-  var pgVal = el("span", "", digits(cfg.pages, nm));
+  var pgVal = el("span", "", digits(cfg.pages, nmDisp));
   pgVal.setAttribute("data-pages-val", "1");
   pgLine.appendChild(pgVal);
   tdMeta.appendChild(pgLine);
@@ -651,12 +651,12 @@ function buildDetailedCoverPage(ctx, cfg) {
   instrBox.appendChild(el("p", "", l1));
   var pPages = el("p");
   pPages.appendChild(document.createTextNode(l2));
-  var pVal = el("span", "", digits(cfg.pages, nm));
+  var pVal = el("span", "", digits(cfg.pages, nmDisp));
   pVal.setAttribute("data-pages-val", "1");
   pPages.appendChild(pVal);
   pPages.appendChild(document.createTextNode(" صفحات)."));
   instrBox.appendChild(pPages);
-  instrBox.appendChild(el("p", "", l3 + digits(cfg.total, nm) + " " + marksWord(cfg.total, false) + "."));
+  instrBox.appendChild(el("p", "", l3 + digits(cfg.total, nmDisp) + " " + marksWord(cfg.total, false) + "."));
   cover.appendChild(instrBox);
 
   // Band 4: 3-Row Student Metadata Table
@@ -701,6 +701,7 @@ function buildDetailedCoverPage(ctx, cfg) {
 
   // Band 5: Full-Height 6-Col Detailed Grading Table (ZERO default earned score!)
   var gTbl = el("table", "cp-cov-grade cp-cliche-mirror cp-mirror--detailed" + (secs.length >= 6 ? " cp-cov-grade--dense" : ""));
+  gTbl.style.setProperty("--cov-sec-cnt", String(Math.max(1, secs.length)));
   var gCg = el("colgroup");
   ["30.6%", "9.3%", "25.3%", "11.6%", "11.6%", "11.6%"].forEach(function(w) { var c = el("col"); c.style.width = w; gCg.appendChild(c); });
   gTbl.appendChild(gCg);
@@ -868,7 +869,7 @@ function createSafeMediaImgEl(media, fallbackAlt, cls) {
   }
   return null;
 }
-function detectRichSectionKind(sec) {
+function detectRichSectionKind(sec, cfg) {
   if (!sec || !Array.isArray(sec.items) || !sec.items.length) return "standard";
   var explicit = String(sec.sectionKind || "").trim().toLowerCase();
   if (explicit === "guided_composition" || explicit === "picture_tf" || explicit === "picture_match" || explicit === "orthography" || explicit === "framed_mcq") return explicit;
@@ -887,11 +888,19 @@ function detectRichSectionKind(sec) {
   if (hasAnyMedia && qs.every(function(q) { return String(q && q.type || "") === "missing_letter"; })) {
     return "orthography";
   }
+  if (cfg && cfg.mirror === "detailed" && !cfg.hasDecorate && sec.family === "mcq" && !hasAnyMedia
+    && qs.every(function(q) {
+      var opts = Array.isArray(q && q.options) ? q.options : [];
+      return q && String(q.type || "mcq") === "mcq" && !q.passage && !Array.isArray(q.subQuestions) && opts.length >= 2 && opts.length <= 4;
+    })) {
+    return "framed_mcq";
+  }
   return "standard";
 }
-function buildFramedSectionBox(sec, cfg, bodyNode) {
+function buildFramedSectionBox(sec, cfg, bodyNode, extraCls) {
   var isLtr = !!cfg.isLtr, mode = cfg.mode, nm = numMode(mode, isLtr);
-  var box = el("section", "cp-sec-box" + (sec.pageBreakBefore ? " cp-sec-break-before" : ""));
+  var keepTogether = sec.items && sec.items.length <= 10;
+  var box = el("section", "cp-sec-box" + (extraCls ? " " + extraCls : "") + (keepTogether ? " cp-sec-box--keep" : "") + (sec.pageBreakBefore ? " cp-sec-break-before" : ""));
   if (isLtr) box.setAttribute("dir", "ltr");
   var ban = el("div", "cp-sec-banner cp-sec-banner--framed");
   var r1 = el("div", "cp-sec-r1");
@@ -908,8 +917,14 @@ function buildFramedSectionBox(sec, cfg, bodyNode) {
   ban.appendChild(r1);
   var instTxt = isLtr ? sec.instEn : sec.instAr;
   if (instTxt) {
-    var r2 = el("div", "cp-sec-r2");
-    r2.appendChild(el("span", "cp-sec-inst", instTxt));
+    var linesArr = String(instTxt).split(/\r?\n/);
+    var r2 = el("div", "cp-sec-r2" + (linesArr.length > 1 ? " cp-sec-r2--multi" : ""));
+    var instSp = el("span", "cp-sec-inst");
+    linesArr.forEach(function(ln, li) {
+      if (li > 0) instSp.appendChild(document.createElement("br"));
+      instSp.appendChild(document.createTextNode(ln.trim()));
+    });
+    r2.appendChild(instSp);
     ban.appendChild(r2);
   }
   box.appendChild(ban);
@@ -934,7 +949,7 @@ function renderFramedMcqSection(sec, cfg) {
     stemRow.appendChild(stemSpan);
     item.appendChild(stemRow);
     var opts = Array.isArray(q.options) ? q.options : [];
-    var lay = optionLayoutKind(opts);
+    var lay = opts.length === 2 ? "2col" : opts.length === 3 ? "3col" : optionLayoutKind(opts);
     var optRow = el("div", "cp-fm-opts cp-opts--" + lay);
     var corIdx = inPlace ? keyIndexes(q) : [];
     opts.forEach(function(opt, j) {
@@ -949,7 +964,8 @@ function renderFramedMcqSection(sec, cfg) {
     item.appendChild(optRow);
     tbl.appendChild(item);
   });
-  return buildFramedSectionBox(sec, cfg, tbl);
+  var denseCls = sec.items.length >= 6 ? "cp-sec-box--framed-mcq cp-sec-box--framed-mcq-dense" : "cp-sec-box--framed-mcq";
+  return buildFramedSectionBox(sec, cfg, tbl, denseCls);
 }
 function renderGuidedCompositionSection(sec, cfg) {
   var isLtr = !!cfg.isLtr, mode = cfg.mode, inPlace = !!cfg.inPlaceKey;
@@ -1003,7 +1019,7 @@ function renderGuidedCompositionSection(sec, cfg) {
     list.appendChild(row);
   });
   body.appendChild(list);
-  return buildFramedSectionBox(sec, cfg, body);
+  return buildFramedSectionBox(sec, cfg, body, "cp-sec-box--guided-comp");
 }
 function renderPictureTfSection(sec, cfg) {
   var isLtr = !!cfg.isLtr, mode = cfg.mode, inPlace = !!cfg.inPlaceKey;
@@ -1041,7 +1057,7 @@ function renderPictureTfSection(sec, cfg) {
     tb.appendChild(tr);
   });
   tbl.appendChild(tb);
-  return buildFramedSectionBox(sec, cfg, tbl);
+  return buildFramedSectionBox(sec, cfg, tbl, "cp-sec-box--pic-tf");
 }
 function renderPictureMatchSection(sec, cfg) {
   var isLtr = !!cfg.isLtr, mode = cfg.mode, inPlace = !!cfg.inPlaceKey, nm = numMode(mode, isLtr);
@@ -1104,7 +1120,7 @@ function renderPictureMatchSection(sec, cfg) {
     grid.appendChild(cell);
   });
   body.appendChild(grid);
-  return buildFramedSectionBox(sec, cfg, body);
+  return buildFramedSectionBox(sec, cfg, body, "cp-sec-box--vocab");
 }
 function renderOrthographySection(sec, cfg) {
   var isLtr = !!cfg.isLtr, mode = cfg.mode, inPlace = !!cfg.inPlaceKey, nm = numMode(mode, isLtr);
@@ -1136,7 +1152,7 @@ function renderOrthographySection(sec, cfg) {
     cell.appendChild(optsRow);
     grid.appendChild(cell);
   });
-  return buildFramedSectionBox(sec, cfg, grid);
+  return buildFramedSectionBox(sec, cfg, grid, "cp-sec-box--ortho");
 }
 function mountTarget(paper, border) {
   if (!border) return paper;
@@ -2167,6 +2183,14 @@ function renderSheetInternal(sheet, opts, inPlaceKey) {
     frame.setAttribute("aria-hidden", "true");
     paper.appendChild(frame);
   }
+  if (ctx.isSaudi && ctx.mirror === "detailed") {
+    var detFoot = el("div", "cp-det-fixed-foot");
+    detFoot.setAttribute("dir", "rtl");
+    var gradeFootAr = ctx.grade ? (ctx.grade.indexOf("الصف") === 0 ? ctx.grade : ("الصف " + ctx.grade)) : "";
+    var formFootLbl = inPlaceKey ? ("نموذج الإجابة " + formCodeClean) : ("النموذج " + formCodeClean);
+    detFoot.textContent = [digits(gradeFootAr, mode), formFootLbl].filter(Boolean).join("  /  ");
+    paper.appendChild(detFoot);
+  }
   var target = mountTarget(paper, ctx.border);
   if (ctx.isSaudi) {
     if (ctx.mirror === "detailed") {
@@ -2264,9 +2288,9 @@ function renderSheetInternal(sheet, opts, inPlaceKey) {
   var bodyContent;
   if (ctx.isSaudi) {
     bodyContent = el("div", "cp-saudi-body");
-    var secCfg = { isLtr: isLtr, mode: mode, inPlaceKey: !!inPlaceKey, tpl: tpl };
+    var secCfg = { isLtr: isLtr, mode: mode, inPlaceKey: !!inPlaceKey, tpl: tpl, mirror: ctx.mirror, hasDecorate: typeof o.decorate === "function" };
     sections.forEach(function(sec) {
-      var richKind = detectRichSectionKind(sec);
+      var richKind = detectRichSectionKind(sec, secCfg);
       if (richKind === "guided_composition") {
         bodyContent.appendChild(renderGuidedCompositionSection(sec, secCfg));
         return;
@@ -2374,10 +2398,21 @@ function renderSheetInternal(sheet, opts, inPlaceKey) {
   }
   if (!items.length) target.appendChild(el("p", "cp-empty", isLtr ? "No questions selected for printing." : "لا توجد أسئلة مختارة للطباعة."));
   if (ctx.isSaudi) {
-    var closingEl = buildSaudiClosing(ctx, isLtr, false);
-    closingEl.appendChild(el("footer", "cp-foot", inPlaceKey
-      ? (isLtr ? "Answer Key — Teacher Copy · Prepared via Wisaa Platform — For Internal School Use" : "نموذج إجابة خاص بالمعلم — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي")
-      : (isLtr ? "Prepared via Wisaa Platform — For Internal School Use" : "أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي")));
+    var closingEl;
+    if (ctx.mirror === "detailed") {
+      closingEl = el("div", "cp-closing cp-closing--detailed-plain");
+      closingEl.setAttribute("dir", "rtl");
+      var sgEnd = ctx.gender.studentGender;
+      closingEl.appendChild(el("div", "cp-closing-plain-end", sgEnd === "girls" ? "انتهت الأسئلة، بالتوفيق لكِ" : "انتهت الأسئلة، بالتوفيق لك"));
+      if (ctx.teacher) {
+        closingEl.appendChild(el("div", "cp-closing-plain-teacher", (isLtr ? "Teacher: " : ctx.gender.teacherLabelAr) + ctx.teacher));
+      }
+    } else {
+      closingEl = buildSaudiClosing(ctx, isLtr, false);
+      closingEl.appendChild(el("footer", "cp-foot", inPlaceKey
+        ? (isLtr ? "Answer Key — Teacher Copy · Prepared via Wisaa Platform — For Internal School Use" : "نموذج إجابة خاص بالمعلم — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي")
+        : (isLtr ? "Prepared via Wisaa Platform — For Internal School Use" : "أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي")));
+    }
     target.appendChild(closingEl);
   } else {
     target.appendChild(el("footer", "cp-foot", inPlaceKey
@@ -2431,6 +2466,14 @@ function renderKey(sheet, opts) {
     var frame = el("div", "cp-page-frame");
     frame.setAttribute("aria-hidden", "true");
     paper.appendChild(frame);
+  }
+  if (ctx.isSaudi && ctx.mirror === "detailed") {
+    var detFoot = el("div", "cp-det-fixed-foot");
+    detFoot.setAttribute("dir", "rtl");
+    var gradeFootAr = ctx.grade ? (ctx.grade.indexOf("الصف") === 0 ? ctx.grade : ("الصف " + ctx.grade)) : "";
+    var formFootLbl = inPlaceKey ? ("نموذج الإجابة " + formCodeClean) : ("النموذج " + formCodeClean);
+    detFoot.textContent = [digits(gradeFootAr, mode), formFootLbl].filter(Boolean).join("  /  ");
+    paper.appendChild(detFoot);
   }
   var target = mountTarget(paper, ctx.border);
   var cleanKeyTitle = stripConflictingYearTag(stripInternalIds(sheet.title || (isLtr ? "Exam Sheet" : "ورقة أسئلة")), ctx.examYear);

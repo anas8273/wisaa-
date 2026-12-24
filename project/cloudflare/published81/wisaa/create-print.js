@@ -36,7 +36,7 @@
     // saudi-detailed: 8.2mm top + 8.5mm bottom + 7.0mm inner frame gap; saudi compact: 12mm top + 13.8mm bottom; default: 10mm + 10mm
     var topMm = isDetailed ? 8.2 : (isSaudi ? 12 : 10);
     var bottomMm = isDetailed ? 8.5 : (isSaudi ? 13.8 : 10);
-    var frameMm = !hasBorder ? 0 : (isSaudi ? (isDetailed ? 7.0 : 1.2) : 11);
+    var frameMm = !hasBorder ? 0 : (isSaudi ? (isDetailed ? 11.1 : 1.2) : 11);
     return 297 - topMm - bottomMm - frameMm;
   }
 
@@ -64,7 +64,14 @@
       if (cover && cover.contains(b)) continue;
       if (b.classList.contains('cp-foot') && b.closest && b.closest('.cp-closing')) continue;
       if (b.classList.contains('cp-omr') && b.closest && b.closest('.cp-body-cols--omr')) continue;
-      if ((b.classList.contains('cp-sec-banner') || b.classList.contains('cp-q')) && b.closest && b.closest('.cp-sec-box')) continue;
+      var parentSecBox = b.closest ? b.closest('.cp-sec-box') : null;
+      if (b.classList.contains('cp-sec-box')) {
+        var sbH = b.getBoundingClientRect().height || 0;
+        if (sbH > printablePx + 2 && b.querySelectorAll('.cp-q').length > 1) continue;
+      } else if (parentSecBox) {
+        var psH = parentSecBox.getBoundingClientRect().height || 0;
+        if (psH <= printablePx + 2) continue;
+      }
       blocks.push(b);
     }
     if (!blocks.length) return { pages: cover ? 1 : 1, breakBlocks: [], lastPageBlocks: [], lastPageHeight: 0 };
@@ -228,11 +235,9 @@
       paper.setAttribute('data-turnover-active', turnActive ? '1' : '0');
       var nm = paper.getAttribute('data-digits-mode') || 'ar';
       var formatted = P.digits ? P.digits(pages, nm) : String(pages);
-      var formattedAr = P.digits ? P.digits(pages, 'ar') : String(pages);
       var vals = paper.querySelectorAll('[data-pages-val]');
       for (var j = 0; j < vals.length; j++) {
-        var inCover = !!(vals[j].closest && vals[j].closest('.cp-cover-page'));
-        vals[j].textContent = inCover && !vals[j].closest('.cp-cov-foot') ? formattedAr : formatted;
+        vals[j].textContent = formatted;
       }
       if (turnActive) {
         renderTurnOverMarkers(paper, pages, sim.breakBlocks, turnStyle, turnText, nm);
