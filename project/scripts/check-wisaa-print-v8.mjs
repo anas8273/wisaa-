@@ -611,6 +611,18 @@ const inkInPlace = emitDocx('v8-inksaver-inplace-key', buildExamKeyDocx({
   title: 'اختبار الرياضيات — مفتاح مضمن مع جدول المواصفات', modelId: 'v8-ink-ip', forms: [{ label: 'أ', questions: SPEC_QS }],
   opts: { ...saudiBase, color: 'teal', inkSaver: true, inPlaceKey: true, includeSpecTable: true, total: 20 },
 }));
+// P0 Regression: Detailed In-Place Math Key with stacked & mixed OMML fractions (3/4 and 2 3/4)
+const mathFracKey = emitDocx('v8-math-frac-inplace-key', buildExamKeyDocx({
+  title: 'اختبار الرياضيات — الكسور', modelId: 'v8-math-frac',
+  forms: [{
+    label: 'ب',
+    questions: [
+      { id: 'mf1', type: 'mcq', points: 2, lessonAr: 'جمع الكسور', bloom: 'apply', stem: 'احسب ناتج جمع 1/4 + 2/4 =', options: ['3/8', '3/4', '1/2', '2/8'], correctIndex: 1, answerKey: '3/4' },
+      { id: 'mf2', type: 'mcq', points: 2, lessonAr: 'الأعداد الكسرية', bloom: 'understand', stem: 'اكتب 11/4 على صورة عدد كسري:', options: ['2 3/4', '3 1/4', '2 1/4', '1 3/4'], correctIndex: 0, answerKey: '2 3/4' },
+    ],
+  }],
+  opts: { ...saudiBase, inPlaceKey: true, total: 4 },
+}));
 
 // Turn-Over Marker: all 5 styles on multi-page + 1-page negative test
 const turnFlip = emitDocx('v8-turnover-ar-flip', buildExamSheetDocx({
@@ -697,6 +709,17 @@ await check('V8-PRINT-02-WORD-AUDIT: Ink-Saver, All 5 Turn-Over Styles, Spec Tab
 
   // 2. Spec Table: 0 leakage in Student DOCX/PDF even though includeSpecTable:true was passed!
   assert.ok(!inkStuXml.includes('جدول المواصفات') && !inkStuXml.includes('Table of Specifications'), 'Student DOCX MUST NEVER leak Table of Specifications');
+  // P0 Regression: Highlighted OMML fraction answers (3/4 & 2 3/4) in Detailed in-place Teacher Key MUST NOT vanish!
+  const mfXml = mathFracKey.xmlEntries['word/document.xml'];
+  assert.ok(/<m:f><m:num>[^<]*<m:r>.*?B91C1C.*?<m:t[^>]*>٣<\/m:t>.*?<m:den>.*?<m:t[^>]*>٤<\/m:t>/.test(mfXml), 'Highlighted 3/4 OMML fraction MUST be preserved in Word DOCX XML');
+  assert.ok(/<m:oMath><m:r>.*?B91C1C.*?<m:t[^>]*>٢ <\/m:t>.*?<m:f>.*?<m:t[^>]*>٣<\/m:t>.*?<m:t[^>]*>٤<\/m:t>/.test(mfXml), 'Highlighted 2 3/4 mixed OMML fraction MUST be preserved in Word DOCX XML');
+  const mfPdf = await analyzePdf(mathFracKey.pdfPath, { renderDir: RENDER_DIR, prefix: 'word-math-frac-key' });
+  assert.equal(mfPdf.pages.reduce((s, p) => s + p.tofuHits.length, 0), 0, 'Zero tofu in Math OMML fraction key PDF');
+  const mfP2Txt = mfPdf.pages[mfPdf.numPages - 1].text;
+  assert.ok((mfP2Txt.match(/٣/g) || []).length >= 4 && (mfP2Txt.match(/٤/g) || []).length >= 8 && (mfP2Txt.match(/٢/g) || []).length >= 5, `Word 16 Math Key PDF must retain visible highlighted 3/4 & 2 3/4 digits, got: ${mfP2Txt}`);
+  // P1 Regression: Compact Word footers MUST NOT leak raw modelId slugs
+  assert.ok(!omrStuAr.xmlEntries['word/footer1.xml'].includes('v8-omr-ar'), 'Compact Word footer MUST NOT leak raw modelId slug');
+  assert.ok(!audioKeyPublic.xmlEntries['word/footer1.xml'].includes('v8-p09-pub'), 'Compact Key Word footer MUST NOT leak raw modelId slug');
   assert.ok(inkKeyXml.includes('جدول المواصفات الوزاري'), 'Separate Teacher Key DOCX MUST contain Table of Specifications');
   assert.ok(inkIpXml.includes('جدول المواصفات الوزاري'), 'In-place Teacher Key DOCX MUST contain Table of Specifications');
   const inkStuPdf = await analyzePdf(inkStu.pdfPath, { renderDir: RENDER_DIR, prefix: 'word-inksaver-student' });
