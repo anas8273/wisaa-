@@ -30,19 +30,15 @@ const PACK_DIR = path.join(ROOT, 'cloudflare/published81/wisaa/bank-packs/v8-144
 const ISSUER_AR = 'دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)';
 const RETRIEVED_AT = '2026-12-23';
 
-// Standard 10-slot Saudi Table-of-Specifications blueprint (identical slot-for-slot on Form A & Form B)
-const SLOT_BLUEPRINT = Object.freeze([
-  {slot: 1, bloom: 'remember', difficulty: 'easy'},
-  {slot: 2, bloom: 'remember', difficulty: 'easy'},
-  {slot: 3, bloom: 'understand', difficulty: 'medium'},
-  {slot: 4, bloom: 'understand', difficulty: 'medium'},
-  {slot: 5, bloom: 'understand', difficulty: 'medium'},
-  {slot: 6, bloom: 'apply', difficulty: 'medium'},
-  {slot: 7, bloom: 'apply', difficulty: 'medium'},
-  {slot: 8, bloom: 'apply', difficulty: 'medium'},
-  {slot: 9, bloom: 'analyze', difficulty: 'hard'},
-  {slot: 10, bloom: 'analyze', difficulty: 'hard'},
-]);
+// V8-Recheck Anti-Cloning Bloom Policy (V8-RV-15):
+// NEVER stamp fixed positional Bloom or difficulty arrays onto generated items!
+// Every item MUST carry its own independently evaluated bloom, difficulty, bloomRationaleAr,
+// plus curriculum-verified single-unit unitId, unitAr, and lessonId (V8-RV-14).
+const VALID_BLOOMS = new Set(['remember', 'understand', 'apply', 'analyze']);
+const VALID_DIFFS = new Set(['easy', 'medium', 'hard']);
+const CLONED_BLOOM_SIG = 'remember,remember,understand,understand,understand,apply,apply,apply,analyze,analyze';
+const CLONED_DIFF_SIG = 'easy,easy,medium,medium,medium,medium,medium,medium,hard,hard';
+const COMBINED_UNIT_RANGE_RE = /(?:الوحدات|الوحدتان|الفصول)\s*[١-٩1-9]\s*[–-]/;
 
 // Helper to define each combo compactly
 const C = (gradeId, subjectId, refBookAr, s1UnitAr, s1Topics, s2UnitAr, s2Topics) => ({
@@ -568,7 +564,7 @@ const UNQUOTED_UNDERLINE_RE = /تحتها\s+خط|تحته\s+خط|المخطوط�
 const NON_SAUDI_CURR_RE = /(?:^|[\s،.(])(?:دراهم|درهم|درهمين|درهما|درهماً)(?:$|[\s،.)؟])/;
 const VAGUE_MISSING_DATA_RE = /بمعامل\s+محدد|معلومة\s+المقامات|أعداد\s+صحيحة\s+معلومة|بسط\s+ومقام\s+بسيطين|بمعامل\s+يناسب/;
 const CHEM_GIVEAWAY_RE = /المعامل\s+الصحيح.*(?:^|\s)[2-9][A-Z][a-z]?\d*\s*(?:\+|->|→)/;
-const STRAY_SCRIPT_RE = /[\u0400-\u05FF\u0700-\u1FFF\u3000-\u9FFF\uAC00-\uD7AF\uFFFD]/;
+const STRAY_SCRIPT_RE = /[\u0400-\u05FF\u0700-\u1FFF\u3000-\u9FFF\uAC00-\uD7AF\uFF00-\uFFEF\u200B-\u200F\uFEFF\uFFFD]/;
 const AR_LATIN_SPLICE_RE = /[\u0621-\u064A][A-Za-z]+|[A-Za-z]+[\u0621-\u064A]/;
 const EN_PROSE_IN_AR_RE = /\b(?:negative\s+\d|positive\s+\d|minus\s+\d|plus\s+\d|equals\s+\d|divided\s+by|multiplied\s+by|subtract\s+the|find\s+the|what\s+is|which\s+of|determine\s+the|depends|divisor)\b/i;
 const PM_LATIN_MATH_VAR_RE = /(?<![A-Za-z])[A-Za-z](?![A-Za-z])|[A-Za-z]{2,}/;
@@ -686,6 +682,18 @@ function auditSingleItem(item, combo, sem, slotIdx, expectedSkill, usedStemsSet)
     if (avgD >= 12 && cl <= 0.45 * avgD) errs.push(`too_short_correct_${(cl / avgD).toFixed(2)}`);
   }
 
+  const bloom = String(item.bloom || '').trim();
+  const difficulty = String(item.difficulty || '').trim();
+  const bloomRationaleAr = String(item.bloomRationaleAr || '').trim();
+  const unitId = String(item.unitId || '').trim();
+  const unitAr = String(item.unitAr || '').trim();
+  const lessonId = String(item.lessonId || '').trim();
+  if (!VALID_BLOOMS.has(bloom)) errs.push('invalid_bloom');
+  if (!VALID_DIFFS.has(difficulty)) errs.push('invalid_difficulty');
+  if (bloomRationaleAr.length < 12) errs.push('bloom_rationale_missing');
+  if (!unitId || !unitAr || COMBINED_UNIT_RANGE_RE.test(unitAr)) errs.push('missing_or_combined_unit_traceability');
+  if (!lessonId) errs.push('lesson_id_missing');
+
   // Strict Wisaa question validator + math verifier
   if (o.length === 4 && c >= 0 && c < 4) {
     const asQ = {
@@ -697,7 +705,7 @@ function auditSingleItem(item, combo, sem, slotIdx, expectedSkill, usedStemsSet)
       correctIndex: c,
       explanation: e,
       skillId: expectedSkill,
-      difficulty: SLOT_BLUEPRINT[slotIdx].difficulty,
+      difficulty: VALID_DIFFS.has(difficulty) ? difficulty : 'medium',
     };
     const v = validateQuestionItem(asQ, {
       gradeId: combo.gradeId,
@@ -811,8 +819,12 @@ const PAIR_RESPONSE_SCHEMA = {
           h: {type: 'STRING'},
           lessonAr: {type: 'STRING'},
           outcomeAr: {type: 'STRING'},
+          unitAr: {type: 'STRING'},
+          bloom: {type: 'STRING', enum: ['remember', 'understand', 'apply', 'analyze']},
+          difficulty: {type: 'STRING', enum: ['easy', 'medium', 'hard']},
+          bloomRationaleAr: {type: 'STRING'},
         },
-        required: ['slot', 'q', 'o', 'c', 'e', 'h', 'lessonAr', 'outcomeAr'],
+        required: ['slot', 'q', 'o', 'c', 'e', 'h', 'lessonAr', 'outcomeAr', 'unitAr', 'bloom', 'difficulty', 'bloomRationaleAr'],
       },
     },
     formB: {
@@ -828,8 +840,12 @@ const PAIR_RESPONSE_SCHEMA = {
           h: {type: 'STRING'},
           lessonAr: {type: 'STRING'},
           outcomeAr: {type: 'STRING'},
+          unitAr: {type: 'STRING'},
+          bloom: {type: 'STRING', enum: ['remember', 'understand', 'apply', 'analyze']},
+          difficulty: {type: 'STRING', enum: ['easy', 'medium', 'hard']},
+          bloomRationaleAr: {type: 'STRING'},
         },
-        required: ['slot', 'q', 'o', 'c', 'e', 'h', 'lessonAr', 'outcomeAr'],
+        required: ['slot', 'q', 'o', 'c', 'e', 'h', 'lessonAr', 'outcomeAr', 'unitAr', 'bloom', 'difficulty', 'bloomRationaleAr'],
       },
     },
   },
@@ -853,8 +869,12 @@ const REPAIR_RESPONSE_SCHEMA = {
           h: {type: 'STRING'},
           lessonAr: {type: 'STRING'},
           outcomeAr: {type: 'STRING'},
+          unitAr: {type: 'STRING'},
+          bloom: {type: 'STRING', enum: ['remember', 'understand', 'apply', 'analyze']},
+          difficulty: {type: 'STRING', enum: ['easy', 'medium', 'hard']},
+          bloomRationaleAr: {type: 'STRING'},
         },
-        required: ['form', 'slot', 'q', 'o', 'c', 'e', 'h', 'lessonAr', 'outcomeAr'],
+        required: ['form', 'slot', 'q', 'o', 'c', 'e', 'h', 'lessonAr', 'outcomeAr', 'unitAr', 'bloom', 'difficulty', 'bloomRationaleAr'],
       },
     },
   },
@@ -932,8 +952,8 @@ function buildSemesterPrompt(combo, sem, avoidStemsSample = []) {
   const isEn = combo.subjectId === 'english';
   const isQuant = ['math', 'physics', 'chemistry'].includes(combo.subjectId);
 
-  const slotLines = SLOT_BLUEPRINT.map((b, i) =>
-    `  Slot ${b.slot}: topic="${semSpec.topics[i]}" | bloom=${b.bloom} | difficulty=${b.difficulty}`
+  const slotLines = semSpec.topics.map((topic, i) =>
+    `  Slot ${i + 1}: topic="${topic}" (evaluate bloom, difficulty, bloomRationaleAr, and single specific textbook unitAr independently from the actual question you author!)`
   ).join('\n');
 
   if (isEn) {
@@ -998,7 +1018,7 @@ function buildRepairPrompt(combo, sem, defects, currentA, currentB) {
     const reqLines = defects.map(d => {
       const peer = d.form === 'A' ? currentB[d.slot - 1] : currentA[d.slot - 1];
       const cur = d.form === 'A' ? currentA[d.slot - 1] : currentB[d.slot - 1];
-      return `- Form ${d.form} Slot ${d.slot} | topic="${semSpec.topics[d.slot - 1]}" | bloom=${SLOT_BLUEPRINT[d.slot - 1].bloom} | difficulty=${SLOT_BLUEPRINT[d.slot - 1].difficulty}
+      return `- Form ${d.form} Slot ${d.slot} | topic="${semSpec.topics[d.slot - 1]}" | evaluate real bloom, difficulty, bloomRationaleAr, and specific unitAr independently!
     FAILED REASONS: ${d.reasons.join(', ')}
     PREVIOUS BAD STEM: "${String(cur?.q || '').slice(0, 110)}"
     PEER FORM ${d.form === 'A' ? 'B' : 'A'} STEM (DO NOT OVERLAP OR CLONE!): "${String(peer?.q || '').slice(0, 110)}"`;
@@ -1019,7 +1039,7 @@ ${reqLines}`;
   const reqLinesAr = defects.map(d => {
     const peer = d.form === 'A' ? currentB[d.slot - 1] : currentA[d.slot - 1];
     const cur = d.form === 'A' ? currentA[d.slot - 1] : currentB[d.slot - 1];
-    return `- النموذج ${d.form} الخانة ${d.slot} | الموضوع: «${semSpec.topics[d.slot - 1]}» | بلوم: ${SLOT_BLUEPRINT[d.slot - 1].bloom} | الصعوبة: ${SLOT_BLUEPRINT[d.slot - 1].difficulty}
+    return `- النموذج ${d.form} الخانة ${d.slot} | الموضوع: «${semSpec.topics[d.slot - 1]}» | قيّم مستوى بلوم والصعوبة والتبرير واسم الوحدة الفردية فعليًا بناءً على صياغة السؤال!
     أسباب الرفض: ${d.reasons.join('، ')}
     السؤال المرفوض سابقًا: «${String(cur?.q || '').slice(0, 110)}»
     سؤال النموذج المقابل (يُمنع التشابه أو التكرار معه): «${String(peer?.q || '').slice(0, 110)}»`;
@@ -1043,7 +1063,11 @@ ${reqLinesAr}`;
 
 function normalizeRawItem(raw, combo, sem, slotIdx) {
   const semSpec = sem === 1 ? combo.s1 : combo.s2;
-  const bp = SLOT_BLUEPRINT[slotIdx];
+  const rawBloom = String(raw?.bloom || '').trim();
+  const rawDiff = String(raw?.difficulty || '').trim();
+  const unitAr = String(raw?.unitAr || '').trim();
+  const unitId = String(raw?.unitId || '').trim() || `wsu-v8-${combo.key}-s${sem}-u1`;
+  const lessonId = String(raw?.lessonId || '').trim() || `wsl-v8-${combo.key}-s${sem}-l${slotIdx + 1}`;
   return {
     q: String(raw?.q || '').trim(),
     o: Array.isArray(raw?.o) ? raw.o.map(x => String(x ?? '').trim()).slice(0, 4) : [],
@@ -1051,8 +1075,12 @@ function normalizeRawItem(raw, combo, sem, slotIdx) {
     e: String(raw?.e || '').trim(),
     s: semSpec.topics[slotIdx],
     h: String(raw?.h || '').trim(),
-    bloom: bp.bloom,
-    difficulty: bp.difficulty,
+    bloom: VALID_BLOOMS.has(rawBloom) ? rawBloom : 'understand',
+    difficulty: VALID_DIFFS.has(rawDiff) ? rawDiff : 'medium',
+    bloomRationaleAr: String(raw?.bloomRationaleAr || '').trim(),
+    unitId,
+    unitAr,
+    lessonId,
     lessonAr: String(raw?.lessonAr || '').trim() || semSpec.topics[slotIdx],
     outcomeAr: String(raw?.outcomeAr || '').trim(),
   };
@@ -1108,7 +1136,14 @@ function collectSemesterDefects(combo, sem, formA, formB, keyVecA, keyVecB, base
       addDef('B', sp.slotB, `compare_overlap_with_A${sp.slotA}_${sp.reasons.join('+')}`);
     }
     for (const mm of deep.mismatchedSlots || []) {
-      addDef('B', mm.slot, `blueprint_mismatch_${mm.mismatches.join('+')}`);
+      const hardMismatches = (mm.mismatches || []).filter(x => x !== 'cognitive_level_mismatch' && x !== 'difficulty_mismatch');
+      if (hardMismatches.length) addDef('B', mm.slot, `blueprint_mismatch_${hardMismatches.join('+')}`);
+    }
+    if (formA.map(x => x.bloom).join(',') === CLONED_BLOOM_SIG && formA.map(x => x.difficulty).join(',') === CLONED_DIFF_SIG) {
+      addDef('A', 9, 'cloned_positional_bloom_difficulty_vector');
+    }
+    if (formB.map(x => x.bloom).join(',') === CLONED_BLOOM_SIG && formB.map(x => x.difficulty).join(',') === CLONED_DIFF_SIG) {
+      addDef('B', 9, 'cloned_positional_bloom_difficulty_vector');
     }
     const kA = analyzeAnswerKeyPatterns(fA.questions);
     const kB = analyzeAnswerKeyPatterns(fB.questions);
@@ -1199,6 +1234,10 @@ async function generateOneSemester(combo, sem, keyVecA, keyVecB, baseUsedStems, 
       h: it.h,
       bloom: it.bloom,
       difficulty: it.difficulty,
+      bloomRationaleAr: it.bloomRationaleAr,
+      unitId: it.unitId,
+      unitAr: it.unitAr,
+      lessonId: it.lessonId,
       lessonAr: it.lessonAr,
       outcomeAr: it.outcomeAr,
     })),
@@ -1210,7 +1249,10 @@ async function generateOneSemester(combo, sem, keyVecA, keyVecB, baseUsedStems, 
   const fA = toAuditForm('أ', placedA, modAId);
   const fB = toAuditForm('ب', placedB, modBId);
   const deep = auditVariantPairDeep(fA, fB);
-  if (!deep.equivalent || deep.overlapCount !== 0 || deep.sameKeyPattern) {
+  const hardMm = (deep.mismatchedSlots || []).filter(mm =>
+    (mm.mismatches || []).some(x => x !== 'cognitive_level_mismatch' && x !== 'difficulty_mismatch')
+  );
+  if (hardMm.length || deep.overlapCount !== 0 || deep.sameKeyPattern) {
     throw new Error(`${combo.key} S${sem} final deep audit failed: ${deep.verdict}`);
   }
   return {
@@ -1251,7 +1293,10 @@ function validateExistingPackFile(pack, combo, baseUsedStems) {
     const fA = toAuditForm('أ', mA.items, mA.id);
     const fB = toAuditForm('ب', mB.items, mB.id);
     const deep = auditVariantPairDeep(fA, fB);
-    if (!deep.equivalent || deep.overlapCount !== 0 || deep.sameKeyPattern) return false;
+    const hardMm = (deep.mismatchedSlots || []).filter(mm =>
+      (mm.mismatches || []).some(x => x !== 'cognitive_level_mismatch' && x !== 'difficulty_mismatch')
+    );
+    if (hardMm.length || deep.overlapCount !== 0 || deep.sameKeyPattern) return false;
     if (!analyzeAnswerKeyPatterns(fA.questions).passed || !analyzeAnswerKeyPatterns(fB.questions).passed) return false;
     if (sem === 1) s1Audit.push(...fA.questions, ...fB.questions);
     else {
@@ -1266,17 +1311,23 @@ async function rebuildManifest() {
   const entries = [];
   const globalStems = new Map();
   const globalKeySigs = new Set();
+  const bloomVectors = new Set();
+  const difficultyVectors = new Set();
   for (const m of MODELS) {
     if (m.examType === 'final') {
       globalKeySigs.add((m.items || []).map(id => fullItem(id, m)?.c).join(','));
     }
   }
+  const packFiles = (await fs.readdir(PACK_DIR))
+    .filter(f => f.endsWith('.json') && f !== 'manifest.json' && f !== 'revision-ledger.json')
+    .sort();
   let totalModels = 0, totalItems = 0, crossComboDupes = 0, keyCollisions = 0;
-  for (const combo of SYLLABUS_1447H) {
-    const file = path.join(PACK_DIR, `${combo.key}.json`);
-    let raw;
-    try { raw = await fs.readFile(file, 'utf8'); } catch { continue; }
+  for (const fname of packFiles) {
+    const file = path.join(PACK_DIR, fname);
+    const raw = await fs.readFile(file, 'utf8');
     const pack = JSON.parse(raw);
+    if (!pack?.semesters) continue;
+    const key = fname.replace(/\.json$/, '');
     const sha256 = createHash('sha256').update(raw).digest('hex');
     const s1Models = pack.semesters?.['1']?.models || [];
     const s2Models = pack.semesters?.['2']?.models || [];
@@ -1287,6 +1338,8 @@ async function rebuildManifest() {
       const kv = (m.items || []).map(it => it.c).join(',');
       if (globalKeySigs.has(kv)) keyCollisions++;
       else globalKeySigs.add(kv);
+      bloomVectors.add((m.items || []).map(it => it.bloom).join(','));
+      difficultyVectors.add((m.items || []).map(it => it.difficulty).join(','));
       for (const it of (m.items || [])) {
         totalItems++;
         const nq = normAr(it.q);
@@ -1295,9 +1348,9 @@ async function rebuildManifest() {
       }
     }
     entries.push({
-      key: combo.key,
-      gradeId: combo.gradeId,
-      subject: combo.subjectId,
+      key,
+      gradeId: pack.gradeId,
+      subject: pack.subject,
       stage: pack.stage,
       edition: pack.edition,
       s1Items: s1Count,
@@ -1307,12 +1360,24 @@ async function rebuildManifest() {
       bytes: Buffer.byteLength(raw, 'utf8'),
     });
   }
+  let revisionLedger = null;
+  try {
+    const ledgerRaw = await fs.readFile(path.join(PACK_DIR, 'revision-ledger.json'), 'utf8');
+    const ledgerObj = JSON.parse(ledgerRaw);
+    revisionLedger = {
+      file: 'revision-ledger.json',
+      sha256: createHash('sha256').update(ledgerRaw).digest('hex'),
+      bytes: Buffer.byteLength(ledgerRaw, 'utf8'),
+      revisedItemsCount: Array.isArray(ledgerObj.entries) ? ledgerObj.entries.length : 0,
+    };
+  } catch { /* optional */ }
   const manifest = {
     schemaVersion: 'wisaa.v8.1447h.manifest.v1',
     generatedAt: new Date().toISOString(),
     edition: '1447',
     rightsStatus: 'original_authored_1447h',
     humanExpertVerified: false,
+    humanExpertVerifiedCount: 0,
     isOfficialExam: false,
     embeddedFlagshipCombos: ['p5-science', 'p5-english', 'm3-math'],
     offloadedPacksCount: entries.length,
@@ -1321,12 +1386,15 @@ async function rebuildManifest() {
     offloadedModelsCount: totalModels,
     offloadedItemsCount: totalItems,
     total1447hProvenItems: totalItems + 120,
+    distinctBloomVectors: bloomVectors.size,
+    distinctDifficultyVectors: difficultyVectors.size,
     crossComboStemDuplicates: crossComboDupes,
     keyVectorCollisions: keyCollisions,
+    ...(revisionLedger ? {revisionLedger} : {}),
     packs: entries,
   };
   await fs.writeFile(path.join(PACK_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
-  console.log(JSON.stringify({manifestRebuilt: true, offloadedPacks: entries.length, offloadedItems: totalItems, total1447hProvenItems: manifest.total1447hProvenItems, crossComboDupes, keyCollisions}));
+  console.log(JSON.stringify({manifestRebuilt: true, offloadedPacks: entries.length, offloadedItems: totalItems, total1447hProvenItems: manifest.total1447hProvenItems, distinctBloomVectors: bloomVectors.size, distinctDifficultyVectors: difficultyVectors.size, crossComboDupes, keyCollisions, revisedItemsCount: revisionLedger?.revisedItemsCount || 0}));
 }
 
 // =========================================================================

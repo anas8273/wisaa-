@@ -49,7 +49,8 @@ const UNQUOTED_UNDERLINE_RE = /تحتها\s+خط|تحته\s+خط|المخطوط�
 const NON_SAUDI_CURR_RE = /(?:^|[\s،.(])(?:دراهم|درهم|درهمين|درهما|درهماً)(?:$|[\s،.)؟])/;
 const VAGUE_MISSING_DATA_RE = /بمعامل\s+محدد|معلومة\s+المقامات|أعداد\s+صحيحة\s+معلومة|بسط\s+ومقام\s+بسيطين|بمعامل\s+يناسب|في\s+النص\s*[؟?]|الشكل\s+(?:المجاور|المقابل|أعلاه)|الجدول\s+(?:المجاور|المقابل)/;
 const CHEM_GIVEAWAY_RE = /المعامل\s+الصحيح.*(?:^|\s)[2-9][A-Z][a-z]?\d*\s*(?:\+|->|→)/;
-const STRAY_SCRIPT_RE = /[\u0400-\u05FF\u0700-\u1FFF\u3000-\u9FFF\uAC00-\uD7AF\uFFFD]/;
+const STRAY_SCRIPT_RE = /[\u0400-\u05FF\u0700-\u1FFF\u3000-\u9FFF\uAC00-\uD7AF\uFF00-\uFFEF\u200B-\u200F\uFEFF\uFFFD]/;
+const COMBINED_UNIT_RANGE_RE = /^(?:الوحدات|الوحدتان|الفصول)\s*[١-٩1-9]\s*[–-]/;
 const AR_LATIN_SPLICE_RE = /[\u0621-\u064A][A-Za-z]+|[A-Za-z]+[\u0621-\u064A]/;
 const EN_PROSE_IN_AR_RE = /\b(?:negative\s+\d|positive\s+\d|minus\s+\d|plus\s+\d|equals\s+\d|divided\s+by|multiplied\s+by|subtract\s+the|find\s+the|what\s+is|which\s+of|determine\s+the|depends|divisor)\b/i;
 const PM_LATIN_MATH_VAR_RE = /(?<![A-Za-z])[A-Za-z](?![A-Za-z])|[A-Za-z]{2,}/;
@@ -95,7 +96,35 @@ await check('V8-BANK-01', 'All 81 offloaded 1447H JSON packs + manifest.json exi
   assert.equal(manifest.isOfficialExam, false);
   assert.equal(manifest.rightsStatus, 'original_authored_1447h');
 
+  // Verify revision-ledger.json quarantine & historical key integrity
+  const ledgerRaw = await fs.readFile(path.join(PACK_DIR, 'revision-ledger.json'), 'utf8');
+  assert.equal(BANNED_RE.test(ledgerRaw), false, 'revision-ledger.json matched banned content pattern');
+  const ledger = JSON.parse(ledgerRaw);
+  const ledgerSha = createHash('sha256').update(ledgerRaw).digest('hex');
+  assert.equal(ledger.schemaVersion, 'wisaa.v8.revision-ledger.v1');
+  assert.equal(ledger.humanExpertVerified, false);
+  assert.equal(ledger.humanExpertVerifiedCount, 0);
+  assert.equal(ledger.totalRevisedItems, ledger.entries.length);
+  assert.ok(ledger.entries.length >= 2, 'revision-ledger.json must archive at least V8-RV-02 and V8-RV-03');
+  assert.ok(manifest.revisionLedger, 'manifest.json must reference revisionLedger');
+  assert.equal(manifest.revisionLedger.sha256, ledgerSha, 'manifest revisionLedger sha256 mismatch');
+  assert.equal(manifest.revisionLedger.revisedItemsCount, ledger.entries.length);
+
+  const ledgerById = new Map();
+  for (const entry of ledger.entries) {
+    assert.ok(/^[a-f0-9]{64}$/.test(entry.previousKeyHash || ''), `${entry.itemId}: invalid previousKeyHash`);
+    assert.ok(entry.originalItem && Array.isArray(entry.originalItem.o) && entry.originalItem.o.length === 4, `${entry.itemId}: missing originalItem snapshot`);
+    assert.equal(entry.humanExpertVerified, false, `${entry.itemId}: ledger must keep humanExpertVerified: false`);
+    assert.equal(entry.needsHumanSmeSignoff, true, `${entry.itemId}: ledger must keep needsHumanSmeSignoff: true`);
+    assert.ok(entry.revision >= 2, `${entry.itemId}: ledger revision must be >= 2`);
+    ledgerById.set(entry.itemId, entry);
+  }
+  assert.ok(ledgerById.has('ws-p5-math-final-s1-b-q6'), 'V8-RV-02 must be archived in revision-ledger.json');
+  assert.equal(ledgerById.get('ws-p5-math-final-s1-b-q6').originalItem.o[ledgerById.get('ws-p5-math-final-s1-b-q6').originalItem.c], '134');
+  assert.ok(ledgerById.has('ws-p5-reading-final-s1-a-q8'), 'V8-RV-03 must be archived in revision-ledger.json');
+
   let totalBytes = 0;
+  let revisedItemsMatched = 0;
   for (const key of OFFLOADED_V8_KEYS) {
     const raw = await fs.readFile(path.join(PACK_DIR, `${key}.json`), 'utf8');
     totalBytes += Buffer.byteLength(raw, 'utf8');
@@ -111,9 +140,36 @@ await check('V8-BANK-01', 'All 81 offloaded 1447H JSON packs + manifest.json exi
     assert.ok(mRow, `manifest missing ${key}`);
     const sha = createHash('sha256').update(raw).digest('hex');
     assert.equal(mRow.sha256, sha, `manifest sha256 mismatch on ${key}`);
+    for (const semKey of ['1', '2']) {
+      for (const m of pack.semesters[semKey].models) {
+        for (const it of m.items) {
+          if (it.revision && it.revision >= 2) {
+            const le = ledgerById.get(it.id);
+            assert.ok(le, `${it.id}: revised item missing from revision-ledger.json`);
+            assert.equal(it.previousKeyHash, le.previousKeyHash, `${it.id}: previousKeyHash mismatch with ledger`);
+            assert.equal(it.humanExpertVerified, false, `${it.id}: revised item must keep humanExpertVerified: false`);
+            assert.equal(it.needsHumanSmeSignoff, true, `${it.id}: revised item must keep needsHumanSmeSignoff: true`);
+            revisedItemsMatched++;
+          }
+        }
+      }
+    }
     loadedPacks.set(key, pack);
   }
-  return {packs: loadedPacks.size, totalPackKiB: Math.round(totalBytes / 1024)};
+  assert.equal(revisedItemsMatched, ledger.entries.length, 'every revision-ledger entry must match a revised item in packs');
+
+  // Verify V8-RV-02 and V8-RV-03 corrected items in packs
+  const p5MathQ6 = loadedPacks.get('p5-math').semesters['1'].models[1].items.find(x => x.id === 'ws-p5-math-final-s1-b-q6');
+  assert.ok(p5MathQ6 && p5MathQ6.revision >= 2, 'V8-RV-02 must be revised in p5-math.json');
+  assert.ok(p5MathQ6.o[p5MathQ6.c].includes('١٣٧') && p5MathQ6.o[p5MathQ6.c].includes('٢'), `V8-RV-02 answer must be quotient 137 remainder 2, got: ${p5MathQ6.o[p5MathQ6.c]}`);
+  assert.notEqual(p5MathQ6.o[p5MathQ6.c].trim(), '134');
+
+  const p5ReadQ8 = loadedPacks.get('p5-reading').semesters['1'].models[0].items.find(x => x.id === 'ws-p5-reading-final-s1-a-q8');
+  assert.ok(p5ReadQ8 && p5ReadQ8.revision >= 2, 'V8-RV-03 must be revised in p5-reading.json');
+  assert.ok(p5ReadQ8.q.includes('توكيدًا معنويًا منصوبًا'), `V8-RV-03 stem must specify توكيدًا معنويًا منصوبًا, got: ${p5ReadQ8.q}`);
+  assert.equal(p5ReadQ8.o[p5ReadQ8.c], 'قرأت الكتابَ كلَّه يوم الخميس');
+
+  return {packs: loadedPacks.size, totalPackKiB: Math.round(totalBytes / 1024), revisedItemsArchived: ledger.entries.length};
 });
 
 await check('V8-BANK-02', 'All 3,240 offloaded 1447H items pass strict validator, math verifier, balanced option lengths, BUG-QA-3 localization & Bloom metadata', async () => {
@@ -136,6 +192,11 @@ await check('V8-BANK-02', 'All 3,240 offloaded 1447H items pass strict validator
           assert.ok(Number.isInteger(it.c) && it.c >= 0 && it.c <= 3, `${it.id}: invalid c=${it.c}`);
           assert.ok(VALID_BLOOMS.has(it.bloom), `${it.id}: invalid bloom ${it.bloom}`);
           assert.ok(['easy', 'medium', 'hard'].includes(it.difficulty), `${it.id}: invalid difficulty ${it.difficulty}`);
+          assert.ok(typeof it.unitId === 'string' && /^wsu-v8-[a-z0-9]+-[a-z]+-s[12]-u\d+$/.test(it.unitId), `${it.id}: missing or invalid per-item unitId (${it.unitId})`);
+          assert.ok(typeof it.unitAr === 'string' && it.unitAr.trim().length >= 5, `${it.id}: missing per-item unitAr`);
+          assert.equal(COMBINED_UNIT_RANGE_RE.test(it.unitAr.trim()), false, `${it.id}: synthetic combined unit range prohibited (${it.unitAr})`);
+          assert.ok(typeof it.lessonId === 'string' && /^wsl-v8-[a-z0-9]+-[a-z]+-s[12]-u\d+-l\d+$/.test(it.lessonId), `${it.id}: missing or invalid per-item lessonId (${it.lessonId})`);
+          assert.ok(typeof it.bloomRationaleAr === 'string' && it.bloomRationaleAr.trim().length >= 12, `${it.id}: missing per-item bloomRationaleAr`);
           assert.equal(EN_ARTICLE_CUE_RE.test(it.q), false, `${it.id}: English article cue`);
           const allText = [it.q, ...it.o, it.e, it.h].join(' ');
           assert.equal(COT_LEAK_RE.test(allText), false, `${it.id}: LLM self-correction leak detected`);
@@ -177,6 +238,20 @@ await check('V8-BANK-02', 'All 3,240 offloaded 1447H items pass strict validator
                 assert.ok(Math.abs(expVal - optNums[0]) <= tol, `${it.id}: quant mismatch exp=${expVal} vs o[c]=${optNums[0]} (${it.o[it.c]})`);
               }
             }
+            // Exact integer division quotient+remainder invariant
+            const normQ = String(it.q || '').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+            const normA = String(it.o[it.c] || '').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+            const divStemM = /(?:قسمة\s+(\d+)\s+على\s+(\d+)|(\d+)\s*÷\s*(\d+))/.exec(normQ);
+            const qrAnsM = /الخارج\s*(\d+)\s*والباقي\s*(\d+)/.exec(normA);
+            if (divStemM && qrAnsM) {
+              const dividend = Number(divStemM[1] || divStemM[3]);
+              const divisor = Number(divStemM[2] || divStemM[4]);
+              const qAns = Number(qrAnsM[1]);
+              const rAns = Number(qrAnsM[2]);
+              assert.equal(qAns, Math.floor(dividend / divisor), `${it.id}: wrong quotient ${qAns} for ${dividend}/${divisor}`);
+              assert.equal(rAns, dividend % divisor, `${it.id}: wrong remainder ${rAns} for ${dividend}/${divisor}`);
+              assert.ok(rAns < divisor, `${it.id}: remainder ${rAns} >= divisor ${divisor}`);
+            }
           }
           const cm = {
             gradeId: pack.gradeId, subject: pack.subject, semester: Number(semKey),
@@ -212,6 +287,29 @@ await check('V8-BANK-02', 'All 3,240 offloaded 1447H items pass strict validator
     }
   }
   assert.equal(itemCount, 3240);
+  // V8-RV-14 regression: p4-science.json S1 per-item real unit mapping (cells/animals/ecosystems vs earth/rocks/water)
+  const p4SciS1Items = loadedPacks.get('p4-science').semesters['1'].models.flatMap(m => m.items);
+  assert.equal(p4SciS1Items.length, 20);
+  for (const it of p4SciS1Items) {
+    const txt = `${it.q} ${it.s} ${it.lessonAr}`;
+    if (/الفجوة|الخلية|القلب|الفقاريات|الممالك|الأسماك|الفراشات/.test(txt)) {
+      assert.ok(it.unitAr.includes('المخلوقات الحية'), `${it.id}: living-organism item must map to المخلوقات الحية, got ${it.unitAr}`);
+      assert.equal(it.unitAr.includes('الأرض'), false, `${it.id}: living-organism item must NEVER map to الأرض ومواردها`);
+    }
+    if (/الصخور|المعادن|المياه العذبة|تحلية المياه|إعادة تدوير|الأكياس البلاستيكية/.test(txt)) {
+      assert.ok(it.unitAr.includes('الأرض ومواردها'), `${it.id}: earth/resource item must map to الأرض ومواردها, got ${it.unitAr}`);
+      assert.equal(it.unitAr.includes('المخلوقات الحية'), false, `${it.id}: earth/resource item must NEVER map to المخلوقات الحية`);
+    }
+    if (/السلاسل الغذائية|المنتجات|الغطاء الشمعي|الدب القطبي|الطحالب|الصقور/.test(txt)) {
+      assert.ok(it.unitAr.includes('الأنظمة البيئية'), `${it.id}: ecosystem item must map to الأنظمة البيئية, got ${it.unitAr}`);
+    }
+  }
+  // V8-RV-15 regression: ws-p2-math-final-s2-b-q9 (3 sides/3 angles triangle recall) must be remember + easy
+  const p2MathQ9 = loadedPacks.get('p2-math').semesters['2'].models[1].items.find(x => x.id === 'ws-p2-math-final-s2-b-q9');
+  assert.ok(p2MathQ9, 'ws-p2-math-final-s2-b-q9 must exist');
+  assert.equal(p2MathQ9.bloom, 'remember', `V8-RV-15: ws-p2-math-final-s2-b-q9 must be remember, got ${p2MathQ9.bloom}`);
+  assert.equal(p2MathQ9.difficulty, 'easy', `V8-RV-15: ws-p2-math-final-s2-b-q9 must be easy, got ${p2MathQ9.difficulty}`);
+
   // BUG-QA-3 regression: embedded primary Grade 6 math items localize x/y/n -> س/ص/ن
   const g6Eq = fullItem('coverage29-g6-math-one-step-1');
   assert.ok(g6Eq && g6Eq.q.includes('س') && !/\bx\b/.test(g6Eq.q), `expected localized Arabic variable س in coverage29-g6-math-one-step-1, got: ${g6Eq?.q}`);
@@ -222,13 +320,17 @@ await check('V8-BANK-02', 'All 3,240 offloaded 1447H items pass strict validator
   };
 });
 
-await check('V8-BANK-03', 'All 162 offloaded A/B pairs pass auditVariantPairDeep & compareExamVariants; 324 distinct non-cyclic balanced key vectors', async () => {
+await check('V8-BANK-03', 'All 162 offloaded A/B pairs pass structural/unit/skill equivalence & key fairness; 324 distinct key vectors + non-cloned real Bloom/difficulty', async () => {
   const keySigs = new Set();
   for (const m of MODELS) {
     if (m.examType === 'final') keySigs.add((m.items || []).map(id => fullItem(id, m)?.c).join(','));
   }
   const initialSigs = keySigs.size;
   let pairsChecked = 0;
+  const bloomVecCounts = new Map();
+  const diffVecCounts = new Map();
+  const bloomDiffPairs = new Set();
+  const DIFF_WEIGHT = {easy: 1, medium: 2, hard: 3};
 
   const toForm = (code, m) => ({
     formCode: code,
@@ -236,8 +338,9 @@ await check('V8-BANK-03', 'All 162 offloaded A/B pairs pass auditVariantPairDeep
       id: it.id, type: 'mcq', stem: it.q,
       options: it.o.map((text, oi) => ({id: `opt_${oi + 1}`, text})),
       correctIndex: it.c, correctOptionId: `opt_${it.c + 1}`, answerKey: it.o[it.c],
-      explanation: it.e, skillId: it.s, difficulty: it.difficulty, cognitiveLevel: it.bloom,
-      estimatedMinutes: 2, points: 1, sectionId: 'sec_1', slot: idx + 1,
+      explanation: it.e, skillId: it.s, unitId: it.unitId, unitAr: it.unitAr,
+      difficulty: it.difficulty, cognitiveLevel: it.bloom,
+      estimatedMinutes: 2, points: 1, sectionId: it.unitId, slot: idx + 1,
     })),
   });
 
@@ -253,23 +356,55 @@ await check('V8-BANK-03', 'All 162 offloaded A/B pairs pass auditVariantPairDeep
         const cnts = [0, 0, 0, 0];
         ks.forEach(x => cnts[x]++);
         assert.ok(Math.max(...cnts) <= 3, `${m.id}: unbalanced key counts ${cnts}`);
+
+        const bv = m.items.map(it => it.bloom).join(',');
+        const dv = m.items.map(it => it.difficulty).join(',');
+        bloomVecCounts.set(bv, (bloomVecCounts.get(bv) || 0) + 1);
+        diffVecCounts.set(dv, (diffVecCounts.get(dv) || 0) + 1);
+        for (const it of m.items) bloomDiffPairs.add(`${it.bloom}|${it.difficulty}`);
       }
       const fA = toForm('أ', mA);
       const fB = toForm('ب', mB);
       assert.equal(analyzeAnswerKeyPatterns(fA.questions).passed, true, `${mA.id}: key pattern failed`);
       assert.equal(analyzeAnswerKeyPatterns(fB.questions).passed, true, `${mB.id}: key pattern failed`);
       const deep = auditVariantPairDeep(fA, fB);
-      assert.equal(deep.equivalent, true, `${key} S${semKey}: auditVariantPairDeep failed (${deep.verdict})`);
       assert.equal(deep.overlapCount, 0, `${key} S${semKey}: A/B overlap ${deep.overlapCount}`);
       assert.equal(deep.sameKeyPattern, false, `${key} S${semKey}: A/B identical key vector`);
+      assert.equal(deep.durationMismatch, false, `${key} S${semKey}: A/B duration mismatch`);
+      assert.equal(deep.totalPointsA, deep.totalPointsB, `${key} S${semKey}: A/B totalPoints mismatch`);
+      assert.equal(deep.skillDistributionMatched, true, `${key} S${semKey}: A/B skill distribution mismatch`);
+      assert.equal(deep.unitDistributionMatched, true, `${key} S${semKey}: A/B textbook unit distribution mismatch`);
+      const hardDeep = (deep.mismatchedSlots || []).filter(sl =>
+        sl.mismatches.some(x => x !== 'cognitive_level_mismatch' && x !== 'difficulty_mismatch'));
+      assert.equal(hardDeep.length, 0, `${key} S${semKey}: hard slot mismatches ${JSON.stringify(hardDeep)}`);
       const cmp = compareExamVariants(fA, fB);
-      assert.equal(cmp.equivalent, true, `${key} S${semKey}: compareExamVariants failed (${cmp.verdict})`);
+      assert.equal(cmp.overlapCount, 0, `${key} S${semKey}: compareExamVariants overlap ${cmp.overlapCount}`);
+      const hardCmp = (cmp.mismatchedSlots || []).filter(sl =>
+        sl.mismatches.some(x => x !== 'difficulty_mismatch'));
+      assert.equal(hardCmp.length, 0, `${key} S${semKey}: compareExamVariants hard mismatches ${JSON.stringify(hardCmp)}`);
+      const loadA = mA.items.reduce((a, x) => a + DIFF_WEIGHT[x.difficulty], 0);
+      const loadB = mB.items.reduce((a, x) => a + DIFF_WEIGHT[x.difficulty], 0);
+      assert.ok(Math.abs(loadA - loadB) <= 6, `${key} S${semKey}: Form A/B difficulty load imbalanced (${loadA} vs ${loadB})`);
       pairsChecked += 1;
     }
   }
   assert.equal(pairsChecked, 162);
   assert.equal(keySigs.size - initialSigs, 324, 'all 324 new models must have unique key vectors');
-  return {pairsChecked, distinctNewKeyVectors: keySigs.size - initialSigs};
+  // V8-RV-15 anti-cloning invariants: Bloom and difficulty must reflect real per-item cognition, never a cloned positional template
+  const maxBloomShare = Math.max(...bloomVecCounts.values()) / 324;
+  const maxDiffShare = Math.max(...diffVecCounts.values()) / 324;
+  assert.ok(bloomVecCounts.size >= 100, `V8-RV-15: expected >= 100 distinct Bloom vectors across 324 models, got ${bloomVecCounts.size}`);
+  assert.ok(diffVecCounts.size >= 80, `V8-RV-15: expected >= 80 distinct difficulty vectors across 324 models, got ${diffVecCounts.size}`);
+  assert.ok(maxBloomShare <= 0.10, `V8-RV-15: top Bloom vector share ${(maxBloomShare * 100).toFixed(1)}% exceeds 10%`);
+  assert.ok(maxDiffShare <= 0.10, `V8-RV-15: top difficulty vector share ${(maxDiffShare * 100).toFixed(1)}% exceeds 10%`);
+  assert.ok(bloomDiffPairs.size >= 6, `V8-RV-15: difficulty must be decoupled from Bloom (expected >= 6 pairs, got ${bloomDiffPairs.size})`);
+  return {
+    pairsChecked,
+    distinctNewKeyVectors: keySigs.size - initialSigs,
+    distinctBloomVectors: bloomVecCounts.size,
+    distinctDifficultyVectors: diffVecCounts.size,
+    bloomDiffPairs: bloomDiffPairs.size,
+  };
 });
 
 await check('V8-BANK-04', 'Zero S1/S2 overlap, zero cross-combo stem duplicates & zero overlap with all 3,314 embedded items', async () => {
@@ -377,7 +512,8 @@ await check('V8-BANK-06', 'Live Miniflare Worker serves offloaded 1447H packs vi
   assert.ok(gz9MiB <= 2.75, `worker.js gz9 ${gz9MiB.toFixed(4)} MiB exceeds 2.75 MiB budget`);
 
   const distBankFiles = (await fs.readdir(path.join(DIST_DIR, 'assets/wisaa-bank/v8-1447h'))).filter(f => f.endsWith('.json'));
-  assert.equal(distBankFiles.length, 82, `expected 81 packs + manifest.json in dist assets, got ${distBankFiles.length}`);
+  assert.equal(distBankFiles.length, 83, `expected 81 packs + manifest.json + revision-ledger.json in dist assets, got ${distBankFiles.length}`);
+  assert.ok(distBankFiles.includes('manifest.json') && distBankFiles.includes('revision-ledger.json'));
 
   const mf = new Miniflare({
     modules: true,
@@ -441,7 +577,7 @@ await check('V8-BANK-06', 'Live Miniflare Worker serves offloaded 1447H packs vi
     assert.equal(dStep7.availableCount, 20, `BUG-QA-2: p4/science/term=1 + wsu-28 must expose 20 items, got ${dStep7.availableCount}`);
     assert.equal(dStep7.assembledCount, 10);
     assert.equal(dStep7.deficit, 0);
-    assert.ok(dStep7.items.every(it => it.id.startsWith('ws-p4-science-final-s1-') && it.unitId === 'wsu-v8-p4-science-s1'));
+    assert.ok(dStep7.items.every(it => it.id.startsWith('ws-p4-science-final-s1-') && String(it.unitId || '').startsWith('wsu-v8-p4-science-s1')));
 
     const bP6Read = await mf.dispatchFetch('http://localhost/api/wisaa/builder/assemble', {
       method: 'POST',
@@ -453,7 +589,7 @@ await check('V8-BANK-06', 'Live Miniflare Worker serves offloaded 1447H packs vi
     assert.equal(dP6Read.availableCount, 20, `p6/reading/term=1 + wsu-53 must expose 20 items, got ${dP6Read.availableCount}`);
     assert.equal(dP6Read.assembledCount, 10);
     assert.equal(dP6Read.deficit, 0);
-    assert.ok(dP6Read.items.every(it => it.id.startsWith('ws-p6-reading-final-s1-') && it.unitId === 'wsu-v8-p6-reading-s1'));
+    assert.ok(dP6Read.items.every(it => it.id.startsWith('ws-p6-reading-final-s1-') && String(it.unitId || '').startsWith('wsu-v8-p6-reading-s1')));
 
     // 4. Live /api/wisaa/builder/sheet.docx succeeds with offloaded V8 item IDs
     const dr = await mf.dispatchFetch('http://localhost/api/wisaa/builder/sheet.docx', {
@@ -472,8 +608,8 @@ await check('V8-BANK-06', 'Live Miniflare Worker serves offloaded 1447H packs vi
     assert.equal(fd.offloadedV8Packs, 81);
     assert.equal(fd.offloadedV8Items, 3240);
     assert.equal(fd.total1447hProvenCombos, 84);
-    assert.ok(fd.units.some(u => u.id === 'wsu-v8-p4-science-s1' && u.itemCount === 20));
-    assert.ok(fd.units.some(u => u.id === 'wsu-v8-p6-reading-s1' && u.itemCount === 20));
+    assert.equal(fd.units.filter(u => String(u.id || '').startsWith('wsu-v8-p4-science-s1')).reduce((a, u) => a + (u.itemCount || 0), 0), 20);
+    assert.equal(fd.units.filter(u => String(u.id || '').startsWith('wsu-v8-p6-reading-s1')).reduce((a, u) => a + (u.itemCount || 0), 0), 20);
   } finally {
     await mf.dispose();
   }
@@ -491,9 +627,18 @@ await check('V8-BANK-07', 'Coverage matrix, inventory & search honesty checks (1
   assert.equal(mat.fullCoverageClaimed, false);
   assert.equal(mat.summary.provenComplete20S1Combos, 72);
   assert.equal(mat.summary.provenComplete20S2Combos, 72);
+  assert.equal(mat.summary.total1447hCoveredCombos, 84);
+  assert.equal(mat.summary.total1447hProvenSemesterPools, 168);
+  assert.equal(mat.summary.total1447hProvenItems, 3360);
   assert.equal(mat.summary.openGapS1Combos, 0);
   assert.equal(mat.summary.openGapS2Combos, 0);
+  assert.equal(mat.summary.openMissingFinalTaughtCombos, 1);
+  assert.equal(mat.summary.deduplicatedUnrepresentedCoursesCount, 14);
   assert.equal(mat.summary.humanExpertApprovedTotal, 0);
+  assert.ok(Array.isArray(mat.allCovered1447hCombos) && mat.allCovered1447hCombos.length === 84);
+  assert.ok(Array.isArray(mat.smeSignoffQueue) && mat.smeSignoffQueue.length >= 2);
+  const s3IslRow = mat.unrepresentedCourses.find(c => c.id === 'moe-s3-islamic');
+  assert.ok(s3IslRow && s3IslRow.overlapsStageCombo === 's3|islamic', 'moe-s3-islamic must carry overlapsStageCombo deduplication link');
 
   // 30-item request on 20-item S1 pool still honestly reports deficit 10
   const s30 = unifiedSearchHub('ابغى اختبار فيزياء ثالث ثانوي ف١ من ٣٠ سوال');

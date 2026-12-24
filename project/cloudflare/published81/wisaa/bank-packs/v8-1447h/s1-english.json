@@ -44,10 +44,14 @@
               "e": "We use the present progressive tense for temporary actions happening around the present time.",
               "s": "Simple Present vs Present Progressive and Stative Verbs",
               "h": "Focus on an action happening currently.",
-              "bloom": "remember",
+              "bloom": "apply",
               "difficulty": "easy",
               "lessonAr": "المضارع البسيط والمستمر",
-              "outcomeAr": "تمييز زمن المضارع المستمر"
+              "outcomeAr": "تمييز زمن المضارع المستمر",
+              "unitId": "wsu-v8-s1-english-s1-u1",
+              "unitAr": "الوحدة الأولى: الأزمنة المضارعة والماضية",
+              "lessonId": "wsl-v8-s1-english-s1-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة المضارع المستمر على سياق زمني مؤقت - مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s1-a-q2",
@@ -62,10 +66,14 @@
               "e": "We use the past progressive 'were eating' for an action in progress interrupted by a simple past action.",
               "s": "Simple Past vs Past Progressive with when and while",
               "h": "Think about an ongoing action interrupted in the past.",
-              "bloom": "remember",
+              "bloom": "apply",
               "difficulty": "easy",
               "lessonAr": "الماضي البسيط مقابل الماضي المستمر",
-              "outcomeAr": "التمييز بين استخدام الماضي البسيط والماضي المستمر"
+              "outcomeAr": "التمييز بين استخدام الماضي البسيط والماضي المستمر",
+              "unitId": "wsu-v8-s1-english-s1-u1",
+              "unitAr": "الوحدة الأولى: الأزمنة المضارعة والماضية",
+              "lessonId": "wsl-v8-s1-english-s1-u1-l2",
+              "bloomRationaleAr": "تطبيق زمن الماضي المستمر مع حدث مقاطع - مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s1-a-q3",
@@ -80,10 +88,14 @@
               "e": "The marker 'twice already this year' indicates an action completed within an unfinished time period, requiring the present perfect tense.",
               "s": "Present Perfect vs Simple Past Time Markers",
               "h": "Check for experience within a time frame that continues up to the present.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Grammar: Present Perfect vs Simple Past",
-              "outcomeAr": "Students will distinguish between past actions with specific times and present perfect life experiences."
+              "outcomeAr": "Students will distinguish between past actions with specific times and present perfect life experiences.",
+              "unitId": "wsu-v8-s1-english-s1-u1",
+              "unitAr": "الوحدة الأولى: الأزمنة المضارعة والماضية",
+              "lessonId": "wsl-v8-s1-english-s1-u1-l3",
+              "bloomRationaleAr": "اختيار المضارع التام بناء على مؤشر زمني غير منته - مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s1-a-q4",
@@ -98,10 +110,14 @@
               "e": "We use 'are going to' for predictions based on direct present evidence.",
               "s": "Future Forms will going to and Present Progressive",
               "h": "Consider the immediate evidence visible now.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "صيغ المستقبل",
-              "outcomeAr": "التنبؤ بناء على أدلة"
+              "outcomeAr": "التنبؤ بناء على أدلة",
+              "unitId": "wsu-v8-s1-english-s1-u2",
+              "unitAr": "الوحدة الثانية: صيغ المستقبل والمبني للمجهول",
+              "lessonId": "wsl-v8-s1-english-s1-u2-l1",
+              "bloomRationaleAr": "تطبيق صيغة المستقبل المبنية على دليل مرئي مباشر - مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s1-a-q5",
@@ -116,10 +132,14 @@
               "e": "The passive voice in the simple past tense uses 'were' plus the past participle.",
               "s": "Passive Voice Across Simple and Perfect Tenses",
               "h": "Identify the passive structure for past events.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "المبني للمجهول",
-              "outcomeAr": "تحويل الجمل إلى المبني للمجهول في الماضي"
+              "outcomeAr": "تحويل الجمل إلى المبني للمجهول في الماضي",
+              "unitId": "wsu-v8-s1-english-s1-u2",
+              "unitAr": "الوحدة الثانية: صيغ المستقبل والمبني للمجهول",
+              "lessonId": "wsl-v8-s1-english-s1-u2-l2",
+              "bloomRationaleAr": "تحويل جملة للماضي البسيط المبني للمجهول - مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s1-a-q6",
@@ -137,7 +157,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Grammar: Comparative Structures",
-              "outcomeAr": "Students will apply advanced comparative structures like 'the... the...'."
+              "outcomeAr": "Students will apply advanced comparative structures like 'the... the...'.",
+              "unitId": "wsu-v8-s1-english-s1-u3",
+              "unitAr": "الوحدة الثالثة: المقارنة وأفعل الإلزام",
+              "lessonId": "wsl-v8-s1-english-s1-u3-l1",
+              "bloomRationaleAr": "استخدام نمط المقارنة الطردية المركبة - مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s1-a-q7",
@@ -152,10 +176,14 @@
               "e": "Prohibition based on strict laws requires the modal of negative obligation 'must not'.",
               "s": "Modals of Advice Obligation and Deduction",
               "h": "Consider which modal expresses a strict rule or legal prohibition.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Grammar: Modals of Obligation and Prohibition",
-              "outcomeAr": "Students will use appropriate modals to express rules and prohibitions."
+              "outcomeAr": "Students will use appropriate modals to express rules and prohibitions.",
+              "unitId": "wsu-v8-s1-english-s1-u3",
+              "unitAr": "الوحدة الثالثة: المقارنة وأفعل الإلزام",
+              "lessonId": "wsl-v8-s1-english-s1-u3-l2",
+              "bloomRationaleAr": "فهم قاعدة التحريم القانوني الصارم - مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s1-a-q8",
@@ -171,9 +199,13 @@
               "s": "Prepositions + Gerund and Adjective + Infinitive",
               "h": "Look at the word immediately preceding the blank; prepositions take gerunds.",
               "bloom": "apply",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Grammar: Prepositions with Gerunds",
-              "outcomeAr": "Students will use gerunds correctly after prepositions."
+              "outcomeAr": "Students will use gerunds correctly after prepositions.",
+              "unitId": "wsu-v8-s1-english-s1-u3",
+              "unitAr": "الوحدة الثالثة: المقارنة وأفعل الإلزام",
+              "lessonId": "wsl-v8-s1-english-s1-u3-l3",
+              "bloomRationaleAr": "تطبيق قاعدة استخدام اسم الفاعل بعد حروف الجر - مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s1-a-q9",
@@ -188,10 +220,14 @@
               "e": "The context of technology replacing jobs refers to becoming outdated or obsolete, making 'obsolescence' the correct vocabulary choice.",
               "s": "Global Change Careers and Technology Vocabulary",
               "h": "Think about what happens to old technology or methods when advanced automation arrives.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "Vocabulary: Technology and Careers",
-              "outcomeAr": "Students will use advanced vocabulary related to modern career and technology changes."
+              "outcomeAr": "Students will use advanced vocabulary related to modern career and technology changes.",
+              "unitId": "wsu-v8-s1-english-s1-u4",
+              "unitAr": "الوحدة الرابعة: المفردات والالقراءة الأكاديمية",
+              "lessonId": "wsl-v8-s1-english-s1-u4-l1",
+              "bloomRationaleAr": "فهم واستخدام مفردة متقدمة مرتبطة بالتكنولوجيا - مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s1-a-q10",
@@ -207,9 +243,13 @@
               "s": "Short Academic Reading Main Idea and Detail",
               "h": "Look for the option that summarizes optimizing energy and reducing congestion.",
               "bloom": "analyze",
-              "difficulty": "hard",
+              "difficulty": "medium",
               "lessonAr": "Reading: Academic Main Idea",
-              "outcomeAr": "Students will analyze short academic texts to extract main ideas and practical details."
+              "outcomeAr": "Students will analyze short academic texts to extract main ideas and practical details.",
+              "unitId": "wsu-v8-s1-english-s1-u4",
+              "unitAr": "الوحدة الرابعة: المفردات والالقراءة الأكاديمية",
+              "lessonId": "wsl-v8-s1-english-s1-u4-l2",
+              "bloomRationaleAr": "تحليل النص واستخلاص الفكرة الرئيسية والفوائد - مستوى متوسط"
             }
           ]
         },
@@ -235,10 +275,14 @@
               "e": "The present progressive tense indicates an ongoing action happening at the current time.",
               "s": "Simple Present vs Present Progressive and Stative Verbs",
               "h": "Identify the verb form for actions happening now.",
-              "bloom": "remember",
+              "bloom": "apply",
               "difficulty": "easy",
               "lessonAr": "المضارع البسيط والمستمر",
-              "outcomeAr": "تمييز زمن المضارع المستمر"
+              "outcomeAr": "تمييز زمن المضارع المستمر",
+              "unitId": "wsu-v8-s1-english-s1-u1",
+              "unitAr": "الوحدة الأولى: الأزمنة المضارعة والماضية",
+              "lessonId": "wsl-v8-s1-english-s1-u1-l1",
+              "bloomRationaleAr": "تطبيق المضارع المستمر على حدث جار حاليا - مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s1-b-q2",
@@ -253,10 +297,14 @@
               "e": "The past progressive is used for an ongoing past action interrupted by another action.",
               "s": "Simple Past vs Past Progressive with when and while",
               "h": "Check for the action in progress when another event occurred.",
-              "bloom": "remember",
+              "bloom": "apply",
               "difficulty": "easy",
               "lessonAr": "الماضي البسيط والماضي المستمر",
-              "outcomeAr": "استخدام الماضي المستمر مع الأحداث المقطوعة"
+              "outcomeAr": "استخدام الماضي المستمر مع الأحداث المقطوعة",
+              "unitId": "wsu-v8-s1-english-s1-u1",
+              "unitAr": "الوحدة الأولى: الأزمنة المضارعة والماضية",
+              "lessonId": "wsl-v8-s1-english-s1-u1-l4",
+              "bloomRationaleAr": "تطبيق الماضي المستمر مع أداة الربط while - مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s1-b-q3",
@@ -271,10 +319,14 @@
               "e": "The time marker 'over the last few months' connects past actions to the present, requiring the present perfect tense.",
               "s": "Present Perfect vs Simple Past Time Markers",
               "h": "Check for actions completed over a time duration stretching up to now.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Grammar: Present Perfect vs Simple Past",
-              "outcomeAr": "Students will distinguish between past actions with specific times and present perfect life experiences."
+              "outcomeAr": "Students will distinguish between past actions with specific times and present perfect life experiences.",
+              "unitId": "wsu-v8-s1-english-s1-u1",
+              "unitAr": "الوحدة الأولى: الأزمنة المضارعة والماضية",
+              "lessonId": "wsl-v8-s1-english-s1-u1-l3",
+              "bloomRationaleAr": "تطبيق المضارع التام مع فترة زمنية ممتدة - مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s1-b-q4",
@@ -289,10 +341,14 @@
               "e": "We use 'is going to' for near-future predictions based on observable evidence.",
               "s": "Future Forms will going to and Present Progressive",
               "h": "Examine the clear evidence present in the sky.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "صيغ المستقبل",
-              "outcomeAr": "التنبؤ بناء على أدلة"
+              "outcomeAr": "التنبؤ بناء على أدلة",
+              "unitId": "wsu-v8-s1-english-s1-u2",
+              "unitAr": "الوحدة الثانية: صيغ المستقبل والمبني للمجهول",
+              "lessonId": "wsl-v8-s1-english-s1-u2-l1",
+              "bloomRationaleAr": "تطبيق صيغة المستقبل بناء على أدلة مرئية - مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s1-b-q5",
@@ -307,10 +363,14 @@
               "e": "The simple past passive requires 'were' and the past participle for plural subjects.",
               "s": "Passive Voice Across Simple and Perfect Tenses",
               "h": "Determine the correct passive form for past actions.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "المبني للمجهول",
-              "outcomeAr": "تحويل الجمل إلى المبني للمجهول في الماضي"
+              "outcomeAr": "تحويل الجمل إلى المبني للمجهول في الماضي",
+              "unitId": "wsu-v8-s1-english-s1-u2",
+              "unitAr": "الوحدة الثانية: صيغ المستقبل والمبني للمجهول",
+              "lessonId": "wsl-v8-s1-english-s1-u2-l2",
+              "bloomRationaleAr": "تطبيق المبني للمجهول في زمن الماضي البسيط - مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s1-b-q6",
@@ -328,7 +388,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Grammar: Comparative Structures",
-              "outcomeAr": "Students will apply advanced comparative structures like 'the... the...'."
+              "outcomeAr": "Students will apply advanced comparative structures like 'the... the...'.",
+              "unitId": "wsu-v8-s1-english-s1-u3",
+              "unitAr": "الوحدة الثالثة: المقارنة وأفعل الإلزام",
+              "lessonId": "wsl-v8-s1-english-s1-u3-l1",
+              "bloomRationaleAr": "تطبيق نمط المقارنة المضاعفة - مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s1-b-q7",
@@ -343,10 +407,14 @@
               "e": "Strict rules and regulations in a workplace require the negative obligation modal 'must not'.",
               "s": "Modals of Advice Obligation and Deduction",
               "h": "Identify the modal that conveys absolute prohibition in workplace policies.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Grammar: Modals of Obligation and Prohibition",
-              "outcomeAr": "Students will use appropriate modals to express rules and prohibitions."
+              "outcomeAr": "Students will use appropriate modals to express rules and prohibitions.",
+              "unitId": "wsu-v8-s1-english-s1-u3",
+              "unitAr": "الوحدة الثالثة: المقارنة وأفعل الإلزام",
+              "lessonId": "wsl-v8-s1-english-s1-u3-l2",
+              "bloomRationaleAr": "فهم قاعدة الحظر والمنع في بيئة العمل - مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s1-b-q8",
@@ -362,9 +430,13 @@
               "s": "Prepositions + Gerund and Adjective + Infinitive",
               "h": "Check the word right before the blank; prepositions require gerunds.",
               "bloom": "apply",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Grammar: Prepositions with Gerunds",
-              "outcomeAr": "Students will use gerunds correctly after prepositions."
+              "outcomeAr": "Students will use gerunds correctly after prepositions.",
+              "unitId": "wsu-v8-s1-english-s1-u3",
+              "unitAr": "الوحدة الثالثة: المقارنة وأفعل الإلزام",
+              "lessonId": "wsl-v8-s1-english-s1-u3-l3",
+              "bloomRationaleAr": "استخدام اسم الفاعل بعد حرف الجر about - مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s1-b-q9",
@@ -379,10 +451,14 @@
               "e": "In business and technology contexts, failing to adapt leads to becoming outdated, known as obsolescence.",
               "s": "Global Change Careers and Technology Vocabulary",
               "h": "Think about what happens to businesses that fail to keep pace with modern digital changes.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "Vocabulary: Technology and Careers",
-              "outcomeAr": "Students will use advanced vocabulary related to modern career and technology changes."
+              "outcomeAr": "Students will use advanced vocabulary related to modern career and technology changes.",
+              "unitId": "wsu-v8-s1-english-s1-u4",
+              "unitAr": "الوحدة الرابعة: المفردات والالقراءة الأكاديمية",
+              "lessonId": "wsl-v8-s1-english-s1-u4-l1",
+              "bloomRationaleAr": "فهم مصطلح التقادم المهني والتكنولوجي - مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s1-b-q10",
@@ -398,10 +474,51 @@
               "s": "Short Academic Reading Main Idea and Detail",
               "h": "Match the text's mention of carbon emissions with the correct option.",
               "bloom": "analyze",
-              "difficulty": "hard",
+              "difficulty": "medium",
               "lessonAr": "Reading: Academic Main Idea",
-              "outcomeAr": "Students will analyze short academic texts to extract main ideas and practical details."
+              "outcomeAr": "Students will analyze short academic texts to extract main ideas and practical details.",
+              "unitId": "wsu-v8-s1-english-s1-u4",
+              "unitAr": "الوحدة الرابعة: المفردات والالقراءة الأكاديمية",
+              "lessonId": "wsl-v8-s1-english-s1-u4-l2",
+              "bloomRationaleAr": "تحليل النص القرائي واستنتاج النتائج الأساسية - مستوى متوسط"
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-s1-english-s1-u1",
+          "unitAr": "الوحدة الأولى: الأزمنة المضارعة والماضية",
+          "lessonIds": [
+            "wsl-v8-s1-english-s1-u1-l1",
+            "wsl-v8-s1-english-s1-u1-l2",
+            "wsl-v8-s1-english-s1-u1-l3",
+            "wsl-v8-s1-english-s1-u1-l4"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s1-english-s1-u2",
+          "unitAr": "الوحدة الثانية: صيغ المستقبل والمبني للمجهول",
+          "lessonIds": [
+            "wsl-v8-s1-english-s1-u2-l1",
+            "wsl-v8-s1-english-s1-u2-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s1-english-s1-u3",
+          "unitAr": "الوحدة الثالثة: المقارنة وأفعل الإلزام",
+          "lessonIds": [
+            "wsl-v8-s1-english-s1-u3-l1",
+            "wsl-v8-s1-english-s1-u3-l2",
+            "wsl-v8-s1-english-s1-u3-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s1-english-s1-u4",
+          "unitAr": "الوحدة الرابعة: المفردات والالقراءة الأكاديمية",
+          "lessonIds": [
+            "wsl-v8-s1-english-s1-u4-l1",
+            "wsl-v8-s1-english-s1-u4-l2"
           ]
         }
       ]
@@ -432,10 +549,14 @@
               "e": "The first conditional uses the present simple in the if-clause and will plus base verb in the main clause for probable future events.",
               "s": "First and Second Conditionals Real vs Unreal",
               "h": "Think about realistic future possibilities using the present simple and future modal.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "First and Second Conditionals",
-              "outcomeAr": "Identify correct verb forms in real conditional sentences."
+              "outcomeAr": "Identify correct verb forms in real conditional sentences.",
+              "unitId": "wsu-v8-s1-english-s2-u1",
+              "unitAr": "Unit 1: Conditionals and Wishes",
+              "lessonId": "wsl-v8-s1-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة الشرط الأول في تكوين جملة مستقبلية محتملة — مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s2-a-q2",
@@ -450,10 +571,14 @@
               "e": "When expressing a present wish that contradicts current reality, the past simple tense is required after the verb wish.",
               "s": "Wish + Past Simple and Could for Present Wishes",
               "h": "Remember that wishes about present states use a past tense form.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Wishes for the Present",
-              "outcomeAr": "Apply past simple tense to express present wishes."
+              "outcomeAr": "Apply past simple tense to express present wishes.",
+              "unitId": "wsu-v8-s1-english-s2-u1",
+              "unitAr": "Unit 1: Conditionals and Wishes",
+              "lessonId": "wsl-v8-s1-english-s2-u1-l2",
+              "bloomRationaleAr": "تطبيق قاعدة التمني في الحاضر باستخدام الماضي البسيط — مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s2-a-q3",
@@ -469,9 +594,13 @@
               "s": "Countable Uncountable Quantifiers and Articles Review",
               "h": "Consider whether the following noun is countable plural or uncountable.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Quantifiers and Countable Nouns",
-              "outcomeAr": "Select appropriate quantifiers for countable plural nouns."
+              "outcomeAr": "Select appropriate quantifiers for countable plural nouns.",
+              "unitId": "wsu-v8-s1-english-s2-u2",
+              "unitAr": "Unit 2: Quantifiers, Clauses and Relative Pronouns",
+              "lessonId": "wsl-v8-s1-english-s2-u2-l1",
+              "bloomRationaleAr": "فهم واختيار محدد الكمية المناسب للأسماء المعدودة — مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s2-a-q4",
@@ -487,9 +616,13 @@
               "s": "Adverb Clauses of Time Reason and Contrast",
               "h": "Look for a conjunction that indicates two actions happening at the exact same time.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Adverb Clauses of Time",
-              "outcomeAr": "Distinguish among adverb clauses of time, reason, and contrast."
+              "outcomeAr": "Distinguish among adverb clauses of time, reason, and contrast.",
+              "unitId": "wsu-v8-s1-english-s2-u2",
+              "unitAr": "Unit 2: Quantifiers, Clauses and Relative Pronouns",
+              "lessonId": "wsl-v8-s1-english-s2-u2-l2",
+              "bloomRationaleAr": "فهم أدوات الربط الزمنية للتعبير عن الأفعال المتزامنة — مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s2-a-q5",
@@ -504,10 +637,14 @@
               "e": "The relative pronoun who is used as the subject of the relative clause to refer to a person.",
               "s": "Subject and Object Relative Clauses who whom whose which",
               "h": "Identify whether the missing word refers to a person acting as the subject.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Subject and Object Relative Clauses",
-              "outcomeAr": "Use relative pronouns correctly for people and things."
+              "outcomeAr": "Use relative pronouns correctly for people and things.",
+              "unitId": "wsu-v8-s1-english-s2-u2",
+              "unitAr": "Unit 2: Quantifiers, Clauses and Relative Pronouns",
+              "lessonId": "wsl-v8-s1-english-s2-u2-l3",
+              "bloomRationaleAr": "تطبيق ضمير الوصل الصحيح للفاعل العاقل — مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s2-a-q6",
@@ -525,7 +662,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Reported Speech Statements",
-              "outcomeAr": "Convert direct statements into reported speech with correct backshift."
+              "outcomeAr": "Convert direct statements into reported speech with correct backshift.",
+              "unitId": "wsu-v8-s1-english-s2-u3",
+              "unitAr": "Unit 3: Reported Speech and Tag Questions",
+              "lessonId": "wsl-v8-s1-english-s2-u3-l1",
+              "bloomRationaleAr": "تطبيق قاعدة تحويل الأزمان في الكلام المنقول — مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s2-a-q7",
@@ -543,7 +684,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Tag Questions",
-              "outcomeAr": "Form correct tag questions based on sentence polarity and tense."
+              "outcomeAr": "Form correct tag questions based on sentence polarity and tense.",
+              "unitId": "wsu-v8-s1-english-s2-u3",
+              "unitAr": "Unit 3: Reported Speech and Tag Questions",
+              "lessonId": "wsl-v8-s1-english-s2-u3-l2",
+              "bloomRationaleAr": "تطبيق تكوين الأسئلة الذيلية مع الأفعال الماضية — مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s2-a-q8",
@@ -561,7 +706,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Causative Verbs",
-              "outcomeAr": "Use causative structures accurately to describe services performed."
+              "outcomeAr": "Use causative structures accurately to describe services performed.",
+              "unitId": "wsu-v8-s1-english-s2-u4",
+              "unitAr": "Unit 4: Causative Verbs, Vocabulary and Critical Reading",
+              "lessonId": "wsl-v8-s1-english-s2-u4-l1",
+              "bloomRationaleAr": "تطبيق بنية الأفعال السببية والتصريف الثالث — مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s2-a-q9",
@@ -576,10 +725,14 @@
               "e": "Digital fatigue is the correct vocabulary term describing the mental and physical exhaustion caused by prolonged screen time.",
               "s": "Environment Health and Social Media Vocabulary",
               "h": "Analyze the context regarding screens and mental health.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Modern Technology and Health Vocabulary",
-              "outcomeAr": "Interpret advanced thematic vocabulary related to technology and well-being."
+              "outcomeAr": "Interpret advanced thematic vocabulary related to technology and well-being.",
+              "unitId": "wsu-v8-s1-english-s2-u4",
+              "unitAr": "Unit 4: Causative Verbs, Vocabulary and Critical Reading",
+              "lessonId": "wsl-v8-s1-english-s2-u4-l2",
+              "bloomRationaleAr": "استرجاع مصطلحات المفردات المتعلقة بالتكنولوجيا والصحة — مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s2-a-q10",
@@ -597,7 +750,11 @@
               "bloom": "analyze",
               "difficulty": "hard",
               "lessonAr": "Critical Reading and Inference",
-              "outcomeAr": "Draw accurate logical inferences from informational texts."
+              "outcomeAr": "Draw accurate logical inferences from informational texts.",
+              "unitId": "wsu-v8-s1-english-s2-u4",
+              "unitAr": "Unit 4: Causative Verbs, Vocabulary and Critical Reading",
+              "lessonId": "wsl-v8-s1-english-s2-u4-l3",
+              "bloomRationaleAr": "تحليل النص واستنتاج المعنى العام للأنماط الحياتية — مستوى صعب"
             }
           ]
         },
@@ -623,10 +780,14 @@
               "e": "The second conditional uses the past simple in the if-clause and would plus base verb in the main clause for hypothetical scenarios.",
               "s": "First and Second Conditionals Real vs Unreal",
               "h": "Check for hypothetical or unlikely present and future situations requiring would.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "First and Second Conditionals",
-              "outcomeAr": "Identify correct verb forms in hypothetical conditional sentences."
+              "outcomeAr": "Identify correct verb forms in hypothetical conditional sentences.",
+              "unitId": "wsu-v8-s1-english-s2-u1",
+              "unitAr": "Unit 1: Conditionals and Wishes",
+              "lessonId": "wsl-v8-s1-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة الشرط الثاني في المواقف الافتراضية — مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s2-b-q2",
@@ -641,10 +802,14 @@
               "e": "We use the past simple tense after 'wish' to express a desire for a present situation to be different. 'Rented' is the correct past simple form for the present wish.",
               "s": "Wish + Past Simple and Could for Present Wishes",
               "h": "Think about which verb tense follows 'wish' to express a present unreal situation.",
-              "bloom": "remember",
-              "difficulty": "easy",
-              "lessonAr": "التمني في الحاضر باستخدام Wish والماضي البسيط",
-              "outcomeAr": "القدرة على التعبير عن الأمنيات المتعلقة بالحاضر باستخدام الماضي البسيط"
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Wishes for the Present",
+              "outcomeAr": "القدرة على التعبير عن الأمنيات المتعلقة بالحاضر باستخدام الماضي البسيط",
+              "unitId": "wsu-v8-s1-english-s2-u1",
+              "unitAr": "Unit 1: Conditionals and Wishes",
+              "lessonId": "wsl-v8-s1-english-s2-u1-l2",
+              "bloomRationaleAr": "تطبيق صيغة التمني في الحاضر بالماضي البسيط — مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s2-b-q3",
@@ -660,9 +825,13 @@
               "s": "Countable Uncountable Quantifiers and Articles Review",
               "h": "Consider whether the noun following the blank is countable or uncountable.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Quantifiers with Countable and Uncountable Nouns",
-              "outcomeAr": "استخدام محددات الكمية بشكل صحيح"
+              "outcomeAr": "استخدام محددات الكمية بشكل صحيح",
+              "unitId": "wsu-v8-s1-english-s2-u2",
+              "unitAr": "Unit 2: Quantifiers, Clauses and Relative Pronouns",
+              "lessonId": "wsl-v8-s1-english-s2-u2-l4",
+              "bloomRationaleAr": "فهم استخدام محددات الكمية مع الأسماء غير المعدودة — مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s2-b-q4",
@@ -678,9 +847,13 @@
               "s": "Adverb Clauses of Time Reason and Contrast",
               "h": "Look for a conjunction that introduces a reason or cause.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Adverb Clauses of Reason",
-              "outcomeAr": "Distinguish among adverb clauses of time, reason, and contrast."
+              "outcomeAr": "Distinguish among adverb clauses of time, reason, and contrast.",
+              "unitId": "wsu-v8-s1-english-s2-u2",
+              "unitAr": "Unit 2: Quantifiers, Clauses and Relative Pronouns",
+              "lessonId": "wsl-v8-s1-english-s2-u2-l5",
+              "bloomRationaleAr": "فهم أدوات ربط السببية لتوضيح الأسباب — مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s2-b-q5",
@@ -695,10 +868,14 @@
               "e": "The relative pronoun which is used to refer to things and non-human subjects in relative clauses.",
               "s": "Subject and Object Relative Clauses who whom whose which",
               "h": "Identify whether the relative pronoun refers to an inanimate object or building.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Subject and Object Relative Clauses",
-              "outcomeAr": "Use relative pronouns correctly for things and inanimate objects."
+              "outcomeAr": "Use relative pronouns correctly for things and inanimate objects.",
+              "unitId": "wsu-v8-s1-english-s2-u2",
+              "unitAr": "Unit 2: Quantifiers, Clauses and Relative Pronouns",
+              "lessonId": "wsl-v8-s1-english-s2-u2-l3",
+              "bloomRationaleAr": "تطبيق ضمير الوصل المناسب لغير العاقل — مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s2-b-q6",
@@ -716,7 +893,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Reported Speech Statements",
-              "outcomeAr": "تحويل الجمل الخبرية إلى الكلام المنقول"
+              "outcomeAr": "تحويل الجمل الخبرية إلى الكلام المنقول",
+              "unitId": "wsu-v8-s1-english-s2-u3",
+              "unitAr": "Unit 3: Reported Speech and Tag Questions",
+              "lessonId": "wsl-v8-s1-english-s2-u3-l1",
+              "bloomRationaleAr": "تطبيق قاعدة تحويل الماضي البسيط إلى الماضي التام في الكلام المنقول — مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s2-b-q7",
@@ -734,7 +915,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Tag Questions",
-              "outcomeAr": "Form correct tag questions for negative statements."
+              "outcomeAr": "Form correct tag questions for negative statements.",
+              "unitId": "wsu-v8-s1-english-s2-u3",
+              "unitAr": "Unit 3: Reported Speech and Tag Questions",
+              "lessonId": "wsl-v8-s1-english-s2-u3-l2",
+              "bloomRationaleAr": "تطبيق تكوين الأسئلة الذيلية المثبتة مع الجمل المنفية — مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s2-b-q8",
@@ -752,7 +937,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Causative Verbs",
-              "outcomeAr": "Use causative structures accurately to describe completed tasks."
+              "outcomeAr": "Use causative structures accurately to describe completed tasks.",
+              "unitId": "wsu-v8-s1-english-s2-u4",
+              "unitAr": "Unit 4: Causative Verbs, Vocabulary and Critical Reading",
+              "lessonId": "wsl-v8-s1-english-s2-u4-l1",
+              "bloomRationaleAr": "تطبيق استخدام التصريف الثالث في بنية الأفعال السببية — مستوى متوسط"
             },
             {
               "id": "ws-s1-english-final-s2-b-q9",
@@ -767,10 +956,14 @@
               "e": "The verb 'curb' means to restrain or keep in check, which fits the context of stopping illegal dumping.",
               "s": "Environment Health and Social Media Vocabulary",
               "h": "Look for a verb that means to control or limit harmful activities.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Environment and Health Vocabulary",
-              "outcomeAr": "فهم واستخدام مفردات البيئة والصحة"
+              "outcomeAr": "فهم واستخدام مفردات البيئة والصحة",
+              "unitId": "wsu-v8-s1-english-s2-u4",
+              "unitAr": "Unit 4: Causative Verbs, Vocabulary and Critical Reading",
+              "lessonId": "wsl-v8-s1-english-s2-u4-l4",
+              "bloomRationaleAr": "استرجاع معاني مفردات البيئة والحد من المخلفات — مستوى سهل"
             },
             {
               "id": "ws-s1-english-final-s2-b-q10",
@@ -788,8 +981,52 @@
               "bloom": "analyze",
               "difficulty": "hard",
               "lessonAr": "Critical Reading and Cohesion",
-              "outcomeAr": "Synthesize key arguments and main ideas from informational texts."
+              "outcomeAr": "Synthesize key arguments and main ideas from informational texts.",
+              "unitId": "wsu-v8-s1-english-s2-u4",
+              "unitAr": "Unit 4: Causative Verbs, Vocabulary and Critical Reading",
+              "lessonId": "wsl-v8-s1-english-s2-u4-l5",
+              "bloomRationaleAr": "تحليل النص واستخلاص الفكرة الأساسية للتخطيط العمراني المستدام — مستوى صعب"
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-s1-english-s2-u1",
+          "unitAr": "Unit 1: Conditionals and Wishes",
+          "lessonIds": [
+            "wsl-v8-s1-english-s2-u1-l1",
+            "wsl-v8-s1-english-s2-u1-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s1-english-s2-u2",
+          "unitAr": "Unit 2: Quantifiers, Clauses and Relative Pronouns",
+          "lessonIds": [
+            "wsl-v8-s1-english-s2-u2-l1",
+            "wsl-v8-s1-english-s2-u2-l2",
+            "wsl-v8-s1-english-s2-u2-l3",
+            "wsl-v8-s1-english-s2-u2-l4",
+            "wsl-v8-s1-english-s2-u2-l5"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s1-english-s2-u3",
+          "unitAr": "Unit 3: Reported Speech and Tag Questions",
+          "lessonIds": [
+            "wsl-v8-s1-english-s2-u3-l1",
+            "wsl-v8-s1-english-s2-u3-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s1-english-s2-u4",
+          "unitAr": "Unit 4: Causative Verbs, Vocabulary and Critical Reading",
+          "lessonIds": [
+            "wsl-v8-s1-english-s2-u4-l1",
+            "wsl-v8-s1-english-s2-u4-l2",
+            "wsl-v8-s1-english-s2-u4-l3",
+            "wsl-v8-s1-english-s2-u4-l4",
+            "wsl-v8-s1-english-s2-u4-l5"
           ]
         }
       ]

@@ -47,7 +47,11 @@
               "bloom": "remember",
               "difficulty": "easy",
               "lessonAr": "Greetings",
-              "outcomeAr": "Student can use basic morning greetings."
+              "outcomeAr": "Student can use basic morning greetings.",
+              "unitId": "wsu-v8-p1-english-s1-u1",
+              "unitAr": "Unit 1: My Friends",
+              "lessonId": "wsl-v8-p1-english-s1-u1-l1",
+              "bloomRationaleAr": "استرجاع مباشر لعبارة التحية المناسبة عند اللقاء في الصباح - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-a-q2",
@@ -62,10 +66,14 @@
               "e": "My name is is the correct phrase used for self-introduction in English.",
               "s": "Introducing Yourself My name is",
               "h": "Choose the phrase that starts with My name.",
-              "bloom": "remember",
+              "bloom": "understand",
               "difficulty": "easy",
               "lessonAr": "Introducing Yourself",
-              "outcomeAr": "Student can introduce themselves correctly."
+              "outcomeAr": "Student can introduce themselves correctly.",
+              "unitId": "wsu-v8-p1-english-s1-u1",
+              "unitAr": "Unit 1: My Friends",
+              "lessonId": "wsl-v8-p1-english-s1-u1-l2",
+              "bloomRationaleAr": "فهم السياق الاجتماعي لاختيار الجملة المناسبة للتعريف بالنفس - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-a-q3",
@@ -80,10 +88,14 @@
               "e": "Letter A is the correct initial letter for the word apple.",
               "s": "English Alphabet Letters and Initial Sounds",
               "h": "Look for the very first letter of the alphabet.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Alphabet",
-              "outcomeAr": "Student can identify initial letter sounds."
+              "outcomeAr": "Student can identify initial letter sounds.",
+              "unitId": "wsu-v8-p1-english-s1-u1",
+              "unitAr": "Unit 1: My Friends",
+              "lessonId": "wsl-v8-p1-english-s1-u1-l3",
+              "bloomRationaleAr": "تذكر الحرف الأول المرتبط بكلمة شائعة (apple) - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-a-q4",
@@ -98,10 +110,14 @@
               "e": "Red is the natural color of a ripe tomato.",
               "s": "Primary Colors Red Blue Yellow Green",
               "h": "Think of the bright color of strawberries and stop signs.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Colors",
-              "outcomeAr": "Student can identify primary colors."
+              "outcomeAr": "Student can identify primary colors.",
+              "unitId": "wsu-v8-p1-english-s1-u5",
+              "unitAr": "Unit 5: What's This? What Are These?",
+              "lessonId": "wsl-v8-p1-english-s1-u5-l1",
+              "bloomRationaleAr": "استرجاع اسم اللون المرتبط بفاكهة معروفة (الطماطم) - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-a-q5",
@@ -116,10 +132,14 @@
               "e": "Counting up to 5 gives the total of five books.",
               "s": "Numbers 1 to 10 Counting Objects",
               "h": "Count the listed numbers carefully from one to five.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "apply",
+              "difficulty": "easy",
               "lessonAr": "Numbers",
-              "outcomeAr": "Student can count numbers from 1 to 5."
+              "outcomeAr": "Student can count numbers from 1 to 5.",
+              "unitId": "wsu-v8-p1-english-s1-u4",
+              "unitAr": "Unit 4: How Old Are You?",
+              "lessonId": "wsl-v8-p1-english-s1-u4-l1",
+              "bloomRationaleAr": "تطبيق مهارة العد البسيط للأشياء حتى الرقم 5 - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-a-q6",
@@ -134,10 +154,14 @@
               "e": "A pen is the standard classroom tool used for writing.",
               "s": "Classroom Objects Pen Book Bag Desk",
               "h": "What instrument do we use for writing on paper?",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Classroom Objects",
-              "outcomeAr": "Student can identify basic classroom objects."
+              "outcomeAr": "Student can identify basic classroom objects.",
+              "unitId": "wsu-v8-p1-english-s1-u5",
+              "unitAr": "Unit 5: What's This? What Are These?",
+              "lessonId": "wsl-v8-p1-english-s1-u5-l2",
+              "bloomRationaleAr": "الربط بين الأداة المدرسية ووظيفتها (الكتابة) - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-a-q7",
@@ -152,10 +176,14 @@
               "e": "Stand up is the correct classroom command for getting to your feet.",
               "s": "Simple Classroom Commands Stand up Sit down",
               "h": "Which command tells you to get up from your seat?",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Classroom Commands",
-              "outcomeAr": "Student can follow basic classroom commands."
+              "outcomeAr": "Student can follow basic classroom commands.",
+              "unitId": "wsu-v8-p1-english-s1-u1",
+              "unitAr": "Unit 1: My Friends",
+              "lessonId": "wsl-v8-p1-english-s1-u1-l4",
+              "bloomRationaleAr": "فهم التعليمات الصفية والربط بين الفعل (الوقوف) والأمر المناسب - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-a-q8",
@@ -170,10 +198,14 @@
               "e": "Dad is the correct family word for a male parent.",
               "s": "Family Words Mom Dad Brother Sister",
               "h": "Think of the male head of the family.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Family",
-              "outcomeAr": "Student can identify basic family vocabulary."
+              "outcomeAr": "Student can identify basic family vocabulary.",
+              "unitId": "wsu-v8-p1-english-s1-u3",
+              "unitAr": "Unit 3: My Family",
+              "lessonId": "wsl-v8-p1-english-s1-u3-l1",
+              "bloomRationaleAr": "تذكر المسمى الصحيح لفرد من أفراد العائلة (الأب) - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-a-q9",
@@ -188,10 +220,14 @@
               "e": "Please give water includes the polite word required for requests.",
               "s": "Polite Words Please and Thank you",
               "h": "Look for the phrase containing the polite word please.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "Polite Words",
-              "outcomeAr": "Student can use polite words in requests."
+              "outcomeAr": "Student can use polite words in requests.",
+              "unitId": "wsu-v8-p1-english-s1-u1",
+              "unitAr": "Unit 1: My Friends",
+              "lessonId": "wsl-v8-p1-english-s1-u1-l5",
+              "bloomRationaleAr": "تمييز الأسلوب المهذب في الطلب من بين خيارات متعددة - مستوى متوسط"
             },
             {
               "id": "ws-p1-english-final-s1-a-q10",
@@ -206,10 +242,14 @@
               "e": "A blue reading book matches both the color blue and the object book.",
               "s": "Matching Simple Picture Words and Short Phrases",
               "h": "Match the key color and object from the phrase.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "Reading Matching",
-              "outcomeAr": "Student can match phrases to picture descriptions."
+              "outcomeAr": "Student can match phrases to picture descriptions.",
+              "unitId": "wsu-v8-p1-english-s1-u5",
+              "unitAr": "Unit 5: What's This? What Are These?",
+              "lessonId": "wsl-v8-p1-english-s1-u5-l3",
+              "bloomRationaleAr": "تحليل جملة بسيطة والربط بين اللون والشيء الموصوف - مستوى متوسط"
             }
           ]
         },
@@ -238,7 +278,11 @@
               "bloom": "remember",
               "difficulty": "easy",
               "lessonAr": "Greetings",
-              "outcomeAr": "Student can use basic farewells."
+              "outcomeAr": "Student can use basic farewells.",
+              "unitId": "wsu-v8-p1-english-s1-u1",
+              "unitAr": "Unit 1: My Friends",
+              "lessonId": "wsl-v8-p1-english-s1-u1-l1",
+              "bloomRationaleAr": "تذكر عبارة الوداع المناسبة عند المغادرة - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-b-q2",
@@ -253,10 +297,14 @@
               "e": "My name is Ali correctly states his personal identity.",
               "s": "Introducing Yourself My name is",
               "h": "Look for the sentence starting with My name is.",
-              "bloom": "remember",
+              "bloom": "understand",
               "difficulty": "easy",
               "lessonAr": "Introducing Yourself",
-              "outcomeAr": "Student can introduce themselves correctly."
+              "outcomeAr": "Student can introduce themselves correctly.",
+              "unitId": "wsu-v8-p1-english-s1-u1",
+              "unitAr": "Unit 1: My Friends",
+              "lessonId": "wsl-v8-p1-english-s1-u1-l2",
+              "bloomRationaleAr": "اختيار الصيغة الصحيحة للتعريف بالاسم في سياق مدرسي - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-b-q3",
@@ -271,10 +319,14 @@
               "e": "Letter B is the correct starting letter for ball.",
               "s": "English Alphabet Letters and Initial Sounds",
               "h": "Find the second letter of the alphabet.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Alphabet",
-              "outcomeAr": "Student can identify initial letter sounds."
+              "outcomeAr": "Student can identify initial letter sounds.",
+              "unitId": "wsu-v8-p1-english-s1-u1",
+              "unitAr": "Unit 1: My Friends",
+              "lessonId": "wsl-v8-p1-english-s1-u1-l3",
+              "bloomRationaleAr": "تذكر الحرف الأول المرتبط بكلمة (ball) - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-b-q4",
@@ -289,10 +341,14 @@
               "e": "Green is the standard color of natural plant leaves.",
               "s": "Primary Colors Red Blue Yellow Green",
               "h": "Think of the color of grass and trees.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Colors",
-              "outcomeAr": "Student can identify primary colors."
+              "outcomeAr": "Student can identify primary colors.",
+              "unitId": "wsu-v8-p1-english-s1-u5",
+              "unitAr": "Unit 5: What's This? What Are These?",
+              "lessonId": "wsl-v8-p1-english-s1-u5-l1",
+              "bloomRationaleAr": "تذكر اللون المرتبط بأوراق النباتات الطبيعية - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-b-q5",
@@ -307,10 +363,14 @@
               "e": "Counting up to 6 yields a total of six pencils.",
               "s": "Numbers 1 to 10 Counting Objects",
               "h": "Add up the items counted to reach six.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "apply",
+              "difficulty": "easy",
               "lessonAr": "Numbers",
-              "outcomeAr": "Student can count numbers up to 6."
+              "outcomeAr": "Student can count numbers up to 6.",
+              "unitId": "wsu-v8-p1-english-s1-u4",
+              "unitAr": "Unit 4: How Old Are You?",
+              "lessonId": "wsl-v8-p1-english-s1-u4-l1",
+              "bloomRationaleAr": "تطبيق مهارة العد التسلسلي حتى الرقم 6 - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-b-q6",
@@ -325,10 +385,14 @@
               "e": "A bag is used by students to transport school supplies.",
               "s": "Classroom Objects Pen Book Bag Desk",
               "h": "What do students wear on their backs to carry items?",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Classroom Objects",
-              "outcomeAr": "Student can identify basic classroom objects."
+              "outcomeAr": "Student can identify basic classroom objects.",
+              "unitId": "wsu-v8-p1-english-s1-u5",
+              "unitAr": "Unit 5: What's This? What Are These?",
+              "lessonId": "wsl-v8-p1-english-s1-u5-l2",
+              "bloomRationaleAr": "فهم الغرض من الحقيبة المدرسية كأداة لحمل الأدوات - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-b-q7",
@@ -343,10 +407,14 @@
               "e": "Sit down is the correct classroom command for resting in a seat.",
               "s": "Simple Classroom Commands Stand up Sit down",
               "h": "Which command tells you to take your seat?",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Classroom Commands",
-              "outcomeAr": "Student can follow basic classroom commands."
+              "outcomeAr": "Student can follow basic classroom commands.",
+              "unitId": "wsu-v8-p1-english-s1-u1",
+              "unitAr": "Unit 1: My Friends",
+              "lessonId": "wsl-v8-p1-english-s1-u1-l4",
+              "bloomRationaleAr": "الربط بين الجلوس والأمر الصفي المناسب - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-b-q8",
@@ -361,10 +429,14 @@
               "e": "Mom is the correct family term for a female parent.",
               "s": "Family Words Mom Dad Brother Sister",
               "h": "Think of the female head of the family.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Family",
-              "outcomeAr": "Student can identify basic family vocabulary."
+              "outcomeAr": "Student can identify basic family vocabulary.",
+              "unitId": "wsu-v8-p1-english-s1-u3",
+              "unitAr": "Unit 3: My Family",
+              "lessonId": "wsl-v8-p1-english-s1-u3-l1",
+              "bloomRationaleAr": "تذكر المسمى الصحيح للأم في سياق العائلة - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-b-q9",
@@ -379,10 +451,14 @@
               "e": "Thank you so much expresses polite gratitude for a gift.",
               "s": "Polite Words Please and Thank you",
               "h": "Look for the phrase showing appreciation.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Polite Words",
-              "outcomeAr": "Student can use polite expressions of gratitude."
+              "outcomeAr": "Student can use polite expressions of gratitude.",
+              "unitId": "wsu-v8-p1-english-s1-u1",
+              "unitAr": "Unit 1: My Friends",
+              "lessonId": "wsl-v8-p1-english-s1-u1-l5",
+              "bloomRationaleAr": "فهم الموقف الاجتماعي واختيار عبارة الشكر المناسبة - مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s1-b-q10",
@@ -397,11 +473,51 @@
               "e": "A red writing pen matches the color red and object pen in the phrase.",
               "s": "Matching Simple Picture Words and Short Phrases",
               "h": "Match the specific color and object mentioned.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "Reading Matching",
-              "outcomeAr": "Student can match phrases to picture descriptions."
+              "outcomeAr": "Student can match phrases to picture descriptions.",
+              "unitId": "wsu-v8-p1-english-s1-u5",
+              "unitAr": "Unit 5: What's This? What Are These?",
+              "lessonId": "wsl-v8-p1-english-s1-u5-l3",
+              "bloomRationaleAr": "تحليل جملة قصيرة ومطابقتها مع الوصف الصحيح (اللون والشيء) - مستوى متوسط"
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-p1-english-s1-u1",
+          "unitAr": "Unit 1: My Friends",
+          "lessonIds": [
+            "wsl-v8-p1-english-s1-u1-l1",
+            "wsl-v8-p1-english-s1-u1-l2",
+            "wsl-v8-p1-english-s1-u1-l3",
+            "wsl-v8-p1-english-s1-u1-l4",
+            "wsl-v8-p1-english-s1-u1-l5"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p1-english-s1-u3",
+          "unitAr": "Unit 3: My Family",
+          "lessonIds": [
+            "wsl-v8-p1-english-s1-u3-l1"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p1-english-s1-u4",
+          "unitAr": "Unit 4: How Old Are You?",
+          "lessonIds": [
+            "wsl-v8-p1-english-s1-u4-l1"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p1-english-s1-u5",
+          "unitAr": "Unit 5: What's This? What Are These?",
+          "lessonIds": [
+            "wsl-v8-p1-english-s1-u5-l1",
+            "wsl-v8-p1-english-s1-u5-l2",
+            "wsl-v8-p1-english-s1-u5-l3"
           ]
         }
       ]
@@ -434,8 +550,12 @@
               "h": "Think about the part of your body that wears a cap or a hat.",
               "bloom": "remember",
               "difficulty": "easy",
-              "lessonAr": "Parts of the Body",
-              "outcomeAr": "Identify and name main human body parts correctly."
+              "lessonAr": "أجزاء الجسم",
+              "outcomeAr": "Identify and name main human body parts correctly.",
+              "unitId": "wsu-v8-p1-english-s2-u1",
+              "unitAr": "الوحدة الأولى: أجزاء الجسم (Body Parts)",
+              "lessonId": "wsl-v8-p1-english-s2-u1-l1",
+              "bloomRationaleAr": "استرجاع مباشر لمفردات أجزاء الجسم الأساسية (الرأس) بناءً على الوصف — مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s2-a-q2",
@@ -450,10 +570,14 @@
               "e": "A fish is an aquatic animal that lives in water, breathes with gills, and swims using fins.",
               "s": "Common Animals Cat Dog Bird Fish",
               "h": "This animal lives in water and does not walk on land.",
-              "bloom": "remember",
+              "bloom": "understand",
               "difficulty": "easy",
-              "lessonAr": "Common Animals",
-              "outcomeAr": "Recognize and name common animals based on simple traits."
+              "lessonAr": "الحيوانات الشائعة",
+              "outcomeAr": "Recognize and name common animals based on simple traits.",
+              "unitId": "wsu-v8-p1-english-s2-u2",
+              "unitAr": "الوحدة الثانية: الحيوانات (Animals)",
+              "lessonId": "wsl-v8-p1-english-s2-u2-l1",
+              "bloomRationaleAr": "تصنيف الحيوان بناءً على خصائص معينة (السباحة والزعانف) — مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s2-a-q3",
@@ -469,9 +593,13 @@
               "s": "Basic Food and Drinks Apple Milk Bread Water",
               "h": "It is a white liquid that helps build strong bones.",
               "bloom": "understand",
-              "difficulty": "medium",
-              "lessonAr": "Basic Food and Drinks",
-              "outcomeAr": "Identify common food and drink items from contextual descriptions."
+              "difficulty": "easy",
+              "lessonAr": "الأطعمة والمشروبات الأساسية",
+              "outcomeAr": "Identify common food and drink items from contextual descriptions.",
+              "unitId": "wsu-v8-p1-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: الطعام والشراب (Food and Drinks)",
+              "lessonId": "wsl-v8-p1-english-s2-u3-l1",
+              "bloomRationaleAr": "تحديد نوع المشروب من خلال الوصف (أبيض، بارد) — مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s2-a-q4",
@@ -487,9 +615,13 @@
               "s": "Favorite Toys Ball Car Doll Kite",
               "h": "It is round and bounces when you drop it on the floor.",
               "bloom": "understand",
-              "difficulty": "medium",
-              "lessonAr": "Favorite Toys",
-              "outcomeAr": "Match favorite toys with their typical physical actions."
+              "difficulty": "easy",
+              "lessonAr": "الألعاب المفضلة",
+              "outcomeAr": "Match favorite toys with their typical physical actions.",
+              "unitId": "wsu-v8-p1-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: الألعاب والأشكال (Toys and Shapes)",
+              "lessonId": "wsl-v8-p1-english-s2-u4-l1",
+              "bloomRationaleAr": "الربط بين الفعل (الركل) والشيء المستخدم (الكرة) — مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s2-a-q5",
@@ -505,9 +637,13 @@
               "s": "Simple Adjectives Big Small Happy Sad",
               "h": "The opposite of small is used for giant animals like elephants.",
               "bloom": "understand",
-              "difficulty": "medium",
-              "lessonAr": "Simple Adjectives",
-              "outcomeAr": "Use basic descriptive adjectives to characterize objects or animals."
+              "difficulty": "easy",
+              "lessonAr": "الصفات البسيطة",
+              "outcomeAr": "Use basic descriptive adjectives to characterize objects or animals.",
+              "unitId": "wsu-v8-p1-english-s2-u5",
+              "unitAr": "الوحدة الخامسة: الصفات والقواعد البسيطة (Adjectives and Grammar)",
+              "lessonId": "wsl-v8-p1-english-s2-u5-l1",
+              "bloomRationaleAr": "استخدام صفة المقارنة المناسبة لوصف الحجم (كبير) — مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s2-a-q6",
@@ -524,8 +660,12 @@
               "h": "Use the singular third-person subject form for one animal.",
               "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "Verb To Be",
-              "outcomeAr": "Apply the correct form of the verb to be with singular nouns."
+              "lessonAr": "فعل الكينونة (Verb To Be)",
+              "outcomeAr": "Apply the correct form of the verb to be with singular nouns.",
+              "unitId": "wsu-v8-p1-english-s2-u5",
+              "unitAr": "الوحدة الخامسة: الصفات والقواعد البسيطة (Adjectives and Grammar)",
+              "lessonId": "wsl-v8-p1-english-s2-u5-l2",
+              "bloomRationaleAr": "تطبيق قاعدة الضمير المفرد لغير العاقل مع فعل الكينونة المناسب — مستوى متوسط"
             },
             {
               "id": "ws-p1-english-final-s2-a-q7",
@@ -542,8 +682,12 @@
               "h": "Match the negative response with the singular pronoun used in the question.",
               "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "Yes and No Simple Questions",
-              "outcomeAr": "Formulate correct short negative answers to simple questions."
+              "lessonAr": "الأسئلة البسيطة بنعم ولا",
+              "outcomeAr": "Formulate correct short negative answers to simple questions.",
+              "unitId": "wsu-v8-p1-english-s2-u5",
+              "unitAr": "الوحدة الخامسة: الصفات والقواعد البسيطة (Adjectives and Grammar)",
+              "lessonId": "wsl-v8-p1-english-s2-u5-l3",
+              "bloomRationaleAr": "تطبيق صيغة النفي الصحيحة للمفرد في سياق حواري — مستوى متوسط"
             },
             {
               "id": "ws-p1-english-final-s2-a-q8",
@@ -560,8 +704,12 @@
               "h": "Use the first person subject with a verb indicating possession.",
               "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "I like and I have Simple Statements",
-              "outcomeAr": "Construct simple affirmative statements of personal possession."
+              "lessonAr": "جمل الملكية البسيطة",
+              "outcomeAr": "Construct simple affirmative statements of personal possession.",
+              "unitId": "wsu-v8-p1-english-s2-u5",
+              "unitAr": "الوحدة الخامسة: الصفات والقواعد البسيطة (Adjectives and Grammar)",
+              "lessonId": "wsl-v8-p1-english-s2-u5-l4",
+              "bloomRationaleAr": "اختيار صيغة الملكية الصحيحة للتعبير عن امتلاك حيوان أليف — مستوى متوسط"
             },
             {
               "id": "ws-p1-english-final-s2-a-q9",
@@ -576,10 +724,14 @@
               "e": "A square has four equal sides and four square corners.",
               "s": "Simple Shapes Circle Square Star Triangle",
               "h": "Count the equal sides and corners.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "الأشكال البسيطة",
-              "outcomeAr": "تمييز الأشكال الهندسية البسيطة وصفاتها"
+              "outcomeAr": "تمييز الأشكال الهندسية البسيطة وصفاتها",
+              "unitId": "wsu-v8-p1-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: الألعاب والأشكال (Toys and Shapes)",
+              "lessonId": "wsl-v8-p1-english-s2-u4-l2",
+              "bloomRationaleAr": "تحديد الشكل الهندسي (المربع) بناءً على خصائص الأضلاع والزوايا — مستوى متوسط"
             },
             {
               "id": "ws-p1-english-final-s2-a-q10",
@@ -597,7 +749,11 @@
               "bloom": "analyze",
               "difficulty": "hard",
               "lessonAr": "قراءة الجمل البسيطة",
-              "outcomeAr": "فهم الجمل القصيرة وتحليل مفرداتها"
+              "outcomeAr": "فهم الجمل القصيرة وتحليل مفرداتها",
+              "unitId": "wsu-v8-p1-english-s2-u5",
+              "unitAr": "الوحدة الخامسة: الصفات والقواعد البسيطة (Adjectives and Grammar)",
+              "lessonId": "wsl-v8-p1-english-s2-u5-l5",
+              "bloomRationaleAr": "تحليل مكونات الجملة للتمييز بين الاسم والصفة والفعل (كلمة الحركة) — مستوى صعب لطلاب أول ابتدائي"
             }
           ]
         },
@@ -625,8 +781,12 @@
               "h": "These are the body parts covered by shoes and socks.",
               "bloom": "remember",
               "difficulty": "easy",
-              "lessonAr": "Parts of the Body",
-              "outcomeAr": "Identify and name main human body parts correctly."
+              "lessonAr": "أجزاء الجسم",
+              "outcomeAr": "Identify and name main human body parts correctly.",
+              "unitId": "wsu-v8-p1-english-s2-u1",
+              "unitAr": "الوحدة الأولى: أجزاء الجسم (Body Parts)",
+              "lessonId": "wsl-v8-p1-english-s2-u1-l1",
+              "bloomRationaleAr": "استرجاع مفردات أجزاء الجسم (الأقدام) المرتبطة بالمشي والركل — مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s2-b-q2",
@@ -641,10 +801,14 @@
               "e": "A cat is a small domesticated carnivorous mammal that often meows and is kept as a pet.",
               "s": "Common Animals Cat Dog Bird Fish",
               "h": "This pet makes a meow sound and chases mice.",
-              "bloom": "remember",
+              "bloom": "understand",
               "difficulty": "easy",
-              "lessonAr": "Common Animals",
-              "outcomeAr": "Recognize and name common animals based on simple traits."
+              "lessonAr": "الحيوانات الشائعة",
+              "outcomeAr": "Recognize and name common animals based on simple traits.",
+              "unitId": "wsu-v8-p1-english-s2-u2",
+              "unitAr": "الوحدة الثانية: الحيوانات (Animals)",
+              "lessonId": "wsl-v8-p1-english-s2-u2-l1",
+              "bloomRationaleAr": "تحديد الحيوان من خلال الصوت (المواء) والوصف — مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s2-b-q3",
@@ -659,10 +823,14 @@
               "e": "An apple is a sweet, edible tree fruit with a crisp texture and red or green skin.",
               "s": "Basic Food and Drinks Apple Milk Bread Water",
               "h": "It is a crisp, round fruit that can be red or green.",
-              "bloom": "understand",
-              "difficulty": "medium",
-              "lessonAr": "Basic Food and Drinks",
-              "outcomeAr": "Identify common food and drink items from contextual descriptions."
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "الأطعمة والمشروبات الأساسية",
+              "outcomeAr": "Identify common food and drink items from contextual descriptions.",
+              "unitId": "wsu-v8-p1-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: الطعام والشراب (Food and Drinks)",
+              "lessonId": "wsl-v8-p1-english-s2-u3-l1",
+              "bloomRationaleAr": "استرجاع اسم الفاكهة بناءً على اللون والملمس (تفاحة) — مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s2-b-q4",
@@ -678,9 +846,13 @@
               "s": "Favorite Toys Ball Car Doll Kite",
               "h": "It flies in the sky on a long string when the wind blows.",
               "bloom": "understand",
-              "difficulty": "medium",
-              "lessonAr": "Favorite Toys",
-              "outcomeAr": "Match favorite toys with their typical physical actions."
+              "difficulty": "easy",
+              "lessonAr": "الألعاب المفضلة",
+              "outcomeAr": "Match favorite toys with their typical physical actions.",
+              "unitId": "wsu-v8-p1-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: الألعاب والأشكال (Toys and Shapes)",
+              "lessonId": "wsl-v8-p1-english-s2-u4-l1",
+              "bloomRationaleAr": "التعرف على اللعبة من خلال وصف طريقة اللعب (الطيران بخيط) — مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s2-b-q5",
@@ -696,9 +868,13 @@
               "s": "Simple Adjectives Big Small Happy Sad",
               "h": "This word describes someone who is smiling and feeling joyful.",
               "bloom": "understand",
-              "difficulty": "medium",
-              "lessonAr": "Simple Adjectives",
-              "outcomeAr": "Use basic descriptive adjectives to characterize objects or animals."
+              "difficulty": "easy",
+              "lessonAr": "الصفات البسيطة",
+              "outcomeAr": "Use basic descriptive adjectives to characterize objects or animals.",
+              "unitId": "wsu-v8-p1-english-s2-u5",
+              "unitAr": "الوحدة الخامسة: الصفات والقواعد البسيطة (Adjectives and Grammar)",
+              "lessonId": "wsl-v8-p1-english-s2-u5-l1",
+              "bloomRationaleAr": "تفسير الحالة الشعورية (الضحك) واختيار الصفة المناسبة (سعيد) — مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s2-b-q6",
@@ -715,8 +891,12 @@
               "h": "Select the singular subject pronoun and verb combination for a single object.",
               "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "Verb To Be",
-              "outcomeAr": "Apply the correct form of the verb to be with singular nouns."
+              "lessonAr": "فعل الكينونة (Verb To Be)",
+              "outcomeAr": "Apply the correct form of the verb to be with singular nouns.",
+              "unitId": "wsu-v8-p1-english-s2-u5",
+              "unitAr": "الوحدة الخامسة: الصفات والقواعد البسيطة (Adjectives and Grammar)",
+              "lessonId": "wsl-v8-p1-english-s2-u5-l2",
+              "bloomRationaleAr": "تطبيق قاعدة الضمير للمفرد غير العاقل في سياق وصف وسيلة نقل — مستوى متوسط"
             },
             {
               "id": "ws-p1-english-final-s2-b-q7",
@@ -733,8 +913,12 @@
               "h": "Read the first sentence carefully and pick the matching negative answer.",
               "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "أسئلة بـ هل البسيطة",
-              "outcomeAr": "الاجابة على الأسئلة بـ نعم أو لا"
+              "lessonAr": "الأسئلة البسيطة بنعم ولا",
+              "outcomeAr": "الاجابة على الأسئلة بـ نعم أو لا",
+              "unitId": "wsu-v8-p1-english-s2-u5",
+              "unitAr": "الوحدة الخامسة: الصفات والقواعد البسيطة (Adjectives and Grammar)",
+              "lessonId": "wsl-v8-p1-english-s2-u5-l3",
+              "bloomRationaleAr": "استخدام النفي والإثبات لتصحيح معلومة خاطئة عن حيوان — مستوى متوسط"
             },
             {
               "id": "ws-p1-english-final-s2-b-q8",
@@ -751,8 +935,12 @@
               "h": "Use the structure that expresses owning something.",
               "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "I like and I have Simple Statements",
-              "outcomeAr": "Construct simple affirmative statements of personal possession."
+              "lessonAr": "جمل الملكية البسيطة",
+              "outcomeAr": "Construct simple affirmative statements of personal possession.",
+              "unitId": "wsu-v8-p1-english-s2-u5",
+              "unitAr": "الوحدة الخامسة: الصفات والقواعد البسيطة (Adjectives and Grammar)",
+              "lessonId": "wsl-v8-p1-english-s2-u5-l4",
+              "bloomRationaleAr": "تطبيق صيغة الملكية للتعبير عن عرض لعبة جديدة — مستوى متوسط"
             },
             {
               "id": "ws-p1-english-final-s2-b-q9",
@@ -767,10 +955,14 @@
               "e": "A circle is a perfectly round two-dimensional geometric figure with every point equidistant from the center.",
               "s": "Simple Shapes Circle Square Star Triangle",
               "h": "This shape curves all the way around with zero straight edges or corners.",
-              "bloom": "analyze",
-              "difficulty": "hard",
-              "lessonAr": "Simple Shapes",
-              "outcomeAr": "Analyze geometric properties to identify simple shapes."
+              "bloom": "understand",
+              "difficulty": "easy",
+              "lessonAr": "الأشكال البسيطة",
+              "outcomeAr": "Analyze geometric properties to identify simple shapes.",
+              "unitId": "wsu-v8-p1-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: الألعاب والأشكال (Toys and Shapes)",
+              "lessonId": "wsl-v8-p1-english-s2-u4-l2",
+              "bloomRationaleAr": "التعرف على الشكل الدائري من خلال تشبيهه بأشياء واقعية (عملة) — مستوى سهل"
             },
             {
               "id": "ws-p1-english-final-s2-b-q10",
@@ -787,9 +979,55 @@
               "h": "Find the word that names the vehicle in the sentence.",
               "bloom": "analyze",
               "difficulty": "hard",
-              "lessonAr": "Short Simple Sentence Reading Comprehension",
-              "outcomeAr": "تحليل وفهم الجمل البسيطة القصيرة"
+              "lessonAr": "قراءة الجمل البسيطة",
+              "outcomeAr": "تحليل وفهم الجمل البسيطة القصيرة",
+              "unitId": "wsu-v8-p1-english-s2-u5",
+              "unitAr": "الوحدة الخامسة: الصفات والقواعد البسيطة (Adjectives and Grammar)",
+              "lessonId": "wsl-v8-p1-english-s2-u5-l5",
+              "bloomRationaleAr": "تحليل الجملة لتحديد الفاعل/الاسم الأساسي (cars) من بين الصفات والأفعال — مستوى صعب"
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-p1-english-s2-u1",
+          "unitAr": "الوحدة الأولى: أجزاء الجسم (Body Parts)",
+          "lessonIds": [
+            "wsl-v8-p1-english-s2-u1-l1"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p1-english-s2-u2",
+          "unitAr": "الوحدة الثانية: الحيوانات (Animals)",
+          "lessonIds": [
+            "wsl-v8-p1-english-s2-u2-l1"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p1-english-s2-u3",
+          "unitAr": "الوحدة الثالثة: الطعام والشراب (Food and Drinks)",
+          "lessonIds": [
+            "wsl-v8-p1-english-s2-u3-l1"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p1-english-s2-u4",
+          "unitAr": "الوحدة الرابعة: الألعاب والأشكال (Toys and Shapes)",
+          "lessonIds": [
+            "wsl-v8-p1-english-s2-u4-l1",
+            "wsl-v8-p1-english-s2-u4-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p1-english-s2-u5",
+          "unitAr": "الوحدة الخامسة: الصفات والقواعد البسيطة (Adjectives and Grammar)",
+          "lessonIds": [
+            "wsl-v8-p1-english-s2-u5-l1",
+            "wsl-v8-p1-english-s2-u5-l2",
+            "wsl-v8-p1-english-s2-u5-l3",
+            "wsl-v8-p1-english-s2-u5-l4",
+            "wsl-v8-p1-english-s2-u5-l5"
           ]
         }
       ]

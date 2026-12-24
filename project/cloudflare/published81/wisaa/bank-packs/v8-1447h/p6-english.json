@@ -44,10 +44,14 @@
               "e": "We use 'were playing' for an ongoing past action interrupted by another action.",
               "s": "Past Simple vs Past Continuous with when and while",
               "h": "Choose the past continuous tense for plural subjects.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Past Simple vs Past Continuous with when and while",
-              "outcomeAr": "تمييز واستخدام الماضي البسيط والماضي المستمر"
+              "outcomeAr": "تمييز واستخدام الماضي البسيط والماضي المستمر",
+              "unitId": "wsu-v8-p6-english-s1-u1",
+              "unitAr": "Unit 1: Grammar and Past Actions",
+              "lessonId": "wsl-v8-p6-english-s1-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة الماضي البسيط والمستمر في سمل جملة مترابطة — مستوى متوسط"
             },
             {
               "id": "ws-p6-english-final-s1-a-q2",
@@ -62,10 +66,14 @@
               "e": "Never is used in the present perfect tense to express that an action has not happened at any time up to now.",
               "s": "Present Perfect with ever never already yet",
               "h": "Choose the adverb that means at no time in the past.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "Present Perfect Adverbs",
-              "outcomeAr": "Use present perfect adverbs such as never correctly in context."
+              "outcomeAr": "Use present perfect adverbs such as never correctly in context.",
+              "unitId": "wsu-v8-p6-english-s1-u2",
+              "unitAr": "Unit 2: Present Perfect and Experiences",
+              "lessonId": "wsl-v8-p6-english-s1-u2-l1",
+              "bloomRationaleAr": "فهم واستخدام ظرف المضارع التام المناسب للسياق — مستوى متوسط"
             },
             {
               "id": "ws-p6-english-final-s1-a-q3",
@@ -80,10 +88,14 @@
               "e": "We use since with a specific starting point in the past.",
               "s": "Present Perfect with since and for",
               "h": "Look at the exact year provided.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "المضارع التام مع since و for",
-              "outcomeAr": "فهم استخدام since لتحديد نقطة بداية الحدث"
+              "outcomeAr": "فهم استخدام since لتحديد نقطة بداية الحدث",
+              "unitId": "wsu-v8-p6-english-s1-u2",
+              "unitAr": "Unit 2: Present Perfect and Experiences",
+              "lessonId": "wsl-v8-p6-english-s1-u2-l2",
+              "bloomRationaleAr": "تطبيق أدوات الجر المناسبة مع زمن المضارع التام — مستوى متوسط"
             },
             {
               "id": "ws-p6-english-final-s1-a-q4",
@@ -99,9 +111,13 @@
               "s": "Modal Verbs must must not have to for Rules",
               "h": "Think about what is strictly required inside a library.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "أفعال الإلزام",
-              "outcomeAr": "فهم استخدام أفعال الإلزام للقواعد"
+              "outcomeAr": "فهم استخدام أفعال الإلزام للقواعد",
+              "unitId": "wsu-v8-p6-english-s1-u3",
+              "unitAr": "Unit 3: Rules, Modals and Future Plans",
+              "lessonId": "wsl-v8-p6-english-s1-u3-l1",
+              "bloomRationaleAr": "فهم واختيار الفعل الناقص المناسب للتعبير عن القاعدة — مستوى سهل"
             },
             {
               "id": "ws-p6-english-final-s1-a-q5",
@@ -116,10 +132,14 @@
               "e": "We use are going to for pre-arranged future plans.",
               "s": "Going to vs Will for Future Predictions and Plans",
               "h": "Check if there is a prepared schedule.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "المستقبل باستخدام going to",
-              "outcomeAr": "التمييز بين المستقبل والتخطيط"
+              "outcomeAr": "التمييز بين المستقبل والتخطيط",
+              "unitId": "wsu-v8-p6-english-s1-u3",
+              "unitAr": "Unit 3: Rules, Modals and Future Plans",
+              "lessonId": "wsl-v8-p6-english-s1-u3-l2",
+              "bloomRationaleAr": "تطبيق صيغة المستقبل المعبرة عن التخطيط المسبق — مستوى متوسط"
             },
             {
               "id": "ws-p6-english-final-s1-a-q6",
@@ -134,10 +154,14 @@
               "e": "We use which as a relative pronoun for animals and things.",
               "s": "Relative Pronouns who which where",
               "h": "Identify the pronoun that refers back to a place or thing.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "ضمائر الوصل",
-              "outcomeAr": "تطبيق ضمائر الوصل المناسبة لغير العاقل"
+              "outcomeAr": "تطبيق ضمائر الوصل المناسبة لغير العاقل",
+              "unitId": "wsu-v8-p6-english-s1-u1",
+              "unitAr": "Unit 1: Grammar and Past Actions",
+              "lessonId": "wsl-v8-p6-english-s1-u1-l2",
+              "bloomRationaleAr": "فهم استخدام ضمير الوصل المناسب لغير العاقل — مستوى سهل"
             },
             {
               "id": "ws-p6-english-final-s1-a-q7",
@@ -155,7 +179,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Zero and First Conditionals",
-              "outcomeAr": "Formulate zero conditional sentences correctly for facts."
+              "outcomeAr": "Formulate zero conditional sentences correctly for facts.",
+              "unitId": "wsu-v8-p6-english-s1-u3",
+              "unitAr": "Unit 3: Rules, Modals and Future Plans",
+              "lessonId": "wsl-v8-p6-english-s1-u3-l3",
+              "bloomRationaleAr": "تطبيق قاعدة الجمل الشرطية الصفرية — مستوى متوسط"
             },
             {
               "id": "ws-p6-english-final-s1-a-q8",
@@ -170,10 +198,14 @@
               "e": "Too much is used with uncountable nouns like traffic, whereas too many is used with countable nouns.",
               "s": "Quantifiers too much too many enough",
               "h": "Check if traffic is countable or uncountable.",
-              "bloom": "apply",
+              "bloom": "understand",
               "difficulty": "medium",
               "lessonAr": "Quantifiers",
-              "outcomeAr": "Apply quantifiers like too much with uncountable nouns."
+              "outcomeAr": "Apply quantifiers like too much with uncountable nouns.",
+              "unitId": "wsu-v8-p6-english-s1-u4",
+              "unitAr": "Unit 4: Travel, Environment and Vocabulary",
+              "lessonId": "wsl-v8-p6-english-s1-u4-l1",
+              "bloomRationaleAr": "فهم الفرق بين الكميات مع الأسماء المعدودة وغير المعدودة — مستوى متوسط"
             },
             {
               "id": "ws-p6-english-final-s1-a-q9",
@@ -188,10 +220,14 @@
               "e": "Environment refers to the natural world and surroundings that we protect from pollution.",
               "s": "Technology Travel and Environment Vocabulary",
               "h": "Think about nature, pollution, and green energy.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Environment and Technology",
-              "outcomeAr": "Analyze advanced vocabulary relating to environmental protection."
+              "outcomeAr": "Analyze advanced vocabulary relating to environmental protection.",
+              "unitId": "wsu-v8-p6-english-s1-u4",
+              "unitAr": "Unit 4: Travel, Environment and Vocabulary",
+              "lessonId": "wsl-v8-p6-english-s1-u4-l2",
+              "bloomRationaleAr": "استرجاع معاني مفردات البيئة والتقنية المناسبة — مستوى سهل"
             },
             {
               "id": "ws-p6-english-final-s1-a-q10",
@@ -206,10 +242,14 @@
               "e": "The text mentions a passport, tickets, suitcase, and airport, which clearly indicate preparing for travel.",
               "s": "Short Functional Reading Comprehension",
               "h": "Look at keywords like passport, tickets, and airport.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Short Functional Reading",
-              "outcomeAr": "Extract key details and infer main ideas from short reading passages."
+              "outcomeAr": "Extract key details and infer main ideas from short reading passages.",
+              "unitId": "wsu-v8-p6-english-s1-u4",
+              "unitAr": "Unit 4: Travel, Environment and Vocabulary",
+              "lessonId": "wsl-v8-p6-english-s1-u4-l3",
+              "bloomRationaleAr": "فهم النص المقروء واستخلاص الهدف الأساسي — مستوى سهل"
             }
           ]
         },
@@ -235,10 +275,14 @@
               "e": "We use 'was cleaning' for a singular subject performing an action in the past.",
               "s": "Past Simple vs Past Continuous with when and while",
               "h": "Select the correct past continuous form for a singular subject.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Past Simple vs Past Continuous with when and while",
-              "outcomeAr": "تمييز واستخدام الماضي البسيط والماضي المستمر"
+              "outcomeAr": "تمييز واستخدام الماضي البسيط والماضي المستمر",
+              "unitId": "wsu-v8-p6-english-s1-u1",
+              "unitAr": "Unit 1: Grammar and Past Actions",
+              "lessonId": "wsl-v8-p6-english-s1-u1-l1",
+              "bloomRationaleAr": "تطبيق صيغة الماضي المستمر مع الفاعل المفرد — مستوى متوسط"
             },
             {
               "id": "ws-p6-english-final-s1-b-q2",
@@ -253,10 +297,14 @@
               "e": "We use ever in present perfect questions to ask about life experiences.",
               "s": "Present Perfect with ever never already yet",
               "h": "Look for the correct adverb used in questions about past life experiences.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "المضارع التام مع الكلمات الدالة",
-              "outcomeAr": "تطبيق زمن المضارع التام مع الكلمات المناسبة"
+              "outcomeAr": "تطبيق زمن المضارع التام مع الكلمات المناسبة",
+              "unitId": "wsu-v8-p6-english-s1-u2",
+              "unitAr": "Unit 2: Present Perfect and Experiences",
+              "lessonId": "wsl-v8-p6-english-s1-u2-l3",
+              "bloomRationaleAr": "فهم صيغة السؤال في زمن المضارع التام — مستوى متوسط"
             },
             {
               "id": "ws-p6-english-final-s1-b-q3",
@@ -271,10 +319,14 @@
               "e": "For is used to specify a period or duration of time, such as three years.",
               "s": "Present Perfect with since and for",
               "h": "Identify the word used for time duration.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Present Perfect with Since and For",
-              "outcomeAr": "Distinguish between since and for when expressing time durations."
+              "outcomeAr": "Distinguish between since and for when expressing time durations.",
+              "unitId": "wsu-v8-p6-english-s1-u2",
+              "unitAr": "Unit 2: Present Perfect and Experiences",
+              "lessonId": "wsl-v8-p6-english-s1-u2-l4",
+              "bloomRationaleAr": "تطبيق حرف الجر المناسب للفترة الزمنية في المضارع التام — مستوى متوسط"
             },
             {
               "id": "ws-p6-english-final-s1-b-q4",
@@ -290,9 +342,13 @@
               "s": "Modal Verbs must must not have to for Rules",
               "h": "Select the modal verb indicating a strict obligation or rule.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Modal Verbs for Rules",
-              "outcomeAr": "Apply modal verbs like must not correctly for classroom rules."
+              "outcomeAr": "Apply modal verbs like must not correctly for classroom rules.",
+              "unitId": "wsu-v8-p6-english-s1-u3",
+              "unitAr": "Unit 3: Rules, Modals and Future Plans",
+              "lessonId": "wsl-v8-p6-english-s1-u3-l4",
+              "bloomRationaleAr": "فهم فعل الإلزام المناسب للسلامة المرورية — مستوى سهل"
             },
             {
               "id": "ws-p6-english-final-s1-b-q5",
@@ -307,10 +363,14 @@
               "e": "Will is used for general predictions and opinions about the future without immediate evidence.",
               "s": "Going to vs Will for Future Predictions and Plans",
               "h": "Consider that this is a prediction based on opinion.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Going to vs Will",
-              "outcomeAr": "Predict future events based on immediate evidence using going to."
+              "outcomeAr": "Predict future events based on immediate evidence using going to.",
+              "unitId": "wsu-v8-p6-english-s1-u3",
+              "unitAr": "Unit 3: Rules, Modals and Future Plans",
+              "lessonId": "wsl-v8-p6-english-s1-u3-l5",
+              "bloomRationaleAr": "تطبيق صيغة المستقبل بالتنبؤ غير المباشر — مستوى متوسط"
             },
             {
               "id": "ws-p6-english-final-s1-b-q6",
@@ -325,10 +385,14 @@
               "e": "Where is the relative pronoun used to refer to places.",
               "s": "Relative Pronouns who which where",
               "h": "Determine if the antecedent is a person, place, or thing.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Relative Pronouns",
-              "outcomeAr": "Use relative pronouns like who correctly for people."
+              "outcomeAr": "Use relative pronouns like who correctly for people.",
+              "unitId": "wsu-v8-p6-english-s1-u1",
+              "unitAr": "Unit 1: Grammar and Past Actions",
+              "lessonId": "wsl-v8-p6-english-s1-u1-l3",
+              "bloomRationaleAr": "فهم استخدام ضمير الوصل الدال على المكان — مستوى سهل"
             },
             {
               "id": "ws-p6-english-final-s1-b-q7",
@@ -346,7 +410,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Zero and First Conditionals",
-              "outcomeAr": "Formulate zero conditional sentences correctly for facts."
+              "outcomeAr": "Formulate zero conditional sentences correctly for facts.",
+              "unitId": "wsu-v8-p6-english-s1-u3",
+              "unitAr": "Unit 3: Rules, Modals and Future Plans",
+              "lessonId": "wsl-v8-p6-english-s1-u3-l3",
+              "bloomRationaleAr": "تطبيق قاعدة الجملة الشرطية الأولى — مستوى متوسط"
             },
             {
               "id": "ws-p6-english-final-s1-b-q8",
@@ -361,10 +429,14 @@
               "e": "We use \"too many\" before plural countable nouns like \"books\" to show an excessive amount.",
               "s": "Quantifiers too much too many enough",
               "h": "Check if books is countable or uncountable.",
-              "bloom": "apply",
+              "bloom": "understand",
               "difficulty": "medium",
               "lessonAr": "Quantifiers",
-              "outcomeAr": "Apply quantifiers like too much with uncountable nouns."
+              "outcomeAr": "Apply quantifiers like too much with uncountable nouns.",
+              "unitId": "wsu-v8-p6-english-s1-u4",
+              "unitAr": "Unit 4: Travel, Environment and Vocabulary",
+              "lessonId": "wsl-v8-p6-english-s1-u4-l1",
+              "bloomRationaleAr": "فهم استخدام المحددات مع الأسماء المعدودة — مستوى متوسط"
             },
             {
               "id": "ws-p6-english-final-s1-b-q9",
@@ -379,10 +451,14 @@
               "e": "Check-in counter is the specific airport location where travelers show their documents and drop bags.",
               "s": "Technology Travel and Environment Vocabulary",
               "h": "Think about airport terminology for travel.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Environment and Technology",
-              "outcomeAr": "Analyze advanced vocabulary relating to environmental protection."
+              "outcomeAr": "Analyze advanced vocabulary relating to environmental protection.",
+              "unitId": "wsu-v8-p6-english-s1-u4",
+              "unitAr": "Unit 4: Travel, Environment and Vocabulary",
+              "lessonId": "wsl-v8-p6-english-s1-u4-l2",
+              "bloomRationaleAr": "استرجاع المصطلح المرتبط بالسفر والمطار — مستوى سهل"
             },
             {
               "id": "ws-p6-english-final-s1-b-q10",
@@ -397,11 +473,56 @@
               "e": "The text explicitly states that Ali turned off lights and unplugged his laptop to save electricity.",
               "s": "Short Functional Reading Comprehension",
               "h": "Look at the final clause of the sentence.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Short Functional Reading",
-              "outcomeAr": "Extract key details and infer main ideas from short reading passages."
+              "outcomeAr": "Extract key details and infer main ideas from short reading passages.",
+              "unitId": "wsu-v8-p6-english-s1-u4",
+              "unitAr": "Unit 4: Travel, Environment and Vocabulary",
+              "lessonId": "wsl-v8-p6-english-s1-u4-l3",
+              "bloomRationaleAr": "فهم النص المقروء واستخراج سبب التصرف — مستوى سهل"
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-p6-english-s1-u1",
+          "unitAr": "Unit 1: Grammar and Past Actions",
+          "lessonIds": [
+            "wsl-v8-p6-english-s1-u1-l1",
+            "wsl-v8-p6-english-s1-u1-l2",
+            "wsl-v8-p6-english-s1-u1-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p6-english-s1-u2",
+          "unitAr": "Unit 2: Present Perfect and Experiences",
+          "lessonIds": [
+            "wsl-v8-p6-english-s1-u2-l1",
+            "wsl-v8-p6-english-s1-u2-l2",
+            "wsl-v8-p6-english-s1-u2-l3",
+            "wsl-v8-p6-english-s1-u2-l4"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p6-english-s1-u3",
+          "unitAr": "Unit 3: Rules, Modals and Future Plans",
+          "lessonIds": [
+            "wsl-v8-p6-english-s1-u3-l1",
+            "wsl-v8-p6-english-s1-u3-l2",
+            "wsl-v8-p6-english-s1-u3-l3",
+            "wsl-v8-p6-english-s1-u3-l4",
+            "wsl-v8-p6-english-s1-u3-l5"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p6-english-s1-u4",
+          "unitAr": "Unit 4: Travel, Environment and Vocabulary",
+          "lessonIds": [
+            "wsl-v8-p6-english-s1-u4-l1",
+            "wsl-v8-p6-english-s1-u4-l2",
+            "wsl-v8-p6-english-s1-u4-l3"
           ]
         }
       ]
@@ -432,10 +553,14 @@
               "e": "The subject English is singular, so the correct present passive auxiliary verb is is followed by the past participle.",
               "s": "Present Simple Passive Voice am is are + past participle",
               "h": "Look at the singular subject English to choose the correct verb.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Present Simple Passive",
-              "outcomeAr": "Identify present simple passive voice using is with past participles."
+              "outcomeAr": "Identify present simple passive voice using is with past participles.",
+              "unitId": "wsu-v8-p6-english-s2-u1",
+              "unitAr": "الوحدة الأولى: المبني للمجهول والأفعال المركبة",
+              "lessonId": "wsl-v8-p6-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة المبني للمجهول في المضارع البسيط باختيار المساعد المناسب — متوسط"
             },
             {
               "id": "ws-p6-english-final-s2-a-q2",
@@ -450,10 +575,14 @@
               "e": "The action happened in the past and the subject project is singular, so was is the correct passive auxiliary.",
               "s": "Past Simple Passive Voice was were + past participle",
               "h": "Check the time marker yesterday and the singular subject.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Past Simple Passive",
-              "outcomeAr": "Recognize past simple passive voice structures with was."
+              "outcomeAr": "Recognize past simple passive voice structures with was.",
+              "unitId": "wsu-v8-p6-english-s2-u1",
+              "unitAr": "الوحدة الأولى: المبني للمجهول والأفعال المركبة",
+              "lessonId": "wsl-v8-p6-english-s2-u1-l2",
+              "bloomRationaleAr": "تطبيق قاعدة المبني للمجهول في الماضي البسيط — متوسط"
             },
             {
               "id": "ws-p6-english-final-s2-a-q3",
@@ -469,9 +598,13 @@
               "s": "Indefinite Pronouns everyone someone anyone nothing",
               "h": "Think about zero people responding to a knock.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Indefinite Pronouns",
-              "outcomeAr": "Use indefinite pronouns correctly in sentences."
+              "outcomeAr": "Use indefinite pronouns correctly in sentences.",
+              "unitId": "wsu-v8-p6-english-s2-u2",
+              "unitAr": "الوحدة الثانية: الضمائر غير المحددة والأسئلة المختصرة",
+              "lessonId": "wsl-v8-p6-english-s2-u2-l1",
+              "bloomRationaleAr": "فهم واستخدام الضمير غير المحدد المناسب للسياق — سهل"
             },
             {
               "id": "ws-p6-english-final-s2-a-q4",
@@ -486,10 +619,14 @@
               "e": "Used to is followed by the base verb live to express past habits that are no longer true.",
               "s": "Used to for Past Habits and States",
               "h": "Remember the structure for past habits.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Used to for Past Habits",
-              "outcomeAr": "Describe past states using used to correctly."
+              "outcomeAr": "Describe past states using used to correctly.",
+              "unitId": "wsu-v8-p6-english-s2-u2",
+              "unitAr": "الوحدة الثانية: الضمائر غير المحددة والأسئلة المختصرة",
+              "lessonId": "wsl-v8-p6-english-s2-u2-l2",
+              "bloomRationaleAr": "تطبيق تركيبة used to للتعبير عن العادات السابقة — متوسط"
             },
             {
               "id": "ws-p6-english-final-s2-a-q5",
@@ -504,10 +641,14 @@
               "e": "The main verb like is in the present simple tense, so the matching tag question requires don't you.",
               "s": "Tag Questions in Present and Past Simple",
               "h": "Match the tense of the main verb like.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Tag Questions",
-              "outcomeAr": "Form tag questions in the present simple tense."
+              "outcomeAr": "Form tag questions in the present simple tense.",
+              "unitId": "wsu-v8-p6-english-s2-u2",
+              "unitAr": "الوحدة الثانية: الضمائر غير المحددة والأسئلة المختصرة",
+              "lessonId": "wsl-v8-p6-english-s2-u2-l3",
+              "bloomRationaleAr": "تطبيق تكوين الأسئلة الذيلية حسب زمن الفعل — متوسط"
             },
             {
               "id": "ws-p6-english-final-s2-a-q6",
@@ -525,7 +666,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Gerunds and Infinitives",
-              "outcomeAr": "Apply gerunds after verbs like enjoy."
+              "outcomeAr": "Apply gerunds after verbs like enjoy.",
+              "unitId": "wsu-v8-p6-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: الصفات وروابط الجمل وفهم المكتوب",
+              "lessonId": "wsl-v8-p6-english-s2-u3-l1",
+              "bloomRationaleAr": "تطبيق قاعدة استخدام اسم الفاعل بعد الفعل enjoy — متوسط"
             },
             {
               "id": "ws-p6-english-final-s2-a-q7",
@@ -540,10 +685,14 @@
               "e": "Ed adjectives describe how people feel about a situation.",
               "s": "Adjectives Ending in -ed vs -ing",
               "h": "Choose the adjective ending that describes student feelings.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Adjectives Ending in ed vs ing",
-              "outcomeAr": "Distinguish between ed and ing adjectives."
+              "outcomeAr": "Distinguish between ed and ing adjectives.",
+              "unitId": "wsu-v8-p6-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: الصفات وروابط الجمل وفهم المكتوب",
+              "lessonId": "wsl-v8-p6-english-s2-u3-l2",
+              "bloomRationaleAr": "فهم الفرق بين الصفات المنتهية بـ ed و ing — سهل"
             },
             {
               "id": "ws-p6-english-final-s2-a-q8",
@@ -558,10 +707,14 @@
               "e": "Turn off is the correct phrasal verb used for stopping electrical devices or lights.",
               "s": "Common Phrasal Verbs look after turn off find out",
               "h": "Think about what to do with lights when leaving a room.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "Common Phrasal Verbs",
-              "outcomeAr": "Apply phrasal verbs in everyday contexts."
+              "outcomeAr": "Apply phrasal verbs in everyday contexts.",
+              "unitId": "wsu-v8-p6-english-s2-u1",
+              "unitAr": "الوحدة الأولى: المبني للمجهول والأفعال المركبة",
+              "lessonId": "wsl-v8-p6-english-s2-u1-l3",
+              "bloomRationaleAr": "استرجاع معنى الفعل المركب المناسب لإطفاء الأنوار — سهل"
             },
             {
               "id": "ws-p6-english-final-s2-a-q9",
@@ -576,10 +729,14 @@
               "e": "Although introduces a contrasting clause showing an unexpected result.",
               "s": "Connectors although however therefore",
               "h": "Look for a connector that shows contrast at the start of a clause.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "Connectors",
-              "outcomeAr": "Analyze connectors such as although for contrast."
+              "outcomeAr": "Analyze connectors such as although for contrast.",
+              "unitId": "wsu-v8-p6-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: الصفات وروابط الجمل وفهم المكتوب",
+              "lessonId": "wsl-v8-p6-english-s2-u3-l3",
+              "bloomRationaleAr": "فهم دور الرابط الدلالي لإظهار التناقض — متوسط"
             },
             {
               "id": "ws-p6-english-final-s2-a-q10",
@@ -595,9 +752,13 @@
               "s": "Inference and Main Idea in a Short Paragraph",
               "h": "Identify the common theme in both sentences.",
               "bloom": "analyze",
-              "difficulty": "hard",
+              "difficulty": "medium",
               "lessonAr": "Reading Comprehension",
-              "outcomeAr": "Infer main ideas from short paragraphs."
+              "outcomeAr": "Infer main ideas from short paragraphs.",
+              "unitId": "wsu-v8-p6-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: الصفات وروابط الجمل وفهم المكتوب",
+              "lessonId": "wsl-v8-p6-english-s2-u3-l4",
+              "bloomRationaleAr": "تحليل النص واستنتاج الفكرة العامة والهدف منه — متوسط"
             }
           ]
         },
@@ -623,10 +784,14 @@
               "e": "Rice is a singular uncountable noun, so it takes the singular verb 'is' followed by the past participle 'grown' in the passive voice.",
               "s": "Present Simple Passive Voice am is are + past participle",
               "h": "Think about whether rice is singular or plural and use the correct passive form.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "المبني للمجهول في المضارع البسيط",
-              "outcomeAr": "أن يطبق الطالب قاعدة المبني للمجهول بشكل صحيح"
+              "outcomeAr": "أن يطبق الطالب قاعدة المبني للمجهول بشكل صحيح",
+              "unitId": "wsu-v8-p6-english-s2-u1",
+              "unitAr": "الوحدة الأولى: المبني للمجهول والأفعال المركبة",
+              "lessonId": "wsl-v8-p6-english-s2-u1-l4",
+              "bloomRationaleAr": "تطبيق قاعدة المبني للمجهول مع اسم غير معدود — متوسط"
             },
             {
               "id": "ws-p6-english-final-s2-b-q2",
@@ -641,10 +806,14 @@
               "e": "The subject castle is singular and the event occurred last year, so was is the correct passive form.",
               "s": "Past Simple Passive Voice was were + past participle",
               "h": "Look at the singular subject castle and past time marker.",
-              "bloom": "remember",
-              "difficulty": "easy",
+              "bloom": "apply",
+              "difficulty": "medium",
               "lessonAr": "Past Simple Passive",
-              "outcomeAr": "Recognize past simple passive voice structures with was."
+              "outcomeAr": "Recognize past simple passive voice structures with was.",
+              "unitId": "wsu-v8-p6-english-s2-u1",
+              "unitAr": "الوحدة الأولى: المبني للمجهول والأفعال المركبة",
+              "lessonId": "wsl-v8-p6-english-s2-u1-l2",
+              "bloomRationaleAr": "تطبيق صيغة المبني للمجهول في الزمن الماضي — متوسط"
             },
             {
               "id": "ws-p6-english-final-s2-b-q3",
@@ -660,9 +829,13 @@
               "s": "Indefinite Pronouns everyone someone anyone nothing",
               "h": "Think of the word that means zero things.",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "Indefinite Pronouns",
-              "outcomeAr": "Use indefinite pronouns correctly in sentences."
+              "outcomeAr": "Use indefinite pronouns correctly in sentences.",
+              "unitId": "wsu-v8-p6-english-s2-u2",
+              "unitAr": "الوحدة الثانية: الضمائر غير المحددة والأسئلة المختصرة",
+              "lessonId": "wsl-v8-p6-english-s2-u2-l1",
+              "bloomRationaleAr": "فهم دلالة الضمير غير المحدد في سياق النفي — سهل"
             },
             {
               "id": "ws-p6-english-final-s2-b-q4",
@@ -677,10 +850,14 @@
               "e": "Used to correctly denotes a past habitual action from a previous period.",
               "s": "Used to for Past Habits and States",
               "h": "Use the standard past habit structure.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Used to for Past Habits",
-              "outcomeAr": "Describe past states using used to correctly."
+              "outcomeAr": "Describe past states using used to correctly.",
+              "unitId": "wsu-v8-p6-english-s2-u2",
+              "unitAr": "الوحدة الثانية: الضمائر غير المحددة والأسئلة المختصرة",
+              "lessonId": "wsl-v8-p6-english-s2-u2-l2",
+              "bloomRationaleAr": "تطبيق قاعدة used to للتعبير عن العادات — متوسط"
             },
             {
               "id": "ws-p6-english-final-s2-b-q5",
@@ -695,10 +872,14 @@
               "e": "Traveled is in the past simple tense, which requires didn't for the question tag.",
               "s": "Tag Questions in Present and Past Simple",
               "h": "Identify the past tense verb traveled.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Tag Questions",
-              "outcomeAr": "Form tag questions in the past simple tense."
+              "outcomeAr": "Form tag questions in the past simple tense.",
+              "unitId": "wsu-v8-p6-english-s2-u2",
+              "unitAr": "الوحدة الثانية: الضمائر غير المحددة والأسئلة المختصرة",
+              "lessonId": "wsl-v8-p6-english-s2-u2-l3",
+              "bloomRationaleAr": "تطبيق اختيار السؤال الذلي المناسب للزمن الماضي — متوسط"
             },
             {
               "id": "ws-p6-english-final-s2-b-q6",
@@ -716,7 +897,11 @@
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Gerunds and Infinitives",
-              "outcomeAr": "Apply infinitives after verbs like want."
+              "outcomeAr": "Apply infinitives after verbs like want.",
+              "unitId": "wsu-v8-p6-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: الصفات وروابط الجمل وفهم المكتوب",
+              "lessonId": "wsl-v8-p6-english-s2-u3-l1",
+              "bloomRationaleAr": "تطبيق قاعدة استخدام المصدر بعد الفعل want — متوسط"
             },
             {
               "id": "ws-p6-english-final-s2-b-q7",
@@ -731,10 +916,14 @@
               "e": "Excited is an ed adjective used to express personal feelings caused by a film.",
               "s": "Adjectives Ending in -ed vs -ing",
               "h": "Choose the adjective ending that describes how people feel.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "Adjectives Ending in ed vs ing",
-              "outcomeAr": "Distinguish between ed and ing adjectives."
+              "outcomeAr": "Distinguish between ed and ing adjectives.",
+              "unitId": "wsu-v8-p6-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: الصفات وروابط الجمل وفهم المكتوب",
+              "lessonId": "wsl-v8-p6-english-s2-u3-l2",
+              "bloomRationaleAr": "فهم استخدام الصفات المنتهية بـ ed للتعبير عن المشاعر — سهل"
             },
             {
               "id": "ws-p6-english-final-s2-b-q8",
@@ -749,10 +938,14 @@
               "e": "The phrasal verb 'look after' means to take care of someone, which fits the context of caring for a little brother.",
               "s": "Common Phrasal Verbs look after turn off find out",
               "h": "Choose the phrasal verb that means taking care of a family member.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "الأفعال المركبة الشائعة",
-              "outcomeAr": "أن يستخدم الطالب الأفعال المركبة في سياقها الصحيح"
+              "outcomeAr": "أن يستخدم الطالب الأفعال المركبة في سياقها الصحيح",
+              "unitId": "wsu-v8-p6-english-s2-u1",
+              "unitAr": "الوحدة الأولى: المبني للمجهول والأفعال المركبة",
+              "lessonId": "wsl-v8-p6-english-s2-u1-l5",
+              "bloomRationaleAr": "استرجاع معنى الفعل المركب للتعبير عن العناية — سهل"
             },
             {
               "id": "ws-p6-english-final-s2-b-q9",
@@ -767,10 +960,14 @@
               "e": "Therefore shows a logical consequence or result from a given cause.",
               "s": "Connectors although however therefore",
               "h": "Look for a connector that shows a result.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "Connectors",
-              "outcomeAr": "Analyze connectors such as therefore for logical results."
+              "outcomeAr": "Analyze connectors such as therefore for logical results.",
+              "unitId": "wsu-v8-p6-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: الصفات وروابط الجمل وفهم المكتوب",
+              "lessonId": "wsl-v8-p6-english-s2-u3-l3",
+              "bloomRationaleAr": "فهم ربط النتيجة بالسبب باستخدام رابط مناسب — متوسط"
             },
             {
               "id": "ws-p6-english-final-s2-b-q10",
@@ -786,10 +983,46 @@
               "s": "Inference and Main Idea in a Short Paragraph",
               "h": "Focus on Tariq's daily activity and his main goal.",
               "bloom": "analyze",
-              "difficulty": "hard",
+              "difficulty": "medium",
               "lessonAr": "Reading Comprehension",
-              "outcomeAr": "Infer main ideas from short paragraphs."
+              "outcomeAr": "Infer main ideas from short paragraphs.",
+              "unitId": "wsu-v8-p6-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: الصفات وروابط الجمل وفهم المكتوب",
+              "lessonId": "wsl-v8-p6-english-s2-u3-l4",
+              "bloomRationaleAr": "تحليل الفقرة وقراءة ما بين السطور لاستنباط الهدف — متوسط"
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-p6-english-s2-u1",
+          "unitAr": "الوحدة الأولى: المبني للمجهول والأفعال المركبة",
+          "lessonIds": [
+            "wsl-v8-p6-english-s2-u1-l1",
+            "wsl-v8-p6-english-s2-u1-l2",
+            "wsl-v8-p6-english-s2-u1-l3",
+            "wsl-v8-p6-english-s2-u1-l4",
+            "wsl-v8-p6-english-s2-u1-l5"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p6-english-s2-u2",
+          "unitAr": "الوحدة الثانية: الضمائر غير المحددة والأسئلة المختصرة",
+          "lessonIds": [
+            "wsl-v8-p6-english-s2-u2-l1",
+            "wsl-v8-p6-english-s2-u2-l2",
+            "wsl-v8-p6-english-s2-u2-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p6-english-s2-u3",
+          "unitAr": "الوحدة الثالثة: الصفات وروابط الجمل وفهم المكتوب",
+          "lessonIds": [
+            "wsl-v8-p6-english-s2-u3-l1",
+            "wsl-v8-p6-english-s2-u3-l2",
+            "wsl-v8-p6-english-s2-u3-l3",
+            "wsl-v8-p6-english-s2-u3-l4"
           ]
         }
       ]

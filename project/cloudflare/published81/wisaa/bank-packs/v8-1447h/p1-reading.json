@@ -46,8 +46,12 @@
               "h": "تذكر أن الذال لها نقطة وتأتي قبل الراء.",
               "bloom": "remember",
               "difficulty": "easy",
-              "lessonAr": "حروف الهجاء",
-              "outcomeAr": "يرتب الحروف الهجائية ترتيبا صحيحا."
+              "lessonAr": "حروف الوحدة الأولى",
+              "outcomeAr": "يرتب الحروف الهجائية ترتيبا صحيحا.",
+              "unitId": "wsu-v8-p1-reading-s1-u1",
+              "unitAr": "الوحدة الأولى: أسرتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u1-l1",
+              "bloomRationaleAr": "استرجاع مباشر لترتيب الحروف الهجائية المعتمد في المنهج - مستوى سهل"
             },
             {
               "id": "ws-p1-reading-final-s1-a-q2",
@@ -65,7 +69,11 @@
               "bloom": "remember",
               "difficulty": "easy",
               "lessonAr": "الحركات القصيرة",
-              "outcomeAr": "يميز الحركات القصيرة نطقا وكتابة."
+              "outcomeAr": "يميز الحركات القصيرة نطقا وكتابة.",
+              "unitId": "wsu-v8-p1-reading-s1-u1",
+              "unitAr": "الوحدة الأولى: أسرتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u1-l2",
+              "bloomRationaleAr": "تحديد الحركة المناسبة للصوت المسموع (الضم) - مستوى سهل"
             },
             {
               "id": "ws-p1-reading-final-s1-a-q3",
@@ -82,12 +90,16 @@
               "h": "المد بالواو لا يأتي في أول الكلمة أبدا.",
               "bloom": "understand",
               "difficulty": "medium",
-              "lessonAr": "حروف المد",
-              "outcomeAr": "يتعرف على حروف المد في الكلمات."
+              "lessonAr": "الصوت الطويل (المد)",
+              "outcomeAr": "يتعرف على حروف المد في الكلمات.",
+              "unitId": "wsu-v8-p1-reading-s1-u1",
+              "unitAr": "الوحدة الأولى: أسرتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u1-l3",
+              "bloomRationaleAr": "التمييز بين الواو كحرف لين/حركة وبين واو المد - مستوى متوسط"
             },
             {
               "id": "ws-p1-reading-final-s1-a-q4",
-              "q": "أي كلمة تبدأ بالحرف المرتبط من جهتين؟",
+              "q": "أيّ الكلمات الآتية يقع فيها حرف الميم في وسط الكلمة متصلًا بما قبله وبما بعده؟",
               "o": [
                 "عَمَلٌ",
                 "يَدٌ",
@@ -95,13 +107,21 @@
                 "وَلَدٌ"
               ],
               "c": 0,
-              "e": "حرف الميم في كلمة عمل يتصل بما قبله وما بعده",
+              "e": "في كلمة «عَمَلٌ» يقع حرف الميم في الوسط متصلًا بحرف العين قبله وحرف اللام بعده، أما في «قَلَمٌ» فجاء آخر الكلمة.",
               "s": "تمييز الحرف في أول الكلمة ووسطها",
               "h": "ابحث عن الحرف الأوسط المتصل",
               "bloom": "understand",
               "difficulty": "medium",
-              "lessonAr": "تمييز الحرف في أول الكلمة ووسطها",
-              "outcomeAr": "يميز شكل الحرف في أول الكلمة ووسطها"
+              "lessonAr": "أشكال الحروف وحسب موقعها",
+              "outcomeAr": "يميز شكل الحرف في أول الكلمة ووسطها",
+              "revision": 2,
+              "previousKeyHash": "dba4d7034dfe93bafd2e4c0d3ffd761794a63099a42834eab69c8f7de1d94206",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true,
+              "unitId": "wsu-v8-p1-reading-s1-u2",
+              "unitAr": "الوحدة الثانية: مدرستي",
+              "lessonId": "wsl-v8-p1-reading-s1-u2-l1",
+              "bloomRationaleAr": "تصنيف الحروف بناءً على قدرتها على الاتصال بما قبلها وما بعدها - مستوى متوسط"
             },
             {
               "id": "ws-p1-reading-final-s1-a-q5",
@@ -116,10 +136,14 @@
               "e": "المقطع الساكن يتكون من الحرف المتحرك مع الحرف الساكن الذي قبله",
               "s": "المقطع الساكن في الكلمة",
               "h": "انطق الحرف المتحرك مع الساكن دفعة واحدة",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
-              "lessonAr": "المقطع الساكن في الكلمة",
-              "outcomeAr": "يحلل الكلمات إلى مقاطع وحروف"
+              "lessonAr": "المقطع الساكن",
+              "outcomeAr": "يحلل الكلمات إلى مقاطع وحروف",
+              "unitId": "wsu-v8-p1-reading-s1-u4",
+              "unitAr": "الوحدة الرابعة: صحتي وسلامتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u4-l1",
+              "bloomRationaleAr": "تطبيق قاعدة المقطع الساكن (حرف متحرك + ساكن) في تحليل كلمة - مستوى متوسط"
             },
             {
               "id": "ws-p1-reading-final-s1-a-q6",
@@ -135,9 +159,13 @@
               "s": "تحليل الكلمات الثلاثية صوتيًا",
               "h": "كل حرف متحرك يشكل مقطعا مستقلا",
               "bloom": "apply",
-              "difficulty": "medium",
-              "lessonAr": "تحليل الكلمات الثلاثية صوتيًا",
-              "outcomeAr": "يحلل الكلمات الثلاثية إلى أصواتها"
+              "difficulty": "easy",
+              "lessonAr": "تحليل الكلمات",
+              "outcomeAr": "يحلل الكلمات الثلاثية إلى أصواتها",
+              "unitId": "wsu-v8-p1-reading-s1-u1",
+              "unitAr": "الوحدة الأولى: أسرتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u1-l4",
+              "bloomRationaleAr": "تطبيق مهارة التحليل الصوتي لكلمة ثلاثية بحركات قصيرة - مستوى سهل"
             },
             {
               "id": "ws-p1-reading-final-s1-a-q7",
@@ -153,9 +181,13 @@
               "s": "تركيب كلمات مألوفة من حروف",
               "h": "انطق الحروف مرتبة لتكتشف اسم الطائر.",
               "bloom": "apply",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "تركيب الكلمات",
-              "outcomeAr": "يكون كلمات من حروف معطاة."
+              "outcomeAr": "يكون كلمات من حروف معطاة.",
+              "unitId": "wsu-v8-p1-reading-s1-u3",
+              "unitAr": "الوحدة الثالثة: مدينتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u3-l1",
+              "bloomRationaleAr": "تركيب كلمة من حروف منفصلة مع مراعاة الترتيب المعطى - مستوى سهل"
             },
             {
               "id": "ws-p1-reading-final-s1-a-q8",
@@ -170,10 +202,14 @@
               "e": "كلمة (بيت) تنتهي بتاء مفتوحة تنطق تاء عند الوقف وعند الوصل.",
               "s": "تمييز التاء المربوطة والمفتوحة",
               "h": "التاء المفتوحة لا تتغير عند الوقوف عليها.",
-              "bloom": "apply",
+              "bloom": "understand",
               "difficulty": "medium",
-              "lessonAr": "التاء المفتوحة والمربوطة",
-              "outcomeAr": "يفرق بين التاء المربوطة والمفتوحة."
+              "lessonAr": "التاء المفتوحة والتاء المربوطة",
+              "outcomeAr": "يفرق بين التاء المربوطة والمفتوحة.",
+              "unitId": "wsu-v8-p1-reading-s1-u4",
+              "unitAr": "الوحدة الرابعة: صحتي وسلامتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u4-l2",
+              "bloomRationaleAr": "التمييز البصري والصوتي بين التاء المفتوحة والمربوطة - مستوى متوسط"
             },
             {
               "id": "ws-p1-reading-final-s1-a-q9",
@@ -188,10 +224,14 @@
               "e": "كلمة (الخبز) تبدأ بلام قمرية لأن حرف الخاء من حروف اللام القمرية.",
               "s": "اللام القمرية في الأسماء المألوفة",
               "h": "اللام القمرية نكتبها وننطقها بوضوح.",
-              "bloom": "analyze",
-              "difficulty": "hard",
-              "lessonAr": "اللام الشمسية والقمرية",
-              "outcomeAr": "يميز اللام القمرية في الأسماء."
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "اللام الشمسية واللام القمرية",
+              "outcomeAr": "يميز اللام القمرية في الأسماء.",
+              "unitId": "wsu-v8-p1-reading-s1-u3",
+              "unitAr": "الوحدة الثالثة: مدينتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u3-l2",
+              "bloomRationaleAr": "تصنيف الكلمات حسب نوع اللام (قمرية) بناءً على الحرف التالي - مستوى متوسط"
             },
             {
               "id": "ws-p1-reading-final-s1-a-q10",
@@ -206,10 +246,14 @@
               "e": "الفهم القرائي للجملة يوضح أن الفعل الذي قام به عمر هو القراءة.",
               "s": "الفهم القرائي لجملة قصيرة مألوفة",
               "h": "ابحث عن أول كلمة في الجملة لتعرف الفعل.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "الفهم القرائي",
-              "outcomeAr": "يستخلص المعنى من جملة قصيرة."
+              "outcomeAr": "يستخلص المعنى من جملة قصيرة.",
+              "unitId": "wsu-v8-p1-reading-s1-u1",
+              "unitAr": "الوحدة الأولى: أسرتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u1-l5",
+              "bloomRationaleAr": "استيعاب المعنى الصريح للفعل في جملة بسيطة - مستوى سهل"
             }
           ]
         },
@@ -237,8 +281,12 @@
               "h": "تذكر الترتيب الهجائي بعد الدال",
               "bloom": "remember",
               "difficulty": "easy",
-              "lessonAr": "ترتيب الحروف الهجائية الأساسية",
-              "outcomeAr": "أن يرتيب الطالب الحروف هجائيا"
+              "lessonAr": "ترتيب الحروف الهجائية",
+              "outcomeAr": "أن يرتيب الطالب الحروف هجائيا",
+              "unitId": "wsu-v8-p1-reading-s1-u1",
+              "unitAr": "الوحدة الأولى: أسرتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u1-l6",
+              "bloomRationaleAr": "استرجاع تسلسل الحروف الهجائية (د، ذ) - مستوى سهل"
             },
             {
               "id": "ws-p1-reading-final-s1-b-q2",
@@ -255,8 +303,12 @@
               "h": "ابحث عن الحركة الخاصة بالضم",
               "bloom": "remember",
               "difficulty": "easy",
-              "lessonAr": "الحركات القصيرة الفتحة والضمة والكسرة",
-              "outcomeAr": "أن يميز الطالب الحركات القصيرة"
+              "lessonAr": "الحركات القصيرة",
+              "outcomeAr": "أن يميز الطالب الحركات القصيرة",
+              "unitId": "wsu-v8-p1-reading-s1-u1",
+              "unitAr": "الوحدة الأولى: أسرتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u1-l2",
+              "bloomRationaleAr": "ربط المصطلح (الضمة) بالوصف الصوتي (ضم الشفتين) - مستوى سهل"
             },
             {
               "id": "ws-p1-reading-final-s1-b-q3",
@@ -273,8 +325,12 @@
               "h": "المد بالألف يجعلنا نفتح فمنا طويلا عند النطق.",
               "bloom": "understand",
               "difficulty": "medium",
-              "lessonAr": "حروف المد",
-              "outcomeAr": "يتعرف على حروف المد في الكلمات."
+              "lessonAr": "الصوت الطويل (المد)",
+              "outcomeAr": "يتعرف على حروف المد في الكلمات.",
+              "unitId": "wsu-v8-p1-reading-s1-u1",
+              "unitAr": "الوحدة الأولى: أسرتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u1-l3",
+              "bloomRationaleAr": "التمييز بين الهمزة في أول الكلمة وبين ألف المد في وسطها - مستوى متوسط"
             },
             {
               "id": "ws-p1-reading-final-s1-b-q4",
@@ -289,10 +345,14 @@
               "e": "كلمة سمكة تبدأ بحرف السين في أول الكلمة",
               "s": "تمييز الحرف في أول الكلمة ووسطها",
               "h": "استمع لصوت الحرف الأول في الكلمة",
-              "bloom": "understand",
-              "difficulty": "medium",
-              "lessonAr": "تمييز الحرف في أول الكلمة ووسطها",
-              "outcomeAr": "يميز شكل الحرف في أول الكلمة ووسطها"
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "تمييز أصوات الحروف",
+              "outcomeAr": "يميز شكل الحرف في أول الكلمة ووسطها",
+              "unitId": "wsu-v8-p1-reading-s1-u2",
+              "unitAr": "الوحدة الثانية: مدرستي",
+              "lessonId": "wsl-v8-p1-reading-s1-u2-l2",
+              "bloomRationaleAr": "التعرف على الحرف الأول في الكلمة من خلال الصوت - مستوى سهل"
             },
             {
               "id": "ws-p1-reading-final-s1-b-q5",
@@ -307,10 +367,14 @@
               "e": "المقطع الساكن هو الحرف الساكن مع ما قبله، وهنا هو (نَمْ).",
               "s": "المقطع الساكن في الكلمة",
               "h": "اقبض يدك عند نطق المقطع الساكن لتشعر بالوقوف.",
-              "bloom": "understand",
+              "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "المقطع الساكن",
-              "outcomeAr": "يحدد المقطع الساكن في الكلمة."
+              "outcomeAr": "يحدد المقطع الساكن في الكلمة.",
+              "unitId": "wsu-v8-p1-reading-s1-u4",
+              "unitAr": "الوحدة الرابعة: صحتي وسلامتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u4-l1",
+              "bloomRationaleAr": "تحديد المقطع الساكن داخل كلمة معطاة - مستوى متوسط"
             },
             {
               "id": "ws-p1-reading-final-s1-b-q6",
@@ -326,9 +390,13 @@
               "s": "تحليل الكلمات الثلاثية صوتيًا",
               "h": "وزن الأصوات الثلاثة المنفصلة",
               "bloom": "apply",
-              "difficulty": "medium",
-              "lessonAr": "تحليل الكلمات الثلاثية صوتيًا",
-              "outcomeAr": "يحلل الكلمات الثلاثية إلى أصواتها"
+              "difficulty": "easy",
+              "lessonAr": "تحليل الكلمات",
+              "outcomeAr": "يحلل الكلمات الثلاثية إلى أصواتها",
+              "unitId": "wsu-v8-p1-reading-s1-u1",
+              "unitAr": "الوحدة الأولى: أسرتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u1-l4",
+              "bloomRationaleAr": "تفكيك كلمة ثلاثية إلى أصواتها الأصلية - مستوى سهل"
             },
             {
               "id": "ws-p1-reading-final-s1-b-q7",
@@ -344,9 +412,13 @@
               "s": "تركيب كلمات مألوفة من حروف",
               "h": "فكر في شيء أبيض ومفيد نشربه يوميا.",
               "bloom": "apply",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "تركيب الكلمات",
-              "outcomeAr": "يكون كلمات من حروف معطاة."
+              "outcomeAr": "يكون كلمات من حروف معطاة.",
+              "unitId": "wsu-v8-p1-reading-s1-u3",
+              "unitAr": "الوحدة الثالثة: مدينتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u3-l1",
+              "bloomRationaleAr": "بناء كلمة ذات معنى من مجموعة حروف محددة - مستوى سهل"
             },
             {
               "id": "ws-p1-reading-final-s1-b-q8",
@@ -361,10 +433,14 @@
               "e": "كلمة كرة تنتهي بتاء مربوطة تلفظ هاء عند الوقف",
               "s": "تمييز التاء المربوطة والمفتوحة",
               "h": "ابحث عن الكلمة التي تنتهي بالتاء الدائرية",
-              "bloom": "apply",
+              "bloom": "understand",
               "difficulty": "medium",
-              "lessonAr": "تمييز التاء المربوطة والمفتوحة",
-              "outcomeAr": "أن يفرق الطالب بين التاءات"
+              "lessonAr": "التاء المفتوحة والمربوطة",
+              "outcomeAr": "أن يفرق الطالب بين التاءات",
+              "unitId": "wsu-v8-p1-reading-s1-u4",
+              "unitAr": "الوحدة الرابعة: صحتي وسلامتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u4-l3",
+              "bloomRationaleAr": "التعرف على شكل التاء المربوطة المنفصلة في نهاية الكلمة - مستوى متوسط"
             },
             {
               "id": "ws-p1-reading-final-s1-b-q9",
@@ -379,10 +455,14 @@
               "e": "كلمة (القمر) هي المثال الأشهر للام القمرية التي تظهر في النطق والكتابة.",
               "s": "اللام القمرية في الأسماء المألوفة",
               "h": "اللام القمرية عليها سكون دائما.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "اللام الشمسية والقمرية",
-              "outcomeAr": "يميز اللام القمرية في الأسماء."
+              "outcomeAr": "يميز اللام القمرية في الأسماء.",
+              "unitId": "wsu-v8-p1-reading-s1-u3",
+              "unitAr": "الوحدة الثالثة: مدينتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u3-l3",
+              "bloomRationaleAr": "تحديد الكلمة التي تحتوي على لام قمرية من بين خيارات متعددة - مستوى متوسط"
             },
             {
               "id": "ws-p1-reading-final-s1-b-q10",
@@ -397,11 +477,55 @@
               "e": "من خلال قراءة الجملة، نجد أن المفعول به الذي شربه فواز هو الحليب.",
               "s": "الفهم القرائي لجملة قصيرة مألوفة",
               "h": "ابحث عن الكلمة الأخيرة في الجملة لتعرف المشروب.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "الفهم القرائي",
-              "outcomeAr": "يستخلص المعنى من جملة قصيرة."
+              "outcomeAr": "يستخلص المعنى من جملة قصيرة.",
+              "unitId": "wsu-v8-p1-reading-s1-u1",
+              "unitAr": "الوحدة الأولى: أسرتي",
+              "lessonId": "wsl-v8-p1-reading-s1-u1-l5",
+              "bloomRationaleAr": "استخراج معلومة مباشرة من جملة بسيطة (المفعول به) - مستوى سهل"
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-p1-reading-s1-u1",
+          "unitAr": "الوحدة الأولى: أسرتي",
+          "lessonIds": [
+            "wsl-v8-p1-reading-s1-u1-l1",
+            "wsl-v8-p1-reading-s1-u1-l2",
+            "wsl-v8-p1-reading-s1-u1-l3",
+            "wsl-v8-p1-reading-s1-u1-l4",
+            "wsl-v8-p1-reading-s1-u1-l5",
+            "wsl-v8-p1-reading-s1-u1-l6"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p1-reading-s1-u2",
+          "unitAr": "الوحدة الثانية: مدرستي",
+          "lessonIds": [
+            "wsl-v8-p1-reading-s1-u2-l1",
+            "wsl-v8-p1-reading-s1-u2-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p1-reading-s1-u3",
+          "unitAr": "الوحدة الثالثة: مدينتي",
+          "lessonIds": [
+            "wsl-v8-p1-reading-s1-u3-l1",
+            "wsl-v8-p1-reading-s1-u3-l2",
+            "wsl-v8-p1-reading-s1-u3-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p1-reading-s1-u4",
+          "unitAr": "الوحدة الرابعة: صحتي وسلامتي",
+          "lessonIds": [
+            "wsl-v8-p1-reading-s1-u4-l1",
+            "wsl-v8-p1-reading-s1-u4-l2",
+            "wsl-v8-p1-reading-s1-u4-l3"
           ]
         }
       ]
@@ -435,25 +559,37 @@
               "bloom": "remember",
               "difficulty": "easy",
               "lessonAr": "اللام الشمسية واللام القمرية",
-              "outcomeAr": "التعرف على الكلمات التي تبدأ باللام الشمسية"
+              "outcomeAr": "التعرف على الكلمات التي تبدأ باللام الشمسية",
+              "unitId": "wsu-v8-p1-reading-s2-u1",
+              "unitAr": "الوحدة الخامسة: ألعابي وهواياتي",
+              "lessonId": "wsl-v8-p1-reading-s2-u1-l1",
+              "bloomRationaleAr": "استرجاع مباشر لمهارة التمييز البصري بين اللام الشمسية والقمرية في كلمات مألوفة."
             },
             {
               "id": "ws-p1-reading-final-s2-a-q2",
-              "q": "ما الكلمة التي تحتوي على حرف مشدد (مضعف) في جملة (أحبُّ الرياضةَ)؟",
+              "q": "ما الكلمة التي تحتوي على حرف مضعّف (مشدّد) في جملة: «أحبُّ العلمَ النافعَ»؟",
               "o": [
-                "لا توجد",
-                "الرياضة",
-                "أحب الرياضة",
-                "أحب"
+                "العلم",
+                "وطني",
+                "الكتاب",
+                "أحبُّ"
               ],
               "c": 3,
-              "e": "كلمة أحب فيها حرف الباء مشدد بالضم.",
+              "e": "كلمة «أحبُّ» تحتوي على حرف الباء المشدّد بالضم، بينما «العلم» و«وطني» و«الكتاب» تخلو من الشدة.",
               "s": "الشدة والتضعيف في الكلمات",
               "h": "انظر إلى الحرف الذي عليه شدة.",
               "bloom": "remember",
               "difficulty": "easy",
-              "lessonAr": "الشدة والتضعيف",
-              "outcomeAr": "التعرف على الشدة في الكلمات"
+              "lessonAr": "الشدة",
+              "outcomeAr": "التعرف على الشدة في الكلمات",
+              "revision": 2,
+              "previousKeyHash": "00ffa7ad8ca6f71d3835574e0d84473550c94d850ccc62ede136bb3d0df0e794",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true,
+              "unitId": "wsu-v8-p1-reading-s2-u1",
+              "unitAr": "الوحدة الخامسة: ألعابي وهواياتي",
+              "lessonId": "wsl-v8-p1-reading-s2-u1-l2",
+              "bloomRationaleAr": "تحديد الكلمة التي تحتوي على علامة الشدة من خلال الملاحظة البصرية المباشرة."
             },
             {
               "id": "ws-p1-reading-final-s2-a-q3",
@@ -468,28 +604,40 @@
               "e": "الكلمة كِتَابٍ منونة بتنوين كسر صحيح",
               "s": "التنوين بالفتح والضم والكسر",
               "h": "تنوين الكسر يوضع تحت الحرف الأخير",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "التنوين",
-              "outcomeAr": "التعرف على التنوين"
+              "outcomeAr": "التعرف على التنوين",
+              "unitId": "wsu-v8-p1-reading-s2-u1",
+              "unitAr": "الوحدة الخامسة: ألعابي وهواياتي",
+              "lessonId": "wsl-v8-p1-reading-s2-u1-l3",
+              "bloomRationaleAr": "التعرف على شكل تنوين الكسر من بين أنواع التنوين والحركات الأخرى."
             },
             {
               "id": "ws-p1-reading-final-s2-a-q4",
-              "q": "اختر اسم الإشارة المناسب لإكمال العبارة: (... طبيبان مجتهدان)",
+              "q": "اختر اسم الإشارة المناسب لإكمال العبارة: «..... طبيبٌ مجتهدٌ»",
               "o": [
-                "ذلك",
+                "هاتان",
                 "هذه",
                 "هؤلاء",
                 "هذا"
               ],
               "c": 3,
-              "e": "اسم الإشارة المناسب للمفرد المذكر هو هذا.",
+              "e": "اسم الإشارة المناسب للمفرد المذكر القريب «طبيبٌ» هو «هذا»، أما «هذه» للمفرد المؤنث و«هؤلاء» للجمع و«هاتان» للمثنى المؤنث.",
               "s": "أسماء الإشارة هذا وهذه وهؤلاء",
               "h": "طبيبان مفرد مذكر.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "apply",
+              "difficulty": "hard",
               "lessonAr": "أسماء الإشارة",
-              "outcomeAr": "توظيف أسماء الإشارة بدقة"
+              "outcomeAr": "توظيف أسماء الإشارة بدقة",
+              "revision": 2,
+              "previousKeyHash": "d7de02d155724f0ec35310e4a1ab7dcdd8b79e4f570cdb7a0b7caa7b20234796",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true,
+              "unitId": "wsu-v8-p1-reading-s2-u1",
+              "unitAr": "الوحدة الخامسة: ألعابي وهواياتي",
+              "lessonId": "wsl-v8-p1-reading-s2-u1-l4",
+              "bloomRationaleAr": "تطبيق قاعدة أسماء الإشارة؛ يوجد خطأ في المفتاح حيث المطلوب مثنى مذكر والخيار المختار للمفرد."
             },
             {
               "id": "ws-p1-reading-final-s2-a-q5",
@@ -504,10 +652,14 @@
               "e": "ضمير المتكلم للمفرد المذكر أو المؤنث هو أنا.",
               "s": "ضمائر المتكلم أنا ونحن",
               "h": "الفعل أساعد يبدأ بهمزة المتكلم.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "apply",
+              "difficulty": "easy",
               "lessonAr": "ضمائر المتكلم",
-              "outcomeAr": "استخدام ضمائر المتكلم أنا ونحن"
+              "outcomeAr": "استخدام ضمائر المتكلم أنا ونحن",
+              "unitId": "wsu-v8-p1-reading-s2-u1",
+              "unitAr": "الوحدة الخامسة: ألعابي وهواياتي",
+              "lessonId": "wsl-v8-p1-reading-s2-u1-l5",
+              "bloomRationaleAr": "استخدام ضمير المتكلم المناسب (أنا) لسياق الفعل المضارع المبدوء بهمزة."
             },
             {
               "id": "ws-p1-reading-final-s2-a-q6",
@@ -522,10 +674,14 @@
               "e": "جمع كلمة طبيب هو أطباء.",
               "s": "المفرد والجمع للكلمات المألوفة",
               "h": "اختر صيغة الجمع المناسبة للمفرد المعطى.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "المفرد والجمع",
-              "outcomeAr": "تحويل الكلمة من المفرد إلى الجمع"
+              "outcomeAr": "تحويل الكلمة من المفرد إلى الجمع",
+              "unitId": "wsu-v8-p1-reading-s2-u2",
+              "unitAr": "الوحدة السادسة: صحتي وغذائي",
+              "lessonId": "wsl-v8-p1-reading-s2-u2-l1",
+              "bloomRationaleAr": "استرجاع جمع التكسير لكلمة (طبيب) وهي من المفردات المتكررة في الوحدة السادسة."
             },
             {
               "id": "ws-p1-reading-final-s2-a-q7",
@@ -541,9 +697,13 @@
               "s": "المذكر والمؤنث في الجمل البسيطة",
               "h": "أضف تاء مربوطة في نهاية الكلمة.",
               "bloom": "apply",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "المذكر والمؤنث",
-              "outcomeAr": "التمييز بين المذكر والمؤنث"
+              "outcomeAr": "التمييز بين المذكر والمؤنث",
+              "unitId": "wsu-v8-p1-reading-s2-u2",
+              "unitAr": "الوحدة السادسة: صحتي وغذائي",
+              "lessonId": "wsl-v8-p1-reading-s2-u2-l2",
+              "bloomRationaleAr": "تحويل الاسم من المذكر إلى المؤنث بزيادة التاء المربوطة."
             },
             {
               "id": "ws-p1-reading-final-s2-a-q8",
@@ -558,10 +718,14 @@
               "e": "أين تسأل عن المكان المحدد.",
               "s": "أدوات الاستفهام هل وما وأين",
               "h": "ابحث عن أداة تدل على المكان.",
-              "bloom": "apply",
+              "bloom": "understand",
               "difficulty": "medium",
               "lessonAr": "أدوات الاستفهام",
-              "outcomeAr": "تحديد أداة الاستفهام المناسبة للمكان"
+              "outcomeAr": "تحديد أداة الاستفهام المناسبة للمكان",
+              "unitId": "wsu-v8-p1-reading-s2-u2",
+              "unitAr": "الوحدة السادسة: صحتي وغذائي",
+              "lessonId": "wsl-v8-p1-reading-s2-u2-l3",
+              "bloomRationaleAr": "فهم دلالة أداة الاستفهام (أين) واستخدامها للسؤال عن المكان."
             },
             {
               "id": "ws-p1-reading-final-s2-a-q9",
@@ -576,10 +740,14 @@
               "e": "معنى كلمة واسع هو كبير.",
               "s": "مرادفات الكلمات ومضاداتها البسيطة",
               "h": "ضد واسع ضيق، ومرادفه كبير.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "المرادفات والمضادات",
-              "outcomeAr": "تحديد معاني الكلمات البسيطة"
+              "outcomeAr": "تحديد معاني الكلمات البسيطة",
+              "unitId": "wsu-v8-p1-reading-s2-u2",
+              "unitAr": "الوحدة السادسة: صحتي وغذائي",
+              "lessonId": "wsl-v8-p1-reading-s2-u2-l4",
+              "bloomRationaleAr": "تحديد المعنى المرادف لكلمة (واسع) في سياق جملة بسيطة."
             },
             {
               "id": "ws-p1-reading-final-s2-a-q10",
@@ -594,10 +762,14 @@
               "e": "الجملة تتحدث عن الفواكه وأثرها على الجسم وهذا من الغذاء الصحي.",
               "s": "استنتاج الفكرة الرئيسة من جملة قصيرة",
               "h": "ركز على الفواكه والقوة والنشاط.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "استنتاج الأفكار",
-              "outcomeAr": "استخلاص الفكرة الرئيسة من النصوص القصيرة"
+              "outcomeAr": "استخلاص الفكرة الرئيسة من النصوص القصيرة",
+              "unitId": "wsu-v8-p1-reading-s2-u2",
+              "unitAr": "الوحدة السادسة: صحتي وغذائي",
+              "lessonId": "wsl-v8-p1-reading-s2-u2-l5",
+              "bloomRationaleAr": "استخلاص المعنى العام والفكرة الرئيسة من جملة تصف فوائد الغذاء."
             }
           ]
         },
@@ -625,26 +797,38 @@
               "h": "ابحث عن الحرف المشدد بعد لام التعريف.",
               "bloom": "remember",
               "difficulty": "easy",
-              "lessonAr": "اللام الشمسية والقمرية",
-              "outcomeAr": "تمييز الكلمات التي تبدأ بلام شمسية"
+              "lessonAr": "اللام الشمسية واللام القمرية",
+              "outcomeAr": "تمييز الكلمات التي تبدأ بلام شمسية",
+              "unitId": "wsu-v8-p1-reading-s2-u1",
+              "unitAr": "الوحدة الخامسة: ألعابي وهواياتي",
+              "lessonId": "wsl-v8-p1-reading-s2-u1-l1",
+              "bloomRationaleAr": "تمييز اللام الشمسية في كلمة (السمكة) بناءً على الحرف الذي يليها."
             },
             {
               "id": "ws-p1-reading-final-s2-b-q2",
               "q": "أي الكلمات الآتية تحتوي على حرف مضعف (مشدّد) في وحدة مناسبات سعيدة؟",
               "o": [
-                "سُكّر",
-                "تفاح",
-                "قطار",
-                "كتاب"
+                "سُكَّر",
+                "عَصِير",
+                "قِطَار",
+                "كِتَاب"
               ],
               "c": 0,
-              "e": "كلمة سكر تحتوي على حرف الكاف المشدد.",
+              "e": "كلمة «سُكَّر» تحتوي على حرف الكاف المضعّف (المشدّد)، بينما بقية الكلمات تخلو من التضعيف.",
               "s": "الشدة والتضعيف في الكلمات",
               "h": "ابحث عن الكلمة التي فيها حركة الشدة.",
               "bloom": "remember",
-              "difficulty": "easy",
-              "lessonAr": "الشدة والتضعيف",
-              "outcomeAr": "التعرف على الشدة في الكلمات"
+              "difficulty": "medium",
+              "lessonAr": "الشدة",
+              "outcomeAr": "التعرف على الشدة في الكلمات",
+              "revision": 2,
+              "previousKeyHash": "f9b2047ae835e06dc5d2f1d7180e5a400e34dbfde8a6cb7021712f4baf7061cc",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true,
+              "unitId": "wsu-v8-p1-reading-s2-u1",
+              "unitAr": "الوحدة الخامسة: ألعابي وهواياتي",
+              "lessonId": "wsl-v8-p1-reading-s2-u1-l2",
+              "bloomRationaleAr": "تحديد الكلمة المشددة؛ يوجد خياران صحيحان (سكر وتفاح) مما يشتت الطالب."
             },
             {
               "id": "ws-p1-reading-final-s2-b-q3",
@@ -659,10 +843,14 @@
               "e": "الكلمة وَلَدًا منونة بتنوين فتح صحيح",
               "s": "التنوين بالفتح والضم والكسر",
               "h": "تنوين الفتح يوضع فوق الحرف الأخير",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "التنوين",
-              "outcomeAr": "التعرف على تنوين الفتح"
+              "outcomeAr": "التعرف على تنوين الفتح",
+              "unitId": "wsu-v8-p1-reading-s2-u1",
+              "unitAr": "الوحدة الخامسة: ألعابي وهواياتي",
+              "lessonId": "wsl-v8-p1-reading-s2-u1-l3",
+              "bloomRationaleAr": "التعرف البصري على تنوين الفتح الملحق بالألف."
             },
             {
               "id": "ws-p1-reading-final-s2-b-q4",
@@ -678,9 +866,13 @@
               "s": "أسماء الإشارة هذا وهذه وهؤلاء",
               "h": "ابحث عن اسم إشارة للجمع",
               "bloom": "understand",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "أسماء الإشارة",
-              "outcomeAr": "توظيف أسماء الإشارة"
+              "outcomeAr": "توظيف أسماء الإشارة",
+              "unitId": "wsu-v8-p1-reading-s2-u1",
+              "unitAr": "الوحدة الخامسة: ألعابي وهواياتي",
+              "lessonId": "wsl-v8-p1-reading-s2-u1-l4",
+              "bloomRationaleAr": "اختيار اسم الإشارة المناسب للجمع العاقل."
             },
             {
               "id": "ws-p1-reading-final-s2-b-q5",
@@ -695,10 +887,14 @@
               "e": "ضمير المتكلم للجمع أو المثنى هو نحن.",
               "s": "ضمائر المتكلم أنا ونحن",
               "h": "الفعل نحب يبدأ بحرف النون.",
-              "bloom": "understand",
-              "difficulty": "medium",
+              "bloom": "apply",
+              "difficulty": "easy",
               "lessonAr": "ضمائر المتكلم",
-              "outcomeAr": "استخدام ضمائر المتكلم أنا ونحن"
+              "outcomeAr": "استخدام ضمائر المتكلم أنا ونحن",
+              "unitId": "wsu-v8-p1-reading-s2-u1",
+              "unitAr": "الوحدة الخامسة: ألعابي وهواياتي",
+              "lessonId": "wsl-v8-p1-reading-s2-u1-l5",
+              "bloomRationaleAr": "تطبيق قاعدة ضمير المتكلم للجمع (نحن) مع الفعل المبدوء بالنون."
             },
             {
               "id": "ws-p1-reading-final-s2-b-q6",
@@ -713,10 +909,14 @@
               "e": "جمع كلمة مهندس هو مهندسون.",
               "s": "المفرد والجمع للكلمات المألوفة",
               "h": "أضف واو ونون في نهاية الكلمة المذكر السالم.",
-              "bloom": "apply",
-              "difficulty": "medium",
+              "bloom": "remember",
+              "difficulty": "easy",
               "lessonAr": "المفرد والجمع",
-              "outcomeAr": "تحويل الكلمة من المفرد إلى الجمع"
+              "outcomeAr": "تحويل الكلمة من المفرد إلى الجمع",
+              "unitId": "wsu-v8-p1-reading-s2-u2",
+              "unitAr": "الوحدة السادسة: صحتي وغذائي",
+              "lessonId": "wsl-v8-p1-reading-s2-u2-l1",
+              "bloomRationaleAr": "استرجاع جمع المذكر السالم لكلمة (مهندس) بإضافة الواو والنون."
             },
             {
               "id": "ws-p1-reading-final-s2-b-q7",
@@ -732,9 +932,13 @@
               "s": "المذكر والمؤنث في الجمل البسيطة",
               "h": "ضع تاء مربوطة في نهاية الكلمة.",
               "bloom": "apply",
-              "difficulty": "medium",
+              "difficulty": "easy",
               "lessonAr": "المذكر والمؤنث",
-              "outcomeAr": "التمييز بين المذكر والمؤنث"
+              "outcomeAr": "التمييز بين المذكر والمؤنث",
+              "unitId": "wsu-v8-p1-reading-s2-u2",
+              "unitAr": "الوحدة السادسة: صحتي وغذائي",
+              "lessonId": "wsl-v8-p1-reading-s2-u2-l2",
+              "bloomRationaleAr": "تحويل المذكر إلى مؤنث في سياق مهنة طبية مألوفة."
             },
             {
               "id": "ws-p1-reading-final-s2-b-q8",
@@ -749,10 +953,14 @@
               "e": "أداة الاستفهام هل تستخدم للتأكيد وتكون الإجابة عنها بنعم أو لا.",
               "s": "أدوات الاستفهام هل وما وأين",
               "h": "الإجابة تبدأ بكلمة نعم.",
-              "bloom": "apply",
+              "bloom": "understand",
               "difficulty": "medium",
               "lessonAr": "أدوات الاستفهام",
-              "outcomeAr": "استخدام أدوات الاستفهام المناسبة"
+              "outcomeAr": "استخدام أدوات الاستفهام المناسبة",
+              "unitId": "wsu-v8-p1-reading-s2-u2",
+              "unitAr": "الوحدة السادسة: صحتي وغذائي",
+              "lessonId": "wsl-v8-p1-reading-s2-u2-l3",
+              "bloomRationaleAr": "ربط أداة الاستفهام (هل) بنوع الإجابة (نعم) في سياق الجملة."
             },
             {
               "id": "ws-p1-reading-final-s2-b-q9",
@@ -767,10 +975,14 @@
               "e": "عكس أو مضاد كلمة جميل هو قبيح.",
               "s": "مرادفات الكلمات ومضاداتها البسيطة",
               "h": "ابحث عن الكلمة التي تدل على عكس الجمال.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "easy",
               "lessonAr": "المرادفات والمضادات",
-              "outcomeAr": "تحديد معاني الكلمات البسيطة"
+              "outcomeAr": "تحديد معاني الكلمات البسيطة",
+              "unitId": "wsu-v8-p1-reading-s2-u2",
+              "unitAr": "الوحدة السادسة: صحتي وغذائي",
+              "lessonId": "wsl-v8-p1-reading-s2-u2-l4",
+              "bloomRationaleAr": "تحديد الكلمة المضادة (العكس) لكلمة (جميل) من خلال الرصيد اللغوي."
             },
             {
               "id": "ws-p1-reading-final-s2-b-q10",
@@ -785,11 +997,39 @@
               "e": "العبارة تتحدث عن غسل الأيدي والصابون وهذا يدل على النظافة الشخصية.",
               "s": "استنتاج الفكرة الرئيسة من جملة قصيرة",
               "h": "ركز على غسل الأيدي وصحة الجسم.",
-              "bloom": "analyze",
-              "difficulty": "hard",
+              "bloom": "understand",
+              "difficulty": "medium",
               "lessonAr": "استنتاج الأفكار",
-              "outcomeAr": "استخلاص الفكرة الرئيسة من النصوص القصيرة"
+              "outcomeAr": "استخلاص الفكرة الرئيسة من النصوص القصيرة",
+              "unitId": "wsu-v8-p1-reading-s2-u2",
+              "unitAr": "الوحدة السادسة: صحتي وغذائي",
+              "lessonId": "wsl-v8-p1-reading-s2-u2-l5",
+              "bloomRationaleAr": "تحليل مضمون الجملة للوصول إلى المفهوم العام وهو النظافة الشخصية."
             }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-p1-reading-s2-u1",
+          "unitAr": "الوحدة الخامسة: ألعابي وهواياتي",
+          "lessonIds": [
+            "wsl-v8-p1-reading-s2-u1-l1",
+            "wsl-v8-p1-reading-s2-u1-l2",
+            "wsl-v8-p1-reading-s2-u1-l3",
+            "wsl-v8-p1-reading-s2-u1-l4",
+            "wsl-v8-p1-reading-s2-u1-l5"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p1-reading-s2-u2",
+          "unitAr": "الوحدة السادسة: صحتي وغذائي",
+          "lessonIds": [
+            "wsl-v8-p1-reading-s2-u2-l1",
+            "wsl-v8-p1-reading-s2-u2-l2",
+            "wsl-v8-p1-reading-s2-u2-l3",
+            "wsl-v8-p1-reading-s2-u2-l4",
+            "wsl-v8-p1-reading-s2-u2-l5"
           ]
         }
       ]
