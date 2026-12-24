@@ -281,10 +281,12 @@ html[data-theme="dark"] .rv-kpi-card--sky {
 }
 
 .rv-kpi-val {
+  font-family: var(--wisaa-font-kpi, 'Tahoma', 'Segoe UI', 'Geeza Pro', 'Noto Sans Arabic', Arial, var(--wisaa-font-sans));
   font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
   font-weight: 900;
   color: var(--w-ink);
   line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .rv-kpi-card--emerald .rv-kpi-val {
@@ -372,9 +374,11 @@ html[data-theme="dark"] .rv-kpi-card--emerald .rv-kpi-val {
 }
 
 .rv-track-pct {
+  font-family: var(--wisaa-font-kpi, 'Tahoma', 'Segoe UI', 'Geeza Pro', 'Noto Sans Arabic', Arial, var(--wisaa-font-sans));
   font-size: .82rem;
   font-weight: 900;
   color: var(--w-teal);
+  font-variant-numeric: tabular-nums;
 }
 
 .rv-bar {
@@ -1675,6 +1679,7 @@ html[data-theme="dark"] .rv-hp-ext-pill {
   border-color: rgba(251, 191, 36, 0.42);
 }
 .rv-hp-pct {
+  font-family: var(--wisaa-font-kpi, 'Tahoma', 'Segoe UI', 'Geeza Pro', 'Noto Sans Arabic', Arial, var(--wisaa-font-sans));
   font-size: 1.1rem;
   font-weight: 900;
   color: #047857;

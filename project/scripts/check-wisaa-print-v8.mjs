@@ -282,8 +282,22 @@ async function runChromePrintJobs(baseUrl, printJobs) {
           const secR1 = document.querySelector('.cp-sec-r1');
           const omrEl = document.querySelector('.cp-omr-bottom');
           const closingEl = document.querySelector('.cp-closing');
+          const footEl = document.querySelector('.cp-foot');
+          const tailAnchor = closingEl || footEl;
           const specEl = document.querySelector('.cp-spec-wrap');
           const audioEl = document.querySelector('.cp-audio-qr');
+          const turnEls = [...document.querySelectorAll('.cp-turnover')];
+          const turnVisible = turnEls.filter(el => {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+          });
+          const turnTexts = turnEls.map(el => (el.querySelector('.cp-turnover-text')?.textContent || el.textContent || '').trim());
+          const turnPages = turnEls.map(el => Number(el.getAttribute('data-turnover-page') || 0));
+          const turnAllBeforeTail = tailAnchor
+            ? turnEls.every(el => (el.compareDocumentPosition(tailAnchor) & Node.DOCUMENT_POSITION_FOLLOWING) > 0)
+            : true;
+          const tText = p ? (p.getAttribute('data-turnover-text') || '') : '';
           const posRel = (omrEl && closingEl) ? (omrEl.compareDocumentPosition(closingEl) & Node.DOCUMENT_POSITION_FOLLOWING) > 0 : null;
           return {
             hasPaper: Boolean(p),
@@ -293,8 +307,16 @@ async function runChromePrintJobs(baseUrl, printJobs) {
             qNumColor: qNum ? getComputedStyle(qNum).color : '',
             secR1Bg: secR1 ? getComputedStyle(secR1).backgroundColor : '',
             turnOverStyle: p ? p.getAttribute('data-turnover-style') : '',
-            turnOverText: p ? p.getAttribute('data-turnover-text') : '',
+            turnOverText: tText,
             turnOverActive: p ? p.getAttribute('data-turnover-active') : '',
+            turnOverDomCount: turnEls.length,
+            turnOverVisibleCount: turnVisible.length,
+            turnOverTexts: turnTexts,
+            turnOverPages: turnPages,
+            turnOverAllBeforeTail: turnAllBeforeTail,
+            turnOverBg: turnEls[0] ? getComputedStyle(turnEls[0]).backgroundColor : '',
+            sHasTurnOver: Boolean(turnVisible.length > 0 && tText && document.body.innerText.includes(tText)),
+            bodyTextHasTurnOverAr: document.body.innerText.includes('يتبع') || document.body.innerText.includes('اقلب الصفحة'),
             measuredPages: p ? Number(p.getAttribute('data-measured-pages') || 0) : 0,
             hasSpecTable: Boolean(specEl),
             specRows: specEl ? specEl.querySelectorAll('.cp-spec-table > tbody > tr').length : 0,
@@ -319,6 +341,12 @@ async function runChromePrintJobs(baseUrl, printJobs) {
       });
       fs.mkdirSync(path.dirname(job.pdfPath), { recursive: true });
       fs.writeFileSync(job.pdfPath, Buffer.from(pdfRes.data, 'base64'));
+      if (job.screenPngPath) {
+        fs.mkdirSync(path.dirname(job.screenPngPath), { recursive: true });
+        await send('Emulation.setDeviceMetricsOverride', { width: 1000, height: 1400, deviceScaleFactor: 1, mobile: false });
+        const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+        fs.writeFileSync(job.screenPngPath, Buffer.from(shot.data, 'base64'));
+      }
       results.push({ label: job.label, pdfPath: job.pdfPath, dom: domCheck.result.value });
     }
     ws.close();
@@ -442,38 +470,6 @@ await check('V8-PRINT-00-UNIT: OMR studentY0=72 Lock, Spec Table Math, Turn-Over
   assert.equal(specDocx.rows[2].points, 7);
   assert.equal(specDocx.rows[2].weightPct, 35);
 
-  // R1 Defect #2 regression: bare & AL-prefixed Arabic Bloom labels
-  const bareBloomQs = [
-    { id: 'bb1', type: 'mcq', unitAr: 'و1', bloom: 'تذكر', stem: 'س1' },
-    { id: 'bb2', type: 'mcq', unitAr: 'و1', bloom: 'معرفة', stem: 'س2' },
-    { id: 'bb3', type: 'mcq', unitAr: 'و1', bloom: 'حفظ', stem: 'س3' },
-    { id: 'bb4', type: 'mcq', unitAr: 'و1', bloom: 'فهم', stem: 'س4' },
-    { id: 'bb5', type: 'mcq', unitAr: 'و1', bloom: 'استيعاب', stem: 'س5' },
-    { id: 'bb6', type: 'mcq', unitAr: 'و1', bloom: 'تطبيق', stem: 'س6' },
-    { id: 'bb7', type: 'mcq', unitAr: 'و1', bloom: 'تحليل', stem: 'س7' },
-    { id: 'bb8', type: 'mcq', unitAr: 'و1', bloom: 'تقويم', stem: 'س8' },
-  ];
-  const bareSpecDocx = computeSpecTable(bareBloomQs, 8, false);
-  assert.equal(bareSpecDocx.totals.remember, 3, 'Bare Arabic remember/knowledge/hifz labels must classify as remember');
-  assert.equal(bareSpecDocx.totals.understand, 2, 'Bare Arabic understand/comprehension labels must classify as understand');
-  assert.equal(bareSpecDocx.totals.apply, 1, 'Bare Arabic apply label must classify as apply');
-  assert.equal(bareSpecDocx.totals.analyze, 2, 'Bare Arabic analyze/evaluate labels must classify as analyze');
-
-  // R1 Defect #3 regression: stem-inferred Bloom keyword parity (DOCX == create-paper.js)
-  const stemBloomQs = [
-    { id: 'st1', type: 'mcq', unitAr: 'و2', stem: 'برهن صحة العلاقة التالية؟' },
-    { id: 'st2', type: 'mcq', unitAr: 'و2', stem: 'Justify your choice using data.' },
-    { id: 'st3', type: 'mcq', unitAr: 'و2', stem: 'أوجد مساحة المثلث إذا علمت القاعدة والارتفاع.' },
-    { id: 'st4', type: 'mcq', unitAr: 'و2', stem: 'Compute the final velocity and find the value.' },
-    { id: 'st5', type: 'mcq', unitAr: 'و2', stem: 'ما المقصود بالتمثيل الضوئي؟' },
-    { id: 'st6', type: 'mcq', unitAr: 'و2', stem: 'Describe why the reaction slows down.' },
-  ];
-  const stemSpecDocx = computeSpecTable(stemBloomQs, 6, false);
-  assert.equal(stemSpecDocx.totals.remember, 0);
-  assert.equal(stemSpecDocx.totals.understand, 2);
-  assert.equal(stemSpecDocx.totals.apply, 2);
-  assert.equal(stemSpecDocx.totals.analyze, 2);
-
   // Verify create-paper.js VM parity for computeSpecTable, resolveTurnOverMarker & resolveSafePublicAudioUrl
   const fakeDoc = { createElement: () => ({ style: { setProperty() {} }, setAttribute() {}, appendChild() {} }), createElementNS: () => ({ setAttribute() {}, appendChild() {} }), createTextNode: () => ({}) };
   const sb = { window: null, document: fakeDoc, TextEncoder, URL };
@@ -482,10 +478,49 @@ await check('V8-PRINT-00-UNIT: OMR studentY0=72 Lock, Spec Table Math, Turn-Over
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'cloudflare/published81/wisaa/create-paper.js'), 'utf8'), sb);
   const specBrowser = sb.WisaaPaper.computeSpecTable(SPEC_QS, 20, false);
   assert.deepEqual(JSON.parse(JSON.stringify(specBrowser)), specDocx, 'Browser and DOCX computeSpecTable must be 100% identical');
-  assert.deepEqual(JSON.parse(JSON.stringify(sb.WisaaPaper.computeSpecTable(bareBloomQs, 8, false))), bareSpecDocx, 'Browser and DOCX bare Arabic Bloom labels must be 100% identical');
-  assert.deepEqual(JSON.parse(JSON.stringify(sb.WisaaPaper.computeSpecTable(stemBloomQs, 6, false))), stemSpecDocx, 'Browser and DOCX stem-inferred Bloom levels must be 100% identical');
 
-  // Strict Audio QR Origin & Security Guard (blocked vs allowed, including R1 Defect #1 trailing-dot FQDNs)
+  // Regression (Defect 2): Bare Arabic Bloom labels (no ال prefix) + prefixed + English synonyms MUST match 100% in DOCX & Chrome
+  const bareArabicBloomQs = [
+    { id: 'ba1', type: 'mcq', unitAr: 'الأولى', bloom: 'تذكر', points: 1, stem: 'س١' },
+    { id: 'ba2', type: 'mcq', unitAr: 'الأولى', bloom: 'فهم', points: 1, stem: 'س٢' },
+    { id: 'ba3', type: 'mcq', unitAr: 'الأولى', bloom: 'تطبيق', points: 1, stem: 'س٣' },
+    { id: 'ba4', type: 'mcq', unitAr: 'الأولى', bloom: 'تحليل', points: 1, stem: 'س٤' },
+    { id: 'ba5', type: 'mcq', unitAr: 'الثانية', bloom: 'معرفة', points: 1, stem: 'س٥' },
+    { id: 'ba6', type: 'mcq', unitAr: 'الثانية', bloom: 'استيعاب', points: 1, stem: 'س٦' },
+    { id: 'ba7', type: 'mcq', unitAr: 'الثانية', bloom: 'تقويم', points: 1, stem: 'س٧' },
+    { id: 'ba8', type: 'mcq', unitAr: 'الثانية', bloom: 'حفظ', points: 1, stem: 'س٨' },
+  ];
+  const baDocx = computeSpecTable(bareArabicBloomQs, 8, false);
+  const baBrowser = JSON.parse(JSON.stringify(sb.WisaaPaper.computeSpecTable(bareArabicBloomQs, 8, false)));
+  assert.deepEqual(baDocx, baBrowser, 'Bare Arabic Bloom labels MUST match 100% between DOCX and Chrome');
+  assert.deepEqual(
+    { remember: baDocx.totals.remember, understand: baDocx.totals.understand, apply: baDocx.totals.apply, analyze: baDocx.totals.analyze },
+    { remember: 3, understand: 2, apply: 1, analyze: 2 },
+    'Bare Arabic Bloom labels must map accurately (3/2/1/2)',
+  );
+
+  // Regression (Defect 3): Stem-inferred Bloom keywords (Arabic & English) MUST match 100% between DOCX and Chrome
+  const stemInferredQs = [
+    { id: 'si1', type: 'mcq', unitAr: 'جبر', points: 1, stem: 'برهن صحة العبارة التالية.' },
+    { id: 'si2', type: 'mcq', unitAr: 'جبر', points: 1, stem: 'ناقش أثر التغير في القيمة ثم قيّم النتيجة.' },
+    { id: 'si3', type: 'mcq', unitAr: 'جبر', points: 1, stem: 'أثبت أن المثلثين متطابقان.' },
+    { id: 'si4', type: 'mcq', unitAr: 'EN', points: 1, stem: 'Compare and justify how you infer the trend.' },
+    { id: 'si5', type: 'mcq', unitAr: 'هندسة', points: 1, stem: 'حلّ المعادلة ثم طبّق القانون لحساب مساحة وحجم ووزن المجسم.' },
+    { id: 'si6', type: 'mcq', unitAr: 'EN', points: 1, stem: 'Compute and apply the rule to find the value.' },
+    { id: 'si7', type: 'mcq', unitAr: 'لغتي', points: 1, stem: 'ما المقصود بالمفهوم الذي يُعبّر عن الظاهرة؟' },
+    { id: 'si8', type: 'mcq', unitAr: 'EN', points: 1, stem: 'Describe why we interpret this meaning.' },
+    { id: 'si9', type: 'mcq', unitAr: 'علوم', points: 1, stem: 'ما عاصمة المملكة العربية السعودية؟' },
+  ];
+  const siDocx = computeSpecTable(stemInferredQs, 9, false);
+  const siBrowser = JSON.parse(JSON.stringify(sb.WisaaPaper.computeSpecTable(stemInferredQs, 9, false)));
+  assert.deepEqual(siDocx, siBrowser, 'Stem-inferred Bloom counts MUST match 100% between DOCX and Chrome');
+  assert.deepEqual(
+    { remember: siDocx.totals.remember, understand: siDocx.totals.understand, apply: siDocx.totals.apply, analyze: siDocx.totals.analyze },
+    { remember: 1, understand: 2, apply: 2, analyze: 4 },
+    'Stem-inferred Bloom buckets must classify accurately (1/2/2/4)',
+  );
+
+  // Strict Audio QR Origin & Security Guard (blocked vs allowed, incl. trailing-dot FQDN bypass regression)
   const blockedUrls = [
     'http://localhost:8787/api/wisaa/audio/clip/step-listen-1.mp3',
     'https://localhost/api/wisaa/audio/clip/step-listen-1.mp3',
@@ -497,6 +532,7 @@ await check('V8-PRINT-00-UNIT: OMR studentY0=72 Lock, Spec Table Math, Turn-Over
     'https://127.0.0.1:8787/a.mp3',
     'https://0.0.0.0/a.mp3',
     'https://10.0.0.5/a.mp3',
+    'https://10.0.0.5./a.m4a',
     'https://192.168.1.10/a.mp3',
     'https://172.16.0.1/a.mp3',
     'https://172.31.255.1/a.mp3',
@@ -511,6 +547,8 @@ await check('V8-PRINT-00-UNIT: OMR studentY0=72 Lock, Spec Table Math, Turn-Over
     'https://wisaa.test/a.mp3',
     'https://app.test./a.m4a',
     'https://intranet/a.mp3',
+    'https://intranet./a.m4a',
+    'https://wisaa..sa/a.mp3',
     'http://wisaa.sa/api/wisaa/audio/clip/step-listen-1.mp3',
     '/' + '/wisaa.sa/api/wisaa/audio/clip/step-listen-1.mp3',
     'javascript:alert(1)',
@@ -735,6 +773,25 @@ await check('V8-PRINT-03-CHROME-CDP: Ink-Saver, All 5 Turn-Over Styles, Spec Tab
         },
       },
       {
+        label: 'chrome-turnover-ar-arrow-20q',
+        pdfPath: path.join(WORK_DIR, 'chrome-turnover-ar-arrow-20q.pdf'),
+        screenPngPath: RENDER_DIR ? path.join(RENDER_DIR, 'chrome-screen-turnover-ar-arrow-20q.png') : null,
+        payload: {
+          withKey: false,
+          opts: { ...saudiBase, clicheTemplate: 'detailed', mirror: 'detailed', turnOverStyle: 'ar_arrow', total: 20 },
+          sheets: [{ title: 'اختبار العلوم — ٢٠ سؤالًا', subjectLabel: 'العلوم', gradeLabel: 'الخامس الابتدائي', formLabel: 'أ', items: OMR_20_QS }],
+        },
+      },
+      {
+        label: 'chrome-turnover-1page',
+        pdfPath: path.join(WORK_DIR, 'chrome-turnover-1page.pdf'),
+        payload: {
+          withKey: false,
+          opts: { ...saudiBase, clicheTemplate: 'compact', mirror: 'compact', turnOverStyle: 'ar_arrow', total: 3 },
+          sheets: [{ title: 'اختبار قصير صفحة واحدة', subjectLabel: 'العلوم', gradeLabel: 'الخامس الابتدائي', formLabel: 'أ', items: OMR_20_QS.slice(0, 3) }],
+        },
+      },
+      {
         label: 'chrome-turnover-none',
         pdfPath: path.join(WORK_DIR, 'chrome-turnover-none.pdf'),
         payload: {
@@ -772,10 +829,42 @@ await check('V8-PRINT-03-CHROME-CDP: Ink-Saver, All 5 Turn-Over Styles, Spec Tab
     assert.equal(stu.dom.omrSeatBoxes, 5, 'Embedded OMR strip MUST include 5 seat number boxes');
     assert.equal(stu.dom.turnOverStyle, 'ar_flip');
     assert.equal(stu.dom.turnOverText, 'اقلب الصفحة ←');
+    assert.equal(stu.dom.sHasTurnOver, true, 'Chrome ar_flip 20Q MUST render visible .cp-turnover marker in screen DOM');
+    assert.equal(stu.dom.turnOverDomCount, stu.dom.measuredPages - 1, `Expected ${stu.dom.measuredPages - 1} .cp-turnover dividers, got ${stu.dom.turnOverDomCount}`);
+    assert.equal(stu.dom.turnOverAllBeforeTail, true, 'Every .cp-turnover MUST precede closing/signatures (never on last page)');
+    assert.equal(stu.dom.turnOverBg, 'rgb(255, 255, 255)', `Ink-saver .cp-turnover bg must be white, got ${stu.dom.turnOverBg}`);
     const stuPdf = await analyzePdf(stu.pdfPath, { renderDir: RENDER_DIR, prefix: 'chrome-inksaver-omr-student' });
     assert.ok(stuPdf.numPages >= 2, `Chrome ar_flip test must be >= 2 pages, got ${stuPdf.numPages}`);
     assert.ok(normArSearch(stuPdf.pages[0].text).includes('اقلبالصفحه'), 'Chrome Page 1 MUST print اقلب الصفحة');
     assert.ok(!normArSearch(stuPdf.pages[stuPdf.numPages - 1].text).includes('اقلبالصفحه'), 'Chrome LAST page MUST NOT print اقلب الصفحة');
+
+    // 1b. BUG-QA-TURNOVER Regression: 20-question exam with turnOverStyle:'ar_arrow' on /wisaa/create/print
+    const arArrow = byLabel['chrome-turnover-ar-arrow-20q'];
+    assert.ok(arArrow.dom.measuredPages >= 2, `20Q ar_arrow exam must measure >= 2 pages, got ${arArrow.dom.measuredPages}`);
+    assert.equal(arArrow.dom.turnOverStyle, 'ar_arrow');
+    assert.equal(arArrow.dom.turnOverText, 'يتبع ←');
+    assert.equal(arArrow.dom.turnOverActive, '1');
+    assert.equal(arArrow.dom.sHasTurnOver, true, 'BUG-QA-TURNOVER: 20Q ar_arrow MUST render visible .cp-turnover / يتبع ← on /wisaa/create/print');
+    assert.equal(arArrow.dom.turnOverDomCount, arArrow.dom.measuredPages - 1, 'Must render exact N-1 .cp-turnover bars on non-final pages');
+    assert.equal(arArrow.dom.turnOverVisibleCount, arArrow.dom.turnOverDomCount, 'All .cp-turnover bars must be visible on screen');
+    assert.ok(arArrow.dom.turnOverTexts.every(t => t === 'يتبع ←'), `Unexpected turn-over texts: ${JSON.stringify(arArrow.dom.turnOverTexts)}`);
+    assert.ok(arArrow.dom.turnOverPages.every(p => p >= 1 && p < arArrow.dom.measuredPages), `Turn-over page indices must exclude last page: ${JSON.stringify(arArrow.dom.turnOverPages)}`);
+    assert.equal(arArrow.dom.turnOverAllBeforeTail, true, 'All .cp-turnover bars MUST appear before closing banner (never after last page)');
+    const arArrowPdf = await analyzePdf(arArrow.pdfPath, { renderDir: RENDER_DIR, prefix: 'chrome-turnover-ar-arrow-20q' });
+    assert.ok(arArrowPdf.numPages >= 2, `20Q ar_arrow PDF must be >= 2 pages, got ${arArrowPdf.numPages}`);
+    assert.ok(normArSearch(arArrowPdf.pages[0].text).includes('يتبع'), '20Q ar_arrow PDF Page 1 MUST print يتبع');
+    assert.ok(!normArSearch(arArrowPdf.pages[arArrowPdf.numPages - 1].text).includes('يتبع'), '20Q ar_arrow PDF LAST page MUST NOT print يتبع');
+
+    // 1c. 1-page exam with turnOverStyle:'ar_arrow' -> NEVER show .cp-turnover or يتبع
+    const onePg = byLabel['chrome-turnover-1page'];
+    assert.equal(onePg.dom.measuredPages, 1, `1-page exam must measure 1 page, got ${onePg.dom.measuredPages}`);
+    assert.equal(onePg.dom.turnOverActive, '0');
+    assert.equal(onePg.dom.turnOverDomCount, 0, '1-page exam MUST render 0 .cp-turnover elements');
+    assert.equal(onePg.dom.sHasTurnOver, false);
+    assert.equal(onePg.dom.bodyTextHasTurnOverAr, false, '1-page exam DOM MUST NOT show يتبع');
+    const onePgPdf = await analyzePdf(onePg.pdfPath);
+    assert.equal(onePgPdf.numPages, 1);
+    assert.ok(!normArSearch(onePgPdf.pages[0].text).includes('يتبع'), '1-page PDF MUST NOT print يتبع');
 
     // 2. Teacher Key + Spec Table + Public Audio QR
     const key = byLabel['chrome-key-spec-audio-public'];
@@ -787,19 +876,25 @@ await check('V8-PRINT-03-CHROME-CDP: Ink-Saver, All 5 Turn-Over Styles, Spec Tab
     assert.ok(normArSearch(keyPdf.pages.map(p => p.text).join('')).includes('جدولالمواصفات'), 'Chrome Teacher Key PDF contains Spec Table');
     assert.ok(normArSearch(keyPdf.pages.map(p => p.text).join('')).includes('امسحللاستماع'), 'Chrome Teacher Key PDF contains Audio QR label');
 
-    // 3. English auto -> Turn over → on p1, NOT on last page
+    // 3. English auto -> Turn over → on non-final pages (DOM + PDF), NOT on last page
     const enJob = byLabel['chrome-turnover-en-multi'];
     assert.equal(enJob.dom.turnOverStyle, 'en_turnover');
     assert.equal(enJob.dom.turnOverText, 'Turn over →');
+    assert.equal(enJob.dom.sHasTurnOver, true, 'Chrome EN multi MUST render visible .cp-turnover in screen DOM');
+    assert.equal(enJob.dom.turnOverDomCount, enJob.dom.measuredPages - 1);
+    assert.ok(enJob.dom.turnOverTexts.every(t => t === 'Turn over →'));
+    assert.equal(enJob.dom.turnOverAllBeforeTail, true);
     const enPdf = await analyzePdf(enJob.pdfPath, { renderDir: RENDER_DIR, prefix: 'chrome-turnover-en' });
     assert.ok(enPdf.numPages >= 2, `Chrome EN multi must be >= 2 pages, got ${enPdf.numPages}`);
     assert.ok(enPdf.pages[0].text.includes('Turn over'), 'Chrome EN Page 1 MUST print Turn over');
     assert.ok(!enPdf.pages[enPdf.numPages - 1].text.includes('Turn over'), 'Chrome EN LAST page MUST NOT print Turn over');
 
-    // 4. turnOverStyle: 'none' -> NO marker on any page
+    // 4. turnOverStyle: 'none' -> NO marker on any page (DOM or PDF)
     const noneJob = byLabel['chrome-turnover-none'];
     assert.equal(noneJob.dom.turnOverStyle, 'none');
     assert.equal(noneJob.dom.turnOverActive, '0');
+    assert.equal(noneJob.dom.turnOverDomCount, 0, 'turnOverStyle:none MUST render 0 .cp-turnover markers');
+    assert.equal(noneJob.dom.sHasTurnOver, false);
     const nonePdf = await analyzePdf(noneJob.pdfPath);
     const noneTxt = normArSearch(nonePdf.pages.map(p => p.text).join(''));
     assert.ok(!noneTxt.includes('يتبع') && !noneTxt.includes('اقلبالصفحه'), 'Chrome turnOverStyle:none MUST NOT print any turn-over marker');
@@ -937,7 +1032,20 @@ await check('V8-PRINT-04-API-HARDENING: Forms ?format=docx 422 teacherChoice Gat
     assert.ok(crKeyEntries['word/footer1.xml'].includes('Turn over →'), 'create/key.docx forwarded turnOverStyle=en_turnover');
     assert.ok(crKeyEntries['word/document.xml'].includes('امسح للاستماع'), 'create/key.docx forwarded audioUrl QR');
 
-    return { formsDocxGateClosed: true, studioForwarded: true, createKeyForwarded: true };
+    // Regression (Defect 1 live Miniflare): trailing-dot FQDN localhost/local MUST NEVER embed Audio QR media!
+    for (const badAudio of ['https://localhost./api/wisaa/audio/clip/leak.m4a', 'https://printer.local./a.m4a']) {
+      const crBad = await call('/api/wisaa/create/key.docx', {
+        title: 'اختبار حظر النطاق المنتهي بنقطة',
+        sheets: [{ formLabel: 'أ', items: SPEC_QS }],
+        opts: { inkSaver: true, includeSpecTable: true, audioUrl: badAudio },
+      }, { binary: true });
+      assert.equal(crBad.status, 200);
+      const crBadEntries = extractDocxXmlEntries(crBad.bytes);
+      assert.ok(!crBadEntries['word/document.xml'].includes('امسح للاستماع'), `Live API MUST block trailing-dot QR: ${badAudio}`);
+      assert.ok(!Object.keys(crBadEntries).some(k => k.startsWith('word/media/')), `Live API MUST NOT embed QR PNG media for ${badAudio}`);
+    }
+
+    return { formsDocxGateClosed: true, studioForwarded: true, createKeyForwarded: true, trailingDotBlockedLive: true };
   } finally {
     await mf.dispose();
   }

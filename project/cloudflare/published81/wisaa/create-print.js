@@ -55,29 +55,88 @@
   }
 
   function simulateFragmentPages(paper, printablePx) {
-    var blocks = paper.querySelectorAll('.cp-saudi-cliche, .cp-head, .cp-student, .cp-grade, .cp-audio-qr, .cp-sec-banner, .cp-q, .cp-omr, .cp-omr-bottom, .cp-spec-wrap, .cp-closing, .cp-foot, .cp-key-strip, .cp-key-row');
-    if (!blocks.length) return 1;
+    var blocks = paper.querySelectorAll('.cp-saudi-cliche, .cp-head, .cp-student, .cp-grade, .cp-audio-qr, .cp-sec-banner, .cp-q, .cp-omr, .cp-omr-bottom, .cp-spec-wrap, .cp-closing, .cp-foot, .cp-key-strip, .cp-key-row, .cp-key-table tbody tr');
+    if (!blocks.length) return { pages: 1, breakBlocks: [] };
     var pages = 1;
+    var breakBlocks = [];
     var curY = 0;
     var prevBottom = null;
     for (var k = 0; k < blocks.length; k++) {
-      if (blocks[k].classList.contains('cp-foot') && blocks[k].closest && blocks[k].closest('.cp-closing')) continue;
-      var rect = blocks[k].getBoundingClientRect();
+      var blk = blocks[k];
+      if (blk.classList.contains('cp-foot') && blk.closest && blk.closest('.cp-closing')) continue;
+      if (blk.classList.contains('cp-omr') && blk.closest && blk.closest('.cp-body-cols--omr')) continue;
+      var rect = blk.getBoundingClientRect();
       var h = rect.height;
       if (!(h > 0)) continue;
       var gap = prevBottom !== null ? Math.max(0, rect.top - prevBottom) : 0;
       prevBottom = rect.bottom;
-      var isBanner = blocks[k].classList.contains('cp-sec-banner');
+      var isBanner = blk.classList.contains('cp-sec-banner');
       var nextH = (isBanner && k + 1 < blocks.length) ? (blocks[k + 1].getBoundingClientRect().height || 0) : 0;
       var needed = curY > 0 ? (gap + h + (isBanner ? Math.min(nextH, printablePx * 0.45) : 0)) : h;
       if (curY > 0 && curY + needed > printablePx + 1.5) {
         pages += 1;
+        breakBlocks.push(blk);
         curY = h;
       } else {
         curY += (curY > 0 ? gap : 0) + h;
       }
     }
-    return pages;
+    return { pages: pages, breakBlocks: breakBlocks };
+  }
+
+  function renderTurnOverMarkers(paper, pages, breakBlocks, turnStyle, turnText, nm) {
+    if (!(pages > 1) || turnStyle === 'none' || !turnText) return;
+    var anchors = Array.isArray(breakBlocks) ? breakBlocks.slice(0, pages - 1) : [];
+    if (!anchors.length) {
+      var qs = paper.querySelectorAll('.cp-q');
+      if (qs.length >= 2) anchors.push(qs[Math.floor(qs.length / 2)]);
+      else {
+        var tail = paper.querySelector('.cp-closing, .cp-foot');
+        if (tail) anchors.push(tail);
+      }
+    }
+    var paperIsLtr = paper.getAttribute('data-is-ltr') === '1';
+    var turnIsLtr = paper.getAttribute('data-turnover-ltr') === '1' || turnStyle === 'en_turnover';
+    var fmtNum = function (n) { return P && P.digits ? P.digits(n, nm) : String(n); };
+    var totalTxt = fmtNum(pages);
+    for (var b = 0; b < anchors.length; b++) {
+      var anchor = anchors[b];
+      var parent = anchor && anchor.parentNode;
+      if (!parent) continue;
+      var pageNo = b + 1;
+      if (pageNo >= pages) break;
+      var isList = parent.tagName === 'OL' || parent.tagName === 'UL';
+      var isTbody = parent.tagName === 'TBODY';
+      var marker = document.createElement(isList ? 'li' : 'div');
+      marker.className = 'cp-turnover cp-turnover-marker';
+      marker.setAttribute('role', 'separator');
+      marker.setAttribute('data-turnover-page', String(pageNo));
+      marker.setAttribute('data-turnover-style', turnStyle);
+      marker.setAttribute('dir', paperIsLtr ? 'ltr' : 'rtl');
+      var pgSpan = document.createElement('span');
+      pgSpan.className = 'cp-turnover-page';
+      pgSpan.textContent = paperIsLtr
+        ? ('Page ' + fmtNum(pageNo) + ' of ' + totalTxt)
+        : ('الصفحة ' + fmtNum(pageNo) + ' من ' + totalTxt);
+      var txtSpan = document.createElement('span');
+      txtSpan.className = 'cp-turnover-text';
+      txtSpan.setAttribute('dir', turnIsLtr ? 'ltr' : 'rtl');
+      txtSpan.textContent = turnText;
+      marker.appendChild(pgSpan);
+      marker.appendChild(txtSpan);
+      if (isTbody) {
+        var tr = document.createElement('tr');
+        tr.className = 'cp-turnover-row';
+        tr.setAttribute('role', 'separator');
+        var td = document.createElement('td');
+        td.colSpan = 99;
+        td.appendChild(marker);
+        tr.appendChild(td);
+        parent.insertBefore(tr, anchor);
+      } else {
+        parent.insertBefore(marker, anchor);
+      }
+    }
   }
 
   function measureAndSyncPages() {
@@ -86,12 +145,15 @@
     var papers = root.querySelectorAll('.cp-paper');
     for (var i = 0; i < papers.length; i++) {
       var paper = papers[i];
+      var oldTurn = paper.querySelectorAll('.cp-turnover, .cp-turnover-row');
+      for (var t = 0; t < oldTurn.length; t++) oldTurn[t].remove();
       var printablePx = printableHeightMm(paper) * pxPerMm;
       if (!(printablePx > 0)) continue;
       var foot = paper.querySelector('.cp-foot');
       if (foot) foot.classList.remove('cp-foot--compact');
       var contentPx = measurePaperContentPx(paper);
-      var pages = Math.max(1, Math.ceil((contentPx - 2) / printablePx), simulateFragmentPages(paper, printablePx));
+      var sim = simulateFragmentPages(paper, printablePx);
+      var pages = Math.max(1, Math.ceil((contentPx - 2) / printablePx), sim.pages);
       // Prevent .cp-foot from orphaning alone onto a blank trailing page
       if (pages > 1 && foot) {
         var footH = foot.getBoundingClientRect().height || 26;
@@ -99,7 +161,8 @@
         if (spillPx > 0 && spillPx <= footH + 12) {
           foot.classList.add('cp-foot--compact');
           contentPx = measurePaperContentPx(paper);
-          pages = Math.max(1, Math.ceil((contentPx - 2) / printablePx), simulateFragmentPages(paper, printablePx));
+          sim = simulateFragmentPages(paper, printablePx);
+          pages = Math.max(1, Math.ceil((contentPx - 2) / printablePx), sim.pages);
         }
       }
       paper.setAttribute('data-measured-pages', String(pages));
@@ -108,12 +171,22 @@
         paper.classList.toggle('cp-paper--saudi-multi', pages > 1);
       }
       var turnStyle = paper.getAttribute('data-turnover-style') || 'auto';
-      paper.setAttribute('data-turnover-active', pages > 1 && turnStyle !== 'none' ? '1' : '0');
+      var turnText = paper.getAttribute('data-turnover-text') || '';
+      if (!turnText && turnStyle !== 'none' && P.resolveTurnOverMarker) {
+        var resolvedTurn = P.resolveTurnOverMarker(turnStyle, paper.getAttribute('data-is-ltr') === '1');
+        turnStyle = resolvedTurn.style;
+        turnText = resolvedTurn.text;
+      }
+      var turnActive = pages > 1 && turnStyle !== 'none' && !!turnText;
+      paper.setAttribute('data-turnover-active', turnActive ? '1' : '0');
       var nm = paper.getAttribute('data-digits-mode') || 'ar';
       var formatted = P.digits ? P.digits(pages, nm) : String(pages);
       var vals = paper.querySelectorAll('[data-pages-val]');
       for (var j = 0; j < vals.length; j++) {
         vals[j].textContent = formatted;
+      }
+      if (turnActive) {
+        renderTurnOverMarkers(paper, pages, sim.breakBlocks, turnStyle, turnText, nm);
       }
     }
   }
@@ -200,6 +273,7 @@
     }
   });
 
+  measureAndSyncPages();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () {
       measureAndSyncPages();

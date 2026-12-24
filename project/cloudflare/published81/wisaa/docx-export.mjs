@@ -35,11 +35,7 @@ export function xmlEsc(str) {
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
     .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+    .replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
 }
 
 function safeColor(c, fallback) {
@@ -56,6 +52,7 @@ function safeFont(f, fallback) {
 
 const lim = (c, k, ar, max) => { if (c) { const e = new Error('docx_too_many_' + k); e.code = 'docx_limit_exceeded'; e.messageAr = `عدد ${ar} يتجاوز الحد المسموح (${max}).`; throw e; } };
 const W_NS = `xmlns:w="${NS_W}" xmlns:r="${NS_R}" xmlns:m="${NS_M}"`;
+const dir = r => ({ rtl: r, forceLtr: !r });
 function rPrXml({ bold = false, italic = false, underline = false, shading = '', vertAlign = '', size = 24, color = '0A1628', font = 'Arial', csFont = font, rtl = true, forceLtr = false } = {}) {
   const f = xmlEsc(font), cf = xmlEsc(csFont);
   return `<w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:cs="${cf}"/>`
@@ -325,12 +322,12 @@ const isBoolOn = v => v === true || v === '1' || v === 1 || v === 'true';
 const TURN_MAP = { ar_arrow: 'يتبع ←', ar_flip: 'اقلب الصفحة ←', en_turnover: 'Turn over →', none: '' };
 export function normalizeTurnOverStyle(v) {
   if (v === false) return 'none';
-  const raw = String(v ?? '').trim(), s = raw.toLowerCase();
+  const s = String(v ?? '').trim().toLowerCase();
   return s === 'auto' || Object.hasOwn(TURN_MAP, s) ? s
     : /^(off|false|بدون)$/.test(s) ? 'none'
-      : s === 'flip' || raw.includes('اقلب') ? 'ar_flip'
-        : s === 'arrow' || raw.includes('يتبع') ? 'ar_arrow'
-          : (s === 'en' || /turn\s*over/.test(s)) ? 'en_turnover' : 'auto';
+      : s === 'flip' || s.includes('اقلب') ? 'ar_flip'
+        : s === 'arrow' || s.includes('يتبع') ? 'ar_arrow'
+          : s === 'en' || /turn\s*over/.test(s) ? 'en_turnover' : 'auto';
 }
 export function resolveTurnOverMarker(style, isLtr) {
   const raw = normalizeTurnOverStyle(style), st = raw === 'auto' ? (isLtr ? 'en_turnover' : 'ar_arrow') : raw;
@@ -339,9 +336,9 @@ export function resolveTurnOverMarker(style, isLtr) {
 
 const hdrWrap = inner => `${XML_DECL}<w:hdr ${W_NS}>${inner}</w:hdr>`;
 function footerXml(note, { saudi = false, isLtr = false, perFormSections = false, font = 'Arial', csFont = font, isKey = false, turnOverStyle = 'auto', inkSaver = false } = {}) {
-  const enF = saudi && isLtr, ink = inkSaver ? '000000' : '', ro = { size: 17, color: ink || '334155', font, csFont, rtl: !enF, forceLtr: enF }, totalFld = perFormSections ? 'SECTIONPAGES' : 'NUMPAGES';
+  const enF = saudi && isLtr, ink = inkSaver ? '000000' : '', ro = { size: 17, color: ink || '334155', font, csFont, ...dir(!enF) }, totalFld = perFormSections ? 'SECTIONPAGES' : 'NUMPAGES';
   const normTurn = normalizeTurnOverStyle(turnOverStyle), tm = normTurn !== 'none' && (saudi || normTurn !== 'auto') ? resolveTurnOverMarker(normTurn, isLtr) : { text: '', isLtr };
-  const contXml = tm.text ? ifContRuns(totalFld, `  ·  ${tm.text}`, { ...ro, bold: 1, rtl: !tm.isLtr, forceLtr: tm.isLtr }) : '';
+  const contXml = tm.text ? ifContRuns(totalFld, `  ·  ${tm.text}`, { ...ro, bold: 1, ...dir(!tm.isLtr) }) : '';
   const p = `<w:p><w:pPr>${enF ? '<w:bidi w:val="0"/>' : '<w:bidi/>'}<w:spacing w:before="20" w:after="0"/><w:jc w:val="center"/></w:pPr>`
     + runXml(enF ? 'Page ' : (saudi ? 'الصفحة ' : 'صفحة '), ro) + fieldRuns('PAGE', '1', ro) + runXml(enF ? ' of ' : ' من ', ro) + fieldRuns(totalFld, '1', ro) + contXml + '</w:p>';
   const nOpts = { size: saudi ? 15 : 16, color: ink || (saudi ? (isKey ? 'DC2626' : '64748B') : '475569'), font, csFont, spacingBefore: saudi ? 16 : 0, spacingAfter: 0, align: 'center', enableOmml: false };
@@ -358,16 +355,14 @@ export function buildDocxPackage(bodyXml, opts = {}) {
     perFormSections = false, firstHeaderBadge = '', headerKeyBadge = '', isKey = false, turnOverStyle = 'auto', inkSaver = false,
   } = opts;
   const landscape = orientation === 'landscape';
-  const [mTop, mRight, mBottom, mLeft] = margins && typeof margins === 'object'
-    ? ['top', 'right', 'bottom', 'left'].map(k => safeInt(margins[k], 1020, 0, 4000))
-    : new Array(4).fill(safeInt(margins, 1020, 0, 4000));
+  const [mTop, mLeft, mBottom, mRight] = SIDES4.map(k => safeInt(margins && typeof margins === 'object' ? margins[k] : margins, 1020, 0, 4000));
   const hDist = safeInt(headerDist, 520, 0, 2000), fDist = safeInt(footerDist, 520, 0, 2000), bSpace = safeInt(borderSpace, 24, 0, 31);
   const f = safeFont(font, 'Arial'), cf = safeFont(csFont, 'Arial'), ef = xmlEsc(f), ecf = xmlEsc(cf);
   const withHF = headerFooter !== false, diffFirst = withHF && !!differentFirstPage, mediaItems = Array.isArray(media?.items) ? media.items : [];
   const pgSz = landscape ? `<w:pgSz w:w="${A4_LONG}" w:h="${A4_SHORT}" w:orient="landscape"/>` : `<w:pgSz w:w="${A4_SHORT}" w:h="${A4_LONG}"/>`;
   const borderColor = typeof pageBorder === 'string' ? safeColor(pageBorder, '1D4ED8') : '1D4ED8';
   const pgBorders = pageBorder ? `<w:pgBorders w:offsetFrom="page">${SIDES4.map(s => `<w:${s} w:val="double" w:sz="12" w:space="${bSpace}" w:color="${borderColor}"/>`).join('')}</w:pgBorders>` : '';
-  const hfSlots = withHF ? [['Header', 'header', '1', 'default'], ...(diffFirst ? [['Header', 'header', '2', 'first']] : []), ['Footer', 'footer', '1', 'default'], ...(diffFirst ? [['Footer', 'footer', '2', 'first']] : [])] : [];
+  const hfSlots = withHF ? ['header', 'footer'].flatMap(k => (diffFirst ? [['1', 'default'], ['2', 'first']] : [['1', 'default']]).map(([n, tp]) => [k[0].toUpperCase() + k.slice(1), k, n, tp])) : [];
   const sectPr = `<w:sectPr>${hfSlots.map(([K, k, n, tp]) => `<w:${k}Reference w:type="${tp}" r:id="rId${K}${n}"/>`).join('')}${pgSz}`
     + `<w:pgMar w:top="${mTop}" w:right="${mRight}" w:bottom="${mBottom}" w:left="${mLeft}" w:header="${hDist}" w:footer="${fDist}" w:gutter="0"/>${pgBorders}`
     + `${perFormSections ? '<w:pgNumType w:start="1"/>' : ''}<w:cols w:space="708"/>${['center', 'top', 'bottom', 'both'].includes(vAlign) ? `<w:vAlign w:val="${vAlign}"/>` : ''}${diffFirst ? '<w:titlePg/>' : ''}${rtlSection ? '<w:bidi/>' : ''}</w:sectPr>`;
@@ -406,7 +401,7 @@ export function buildDocxPackage(bodyXml, opts = {}) {
     ['word/_rels/document.xml.rels', wordRelsXml], ['word/document.xml', documentXml], ['word/styles.xml', styDoc], ['word/settings.xml', setDoc],
   ];
   if (withHF) {
-    const ink = inkSaver ? '000000' : '', bd = inkSaver ? '333333' : '', hBase = { font: f, csFont: cf, align: 'center', rtl: rtlSection, forceLtr: !rtlSection, enableOmml: false };
+    const ink = inkSaver ? '000000' : '', bd = inkSaver ? '333333' : '', hBase = { font: f, csFont: cf, align: 'center', ...dir(rtlSection), enableOmml: false };
     const h1O = { ...hBase, size: 17, color: ink || '334155', spacingAfter: 40, borderBottom: { color: bd || 'CBD5E1', sz: 4, val: 'single' } };
     const h1 = hdrWrap(headerKeyBadge ? docxParagraph('', { ...h1O, runs: [{ text: headerText }, { text: '  ·  ', color: bd || '94A3B8' }, { text: headerKeyBadge, bold: 1, color: ink || 'DC2626' }] }) : docxParagraph(headerText, h1O));
     const h2 = hdrWrap(firstHeaderBadge ? docxParagraph(firstHeaderBadge, { ...hBase, bold: 1, size: 16, color: ink || 'DC2626', spacingAfter: 0 }) : '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p>');
@@ -459,7 +454,7 @@ function qrCardTable(mediaReg, usable, url, label, sizeMm = 24, sub = '', env = 
   const drw = mediaReg.addQr(url, { sizeMm, alt: env ? label : 'رمز QR للتحقق' });
   const P = env ? env.P : mkP({}), c = env ? env.ink : '0A1628', uc = env?.inkSaver ? c : '1D4ED8';
   return docxTable([], [[
-    { fill: env ? (env.inkSaver ? 'FFFFFF' : 'F8FAFC') : '', xml: P(label, 20, c, 0, sub ? 16 : 40, { bold: 1 }) + (sub ? P(sub, 18, c, 0, 12) : '') + P(url, sub ? 16 : 18, uc, 0, sub ? 6 : 0, { rtl: false, forceLtr: true, align: 'left', enableOmml: false }) },
+    { fill: env ? env.bg('F8FAFC') : '', xml: P(label, 20, c, 0, sub ? 16 : 40, { bold: 1 }) + (sub ? P(sub, 18, c, 0, 12) : '') + P(url, sub ? 16 : 18, uc, 0, sub ? 6 : 0, { ...dir(false), align: 'left', enableOmml: false }) },
     { fill: env ? 'FFFFFF' : '', xml: P('', 0, 0, 0, sub ? 4 : 0, { rawRunXml: drw, align: 'center' }), vAlign: 'center' },
   ]], { width: usable, borders: true, borderColor: env ? c : 'CBD5E1', insideColor: env ? env.bdrIn : 'E2E8F0', outerBorderSz: env ? 8 : 4, colWidths: [4.2, 1.3], repeatHeader: false, zebra: false, cellPadV: env ? 36 : 80, cellPadH: env ? 64 : 100, ...(env ? { rtl: !env.isLtr, font: env.font, csFont: env.csFont, keepTogether: 1 } : {}) });
 }
@@ -549,17 +544,11 @@ export function buildArabicDocx({
     if (qrUrl) bodyParts.push(qrCardTable(mediaReg, usable, qrUrl, qrCaption || 'رمز الاستجابة السريعة (QR) للتحقق من المستند:'), bp('', 6, 0, 0, 40, { rich: false }));
   }
 
+  const tStr = String(title ?? '');
   return buildDocxPackage(bodyParts.join(''), {
-    title: String(title ?? ''),
-    subject: String(subtitle ?? ''),
-    orientation: landscape ? 'landscape' : 'portrait',
-    headerText: String(title ?? ''),
-    footerNote: footerNote ? String(footerNote) : `${documentIdentity} — ${docVersion}`,
-    headerFooter: headerFooter !== false,
-    pageBorder,
-    issuedAt,
-    createdAt,
-    media: mediaReg,
+    title: tStr, subject: String(subtitle ?? ''), orientation: landscape ? 'landscape' : 'portrait', headerText: tStr,
+    footerNote: footerNote ? String(footerNote) : `${documentIdentity} — ${docVersion}`, headerFooter: headerFooter !== false,
+    pageBorder, issuedAt, createdAt, media: mediaReg,
   });
 }
 
@@ -618,10 +607,10 @@ export function parseLogoDataUrl(raw, { maxW = 24, maxH = 16 } = {}) {
   const b = Uint8Array.from(bin, ch => ch.charCodeAt(0)), u16 = i => (b[i] << 8) | b[i + 1], u32 = i => ((u16(i) << 16) | u16(i + 2)) >>> 0;
   let pw = 0, ph = 0;
   if (ext === 'png') {
-    if (len < 24 || [137, 80, 78, 71, 13, 10, 26, 10].some((v, i) => b[i] !== v)) return null;
+    if (len < 24 || u32(0) !== 0x89504e47 || u32(4) !== 0x0d0a1a0a) return null;
     pw = u32(16); ph = u32(20);
   } else {
-    if (b[0] !== 255 || b[1] !== 216 || b[2] !== 255) return null;
+    if (u16(0) !== 0xffd8 || b[2] !== 255) return null;
     for (let i = 2; i + 9 < len && b[i] === 255;) {
       const mk = b[i + 1], sl = u16(i + 2);
       if (mk === 217 || mk === 218 || sl < 2) break;
@@ -661,7 +650,6 @@ export function normalizeSaudiPrintOpts(raw = {}, def = {}) {
     logoDataUrl, font: Object.hasOwn(EXAM_FONT_MAP, o.font) ? o.font : 'default', digits: ['ar', 'en'].includes(o.digits) ? o.digits : 'auto',
     color: inkSaver ? 'bw' : (Object.hasOwn(DOCX_COLORS, o.color) ? o.color : (isSaudi ? 'bw' : 'teal')),
     grades: b(o.grades ?? o.gradeTable, true), explain: b(o.explain ?? o.showExplain, true), student: b(o.student ?? o.studentInfo, true), omr: b(o.omr, false),
-    includeKey: o.includeKey == null || o.includeKey === '' ? true : !(o.includeKey === false || o.includeKey === 'false' || o.includeKey === '0' || o.includeKey === 0),
   };
 }
 
@@ -729,9 +717,9 @@ const pairTagObj = (id, lbl) => {
 };
 const pairTagRuns = (tag, { size = 15, color = '475569', bold = true, font = 'Arial', csFont = font } = {}) => {
   if (!tag || (!tag.id && !tag.lbl)) return [];
-  const lblAr = hasArTxt(tag.lbl), b = { bold, size, color, font, csFont, rtl: lblAr, forceLtr: !lblAr };
+  const lblAr = hasArTxt(tag.lbl), b = { bold, size, color, font, csFont, ...dir(lblAr) };
   return tag.id
-    ? [{ ...b, text: `\u200E${tag.id}\u200E`, font: 'Calibri', csFont: 'Calibri', rtl: false, forceLtr: true }, { ...b, text: ` (${tag.lbl})` }]
+    ? [{ ...b, text: `\u200E${tag.id}\u200E`, font: 'Calibri', csFont: 'Calibri', ...dir(false) }, { ...b, text: ` (${tag.lbl})` }]
     : [{ ...b, text: lblAr ? `النموذج (${tag.lbl})` : `Form (${tag.lbl})` }];
 };
 const optText = o => (o && typeof o === 'object' ? String(o.text ?? '') : String(o ?? ''));
@@ -820,13 +808,13 @@ export function checkKeyDistributionBias(questions) {
 
 const AUDIO_BAD_RE = /(?:^|\.)(?:localhost|local|internal|test|invalid|example)$/i;
 const PRIV4_RE = /^(?:0|10|127|169\.254|192\.168|172\.(?:1[6-9]|2\d|3[01])|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\./;
-const AUDIO_DENY_RE = /(?:^|[?&#/])(?:(?:tran)?script|(?:audio_|tts_?)text|(?:answer|with|teacher|model)_?key|key_?only|correct_|solution|rubric|email|phone|passw|secret|token|csrf|session)/i;
+const AUDIO_DENY_RE = /(?:^|[?&#/])(?:(?:tran)?script|(?:audio_|tts_?)text|(?:answer|with|teacher|model)_?(?:key|answer)|key_?only|correct_?(?:opt|ind)|solution|rubric|email|phone|passw|secret|token|csrf|session)/i;
 const BLOOM_KEYS = ['remember', 'understand', 'apply', 'analyze'];
 const BLOOM_RAW = [
-  /^(?:rem|recall|knowledge|(?:ال)?(?:تذكر|معرف|حفظ))/,
-  /^(?:und|comprehen|explain|(?:ال)?(?:فهم|استيعاب))/,
-  /^(?:app|use|solve|calc|(?:ال)?تطبيق)/,
-  /^(?:ana|eva|cre|synth|hots|higher|(?:ال)?(?:تحليل|تقويم|تركيب|استدلال|عليا))/,
+  /^(?:remember|recall|knowledge|(?:ال)?(?:تذكّ?ر|معرفة|حفظ))$/,
+  /^(?:understand|comprehen|explain|(?:ال)?(?:فهم|استيعاب))/,
+  /^(?:appl(?:y|ication)|use|solve|calculate|(?:ال)?تطبيق)/,
+  /^(?:analy|evaluat|creat|synth|hots|higher|(?:ال)?(?:تحليل|تقويم|تركيب|استدلال)|عليا)/,
 ];
 
 export function resolveSafePublicAudioUrl(rawUrl, orig = '') {
@@ -835,36 +823,32 @@ export function resolveSafePublicAudioUrl(rawUrl, orig = '') {
   if (s[0] === '/') { if (!/^https:\/\//i.test(orig)) return ''; try { s = new URL(s, orig).href; } catch { return ''; } }
   let u; try { u = new URL(s); } catch { return ''; }
   const host = u.hostname.toLowerCase().replace(/\.+$/, ''), h = host.replace(/^\[|\]$/g, '');
-  if (u.protocol !== 'https:' || u.username || u.password || AUDIO_BAD_RE.test(host) || h.includes(':') || !host.includes('.') || PRIV4_RE.test(h)) return '';
+  if (!host || host.includes('..') || u.protocol !== 'https:' || u.username || u.password || AUDIO_BAD_RE.test(host) || h.includes(':') || !host.includes('.') || PRIV4_RE.test(h)) return '';
   let dec = s; try { dec = decodeURIComponent(s); } catch {}
   return AUDIO_DENY_RE.test(`${s}\n${dec}`) || /@/.test(u.search + u.hash) ? '' : u.href;
 }
 export const isSafePublicAudioUrl = (rawUrl, orig = '') => Boolean(resolveSafePublicAudioUrl(rawUrl, orig));
 
-function collectAuthorizedAudioClips(qs, opts, isKey) {
-  if (opts?.audioAuthorized === false) return [];
-  const orig = opts?.publicOrigin || '', auth = isBoolOn(opts?.audioAuthorized), out = [], seen = new Set();
+function audioQrXml(env, qs, opts, isKey) {
+  if (opts?.audioAuthorized === false) return '';
+  const orig = opts?.publicOrigin || '', auth = isBoolOn(opts?.audioAuthorized), clips = [], seen = new Set();
   for (const src of [opts, ...(Array.isArray(qs) ? qs : [])]) {
     const a = src?.audio, u = src?.audioAuthorized !== false && a?.authorized !== false && (src?.audioUrl || a?.url);
     const ok = src === opts ? auth : (auth || isBoolOn(src?.audioAuthorized) || isBoolOn(a?.authorized));
     const safe = u && (isKey || ok) && resolveSafePublicAudioUrl(u, orig);
-    if (safe && !seen.has(safe)) { seen.add(safe); out.push({ url: safe, label: stripInternalIds(clipOpt(src?.audioLabel || src?.audioTitle || a?.label || a?.title, 120)) }); }
+    if (safe && !seen.has(safe) && clips.length < 3) { seen.add(safe); clips.push([safe, stripInternalIds(clipOpt(src?.audioLabel || src?.audioTitle || a?.label || a?.title, 120))]); }
   }
-  return out.slice(0, 3);
-}
-
-function buildAudioQrBlockDocx(env, clips) {
   const ttl = env.isLtr ? 'Scan to Listen' : 'امسح للاستماع';
-  return clips.map((c, i) => qrCardTable(env.media, env.usable, c.url, ttl, 22, c.label || (env.isLtr ? `Audio (${env.num(i + 1)})` : `المقطع الصوتي (${env.num(i + 1)})`), env) + spP(0, 34, false, env)).join('');
+  return clips.map(([url, lbl], i) => qrCardTable(env.media, env.usable, url, ttl, 22, lbl || (env.isLtr ? `Audio (${env.num(i + 1)})` : `المقطع الصوتي (${env.num(i + 1)})`), env) + spP(0, 34, false, env)).join('');
 }
 
 function normalizeBloomLevel(q) {
   const raw = String(q?.bloom || q?.bloomLevel || q?.cognitiveLevel || q?.cognitive_level || q?.cognitive || q?.dok || '').trim().toLowerCase();
-  if (raw) { const i = BLOOM_RAW.findIndex((r, idx) => raw === String(idx + 1) || raw === `dok${idx + 1}` || r.test(raw)); if (i >= 0) return BLOOM_KEYS[i]; }
+  if (raw) { const i = BLOOM_RAW.findIndex((r, idx) => raw === `${idx + 1}` || raw === `dok${idx + 1}` || r.test(raw)); if (i >= 0) return BLOOM_KEYS[i]; }
   const t = String(q?.type || '').toLowerCase(), f = questionFamily(q), st = String(q?.stem || q?.q || ''), d = String(q?.difficulty || '').toLowerCase();
-  return LONG_TYPES.has(t) || t === 'classification' || f === 'reading' || d === 'hard' || /قارن|استنتج|حلّ?ل|برهن|علّ?ل|ناقش|قيّم|أثبت|analy|compare|eval|justify|infer/i.test(st) ? 'analyze'
-    : t === 'numeric' || t === 'short_answer' || f === 'order' || /احسب|أوجد|حلّ|حل المعادلة|طبّق|ناتج|مساحة|حجم|وزن|calc|solve|compute|apply|find the value/i.test(st) ? 'apply'
-      : f === 'tf' || f === 'fill' || f === 'match' || d === 'medium' || /فسّ?ر|لماذا|اشرح|ما المقصود|يُعبّر|explain|describe|why|interpret|meaning/i.test(st) ? 'understand' : 'remember';
+  return LONG_TYPES.has(t) || t === 'classification' || f === 'reading' || d === 'hard' || /قارن|استنتج|حلّ?ل|برهن|علّ?ل|ناقش|قيّ?م|أثبت|analy|compare|evaluat|justify|infer/i.test(st) ? 'analyze'
+    : t === 'numeric' || t === 'short_answer' || f === 'order' || /احسب|أوجد|حلّ|حل المعادلة|طبّ?ق|ناتج|مساحة|حجم|وزن|calc|solve|compute|apply|find the value/i.test(st) ? 'apply'
+      : f === 'tf' || f === 'fill' || f === 'match' || d === 'medium' || /فسّ?ر|لماذا|اشرح|ما المقصود|يُ?عبّ?ر|explain|describe|why|interpret|meaning/i.test(st) ? 'understand' : 'remember';
 }
 
 const pct10 = vals => {
@@ -896,42 +880,43 @@ export function computeSpecTable(questions, totalMarks = 0, isLtr = false) {
 }
 
 function buildSpecTableDocx(env, questions, { pageBreakBefore = false } = {}) {
-  const { isLtr, num, fmtMark, D, pal, inkSaver, ink, hdrFill, bdr, isSaudi, P, T } = env, spec = computeSpecTable(questions, env.totalMarks, isLtr);
+  const { isLtr, num, fmtMark, D, pal, inkSaver, ink, ic, hdrFill, bdr, isSaudi, P, T } = env, spec = computeSpecTable(questions, env.totalMarks, isLtr);
   if (!spec.rows.length) return '';
   const pct = v => `${fmtMark(v)}${isLtr ? '%' : '٪'}`, flat = inkSaver || isSaudi, bHdr = isLtr ? ['Remember', 'Understand', 'Apply', 'Analyze'] : ['تذكر', 'فهم', 'تطبيق', 'تحليل'];
   const mkR = (lbl, r) => [lbl, ...BLOOM_KEYS.map(k => num(r[k])), num(r.count), pct(r.weightPct), fmtMark(r.points)];
   const rows = [...spec.rows.map(r => mkR(D(r.topic), r)), mkR(isLtr ? 'Total' : 'المجموع', spec.totals)];
-  return P(isLtr ? 'Table of Specifications — Teacher Copy' : 'جدول المواصفات الوزاري — للمعلم فقط', 20, ink, pageBreakBefore ? 0 : 90, 40, { bold: 1, align: 'center', shadingFill: flat ? hdrFill : pal.tint, borderBox: { color: ink, sz: 6 }, keepNext: 1, pageBreakBefore })
-    + T([isLtr ? 'Unit / Skill' : 'الوحدة / المهارة', ...bHdr, ...(isLtr ? ['Items', 'Weight %', 'Marks'] : ['الفقرات', 'الوزن ٪', 'الدرجة'])], rows, [32, 8, 8, 8, 8, 9, 10, 9], 36, 46, { headerFill: flat ? hdrFill : pal.main, headerColor: flat ? ink : 'FFFFFF', cellColor: ink, borderColor: ink, insideColor: bdr, totalFill: flat ? hdrFill : 'EFF6FF', colAligns: ['start', ...new Array(7).fill('center')], fontSize: 18, headerFontSize: 18, zebra: !inkSaver, highlightLastRow: 1, keepTogether: rows.length <= 12 })
-    + P(`${isLtr ? 'Bloom: ' : 'توزيع بلوم: '}${bHdr.map((l, i) => `${l} ${pct(spec.bloomPct[BLOOM_KEYS[i]])}`).join(' · ')}`, 17, inkSaver ? ink : '334155', 30, 55, { bold: 1, align: 'center' });
+  return P(isLtr ? 'Table of Specifications — Teacher Copy' : 'جدول المواصفات الوزاري — للمعلم فقط', 20, ink, pageBreakBefore ? 0 : 90, 40, { bold: 1, align: 'center', shading: flat ? hdrFill : pal.tint, borderBox: { color: ink, sz: 6 }, keepNext: 1, pageBreakBefore })
+    + T([isLtr ? 'Unit / Skill' : 'الوحدة / المهارة', ...bHdr, ...(isLtr ? ['Items', 'Weight %', 'Marks'] : ['الفقرات', 'الوزن ٪', 'الدرجة'])], rows, [32, 8, 8, 8, 8, 9, 10, 9], 36, 46, { repeatHeader: true, headerFill: flat ? hdrFill : pal.main, headerColor: flat ? ink : 'FFFFFF', cellColor: ink, borderColor: ink, insideColor: bdr, totalFill: flat ? hdrFill : 'EFF6FF', colAligns: ['start', ...new Array(7).fill('center')], fontSize: 18, headerFontSize: 18, zebra: !inkSaver, highlightLastRow: 1, keepTogether: rows.length <= 12 })
+    + P(`${isLtr ? 'Bloom: ' : 'توزيع بلوم: '}${bHdr.map((l, i) => `${l} ${pct(spec.bloomPct[BLOOM_KEYS[i]])}`).join(' · ')}`, 17, ic('334155'), 30, 55, { bold: 1, align: 'center' });
 }
 
 function buildOmrSectionDocx(env, form, inPlaceKey) {
-  const { isLtr, letters, num, D, pal, inkSaver, ink, hdrFill, bdr, kCol, kBg, isSaudi, P, T } = env;
-  const omrP = (txt, o) => P(txt, 17, inkSaver ? ink : '475569', 20, 24, { align: 'center', keepNext: 1, ...o });
+  const { isLtr, letters, num, D, pal, inkSaver, ink, ic, hdrFill, bdr, kCol, kBg, isSaudi, P, T } = env;
+  const omrP = (txt, o) => P(txt, 17, ic('475569'), 20, 24, { align: 'center', keepNext: 1, ...o });
   const omrItems = [], excl = [];
   form.questions.forEach((q, idx) => {
     const rawO = optsOf(q), fam = questionFamily(q), isTf = fam === 'tf', optCnt = isTf ? Math.max(2, rawO.length) : rawO.length;
-    if ((fam === 'mcq' || isTf) && optCnt >= 2) omrItems.push({ qNo: idx + 1, optCnt: Math.min(6, optCnt), q, rawO, isTf });
+    if ((fam === 'mcq' || isTf) && optCnt >= 2) omrItems.push([idx + 1, Math.min(6, optCnt), q, rawO, isTf]);
     else excl.push(idx + 1);
   });
-  const maxOpts = Math.max(0, ...omrItems.map(it => it.optCnt)), bCnt = Math.min(6, Math.max(4, maxOpts));
+  const maxOpts = Math.max(0, ...omrItems.map(it => it[1])), bCnt = Math.min(6, Math.max(4, maxOpts));
   const hBase = [isLtr ? '#' : 'س', ...letters.slice(0, bCnt)], hFill = inkSaver || isSaudi ? hdrFill : pal.tint, fLbl = isLtr ? (EN_MAP[form.label] || form.label) : form.label;
   const mkCells = it => {
     if (!it) return new Array(bCnt + 1).fill('');
-    const hits = inPlaceKey ? new Set(it.isTf ? (['T', '✓'].includes(resolveKeyEntry(it.q, letters, isLtr, D).code) ? [0] : [1]) : matchOptionIndices(it.rawO, it.q)) : null;
-    return [{ text: num(it.qNo), bold: 1, align: 'center' }, ...rep(bCnt, (_, k) => (k >= it.optCnt ? '' : (hits?.has(k) ? { text: '●', bold: 1, color: kCol, fill: kBg, align: 'center' } : '◯')))];
+    const [qNo, optCnt, q, rawO, isTf] = it;
+    const hits = inPlaceKey ? new Set(isTf ? (['T', '✓'].includes(resolveKeyEntry(q, letters, isLtr, D).code) ? [0] : [1]) : matchOptionIndices(rawO, q)) : null;
+    return [{ text: num(qNo), bold: 1, align: 'center' }, ...rep(bCnt, (_, k) => (k >= optCnt ? '' : (hits?.has(k) ? { text: '●', bold: 1, color: kCol, fill: kBg, align: 'center' } : '◯')))];
   };
-  const parts = [spP(60, 0, true, env), T([], [[[isLtr ? 'Embedded Answer Bubble Strip (OMR)' : 'ورقة التظليل المدمجة (OMR)', hFill, 'start'], [`${isLtr ? 'Seat No.: ' : 'رقم الجلوس : '}☐ ☐ ☐ ☐ ☐`, hFill, 'center'], [isLtr ? `(Form ${fLbl})` : `(النموذج ${fLbl})`, 'FFFFFF', 'center']].map(([txt, fill, align]) => ({ fill, xml: P(txt, 18, ink, 0, 0, { bold: 1, align, keepNext: 1 }) }))], [4.2, 3.6, 2.2], 24, 48, { outerBorderSz: 8, borderColor: ink, insideColor: ink, repeatHeader: false, zebra: false, keepTogether: 1, keepWithNext: 1 })];
+  const parts = [spP(60, 0, true, env), T([], [[[isLtr ? 'Embedded Answer Bubble Strip (OMR)' : 'ورقة التظليل المدمجة (OMR)', hFill, 'start'], [`${isLtr ? 'Seat No.: ' : 'رقم الجلوس : '}☐ ☐ ☐ ☐ ☐`, hFill, 'center'], [isLtr ? `(Form ${fLbl})` : `(النموذج ${fLbl})`, 'FFFFFF', 'center']].map(([txt, fill, align]) => ({ fill, xml: P(txt, 18, ink, 0, 0, { bold: 1, align, keepNext: 1 }) }))], [4.2, 3.6, 2.2], 24, 48, { outerBorderSz: 8, borderColor: ink, insideColor: ink, keepTogether: 1, keepWithNext: 1 })];
   if (omrItems.length) {
     const n = omrItems.length, groups = bCnt > 4 ? (n > 8 ? 2 : 1) : (n >= 25 ? 4 : n >= 13 ? 3 : n >= 6 ? 2 : 1), perCol = Math.ceil(n / groups), fs = groups >= 3 ? 17 : 18;
     parts.push(T(rep(groups, () => hBase).flat(), rep(perCol, (_, r) => rep(groups, (_, g) => mkCells(omrItems[g * perCol + r])).flat()), null, 18, 18, {
       headerFill: hFill, headerColor: ink, cellColor: ink, borderColor: ink, insideColor: bdr, outerBorderSz: 8,
-      align: 'center', fontSize: fs, headerFontSize: fs, zebra: !inkSaver, repeatHeader: false, keepTogether: perCol <= 16, keepWithNext: perCol <= 8,
+      align: 'center', fontSize: fs, headerFontSize: fs, zebra: !inkSaver, keepTogether: perCol <= 16, keepWithNext: perCol <= 8,
     }));
   } else parts.push(omrP(isLtr ? 'No OMR items.' : 'لا توجد فقرات للتظليل.'));
   if (excl.length) parts.push(omrP(isLtr ? `Excluded written items: ${excl.join(', ')}` : `استُبعدت الأسئلة المقالية (${excl.map(num).join('، ')}) للتصحيح اليدوي.`));
-  if (maxOpts > 4) parts.push(omrP(isLtr ? `OMR: ${maxOpts} options (${letters[0]}–${letters[maxOpts - 1]}) > 4 bubbles.` : `تنبيه تظليل: ${num(maxOpts)} خيارات (${letters[0]}–${letters[maxOpts - 1]}) تتجاوز ٤ فقاعات.`, { bold: 1, color: inkSaver ? ink : 'B45309' }));
+  if (maxOpts > 4) parts.push(omrP(isLtr ? `OMR: ${maxOpts} options (${letters[0]}–${letters[maxOpts - 1]}) > 4 bubbles.` : `تنبيه تظليل: ${num(maxOpts)} خيارات (${letters[0]}–${letters[maxOpts - 1]}) تتجاوز ٤ فقاعات.`, { bold: 1, color: ic('B45309') }));
   return parts.join('');
 }
 
@@ -944,18 +929,19 @@ function examEnv(opts, forms, metaLine) {
   const useEn = opts.digits === 'en' || (isLtr && opts.digits !== 'ar'), num = n => (useEn ? String(n) : AR_D(n));
   const fmtMark = v => { const s = String(round2(v)); return useEn ? s : AR_D(s).replace('.', '٫'); };
   const D = s => localizeDigitsSmart(s, opts.digits), bits = String(metaLine || '').split(/\s*·\s*/).filter(Boolean);
-  const inkSaver = isBoolOn(opts.inkSaver), colorKey = inkSaver ? 'bw' : (Object.hasOwn(DOCX_COLORS, opts.color) ? opts.color : (isSaudi ? 'bw' : 'teal'));
+  const inkSaver = isBoolOn(opts.inkSaver), ic = c => (inkSaver ? '000000' : c), bg = c => (inkSaver ? 'FFFFFF' : c);
+  const colorKey = inkSaver ? 'bw' : (Object.hasOwn(DOCX_COLORS, opts.color) ? opts.color : (isSaudi ? 'bw' : 'teal'));
   const pal = inkSaver ? { main: '000000', tint: 'F5F5F5', soft: 'FFFFFF', border: '000000' } : accentPalette(colorKey);
   const font = EXAM_FONT_MAP[opts.font] || 'Arial', q0 = forms[0]?.questions || [], allPts = q0.length > 0 && q0.every(q => itemPts(q) > 0);
   const sumPts = allPts ? round2(q0.reduce((s, q) => s + itemPts(q), 0)) : 0;
-  const P = mkP({ font, csFont: font, rtl: !isLtr, forceLtr: isLtr, enableOmml: false });
-  const T = mkT({ width: usable, rtl: !isLtr, font, csFont: font });
+  const P = mkP({ font, csFont: font, ...dir(!isLtr), enableOmml: false });
+  const T = mkT({ width: usable, rtl: !isLtr, font, csFont: font, repeatHeader: false, zebra: false, fontSize: 19, headerFontSize: 19 });
   return {
     isSaudi, isDetailed, hasBorder, margins, usable, media: createDocxMediaRegistry(),
-    isLtr, useEn, letters: optionLettersFor(isLtr), num, fmtMark, D, colorKey, pal, inkSaver,
-    ink: inkSaver ? '000000' : '111827', hdrFill: inkSaver ? 'F5F5F5' : 'F3F4F6',
+    isLtr, useEn, letters: optionLettersFor(isLtr), num, fmtMark, D, colorKey, pal, inkSaver, ic, bg,
+    ink: ic('111827'), hdrFill: inkSaver ? 'F5F5F5' : 'F3F4F6',
     bdr: inkSaver ? '333333' : '94A3B8', bdrIn: inkSaver ? '333333' : 'CBD5E1',
-    kCol: inkSaver ? '000000' : KEY_RED, kBg: inkSaver ? 'F5F5F5' : KEY_BG,
+    kCol: ic(KEY_RED), kBg: inkSaver ? 'F5F5F5' : KEY_BG,
     P, T, turnOverStyle: normalizeTurnOverStyle(opts.turnOverStyle), font, csFont: font,
     totalMarks: Number(opts.total) > 0 ? round2(opts.total) : (sumPts || q0.length || 1),
     saudiGrade: String(opts.grade || bits[0] || '').trim(), saudiSubject: String(opts.subject || bits[1] || '').trim(),
@@ -969,9 +955,9 @@ function finishExamDocx(bodyParts, env, { title, subject, headerText, footerNote
   if (env.isSaudi) {
     let base = cleanFoot.includes('للاستخدام المدرسي الداخلي') ? cleanFoot : (isKey ? SAUDI_KEY_DISC : `${cleanFoot ? `${cleanFoot} · ` : ''}${SAUDI_DISC}`);
     if (singleTag) base = base.replace(/\s*·\s*[A-Za-z0-9_-]+$/, '');
-    const fCol = isKey ? env.kCol : (env.inkSaver ? '000000' : '64748B'), tCol = isKey ? env.kCol : (env.inkSaver ? '000000' : '475569');
+    const fCol = isKey ? env.kCol : env.ic('64748B'), tCol = isKey ? env.kCol : env.ic('475569');
     effFoot = singleTag?.id
-      ? [{ text: `${base} · رمز المطابقة: `, bold: isKey, color: fCol, rtl: true }, ...pairTagRuns(singleTag, { size: 15, color: tCol, font: env.font, csFont: env.csFont }), ...(singleName ? [{ text: ` · ${singleName}`, color: env.inkSaver ? '000000' : '64748B', rtl: true }] : [])]
+      ? [{ text: `${base} · رمز المطابقة: `, bold: isKey, color: fCol, rtl: true }, ...pairTagRuns(singleTag, { size: 15, color: tCol, font: env.font, csFont: env.csFont }), ...(singleName ? [{ text: ` · ${singleName}`, color: env.ic('64748B'), rtl: true }] : [])]
       : (singleName ? `${base} · ${singleName}` : base);
   }
   const bdrD = env.hasBorder ? 560 : 520;
@@ -988,29 +974,29 @@ function finishExamDocx(bodyParts, env, { title, subject, headerText, footerNote
   });
 }
 
-function buildCompositeTable(rowsSpec, { width, rtl = true, outerBorderSz = 12, insideBorderSz = 6, borderColor = '111827', cellPadV = 45, cellPadH = 65 } = {}) {
+function buildCompositeTable(rowsSpec, width, rtl, borderColor) {
   const tblW = safeInt(width, A4_SHORT - 1960, 500, 30000), rk = v => Math.round(v * 10), ptsSet = new Set([0, 1000]);
-  for (const r of rowsSpec) { let a = 0; for (const c of r.cells) ptsSet.add(a += rk(c.w)); }
+  for (const r of rowsSpec) { let a = 0; for (const c of r.c) ptsSet.add(a += rk(c.w)); }
   const pts = [...ptsSet].sort((a, b) => a - b), gridCols = [];
   for (let i = 0, used = 0; i < pts.length - 1; i++) { const w = i === pts.length - 2 ? tblW - used : Math.round(((pts[i + 1] - pts[i]) / 1000) * tblW); gridCols.push(w); used += w; }
   const bc = safeColor(borderColor, '111827'), emptyP = '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p>';
   const rowsXml = rowsSpec.map(r => {
     let acc = 0;
-    const cellsXml = r.cells.map(c => {
+    const cellsXml = r.c.map(c => {
       const cw10 = rk(c.w), s = pts.indexOf(acc), e = pts.indexOf(acc += cw10), sp = Math.max(1, e - s), cw = sum(gridCols.slice(s, e));
-      const vm = c.vMerge === 'restart' ? '<w:vMerge w:val="restart"/>' : c.vMerge === 'continue' ? '<w:vMerge/>' : '';
-      const tb = c.topSz ? `<w:tcBorders><w:top w:val="single" w:sz="${c.topSz}" w:space="0" w:color="${bc}"/></w:tcBorders>` : '';
-      const mar = c.padV != null || c.padH != null ? boxMar('tcMar', c.padV ?? cellPadV, c.padH ?? cellPadH) : '';
-      return `<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/>${sp > 1 ? `<w:gridSpan w:val="${sp}"/>` : ''}${vm}${tb}${shdTag(c.fill, 'FFFFFF')}${mar}<w:vAlign w:val="${c.vAlign || 'center'}"/></w:tcPr>${c.xml || emptyP}</w:tc>`;
+      const vm = c.m === 1 ? '<w:vMerge w:val="restart"/>' : c.m === 2 ? '<w:vMerge/>' : '';
+      const tb = c.t ? `<w:tcBorders><w:top w:val="single" w:sz="${c.t}" w:space="0" w:color="${bc}"/></w:tcBorders>` : '';
+      const mar = c.v != null || c.h != null ? boxMar('tcMar', c.v ?? 40, c.h ?? 60) : '';
+      return `<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/>${sp > 1 ? `<w:gridSpan w:val="${sp}"/>` : ''}${vm}${tb}${shdTag(c.f, 'FFFFFF')}${mar}<w:vAlign w:val="center"/></w:tcPr>${c.x || emptyP}</w:tc>`;
     }).join('');
     return `<w:tr><w:trPr><w:cantSplit/>${r.h ? `<w:trHeight w:val="${r.h}" w:hRule="atLeast"/>` : ''}</w:trPr>${cellsXml}</w:tr>`;
   }).join('');
-  return tblWrap(tblW, rtl, outerBorderSz, insideBorderSz, bc, bc, true, cellPadV, cellPadH, gridCols, rowsXml);
+  return tblWrap(tblW, rtl, 12, 6, bc, bc, true, 40, 60, gridCols, rowsXml);
 }
 
 const hasArTxt = s => /[\u0600-\u06FF]/.test(s) && !isMostlyLatin(s);
 const scoreSlashRuns = (mk, isLtr, size = 20, gap = '\u00A0\u00A0\u00A0\u00A0\u00A0') => (isLtr
-  ? [{ text: `${gap} / ${mk}`, bold: true, size, color: '111827', rtl: false, forceLtr: true }]
+  ? [{ text: `${gap} / ${mk}`, bold: true, size, color: '111827', ...dir(false) }]
   : [{ text: `\u200F${gap} / \u200F${mk}`, bold: true, size, color: '111827', rtl: true }]);
 
 function saudiRoleLabels(opts, isLtr, isKey) {
@@ -1028,107 +1014,100 @@ function saudiRoleLabels(opts, isLtr, isKey) {
 function buildSaudiOfficialBlock(env, { title, isKey, showFormBadge, formLabel, opts, estPages, name = '', secs = [], secMarks = [], showSig = false, perFormSections = false }) {
   const { media, usable, isDetailed, isLtr, useEn, num, fmtMark, D, saudiSubject, saudiGrade, totalMarks, font, csFont, ink: INK, hdrFill: HDR, kCol, P } = env;
   const rtl = !isLtr, fSz = isLtr ? 18 : 19, roles = saudiRoleLabels(opts, isLtr, isKey);
-  const p = (t, o = {}) => P(t, 0, INK, 0, 18, o), pc = (t, o = {}) => p(t, { align: 'center', ...o });
-  const cAuto = (t, o = {}) => { const r = isLtr ? hasArTxt(t) : !isMostlyLatin(t); return pc(t, { rtl: r, forceLtr: !r, ...o }); };
+  const p = (t, sz, sb, sa, o) => P(t, sz, INK, sb ?? 0, sa ?? 18, o), pc = (t, sz, sb, sa, o) => p(t, sz, sb, sa, { align: 'center', ...o });
+  const cAuto = (t, sz, sb, sa, o) => pc(t, sz, sb, sa, { ...dir(isLtr ? hasArTxt(t) : !isMostlyLatin(t)), ...o });
   const kvLine = (lbl, val, size = fSz, after = 16, boldVal = false) => {
-    const v = String(val || ''), vr = isLtr ? hasArTxt(v) : !isMostlyLatin(v);
-    return p('', { size, align: 'start', spacingAfter: after, runs: [{ text: lbl, bold: 1 }, { text: v, bold: boldVal, rtl: vr, forceLtr: !vr }] });
+    const v = String(val || '');
+    return p('', size, 0, after, { align: 'start', runs: [{ text: lbl, bold: 1 }, { text: v, bold: boldVal, ...dir(isLtr ? hasArTxt(v) : !isMostlyLatin(v)) }] });
   };
 
   const minOn = opts.ministry === true;
   const s = (v, d = '') => (v !== undefined ? String(v).trim() : d);
   const rawG1 = minOn ? s(opts.gov1, 'المملكة العربية السعودية') : '', rawG2 = minOn ? s(opts.gov2, '') : '';
-  const rawDir = s(opts.eduDir), rawOff = s(opts.eduOffice), rawSch = s(opts.school);
+  const [rawDir, rawOff, rawSch, rawDay, rawDate, rawPer, rawDur] = ['eduDir', 'eduOffice', 'school', 'day', 'date', 'period', 'duration'].map(k => s(opts[k]));
   const rawTerm = s(opts.term, 'الفصل الدراسي الأول'), rawRnd = s(opts.round, 'الدور الأول'), rawYr = s(opts.year, '١٤٤٨ هـ');
-  const rawDay = s(opts.day), rawDate = s(opts.date), rawPer = s(opts.period), rawDur = s(opts.duration);
 
   const gov1 = isLtr && rawG1 === 'المملكة العربية السعودية' ? 'Kingdom of Saudi Arabia' : D(rawG1);
   const gov2 = isLtr && rawG2 === 'وزارة التعليم' ? 'Ministry of Education' : D(rawG2);
-  const term = isLtr ? (EN_MAP[rawTerm] || rawTerm) : D(rawTerm);
-  const rnd = isLtr ? (EN_MAP[rawRnd] || rawRnd) : D(rawRnd);
+  const [term, rnd, per, subj, grd, fLbl] = [rawTerm, rawRnd, rawPer, saudiSubject, saudiGrade, formLabel].map(v => (isLtr ? (EN_MAP[v] || v) : D(v)));
   const yr = isLtr ? toAsciiDigits(rawYr).replace(/العام\s+الدراسي\s*/g, '').replace(/هـ/g, 'H').trim() : D(rawYr);
-  const per = isLtr ? (EN_MAP[rawPer] || rawPer) : D(rawPer);
-  const subj = isLtr ? (EN_MAP[saudiSubject] || saudiSubject) : D(saudiSubject);
-  const grd = isLtr ? (EN_MAP[saudiGrade] || saudiGrade) : D(saudiGrade);
   const dur = isLtr ? toAsciiDigits(rawDur).replace(/^\s*(\d+)\s*(?:دقيق\S*|ساع\S*)/, (_, d) => `${d} ${rawDur.includes('ساع') ? 'hr' : 'min'}`) : D(rawDur);
-  const fLbl = isLtr ? (EN_MAP[formLabel] || formLabel) : formLabel;
 
   // Optional custom uploaded PNG/JPEG logo (ZERO Wisaa SaaS mark!)
   const pLogo = opts.logoDataUrl ? parseLogoDataUrl(opts.logoDataUrl, isDetailed ? { maxW: 22, maxH: 14 } : undefined) : null;
   const logoRun = pLogo ? media.addImage(pLogo.bytes, { ext: pLogo.ext, widthMm: pLogo.widthMm, heightMm: pLogo.heightMm, name: 'school-logo', alt: 'شعار المدرسة', cacheKey: opts.logoDataUrl }) : '';
 
   const col1Xml = [
-    gov1 && cAuto(gov1, { bold: 1, size: 21, spacingBefore: 6 }), gov2 && cAuto(gov2, { bold: 1, size: 21 }),
-    cAuto(rawDir ? D(rawDir) : (isLtr ? 'Education Directorate: ............' : 'إدارة التعليم بمنطقة ................'), { size: fSz }),
-    rawOff && cAuto(D(rawOff), { size: fSz }),
-    isLtr ? pc('', { rtl: false, forceLtr: true, size: 18, spacingAfter: 6, runs: [{ text: 'School: ', bold: 1 }, { text: rawSch || '........................', rtl: hasArTxt(rawSch), forceLtr: !hasArTxt(rawSch) }] })
-      : pc(`المدرسة: ${rawSch ? D(rawSch) : '........................'}`, { size: 19, spacingAfter: 6 }),
+    gov1 && cAuto(gov1, 21, 6, 18, { bold: 1 }), gov2 && cAuto(gov2, 21, 0, 18, { bold: 1 }),
+    cAuto(rawDir ? D(rawDir) : (isLtr ? 'Education Directorate: ............' : 'إدارة التعليم بمنطقة ................'), fSz),
+    rawOff && cAuto(D(rawOff), fSz),
+    isLtr ? pc('', 18, 0, 6, { ...dir(false), runs: [{ text: 'School: ', bold: 1 }, { text: rawSch || '........................', ...dir(hasArTxt(rawSch)) }] })
+      : pc(`المدرسة: ${rawSch ? D(rawSch) : '........................'}`, 19, 0, 6),
   ].filter(Boolean).join('');
 
   const termRnd = term && rnd ? `${term} (${rnd})` : (term || rnd), tAr = isLtr && hasArTxt(title), dSz = isDetailed ? 17 : 19;
   const col2Xml = [
-    !isLtr && opts.basmala !== false && pc('بسم الله الرحمن الرحيم', { bold: 1, size: isDetailed ? 18 : 20, spacingBefore: 6, spacingAfter: 16 }),
-    logoRun && pc('', { rawRunXml: logoRun, spacingBefore: 4, spacingAfter: 16 }),
-    pc(isKey ? `${D(title)} — ${isLtr ? 'Answer Key' : 'نموذج الإجابة'}` : D(title), { bold: 1, size: isDetailed ? 20 : 23, rtl: isLtr ? tAr : true, forceLtr: isLtr && !tAr, spacingBefore: 4, spacingAfter: 16, enableOmml: true, richMode: 'auto' }),
-    isKey && pc(isLtr ? 'Confidential — Teacher Copy' : 'سري للمعلم فقط', { bold: 1, size: 17, color: kCol, spacingAfter: 14 }),
-    isLtr ? ([termRnd, yr].filter(Boolean).length ? pc([termRnd, yr].filter(Boolean).join(' — '), { size: isDetailed ? 17 : 18, spacingAfter: showFormBadge ? 12 : 6 }) : '')
-      : [termRnd && pc(termRnd, { size: dSz, spacingAfter: 12 }), yr && pc(yr.includes('العام') ? yr : `العام الدراسي ${yr}`, { size: dSz, spacingAfter: showFormBadge ? 12 : 6 })].filter(Boolean).join(''),
-    showFormBadge && pc(isLtr ? `(Form ${fLbl})` : `(النموذج ${fLbl})`, { bold: 1, size: isDetailed ? 17 : fSz, spacingAfter: 6 }),
+    !isLtr && opts.basmala !== false && pc('بسم الله الرحمن الرحيم', isDetailed ? 18 : 20, 6, 16, { bold: 1 }),
+    logoRun && pc('', 0, 4, 16, { rawRunXml: logoRun }),
+    pc(isKey ? `${D(title)} — ${isLtr ? 'Answer Key' : 'نموذج الإجابة'}` : D(title), isDetailed ? 20 : 23, 4, 16, { bold: 1, ...dir(isLtr ? tAr : true), enableOmml: true, richMode: 'auto' }),
+    isKey && pc(isLtr ? 'Confidential — Teacher Copy' : 'سري للمعلم فقط', 17, 0, 14, { bold: 1, color: kCol }),
+    isLtr ? ([termRnd, yr].filter(Boolean).length ? pc([termRnd, yr].filter(Boolean).join(' — '), isDetailed ? 17 : 18, 0, showFormBadge ? 12 : 6) : '')
+      : [termRnd && pc(termRnd, dSz, 0, 12), yr && pc(yr.includes('العام') ? yr : `العام الدراسي ${yr}`, dSz, 0, showFormBadge ? 12 : 6)].filter(Boolean).join(''),
+    showFormBadge && pc(isLtr ? `(Form ${fLbl})` : `(النموذج ${fLbl})`, isDetailed ? 17 : fSz, 0, 6, { bold: 1 }),
   ].filter(Boolean).join('');
 
   const dateBlank = isLtr ? '\u00A0\u00A0\u00A0 / \u00A0\u00A0\u00A0 / 1448 H' : `\u200F\u00A0\u00A0\u00A0\u00A0 / \u00A0\u00A0\u00A0\u00A0 / ${useEn ? '1448 هـ' : '١٤٤٨ هـ'}`;
-  const pr = { size: fSz, color: INK, font, csFont, rtl, forceLtr: isLtr }, dots = isLtr ? '............' : '................';
+  const pr = { size: fSz, color: INK, font, csFont, ...dir(rtl) }, dots = isLtr ? '............' : '................';
   const col3Xml = [
     ['Subject: ', 'المادة : ', subj || dots], ['Grade: ', 'الصف : ', grd || dots], ['Day: ', 'اليوم : ', rawDay ? D(rawDay) : dots],
     ['Date: ', 'التاريخ : ', rawDate ? (isLtr ? toAsciiDigits(rawDate) : D(rawDate)) : dateBlank], ...(per ? [['Period: ', 'الفترة : ', per]] : []), ['Time: ', 'الزمن : ', dur || dots],
   ].map(([e, a, v]) => kvLine(isLtr ? e : a, v)).join('')
-    + p('', { align: 'start', spacingAfter: 6, rawRunXml: runXml(isLtr ? 'Pages: ' : 'عدد الصفحات : ', { ...pr, bold: 1 }) + fieldRuns(perFormSections ? 'SECTIONPAGES' : 'NUMPAGES', num(estPages), pr) });
+    + p('', 0, 0, 6, { align: 'start', rawRunXml: runXml(isLtr ? 'Pages: ' : 'عدد الصفحات : ', { ...pr, bold: 1 }) + fieldRuns(perFormSections ? 'SECTIONPAGES' : 'NUMPAGES', num(estPages), pr) });
 
   const hW = isDetailed ? (rtl ? [44.5, 19.4, 36.1] : [36.1, 19.4, 44.5]) : [32, 38, 30];
-  const rows = [{ cells: [[hW[0], col1Xml, 60], [hW[1], col2Xml, 50], [hW[2], col3Xml, 65]].map(([w, xml, padH]) => ({ w, xml, padV: 50, padH })) }];
+  const rows = [{ c: [[hW[0], col1Xml, 60], [hW[1], col2Xml, 50], [hW[2], col3Xml, 65]].map(([w, x, h]) => ({ w, x, v: 50, h })) }];
 
   if (!isKey && (opts.student !== false || name)) {
     const sv = String(name || '').trim(), sW = isDetailed ? [54, 22.8, 23.2] : [54, 22, 24];
     rows.push({
-      cells: [
+      c: [
         [sW[0], kvLine(roles.studentLbl, sv || (isLtr ? '..........................' : '..............................'), 18, 10, Boolean(sv)), 65],
         [sW[1], kvLine(isLtr ? 'Class: ' : 'الصف / الفصل : ', '........', 18, 10), 55],
         [sW[2], kvLine(isLtr ? 'Seat No.: ' : 'رقم الجلوس : ', '..........', 18, 10), 55],
-      ].map(([w, xml, padH]) => ({ w, xml, topSz: 8, padV: 38, padH })),
+      ].map(([w, x, h]) => ({ w, x, t: 8, v: 38, h })),
     });
   }
 
   if (!isKey && showSig) {
-    const mh = (w, txt, ex = {}) => ({ w, fill: HDR, padV: 34, padH: 36, ...ex, xml: p(txt, { bold: 1, size: ex.sz || 18, align: 'center', spacingBefore: 4, spacingAfter: 4 }) });
-    const slashP = (mk, sz = 18, gap = '\u00A0\u00A0\u00A0\u00A0\u00A0') => p('', { align: 'center', spacingBefore: 4, spacingAfter: 4, runs: scoreSlashRuns(mk, isLtr, sz, gap) });
+    const mh = (w, txt, ex = {}) => ({ w, f: HDR, v: 34, h: 36, ...ex, x: pc(txt, ex.sz || 18, 4, 4, { bold: 1 }) });
+    const slashP = (mk, sz = 18, gap = '\u00A0\u00A0\u00A0\u00A0\u00A0') => pc('', 0, 4, 4, { runs: scoreSlashRuns(mk, isLtr, sz, gap) });
     if (isDetailed) {
-      const sig3 = (fill, vMerge) => [0, 1, 2].map(() => ({ w: 11.6, fill, vMerge }));
-      const dC = (w, xml, padH, fill) => ({ w, xml, padV: 26, padH, ...(fill ? { fill } : {}) });
+      const sig3 = (f, m) => [0, 1, 2].map(() => ({ w: 11.6, f, m })), dC = (w, x, h, f) => ({ w, x, v: 26, h, ...(f ? { f } : {}) });
       rows.push(
-        { cells: [mh(30.6, isLtr ? 'Question' : 'السؤال', { vMerge: 'restart', topSz: 8 }), mh(34.6, isLtr ? 'Score' : 'الدرجة', { topSz: 8 }), ...roles.staffDet.map(l => mh(11.6, l, { vMerge: 'restart', topSz: 8, sz: 16 }))] },
-        { cells: [{ w: 30.6, fill: HDR, vMerge: 'continue' }, mh(9.3, isLtr ? 'Num.' : 'رقمًا', { sz: 16 }), mh(25.3, isLtr ? 'Words' : 'كتابةً', { sz: 16 }), ...sig3(HDR, 'continue')] },
+        { c: [mh(30.6, isLtr ? 'Question' : 'السؤال', { m: 1, t: 8 }), mh(34.6, isLtr ? 'Score' : 'الدرجة', { t: 8 }), ...roles.staffDet.map(l => mh(11.6, l, { m: 1, t: 8, sz: 16 }))] },
+        { c: [{ w: 30.6, f: HDR, m: 2 }, mh(9.3, isLtr ? 'Num.' : 'رقمًا', { sz: 16 }), mh(25.3, isLtr ? 'Words' : 'كتابةً', { sz: 16 }), ...sig3(HDR, 2)] },
         ...(secs.length ? secs : [{ family: 'mcq' }]).map((sec, si) => {
           const [tAr, tEn] = SEC_META[sec.family] || SEC_META.written;
-          return { h: 330, cells: [dC(30.6, p(`${isLtr ? 'Q' : 'س'}${num(si + 1)}: ${sec.title || (isLtr ? tEn : tAr)}`, { bold: 1, size: 17, align: 'start', spacingAfter: 4 }), 45), dC(9.3, slashP(fmtMark(secMarks[si] ?? totalMarks), 17, '\u00A0\u00A0'), 20), dC(25.3, '', 40), ...sig3('FFFFFF', si ? 'continue' : 'restart')] };
+          return { h: 330, c: [dC(30.6, p(`${isLtr ? 'Q' : 'س'}${num(si + 1)}: ${sec.title || (isLtr ? tEn : tAr)}`, 17, 0, 4, { bold: 1, align: 'start' }), 45), dC(9.3, slashP(fmtMark(secMarks[si] ?? totalMarks), 17, '\u00A0\u00A0'), 20), dC(25.3, '', 40), ...sig3('FFFFFF', si ? 2 : 1)] };
         }),
-        { h: 350, cells: [dC(30.6, p(isLtr ? 'Total' : 'المجموع', { bold: 1, size: 18, align: 'center', spacingAfter: 4 }), 40, HDR), dC(9.3, slashP(fmtMark(totalMarks), 17, '\u00A0\u00A0'), 20, HDR), dC(25.3, '', 40, HDR), ...sig3('FFFFFF', 'continue')] },
+        { h: 350, c: [dC(30.6, pc(isLtr ? 'Total' : 'المجموع', 18, 0, 4, { bold: 1 }), 40, HDR), dC(9.3, slashP(fmtMark(totalMarks), 17, '\u00A0\u00A0'), 20, HDR), dC(25.3, '', 40, HDR), ...sig3('FFFFFF', 2)] },
       );
     } else {
       if (secs.length > 1) {
         const sep = { text: '   |   ', color: '64748B' }, sr = [];
         secs.forEach((_, si) => { if (si) sr.push(sep); sr.push({ text: `${isLtr ? 'Q' : 'س'}${num(si + 1)}: `, bold: 1 }, ...scoreSlashRuns(fmtMark(secMarks[si]), isLtr, 17, '\u00A0\u00A0\u00A0')); });
         sr.push(sep, { text: isLtr ? 'Total: ' : 'المجموع: ', bold: 1 }, ...scoreSlashRuns(fmtMark(totalMarks), isLtr, 17, '\u00A0\u00A0\u00A0'));
-        rows.push({ cells: [{ w: 100, fill: 'FAFAFA', topSz: 8, padV: 24, padH: 55, xml: pc('', { size: 17, spacingBefore: 2, spacingAfter: 2, runs: sr }) }] });
+        rows.push({ c: [{ w: 100, f: 'FAFAFA', t: 8, v: 24, h: 55, x: pc('', 17, 2, 2, { runs: sr }) }] });
       }
-      const ts = secs.length > 1 ? 0 : 8;
+      const t = secs.length > 1 ? 0 : 8;
       rows.push(
-        { cells: [mh(14, isLtr ? 'Score (Num.)' : 'الدرجة رقمًا', { topSz: ts, sz: 17 }), mh(18, isLtr ? 'Score (Words)' : 'الدرجة كتابةً', { topSz: ts, sz: 17 }), ...roles.staffCmp.map((l, k) => mh(k === 2 ? 24 : 22, l, { topSz: ts, sz: 17 }))] },
-        { h: 380, cells: [{ w: 14, fill: 'FFFFFF', xml: slashP(fmtMark(totalMarks), 19), padV: 28, padH: 30 }, ...[18, 22, 22, 24].map(w => ({ w, fill: 'FFFFFF', xml: '' }))] },
+        { c: [mh(14, isLtr ? 'Score (Num.)' : 'الدرجة رقمًا', { t, sz: 17 }), mh(18, isLtr ? 'Score (Words)' : 'الدرجة كتابةً', { t, sz: 17 }), ...roles.staffCmp.map((l, k) => mh(k === 2 ? 24 : 22, l, { t, sz: 17 }))] },
+        { h: 380, c: [{ w: 14, f: 'FFFFFF', x: slashP(fmtMark(totalMarks), 19), v: 28, h: 30 }, ...[18, 22, 22, 24].map(w => ({ w, f: 'FFFFFF', x: '' }))] },
       );
     }
   }
 
-  return buildCompositeTable(rows, { width: usable, rtl, outerBorderSz: 12, insideBorderSz: 6, borderColor: INK, cellPadV: 40, cellPadH: 60 });
+  return buildCompositeTable(rows, usable, rtl, INK);
 }
 
 function formatSaudiMarkLabel(val, isLtr, fmtMark) {
@@ -1141,7 +1120,7 @@ function formatSaudiMarkLabel(val, isLtr, fmtMark) {
 }
 
 function buildSaudiSectionBanner(env, secIdx, family, secMark, secItems = [], secMeta = null) {
-  const { pal, colorKey, isLtr, num, fmtMark, inkSaver, ink, hdrFill, P, T } = env;
+  const { pal, colorKey, isLtr, num, fmtMark, inkSaver, ink, ic, bg, hdrFill, P, T } = env;
   const [tAr, tEn, iAr, iEn] = SEC_META[family] || SEC_META.written;
   const isClassic = colorKey === 'bw' || inkSaver, barFill = isClassic ? hdrFill : pal.tint, barBorder = isClassic ? ink : pal.border;
   const titleText = isLtr ? `Question ${num(secIdx + 1)}: ${secMeta?.title?.trim() || tEn}` : `السؤال ${SAUDI_ORD[secIdx] || AR_D(secIdx + 1)} : ${secMeta?.title?.trim() || tAr}`;
@@ -1153,27 +1132,27 @@ function buildSaudiSectionBanner(env, secIdx, family, secMark, secItems = [], se
     : base;
   const bannerTbl = T([], [
     [{ xml: P(titleText, 21, ink, 14, 14, { bold: 1, keepNext: 1 }), fill: barFill }, { xml: P('', 19, ink, 14, 14, { align: 'center', keepNext: 1, rich: false }), fill: 'FFFFFF' }, { xml: P(markLabel, unit ? 18 : 19, ink, 14, 14, { bold: 1, align: 'center', keepNext: 1, rich: false }), fill: barFill }],
-    [{ xml: P(secMeta?.instructions?.trim() || (isLtr ? iEn : iAr), 18, inkSaver ? ink : '1F2937', 10, 10, { keepNext: 1 }), fill: 'FFFFFF', span: 3 }],
-  ], unit ? [5.6, 0.9, 3.5] : [7.0, 1.3, 1.7], 30, 60, { outerBorderSz: 8, insideBorderSz: 4, borderColor: barBorder, insideColor: barBorder, repeatHeader: false, zebra: false, keepTogether: 1 });
+    [{ xml: P(secMeta?.instructions?.trim() || (isLtr ? iEn : iAr), 18, ic('1F2937'), 10, 10, { keepNext: 1 }), fill: 'FFFFFF', span: 3 }],
+  ], unit ? [5.6, 0.9, 3.5] : [7.0, 1.3, 1.7], 30, 60, { outerBorderSz: 8, insideBorderSz: 4, borderColor: barBorder, insideColor: barBorder, keepTogether: 1 });
   if (!Array.isArray(secMeta?.wordBank) || !secMeta.wordBank.length) return bannerTbl;
-  return bannerTbl + P('', 19, ink, 40, 45, { align: 'center', keepNext: 1, shadingFill: inkSaver ? 'FFFFFF' : 'F8FAFC', borderBox: { color: barBorder, sz: 4 }, runs: [{ text: isLtr ? 'Word Bank: ' : 'بنك الكلمات: ', bold: 1 }, { text: secMeta.wordBank.map(w => String(w || '').trim()).filter(Boolean).join('   ·   ') }] });
+  return bannerTbl + P('', 19, ink, 40, 45, { align: 'center', keepNext: 1, shading: bg('F8FAFC'), borderBox: { color: barBorder, sz: 4 }, runs: [{ text: isLtr ? 'Word Bank: ' : 'بنك الكلمات: ', bold: 1 }, { text: secMeta.wordBank.map(w => String(w || '').trim()).filter(Boolean).join('   ·   ') }] });
 }
 
 function buildSaudiClosingBlock(env, { opts, isKey, pairTag, name }) {
-  const { pal, colorKey, isLtr, font, csFont, inkSaver, ink, P, T } = env;
+  const { pal, colorKey, isLtr, font, csFont, inkSaver, ink, ic, bg, P, T } = env;
   const isClassic = colorKey === 'bw' || inkSaver, roles = saudiRoleLabels(opts, isLtr, isKey);
   const closingAr = `انتهت الأسئلة — مع تمنياتنا ل${normGen(opts.studentGender, 'boys', 'girls') === 'girls' ? 'كنّ' : 'كم'} بالتوفيق والنجاح`;
-  const parts = isKey ? [] : [P(isLtr ? 'End of Questions — Best Wishes for Your Success' : closingAr, 19, ink, 90, 55, { bold: 1, align: 'center', shadingFill: inkSaver ? 'FFFFFF' : (isClassic ? 'F3F4F6' : pal.soft), borderBox: { color: isClassic ? ink : pal.border, sz: 6 }, keepNext: 1 })];
+  const parts = isKey ? [] : [P(isLtr ? 'End of Questions — Best Wishes for Your Success' : closingAr, 19, ink, 90, 55, { bold: 1, align: 'center', shading: bg(isClassic ? 'F3F4F6' : pal.soft), borderBox: { color: isClassic ? ink : pal.border, sz: 6 }, keepNext: 1 })];
   const sig = (role, val, sl) => {
     const vr = val ? (isLtr ? hasArTxt(val) : !isMostlyLatin(val)) : !isLtr;
     return {
-      xml: P('', 19, ink, 16, 32, { align: 'center', keepNext: 1, runs: [{ text: `${role}: `, bold: 1 }, { text: val || '........................', color: inkSaver ? ink : '1E293B', rtl: vr, forceLtr: !vr }] })
-        + P(`${sl}: ........................`, 18, inkSaver ? ink : '475569', 0, 8, { align: 'center' }),
+      xml: P('', 19, ink, 16, 32, { align: 'center', keepNext: 1, runs: [{ text: `${role}: `, bold: 1 }, { text: val || '........................', color: ic('1E293B'), ...dir(vr) }] })
+        + P(`${sl}: ........................`, 18, ic('475569'), 0, 8, { align: 'center' }),
     };
   };
-  parts.push(T([], [[sig(roles.teacherRole, String(opts.teacher || '').trim(), isLtr ? 'Signature' : 'التوقيع'), sig(roles.principalRole, String(opts.principal || '').trim(), isLtr ? 'Signature / Stamp' : 'التوقيع / الختم')]], [1, 1], 24, 70, { borders: false, repeatHeader: false, zebra: false, keepTogether: 1 }));
+  parts.push(T([], [[sig(roles.teacherRole, String(opts.teacher || '').trim(), isLtr ? 'Signature' : 'التوقيع'), sig(roles.principalRole, String(opts.principal || '').trim(), isLtr ? 'Signature / Stamp' : 'التوقيع / الختم')]], [1, 1], 24, 70, { borders: false, keepTogether: 1 }));
   if ((pairTag && pairTag.id) || name) {
-    parts.push(P('', 15, '64748B', 20, 10, { align: 'center', rtl: true, forceLtr: false, runs: [...(pairTag && pairTag.id ? [{ text: 'رمز المطابقة: ', rtl: true }, ...pairTagRuns(pairTag, { size: 15, color: '475569', font, csFont })] : []), ...(name ? [{ text: `${pairTag && pairTag.id ? '  ·  ' : ''}${name}`, rtl: true }] : [])] }));
+    parts.push(P('', 15, '64748B', 20, 10, { align: 'center', ...dir(true), runs: [...(pairTag && pairTag.id ? [{ text: 'رمز المطابقة: ', rtl: true }, ...pairTagRuns(pairTag, { size: 15, color: '475569', font, csFont })] : []), ...(name ? [{ text: `${pairTag && pairTag.id ? '  ·  ' : ''}${name}`, rtl: true }] : [])] }));
   }
   return parts.join('');
 }
@@ -1202,23 +1181,17 @@ const qStemOf = (q, showPts, qLtr, fmtMark, D) => { const b = D(q.q || q.stem ||
 const KEY_RED = 'DC2626', KEY_BG = 'FEF08A';
 
 function renderQuestionBlock(q, qi, ctx) {
-  const { media, usable, pal, isLtr, isSaudi, isDetailed = false, inkSaver = false, kCol = KEY_RED, kBg = KEY_BG, bdr: bdrCol = '94A3B8', bdrIn = 'CBD5E1', letters, num, fmtMark, D, tpl, pageIdx, svgByPath, passageLookup, state, font = 'Arial', csFont = font, inPlaceKey = false, showItemPts = false, isLastItem = false } = ctx;
-  const fOpts = { font, csFont };
-  const qGap = isDetailed ? 148 : 40;
-  const stemGap = isDetailed ? 30 : 6;
-  const stemPad = isDetailed ? 20 : 10;
-  const optPadV = isDetailed ? 44 : 24;
-  const optCellSp = isDetailed ? 18 : 12;
-  const out = [];
+  const { media, usable, pal, isLtr, isSaudi, isDetailed = false, inkSaver = false, ic = c => c, bg = c => c, kCol = KEY_RED, kBg = KEY_BG, bdr: bdrCol = '94A3B8', bdrIn = 'CBD5E1', letters, num, fmtMark, D, tpl, pageIdx, svgByPath, passageLookup, state, font = 'Arial', csFont = font, inPlaceKey = false, showItemPts = false, isLastItem = false } = ctx;
+  const fOpts = { font, csFont }, [qGap, stemGap, stemPad, optPadV, optCellSp] = isDetailed ? [148, 30, 20, 44, 18] : [40, 6, 10, 24, 12], out = [];
   const pushPassage = (txt, pLtr, firstBefore, lastAfter, ex) => {
-    const pp = mkP({ font, csFont, rtl: !pLtr, forceLtr: pLtr, enableOmml: false }), paras = String(txt || '').trim().split(/\r?\n+/).map(s => s.trim()).filter(Boolean), keepShort = paras.length <= 2 && String(txt || '').length <= 650;
-    paras.forEach((pTxt, pi) => out.push(pp(D(pTxt), 20, '1E293B', pi ? 20 : firstBefore, pi === paras.length - 1 ? lastAfter : 40, { keepNext: keepShort || !pi, shadingFill: 'F8FAFC', ...ex })));
+    const pp = mkP({ font, csFont, ...dir(!pLtr), enableOmml: false }), paras = String(txt || '').trim().split(/\r?\n+/).map(s => s.trim()).filter(Boolean), keepShort = paras.length <= 2 && String(txt || '').length <= 650;
+    paras.forEach((pTxt, pi) => out.push(pp(D(pTxt), 20, '1E293B', pi ? 20 : firstBefore, pi === paras.length - 1 ? lastAfter : 40, { keepNext: keepShort || !pi, shading: 'F8FAFC', ...ex })));
   };
   if (q.p && q.p !== state.lastP) {
     const ps = typeof passageLookup === 'function' ? passageLookup(q.p) : null;
     if (ps) {
       const pLtr = isMostlyLatin(ps.text || ps.title || '');
-      out.push(docxParagraph(D(ps.title || (pLtr ? 'Reading Passage' : 'نص القراءة')), { font, csFont, rtl: !pLtr, forceLtr: pLtr, enableOmml: false, bold: 1, size: 22, color: pal.main, keepNext: 1, spacingBefore: 80, spacingAfter: 40, shadingFill: 'F1F5F9', borderBottom: { color: pal.border, sz: 6, val: 'single' } }));
+      out.push(docxParagraph(D(ps.title || (pLtr ? 'Reading Passage' : 'نص القراءة')), { font, csFont, ...dir(!pLtr), enableOmml: false, bold: 1, size: 22, color: pal.main, keepNext: 1, spacingBefore: 80, spacingAfter: 40, shading: 'F1F5F9', borderBottom: { color: pal.border, sz: 6, val: 'single' } }));
       pushPassage(ps.text, pLtr, 20, 80);
     }
   } else if (!q.p && q.passage && q.passage !== state.lastInlineP) {
@@ -1245,12 +1218,12 @@ function renderQuestionBlock(q, qi, ctx) {
     if (drw) { out.push(qP('', 0, 0, 24, 30, { rawRunXml: drw, align: 'center', keepNext: 1 })); pushedMedia = true; }
     else if (imgPath || q.alt || q.media?.alt) { out.push(qP(`[شكل توضيحي: ${q.alt || q.media?.alt || imgPath}]`, 18, '475569', 0, 30, { italic: 1, align: 'center', keepNext: 1, enableOmml: false })); pushedMedia = true; }
   };
-  const qP = mkP({ font, csFont, rtl: !qLtr, forceLtr: qLtr });
+  const qP = mkP({ font, csFont, ...dir(!qLtr) }), bd = { borderColor: bdrCol, insideColor: bdrIn }, kFull = { bold: 1, keepNext: 1, richMode: 'full' };
   const qT = mkT({ width: usable, rtl: !qLtr, font, csFont, repeatHeader: false, zebra: false });
   const wl = (n, ltr, sb = 140, sa = 40, ind) => docxWritingLines(n, { rtl: !ltr, font, csFont, spacingBefore: sb, spacingAfter: sa, ...(ind ? { indentStart: ind } : {}), size: 21 });
-  const pillCell = (kn = false) => ({ xml: qP(num(qi + 1), 19, inkSaver ? '000000' : 'FFFFFF', 0, 0, { bold: 1, align: 'center', keepNext: kn, enableOmml: false }), fill: inkSaver ? 'F5F5F5' : pal.main });
-  const stemCell = (fill = '', kn = false) => ({ xml: qP(qStem, 22, inkSaver ? '000000' : '0A1628', stemPad, stemPad, { bold: 1, keepNext: kn, keepLines: 1, richMode: 'full' }), fill });
-  const keyAnsP = (txt, rtlDir, sb = 40, sa = 40, indent = 0, kn = false) => qP(txt, 21, kCol, sb, sa, { bold: 1, underline: 1, shadingFill: kBg, rtl: rtlDir, forceLtr: !rtlDir, indentStart: indent, keepNext: kn, richMode: 'full' });
+  const pillCell = (kn = false) => ({ xml: qP(num(qi + 1), 19, ic('FFFFFF'), 0, 0, { bold: 1, align: 'center', keepNext: kn, enableOmml: false }), fill: inkSaver ? 'F5F5F5' : pal.main });
+  const stemCell = (fill = '', kn = false) => ({ xml: qP(qStem, 22, ic('0A1628'), stemPad, stemPad, { bold: 1, keepNext: kn, keepLines: 1, richMode: 'full' }), fill });
+  const keyAnsP = (txt, rtlDir, sb = 40, sa = 40, indent = 0, kn = false) => qP(txt, 21, kCol, sb, sa, { bold: 1, underline: 1, shading: kBg, ...dir(rtlDir), indentStart: indent, keepNext: kn, richMode: 'full' });
   const keyWrite = (item, lets, ltr, nW, indent = 200) => {
     if (!inPlaceKey) return wl(nW, ltr, 120, 36, indent);
     const t = ansStr(item, lets, ltr);
@@ -1262,7 +1235,7 @@ function renderQuestionBlock(q, qi, ctx) {
     const lay = optionLayoutKind(opts), cols = lay === '4col' ? Math.min(4, opts.length) : lay === '1col' ? 1 : Math.min(2, opts.length);
     const totalRows = Math.ceil(opts.length / cols), rows = [], hasSigned = opts.some(s => SIGNED_NUM_RE.test(s.trim()));
     const tabW = cols === 4 ? 380 : cols === 2 ? 420 : 460, valW = Math.max(600, Math.floor(tblW / cols) - tabW), sAlign = cols === 4 ? 'center' : 'start';
-    const op = mkP({ font, csFont, rtl: !ltr, forceLtr: ltr });
+    const op = mkP({ font, csFont, ...dir(!ltr) });
     for (let r = 0; r < opts.length; r += cols) {
       const kn = keepTail || Math.floor(r / cols) < totalRows - 1, row = [];
       for (let c = 0; c < cols; c++) {
@@ -1270,11 +1243,11 @@ function renderQuestionBlock(q, qi, ctx) {
         if (idx < opts.length) {
           const txt = D(opts[idx]), oLtr = ltr || isMostlyLatin(txt), lChar = lets[idx] || num(idx + 1), hit = !!(hitSet && hitSet.has(idx));
           const omml = (hasSigned && PLAIN_NUM_RE.test(txt.trim())) || (SIGNED_NUM_RE.test(txt.trim()) && txt.includes('\u066B'));
-          const tc = hit ? kCol : (inkSaver ? '000000' : (saudiBox ? '0F172A' : '1E293B')), sh = { bold: hit, underline: hit, keepNext: kn, keepLines: 1, richMode: 'full' };
+          const tc = hit ? kCol : ic(saudiBox ? '0F172A' : '1E293B'), sh = { bold: hit, underline: hit, keepNext: kn, keepLines: 1, richMode: 'full' };
           if (saudiBox) {
             row.push(
               { xml: op(lChar, 20, hit ? kCol : pal.main, optCellSp, optCellSp, { bold: 1, underline: hit, align: 'center', keepNext: kn, enableOmml: false }), fill: hit ? kBg : pal.tint },
-              { xml: omml ? op('', 0, 0, optCellSp, optCellSp, { rawRunXml: inlineOmmlNum(txt.trim(), sz, tc), align: sAlign, keepNext: kn, keepLines: 1 }) : op(txt, sz, tc, optCellSp, optCellSp, { ...sh, rtl: !oLtr, forceLtr: oLtr, align: sAlign }), fill: hit ? kBg : 'FFFFFF' },
+              { xml: omml ? op('', 0, 0, optCellSp, optCellSp, { rawRunXml: inlineOmmlNum(txt.trim(), sz, tc), align: sAlign, keepNext: kn, keepLines: 1 }) : op(txt, sz, tc, optCellSp, optCellSp, { ...sh, ...dir(!oLtr), align: sAlign }), fill: hit ? kBg : 'FFFFFF' },
             );
           } else {
             row.push({ fill: hit ? kBg : '', xml: op('', sz, tc, 14, 14, { ...sh, runs: [{ text: ltr ? `(${lChar})  ` : `(${lChar})\u200F  `, bold: 1, color: hit ? kCol : pal.main, rich: false }, omml ? { rawXml: inlineOmmlNum(txt.trim(), sz, tc) } : { text: txt, rtl: !oLtr, rich: true }] }) });
@@ -1287,7 +1260,7 @@ function renderQuestionBlock(q, qi, ctx) {
       rows.push(row);
     }
     return qT([], rows, saudiBox ? rep(cols * 2, (_, i) => (i % 2 ? valW : tabW)) : new Array(cols).fill(1), padV, padH, saudiBox
-      ? { width: tblW, rtl: !ltr, borderColor: bdrCol, insideColor: bdrIn, keepTogether: totalRows <= 4 }
+      ? { width: tblW, rtl: !ltr, ...bd, keepTogether: totalRows <= 4 }
       : { width: tblW, rtl: !ltr, borders: false, keepTogether: totalRows <= 4 });
   };
 
@@ -1298,17 +1271,17 @@ function renderQuestionBlock(q, qi, ctx) {
   if (isSaudi && tfInfo) {
     pushMedia();
     const cw = qLtr ? 1020 : 1080;
-    const tfCells = tfInfo.lbls.map((lbl, idx) => ({ xml: qP(`${idx === tfInfo.hit ? '( ✓ )' : '(   )'} ${lbl}`, 19, idx === tfInfo.hit ? kCol : (inkSaver ? '000000' : '111827'), 12, 12, { bold: 1, underline: idx === tfInfo.hit, align: 'center', keepNext: isLastItem, enableOmml: false }), fill: idx === tfInfo.hit ? kBg : (inkSaver ? 'FFFFFF' : 'F8FAFC') }));
+    const tfCells = tfInfo.lbls.map((lbl, idx) => ({ xml: qP(`${idx === tfInfo.hit ? '( ✓ )' : '(   )'} ${lbl}`, 19, idx === tfInfo.hit ? kCol : ic('111827'), 12, 12, { bold: 1, underline: idx === tfInfo.hit, align: 'center', keepNext: isLastItem, enableOmml: false }), fill: idx === tfInfo.hit ? kBg : bg('F8FAFC') }));
     out.push(spP(32, 0, true, fOpts), qT([], [[pillCell(isLastItem), stemCell('FFFFFF', isLastItem), ...tfCells]], [480, usable - 480 - cw * 2, cw, cw], 36, 50, { borderColor: bdrCol, insideColor: bdrCol, minRowHeight: 380 }));
     return out.join('');
   }
   if (q.type === 'reading_comprehension' && Array.isArray(q.subQuestions) && q.subQuestions.length) {
-    out.push(qP(`${num(qi + 1)}. ${qStem}`, 22, '0A1628', 85, 45, { bold: 1, keepNext: 1, richMode: 'full' }));
+    out.push(qP(`${num(qi + 1)}. ${qStem}`, 22, '0A1628', 85, 45, kFull));
     pushMedia();
     q.subQuestions.forEach((sq, si) => {
       const sqStem = D(sq.stem || sq.q || ''), sqLtr = qLtr || isMostlyLatin(sqStem), rawSqOpts = optsOf(sq), sqOpts = rawSqOpts.map(optText);
       const subTag = sqLtr ? `${String.fromCharCode(97 + si)}) ` : `${letters[si] || num(si + 1)}) `;
-      out.push(qP(`${subTag}${sqStem}`, 21, '0A1628', 45, 30, { bold: 1, rtl: !sqLtr, forceLtr: sqLtr, indentStart: 220, keepNext: 1, richMode: 'full' }));
+      out.push(qP(`${subTag}${sqStem}`, 21, '0A1628', 45, 30, { ...kFull, ...dir(!sqLtr), indentStart: 220 }));
       out.push(sqOpts.length ? optGrid(sqOpts, rawSqOpts, sq, sqLtr, false, usable - 260, 20, 20, 50) : keyWrite(sq, optionLettersFor(sqLtr), sqLtr, Number(sq.lines) > 0 ? Number(sq.lines) : 1, 260));
     });
     return out.join('');
@@ -1327,20 +1300,20 @@ function renderQuestionBlock(q, qi, ctx) {
       ? [...(inPlaceKey ? [cellOf(keyAnsP(ansTxt, ansRtl, sb, sa, 0, true))] : []), ...rep(remLines, () => cellOf(dashP()))]
       : [cellOf(qType === 'numeric'
         ? (inPlaceKey
-          ? qP('', 20, inkSaver ? '000000' : '334155', 90, 70, { bold: 1, keepNext: isLastItem, enableOmml: false, runs: [{ text: qLtr ? 'Answer:   ' : 'الإجابة:   ' }, { text: ` ${ansTxt} `, underline: 1, shading: kBg, size: 21, color: kCol, rtl: ansRtl, forceLtr: !ansRtl }, ...(q.unit ? [{ text: `   ${q.unit}` }] : [])] })
-          : qP(`${qLtr ? 'Answer' : 'الإجابة'}:   ____________________   ${q.unit || ''}`, 20, inkSaver ? '000000' : '334155', 90, 70, { bold: 1, keepNext: isLastItem, enableOmml: false }))
+          ? qP('', 20, ic('334155'), 90, 70, { bold: 1, keepNext: isLastItem, enableOmml: false, runs: [{ text: qLtr ? 'Answer:   ' : 'الإجابة:   ' }, { text: ` ${ansTxt} `, underline: 1, shading: kBg, size: 21, color: kCol, ...dir(ansRtl) }, ...(q.unit ? [{ text: `   ${q.unit}` }] : [])] })
+          : qP(`${qLtr ? 'Answer' : 'الإجابة'}:   ____________________   ${q.unit || ''}`, 20, ic('334155'), 90, 70, { bold: 1, keepNext: isLastItem, enableOmml: false }))
         : (inPlaceKey ? keyAnsP(ansTxt, ansRtl, sb, sa, 0, isLastItem) : '') + rep(remLines, dashP).join(''))];
     out.push(qT([], bodyRows, [usable], 32, 65, { ...wBox, ...(splitRows ? { insideColor: 'FFFFFF' } : {}), keepWithNext: isLastItem }));
     return out.join('');
   }
 
   if (isSaudi) out.push(spP(qGap, 0, true, fOpts), qT([], [[pillCell(true), stemCell('', true)]], [460, usable - 460], isDetailed ? 28 : 20, 50, { borders: false, keepTogether: 1 }));
-  else out.push(qP(`${num(qi + 1)}. ${qStem}`, 22, inkSaver ? '000000' : '0F172A', 85, 45, { bold: 1, keepNext: 1, keepLines: 1, richMode: 'full' }));
+  else out.push(qP(`${num(qi + 1)}. ${qStem}`, 22, ic('0F172A'), 85, 45, { ...kFull, keepLines: 1 }));
   pushMedia();
   if (isSaudi && !pushedMedia) out.push(spP(stemGap, 0, true, fOpts));
 
   if (tfInfo) {
-    out.push(qT([], [tfInfo.lbls.map((l, idx) => ({ fill: idx === tfInfo.hit ? kBg : '', xml: qP(`${idx === tfInfo.hit ? '( ✓ )' : '(   )'}  ${l}`, 21, idx === tfInfo.hit ? kCol : (inkSaver ? '000000' : '1E293B'), 20, 20, { bold: idx === tfInfo.hit, underline: idx === tfInfo.hit, keepLines: 1, enableOmml: false }) }))], [1, 1], 24, 70, { width: Math.round((usable - 180) * 0.65), borders: false }));
+    out.push(qT([], [tfInfo.lbls.map((l, idx) => ({ fill: idx === tfInfo.hit ? kBg : '', xml: qP(`${idx === tfInfo.hit ? '( ✓ )' : '(   )'}  ${l}`, 21, idx === tfInfo.hit ? kCol : ic('1E293B'), 20, 20, { bold: idx === tfInfo.hit, underline: idx === tfInfo.hit, keepLines: 1, enableOmml: false }) }))], [1, 1], 24, 70, { width: Math.round((usable - 180) * 0.65), borders: false }));
   } else if (fam === 'match') {
     const left = Array.isArray(q.matchLeft) && q.matchLeft.length ? q.matchLeft : qOpts, right = Array.isArray(q.matchRight) ? q.matchRight : [], rLen = Math.max(left.length, right.length);
     if (rLen) {
@@ -1351,19 +1324,19 @@ function renderQuestionBlock(q, qi, ctx) {
         if (akMap && lItem !== undefined) {
           const mv = akMap[lItem], ri = mv !== undefined ? right.findIndex(x => String(x).trim() === String(mv).trim()) : -1;
           const badge = ri >= 0 ? (qLets[ri] || num(ri + 1)) : (mv !== undefined ? D(mv) : '');
-          if (badge) leftCell = { xml: qP('', 19, inkSaver ? '000000' : '0A1628', 16, 16, { enableOmml: false, runs: [{ text: `${num(j + 1)}) ${D(lItem)}   ` }, { text: `( ${badge} )`, bold: 1, underline: 1, shading: kBg, color: kCol }] }) };
+          if (badge) leftCell = { xml: qP('', 19, ic('0A1628'), 16, 16, { enableOmml: false, runs: [{ text: `${num(j + 1)}) ${D(lItem)}   ` }, { text: `( ${badge} )`, bold: 1, underline: 1, shading: kBg, color: kCol }] }) };
         }
         return [leftCell, right[j] !== undefined ? `${qLets[j] || num(j + 1)}) ${D(right[j])}` : ''];
       });
-      out.push(qT(qLtr ? ['Column (A)', 'Column (B)'] : ['العمود (أ)', 'العمود (ب)'], mRows, [1.1, 1], 40, 70, { width: usable - 120, headerFill: pal.tint, headerColor: pal.main, borderColor: bdrCol, insideColor: bdrIn, fontSize: 19, headerFontSize: 19, keepTogether: rLen <= 8 }));
+      out.push(qT(qLtr ? ['Column (A)', 'Column (B)'] : ['العمود (أ)', 'العمود (ب)'], mRows, [1.1, 1], 40, 70, { width: usable - 120, headerFill: pal.tint, headerColor: pal.main, ...bd, fontSize: 19, headerFontSize: 19, keepTogether: rLen <= 8 }));
     } else out.push(wl(2, qLtr));
   } else if (fam === 'order') {
     if (qOpts.length) {
       const hasSignedOrd = qOpts.some(s => SIGNED_NUM_RE.test(s.trim())), cells = qOpts.map(s => {
-        const txt = D(s), oLtr = qLtr || isMostlyLatin(txt), tc = inkSaver ? '000000' : '0F172A';
-        return { fill: pal.soft, xml: hasSignedOrd && PLAIN_NUM_RE.test(txt.trim()) ? qP('', 0, 0, 15, 15, { rawRunXml: inlineOmmlNum(txt.trim(), 20, tc), align: 'center', keepNext: 1 }) : qP(txt, 20, tc, 15, 15, { rtl: !oLtr, forceLtr: oLtr, align: 'center', keepNext: 1, richMode: 'full' }) };
+        const txt = D(s), oLtr = qLtr || isMostlyLatin(txt), tc = ic('0F172A');
+        return { fill: pal.soft, xml: hasSignedOrd && PLAIN_NUM_RE.test(txt.trim()) ? qP('', 0, 0, 15, 15, { rawRunXml: inlineOmmlNum(txt.trim(), 20, tc), align: 'center', keepNext: 1 }) : qP(txt, 20, tc, 15, 15, { ...dir(!oLtr), align: 'center', keepNext: 1, richMode: 'full' }) };
       });
-      out.push(qT([], [cells], new Array(qOpts.length).fill(1), 30, 45, { width: usable - 160, borderColor: bdrCol, insideColor: bdrIn, keepTogether: 1 }));
+      out.push(qT([], [cells], new Array(qOpts.length).fill(1), 30, 45, { width: usable - 160, ...bd, keepTogether: 1 }));
     }
     out.push(keyWrite(q, qLets, qLtr, 2));
   } else if (fam === 'mcq' && qOpts.length) {
@@ -1414,25 +1387,25 @@ function renderExamFormsDocx({
     } else {
       const formTitle = showBadge ? (isLtr ? `${D(title)} — Form (${f.label})` : `${D(title)} — النموذج (${f.label})`) : D(title);
       if (brandLogoSvg) {
-        const tXml = P(formTitle, 30, pal.main, 0, 30, { bold: 1, rtl: true, forceLtr: false, enableOmml: true, richMode: 'auto' })
-          + P(`${tplLabel}${metaLine ? ` · ${metaLine}` : ''} · ${isLtr ? `Questions: ${num(n)}` : `عدد الأسئلة: ${num(n)}`}${inPlaceKey ? (isLtr ? ' · Answer Key — Teacher Copy' : ' · للمعلّم فقط') : ''}`, 19, inPlaceKey ? kCol : '475569', 0, 20, { bold: inPlaceKey, rtl: true, forceLtr: false })
-          + (showBadge ? P('', 0, 0, 0, 0, { rtl: true, forceLtr: false, runs: [{ text: 'رمز المطابقة: ', bold: 1, size: 17, color: '334155', font, csFont, rtl: true }, ...pairTagRuns(pairTag, { size: 17, color: '334155', font, csFont })] }) : '');
+        const tXml = P(formTitle, 30, pal.main, 0, 30, { bold: 1, ...dir(true), enableOmml: true, richMode: 'auto' })
+          + P(`${tplLabel}${metaLine ? ` · ${metaLine}` : ''} · ${isLtr ? `Questions: ${num(n)}` : `عدد الأسئلة: ${num(n)}`}${inPlaceKey ? (isLtr ? ' · Answer Key — Teacher Copy' : ' · للمعلّم فقط') : ''}`, 19, inPlaceKey ? kCol : '475569', 0, 20, { bold: inPlaceKey, ...dir(true) })
+          + (showBadge ? P('', 0, 0, 0, 0, { ...dir(true), runs: [{ text: 'رمز المطابقة: ', bold: 1, size: 17, color: '334155', font, csFont, rtl: true }, ...pairTagRuns(pairTag, { size: 17, color: '334155', font, csFont })] }) : '');
         bodyParts.push(logoHdrBlock(env, brandLogoSvg, `wisaa-logo-${pageIdx}`, tXml, 70));
-      } else bodyParts.push(P(formTitle, 30, pal.main, 0, 40, { bold: 1, rtl: true, forceLtr: false, align: 'center', enableOmml: true }));
+      } else bodyParts.push(P(formTitle, 30, pal.main, 0, 40, { bold: 1, ...dir(true), align: 'center', enableOmml: true }));
 
-      if (opts.hdr === 'full') bodyParts.push(T([], [[`المدرسة: ${opts.school || '........................'}`, `${roles.teacherRole}: ${opts.teacher || '....................'}`]], [1, 1], 50, 90, { rtl: true, repeatHeader: false, zebra: false, fontSize: 19 }), spP(0, 40, false, env));
+      if (opts.hdr === 'full') bodyParts.push(T([], [[`المدرسة: ${opts.school || '........................'}`, `${roles.teacherRole}: ${opts.teacher || '....................'}`]], [1, 1], 50, 90, { rtl: true }), spP(0, 40, false, env));
       if (opts.student !== false || name) {
-        bodyParts.push(T([], [[`${roles.studentLbl}${name || '....................................'}`, `${isLtr ? 'Class' : 'الفصل'}: .............`, `${isLtr ? 'Date' : 'التاريخ'}: ..../..../......`]], [2.8, 1.1, 1.2], 55, 90, { repeatHeader: false, zebra: false, fontSize: 19 }), spP(0, 40, false, env));
+        bodyParts.push(T([], [[`${roles.studentLbl}${name || '....................................'}`, `${isLtr ? 'Class' : 'الفصل'}: .............`, `${isLtr ? 'Date' : 'التاريخ'}: ..../..../......`]], [2.8, 1.1, 1.2], 55, 90), spP(0, 40, false, env));
       }
     }
 
     if (opts.grades && tpl === 'exam' && !showSig && !isSaudi) {
       const gh = isLtr ? ['Questions', 'Marks / Q', 'Total Marks', 'Student Score'] : ['عدد الأسئلة', 'درجة السؤال', 'الدرجة الكلية', 'درجة الطالب'];
-      bodyParts.push(T(gh, [[num(n), fmtMark(totalMarks / n), fmtMark(totalMarks), '']], [1, 1, 1, 1.2], 45, 60, { align: 'center', headerFill: inkSaver ? hdrFill : pal.main, headerColor: inkSaver ? ink : 'FFFFFF', borderColor: inkSaver ? ink : 'CBD5E1', insideColor: inkSaver ? bdr : 'E2E8F0', repeatHeader: false, zebra: false, fontSize: 19, headerFontSize: 19 }), spP(0, 45, false, env));
+      bodyParts.push(T(gh, [[num(n), fmtMark(totalMarks / n), fmtMark(totalMarks), '']], [1, 1, 1, 1.2], 45, 60, { align: 'center', headerFill: inkSaver ? hdrFill : pal.main, headerColor: inkSaver ? ink : 'FFFFFF', borderColor: inkSaver ? ink : 'CBD5E1', insideColor: inkSaver ? bdr : 'E2E8F0' }), spP(0, 45, false, env));
     }
 
-    const audioClips = collectAuthorizedAudioClips(f.questions, opts, inPlaceKey);
-    if (audioClips.length) bodyParts.push(buildAudioQrBlockDocx(env, audioClips));
+    const aq = audioQrXml(env, f.questions, opts, inPlaceKey);
+    if (aq) bodyParts.push(aq);
 
     const embedOmr = isBoolOn(opts.embeddedOmrStrip), qCtx = { ...env, tpl, pageIdx, svgByPath, passageLookup, state: { lastP: null, lastInlineP: null }, inPlaceKey };
     if (isSaudi) {
@@ -1446,17 +1419,17 @@ function renderExamFormsDocx({
           for (let i = 0; i < sec.items.length; i += 2) {
             gridRows.push([sec.items[i], sec.items[i + 1] || null].map(entry => {
               if (!entry) return { xml: spP(0, 0, false, env), fill: 'FFFFFF' };
-              const { q, idx } = entry, qLtr = isLtr || isMostlyLatin(D(q.q || q.stem || '')), qStem = qStemOf(q, mixedPts, qLtr, fmtMark, D), fp = mkP({ font, csFont, rtl: !qLtr, forceLtr: qLtr });
+              const { q, idx } = entry, qLtr = isLtr || isMostlyLatin(D(q.q || q.stem || '')), qStem = qStemOf(q, mixedPts, qLtr, fmtMark, D), fp = mkP({ font, csFont, ...dir(!qLtr) });
               const imgPath = q.img || q.media?.src || '', svgText = (svgByPath && imgPath && svgByPath.get(imgPath)) || q.media?.svg || '';
               const ansTxt = inPlaceKey ? ansStrOf(q, qLtr === isLtr ? letters : optionLettersFor(qLtr), qLtr, D) : '', ansRtl = !(qLtr || isMostlyLatin(ansTxt));
-              const cellXml = fp(`${num(idx + 1)}. ${qStem}`, 19, inkSaver ? ink : '0A1628', 16, 24, { bold: 1, keepNext: 1, richMode: 'full' })
+              const cellXml = fp(`${num(idx + 1)}. ${qStem}`, 19, env.ic('0A1628'), 16, 24, { bold: 1, keepNext: 1, richMode: 'full' })
                 + (svgText && svgText.includes('<svg') ? P('', 0, 0, 12, 20, { rawRunXml: env.media.addSvg(svgText, { ...parseSvgAspectMm(svgText, 30, 19), name: `fig-${pageIdx}-${idx + 1}`, alt: q.alt || q.media?.alt || (qLtr ? 'Picture clue' : 'شكل توضيحي') }), align: 'center', keepNext: 1 }) : '')
-                + (inPlaceKey ? fp(ansTxt, 19, kCol, 44, 24, { bold: 1, underline: 1, shadingFill: kBg, rtl: ansRtl, forceLtr: !ansRtl, align: 'center', richMode: 'full' })
-                  : fp('______________________', 19, inkSaver ? ink : '64748B', 44, 24, { align: 'center', enableOmml: false }));
+                + (inPlaceKey ? fp(ansTxt, 19, kCol, 44, 24, { bold: 1, underline: 1, shading: kBg, ...dir(ansRtl), align: 'center', richMode: 'full' })
+                  : fp('______________________', 19, env.ic('64748B'), 44, 24, { align: 'center', enableOmml: false }));
               return { xml: cellXml, fill: 'FFFFFF', vAlign: 'top' };
             }));
           }
-          bodyParts.push(spP(24, 0, true, env), T([], gridRows, [1, 1], 32, 60, { borderColor: bdr, insideColor: bdrIn, repeatHeader: false, zebra: false }));
+          bodyParts.push(spP(24, 0, true, env), T([], gridRows, [1, 1], 32, 60, { borderColor: bdr, insideColor: bdrIn }));
         } else {
           const tailKeep = si === secs.length - 1 && !opts.omr && !embedOmr && tpl === 'exam';
           sec.items.forEach(({ q, idx }, itemPos) => {
@@ -1475,7 +1448,7 @@ function renderExamFormsDocx({
       bodyParts.push(spP(0, 60, false, env), T(
         isLtr ? ['Self-Check', 'Done', 'Review', 'Note'] : ['بطاقة التحقق', 'أنجزته', 'مراجعة', 'ملاحظة'],
         [[isLtr ? 'Mastery' : 'الإتقان', '☐ نعم ☐ جزئيًا', '☐ نعم ☐ لا', '']],
-        null, null, null, { headerFill: pal.main, fontSize: 19, headerFontSize: 19, repeatHeader: false, zebra: false },
+        null, null, null, { headerFill: pal.main },
       ));
     }
     if (embedOmr || opts.omr) bodyParts.push(buildOmrSectionDocx(env, f, inPlaceKey));
@@ -1515,21 +1488,21 @@ export function buildExamKeyDocx({
       bodyParts.push(buildSaudiOfficialBlock(env, { title, isKey: true, showFormBadge: showBadge, formLabel: f.label, opts, estPages: Math.max(1, Math.ceil((f.questions.length + 3) / 12)), perFormSections }), spP(0, 50, false, env));
     } else {
       if (brandLogoSvg) {
-        const tXml = P(`${D(title)} — مفتاح الإجابة${showBadge ? ` (النموذج ${f.label})` : ''}`, 28, pal.main, 0, 30, { bold: 1, rtl: true, forceLtr: false, enableOmml: true })
-          + P('', 18, '475569', 0, 0, { rtl: true, forceLtr: false, runs: [{ text: `${metaLine ? `${metaLine} · ` : ''}عدد الأسئلة: ${num(f.questions.length)} · سري للمعلم فقط · رمز المطابقة: `, rtl: true }, ...pairTagRuns(pairTag, { size: 18, color: '334155', font, csFont })] });
+        const tXml = P(`${D(title)} — مفتاح الإجابة${showBadge ? ` (النموذج ${f.label})` : ''}`, 28, pal.main, 0, 30, { bold: 1, ...dir(true), enableOmml: true })
+          + P('', 18, '475569', 0, 0, { ...dir(true), runs: [{ text: `${metaLine ? `${metaLine} · ` : ''}عدد الأسئلة: ${num(f.questions.length)} · سري للمعلم فقط · رمز المطابقة: `, rtl: true }, ...pairTagRuns(pairTag, { size: 18, color: '334155', font, csFont })] });
         bodyParts.push(logoHdrBlock(env, brandLogoSvg, `wisaa-key-logo-${fi}`, tXml, 60));
       }
-      if (fi === 0) bodyParts.push(T(['هوية المستند', 'أصل القالب', 'حالة المحتوى', 'حالة الاعتماد'], [[opts.school ? `${opts.school} — عبر منصة وِساع` : 'هوية منصة وِساع', templateOrigin, contentStatus, approvalStatus]], [2.2, 1.9, 2.0, 1.5], null, null, { rtl: true, headerFill: '0A1628', fontSize: 18, headerFontSize: 18, repeatHeader: false, zebra: false }), spP(0, 60, false, env));
+      if (fi === 0) bodyParts.push(T(['هوية المستند', 'أصل القالب', 'حالة المحتوى', 'حالة الاعتماد'], [[opts.school ? `${opts.school} — عبر منصة وِساع` : 'هوية منصة وِساع', templateOrigin, contentStatus, approvalStatus]], [2.2, 1.9, 2.0, 1.5], null, null, { rtl: true, headerFill: '0A1628', fontSize: 18, headerFontSize: 18 }), spP(0, 60, false, env));
     }
-    const keyAudioClips = collectAuthorizedAudioClips(f.questions, opts, true);
-    if (keyAudioClips.length) bodyParts.push(buildAudioQrBlockDocx(env, keyAudioClips));
+    const kaq = audioQrXml(env, f.questions, opts, true);
+    if (kaq) bodyParts.push(kaq);
     const res = f.questions.map(q => resolveKeyEntry(q, letters, isLtr, D)), enS = isSaudi && isLtr, keyRtl = !enS, enFormLbl = EN_MAP[f.label] || f.label;
     const arStrip = showBadge ? `الشريط السريع — النموذج (${f.label})` : `الشريط السريع ل${isSaudi ? 'نموذج' : 'مفتاح'} الإجابة`;
     bodyParts.push(
       isSaudi
-        ? P(isLtr ? (showBadge ? `Quick Answer Strip — Form (${enFormLbl})` : 'Quick Answer Strip') : arStrip, 20, ink, 40, 25, { bold: 1, rtl: keyRtl, forceLtr: !keyRtl, keepNext: 1 })
-        : P('', 21, pal.main, 50, 30, { bold: 1, rtl: true, forceLtr: false, keepNext: 1, runs: showBadge ? [{ text: `${arStrip} · `, rtl: true }, ...pairTagRuns(pairTag, { size: 21, color: pal.main, font, csFont })] : [{ text: arStrip, rtl: true }] }),
-      P(res.map((r, i) => `${num(i + 1)}-${r.code}`).join('   |   '), 19, ink, 25, 90, { bold: 1, shadingFill: flat ? hdrFill : pal.soft, borderBox: flat ? { color: ink, sz: 4 } : null }),
+        ? P(isLtr ? (showBadge ? `Quick Answer Strip — Form (${enFormLbl})` : 'Quick Answer Strip') : arStrip, 20, ink, 40, 25, { bold: 1, ...dir(keyRtl), keepNext: 1 })
+        : P('', 21, pal.main, 50, 30, { bold: 1, ...dir(true), keepNext: 1, runs: showBadge ? [{ text: `${arStrip} · `, rtl: true }, ...pairTagRuns(pairTag, { size: 21, color: pal.main, font, csFont })] : [{ text: arStrip, rtl: true }] }),
+      P(res.map((r, i) => `${num(i + 1)}-${r.code}`).join('   |   '), 19, ink, 25, 90, { bold: 1, shading: flat ? hdrFill : pal.soft, borderBox: flat ? { color: ink, sz: 4 } : null }),
     );
     const baseH = enS ? ['Q.', 'Key', 'Correct Answer', 'Skill'] : ['السؤال', 'الرمز', 'نص الإجابة الصحيحة', 'المهارة'];
     const headers = showExplain ? [...baseH, enS ? 'Explanation' : 'الشرح / التعليل'] : baseH;
@@ -1540,9 +1513,9 @@ export function buildExamKeyDocx({
       return row;
     });
     bodyParts.push(T(headers, rows, showExplain ? [0.65, 0.75, 2.3, 1.8, 3.5] : [0.7, 0.8, 3.25, 2.65], null, null, {
-      rtl: keyRtl, headerFill: inkSaver ? hdrFill : (isSaudi ? (colorKey === 'bw' ? hdrFill : pal.tint) : pal.main),
-      headerColor: flat ? ink : 'FFFFFF', cellColor: inkSaver ? ink : '0A1628', borderColor: flat ? ink : 'CBD5E1', insideColor: flat ? bdr : 'E2E8F0',
-      colAligns: ['center', 'center', 'start', 'start', ...(showExplain ? ['start'] : [])], fontSize: 19, headerFontSize: 19, zebra: !inkSaver, richMode: 'full',
+      rtl: keyRtl, repeatHeader: true, headerFill: inkSaver ? hdrFill : (isSaudi ? (colorKey === 'bw' ? hdrFill : pal.tint) : pal.main),
+      headerColor: flat ? ink : 'FFFFFF', cellColor: env.ic('0A1628'), borderColor: flat ? ink : 'CBD5E1', insideColor: flat ? bdr : 'E2E8F0',
+      colAligns: ['center', 'center', 'start', 'start', ...(showExplain ? ['start'] : [])], zebra: !inkSaver, richMode: 'full',
     }));
     if (isBoolOn(opts.includeSpecTable)) bodyParts.push(buildSpecTableDocx(env, f.questions, { pageBreakBefore: false }));
     bodyParts.push(isSaudi ? spP(0, 50, false, env) + buildSaudiClosingBlock(env, { opts, isKey: true, pairTag: (forms.length > 1 || opts.variant != null) ? pairTag : null, name: '' }) : spP(0, 60, false, env));

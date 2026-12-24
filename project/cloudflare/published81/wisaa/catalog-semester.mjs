@@ -17,20 +17,21 @@ export const MIGRATION_ID = 'v7-semester-1';
 export const ACTIVE_EDITION = '1447';
 
 // Compact V8 static-asset offloaded 1447H 2-semester bank manifest (0 question bytes in worker.js).
-// Covers all 69 remaining legacy final combos (paired with 3 embedded flagship combos = 72 combos × 2 semesters = 144 proven 20/20 pools).
+// Covers all 69 remaining legacy final combos + 12 additional taught Saudi combos (81 offloaded + 3 embedded = 84 combos × 2 semesters = 168 proven 20/20 pools; s3-islamic stays honestly unrepresented).
 export const OFFLOADED_V8_EDITION = '1447';
 export const OFFLOADED_V8_ASSET_PREFIX = '/wisaa-bank/v8-1447h/';
 export const OFFLOADED_V8_KEYS = Object.freeze((
-  'p1-reading,p1-math,p1-islamic,p2-reading,p2-math,p2-science,p2-english,' +
+  'p1-reading,p1-math,p1-islamic,p1-science,p1-english,' +
+  'p2-reading,p2-math,p2-science,p2-english,p2-islamic,' +
   'p3-islamic,p3-english,p3-math,p3-reading,p3-science,' +
-  'p4-reading,p4-math,p4-science,p4-islamic,p4-social,p4-english,' +
+  'p4-reading,p4-math,p4-science,p4-islamic,p4-social,p4-english,p4-digital,' +
   'p5-reading,p5-math,p5-islamic,p5-social,p5-digital,' +
-  'p6-islamic,p6-social,p6-english,p6-digital,p6-math,' +
+  'p6-reading,p6-science,p6-islamic,p6-social,p6-english,p6-digital,p6-math,' +
   'm1-reading,m1-math,m1-science,m1-islamic,m1-social,m1-english,m1-digital,' +
-  'm2-reading,m2-math,m2-science,m2-islamic,m2-social,m2-english,' +
-  'm3-islamic,m3-social,m3-english,m3-digital,m3-critical,' +
-  's1-math,s1-physics,s1-chemistry,s1-biology,s1-reading,s1-english,s1-islamic,' +
-  's2-math,s2-physics,s2-chemistry,s2-biology,s2-reading,s2-english,s2-digital,s2-business,' +
+  'm2-reading,m2-math,m2-science,m2-islamic,m2-social,m2-english,m2-digital,' +
+  'm3-reading,m3-science,m3-islamic,m3-social,m3-english,m3-digital,m3-critical,' +
+  's1-math,s1-physics,s1-chemistry,s1-biology,s1-reading,s1-english,s1-islamic,s1-digital,s1-critical,' +
+  's2-math,s2-physics,s2-chemistry,s2-biology,s2-reading,s2-english,s2-digital,s2-business,s2-islamic,' +
   's3-math,s3-physics,s3-chemistry,s3-biology,s3-english,s3-digital,s3-business,s3-reading'
 ).split(','));
 export const OFFLOADED_V8_SET = new Set(OFFLOADED_V8_KEYS);

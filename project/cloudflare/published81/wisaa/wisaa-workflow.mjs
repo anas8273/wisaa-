@@ -291,7 +291,7 @@ export async function listEntities(db, actor) {
 // ============================================================================
 const GEN_SUPPORTED_TYPES = new Set(GEN_AI_TYPES);
 const GEN_GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-const GEN_WORKERS_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+const GEN_WORKERS_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct-fast';
 const GEN_TIMEOUT_MS = 22_000;
 
 function geminiSchemaForTypes(types) {
@@ -523,15 +523,16 @@ export function collectCatalogBankQuestions(params) {
 async function tryWorkersAiGenerate(aiBinding, spec, callOpts = {}) {
   const t0 = Date.now();
   const timeoutMs = callOpts.timeoutMs || GEN_TIMEOUT_MS;
+  const model = String(callOpts.model || '').trim() || GEN_WORKERS_AI_MODEL;
   let timer = null;
   let timedOut = false;
   const parentSignal = callOpts.signal;
   if (parentSignal?.aborted) {
-    return {provider: 'workers_ai', model: GEN_WORKERS_AI_MODEL, status: 499, latencyMs: 0, responded: false, aborted: true, accepted: [], quarantined: [], rejected: [], error: 'client_aborted'};
+    return {provider: 'workers_ai', model, status: 499, latencyMs: 0, responded: false, aborted: true, accepted: [], quarantined: [], rejected: [], error: 'client_aborted'};
   }
   try {
     const prompt = `${buildQuestionPromptText(spec, callOpts.promptExtra)}\nأعد الناتج بصيغة JSON فقط على الشكل: {"questions":[{"type":"mcq","stem":"...","options":["...","...","...","..."],"answerKey":"...","explanation":"...","skillId":"..."}]}`;
-    const runPromise = aiBinding.run(GEN_WORKERS_AI_MODEL, {
+    const runPromise = aiBinding.run(model, {
       messages: [
         {role: 'system', content: 'أنت خبير بناء اختبارات سعودي. أعد JSON صالحًا فقط دون أي نص إضافي والتزم بالأنواع المحددة حرفيًا.'},
         {role: 'user', content: prompt},
@@ -555,7 +556,8 @@ async function tryWorkersAiGenerate(aiBinding, spec, callOpts = {}) {
       if (onAbort && parentSignal?.removeEventListener) parentSignal.removeEventListener('abort', onAbort);
     });
     const latencyMs = Date.now() - t0;
-    const parsed = extractJsonObject(result?.response ?? result);
+    const rawOut = result?.response ?? result?.choices?.[0]?.message?.content ?? result;
+    const parsed = extractJsonObject(rawOut);
     const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : []);
     const batch = validateQuestionBatch(list, spec, {
       strict: true,
@@ -563,10 +565,10 @@ async function tryWorkersAiGenerate(aiBinding, spec, callOpts = {}) {
       existingStems: callOpts.existingStems,
       remainingQuotas: callOpts.promptExtra?.remainingQuotas,
     });
-    const accepted = batch.accepted.map(q => ({...q, sourceChannel: 'workers_ai', providerModel: GEN_WORKERS_AI_MODEL}));
-    const quarantined = batch.quarantined.map(q => ({...q, sourceChannel: 'workers_ai', providerModel: GEN_WORKERS_AI_MODEL}));
+    const accepted = batch.accepted.map(q => ({...q, sourceChannel: 'workers_ai', providerModel: model}));
+    const quarantined = batch.quarantined.map(q => ({...q, sourceChannel: 'workers_ai', providerModel: model}));
     return {
-      provider: 'workers_ai', model: GEN_WORKERS_AI_MODEL, status: 200, latencyMs,
+      provider: 'workers_ai', model, status: 200, latencyMs,
       responded: Boolean(list.length || parsed), partialRecovered: Boolean(parsed?.partialRecovered),
       rawCount: list.length, accepted, quarantined, rejected: batch.rejected, error: null,
     };
@@ -576,7 +578,7 @@ async function tryWorkersAiGenerate(aiBinding, spec, callOpts = {}) {
     const isTimeout = timedOut || /timeout/i.test(String(err?.message || ''));
     const quotaHit = /429|quota|rate.?limit/i.test(String(err?.message || ''));
     return {
-      provider: 'workers_ai', model: GEN_WORKERS_AI_MODEL, status: aborted ? 499 : (isTimeout ? 504 : (quotaHit ? 429 : 502)), latencyMs,
+      provider: 'workers_ai', model, status: aborted ? 499 : (isTimeout ? 504 : (quotaHit ? 429 : 502)), latencyMs,
       responded: false, aborted, timedOut: isTimeout, quotaHit,
       accepted: [], quarantined: [], rejected: [],
       error: aborted ? 'client_aborted' : (isTimeout ? 'timeout' : (quotaHit ? 'quota_exhausted' : 'provider_error')),
@@ -906,7 +908,8 @@ export async function generateWisaaQuestions(env, body = {}, opts = {}) {
         }
       }
       if (allowWorkersAi) {
-        const att = await tryWorkersAiGenerate(env.AI, spec, {signal, timeoutMs, promptExtra, existingStems});
+        const wModel = String(env?.WISAA_AI_MODEL || '').trim() || GEN_WORKERS_AI_MODEL;
+        const att = await tryWorkersAiGenerate(env.AI, spec, {signal, timeoutMs, promptExtra, existingStems, model: wModel});
         attempts.push({provider: 'workers_ai', model: att.model, status: att.status, latencyMs: att.latencyMs, rawCount: att.rawCount || 0, acceptedCount: att.accepted.length, rejectedCount: att.rejected.length, error: att.error});
         return att;
       }

@@ -1,0 +1,798 @@
+{
+  "schemaVersion": "wisaa.v8.1447h.pack.v1",
+  "edition": "1447",
+  "rightsStatus": "original_authored_1447h",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "gradeId": "p1",
+  "gradeAr": "الأول ابتدائي",
+  "stage": "primary",
+  "subject": "english",
+  "subjectAr": "اللغة الإنجليزية",
+  "reference": {
+    "id": "moe-1447-p1-english",
+    "titleAr": "We Can 1 — Grade 1 English (فهرس الوحدات والدروس — نظام الفصلين ١٤٤٧هـ)",
+    "issuer": "دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)",
+    "edition": "1447",
+    "retrievedAt": "2026-12-23",
+    "rights": "authorised"
+  },
+  "semesters": {
+    "1": {
+      "unitId": "wsu-v8-p1-english-s1",
+      "unitAr": "Semester 1 (1447H): Greetings, Alphabet, Colors, Numbers & Classroom",
+      "models": [
+        {
+          "id": "ws-p1-english-final-s1-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الأول ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-p1-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Greetings, Alphabet, Colors, Numbers & Classroom",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الأول ابتدائي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p1-english-final-s1-a-q1",
+              "q": "Faisal meets his teacher in the morning and says _____ to greet him.",
+              "o": [
+                "Bedtime",
+                "Goodbye",
+                "Hello",
+                "Night"
+              ],
+              "c": 2,
+              "e": "Hello is used as a standard greeting when meeting someone during the day.",
+              "s": "Basic Greetings Hello Hi Goodbye",
+              "h": "Think of what you say when you first see a friend.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Greetings",
+              "outcomeAr": "Student can use basic morning greetings."
+            },
+            {
+              "id": "ws-p1-english-final-s1-a-q2",
+              "q": "Noura wants to tell her new classmates her identity by saying _____.",
+              "o": [
+                "You are a student",
+                "My name is Noura",
+                "He is my teacher",
+                "It is a big school"
+              ],
+              "c": 1,
+              "e": "My name is is the correct phrase used for self-introduction in English.",
+              "s": "Introducing Yourself My name is",
+              "h": "Choose the phrase that starts with My name.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Introducing Yourself",
+              "outcomeAr": "Student can introduce themselves correctly."
+            },
+            {
+              "id": "ws-p1-english-final-s1-a-q3",
+              "q": "Which letter makes the starting sound heard at the beginning of the word apple?",
+              "o": [
+                "Letter A",
+                "Letter M",
+                "Letter S",
+                "Letter T"
+              ],
+              "c": 0,
+              "e": "Letter A is the correct initial letter for the word apple.",
+              "s": "English Alphabet Letters and Initial Sounds",
+              "h": "Look for the very first letter of the alphabet.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Alphabet",
+              "outcomeAr": "Student can identify initial letter sounds."
+            },
+            {
+              "id": "ws-p1-english-final-s1-a-q4",
+              "q": "The clear color of a fresh ripe tomato is _____.",
+              "o": [
+                "blue",
+                "red",
+                "green",
+                "yellow"
+              ],
+              "c": 1,
+              "e": "Red is the natural color of a ripe tomato.",
+              "s": "Primary Colors Red Blue Yellow Green",
+              "h": "Think of the bright color of strawberries and stop signs.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Colors",
+              "outcomeAr": "Student can identify primary colors."
+            },
+            {
+              "id": "ws-p1-english-final-s1-a-q5",
+              "q": "Omar counts his school notebooks and finds 1, 2, 3, 4, and 5. The total count is _____.",
+              "o": [
+                "six books",
+                "two books",
+                "ten books",
+                "five books"
+              ],
+              "c": 3,
+              "e": "Counting up to 5 gives the total of five books.",
+              "s": "Numbers 1 to 10 Counting Objects",
+              "h": "Count the listed numbers carefully from one to five.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Numbers",
+              "outcomeAr": "Student can count numbers from 1 to 5."
+            },
+            {
+              "id": "ws-p1-english-final-s1-a-q6",
+              "q": "Sara needs to write her homework in her notebook, so she picks up her _____.",
+              "o": [
+                "desk",
+                "pen",
+                "bag",
+                "chair"
+              ],
+              "c": 1,
+              "e": "A pen is the standard classroom tool used for writing.",
+              "s": "Classroom Objects Pen Book Bag Desk",
+              "h": "What instrument do we use for writing on paper?",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Classroom Objects",
+              "outcomeAr": "Student can identify basic classroom objects."
+            },
+            {
+              "id": "ws-p1-english-final-s1-a-q7",
+              "q": "The teacher asks the pupils to rise from their chairs when entering, saying _____.",
+              "o": [
+                "Close book",
+                "Sit down",
+                "Open door",
+                "Stand up"
+              ],
+              "c": 3,
+              "e": "Stand up is the correct classroom command for getting to your feet.",
+              "s": "Simple Classroom Commands Stand up Sit down",
+              "h": "Which command tells you to get up from your seat?",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Classroom Commands",
+              "outcomeAr": "Student can follow basic classroom commands."
+            },
+            {
+              "id": "ws-p1-english-final-s1-a-q8",
+              "q": "Reem talks about her male parent who helps her with math, calling him _____.",
+              "o": [
+                "Dad",
+                "Mom",
+                "Sister",
+                "Brother"
+              ],
+              "c": 0,
+              "e": "Dad is the correct family word for a male parent.",
+              "s": "Family Words Mom Dad Brother Sister",
+              "h": "Think of the male head of the family.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Family",
+              "outcomeAr": "Student can identify basic family vocabulary."
+            },
+            {
+              "id": "ws-p1-english-final-s1-a-q9",
+              "q": "When Khalid asks for a glass of water politely, he should say _____.",
+              "o": [
+                "Bring me water fast",
+                "Water for me now",
+                "Please give water",
+                "Give water to me"
+              ],
+              "c": 2,
+              "e": "Please give water includes the polite word required for requests.",
+              "s": "Polite Words Please and Thank you",
+              "h": "Look for the phrase containing the polite word please.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Polite Words",
+              "outcomeAr": "Student can use polite words in requests."
+            },
+            {
+              "id": "ws-p1-english-final-s1-a-q10",
+              "q": "Read the short phrase \"Look at the blue book\" and choose the best matching picture description.",
+              "o": [
+                "A blue reading book",
+                "A red writing pen",
+                "A green school bag",
+                "A yellow wooden desk"
+              ],
+              "c": 0,
+              "e": "A blue reading book matches both the color blue and the object book.",
+              "s": "Matching Simple Picture Words and Short Phrases",
+              "h": "Match the key color and object from the phrase.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Reading Matching",
+              "outcomeAr": "Student can match phrases to picture descriptions."
+            }
+          ]
+        },
+        {
+          "id": "ws-p1-english-final-s1-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الأول ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-p1-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Greetings, Alphabet, Colors, Numbers & Classroom",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الأول ابتدائي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p1-english-final-s1-b-q1",
+              "q": "Latifah finishes her lessons and says _____ to her friends as she leaves.",
+              "o": [
+                "Morning",
+                "Hello",
+                "Goodbye",
+                "Welcome"
+              ],
+              "c": 2,
+              "e": "Goodbye is the appropriate parting phrase when leaving school.",
+              "s": "Basic Greetings Hello Hi Goodbye",
+              "h": "Think of what you say when parting ways.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Greetings",
+              "outcomeAr": "Student can use basic farewells."
+            },
+            {
+              "id": "ws-p1-english-final-s1-b-q2",
+              "q": "Ali introduces himself to his new English teacher by stating _____.",
+              "o": [
+                "My name is Ali",
+                "You are the coach",
+                "He is my brother",
+                "This is a yellow pen"
+              ],
+              "c": 0,
+              "e": "My name is Ali correctly states his personal identity.",
+              "s": "Introducing Yourself My name is",
+              "h": "Look for the sentence starting with My name is.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Introducing Yourself",
+              "outcomeAr": "Student can introduce themselves correctly."
+            },
+            {
+              "id": "ws-p1-english-final-s1-b-q3",
+              "q": "Which letter represents the initial sound heard at the start of the word ball?",
+              "o": [
+                "Letter S",
+                "Letter A",
+                "Letter B",
+                "Letter T"
+              ],
+              "c": 2,
+              "e": "Letter B is the correct starting letter for ball.",
+              "s": "English Alphabet Letters and Initial Sounds",
+              "h": "Find the second letter of the alphabet.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Alphabet",
+              "outcomeAr": "Student can identify initial letter sounds."
+            },
+            {
+              "id": "ws-p1-english-final-s1-b-q4",
+              "q": "The clear color of a healthy growing plant leaf is _____.",
+              "o": [
+                "yellow",
+                "red",
+                "blue",
+                "green"
+              ],
+              "c": 3,
+              "e": "Green is the standard color of natural plant leaves.",
+              "s": "Primary Colors Red Blue Yellow Green",
+              "h": "Think of the color of grass and trees.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Colors",
+              "outcomeAr": "Student can identify primary colors."
+            },
+            {
+              "id": "ws-p1-english-final-s1-b-q5",
+              "q": "Tariq counts his colored pencils and finds 1, 2, 3, 4, 5, and 6. The total count is _____.",
+              "o": [
+                "four pencils",
+                "six pencils",
+                "one pencil",
+                "nine pencils"
+              ],
+              "c": 1,
+              "e": "Counting up to 6 yields a total of six pencils.",
+              "s": "Numbers 1 to 10 Counting Objects",
+              "h": "Add up the items counted to reach six.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Numbers",
+              "outcomeAr": "Student can count numbers up to 6."
+            },
+            {
+              "id": "ws-p1-english-final-s1-b-q6",
+              "q": "Hessa needs to carry her books and lunchbox to school inside her _____.",
+              "o": [
+                "bag",
+                "pen",
+                "desk",
+                "chair"
+              ],
+              "c": 0,
+              "e": "A bag is used by students to transport school supplies.",
+              "s": "Classroom Objects Pen Book Bag Desk",
+              "h": "What do students wear on their backs to carry items?",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Classroom Objects",
+              "outcomeAr": "Student can identify basic classroom objects."
+            },
+            {
+              "id": "ws-p1-english-final-s1-b-q7",
+              "q": "The teacher tells the class to place themselves onto their seats, saying _____.",
+              "o": [
+                "Run fast",
+                "Stand up",
+                "Jump high",
+                "Sit down"
+              ],
+              "c": 3,
+              "e": "Sit down is the correct classroom command for resting in a seat.",
+              "s": "Simple Classroom Commands Stand up Sit down",
+              "h": "Which command tells you to take your seat?",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Classroom Commands",
+              "outcomeAr": "Student can follow basic classroom commands."
+            },
+            {
+              "id": "ws-p1-english-final-s1-b-q8",
+              "q": "Yousef talks about his female parent who cooks delicious meals, calling her _____.",
+              "o": [
+                "Mom",
+                "Dad",
+                "Brother",
+                "Sister"
+              ],
+              "c": 0,
+              "e": "Mom is the correct family term for a female parent.",
+              "s": "Family Words Mom Dad Brother Sister",
+              "h": "Think of the female head of the family.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Family",
+              "outcomeAr": "Student can identify basic family vocabulary."
+            },
+            {
+              "id": "ws-p1-english-final-s1-b-q9",
+              "q": "When Noura receives a helpful gift from her teacher, she should say _____.",
+              "o": [
+                "Give me another gift",
+                "Thank you so much",
+                "I want it right now",
+                "Take this back home"
+              ],
+              "c": 1,
+              "e": "Thank you so much expresses polite gratitude for a gift.",
+              "s": "Polite Words Please and Thank you",
+              "h": "Look for the phrase showing appreciation.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Polite Words",
+              "outcomeAr": "Student can use polite expressions of gratitude."
+            },
+            {
+              "id": "ws-p1-english-final-s1-b-q10",
+              "q": "Read the short phrase \"Open the red pen\" and choose the best matching picture description.",
+              "o": [
+                "A yellow wooden desk",
+                "A blue reading book",
+                "A green school bag",
+                "A red writing pen"
+              ],
+              "c": 3,
+              "e": "A red writing pen matches the color red and object pen in the phrase.",
+              "s": "Matching Simple Picture Words and Short Phrases",
+              "h": "Match the specific color and object mentioned.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Reading Matching",
+              "outcomeAr": "Student can match phrases to picture descriptions."
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "unitId": "wsu-v8-p1-english-s2",
+      "unitAr": "Semester 2 (1447H): Body Parts, Animals, Food, Toys & Simple Verb To Be",
+      "models": [
+        {
+          "id": "ws-p1-english-final-s2-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الأول ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-p1-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Body Parts, Animals, Food, Toys & Simple Verb To Be",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الأول ابتدائي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p1-english-final-s2-a-q1",
+              "q": "Faisal points to the upper part of his body where his eyes and mouth are located. What is this called?",
+              "o": [
+                "foot",
+                "hand",
+                "head",
+                "leg"
+              ],
+              "c": 2,
+              "e": "The head is the uppermost part of the human body containing the eyes, nose, mouth, and brain.",
+              "s": "Parts of the Body Head Eyes Hands Feet",
+              "h": "Think about the part of your body that wears a cap or a hat.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Parts of the Body",
+              "outcomeAr": "Identify and name main human body parts correctly."
+            },
+            {
+              "id": "ws-p1-english-final-s2-a-q2",
+              "q": "Sara has a small pet in a glass bowl that swims in water and has fins. What animal is it?",
+              "o": [
+                "dog",
+                "cat",
+                "bird",
+                "fish"
+              ],
+              "c": 3,
+              "e": "A fish is an aquatic animal that lives in water, breathes with gills, and swims using fins.",
+              "s": "Common Animals Cat Dog Bird Fish",
+              "h": "This animal lives in water and does not walk on land.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Common Animals",
+              "outcomeAr": "Recognize and name common animals based on simple traits."
+            },
+            {
+              "id": "ws-p1-english-final-s2-a-q3",
+              "q": "Omar is thirsty after playing outside, so his mother gives him a cold, white drink in a glass. What is it?",
+              "o": [
+                "apple",
+                "bread",
+                "milk",
+                "banana"
+              ],
+              "c": 2,
+              "e": "Milk is a nutritious white liquid food produced by mammals and commonly drunk by children.",
+              "s": "Basic Food and Drinks Apple Milk Bread Water",
+              "h": "It is a white liquid that helps build strong bones.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Basic Food and Drinks",
+              "outcomeAr": "Identify common food and drink items from contextual descriptions."
+            },
+            {
+              "id": "ws-p1-english-final-s2-a-q4",
+              "q": "Noura goes to the park and kicks a round object across the grass with her feet. What toy is she using?",
+              "o": [
+                "car",
+                "doll",
+                "kite",
+                "ball"
+              ],
+              "c": 3,
+              "e": "A ball is a round toy used in various games that can be kicked, thrown, or bounced.",
+              "s": "Favorite Toys Ball Car Doll Kite",
+              "h": "It is round and bounces when you drop it on the floor.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Favorite Toys",
+              "outcomeAr": "Match favorite toys with their typical physical actions."
+            },
+            {
+              "id": "ws-p1-english-final-s2-a-q5",
+              "q": "The elephant is huge, while the mouse is tiny. Which adjective describes the elephant?",
+              "o": [
+                "sad",
+                "big",
+                "small",
+                "happy"
+              ],
+              "c": 1,
+              "e": "Big is an adjective used to describe something of considerable size, magnitude, or scale.",
+              "s": "Simple Adjectives Big Small Happy Sad",
+              "h": "The opposite of small is used for giant animals like elephants.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Simple Adjectives",
+              "outcomeAr": "Use basic descriptive adjectives to characterize objects or animals."
+            },
+            {
+              "id": "ws-p1-english-final-s2-a-q6",
+              "q": "Look at the fluffy white animal jumping in the garden. _____ a cute rabbit.",
+              "o": [
+                "It is",
+                "They are",
+                "You are",
+                "We are"
+              ],
+              "c": 0,
+              "e": "The singular subject pronoun 'It' takes the singular verb form 'is' when referring to an animal.",
+              "s": "Verb To Be It is a with Singular Nouns",
+              "h": "Use the singular third-person subject form for one animal.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Verb To Be",
+              "outcomeAr": "Apply the correct form of the verb to be with singular nouns."
+            },
+            {
+              "id": "ws-p1-english-final-s2-a-q7",
+              "q": "Teacher: 'Is it a cat?' Student: 'No, _____. It is a dog.'",
+              "o": [
+                "it is",
+                "they are not",
+                "it is not",
+                "they are"
+              ],
+              "c": 2,
+              "e": "When answering 'No' to a singular question about an animal, the correct negative form is 'it is not'.",
+              "s": "Yes and No Simple Questions Is it a",
+              "h": "Match the negative response with the singular pronoun used in the question.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Yes and No Simple Questions",
+              "outcomeAr": "Formulate correct short negative answers to simple questions."
+            },
+            {
+              "id": "ws-p1-english-final-s2-a-q8",
+              "q": "Reem loves animals very much. She smiles and says, '_____ a small white cat.'",
+              "o": [
+                "I have",
+                "You like",
+                "They are",
+                "We do"
+              ],
+              "c": 0,
+              "e": "The phrase 'I have' is used to express possession or ownership of pets, toys, or items.",
+              "s": "I like and I have Simple Statements",
+              "h": "Use the first person subject with a verb indicating possession.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "I like and I have Simple Statements",
+              "outcomeAr": "Construct simple affirmative statements of personal possession."
+            },
+            {
+              "id": "ws-p1-english-final-s2-a-q9",
+              "q": "Sami counts four equal sides and four square corners on his paper drawing. Which shape is it?",
+              "o": [
+                "The shape is a circle",
+                "The shape is a square",
+                "The shape is a star",
+                "The shape is a triangle"
+              ],
+              "c": 1,
+              "e": "A square has four equal sides and four square corners.",
+              "s": "Simple Shapes Circle Square Star Triangle",
+              "h": "Count the equal sides and corners.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "الأشكال البسيطة",
+              "outcomeAr": "تمييز الأشكال الهندسية البسيطة وصفاتها"
+            },
+            {
+              "id": "ws-p1-english-final-s2-a-q10",
+              "q": "Read the short sentence: 'The big dog barks.' What action word tells what the dog does in this sentence?",
+              "o": [
+                "The action is barks",
+                "The action is dog",
+                "The action is big",
+                "The action is the"
+              ],
+              "c": 0,
+              "e": "The word barks tells what action the dog is doing.",
+              "s": "Short Simple Sentence Reading Comprehension",
+              "h": "Look for the word that shows action.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "قراءة الجمل البسيطة",
+              "outcomeAr": "فهم الجمل القصيرة وتحليل مفرداتها"
+            }
+          ]
+        },
+        {
+          "id": "ws-p1-english-final-s2-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الأول ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-p1-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Body Parts, Animals, Food, Toys & Simple Verb To Be",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الأول ابتدائي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p1-english-final-s2-b-q1",
+              "q": "Talal uses his lower limbs to walk, run, and kick a ball across the playground. What are these called?",
+              "o": [
+                "eyes",
+                "ears",
+                "head",
+                "feet"
+              ],
+              "c": 3,
+              "e": "Feet are the lower extremities of the legs below the ankles, used for standing and walking.",
+              "s": "Parts of the Body Head Eyes Hands Feet",
+              "h": "These are the body parts covered by shoes and socks.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Parts of the Body",
+              "outcomeAr": "Identify and name main human body parts correctly."
+            },
+            {
+              "id": "ws-p1-english-final-s2-b-q2",
+              "q": "Aisha hears a furry animal meowing softly by the door asking for milk. What animal is it?",
+              "o": [
+                "cat",
+                "dog",
+                "fish",
+                "bird"
+              ],
+              "c": 0,
+              "e": "A cat is a small domesticated carnivorous mammal that often meows and is kept as a pet.",
+              "s": "Common Animals Cat Dog Bird Fish",
+              "h": "This pet makes a meow sound and chases mice.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Common Animals",
+              "outcomeAr": "Recognize and name common animals based on simple traits."
+            },
+            {
+              "id": "ws-p1-english-final-s2-b-q3",
+              "q": "Ziyad eats a crunchy red fruit plucked fresh from the orchard tree. What food item is it?",
+              "o": [
+                "milk",
+                "water",
+                "apple",
+                "bread"
+              ],
+              "c": 2,
+              "e": "An apple is a sweet, edible tree fruit with a crisp texture and red or green skin.",
+              "s": "Basic Food and Drinks Apple Milk Bread Water",
+              "h": "It is a crisp, round fruit that can be red or green.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Basic Food and Drinks",
+              "outcomeAr": "Identify common food and drink items from contextual descriptions."
+            },
+            {
+              "id": "ws-p1-english-final-s2-b-q4",
+              "q": "Lama holds the string and watches her colorful paper toy fly high up in the blue sky. What toy is it?",
+              "o": [
+                "kite",
+                "ball",
+                "car",
+                "doll"
+              ],
+              "c": 0,
+              "e": "A kite is a toy made of light material stretched over a frame, flown in the wind on a string.",
+              "s": "Favorite Toys Ball Car Doll Kite",
+              "h": "It flies in the sky on a long string when the wind blows.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Favorite Toys",
+              "outcomeAr": "Match favorite toys with their typical physical actions."
+            },
+            {
+              "id": "ws-p1-english-final-s2-b-q5",
+              "q": "Hessa is smiling and laughing with her friends because she got a gift. Which adjective describes her mood?",
+              "o": [
+                "sad",
+                "big",
+                "small",
+                "happy"
+              ],
+              "c": 3,
+              "e": "Happy is an adjective used to describe a feeling of pleasure, joy, or contentment.",
+              "s": "Simple Adjectives Big Small Happy Sad",
+              "h": "This word describes someone who is smiling and feeling joyful.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Simple Adjectives",
+              "outcomeAr": "Use basic descriptive adjectives to characterize objects or animals."
+            },
+            {
+              "id": "ws-p1-english-final-s2-b-q6",
+              "q": "Look at the big yellow vehicle parked near the school gate. _____ a nice bus.",
+              "o": [
+                "We are",
+                "It is",
+                "You are",
+                "They are"
+              ],
+              "c": 1,
+              "e": "The singular noun 'bus' is referred to by the pronoun 'It' followed by the verb 'is'.",
+              "s": "Verb To Be It is a with Singular Nouns",
+              "h": "Select the singular subject pronoun and verb combination for a single object.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Verb To Be",
+              "outcomeAr": "Apply the correct form of the verb to be with singular nouns."
+            },
+            {
+              "id": "ws-p1-english-final-s2-b-q7",
+              "q": "A bird has bright feathers and two wings. Is it a cat?",
+              "o": [
+                "Yes, it is a cat",
+                "Yes, it is a dog",
+                "No, it is a fish",
+                "No, it is a bird"
+              ],
+              "c": 3,
+              "e": "A bird is not a cat, so the correct negative answer is 'No, it is a bird'.",
+              "s": "Yes and No Simple Questions Is it a",
+              "h": "Read the first sentence carefully and pick the matching negative answer.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "أسئلة بـ هل البسيطة",
+              "outcomeAr": "الاجابة على الأسئلة بـ نعم أو لا"
+            },
+            {
+              "id": "ws-p1-english-final-s2-b-q8",
+              "q": "Hamza shows his new plaything to his classmate and proudly says, '_____ a red toy car.'",
+              "o": [
+                "I like",
+                "You are",
+                "I have",
+                "They do"
+              ],
+              "c": 2,
+              "e": "The phrase 'I have' is used when stating ownership or possession of personal items.",
+              "s": "I like and I have Simple Statements",
+              "h": "Use the structure that expresses owning something.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "I like and I have Simple Statements",
+              "outcomeAr": "Construct simple affirmative statements of personal possession."
+            },
+            {
+              "id": "ws-p1-english-final-s2-b-q9",
+              "q": "Maha draws a round shape with no corners that looks like a coin or a ring. What shape is it?",
+              "o": [
+                "circle",
+                "star",
+                "square",
+                "triangle"
+              ],
+              "c": 0,
+              "e": "A circle is a perfectly round two-dimensional geometric figure with every point equidistant from the center.",
+              "s": "Simple Shapes Circle Square Star Triangle",
+              "h": "This shape curves all the way around with zero straight edges or corners.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Simple Shapes",
+              "outcomeAr": "Analyze geometric properties to identify simple shapes."
+            },
+            {
+              "id": "ws-p1-english-final-s2-b-q10",
+              "q": "Look at the short sentence: 'Fast cars race.' Which word tells us the main name of the vehicle?",
+              "o": [
+                "Fast",
+                "cars",
+                "race",
+                "The"
+              ],
+              "c": 1,
+              "e": "Cars is the noun that names the vehicle performing the action.",
+              "s": "Short Simple Sentence Reading Comprehension",
+              "h": "Find the word that names the vehicle in the sentence.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Short Simple Sentence Reading Comprehension",
+              "outcomeAr": "تحليل وفهم الجمل البسيطة القصيرة"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

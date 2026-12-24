@@ -1188,11 +1188,11 @@ function resolveTurnOverMarker(style, isLtr) {
 }
 function isPrivateOrLocalAudioHost(rawHost) {
   var host = String(rawHost || "").trim().toLowerCase().replace(/\.+$/, "");
-  if (!host || AUDIO_LOCAL_HOST_RE.test(host)) return true;
-  var h = host.replace(/^\[|\]$/g, "").replace(/\.+$/, "");
+  if (!host || host.indexOf("..") >= 0 || AUDIO_LOCAL_HOST_RE.test(host)) return true;
+  var h = host.replace(/^\[|\]$/g, "");
   if (h === "::1" || h === "::" || /^(?:0+:){1,7}0*1?$/.test(h) || /^fe[89ab][0-9a-f]:/.test(h) || /^f[cd][0-9a-f]{2}:/.test(h)) return true;
   if (h.indexOf("::ffff:") === 0) {
-    var tail = h.slice(7).replace(/\.+$/, "");
+    var tail = h.slice(7);
     if (AUDIO_LOCAL_HOST_RE.test(tail)) return true;
     var hm = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(tail);
     if (hm) {
@@ -1275,20 +1275,20 @@ function buildAudioQrBoxEl(clips, isLtr) {
 function normalizeBloomLevel(q) {
   var raw = String((q && (q.bloom || q.bloomLevel || q.cognitiveLevel || q.cognitive_level || q.cognitive || q.dok)) || "").trim().toLowerCase();
   if (raw) {
-    if (/^(remember|recall|knowledge|dok1|1|(?:ال)?(?:تذكر|معرفة|حفظ))/.test(raw)) return "remember";
-    if (/^(understand|comprehen|explain|dok2|2|(?:ال)?(?:فهم|استيعاب))/.test(raw)) return "understand";
-    if (/^(apply|application|use|solve|calculate|dok3|3|(?:ال)?تطبيق)/.test(raw)) return "apply";
-    if (/^(analy|evaluat|creat|synth|hots|higher|dok4|4|(?:ال)?(?:تحليل|تقويم|تركيب|استدلال)|عليا)/.test(raw)) return "analyze";
+    if (/^(?:remember|recall|knowledge|dok1|1|(?:ال)?(?:تذكّ?ر|معرفة|حفظ))$/.test(raw)) return "remember";
+    if (/^(?:understand|comprehen|explain|dok2|2|(?:ال)?(?:فهم|استيعاب))$/.test(raw)) return "understand";
+    if (/^(?:apply|application|use|solve|calculate|dok3|3|(?:ال)?تطبيق)$/.test(raw)) return "apply";
+    if (/^(?:analy|evaluat|creat|synth|hots|higher|dok4|4|(?:ال)?(?:تحليل|تقويم|تركيب|استدلال)|عليا)$/.test(raw)) return "analyze";
   }
   var t = String((q && q.type) || "").toLowerCase();
   var stem = String((q && (q.stem || q.q)) || "");
   var diff = String((q && q.difficulty) || "").toLowerCase();
   if (LONG_TYPES.indexOf(t) >= 0 || t === "classification" || t === "reading_comprehension" || diff === "hard"
-    || /قارن|استنتج|حلّل|حلل|برهن|علّل|علل|ناقش|قيّم|أثبت|analyze|compare|evaluate|justify|infer/i.test(stem)) return "analyze";
-  if (t === "numeric" || t === "short_answer" || SEQ_TYPES.indexOf(t) >= 0
-    || /احسب|أوجد|حلّ|حل المعادلة|طبّق|ناتج|مساحة|حجم|وزن|calculate|solve|compute|apply|find the value/i.test(stem)) return "apply";
-  if (t === "true_false" || t === "tf" || t === "fill_blank" || MAP_TYPES.indexOf(t) >= 0 || diff === "medium"
-    || /فسّر|فسر|لماذا|اشرح|ما المقصود|يُعبّر|explain|describe|why|interpret|meaning/i.test(stem)) return "understand";
+    || /قارن|استنتج|حلّ?ل|برهن|علّ?ل|ناقش|قيّ?م|أثبت|analy|compare|evaluat|justify|infer/i.test(stem)) return "analyze";
+  if (t === "numeric" || t === "short_answer" || SEQ_TYPES.indexOf(t) >= 0 || t === "order"
+    || /احسب|أوجد|حلّ|حل المعادلة|طبّ?ق|ناتج|مساحة|حجم|وزن|calc|solve|compute|apply|find the value/i.test(stem)) return "apply";
+  if (t === "true_false" || t === "tf" || t === "fill_blank" || MAP_TYPES.indexOf(t) >= 0 || t === "match" || diff === "medium"
+    || /فسّ?ر|لماذا|اشرح|ما المقصود|يُ?عبّ?ر|explain|describe|why|interpret|meaning/i.test(stem)) return "understand";
   return "remember";
 }
 function hamiltonTenthsPct(values) {
@@ -1492,6 +1492,7 @@ function renderSheetInternal(sheet, opts, inPlaceKey) {
   paper.setAttribute("data-ink-saver", inkSaver ? "1" : "0");
   paper.setAttribute("data-turnover-style", turnMarker.style);
   paper.setAttribute("data-turnover-text", turnMarker.text);
+  paper.setAttribute("data-turnover-ltr", turnMarker.isLtr ? "1" : "0");
   paper.setAttribute("data-cont-header", isLtr ? ("Continued: " + cleanTitle) : ("تابع اختبار: " + cleanTitle));
   if (o.font && (o.font === "majalla" || o.font === "traditional" || o.font === "arial")) paper.setAttribute("data-exam-font", o.font);
   if (ctx.border) {
@@ -1716,6 +1717,7 @@ function renderKey(sheet, opts) {
   paper.setAttribute("data-ink-saver", inkSaver ? "1" : "0");
   paper.setAttribute("data-turnover-style", turnMarker.style);
   paper.setAttribute("data-turnover-text", turnMarker.text);
+  paper.setAttribute("data-turnover-ltr", turnMarker.isLtr ? "1" : "0");
   if (o.font && (o.font === "majalla" || o.font === "traditional" || o.font === "arial")) paper.setAttribute("data-exam-font", o.font);
   if (ctx.border) {
     var frame = el("div", "cp-page-frame");

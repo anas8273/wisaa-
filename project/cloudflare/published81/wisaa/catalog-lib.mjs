@@ -210,11 +210,31 @@ export function modelSummary(m) {
     href: '/wisaa/model/' + encodeURIComponent(m.id),
   };
 }
+// Localize standalone lowercase Latin algebra unknowns (x/y/n -> س/ص/ن) in embedded primary Arabic math items.
+const PRIMARY_MATH_LOCALIZED = new Map();
+const PRIMARY_MATH_ID_RE = /-g[1-6]-math-/;
+const localizeArVar = s => (typeof s === 'string' && /[xyn]/.test(s)
+  ? s.replace(/(?<![A-Za-z])([xyn])(?![A-Za-z])/g, ch => (ch === 'x' ? 'س' : ch === 'y' ? 'ص' : 'ن'))
+  : s);
+function maybeLocalizePrimaryMath(id, raw) {
+  if (!raw || raw.img || !PRIMARY_MATH_ID_RE.test(String(id || ''))) return raw;
+  if (PRIMARY_MATH_LOCALIZED.has(id)) return PRIMARY_MATH_LOCALIZED.get(id);
+  const q = localizeArVar(raw.q);
+  const o = Array.isArray(raw.o) ? raw.o.map(localizeArVar) : raw.o;
+  const e = localizeArVar(raw.e);
+  const h = localizeArVar(raw.h);
+  const res = (q === raw.q && e === raw.e && h === raw.h && (!Array.isArray(o) || o.every((v, i) => v === raw.o[i])))
+    ? raw
+    : {...raw, q, o, e, h};
+  PRIMARY_MATH_LOCALIZED.set(id, res);
+  return res;
+}
 // Item / passage lookup that works for Nafes bank (CATALOG_ITEMS), expanded bank (EXP.items),
 // and community models built by libModel() (private per-model maps that never leave the server).
 export function itemOf(m, id) {
   if (m && m.itemsMap) return Object.hasOwn(m.itemsMap, id) ? m.itemsMap[id] : null;
-  return CATALOG_ITEMS[id] || EXP.items[id] || OFFLOADED_ITEMS.get(id) || null;
+  const raw = CATALOG_ITEMS[id] || EXP.items[id] || OFFLOADED_ITEMS.get(id) || null;
+  return maybeLocalizePrimaryMath(id, raw);
 }
 export function passageById(id, m) {
   if (m && m.passagesMap) return Object.hasOwn(m.passagesMap, id) ? m.passagesMap[id] : null;
@@ -1656,6 +1676,8 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
   const topicTokens = topicNorm.split(' ').filter(t => t.length >= 2 && !BANK_STOP.has(t)).map(stripAl);
 
   // HARD SCOPE FILTER — zero cross-grade, cross-subject, wrong-examType, or reassessment leaks
+  const hasExplicitV8Unit = [...targetUnitSet].some(u => u.startsWith('wsu-v8-'));
+  const hasLegacyComboUnit = !hasExplicitV8Unit && [...targetUnitSet].some(u => /^wsu-\d+$/.test(u) && ALL_UNITS.some(cu => cu.id === u && (!targetGradeId || cu.gradeId === targetGradeId) && (!targetSubjectId || cu.subject === targetSubjectId)));
   let scopedModels = [];
   for (const m of poolModels) {
     if (!m || m.source === 'reassessment' || /reassess/i.test(String(m.id || ''))) continue;
@@ -1664,7 +1686,7 @@ export function collectCatalogBankResult(params = {}, opts = {}) {
     if (targetSubjectId && !subjMatches(m.subject, targetSubjectId, targetExamType)) continue;
     if (targetExamType && m.examType !== targetExamType) continue;
     if (targetTrack && targetTrack !== 'all' && m.track !== targetTrack) continue;
-    if (targetUnitSet.size && !targetUnitSet.has(m.unitId)) continue;
+    if (targetUnitSet.size && !targetUnitSet.has(m.unitId) && !(hasLegacyComboUnit && String(m.unitId || '').startsWith('wsu-v8-'))) continue;
     if (explicitPeriod && Number(m.term) !== explicitPeriod) continue;
     scopedModels.push(m);
   }

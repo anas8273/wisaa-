@@ -54,8 +54,8 @@ class Cdp {
       this.ws.send(JSON.stringify({ id, method, params }));
     });
   }
-  async evaluate(expression) {
-    const r = await this.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+  async evaluate(expression, userGesture = false) {
+    const r = await this.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true, userGesture });
     if (r?.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text || 'eval err');
     return r?.result?.value;
   }
@@ -531,6 +531,7 @@ try {
     // Guest view first: honest 0 approved!
     await cdp.goto(origin + '/wisaa/review');
     const guestProg = await cdp.waitFor('document.getElementById("rv-honest-progress-text")?.textContent?.trim() || ""', 'guest honest progress bar');
+    await cdp.shot('v8-qa-review-guest-kpi.png');
     assert.ok(guestProg.includes('معتمد من مختص بشري') && guestProg.includes('٠ من'), `Guest progress bar must honestly start at 0: ${guestProg}`);
 
     // Sign in as local QA teacher-a
@@ -547,7 +548,7 @@ try {
       const ratingCount = document.querySelectorAll('#rv-rating-group .rv-rating-btn').length;
       return { semOpts, roleOpts, ratingCount };
     })()`);
-    assert.deepEqual(reviewUi.semOpts, ['', '1', '2', 'unknown'], '1447H semester filter options must exist');
+    assert.deepEqual(reviewUi.semOpts, ['', '1', '2', '0'], '1447H semester filter options must exist');
     assert.ok(reviewUi.roleOpts.includes('curriculum_specialist') && reviewUi.roleOpts.includes('subject_supervisor'));
     assert.equal(reviewUi.ratingCount, 5, '5-level quality rating pills must exist');
 
@@ -711,8 +712,301 @@ try {
     return { fixA, fixBNoObjObj: true, fixC, fixD };
   });
 
-  // 7. V8-UX-07: Zero Runtime Exceptions, Zero Console Errors, Zero HTTP 5xx
-  await check('V8-UX-07', 'Zero uncaught JS exceptions, zero console errors, zero HTTP 5xx across entire V8 UX suite', async () => {
+  // 7. V8-UX-07: Live QA Bugfixes Regression Suite (OMR preview CSS, ToS zero overflow, copy fix, popup-blocked print fallback, Step 5/7/8, Browse badge, English LTR player, Review KPI)
+  await check('V8-UX-07', 'QA fixes verified: OMR preview CSS, Phase 3 ToS zero overflow, 0.5 degree copy, print popup fallback, Step 5/7/8, browse badge & English LTR player', async () => {
+    // 7a. Phase 2 copy check ("بخطوات ٠٫٥ درجة", never "٠٫٥ دقيقة") + Phase 3 OMR Preview CSS + Phase 3 ToS zero overflow (1366px & 390px) + Popup-blocked print fallback
+    await cdp.setViewport(1366, 900, false);
+    await cdp.evaluate(`(() => { sessionStorage.removeItem('wisaa_create_v1'); localStorage.removeItem('wisaa_create_v1'); })()`);
+    await cdp.goto(origin + '/wisaa/create?prompt=' + encodeURIComponent('اختبار علوم رابع ف١ من ٢٠ سؤالًا'));
+    await cdp.waitFor('document.getElementById("cw-prompt-assemble-now") !== null', 'p4 science prompt parsed');
+    await cdp.evaluate(`document.getElementById('cw-prompt-assemble-now').click()`);
+    await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-phase") === "3"', 'p4 science 20q assembled -> Phase 3', 15000);
+
+    // Verify unified grade display ("الرابع الابتدائي", NOT "الرابع ابتدائي") across print.grade AND title!
+    const gradeCheck = await cdp.evaluate(`(() => {
+      const cur = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
+      const pillsTxt = document.getElementById('cw-pills')?.textContent || '';
+      return { printGrade: cur.print?.grade || '', title: cur.title || '', pillsTxt };
+    })()`);
+    assert.equal(gradeCheck.printGrade, 'الرابع الابتدائي', `Phase 3 grade must be unified "الرابع الابتدائي" (got "${gradeCheck.printGrade}")`);
+    assert.equal(gradeCheck.title.includes('الرابع ابتدائي'), false, `Exam title must NOT contain un-unified "الرابع ابتدائي": ${gradeCheck.title}`);
+
+    // Enable Embedded Bottom OMR Strip + open ToS drawer in Phase 3 right column -> verify OMR CSS + ToS zero overflow!
+    await cdp.evaluate(`(() => {
+      const emb = document.getElementById('cw-p-embedded-omr');
+      if (emb && !emb.checked) { emb.checked = true; emb.dispatchEvent(new Event('change', { bubbles: true })); }
+      const specBtn = document.getElementById('cw-spec-toggle-p3');
+      if (specBtn && document.getElementById('cw-spec-panel-p3')?.hidden) specBtn.click();
+    })()`);
+    await cdp.waitFor('document.querySelector("#cw-print-preview .cp-omr-bottom .cp-omr-cb") !== null', 'Embedded OMR strip rendered in Phase 3 live preview', 8000);
+    await sleep(220);
+
+    const p3Qa1366 = await cdp.evaluate(`(() => {
+      const omr = document.querySelector('#cw-print-preview .cp-omr-bottom');
+      const tbl = omr?.querySelector('.cp-omr-bottom-tbl');
+      const cb = omr?.querySelector('.cp-omr-cb');
+      const seatBox = omr?.querySelector('.cp-omr-seat-box');
+      const firstRowTds = tbl ? [...tbl.querySelectorAll('tbody tr:first-child td')].map(td => td.getBoundingClientRect()) : [];
+      const rowHorizontal = firstRowTds.length >= 2 && Math.abs(firstRowTds[0].top - firstRowTds[1].top) < 6;
+      const cbStyle = cb ? getComputedStyle(cb) : null;
+      const seatStyle = seatBox ? getComputedStyle(seatBox) : null;
+
+      const optsCol = document.querySelector('.cw-print-opts');
+      const qbar = document.getElementById('cw-quality-bar-p3');
+      const specScroll = document.querySelector('#cw-quality-bar-p3 .cw-spec-scroll');
+      const optsR = optsCol?.getBoundingClientRect();
+      const qbarR = qbar?.getBoundingClientRect();
+      return {
+        omrHasBorder: omr ? parseFloat(getComputedStyle(omr).borderTopWidth) >= 1 : false,
+        rowHorizontal,
+        cbBorderRadius: cbStyle ? parseFloat(cbStyle.borderTopLeftRadius) : 0,
+        cbBorderW: cbStyle ? parseFloat(cbStyle.borderTopWidth) : 0,
+        seatW: seatBox ? Math.round(seatBox.getBoundingClientRect().width) : 0,
+        seatBorderW: seatStyle ? parseFloat(seatStyle.borderTopWidth) : 0,
+        qbarOverflow: qbar ? (qbar.scrollWidth - qbar.clientWidth) : -1,
+        qbarFitsOptsCol: Boolean(optsR && qbarR && qbarR.left >= optsR.left - 2 && qbarR.right <= optsR.right + 2),
+        specScrollable: Boolean(specScroll && getComputedStyle(specScroll).overflowX === 'auto'),
+        pageOverflowX: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    })()`);
+    await cdp.evaluate(`(() => {
+      const prev = document.querySelector('.cw-print-prev');
+      if (prev) prev.style.position = 'static';
+      const omr = document.querySelector('#cw-print-preview .cp-omr-bottom');
+      if (omr) omr.scrollIntoView({ behavior: 'instant', block: 'center' });
+    })()`);
+    await sleep(180);
+    await cdp.shot('v8-qa-omr-preview-1366.png');
+    await cdp.evaluate(`(() => {
+      const prev = document.querySelector('.cw-print-prev');
+      if (prev) prev.style.position = '';
+      const qb = document.getElementById('cw-quality-bar-p3');
+      if (qb) qb.scrollIntoView({ behavior: 'instant', block: 'center' });
+    })()`);
+    await sleep(180);
+    await cdp.shot('v8-qa-tos-phase3-1366.png');
+
+    assert.equal(p3Qa1366.omrHasBorder, true, 'OMR bottom strip must have crisp container border in Phase 3 preview');
+    assert.equal(p3Qa1366.rowHorizontal, true, 'OMR bubble table rows must render horizontally (NOT vertical plain text)');
+    assert.ok(p3Qa1366.cbBorderRadius >= 6 && p3Qa1366.cbBorderW >= 1, `OMR bubbles must render as circular bordered bubbles (r=${p3Qa1366.cbBorderRadius}, b=${p3Qa1366.cbBorderW})`);
+    assert.ok(p3Qa1366.seatW >= 12 && p3Qa1366.seatBorderW >= 1, `OMR seat boxes must render as bordered boxes (w=${p3Qa1366.seatW}, b=${p3Qa1366.seatBorderW})`);
+    assert.ok(p3Qa1366.qbarOverflow <= 2, `Phase 3 ToS quality bar must not overflow horizontally (delta=${p3Qa1366.qbarOverflow})`);
+    assert.equal(p3Qa1366.qbarFitsOptsCol, true, 'Phase 3 ToS card must fit strictly inside right .cw-print-opts column');
+    assert.ok(p3Qa1366.pageOverflowX <= 1, `Phase 3 1366px zero page overflowX (${p3Qa1366.pageOverflowX})`);
+
+    // Check 390px mobile Phase 3 ToS + OMR zero overflow too
+    await cdp.setViewport(390, 844, true);
+    await sleep(180);
+    const p3MobOverflow = await cdp.evaluate(`(() => {
+      const qbar = document.getElementById('cw-quality-bar-p3');
+      return {
+        qbarOverflow: qbar ? (qbar.scrollWidth - qbar.clientWidth) : -1,
+        pageOverflowX: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    })()`);
+    assert.ok(p3MobOverflow.qbarOverflow <= 2, `Phase 3 390px ToS card must not overflow (delta=${p3MobOverflow.qbarOverflow})`);
+    assert.ok(p3MobOverflow.pageOverflowX <= 1, `Phase 3 390px zero page overflowX (${p3MobOverflow.pageOverflowX})`);
+
+    // Switch to Phase 2: verify copy fix ("بخطوات ٠٫٥ درجة") AND 20/20 exhausted swap CTA (zero duplicates!)
+    await cdp.setViewport(1366, 900, false);
+    await cdp.evaluate(`document.querySelector('#cw-stepper li[data-phase="2"]').click()`);
+    await cdp.waitFor('document.getElementById("cw-score-distributor") !== null', 'Phase 2 score distributor loaded');
+    const copyFix = await cdp.evaluate(`(() => {
+      const txt = document.getElementById('cw-score-distributor')?.textContent || '';
+      return { hasDaraja: txt.includes('بخطوات ٠٫٥ درجة'), hasDaqiqa: txt.includes('٠٫٥ دقيقة') };
+    })()`);
+    assert.equal(copyFix.hasDaraja, true, 'Score distributor copy must say "بخطوات ٠٫٥ درجة"');
+    assert.equal(copyFix.hasDaqiqa, false, 'Typo "٠٫٥ دقيقة" must be completely removed');
+
+    // Test 20/20 exhausted bank swap: click swap on Q1 -> verify 0 duplicates & actionable CTAs if bank exhausted
+    await cdp.evaluate(`document.querySelector('.cw-swap-btn')?.click()`);
+    await sleep(1600);
+    const swap20 = await cdp.evaluate(`(() => {
+      const cur = JSON.parse(sessionStorage.getItem('wisaa_create_v1') || '{}');
+      const ids = (cur.items || []).map(q => q.id);
+      const stems = (cur.items || []).map(q => String(q.stem || '').trim().toLowerCase());
+      const st = document.getElementById('cw-q-inapp-status');
+      return {
+        count: ids.length,
+        uniqueIds: new Set(ids).size,
+        uniqueStems: new Set(stems).size,
+        statusVisible: Boolean(st && !st.hidden),
+        hasAiCta: Boolean(document.getElementById('cw-swap-ai-cta')),
+        hasEditCta: Boolean(document.getElementById('cw-swap-edit-cta')),
+        statusText: st?.textContent || '',
+      };
+    })()`);
+    assert.equal(swap20.uniqueIds, swap20.count, '20/20 swap must keep ZERO duplicate IDs');
+    assert.equal(swap20.uniqueStems, swap20.count, '20/20 swap must keep ZERO duplicate stems');
+    if (swap20.statusVisible && swap20.statusText.includes('مُدرجة بالفعل')) {
+      assert.equal(swap20.hasAiCta, true, 'Exhausted swap must surface actionable AI CTA');
+      assert.equal(swap20.hasEditCta, true, 'Exhausted swap must surface manual edit CTA');
+    }
+
+    // Test BOTH #cw-print-fallback-link new-tab handoff (zero .cp-empty!) AND popup-blocked fallback (`window.open = () => null`) from Phase 3!
+    await cdp.evaluate(`document.querySelector('#cw-stepper li[data-phase="3"]').click()`);
+    await cdp.waitFor('document.getElementById("cw-next") !== null && document.getElementById("cw-app")?.getAttribute("data-phase") === "3"', 'back in Phase 3 for print popup & fallback link test');
+
+    // First verify normal popup (with real userGesture!) renders #cw-print-fallback-link with rel="opener", AND clicking #cw-print-fallback-link populates sessionStorage & renders .cp-paper (0 .cp-empty)!
+    await cdp.evaluate(`(() => {
+      const origOpen = window.open.bind(window);
+      window.__qaPrintWins = [];
+      window.open = (...args) => { const tw = origOpen(...args); window.__qaPrintWins.push(tw); return tw; };
+      document.getElementById('cw-next').click();
+    })()`, true);
+    await cdp.waitFor('document.getElementById("cw-print-fallback-link") !== null', '#cw-print-fallback-link rendered');
+    const linkAttrCheck = await cdp.evaluate(`(() => {
+      const a = document.getElementById('cw-print-fallback-link');
+      return { rel: a?.getAttribute('rel') || '', target: a?.getAttribute('target') || '', href: a?.getAttribute('href') || '' };
+    })()`);
+    assert.equal(linkAttrCheck.rel, 'opener', `#cw-print-fallback-link must use rel="opener" for same-origin sessionStorage parity (got "${linkAttrCheck.rel}")`);
+
+    // Click #cw-print-fallback-link (with real userGesture!) and inspect the real opened same-origin tab!
+    await cdp.evaluate(`(() => {
+      try { window.__qaPrintWins.forEach(w => { if (w && !w.closed) w.close(); }); } catch {}
+      window.__qaPrintWins = [];
+      document.getElementById('cw-print-fallback-link').click();
+    })()`, true);
+    await cdp.waitFor(`(() => {
+      const tw = window.__qaPrintWins?.[0];
+      try {
+        return Boolean(tw && !tw.closed && tw.location?.pathname === '/wisaa/create/print' && tw.document?.querySelector('.cp-paper'));
+      } catch { return false; }
+    })()`, '#cw-print-fallback-link opened /wisaa/create/print with .cp-paper rendered', 12000);
+    const fallbackLinkTab = await cdp.evaluate(`(() => {
+      const tw = window.__qaPrintWins?.[0];
+      const res = {
+        papers: tw?.document?.querySelectorAll('.cp-paper')?.length || 0,
+        emptyCount: tw?.document?.querySelectorAll('.cp-empty')?.length || 0,
+        hasSession: Boolean(tw?.sessionStorage?.getItem('wisaa_create_print_v1')),
+      };
+      try { if (tw && !tw.closed) tw.close(); } catch {}
+      return res;
+    })()`);
+    assert.ok(fallbackLinkTab.papers >= 1, `Clicking #cw-print-fallback-link must render >=1 .cp-paper (got ${fallbackLinkTab.papers})`);
+    assert.equal(fallbackLinkTab.emptyCount, 0, `Clicking #cw-print-fallback-link must render 0 .cp-empty (got ${fallbackLinkTab.emptyCount})`);
+    assert.equal(fallbackLinkTab.hasSession, true, 'Clicking #cw-print-fallback-link must populate sessionStorage in the new print tab');
+
+    // Now test popup-blocked (`window.open = () => null`) -> navigates cleanly in-tab to /wisaa/create/print!
+    await cdp.evaluate(`(() => {
+      window.open = () => null;
+      document.getElementById('cw-next').click();
+    })()`);
+    await cdp.waitFor('location.pathname === "/wisaa/create/print" && document.querySelector(".cp-paper") !== null', 'popup-blocked openPrint navigated in-tab to /wisaa/create/print with paper rendered', 15000);
+    const printFallbackOk = await cdp.evaluate(`(() => {
+      const raw = sessionStorage.getItem('wisaa_create_print_v1');
+      const parsed = raw ? JSON.parse(raw) : null;
+      return { hasStore: Boolean(parsed && Array.isArray(parsed.sheets) && parsed.sheets.length >= 1), paperCount: document.querySelectorAll('.cp-paper').length, emptyCount: document.querySelectorAll('.cp-empty').length };
+    })()`);
+    assert.equal(printFallbackOk.hasStore, true, 'Popup-blocked print must persist payload in sessionStorage');
+    assert.ok(printFallbackOk.paperCount >= 1, 'Popup-blocked print fallback must render .cp-paper on /wisaa/create/print');
+    assert.equal(printFallbackOk.emptyCount, 0, 'Popup-blocked print fallback must render 0 .cp-empty');
+    await sleep(400);
+
+    // 7b. Step 5 checkmark vs "وحدات جاهزة" zero overlap, Step 6->7 p4/science/S1 availability > 0 & NO Math "جمع الكسرين" sample, Step 8 bottom clearance
+    await cdp.evaluate(`(() => {
+      const seed = { v: 1, phase: 1, step: 'subject', kind: 'test', stage: 'primary', grade: 4, term: 1, subject: 'science', units: [], skills: [], groups: {}, aiChooses: true, aiTotal: 10, items: [], print: { header: 'saudi', forms: 1, formIdx: 0, total: 10, digits: 'ar', color: 'bw', exclude: {} } };
+      sessionStorage.setItem('wisaa_create_v1', JSON.stringify(seed));
+      localStorage.setItem('wisaa_create_v1', JSON.stringify(seed));
+    })()`);
+    await cdp.goto(origin + '/wisaa/create');
+    await cdp.waitFor('document.querySelector(".cw-opt--subj.is-on") !== null', 'Step 5 selected subject card');
+    const step5Diag = await cdp.evaluate(`(() => {
+      const card = document.querySelector('.cw-opt--subj.is-on');
+      const badge = card?.querySelector('.cw-badge');
+      const chk = card?.querySelector('.cw-opt-check');
+      if (!badge || !chk) return { ok: true, hasBoth: false };
+      const b = badge.getBoundingClientRect();
+      const c = chk.getBoundingClientRect();
+      const overlap = b.left < c.right - 1 && b.right > c.left + 1 && b.top < c.bottom - 1 && b.bottom > c.top + 1;
+      return { ok: !overlap, hasBoth: true, badgeL: Math.round(b.left), badgeR: Math.round(b.right), chkL: Math.round(c.left), chkR: Math.round(c.right) };
+    })()`);
+    await cdp.shot('v8-qa-step5-subject-1366.png');
+    assert.equal(step5Diag.ok, true, `Step 5 subject checkmark must NOT overlap "وحدات جاهزة" badge: ${JSON.stringify(step5Diag)}`);
+
+    // Advance to Step 6 (pick first unit) -> Step 7 (types): verify availability > 0 & Live Desk NEVER shows Math "جمع الكسرين"
+    await cdp.evaluate(`document.getElementById('cw-next').click()`);
+    await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-step") === "units"', 'Step 6 units');
+    await cdp.evaluate(`(() => { const u = document.querySelector('.cw-unit-main'); if (u) u.click(); })()`);
+    await sleep(150);
+    await cdp.evaluate(`document.getElementById('cw-next').click()`);
+    await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-step") === "types"', 'Step 7 types');
+    await cdp.waitFor('document.getElementById("cw-types-avail-tag") !== null', 'Step 7 bank availability loaded', 10000);
+    const step7Diag = await cdp.evaluate(`(() => {
+      const availTag = document.getElementById('cw-types-avail-tag')?.textContent || '';
+      const deskTxt = document.getElementById('cw-dp-qs')?.textContent || '';
+      return { availTag, hasZeroAvail: availTag.includes('متاح في البنك ٠'), hasMathFractionSample: deskTxt.includes('جمع الكسرين'), deskTxt: deskTxt.slice(0, 120) };
+    })()`);
+    assert.equal(step7Diag.hasZeroAvail, false, `Step 7 p4/science/S1 must NOT falsely show "متاح في البنك ٠" (got "${step7Diag.availTag}")`);
+    assert.equal(step7Diag.hasMathFractionSample, false, `Step 7 Science live preview must NEVER show hardcoded Math "جمع الكسرين" (got "${step7Diag.deskTxt}")`);
+
+    // Advance to Step 8 (final): scroll to bottom & verify action controls stay clearly above fixed .cw-bottom footer!
+    await cdp.evaluate(`document.getElementById('cw-next').click()`);
+    await cdp.waitFor('document.getElementById("cw-app")?.getAttribute("data-step") === "final"', 'Step 8 final');
+    await cdp.evaluate(`window.scrollTo(0, document.documentElement.scrollHeight)`);
+    await sleep(160);
+    const step8Clearance = await cdp.evaluate(`(() => {
+      const lastCard = document.getElementById('cw-ext-prompt') || document.getElementById('cw-own');
+      const bottom = document.getElementById('cw-bottom');
+      const lr = lastCard?.getBoundingClientRect();
+      const br = bottom?.getBoundingClientRect();
+      return { lastBottom: lr ? Math.round(lr.bottom) : 0, footerTop: br ? Math.round(br.top) : 0, clear: Boolean(lr && br && lr.bottom <= br.top + 2) };
+    })()`);
+    assert.equal(step8Clearance.clear, true, `Step 8 final action card must stay clear above fixed .cw-bottom footer (${JSON.stringify(step8Clearance)})`);
+
+    // 7c. Browse card "صفحتان" badge zero overlap with .wc-mini-opts + English interactive player LTR layout
+    await cdp.goto(origin + '/wisaa/browse/grade/p5/english?u=all');
+    await cdp.waitFor('document.querySelector(".wisaa-mcard .wc-mbadge-pages") !== null', 'browse cards loaded');
+    const browseCheck = await cdp.evaluate(`(() => {
+      const cards = [...document.querySelectorAll('.wisaa-mcard')].slice(0, 8);
+      let overlaps = 0;
+      for (const c of cards) {
+        const badge = c.querySelector('.wc-mbadge-pages');
+        const opts = c.querySelector('.wc-mini-opts');
+        if (!badge || !opts) continue;
+        const b = badge.getBoundingClientRect();
+        const o = opts.getBoundingClientRect();
+        if (b.left < o.right - 1 && b.right > o.left + 1 && b.top < o.bottom - 1 && b.bottom > o.top + 1) overlaps++;
+      }
+      const enCard = document.querySelector('.wisaa-mcard[data-subject="english"]') || cards[0];
+      return { checked: cards.length, overlaps, enId: enCard?.getAttribute('data-id') || '' };
+    })()`);
+    await cdp.shot('v8-qa-browse-card.png');
+    assert.equal(browseCheck.overlaps, 0, `Browse card "صفحتان" badge must NOT overlap .wc-mini-opts (overlaps=${browseCheck.overlaps})`);
+    assert.ok(browseCheck.enId, 'Must locate an English model on /wisaa/browse/grade/p5/english for LTR player check');
+
+    await cdp.goto(origin + '/wisaa/model/' + encodeURIComponent(browseCheck.enId) + '/play');
+    await cdp.waitFor('document.querySelector(".wc-qcard .wc-opts .wc-opt") !== null', 'English interactive player loaded', 12000);
+    await sleep(180);
+    const enPlay = await cdp.evaluate(`(() => {
+      const stem = document.querySelector('.wc-qcard .wc-qstem');
+      const opts = document.querySelector('.wc-qcard .wc-opts');
+      const btns = [...document.querySelectorAll('.wc-qcard .wc-opt')];
+      const r0 = btns[0]?.getBoundingClientRect();
+      const r1 = btns[1]?.getBoundingClientRect();
+      const b0 = btns[0]?.querySelector('b')?.getBoundingClientRect();
+      const s0 = btns[0]?.querySelector('span')?.getBoundingClientRect();
+      return {
+        stemDir: stem ? getComputedStyle(stem).direction : '',
+        stemAlign: stem ? getComputedStyle(stem).textAlign : '',
+        optsDir: opts ? getComputedStyle(opts).direction : '',
+        opt0Dir: btns[0] ? getComputedStyle(btns[0]).direction : '',
+        opt0LeftOfOpt1: Boolean(r0 && r1 && r0.left < r1.left - 10),
+        badgeLeftOfText: Boolean(b0 && s0 && b0.left < s0.left),
+      };
+    })()`);
+    await cdp.shot('v8-qa-english-player.png');
+    assert.equal(enPlay.stemDir, 'ltr', `English player stem must be direction:ltr (got ${enPlay.stemDir})`);
+    assert.equal(enPlay.stemAlign, 'left', `English player stem must be text-align:left (got ${enPlay.stemAlign})`);
+    assert.equal(enPlay.optsDir, 'ltr', `English player 2-col .wc-opts grid must be direction:ltr (got ${enPlay.optsDir})`);
+    assert.equal(enPlay.opt0LeftOfOpt1, true, 'English player Option A must sit to the LEFT of Option B');
+    assert.equal(enPlay.badgeLeftOfText, true, 'English player Option badge (A) must sit to the LEFT of English option text');
+
+    return { gradeCheck, p3Qa1366, p3MobOverflow, copyFix, printFallbackOk, step5Diag, step7Diag, step8Clearance, browseCheck, enPlay };
+  });
+
+  // 8. V8-UX-08: Zero Runtime Exceptions, Zero Console Errors, Zero HTTP 5xx
+  await check('V8-UX-08', 'Zero uncaught JS exceptions, zero console errors, zero HTTP 5xx across entire V8 UX suite', async () => {
     assert.equal(cdp.exceptions.length, 0, `JS exceptions: ${JSON.stringify(cdp.exceptions)}`);
     assert.equal(cdp.consoleErrors.length, 0, `Console errors: ${JSON.stringify(cdp.consoleErrors)}`);
     assert.equal(cdp.http5xx.length, 0, `HTTP 5xx: ${JSON.stringify(cdp.http5xx)}`);

@@ -295,12 +295,14 @@ export function buildCoverageMatrix(models = MODELS, {semesterIndex = DEFAULT_SE
       const k = `${g.id}|${s.id}`;
       if (finalCombosMap.has(k)) continue;
       const other = modelsByCombo.get(k) || [];
+      const hasOff = useOffloaded && hasOffloaded1447hPack(g.id, s.id);
       missingFinalStageCombos.push({
         gradeId: g.id, gradeAr: g.ar, stage: g.stage, subject: s.id, subjectAr: s.ar,
         taughtAtGrade: !NOT_TAUGHT_AT_GRADE.has(k),
-        otherModelsCount: other.length,
-        otherExamTypes: [...new Set(other.map(m => m.examType))],
-        status: NOT_TAUGHT_AT_GRADE.has(k) ? 'NOT_TAUGHT_IN_SAUDI_GRADE' : 'OPEN_GAP_NO_FINAL',
+        otherModelsCount: other.length + (hasOff ? 4 : 0),
+        otherExamTypes: [...new Set([...other.map(m => m.examType), ...(hasOff ? ['final'] : [])])],
+        ...(hasOff ? {offloadedV8Pack: true, provenS1Items: 20, provenS2Items: 20} : {}),
+        status: NOT_TAUGHT_AT_GRADE.has(k) ? 'NOT_TAUGHT_IN_SAUDI_GRADE' : hasOff ? 'PROVEN_COMPLETE_V8' : 'OPEN_GAP_NO_FINAL',
       });
     }
   }

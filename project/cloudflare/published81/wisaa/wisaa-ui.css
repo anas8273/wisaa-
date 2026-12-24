@@ -1065,8 +1065,15 @@ html[data-theme="dark"] .wisaa-ico--soft-sapphire-gold { background: rgba(29, 78
 .w-mat-c { font-variant-numeric: tabular-nums; min-inline-size: 1.2em; }
 .sh-pair-code { direction: ltr; unicode-bidi: isolate; display: inline-flex; align-items: center; gap: 0; font-family: var(--wisaa-font-mono); font-weight: 700; }
 
-/* Tabular Figures Across All Metrics (Self-Hosted IBM Plex Sans Arabic) */
-.wisaa-kpi-value, .wisaa-stat-num, .wc-pnum, .wc-timer, .ws-stats-grid b, .wisaa-mbadge, .wl-dock-txt, .wl-dock-ring, .wl-ring > span, .wl-chip-en, .wa-wl-bar-count, .wl-sec-n, .wl-meter strong {
+/* Tabular Figures Across All Metrics (clear Arabic-Indic zero legibility on large KPI displays) */
+:root {
+  --wisaa-font-kpi: 'Tahoma', 'Segoe UI', 'Geeza Pro', 'Noto Sans Arabic', Arial, var(--wisaa-font-sans);
+}
+.wisaa-kpi-value, .wisaa-stat-num {
+  font-family: var(--wisaa-font-kpi);
+  font-variant-numeric: tabular-nums;
+}
+.wc-pnum, .wc-timer, .ws-stats-grid b, .wisaa-mbadge, .wl-dock-txt, .wl-dock-ring, .wl-ring > span, .wl-chip-en, .wa-wl-bar-count, .wl-sec-n, .wl-meter strong {
   font-family: var(--wisaa-font-sans);
   font-variant-numeric: tabular-nums;
 }

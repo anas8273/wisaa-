@@ -371,6 +371,23 @@ export function buildBlueprintFacets() {
       terms,
     };
   }).filter(u => u.itemCount > 0 && u.gradeId);
+  for (const key of OFFLOADED_V8_KEYS) {
+    const di = key.indexOf('-');
+    const gId = key.slice(0, di);
+    const sId = key.slice(di + 1);
+    for (const sem of [1, 2]) {
+      units.push({
+        id: `wsu-v8-${key}-s${sem}`,
+        gradeId: gId,
+        subject: sId,
+        title: `وحدات ${sem === 1 ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني'} (١٤٤٧هـ — ٢٠ سؤالًا موثّقًا)`,
+        modelCount: 2,
+        itemCount: 20,
+        skillsCount: 10,
+        terms: [sem],
+      });
+    }
+  }
 
   const trackItemSets = new Map();
   for (const m of idx.eligibleModels) {
@@ -401,7 +418,7 @@ export function buildBlueprintFacets() {
     offloadedV8Packs: OFFLOADED_V8_KEYS.length,
     offloadedV8Items: OFFLOADED_V8_KEYS.length * 40,
     total1447hProvenCombos: OFFLOADED_V8_KEYS.length + 3,
-    bankNoteAr: `يغطي بنك وِساع حاليًا ${AR(totalModels + OFFLOADED_V8_KEYS.length * 4)} نموذجًا و${AR(totalItems + OFFLOADED_V8_KEYS.length * 40)} سؤالًا عبر جميع الصفوف الـ ١٢ ونظام المسارات ونافس (منها ٧٢×٢=١٤٤ حزمة فصليّة موثّقة لطبعة ١٤٤٧هـ دون أسئلة إعادة القياس)، ويعمل مُنشئ جدول المواصفات لكافة الصفوف والمواد.`,
+    bankNoteAr: `يغطي بنك وِساع حاليًا ${AR(totalModels + OFFLOADED_V8_KEYS.length * 4)} نموذجًا و${AR(totalItems + OFFLOADED_V8_KEYS.length * 40)} سؤالًا عبر جميع الصفوف الـ ١٢ ونظام المسارات ونافس (منها ${AR(OFFLOADED_V8_KEYS.length + 3)}×٢=${AR((OFFLOADED_V8_KEYS.length + 3) * 2)} حزمة فصليّة موثّقة لطبعة ١٤٤٧هـ دون أسئلة إعادة القياس)، ويعمل مُنشئ جدول المواصفات لكافة الصفوف والمواد.`,
   };
   return FACETS_CACHE;
 }
@@ -532,6 +549,8 @@ export function assembleBankItems(params = {}, opts = {}) {
   }
   const allEligible = normalizedExtra.length ? [...normalizedExtra, ...idx.eligibleModels] : idx.eligibleModels;
 
+  const hasExplicitV8Unit = unitIds.some(u => u.startsWith('wsu-v8-'));
+  const hasLegacyComboUnit = !hasExplicitV8Unit && unitIds.some(u => /^wsu-\d+$/.test(u) && CATALOG_UNITS.some(cu => cu.id === u && (!gradeId || cu.gradeId === gradeId) && (!subject || cu.subject === subject)));
   const matchingModels = allEligible.filter(m =>
     (!gradeId || m.gradeId === gradeId) &&
     (!stage || gradeId || m.stage === stage) &&
@@ -539,7 +558,7 @@ export function assembleBankItems(params = {}, opts = {}) {
     (!track || track === 'all' || m.track === track) &&
     (!term || m.term === term) &&
     (!semester || m.semester === semester) &&
-    (!unitSet || unitSet.has(m.unitId))
+    (!unitSet || unitSet.has(m.unitId) || (m.offloadedV8 && hasLegacyComboUnit))
   );
 
   // Deduplicate candidate items while grouping by unit for balanced coverage.

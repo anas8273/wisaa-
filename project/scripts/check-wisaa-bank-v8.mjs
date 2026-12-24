@@ -1,14 +1,14 @@
 // Comprehensive V8 Bank Architecture & Full 1447H Coverage Verification Suite.
 // Verifies:
-//   V8-BANK-01: All 69 offloaded 1447H packs + manifest.json exist, parse cleanly, carry honest flags
+//   V8-BANK-01: All 81 offloaded 1447H packs + manifest.json exist, parse cleanly, carry honest flags
 //               (humanExpertVerified: false, isOfficialExam: false, rightsStatus: 'original_authored_1447h'),
 //               and pass strict verify-invariants content scanning (zero ministry defaults, zero competitor leaks).
-//   V8-BANK-02: Every single one of the 2,760 offloaded items (+ 120 embedded V7 flagship items = 2,880 items)
+//   V8-BANK-02: Every single one of the 3,240 offloaded items (+ 120 embedded V7 flagship items = 3,360 items)
 //               passes validateQuestionItem(..., {strict: true}), verifyMathItem, balanced option lengths (<1.45x,
 //               <=35% longest/shortest per form), zero English article cues, zero missing stimuli, Bloom metadata.
-//   V8-BANK-03: All 138 offloaded A/B pairs + 6 embedded pairs = 144 pairs pass auditVariantPairDeep & compareExamVariants
-//               (equivalent: true, overlapCount: 0, sameKeyPattern: false); ALL 288 models have distinct non-cyclic
-//               balanced key vectors (zero cyclic transitions, zero adjacent repeats, max 3/10 per letter).
+//   V8-BANK-03: All 162 offloaded A/B pairs + 6 embedded pairs = 168 pairs pass auditVariantPairDeep & compareExamVariants
+//               (equivalent: true, overlapCount: 0, sameKeyPattern: false); ALL 324 offloaded models have distinct
+//               non-cyclic balanced key vectors (zero cyclic transitions, zero adjacent repeats, max 3/10 per letter).
 //   V8-BANK-04: Zero S1/S2 stem or ID overlap across all 72 combos (sameIds: 0/72); zero cross-combo stem overlap;
 //               zero overlap with all 3,314 embedded catalog items.
 //   V8-BANK-05: Offline Node async loader (collectCatalogBankResultAsync + generateWisaaQuestions({}, ...)) delivers
@@ -34,7 +34,7 @@ import {
 } from '../cloudflare/published81/wisaa/catalog-lib.mjs';
 import {validateMapEntry} from '../cloudflare/published81/wisaa/catalog-semester.mjs';
 import {computeBankInventory, buildCoverageMatrix} from '../cloudflare/published81/wisaa/catalog-coverage.mjs';
-import {unifiedSearchHub, unifiedSearchModels} from '../cloudflare/published81/wisaa/wisaa-search-engine.mjs';
+import {unifiedSearchHub, unifiedSearchModels, parseTeacherIntent} from '../cloudflare/published81/wisaa/wisaa-search-engine.mjs';
 import {generateWisaaQuestions, compareExamVariants} from '../cloudflare/published81/wisaa/wisaa-workflow.mjs';
 import {validateQuestionItem, verifyMathItem} from '../cloudflare/published81/wisaa/wisaa-question-validator.mjs';
 
@@ -50,7 +50,9 @@ const NON_SAUDI_CURR_RE = /(?:^|[\s،.(])(?:دراهم|درهم|درهمين|د�
 const VAGUE_MISSING_DATA_RE = /بمعامل\s+محدد|معلومة\s+المقامات|أعداد\s+صحيحة\s+معلومة|بسط\s+ومقام\s+بسيطين|بمعامل\s+يناسب|في\s+النص\s*[؟?]|الشكل\s+(?:المجاور|المقابل|أعلاه)|الجدول\s+(?:المجاور|المقابل)/;
 const CHEM_GIVEAWAY_RE = /المعامل\s+الصحيح.*(?:^|\s)[2-9][A-Z][a-z]?\d*\s*(?:\+|->|→)/;
 const STRAY_SCRIPT_RE = /[\u0400-\u05FF\u0700-\u1FFF\u3000-\u9FFF\uAC00-\uD7AF\uFFFD]/;
-const EN_PROSE_IN_AR_RE = /\b(?:negative\s+\d|positive\s+\d|minus\s+\d|plus\s+\d|equals\s+\d|divided\s+by|multiplied\s+by|subtract\s+the|find\s+the|what\s+is|which\s+of|determine\s+the|depends)\b/i;
+const AR_LATIN_SPLICE_RE = /[\u0621-\u064A][A-Za-z]+|[A-Za-z]+[\u0621-\u064A]/;
+const EN_PROSE_IN_AR_RE = /\b(?:negative\s+\d|positive\s+\d|minus\s+\d|plus\s+\d|equals\s+\d|divided\s+by|multiplied\s+by|subtract\s+the|find\s+the|what\s+is|which\s+of|determine\s+the|depends|divisor)\b/i;
+const PM_LATIN_MATH_VAR_RE = /(?<![A-Za-z])[A-Za-z](?![A-Za-z])|[A-Za-z]{2,}/;
 const arCount = s => (String(s || '').match(/[\u0600-\u06FF]/g) || []).length;
 const extractNums = s => (String(s || '').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).match(/-?\d+(?:\.\d+)?/g) || []).map(Number).filter(Number.isFinite);
 const BANNED_RE = new RegExp([
@@ -79,16 +81,16 @@ async function check(id, title, fn) {
 
 const loadedPacks = new Map();
 
-await check('V8-BANK-01', 'All 69 offloaded 1447H JSON packs + manifest.json exist, valid schema, honest flags, zero banned content', async () => {
-  assert.equal(OFFLOADED_V8_KEYS.length, 69);
+await check('V8-BANK-01', 'All 81 offloaded 1447H JSON packs + manifest.json exist, valid schema, honest flags, zero banned content', async () => {
+  assert.equal(OFFLOADED_V8_KEYS.length, 81);
   const manifestRaw = await fs.readFile(path.join(PACK_DIR, 'manifest.json'), 'utf8');
   const manifest = JSON.parse(manifestRaw);
-  assert.equal(manifest.offloadedPacksCount, 69);
-  assert.equal(manifest.totalCoveredCombos, 72);
-  assert.equal(manifest.totalCoveredSemesterPools, 144);
-  assert.equal(manifest.offloadedModelsCount, 276);
-  assert.equal(manifest.offloadedItemsCount, 2760);
-  assert.equal(manifest.total1447hProvenItems, 2880);
+  assert.equal(manifest.offloadedPacksCount, 81);
+  assert.equal(manifest.totalCoveredCombos, 84);
+  assert.equal(manifest.totalCoveredSemesterPools, 168);
+  assert.equal(manifest.offloadedModelsCount, 324);
+  assert.equal(manifest.offloadedItemsCount, 3240);
+  assert.equal(manifest.total1447hProvenItems, 3360);
   assert.equal(manifest.humanExpertVerified, false);
   assert.equal(manifest.isOfficialExam, false);
   assert.equal(manifest.rightsStatus, 'original_authored_1447h');
@@ -114,7 +116,7 @@ await check('V8-BANK-01', 'All 69 offloaded 1447H JSON packs + manifest.json exi
   return {packs: loadedPacks.size, totalPackKiB: Math.round(totalBytes / 1024)};
 });
 
-await check('V8-BANK-02', 'All 2,760 offloaded 1447H items pass strict validator, math verifier, balanced option lengths & Bloom metadata', async () => {
+await check('V8-BANK-02', 'All 3,240 offloaded 1447H items pass strict validator, math verifier, balanced option lengths, BUG-QA-3 localization & Bloom metadata', async () => {
   let itemCount = 0;
   let longestTotal = 0;
   let shortestTotal = 0;
@@ -149,7 +151,11 @@ await check('V8-BANK-02', 'All 2,760 offloaded 1447H items pass strict validator
             assert.ok(arCount(it.e) >= 12, `${it.id}: Arabic-subject explanation has insufficient Arabic (${arCount(it.e)} chars)`);
             assert.equal(/\?/.test(it.q), false, `${it.id}: ASCII '?' in Arabic stem (use '؟')`);
             assert.equal(NON_SAUDI_CURR_RE.test(it.q + ' ' + it.o.join(' ') + ' ' + it.e), false, `${it.id}: non-Saudi currency detected`);
-            assert.equal(EN_PROSE_IN_AR_RE.test(it.q + ' ' + it.o.join(' ') + ' ' + it.e), false, `${it.id}: English prose words in Arabic item`);
+            assert.equal(EN_PROSE_IN_AR_RE.test(it.q + ' ' + it.o.join(' ') + ' ' + it.e + ' ' + it.h), false, `${it.id}: English prose words in Arabic item`);
+            assert.equal(AR_LATIN_SPLICE_RE.test(it.q + ' ' + it.o.join(' ') + ' ' + it.e + ' ' + it.h), false, `${it.id}: Arabic-Latin word splice detected`);
+            if (pack.subject === 'math' && /^[pm][1-6]$/.test(pack.gradeId)) {
+              assert.equal(PM_LATIN_MATH_VAR_RE.test(it.q + ' ' + it.o.join(' ') + ' ' + it.e + ' ' + it.h), false, `${it.id}: Latin algebra variable in primary/middle Arabic math`);
+            }
             const enProseOpts = it.o.filter(opt => arCount(opt) === 0 && /[A-Za-z]{4,}\s+[A-Za-z]{4,}/.test(opt) && !/[<>={}[\]();:]/.test(opt));
             assert.ok(enProseOpts.length < 3, `${it.id}: English prose options in Arabic subject`);
           } else if (/_{3,}/.test(it.q) && !/\?|not\b|n't\b/i.test(it.q)) {
@@ -205,7 +211,10 @@ await check('V8-BANK-02', 'All 2,760 offloaded 1447H items pass strict validator
       }
     }
   }
-  assert.equal(itemCount, 2760);
+  assert.equal(itemCount, 3240);
+  // BUG-QA-3 regression: embedded primary Grade 6 math items localize x/y/n -> س/ص/ن
+  const g6Eq = fullItem('coverage29-g6-math-one-step-1');
+  assert.ok(g6Eq && g6Eq.q.includes('س') && !/\bx\b/.test(g6Eq.q), `expected localized Arabic variable س in coverage29-g6-math-one-step-1, got: ${g6Eq?.q}`);
   return {
     validatedItems: itemCount,
     longestPct: Math.round((longestTotal / itemCount) * 1000) / 10,
@@ -213,7 +222,7 @@ await check('V8-BANK-02', 'All 2,760 offloaded 1447H items pass strict validator
   };
 });
 
-await check('V8-BANK-03', 'All 138 offloaded A/B pairs pass auditVariantPairDeep & compareExamVariants; 276 distinct non-cyclic balanced key vectors', async () => {
+await check('V8-BANK-03', 'All 162 offloaded A/B pairs pass auditVariantPairDeep & compareExamVariants; 324 distinct non-cyclic balanced key vectors', async () => {
   const keySigs = new Set();
   for (const m of MODELS) {
     if (m.examType === 'final') keySigs.add((m.items || []).map(id => fullItem(id, m)?.c).join(','));
@@ -258,8 +267,8 @@ await check('V8-BANK-03', 'All 138 offloaded A/B pairs pass auditVariantPairDeep
       pairsChecked += 1;
     }
   }
-  assert.equal(pairsChecked, 138);
-  assert.equal(keySigs.size - initialSigs, 276, 'all 276 new models must have unique key vectors');
+  assert.equal(pairsChecked, 162);
+  assert.equal(keySigs.size - initialSigs, 324, 'all 324 new models must have unique key vectors');
   return {pairsChecked, distinctNewKeyVectors: keySigs.size - initialSigs};
 });
 
@@ -368,7 +377,7 @@ await check('V8-BANK-06', 'Live Miniflare Worker serves offloaded 1447H packs vi
   assert.ok(gz9MiB <= 2.75, `worker.js gz9 ${gz9MiB.toFixed(4)} MiB exceeds 2.75 MiB budget`);
 
   const distBankFiles = (await fs.readdir(path.join(DIST_DIR, 'assets/wisaa-bank/v8-1447h'))).filter(f => f.endsWith('.json'));
-  assert.equal(distBankFiles.length, 70, `expected 69 packs + manifest.json in dist assets, got ${distBankFiles.length}`);
+  assert.equal(distBankFiles.length, 82, `expected 81 packs + manifest.json in dist assets, got ${distBankFiles.length}`);
 
   const mf = new Miniflare({
     modules: true,
@@ -421,6 +430,31 @@ await check('V8-BANK-06', 'Live Miniflare Worker serves offloaded 1447H packs vi
     const bloomTotal = Object.values(bd.bloomSummary || {}).reduce((a, b) => a + b, 0);
     assert.equal(bloomTotal, 20);
 
+    // 3b. BUG-QA-2 regression: Step 6->7 manual wizard legacy unitId (wsu-28 for p4/science term 1, wsu-53 for p6/reading term 1) resolves offloaded 1447H S1 pack with 20 available items!
+    const bStep7 = await mf.dispatchFetch('http://localhost/api/wisaa/builder/assemble', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', Origin: 'http://localhost'},
+      body: JSON.stringify({gradeId: 'p4', subject: 'science', term: 1, track: 'all', unitIds: ['wsu-28'], count: 10, forms: 1, seed: '1'}),
+    });
+    assert.equal(bStep7.status, 200);
+    const dStep7 = await bStep7.json();
+    assert.equal(dStep7.availableCount, 20, `BUG-QA-2: p4/science/term=1 + wsu-28 must expose 20 items, got ${dStep7.availableCount}`);
+    assert.equal(dStep7.assembledCount, 10);
+    assert.equal(dStep7.deficit, 0);
+    assert.ok(dStep7.items.every(it => it.id.startsWith('ws-p4-science-final-s1-') && it.unitId === 'wsu-v8-p4-science-s1'));
+
+    const bP6Read = await mf.dispatchFetch('http://localhost/api/wisaa/builder/assemble', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', Origin: 'http://localhost'},
+      body: JSON.stringify({gradeId: 'p6', subject: 'reading', term: 1, track: 'all', unitIds: ['wsu-53'], count: 10, forms: 1, seed: '1'}),
+    });
+    assert.equal(bP6Read.status, 200);
+    const dP6Read = await bP6Read.json();
+    assert.equal(dP6Read.availableCount, 20, `p6/reading/term=1 + wsu-53 must expose 20 items, got ${dP6Read.availableCount}`);
+    assert.equal(dP6Read.assembledCount, 10);
+    assert.equal(dP6Read.deficit, 0);
+    assert.ok(dP6Read.items.every(it => it.id.startsWith('ws-p6-reading-final-s1-') && it.unitId === 'wsu-v8-p6-reading-s1'));
+
     // 4. Live /api/wisaa/builder/sheet.docx succeeds with offloaded V8 item IDs
     const dr = await mf.dispatchFetch('http://localhost/api/wisaa/builder/sheet.docx', {
       method: 'POST',
@@ -431,24 +465,26 @@ await check('V8-BANK-06', 'Live Miniflare Worker serves offloaded 1447H packs vi
     const dBytes = new Uint8Array(await dr.arrayBuffer());
     assert.equal(dBytes[0], 0x50); // PK ZIP signature
     assert.equal(dBytes[1], 0x4b);
-    // 5. Live /api/wisaa/blueprint/facets reports offloaded V8 1447H coverage honestly
+    // 5. Live /api/wisaa/blueprint/facets reports offloaded V8 1447H coverage & S1/S2 units honestly
     const fr = await mf.dispatchFetch('http://localhost/api/wisaa/blueprint/facets');
     assert.equal(fr.status, 200);
     const fd = await fr.json();
-    assert.equal(fd.offloadedV8Packs, 69);
-    assert.equal(fd.offloadedV8Items, 2760);
-    assert.equal(fd.total1447hProvenCombos, 72);
+    assert.equal(fd.offloadedV8Packs, 81);
+    assert.equal(fd.offloadedV8Items, 3240);
+    assert.equal(fd.total1447hProvenCombos, 84);
+    assert.ok(fd.units.some(u => u.id === 'wsu-v8-p4-science-s1' && u.itemCount === 20));
+    assert.ok(fd.units.some(u => u.id === 'wsu-v8-p6-reading-s1' && u.itemCount === 20));
   } finally {
     await mf.dispose();
   }
   return {workerGz9MiB: Math.round(gz9MiB * 10000) / 10000, distBankFiles: distBankFiles.length, miniflarePassed: true};
 });
 
-await check('V8-BANK-07', 'Coverage matrix, inventory & search honesty checks (144/144 closed, unrepresented & 30-item deficits still honest)', async () => {
+await check('V8-BANK-07', 'Coverage matrix, inventory & search honesty checks (168/168 closed, unrepresented & 30-item deficits still honest)', async () => {
   const inv = computeBankInventory(MODELS, {includeNearDuplicates: false});
-  assert.equal(inv.current.offloadedV8.packs, 69);
-  assert.equal(inv.current.offloadedV8.items, 2760);
-  assert.equal(inv.current.offloadedV8.total1447hProvenItems, 2880);
+  assert.equal(inv.current.offloadedV8.packs, 81);
+  assert.equal(inv.current.offloadedV8.items, 3240);
+  assert.equal(inv.current.offloadedV8.total1447hProvenItems, 3360);
   assert.equal(inv.current.offloadedV8.humanExpertApprovedItems, 0);
 
   const mat = buildCoverageMatrix(MODELS);
@@ -465,6 +501,59 @@ await check('V8-BANK-07', 'Coverage matrix, inventory & search honesty checks (1
   assert.equal(s30.countDeficit, 10);
   assert.equal(s30.coverageSufficient, false);
   return {provenS1: mat.summary.provenComplete20S1Combos, provenS2: mat.summary.provenComplete20S2Combos, offloadedItems: inv.current.offloadedV8.items};
+});
+
+await check('V8-BANK-08', 'BUG-QA-1 natural Arabic queries across ALL 84 covered combos × 2 semesters (168/168 incl. "نهائي لغتي سادس الفصل الأول")', async () => {
+  const SUBJ_AR = {
+    reading: 'لغتي', math: 'الرياضيات', science: 'العلوم', islamic: 'الإسلامية',
+    social: 'الاجتماعيات', english: 'الإنجليزي', digital: 'المهارات الرقمية',
+    critical: 'التفكير الناقد', physics: 'الفيزياء', chemistry: 'الكيمياء',
+    biology: 'الأحياء', business: 'إدارة الأعمال',
+  };
+  const GRADE_AR = {
+    p1: 'أول ابتدائي', p2: 'ثاني ابتدائي', p3: 'ثالث ابتدائي', p4: 'رابع', p5: 'خامس', p6: 'سادس',
+    m1: 'أول متوسط', m2: 'ثاني متوسط', m3: 'ثالث متوسط',
+    s1: 'أول ثانوي', s2: 'ثاني ثانوي', s3: 'ثالث ثانوي',
+  };
+  const all84 = [...new Set([...OFFLOADED_V8_KEYS, 'p5-science', 'p5-english', 'm3-math'])];
+  assert.equal(all84.length, 84);
+  let verified = 0;
+  let directCardsVerified = 0;
+  for (const key of all84) {
+    const di = key.indexOf('-');
+    const g = key.slice(0, di), s = key.slice(di + 1);
+    for (const sem of [1, 2]) {
+      const q = `نهائي ${SUBJ_AR[s]} ${GRADE_AR[g]} ${sem === 1 ? 'الفصل الأول' : 'الفصل الثاني'}`;
+      const hub = unifiedSearchHub(q);
+      assert.equal(hub.intent.grade, g, `"${q}" grade mismatch: ${hub.intent.grade}`);
+      assert.equal(hub.intent.subject, s, `"${q}" subject mismatch: ${hub.intent.subject}`);
+      assert.equal(hub.intent.semester, sem, `"${q}" semester mismatch: ${hub.intent.semester}`);
+      assert.equal(hub.semesterVerified, true, `"${q}" must be semesterVerified`);
+      assert.equal(hub.semesterUnverified, false, `"${q}" must NOT be semesterUnverified`);
+      assert.ok(hub.availableScopedItems >= 20, `"${q}" expected >= 20 availableScopedItems, got ${hub.availableScopedItems}`);
+      assert.equal(hub.countDeficit, 0, `"${q}" expected countDeficit 0, got ${hub.countDeficit}`);
+      assert.ok(hub.results.length > 0, `"${q}" must surface actionable result card(s)`);
+      const v8Card = hub.results.find(r => String(r.id || '').startsWith('v8-pack-'));
+      if (v8Card) {
+        assert.ok(v8Card.href.startsWith('/wisaa/create?prompt='), `"${q}" v8DirectCard must use /wisaa/create?prompt=..., got ${v8Card.href}`);
+        const u = new URL('http://localhost' + v8Card.href);
+        assert.equal(u.searchParams.get('kind'), 'final', `"${q}" v8DirectCard missing kind=final`);
+        assert.equal(u.searchParams.get('count'), '20', `"${q}" v8DirectCard missing count=20`);
+        const promptText = u.searchParams.get('prompt') || '';
+        const rt = parseTeacherIntent(promptText);
+        assert.equal(rt.grade, g, `"${q}" prompt round-trip grade mismatch: ${rt.grade} from "${promptText}"`);
+        assert.equal(rt.subject, s, `"${q}" prompt round-trip subject mismatch: ${rt.subject} from "${promptText}"`);
+        assert.equal(rt.semester, sem, `"${q}" prompt round-trip semester mismatch: ${rt.semester} from "${promptText}"`);
+        assert.equal(rt.examType, 'final', `"${q}" prompt round-trip examType mismatch: ${rt.examType}`);
+        assert.equal(rt.questionCount, 20, `"${q}" prompt round-trip questionCount mismatch: ${rt.questionCount}`);
+        directCardsVerified++;
+      }
+      verified++;
+    }
+  }
+  assert.equal(verified, 168);
+  assert.ok(directCardsVerified >= 24, `expected >= 24 v8DirectCard round-trips (12 new combos × 2 sems), got ${directCardsVerified}`);
+  return {naturalArabicQueriesVerified: verified, combos: all84.length, directCardsVerified};
 });
 
 console.log(`\nBANK V8 SUITE SUMMARY: ${results.filter(r => r.pass).length}/${results.length} PASS (failed=${failed})`);

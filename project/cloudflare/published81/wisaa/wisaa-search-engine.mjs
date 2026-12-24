@@ -759,7 +759,20 @@ export function unifiedSearchHub(rawQuery, opts = {}) {
 
   const prioritizeModels = hubModels.length > 0
     && (!effIntent.kind || effIntent.kind === 'اختبار' || effIntent.kind === 'ورقة عمل' || Boolean(effIntent.gradeId || effIntent.stageId || effIntent.subjectId || effIntent.examType));
-  const results = prioritizeModels ? [...hubModels.slice(0, 6), ...tools.slice(0, 6)] : tools;
+  const directPrompt = honest.offloadedPackAvailable && !hubModels.length && effIntent.gradeId && effIntent.subjectId
+    ? `اختبار نهائي ${effIntent.subjectLabel || effIntent.subjectId} ${effIntent.gradeLabel || effIntent.gradeId}${effIntent.semester ? ' ' + (effIntent.semester === 1 ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني') : ''} من ٢٠ سؤال`
+    : '';
+  const v8DirectCard = directPrompt ? [{
+    id: `v8-pack-${honest.offloadedPackKey}-s${effIntent.semester || 1}`,
+    title: `الاختبار النهائي — ${effIntent.subjectLabel || effIntent.subjectId} (${effIntent.gradeLabel || effIntent.gradeId}${effIntent.semester ? ' — ' + (effIntent.semester === 1 ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني') : ''} · ١٤٤٧هـ)`,
+    sourceAr: `حزمة بنك وِساع ١٤٤٧هـ الموثّقة · ${honest.availableScopedItems || 20} سؤالًا (نموذج أ + ب)`,
+    href: `/wisaa/create?prompt=${encodeURIComponent(directPrompt)}&kind=final&count=20`,
+    kind: 'نموذج',
+    resultType: 'tool',
+    semesterVerified: Boolean(honest.semesterVerified),
+    availableScopedItems: honest.availableScopedItems || 20,
+  }] : [];
+  const results = prioritizeModels ? [...hubModels.slice(0, 6), ...tools.slice(0, 6)] : [...v8DirectCard, ...tools];
 
   const cleanHubToks = new Set(tokenizeSearch(stripDirectivePhrases(effQuery), {dropGeneric: true}));
   const initContentPairs = pairs.filter(({tok, stem}) =>
