@@ -10,57 +10,21 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {spawn, spawnSync} from 'node:child_process';
+import {spawnSync} from 'node:child_process';
+import {openWisaaCdpPage} from './lib/wisaa-browser-cdp.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT_DIR = path.join(ROOT, 'docs/wisaa/evidence/rc-20261204/audio-proof');
 const ORIGIN = process.argv[2] || 'http://127.0.0.1:8796';
 
-function findChrome() {
-  const candidates = [
-    process.env.CHROME_BIN,
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-  ].filter(Boolean);
-  for (const c of candidates) {
-    if (spawnSync('cmd', ['/c', 'if', 'exist', c, 'echo', 'ok'], {encoding: 'utf8'}).stdout.includes('ok')) return c;
-  }
-  throw new Error('Chrome/Edge executable not found.');
-}
-
 async function launchCdp(profileDir, port) {
-  const chromeBin = findChrome();
-  await fs.rm(profileDir, {recursive: true, force: true});
-  await fs.mkdir(profileDir, {recursive: true});
   // Deliberately UNMUTED & allowing real Web Audio / MediaStream capture after real click gesture!
-  const proc = spawn(chromeBin, [
-    '--headless=new',
-    `--remote-debugging-port=${port}`,
-    `--user-data-dir=${profileDir}`,
-    '--no-first-run',
-    '--no-default-browser-check',
-    '--window-size=1280,900',
-    'about:blank',
-  ], {stdio: 'ignore'});
-
-  let wsUrl = '';
-  for (let i = 0; i < 40; i++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${port}/json/list`);
-      const list = await res.json();
-      const page = list.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
-      if (page) { wsUrl = page.webSocketDebuggerUrl; break; }
-    } catch {}
-    await new Promise(r => setTimeout(r, 200));
-  }
-  if (!wsUrl) { proc.kill(); throw new Error('Failed to connect to Chrome CDP'); }
-
-  const ws = new WebSocket(wsUrl);
-  await new Promise((resolve, reject) => {
-    ws.addEventListener('open', resolve, {once: true});
-    ws.addEventListener('error', reject, {once: true});
+  const session = await openWisaaCdpPage({
+    profileDir,
+    cdpPort: port,
+    extraArgs: ['--window-size=1280,900'],
   });
+  const ws = session.ws;
 
   let seq = 0;
   const pending = new Map();
@@ -130,8 +94,7 @@ async function launchCdp(profileDir, port) {
   return {
     send, evalJs, goto, waitFor, clickSelector, shot,
     close: async () => {
-      try { ws.close(); } catch {}
-      try { proc.kill(); } catch {}
+      await session.close();
     },
   };
 }

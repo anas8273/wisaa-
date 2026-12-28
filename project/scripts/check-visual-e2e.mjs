@@ -18,6 +18,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import {spawn, spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
+import {openWisaaCdpBrowser} from './lib/wisaa-browser-cdp.mjs';
 
 const projectRoot = path.resolve(import.meta.dirname, '..');
 const argv = process.argv.slice(2);
@@ -65,7 +66,6 @@ const screenshotsDir = path.join(outDir, 'screenshots');
 const downloadsDir = path.join(outDir, 'downloads');
 const fixturesDir = path.join(outDir, 'fixtures');
 const profileDir = path.join(outDir, `.chrome-profile-${process.pid}`);
-const chromePath = process.env.NAFES_CHROME_PATH || process.env.CHROME_BIN || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 const DESKTOP_VIEWPORTS = [
   {name: 'desktop-1440', width: 1440, height: 900, mobile: false},
@@ -573,9 +573,6 @@ function isRecoverableCdpError(err) {
 
 async function main() {
   const startedAt = Date.now();
-  await fs.access(chromePath).catch(() => {
-    throw new Error(`Chrome binary not found at ${chromePath}. Set NAFES_CHROME_PATH.`);
-  });
 
   const port = explicitPort ? Number(explicitPort) : await getFreePort(FORBIDDEN_PORTS);
   if (!Number.isInteger(port) || port < 1 || port > 65535 || FORBIDDEN_PORTS.has(port)) {
@@ -614,6 +611,7 @@ async function main() {
 
   let serverProc = null;
   let chromeProc = null;
+  let browserSession = null;
   let browserCdp = null;
   let shuttingDown = false;
 
@@ -621,6 +619,7 @@ async function main() {
     if (shuttingDown) return;
     shuttingDown = true;
     try { browserCdp?.ws?.close(); } catch {}
+    await browserSession?.close().catch(() => {});
     killProcessTree(chromeProc);
     killProcessTree(serverProc);
     await sleep(400);
@@ -720,28 +719,20 @@ async function main() {
     await waitForHttp(`${origin}/api/classroom/status`, 15000);
     summary.serverStartupMs = Date.now() - serverStartTs;
 
-    chromeProc = spawn(chromePath, [
-      '--headless=new',
-      `--remote-debugging-port=${cdpPort}`,
-      `--user-data-dir=${profileDir}`,
-      '--no-first-run',
-      '--no-default-browser-check',
-      '--disable-gpu',
-      '--disable-extensions',
-      '--disable-background-networking',
-      '--disable-component-update',
-      '--disable-sync',
-      '--hide-scrollbars',
-      'about:blank',
-    ], {stdio: 'ignore'});
-
-    const versionInfo = await (await waitForHttp(`http://127.0.0.1:${cdpPort}/json/version`, 30000)).json();
-    const ws = new WebSocket(versionInfo.webSocketDebuggerUrl);
-    await new Promise((resolve, reject) => {
-      ws.addEventListener('open', resolve, {once: true});
-      ws.addEventListener('error', err => reject(new Error(`CDP WebSocket error: ${err?.message || 'failed'}`)), {once: true});
+    browserSession = await openWisaaCdpBrowser({
+      profileDir,
+      cdpPort,
+      extraArgs: [
+        '--disable-gpu',
+        '--disable-extensions',
+        '--disable-background-networking',
+        '--disable-component-update',
+        '--disable-sync',
+        '--hide-scrollbars',
+      ],
     });
-    browserCdp = new BrowserCdp(ws);
+    chromeProc = browserSession.proc || null;
+    browserCdp = new BrowserCdp(browserSession.ws);
 
     browserCdp.on('Browser.downloadWillBegin', params => {
       dlState.active.set(params.guid, {

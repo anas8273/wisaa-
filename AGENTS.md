@@ -27,8 +27,9 @@ node scripts/check-wisaa-phase4.mjs
 node scripts/check-wisaa-rc-ops.mjs
 node scripts/check-wisaa-integration.mjs
 node scripts/rehearse-wisaa-release-recovery.mjs
+node scripts/check-wisaa-browser-fallback.mjs
 ```
-*(Note: `check-wisaa-documents.mjs` additionally invokes Windows Microsoft Word 16 COM; `check-wisaa-browser-e2e.mjs` and `capture-wisaa-visual.mjs` require Chrome CDP.)*
+*(Note: `check-wisaa-documents.mjs` additionally invokes Windows Microsoft Word 16 COM. Browser scripts `check-wisaa-browser-e2e.mjs`, `capture-wisaa-visual.mjs`, `capture-initiative-audio-proof.mjs`, and `check-visual-e2e.mjs` use `scripts/lib/wisaa-browser-cdp.mjs` to auto-discover Chrome/Edge/Chromium cross-platform and automatically fall back to a running user browser at `WISAA_CDP_URL` / `http://127.0.0.1:9222` if headless launch fails; set `WISAA_USE_USER_BROWSER=1` to prefer the running user browser first. See `.agents/skills/browser-fallback/SKILL.md` for full local & cloud agent fallback rules.)*
 
 ## Non-Negotiable Engineering Invariants
 - **Worker bundle budget:** `dist/public-draft/worker.js` compressed with `gzip -9` MUST stay `<= 2.75 MiB` (Cloudflare limit `2.92 MiB`; baseline `2.7196 MiB`).

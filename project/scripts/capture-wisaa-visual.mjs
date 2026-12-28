@@ -3,14 +3,12 @@
 // (avoiding the OS minimum window width ~500px that --window-size hits), checks RTL direction,
 // horizontal overflow (scrollWidth <= clientWidth + 2), console/page errors, and broken images.
 // Usage: node scripts/capture-wisaa-visual.mjs <afterOrigin> [--strict]
-import {spawn} from 'node:child_process';
 import fs from 'node:fs/promises';
-import net from 'node:net';
 import path from 'node:path';
+import {getFreePort, openWisaaCdpPage} from './lib/wisaa-browser-cdp.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const outDir = path.join(root, 'docs/wisaa/evidence/visual-20261201-cdp');
-const chrome = process.env.CHROME_BIN || process.env.NAFES_CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const args = process.argv.slice(2);
 const strict = args.includes('--strict');
 const afterOrigin = args.find(a => /^https?:\/\//i.test(a)) || 'http://127.0.0.1:8791';
@@ -75,19 +73,6 @@ const PAGES = [
   ['terms', '/wisaa/terms'],
 ];
 
-function getFreePort() {
-  return new Promise((resolve, reject) => {
-    const srv = net.createServer();
-    srv.unref();
-    srv.on('error', reject);
-    srv.listen(0, '127.0.0.1', () => {
-      const addr = srv.address();
-      const port = typeof addr === 'object' && addr ? addr.port : 0;
-      srv.close(() => resolve(port));
-    });
-  });
-}
-
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 class Cdp {
@@ -144,50 +129,20 @@ class Cdp {
   close() { try { this.ws.close(); } catch {} }
 }
 
-async function openCdp(port) {
-  const deadline = Date.now() + 20000;
-  while (Date.now() < deadline) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${port}/json/list`);
-      if (res.ok) {
-        const targets = await res.json();
-        const page = targets.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
-        if (page) {
-          const ws = new WebSocket(page.webSocketDebuggerUrl);
-          await new Promise((resolve, reject) => {
-            ws.addEventListener('open', resolve, {once: true});
-            ws.addEventListener('error', reject, {once: true});
-          });
-          return new Cdp(ws);
-        }
-      }
-    } catch {}
-    await sleep(200);
-  }
-  throw new Error('Could not connect to Chrome CDP');
-}
-
 await fs.mkdir(outDir, {recursive: true});
 const profileDir = path.join(root, '.sites-runtime', `wisaa-cdp-profile-${process.pid}`);
-await fs.rm(profileDir, {recursive: true, force: true});
-await fs.mkdir(profileDir, {recursive: true});
 const cdpPort = await getFreePort();
-const proc = spawn(chrome, [
-  '--headless=new',
-  '--disable-gpu',
-  '--no-first-run',
-  '--no-default-browser-check',
-  '--hide-scrollbars',
-  `--remote-debugging-port=${cdpPort}`,
-  `--user-data-dir=${profileDir}`,
-  'about:blank',
-], {stdio: 'ignore'});
 
-let cdp;
+let browserSession, cdp;
 const results = [];
 const failures = [];
 try {
-  cdp = await openCdp(cdpPort);
+  browserSession = await openWisaaCdpPage({
+    profileDir,
+    cdpPort,
+    extraArgs: ['--disable-gpu', '--hide-scrollbars'],
+  });
+  cdp = new Cdp(browserSession.ws);
   await cdp.send('Page.enable');
   await cdp.send('Runtime.enable');
   await cdp.send('Network.enable');
@@ -412,9 +367,7 @@ try {
   }
 } finally {
   cdp?.close();
-  try { proc.kill(); } catch {}
-  await sleep(300);
-  await fs.rm(profileDir, {recursive: true, force: true}).catch(() => {});
+  await browserSession?.close().catch(() => {});
 }
 
 const summary = {

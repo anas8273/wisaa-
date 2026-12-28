@@ -19,11 +19,13 @@ import {
   buildCertificateBundleWithManifest, regenerateCertificates, CERTIFICATE_FOOTER_NOTE,
 } from '../cloudflare/published81/wisaa/certificates.mjs';
 
+import { resolveBrowserExecutable } from './lib/wisaa-browser-cdp.mjs';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EVIDENCE = path.join(ROOT, 'docs/wisaa/evidence/documents-20261201');
 const RECEIPT = path.resolve(process.argv[2] || path.join(EVIDENCE, 'receipt.json'));
 const WORD_EXE = 'C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE';
-const CHROME_EXE = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const CHROME_EXE = resolveBrowserExecutable() || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 fs.mkdirSync(EVIDENCE, { recursive: true });
 fs.mkdirSync(path.join(EVIDENCE, 'fixtures'), { recursive: true });
 
@@ -540,8 +542,10 @@ await check('chrome: headless print-to-pdf of certificates.html → 200 pages; p
   if (!pdfjs) throw new Error('pdfjs unavailable');
   if (fs.existsSync(chromePdf)) fs.unlinkSync(chromePdf);
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'wisaa-chrome-'));
-  const res = spawnSync(CHROME_EXE, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profile}`,
-    '--no-pdf-header-footer', `--print-to-pdf=${chromePdf}`, pathToFileURL(htmlPath).href], { encoding: 'utf8', timeout: 240_000 });
+  const chromeArgs = ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+    ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
+    `--user-data-dir=${profile}`, '--no-pdf-header-footer', `--print-to-pdf=${chromePdf}`, pathToFileURL(htmlPath).href];
+  const res = spawnSync(CHROME_EXE, chromeArgs, { encoding: 'utf8', timeout: 240_000 });
   if (res.error) throw new Error('chrome failed: ' + res.error.message);
   assert(fs.existsSync(chromePdf), 'chrome PDF missing; stderr=' + (res.stderr || '').slice(-500));
   artifacts.push({ file: path.relative(ROOT, chromePdf).replace(/\\/g, '/'), bytes: fs.statSync(chromePdf).size });

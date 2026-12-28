@@ -8,10 +8,10 @@ import {spawn} from 'node:child_process';
 import fs from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
+import {openWisaaCdpPage} from './lib/wisaa-browser-cdp.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const outDir = path.join(root, 'docs/wisaa/evidence/browser-e2e-20261201-r3');
-const chrome = process.env.CHROME_BIN || process.env.NAFES_CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function getFreePort() {
@@ -161,29 +161,6 @@ class Cdp {
   close() { try { this.ws.close(); } catch {} }
 }
 
-async function openCdp(port) {
-  const deadline = Date.now() + 20000;
-  while (Date.now() < deadline) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${port}/json/list`);
-      if (res.ok) {
-        const targets = await res.json();
-        const page = targets.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
-        if (page) {
-          const ws = new WebSocket(page.webSocketDebuggerUrl);
-          await new Promise((resolve, reject) => {
-            ws.addEventListener('open', resolve, {once: true});
-            ws.addEventListener('error', reject, {once: true});
-          });
-          return new Cdp(ws);
-        }
-      }
-    } catch {}
-    await sleep(200);
-  }
-  throw new Error('Could not connect to Chrome CDP');
-}
-
 async function waitForServer(origin) {
   const deadline = Date.now() + 25000;
   while (Date.now() < deadline) {
@@ -220,7 +197,7 @@ if (!externalOrigin) {
   server.stderr.on('data', d => { serverLogs += String(d); });
 }
 
-let browser, cdp;
+let browserSession, cdp;
 const steps = [];
 async function step(name, fn) {
   const t0 = Date.now();
@@ -237,17 +214,12 @@ async function step(name, fn) {
 
 try {
   await waitForServer(origin);
-  browser = spawn(chrome, [
-    '--headless=new',
-    '--disable-gpu',
-    '--no-first-run',
-    '--no-default-browser-check',
-    '--hide-scrollbars',
-    `--remote-debugging-port=${cdpPort}`,
-    `--user-data-dir=${profileDir}`,
-    'about:blank',
-  ], {stdio: 'ignore'});
-  cdp = await openCdp(cdpPort);
+  browserSession = await openWisaaCdpPage({
+    profileDir,
+    cdpPort,
+    extraArgs: ['--disable-gpu', '--hide-scrollbars'],
+  });
+  cdp = new Cdp(browserSession.ws);
   await cdp.send('Page.enable');
   await cdp.send('Runtime.enable');
   await cdp.send('Log.enable');
@@ -1784,10 +1756,8 @@ try {
   });
 } finally {
   cdp?.close();
-  try { browser?.kill(); } catch {}
+  await browserSession?.close().catch(() => {});
   try { server?.kill(); } catch {}
-  await sleep(300);
-  await fs.rm(profileDir, {recursive: true, force: true}).catch(() => {});
 }
 
 const summary = {
