@@ -121,7 +121,7 @@
             },
             {
               "id": "ws-s3-chemistry-final-s1-a-q5",
-              "q": "أيّ ممّاتي يُعدّ مثالاً صحيحاً لمحلول منظم (Buffer Solution) يتكون من مزيج متکافئ؟",
+              "q": "أيّ مما يأتي يُعدّ مثالاً صحيحاً لمحلول منظم (Buffer Solution) يتكون من مزيج متكافئ؟",
               "o": [
                 "حمض الهيدروكلوريك وكلوريد الصوديوم",
                 "حمض الأسيتيك وخلات الصوديوم",
@@ -139,7 +139,11 @@
               "unitId": "wsu-v8-s3-chemistry-s1-u1",
               "unitAr": "الوحدة الأولى: الأحماض والقواعد",
               "lessonId": "wsl-v8-s3-chemistry-s1-u1-l5",
-              "bloomRationaleAr": "فهم وتمييز مكونات المحلول المنظم المكون من حمض ضعيف وملحه — مستوى متوسط"
+              "bloomRationaleAr": "فهم وتمييز مكونات المحلول المنظم المكون من حمض ضعيف وملحه — مستوى متوسط",
+              "revision": 2,
+              "previousKeyHash": "4f937d59d0087e8d27ce4361b92c11a9a3d54fc25a88e15acccdcd96f107e183",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
             },
             {
               "id": "ws-s3-chemistry-final-s1-a-q6",

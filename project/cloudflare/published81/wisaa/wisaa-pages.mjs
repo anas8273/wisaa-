@@ -262,7 +262,6 @@ export function renderWisaaGradingPage() {
    ${renderDropzone({
      id: 'omr-file',
      accept: 'image/*',
-     capture: 'environment',
      icon: 'camera',
      title: 'اسحب صورة ورقة الإجابة (PNG / JPG) هنا أو اخترها من جهازك',
      subtitle: 'تأكّد من ظهور علامات الزوايا الأربع بالكامل في الإطار',

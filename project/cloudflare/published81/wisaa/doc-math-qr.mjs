@@ -543,7 +543,7 @@ function rsEncode(data, ecCount) {
   return rem;
 }
 
-// QR Version tables for Error Correction Level M (1..6, supports up to 106 UTF-8 bytes)
+// QR Version tables for Error Correction Level M (1..9, supports up to 180 UTF-8 bytes)
 // [version, size, totalDataBytes, ecPerBlock, numBlocks, alignmentCenters]
 const QR_VERSIONS_M = [
   [1, 21, 16, 10, 1, []],
@@ -552,15 +552,18 @@ const QR_VERSIONS_M = [
   [4, 33, 64, 18, 2, [6, 26]],
   [5, 37, 86, 24, 2, [6, 30]],
   [6, 41, 108, 16, 4, [6, 34]],
+  [7, 45, 124, 18, 4, [6, 22, 38]],
+  [8, 49, 154, 22, 4, [6, 24, 42]],
+  [9, 53, 182, 22, 5, [6, 26, 46]],
 ];
 
 // Format info 15-bit strings for ECC Level M (00) + mask 0..7 (ISO/IEC 18004 Annex C)
 const QR_FORMAT_M = [0x5412, 0x5125, 0x5E7C, 0x5B4B, 0x45F9, 0x40CE, 0x4F97, 0x4AA0];
 
 export function encodeQrMatrix(text) {
-  const raw = new TextEncoder().encode(String(text || '').slice(0, 104));
+  const raw = new TextEncoder().encode(String(text || ''));
   const spec = QR_VERSIONS_M.find(v => raw.length + 2 <= v[2]) || QR_VERSIONS_M[QR_VERSIONS_M.length - 1];
-  const [, size, totalData, ecPerBlock, numBlocks, alignCenters] = spec;
+  const [ver, size, totalData, ecPerBlock, numBlocks, alignCenters] = spec;
   const payload = raw.subarray(0, Math.min(raw.length, totalData - 2));
 
   // Build bit stream: Byte mode (0100) + 8-bit length + bytes + terminator + pad bytes
@@ -584,19 +587,21 @@ export function encodeQrMatrix(text) {
     dataBytes[padIdx++] = padToggle++ % 2 === 0 ? 0xEC : 0x11;
   }
 
-  // Split into equal blocks (all versions 1..6 ECC-M have evenly divisible block sizes!)
-  const blockLen = totalData / numBlocks;
+  // Split into RS blocks (handles equal & 2-group unequal sizes for Versions 1..9 ECC-M)
+  const shortLen = Math.floor(totalData / numBlocks);
+  const shortBlocks = numBlocks - (totalData % numBlocks);
   const dataBlocks = [];
   const ecBlocks = [];
-  for (let b = 0; b < numBlocks; b++) {
-    const blk = dataBytes.subarray(b * blockLen, (b + 1) * blockLen);
+  for (let b = 0, off = 0; b < numBlocks; b++) {
+    const len = shortLen + (b >= shortBlocks ? 1 : 0);
+    const blk = dataBytes.subarray(off, off += len);
     dataBlocks.push(blk);
     ecBlocks.push(rsEncode(blk, ecPerBlock));
   }
 
   // Interleave codewords
   const codewords = [];
-  for (let i = 0; i < blockLen; i++) for (let b = 0; b < numBlocks; b++) codewords.push(dataBlocks[b][i]);
+  for (let i = 0; i <= shortLen; i++) for (let b = 0; b < numBlocks; b++) if (i < dataBlocks[b].length) codewords.push(dataBlocks[b][i]);
   for (let i = 0; i < ecPerBlock; i++) for (let b = 0; b < numBlocks; b++) codewords.push(ecBlocks[b][i]);
 
   // Initialize module grid & function mask
@@ -655,6 +660,16 @@ export function encodeQrMatrix(text) {
   for (let i = 0; i < 8; i++) {
     setFunc(8, size - 1 - i, 0);
     if (i < 7) setFunc(size - 1 - i, 8, 0);
+  }
+  if (ver >= 7) {
+    let rem = ver << 12;
+    for (let i = 5; i >= 0; i--) if (rem & (1 << (i + 12))) rem ^= 0x1F25 << i;
+    const vi = (ver << 12) | rem;
+    for (let i = 0; i < 18; i++) {
+      const dark = (vi >> i) & 1, a = Math.floor(i / 3), b = size - 11 + (i % 3);
+      setFunc(a, b, dark);
+      setFunc(b, a, dark);
+    }
   }
 
   // Place data bits in upward/downward zigzag

@@ -179,11 +179,15 @@
               "bloom": "remember",
               "difficulty": "easy",
               "lessonAr": "التاء المربوطة والتاء المفتوحة",
-              "outcomeAr": "أن يكتب الطالب التتاء المربوطة بشكلها الصحيح.",
+              "outcomeAr": "أن يكتب الطالب التاء المربوطة بشكلها الصحيح.",
               "unitId": "wsu-v8-p4-reading-s1-u1",
               "unitAr": "الوحدة الأولى: صحتي وبيئتي",
               "lessonId": "wsl-v8-p4-reading-s1-u1-l5",
-              "bloomRationaleAr": "استرجاع شكل التتاء المربوطة المتصلة - مستوى سهل."
+              "bloomRationaleAr": "استرجاع شكل التاء المربوطة المتصلة - مستوى سهل.",
+              "revision": 2,
+              "previousKeyHash": "e59e9c7ef78002ceda04ddf2d1325a8057fa36c409c6cb017041d74d36f26a32",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
             },
             {
               "id": "ws-p4-reading-final-s1-a-q8",
@@ -414,7 +418,11 @@
               "unitId": "wsu-v8-p4-reading-s1-u1",
               "unitAr": "الوحدة الأولى: صحتي وبيئتي",
               "lessonId": "wsl-v8-p4-reading-s1-u1-l5",
-              "bloomRationaleAr": "معرفة التتاء المفتوحة وثباتها في النطق - مستوى سهل."
+              "bloomRationaleAr": "معرفة التاء المفتوحة وثباتها في النطق - مستوى سهل.",
+              "revision": 2,
+              "previousKeyHash": "cee824f194467e648b6a5c90ae6b04de6b433ae223fd97d5639b9b3c52403231",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
             },
             {
               "id": "ws-p4-reading-final-s1-b-q8",

@@ -51,7 +51,11 @@
               "unitId": "wsu-v8-p2-reading-s1-u1",
               "unitAr": "الوحدة الأولى: أقاربي",
               "lessonId": "wsl-v8-p2-reading-s1-u1-l1",
-              "bloomRationaleAr": "التمييز بين التتاء المربوطة والهاء آخر الكلمة في النطق — مستوى متوسط"
+              "bloomRationaleAr": "التمييز بين التاء المربوطة والهاء آخر الكلمة في النطق — مستوى متوسط",
+              "revision": 2,
+              "previousKeyHash": "922b128714df1944f221de1a581d97453de6766584b457f04b02fff095587923",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
             },
             {
               "id": "ws-p2-reading-final-s1-a-q2",

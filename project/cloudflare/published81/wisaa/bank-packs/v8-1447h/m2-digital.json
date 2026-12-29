@@ -91,11 +91,15 @@
               "bloom": "understand",
               "difficulty": "easy",
               "lessonAr": "المخططات البيانية",
-              "outcomeAr": "تمثيل البيانات بصریًا لتسهيل مقارنتها",
+              "outcomeAr": "تمثيل البيانات بصريًا لتسهيل مقارنتها",
               "unitId": "wsu-v8-m2-digital-s1-u1",
               "unitAr": "الوحدة الأولى: تحليل البيانات",
               "lessonId": "wsl-v8-m2-digital-s1-u1-l3",
-              "bloomRationaleAr": "اختيار نوع المخطط الأنسب لتمثيل مقارنة بين فئات متعددة عبر الزمن - مستوى سهل"
+              "bloomRationaleAr": "اختيار نوع المخطط الأنسب لتمثيل مقارنة بين فئات متعددة عبر الزمن - مستوى سهل",
+              "revision": 2,
+              "previousKeyHash": "c7a91d1e07ea67cb1e17623f484f6f0307b14b65216970f6ea30ddb50919ce4b",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
             },
             {
               "id": "ws-m2-digital-final-s1-a-q4",
@@ -322,11 +326,15 @@
               "bloom": "understand",
               "difficulty": "easy",
               "lessonAr": "المخططات البيانية",
-              "outcomeAr": "تمثيل البيانات بصریًا لتسهيل مقارنتها",
+              "outcomeAr": "تمثيل البيانات بصريًا لتسهيل مقارنتها",
               "unitId": "wsu-v8-m2-digital-s1-u1",
               "unitAr": "الوحدة الأولى: تحليل البيانات",
               "lessonId": "wsl-v8-m2-digital-s1-u1-l3",
-              "bloomRationaleAr": "تمييز المخطط الدائري كأداة لتمثيل النسب المئوية والجزء من الكل - مستوى سهل"
+              "bloomRationaleAr": "تمييز المخطط الدائري كأداة لتمثيل النسب المئوية والجزء من الكل - مستوى سهل",
+              "revision": 2,
+              "previousKeyHash": "81e9eda52f07418005d85eb39d634a4f55b525d5533a178b024057ed3e92972c",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
             },
             {
               "id": "ws-m2-digital-final-s1-b-q4",

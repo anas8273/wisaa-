@@ -10,6 +10,7 @@ import reviewJs from './review-client.js?raw';
 import {
   MODELS, GRADES, SUBJECTS, EXAM_TYPE_AR, TERM_AR, DEFAULT_SEMESTER_INDEX, semesterInfo,
   fullItem, passageById, itemKind, normImgUrl, sourceLabelFor, normAr,
+  OFFLOADED_V8_KEYS, preloadAllOffloadedPacks, getCachedOffloadedModels,
 } from './catalog-lib.mjs';
 import {matchesMultiTokenArabic} from './wisaa-search-engine.mjs';
 import {sha256Hex} from './wisaa-http.mjs';
@@ -159,11 +160,21 @@ function safeJsonParse(raw) {
   }
 }
 
-// ---------- Memoized Catalog Index (computed directly from catalog-lib MODELS) ----------
+// ---------- Memoized Catalog Index (embedded MODELS + hydrated V8 offloaded packs) ----------
 let REVIEW_INDEX = null;
+let REVIEW_INDEX_EXTRA = -1;
+let OFFLOADED_INFLIGHT = null;
+
+async function ensureReviewPacks(env) {
+  if (getCachedOffloadedModels().length >= OFFLOADED_V8_KEYS.length * 4) return;
+  if (!OFFLOADED_INFLIGHT) OFFLOADED_INFLIGHT = preloadAllOffloadedPacks(env).catch(() => []).finally(() => { OFFLOADED_INFLIGHT = null; });
+  await OFFLOADED_INFLIGHT;
+}
 
 export function getReviewCatalogIndex() {
-  if (REVIEW_INDEX) return REVIEW_INDEX;
+  const extra = getCachedOffloadedModels();
+  if (REVIEW_INDEX && REVIEW_INDEX_EXTRA === extra.length) return REVIEW_INDEX;
+  REVIEW_INDEX_EXTRA = extra.length;
   const itemMeta = new Map();
   const orderedItemIds = [];
   const modelsMeta = [];
@@ -174,7 +185,7 @@ export function getReviewCatalogIndex() {
   const subjectCounts = new Map();
   let generalGradeItems = 0;
 
-  for (const m of MODELS) {
+  for (const m of (extra.length ? [...MODELS, ...extra] : MODELS)) {
     if (!m || !Array.isArray(m.items)) continue;
     const track = m.track || 'nafes';
     if (!trackModelCounts.has(track)) {
@@ -444,6 +455,7 @@ export function buildReviewSummary(reviewsByItem = new Map(), {dbAvailable = tru
 }
 
 export async function computeReviewSummary(env, opts = {}) {
+  await ensureReviewPacks(env);
   const state = await loadReviewStateFromDb(env);
   return buildReviewSummary(state.reviewsByItem, {
     dbAvailable: state.dbAvailable,
@@ -623,6 +635,7 @@ export async function handleApi(request, env, ctx, helpers) {
   // 2. STRICT TEACHER AUTH — FULL QUEUE WITH ANSWER KEYS (c) & EXPLANATIONS (e)
   if (path === '/api/wisaa/review/queue' && method === 'GET') {
     const actor = await requireTeacherRead(helpers, 'قائمة التحكيم ومفاتيح الإجابة');
+    await ensureReviewPacks(env);
     const idx = getReviewCatalogIndex();
     const state = await loadReviewStateFromDb(env);
     const filters = parseFilterParams(url.searchParams);
@@ -738,6 +751,7 @@ export async function handleApi(request, env, ctx, helpers) {
       );
     }
     const body = await readJson(request, 16 * 1024);
+    await ensureReviewPacks(env);
     const idx = getReviewCatalogIndex();
     const check = validateReviewDecision(body, idx);
     if (!check.ok) {
@@ -889,6 +903,7 @@ export async function handleApi(request, env, ctx, helpers) {
   // 4. STRICT TEACHER AUTH — SIGNED SME CERTIFICATION LEDGER JSON EXPORT
   if (path === '/api/wisaa/review/export.json' && method === 'GET') {
     const actor = await requireTeacherRead(helpers, 'تصدير سجل الاعتماد البشري');
+    await ensureReviewPacks(env);
     const idx = getReviewCatalogIndex();
     const state = await loadReviewStateFromDb(env);
     const filters = parseFilterParams(url.searchParams);

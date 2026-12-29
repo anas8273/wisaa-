@@ -714,7 +714,7 @@
             },
             {
               "id": "ws-s1-english-final-s2-a-q9",
-              "q": "Excessive reliance on digital screens and social media platforms can severely disrupt daily sleep patterns and mental health.",
+              "q": "Which term best describes the issue in this statement: \"Excessive reliance on digital screens and social media platforms can severely disrupt daily sleep patterns and mental health\"?",
               "o": [
                 "urban zoning",
                 "solar energy",
@@ -732,7 +732,11 @@
               "unitId": "wsu-v8-s1-english-s2-u4",
               "unitAr": "Unit 4: Causative Verbs, Vocabulary and Critical Reading",
               "lessonId": "wsl-v8-s1-english-s2-u4-l2",
-              "bloomRationaleAr": "استرجاع مصطلحات المفردات المتعلقة بالتكنولوجيا والصحة — مستوى سهل"
+              "bloomRationaleAr": "استرجاع مصطلحات المفردات المتعلقة بالتكنولوجيا والصحة — مستوى سهل",
+              "revision": 2,
+              "previousKeyHash": "0b77de2cca5611315d18ae58dc937e21c56508cbda4bab2b02599f3971d49e81",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
             },
             {
               "id": "ws-s1-english-final-s2-a-q10",

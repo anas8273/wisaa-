@@ -659,9 +659,9 @@ export const OMR_UNREADABLE_WRITTEN_SCORE = 'written_score_unclear';
 export function toStripInput(readResult, { formIdByCode = {}, pageHash = '' } = {}) {
   if (!readResult || readResult.ok !== true) return null;
   let formId;
-  if (readResult.keyBubbleUnclear) formId = '__OMR_KEY_BUBBLE_UNCLEAR__';
-  else if (!readResult.formCode) formId = '__OMR_FORM_CODE_UNREADABLE__';
-  else formId = formIdByCode[readResult.formCode] || `__OMR_FORM_CODE_UNMAPPED_${readResult.formCode}__`;
+  if (readResult.keyBubbleUnclear) formId = 'خانة المفتاح غير واضحة';
+  else if (!readResult.formCode) formId = 'رمز النموذج غير مقروء';
+  else formId = formIdByCode[readResult.formCode] || `نموذج غير مرتبط (${readResult.formCode})`;
   const studentNumber = readResult.studentNumber || null;
   return {
     formId,

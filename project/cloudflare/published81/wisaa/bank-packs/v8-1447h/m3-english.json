@@ -213,7 +213,7 @@
             },
             {
               "id": "ws-m3-english-final-s1-a-q9",
-              "q": "Renewable energy engineers design systems to harness power from the sun and wind.",
+              "q": "In the sentence \"Renewable energy engineers design systems to harness power from the sun and wind,\" what does the word \"harness\" mean?",
               "o": [
                 "Capture",
                 "Release",
@@ -231,7 +231,11 @@
               "unitId": "wsu-v8-m3-english-s1-u4",
               "unitAr": "الوحدة ٤: القراءة المتقدمة والمفردات العلمية",
               "lessonId": "wsl-v8-m3-english-s1-u4-l2",
-              "bloomRationaleAr": "فهم مرادفات المفردات العلمية وتفسير معناها السياقي — مستوى سهل"
+              "bloomRationaleAr": "فهم مرادفات المفردات العلمية وتفسير معناها السياقي — مستوى سهل",
+              "revision": 2,
+              "previousKeyHash": "41cef8fce8f43c094663cf8d497c64fca9c52197a97ed22841ab8f81af44833f",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
             },
             {
               "id": "ws-m3-english-final-s1-a-q10",
@@ -444,7 +448,7 @@
             },
             {
               "id": "ws-m3-english-final-s1-b-q9",
-              "q": "A successful aerospace scientist must maintain high precision when building spacecraft components.",
+              "q": "In the sentence \"A successful aerospace scientist must maintain high precision when building spacecraft components,\" what is the closest synonym to \"precision\"?",
               "o": [
                 "Speed",
                 "Confusion",
@@ -462,7 +466,11 @@
               "unitId": "wsu-v8-m3-english-s1-u4",
               "unitAr": "الوحدة ٤: القراءة المتقدمة والمفردات العلمية",
               "lessonId": "wsl-v8-m3-english-s1-u4-l2",
-              "bloomRationaleAr": "فهم معاني المفردات العلمية المتقدمة وربطها بالدقة — مستوى سهل"
+              "bloomRationaleAr": "فهم معاني المفردات العلمية المتقدمة وربطها بالدقة — مستوى سهل",
+              "revision": 2,
+              "previousKeyHash": "73e714bee71ece7c0367ef2f2a92bb2d75e20b6e95bc2b1902e3da069f264422",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
             },
             {
               "id": "ws-m3-english-final-s1-b-q10",

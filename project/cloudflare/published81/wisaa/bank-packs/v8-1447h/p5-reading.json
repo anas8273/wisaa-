@@ -917,7 +917,7 @@
             },
             {
               "id": "ws-p5-reading-final-s2-b-q7",
-              "q": "الفعل الثلاثي الذي تُكتب ألفه إلى ألف لينة مقصورة (ى) هو:",
+              "q": "الفعل الثلاثي الذي تُكتب ألفه اللينة مقصورةً (ى) هو:",
               "o": [
                 "سَمَا",
                 "علا",
@@ -932,7 +932,7 @@
               "difficulty": "medium",
               "lessonAr": "الألف اللينة في الأسماء والأفعال الثلاثية",
               "outcomeAr": "يرسم الطالب الألف اللينة في الأفعال الثلاثية بدقة.",
-              "revision": 2,
+              "revision": 3,
               "previousKeyHash": "c619bbef27f16552707354ec98e206ffe03ecf53d7a324ae0d34531e22b49bde",
               "humanExpertVerified": false,
               "needsHumanSmeSignoff": true,

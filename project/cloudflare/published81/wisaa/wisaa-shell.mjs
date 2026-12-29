@@ -3,7 +3,7 @@
 // Pure ESM, safe for Cloudflare Worker SSR.
 import {WISAA_BRAND, WISAA_FAVICON_DATA_URI, renderWisaaBrandSvg} from './brand-assets.mjs';
 
-export const ASSET_VER = '20261224b';
+export const ASSET_VER = '20261229a';
 export const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 export const AR_DIGITS = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
@@ -283,7 +283,7 @@ function drawer(active, context = 'teacher') {
     const secItems = STUDENT_SECONDARY_GROUPS[0].items;
     const secOpen = secItems.some(([href]) => href === act);
     return `<div class="wisaa-drawer-backdrop" id="wisaa-drawer-backdrop" hidden></div>
-<aside class="wisaa-drawer" id="wisaa-drawer" aria-label="قائمة الطالب" hidden>
+<aside class="wisaa-drawer" id="wisaa-drawer" role="dialog" aria-modal="true" aria-label="قائمة الطالب" hidden>
  <div class="wisaa-drawer-head">${brandLockup('/wisaa/student', 'dr')}<button type="button" class="wisaa-icon-btn" id="wisaa-drawer-close" aria-label="إغلاق القائمة">${svg('x', 18)}</button></div>
  <a href="/wisaa/learn" class="wisaa-btn-primary wisaa-drawer-cta">${svg('play', 18)} ابدأ التدريب الآن</a>
  <p class="wisaa-drawer-label">مساحتي</p>
@@ -301,7 +301,7 @@ function drawer(active, context = 'teacher') {
   const toolsOpen = DRAWER_SECONDARY_ITEMS.some(([href]) => href === act);
   const moreOpen = DRAWER_EXTRA_LINKS.some(([href]) => href === act);
   return `<div class="wisaa-drawer-backdrop" id="wisaa-drawer-backdrop" hidden></div>
-<aside class="wisaa-drawer" id="wisaa-drawer" aria-label="القائمة" hidden>
+<aside class="wisaa-drawer" id="wisaa-drawer" role="dialog" aria-modal="true" aria-label="القائمة" hidden>
  <div class="wisaa-drawer-head">${brandLockup('/wisaa/home', 'dr')}<button type="button" class="wisaa-icon-btn" id="wisaa-drawer-close" aria-label="إغلاق القائمة">${svg('x', 18)}</button></div>
  <a href="/wisaa/create" class="wisaa-btn-primary wisaa-drawer-cta">${svg('spark', 18)} أنشئ نموذجك</a>
  <div class="wisaa-account-bar wisaa-drawer-account-bar" id="wisaa-drawer-account-bar" aria-live="polite"></div>
@@ -323,14 +323,14 @@ function aiAssistantDrawer(context, page = '') {
       return `<button type="button" class="wisaa-ai-fab" id="wisaa-ai-fab" hidden aria-hidden="true"></button>
 <aside class="wisaa-ai-drawer" id="wisaa-ai-drawer" hidden aria-label="تلميح السؤال">
  <div class="wisaa-ai-drawer-head"><strong>تلميح التدريب</strong><button type="button" class="wisaa-btn wisaa-btn-ghost" id="wisaa-ai-close" aria-label="إغلاق">×</button></div>
- <div class="wisaa-ai-drawer-body" id="wisaa-ai-output"></div>
+ <div class="wisaa-ai-drawer-body" id="wisaa-ai-output" aria-live="polite"></div>
 </aside>`;
     }
     return `<button type="button" class="wisaa-ai-fab" id="wisaa-ai-fab" hidden aria-hidden="true"></button>`;
   }
   return `<aside class="wisaa-ai-drawer" id="wisaa-ai-drawer" hidden aria-label="المساعد">
  <div class="wisaa-ai-drawer-head"><strong>تجهيز مسودات حصة</strong><button type="button" class="wisaa-btn wisaa-btn-ghost" id="wisaa-ai-close" aria-label="إغلاق">×</button></div>
- <div class="wisaa-ai-drawer-body" id="wisaa-ai-output"></div>
+ <div class="wisaa-ai-drawer-body" id="wisaa-ai-output" aria-live="polite"></div>
  <form class="wisaa-ai-form" id="wisaa-ai-form">
   <label>الطلب<input id="wisaa-ai-input" class="wisaa-input" required minlength="5" placeholder="مثال: جهّز نشاط دعم، نسخة إثراء، بطاقة خروج، ومسودة تقرير" data-sample="جهز لهذه المجموعة نشاط دعم، ونسخة إثراء، وبطاقة خروج، ومسودة تقرير"></label>
   <label>المهارة<input id="wisaa-ai-skill" class="wisaa-input" placeholder="مثال: جمع الكسور غير المتشابهة"></label>
@@ -498,7 +498,7 @@ ${hideTopbar ? '' : `<header class="wisaa-header wisaa-app-top">
   <span class="wisaa-top-spacer"></span>
   <div class="wisaa-header-tools">
    <button type="button" class="wisaa-cmd-search" id="wisaa-search-btn" aria-label="بحث" aria-controls="wisaa-gsearch">${svg('search', 15)}<span class="wisaa-cmd-search-lbl">ابحث عن نموذج أو أداة…</span><kbd class="wisaa-kbd" id="wisaa-search-kbd" dir="ltr">Ctrl+K</kbd></button>
-   ${context === 'teacher' ? `<button type="button" class="wisaa-ai-fab wisaa-ai-docked" id="wisaa-ai-fab" aria-controls="wisaa-ai-drawer" aria-expanded="false">${svg('spark', 14)}<span>المساعد</span></button>` : ''}
+   ${context === 'teacher' ? `<button type="button" class="wisaa-ai-fab wisaa-ai-docked" id="wisaa-ai-fab" aria-label="المساعد الذكي" aria-controls="wisaa-ai-drawer" aria-expanded="false">${svg('spark', 14)}<span>المساعد</span></button>` : ''}
    <button type="button" class="wisaa-icon-btn" id="wisaa-reading-toggle" aria-label="قراءة مريحة" aria-expanded="false" aria-controls="wisaa-reading-bar">${svg('text', 17)}</button>
    <button type="button" class="wisaa-icon-btn" id="wisaa-theme-toggle" aria-label="المظهر">${svg('moon', 17)}</button>
    ${isLearner ? `<a href="/wisaa/library" class="wisaa-icon-btn wisaa-account-btn" aria-label="مكتبتي وسجلي">${svg('library', 17)}</a>` : `<a href="/wisaa/login" class="wisaa-icon-btn wisaa-account-btn" aria-label="حسابي — دخول المعلم">${svg('user', 17)}</a>`}

@@ -3020,13 +3020,23 @@ function buildGoogleFormsAppsScript(sheet, opts) {
   out.push("  form.setCollectEmail(true);");
   out.push("  form.setDescription(" + JSON.stringify(desc) + ");");
   out.push("  form.setAcceptingResponses(true);");
+  out.push("  // بعد 30 يونيو 2026 تبدأ النماذج الجديدة غير منشورة افتراضيًا:");
+  out.push("  // form.setPublished(true); // فعّل هذا السطر بعد مراجعة النموذج ومفاتيح الأسئلة النصية");
   out.push("  var skipped = [];");
+  out.push("  var roundedWarnings = [];");
   out.push("");
+
+  var safeComment = function(val) {
+    return String(val == null ? "" : val).replace(/[\r\n\u2028\u2029]+/g, " ").trim();
+  };
 
   var emitItem = function(q, idx, itemPts, varPfx) {
     var t = String((q && q.type) || "mcq");
     var stem = String((q && q.stem) || ("Question " + (idx + 1)));
-    var pInt = Math.max(0, Math.round(Number(itemPts) || 1));
+    var rawPts = Number(itemPts);
+    var hasValidPts = Number.isFinite(rawPts) && rawPts > 0;
+    var pInt = Math.max(0, Math.round(hasValidPts ? rawPts : 1));
+    var isFractional = hasValidPts && Math.abs(rawPts - pInt) > 1e-6;
     var qOpts = Array.isArray(q && q.options) ? q.options : [];
     var v = varPfx + idx;
 
@@ -3037,6 +3047,10 @@ function buildGoogleFormsAppsScript(sheet, opts) {
         emitItem(sq, si, Number(sq && sq.points) || 1, v + "_sub");
       });
       return;
+    }
+    if (isFractional) {
+      out.push("  // تنبيه للمعلم: Google Forms يقبل درجات صحيحة فقط؛ قُرّب وزن السؤال (" + safeComment(q.id || v) + ") من " + rawPts + " إلى " + pInt + ".");
+      out.push("  roundedWarnings.push(" + JSON.stringify((q.id || v) + ": " + rawPts + " -> " + pInt) + ");");
     }
     if (t === "true_false") {
       var tfBool = resolveTfBool(q);
@@ -3068,12 +3082,12 @@ function buildGoogleFormsAppsScript(sheet, opts) {
       return;
     }
     if (t === "short_answer" || t === "fill_blank" || t === "numeric" || t === "counting" || t === "missing_letter") {
-      var helpParts = [];
-      if (q.unit) helpParts.push((isLtr ? "Unit: " : "الوحدة: ") + q.unit);
-      if (q.answerKey != null && q.answerKey !== "") helpParts.push((isLtr ? "Reference key (verify in Quiz): " : "مفتاح مرجعي (للتحقق): ") + String(q.answerKey));
       out.push("  var " + v + " = form.addTextItem();");
       out.push("  " + v + ".setTitle(" + JSON.stringify(stem) + ").setPoints(" + pInt + ").setRequired(true);");
-      if (helpParts.length) out.push("  " + v + ".setHelpText(" + JSON.stringify(helpParts.join(" | ")) + ");");
+      if (q.unit) out.push("  " + v + ".setHelpText(" + JSON.stringify((isLtr ? "Unit: " : "الوحدة: ") + q.unit) + ");");
+      if (q.answerKey != null && q.answerKey !== "") {
+        out.push("  // الإجابة النموذجية للمعلم فقط (أضفها يدويًا في مفتاح الإجابة داخل Google Forms): " + safeComment(q.answerKey));
+      }
       return;
     }
     if (LONG_TYPES.indexOf(t) >= 0) {
@@ -3091,9 +3105,10 @@ function buildGoogleFormsAppsScript(sheet, opts) {
   out.push("");
   out.push("  Logger.log('Edit URL: ' + form.getEditUrl());");
   out.push("  Logger.log('Published/Responder URL: ' + form.getPublishedUrl());");
-  out.push("  Logger.log('Post-June 30, 2026 reminder: publish via UI or REST API setPublishSettings({ publishSettings: { publishState: { isPublished: true, isAcceptingResponses: true } } }).');");
+  out.push("  Logger.log('Post-June 30, 2026 reminder: publish via UI, form.setPublished(true), or REST API setPublishSettings({ publishSettings: { publishState: { isPublished: true, isAcceptingResponses: true } } }).');");
+  out.push("  if (roundedWarnings.length) Logger.log('Rounded fractional points (review manually): ' + roundedWarnings.join(' | '));");
   out.push("  if (skipped.length) Logger.log('Skipped unsupported items: ' + skipped.join(' | '));");
-  out.push("  return { editUrl: form.getEditUrl(), publishedUrl: form.getPublishedUrl(), skipped: skipped };");
+  out.push("  return { editUrl: form.getEditUrl(), publishedUrl: form.getPublishedUrl(), skipped: skipped, roundedWarnings: roundedWarnings };");
   out.push("}");
   return out.join("\n");
 }

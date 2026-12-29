@@ -1,6 +1,6 @@
 {
   "schemaVersion": "wisaa.v8.1447h.manifest.v1",
-  "generatedAt": "2026-12-24T15:04:50.821Z",
+  "generatedAt": "2026-12-29T16:15:00.000Z",
   "edition": "1447",
   "rightsStatus": "original_authored_1447h",
   "humanExpertVerified": false,
@@ -23,9 +23,9 @@
   "keyVectorCollisions": 0,
   "revisionLedger": {
     "file": "revision-ledger.json",
-    "sha256": "b214bd2e540f23dbd4cf1f520d72c8c3820e52ff87495889060e8ab4f0386b10",
-    "bytes": 186218,
-    "revisedItemsCount": 76
+    "sha256": "9a51883527c59fb549b5ba84eaa6e2552adb339f5b7ff4e08d3822dd9790f25b",
+    "bytes": 277207,
+    "revisedItemsCount": 111
   },
   "packs": [
     {
@@ -121,8 +121,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "8efab27960922df829a6e4877acd89d4e76bf874f0ea855351be44784e15b788",
-      "bytes": 70045
+      "sha256": "c413ee7d4b916e01654b54432ae9531235f79fb0a9a19f6a75472a88755021a5",
+      "bytes": 70481
     },
     {
       "key": "m2-english",
@@ -145,8 +145,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "03a53f30166f1072aacfabad292e1b20c9064f8d6e762fe98d705945da2b7093",
-      "bytes": 82388
+      "sha256": "b48be773cdb89ab6309db9674a0d03c33a587dc57da0ed7971fce91483a54785",
+      "bytes": 83186
     },
     {
       "key": "m2-math",
@@ -157,8 +157,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "b3a1bf47a8027db3817f2cca1e150599adbe134cf78a43ce7d13437a9ada7efc",
-      "bytes": 65636
+      "sha256": "d1bfa3c951e3f66f826e531f183891b9464edca3604071586102c9bc339d7345",
+      "bytes": 65854
     },
     {
       "key": "m2-reading",
@@ -181,8 +181,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "11312edba86366f76dd7332699dc61ca115a2332e1146fcfaee6c4bb8918efa2",
-      "bytes": 69754
+      "sha256": "c49aebfb2572c1c81a97dd1d379f14ff169cfd6b0ffedf5e934e215b3ef48bfd",
+      "bytes": 70190
     },
     {
       "key": "m2-social",
@@ -229,8 +229,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "38909f9adb37f7f1cdcc734e77386b9048fc03ed8a60be02ad0a8446bc81c2de",
-      "bytes": 56875
+      "sha256": "c55c322fd94f72ac7321889a871871cd0ac18a7f6310615428fc118274d2818e",
+      "bytes": 57434
     },
     {
       "key": "m3-islamic",
@@ -241,8 +241,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "9f5de4c044b10ce5228a7ec92091ed93524d8652fe7f6f121f924a0ba0814065",
-      "bytes": 76549
+      "sha256": "3366d26e9a2003eb7df1b7c6f3ff5c3fc81fa75e2b0aa83be8cb9bab0fe7197a",
+      "bytes": 76791
     },
     {
       "key": "m3-reading",
@@ -253,8 +253,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "1026a99a401a9ec27181078d51a09a2813d1ad1b0e216a0c0b228338223b8fad",
-      "bytes": 72646
+      "sha256": "1f8bdc39c318ab552be0ece13d8883935868a31f75e1961d041c9055ce3479eb",
+      "bytes": 72915
     },
     {
       "key": "m3-science",
@@ -301,8 +301,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "5ce4ee79fd3cd1a42042df8cf71e085879feb749a4ef7aa31187721c76e0a282",
-      "bytes": 66172
+      "sha256": "f3d51a9acf4765cf602511eefdff993c1c2cc45a17bd08497b8c5193689554db",
+      "bytes": 66390
     },
     {
       "key": "p1-math",
@@ -325,8 +325,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "edb89c6ae6e71361b3164193adf000fbc27a4a3453a0a6994ab66bc1e4441db2",
-      "bytes": 55786
+      "sha256": "58a22c4ef8f94adf24e7244733b185f7e9e34d736b99d9a60a64968d488538de",
+      "bytes": 55958
     },
     {
       "key": "p1-science",
@@ -373,8 +373,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "12597bcf5973cb23ef77fefa2b5891efec0b171407d14447641c37c6eda84378",
-      "bytes": 65296
+      "sha256": "3c4e176541cae2f53eeaca5958215249da552d54ef2c7791446af3fc4b9c90bc",
+      "bytes": 65518
     },
     {
       "key": "p2-reading",
@@ -385,8 +385,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "111a984ffc39b220a1524fa9a8ac3be880efad09e2e8d509dbfad129af58761e",
-      "bytes": 62126
+      "sha256": "0b2009c3497b5bc55088b11a4e31dd132c12e6800e3af329f3154091480e001f",
+      "bytes": 62342
     },
     {
       "key": "p2-science",
@@ -433,8 +433,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "6cd745b1beabf83771727f25facebbc38c0c30ca2aa71f5ac695df11da34e389",
-      "bytes": 60404
+      "sha256": "4e51bbd93112b7e1e0bf817f5a865297992fda771f0e0f5d8f513aa96a65f600",
+      "bytes": 60622
     },
     {
       "key": "p3-reading",
@@ -445,8 +445,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "11e7dde4b8f293091ea8b7d10d5ccb23bd2e5ce8b8e43542ffa51ee35727f83f",
-      "bytes": 66819
+      "sha256": "6a5506ac501ce63ee039968981b3a5d7b575efbfc9c5fa1b78e089712628fd35",
+      "bytes": 67033
     },
     {
       "key": "p3-science",
@@ -481,8 +481,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "f16ec51771bbbc2795e7fd1d1c8421ea508c144ff4a27d7a79284266d999405b",
-      "bytes": 52026
+      "sha256": "aa5046e856bd67313de53312f4536418f97530afa3f0a831fa98cfa7bb9bb425",
+      "bytes": 52049
     },
     {
       "key": "p4-islamic",
@@ -493,8 +493,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "4f362cb86db54be67833fd6d91dea5d58c087cc216450ffc836f20db27d9ac88",
-      "bytes": 70094
+      "sha256": "51e490fefda96dcf0d75990165fc9235cde228f4440e07bf808e356c17c32c3c",
+      "bytes": 70308
     },
     {
       "key": "p4-math",
@@ -517,8 +517,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "e9a7b217971e59f3294aedbdd443416a4a2560d1363354d2d146b66e454da0d9",
-      "bytes": 62400
+      "sha256": "1239263ab34c4d8655c3d008a498290182828e22884b4f0a32a5b81974d736ef",
+      "bytes": 62830
     },
     {
       "key": "p4-science",
@@ -589,8 +589,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "db34b323ecffdd0389e8ac72e411bd2a335642d68aa6f1c0c6ec9b296189289a",
-      "bytes": 67951
+      "sha256": "dca75cf66ea5b9c4c805ddd94ab469d753229431ddfe5a6a4fb2ff50ee4676a3",
+      "bytes": 67943
     },
     {
       "key": "p5-social",
@@ -601,8 +601,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "4088f3e2af872da84d33d4fa6624acbc75e1966c238f2bc9174c8ed8908635f4",
-      "bytes": 74771
+      "sha256": "70480717641ea6cd0820dfaed961e9ff4ffa486461bf7d87951670848dacb220",
+      "bytes": 74989
     },
     {
       "key": "p6-digital",
@@ -637,8 +637,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "f084be6ee5de8b4658b3a3e590517e20680638aa8b3819070162a272760655d7",
-      "bytes": 76219
+      "sha256": "96066608c4910a16b3739bc61f1e120f4dd141eab29898d19e65316bd628c665",
+      "bytes": 76435
     },
     {
       "key": "p6-math",
@@ -709,8 +709,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "7dd17632994ef3ea560bceed137847dcc05d98cd3bae0d09c539f239b7f9233d",
-      "bytes": 68482
+      "sha256": "e86fd50c9901a8958088d0abe003489f48dd2277ff5d50b6a8bced93690a890d",
+      "bytes": 68484
     },
     {
       "key": "s1-critical",
@@ -721,8 +721,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "8f2db50a8d8e983df0020fe9460a24904a1efbd7c668d6e3a2fc8fc8cb131129",
-      "bytes": 78302
+      "sha256": "28206951abdc56687c619a06235e91793c664034f986f9ca5be7a5b3fa9bec18",
+      "bytes": 78520
     },
     {
       "key": "s1-digital",
@@ -733,8 +733,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "201c7497be7657ea747e9457cdaa7db028c336a330f7aa7b18398fafe397f8f7",
-      "bytes": 70060
+      "sha256": "b5391c07626d265b2eb2379264a19c258ff8b27aaa8f9857f4283c3b711a7a8e",
+      "bytes": 70496
     },
     {
       "key": "s1-english",
@@ -745,8 +745,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "954446caccfff57e3963f8581dfde04bebcb12412c5a7852085be06463993ed4",
-      "bytes": 55758
+      "sha256": "5cb12a8c74a08ae6c4b98ed55c16ec4ccb297ef929a11a00d16bd6c9d5ff0ddc",
+      "bytes": 56035
     },
     {
       "key": "s1-islamic",
@@ -757,8 +757,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "f54f19f8bc5a3e7868b47260b8b554075e5a58cd5e04e5463cb7a7e9dfc73b4c",
-      "bytes": 80633
+      "sha256": "50ac450ff6a3fb8562ec434eb28d728f400609cf36f52cc91663631d79ed0fc1",
+      "bytes": 81077
     },
     {
       "key": "s1-math",
@@ -781,8 +781,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "c99c935e6e7d8b46cf101ac932432e18ecaca71cf1854e2418f62af500cdd9c4",
-      "bytes": 68700
+      "sha256": "16308e1b5fbc1dec21309f7b353824fa09af6323cb4b14157fddefd63e1889dd",
+      "bytes": 69133
     },
     {
       "key": "s1-reading",
@@ -853,8 +853,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "051a793d0b9d296a8c545b5ff29551e105000f35f9d5917382b215894db9a84d",
-      "bytes": 56335
+      "sha256": "07abd9ca475277524cf6da5d14d0d656ec9bf87f41f31d24832c484c34dea940",
+      "bytes": 56907
     },
     {
       "key": "s2-islamic",
@@ -865,8 +865,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "dde8fc17c8df83b01cadd4e102ad45be38743a6f5f6ede27ffd8c87ce21cdd5f",
-      "bytes": 80318
+      "sha256": "289a17cbb10a7bc580c85d4f3bef63f677e257c2b6d3d1caa20f1050eec9c655",
+      "bytes": 80536
     },
     {
       "key": "s2-math",
@@ -889,8 +889,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "f415ede79044e2f130da80ac2ce538057efd3101346033e25cd86482b9d81143",
-      "bytes": 73456
+      "sha256": "7432e506acc2813896c7bdfa01ed2c2476c0e33a1536466748e18acbc1ef0b77",
+      "bytes": 73674
     },
     {
       "key": "s2-reading",
@@ -901,8 +901,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "cafc178176a4afd23a0be58f1b59215b9b9386a341a21634623657cb53862d0e",
-      "bytes": 78745
+      "sha256": "ee475324075bfbfe9ff303a7f55bc4ea89b3850dee9e41d62b3984079106d16f",
+      "bytes": 78807
     },
     {
       "key": "s3-biology",
@@ -937,8 +937,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "ecd51698e7e080ad366a928ce2f2179475bf3a7ae8ff804fab2cab201a38598b",
-      "bytes": 72140
+      "sha256": "277f7e4589237730c4b1242012a20575ba710362587e9714485e7c7fc9179e12",
+      "bytes": 72361
     },
     {
       "key": "s3-digital",

@@ -673,7 +673,7 @@
               "o": [
                 "عشر الثروة النقدية المدخرة طوال العام",
                 "أوقية من الذهب الخالص المصفى للتعامل",
-                "صاع من طعام كالبر أو الشعير أو التتمر",
+                "صاع من طعام كالبر أو الشعير أو التمر",
                 "دينار فضي واحد يوزع على المحتاجين"
               ],
               "c": 2,
@@ -687,7 +687,11 @@
               "unitId": "wsu-v8-p6-islamic-s2-u3",
               "unitAr": "الوحدة الثالثة: أحكام الصيام وزكاة الفطر",
               "lessonId": "wsl-v8-p6-islamic-s2-u3-l2",
-              "bloomRationaleAr": "استرجاع مقدار زكاة الفطر الشرعي الثابت عن النبي ﷺ."
+              "bloomRationaleAr": "استرجاع مقدار زكاة الفطر الشرعي الثابت عن النبي ﷺ.",
+              "revision": 2,
+              "previousKeyHash": "114c069fd6a3b97ec9411fa6724bdb5dea144b1dc6395700606c0bebd66e5776",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
             },
             {
               "id": "ws-p6-islamic-final-s2-a-q8",
