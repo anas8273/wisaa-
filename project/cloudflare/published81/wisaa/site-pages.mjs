@@ -10,6 +10,7 @@
 // Pure ESM, safe for Cloudflare Worker SSR. Every dynamic value is escaped with esc().
 import {appLayout, brandLockup, esc, svg, ico, breadcrumbs, banner, AR_DIGITS, WISAA_CONTACT, TOOLS_NAV} from './wisaa-shell.mjs';
 import {QUESTION_TYPES} from './content-engine.mjs';
+import {DIRECT_GENERATION_TYPES, AUTHORING_EDITOR_TYPES} from './question-plan.mjs';
 import {OMR_MAX_QUESTIONS} from './omr-sheet.mjs';
 import {MODELS as CATALOG_MODELS} from './catalog-lib.mjs';
 
@@ -80,8 +81,8 @@ const CORE_TOOL_META = {
   },
   '/wisaa/studio': {
     tone: 'teal',
-    desc: `أنشئ الاختبارات بـ ${AR_DIGITS(QUESTION_TYPES.length)} نوع سؤال، وابنِ حتى ٤ نماذج مرتّبة، وصدّرها ملف Word قابلًا للتعديل أو احفظها في بنكك الدائم.`,
-    tags: [`${AR_DIGITS(QUESTION_TYPES.length)} نوع سؤال`, 'Word (.docx)', 'نماذج متعددة'],
+    desc: `ابدأ بتوليد ${AR_DIGITS(DIRECT_GENERATION_TYPES.length)} أنواع أو بالمحرر المنظّم لـ ${AR_DIGITS(AUTHORING_EDITOR_TYPES.length)} أنواع، واستورد بنى أخرى حسب دعمها. راجع الأسئلة ثم أنشئ ترتيبات الورقة وصدّر Word أو احفظها.`,
+    tags: [`${AR_DIGITS(DIRECT_GENERATION_TYPES.length)} أنواع للتوليد`, 'Word (.docx)', 'نماذج متعددة'],
     cta: 'افتح الاستوديو',
   },
   '/wisaa/grading': {
@@ -113,6 +114,12 @@ const CORE_TOOL_META = {
     desc: 'إدارة مساحة المدرسة، أدوار المعلمين والمدير، دورة العام الدراسي، ومراجعة التقارير والخطط لاعتمادها داخليًا.',
     tags: ['عضويات المدرسة', 'اعتماد داخلي', 'تدوير العام'],
     cta: 'افتح بوابة المدرسة',
+  },
+  '/wisaa/sources': {
+    tone: 'teal',
+    desc: 'احفظ النصوص التي يحق لك استخدامها، وراجع كل إصدار، ثم اختر مقتطفًا موثّقًا لبناء أسئلة اختبارك.',
+    tags: ['مراجعك الخاصة', 'إصدارات ومراجعة', 'مقتطفات موثّقة'],
+    cta: 'افتح مراجعي',
   },
   '/wisaa/admin': {
     tone: 'amber',
@@ -296,7 +303,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
  <div class="sp-plans-3">
   <article class="sp-tier sp-tier--free">
    <div class="sp-tier-top">
-    <span class="sp-tier-idx">٠١ · للأفراد والبدء الفوري</span>
+    <span class="sp-tier-idx">٠١ — للأفراد والبدء الفوري</span>
     <h2>المجاني الآن</h2>
     <p class="sp-tier-sub">متاح مباشرة دون بطاقة أو اشتراك للاستخدام اليومي الأساسي.</p>
    </div>
@@ -309,7 +316,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
     <div><b>${N(L.free.maxCertBatch)}</b><span>شهادة / دفعة</span></div>
    </div>
    <ul class="sp-plan-list">
-    ${check(`إنشاء الاختبارات (${AR_DIGITS(QUESTION_TYPES.length)} نوع سؤال) وتصدير Word و PDF`)}
+    ${check(`إنشاء الاختبارات وتصدير Word و PDF؛ ${AR_DIGITS(DIRECT_GENERATION_TYPES.length)} أنواع في التوليد المباشر`)}
     ${check(`ورقة التظليل (OMR) حتى ${AR_DIGITS(OMR_MAX_QUESTIONS)} سؤالًا`)}
     ${check(`${AR_DIGITS(CATALOG_MODELS.length)} نموذجًا في المنهج ومسارات قياس`)}
     ${check('قراءة وتصدير أعمالك المحفوظة دائمًا')}
@@ -320,7 +327,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
   <article class="sp-tier sp-tier--featured">
    <div class="sp-tier-top">
     <div class="sp-tier-head-row">
-     <span class="sp-tier-idx">٠٢ · مساحة المعلم الشخصية</span>
+     <span class="sp-tier-idx">٠٢ — مساحة المعلم الشخصية</span>
      <span class="sp-tier-tag sp-tier-tag--emerald">الأكثر ملاءمة للمعلم</span>
     </div>
     <h2>باقة المعلم</h2>
@@ -346,7 +353,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
   <article class="sp-tier sp-tier--school">
    <div class="sp-tier-top">
     <div class="sp-tier-head-row">
-     <span class="sp-tier-idx">٠٣ · للإدارة والهيئة التعليمية</span>
+     <span class="sp-tier-idx">٠٣ — للإدارة والهيئة التعليمية</span>
      <span class="sp-tier-tag sp-tier-tag--ochre">للمدارس والمجمّعات</span>
     </div>
     <h2>باقة المدرسة</h2>
@@ -410,7 +417,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
      <td data-label="باقة المدرسة">${yes('متاح')}</td>
     </tr>
     <tr>
-     <td>إنشاء الاختبارات (${N(QUESTION_TYPES.length)} نوع سؤال) والنماذج المتعددة (أ، ب، ج، د)</td>
+     <td>إنشاء الاختبارات (${N(DIRECT_GENERATION_TYPES.length)} أنواع للتوليد و${N(AUTHORING_EDITOR_TYPES.length)} في المحرر المنظّم) وترتيبات الورقة (أ، ب، ج، د)</td>
      <td data-label="المجاني">${yes('متاح')}</td>
      <td data-label="باقة المعلم">${yes('متاح')}</td>
      <td data-label="باقة المدرسة">${yes('متاح')}</td>
@@ -482,8 +489,8 @@ export function renderAboutPage() {
     {
       icon: 'spark',
       tone: 'soft-teal',
-      title: 'إعداد الاختبارات بـ ٢٥ نوع سؤال',
-      desc: 'موجّهات منظمة لأي مساعد ذكي، فحص ومعاينة سؤالًا سؤالًا، بناء نماذج متعددة مرتّبة، وتصدير ملف Word قابل للتعديل مع نموذج الإجابة.',
+      title: 'إعداد الاختبارات والتحرير حسب نوع السؤال',
+      desc: `التوليد المباشر يدعم ${AR_DIGITS(DIRECT_GENERATION_TYPES.length)} أنواع، والمحرر المنظّم يتيح ${AR_DIGITS(AUTHORING_EDITOR_TYPES.length)} أنواع. يسجل تعريف المحتوى ${AR_DIGITS(QUESTION_TYPES.length)} نوعًا تختلف إمكانات استيرادها وطباعتها وتصحيحها؛ تُراجع الأسئلة ومفاتيحها قبل تصدير Word أو المشاركة.`,
     },
     {
       icon: 'camera',

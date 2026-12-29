@@ -129,7 +129,8 @@
 }
 
 .rv-btn-sm {
-  min-block-size: 38px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
   padding: 6px 13px;
   font-size: .85rem;
   border-radius: 11px;
@@ -598,11 +599,16 @@ html[data-theme="dark"] .rv-rubric-num {
 }
 
 .rv-preset-chip {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--w-line);
   background: var(--w-soft);
   color: var(--w-ink2);
   border-radius: 999px;
-  padding: 5px 12px;
+  padding: 6px 13px;
   font: inherit;
   font-size: .8rem;
   font-weight: 800;
@@ -1635,4 +1641,130 @@ html[data-theme="dark"] .rv-figure-box figcaption { color: #1e293b; }
 
 @media (prefers-reduced-motion: reduce) {
   .rv-page * { transition: none !important; animation: none !important; }
+}
+
+/* ---------- V7-Final: Honest EXT-03 Progress Bar, Signer Identity & Per-Item Rating ---------- */
+.rv-honest-progress-card {
+  gap: 10px;
+  border-inline-start: 4px solid #047857;
+}
+.rv-hp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rv-hp-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+.rv-hp-headline {
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--w-ink);
+}
+.rv-hp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: .76rem;
+  font-weight: 900;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+}
+.rv-hp-pct {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #065f46;
+  font-variant-numeric: tabular-nums;
+}
+.rv-hp-bar {
+  display: flex;
+  inline-size: 100%;
+  block-size: 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--w-line) 75%, var(--w-card));
+  overflow: hidden;
+}
+.rv-hp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--w-mute);
+}
+.rv-signer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.rv-rating-wrap {
+  display: grid;
+  gap: 8px;
+}
+.rv-rating-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rv-rating-btn {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--w-line);
+  background: var(--w-soft);
+  color: var(--w-ink);
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s, color .15s;
+}
+.rv-rating-btn:hover {
+  border-color: var(--w-teal);
+  background: var(--w-card);
+}
+.rv-rating-btn.is-active {
+  background: #065f46;
+  border-color: #065f46;
+  color: #ffffff;
+}
+html[data-theme="dark"] .rv-honest-progress-card {
+  border-inline-start-color: #34d399;
+}
+html[data-theme="dark"] .rv-hp-badge {
+  background: rgba(16, 185, 129, 0.18);
+  color: #d1fae5;
+  border-color: rgba(52, 211, 153, 0.48);
+}
+html[data-theme="dark"] .rv-hp-pct {
+  color: #6ee7b7;
+}
+html[data-theme="dark"] .rv-rating-btn {
+  background: var(--wisaa-surface-elevated, #1e293b);
+  border-color: var(--wisaa-border, rgba(148, 163, 184, .22));
+  color: #f8fafc;
+}
+html[data-theme="dark"] .rv-rating-btn.is-active {
+  background: #34d399;
+  border-color: #34d399;
+  color: #052e16;
+}
+@media (max-width: 640px) {
+  .rv-signer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rv-btn-sm,
+  .rv-preset-chip {
+    min-block-size: 44px;
+  }
 }

@@ -1,3 +1,5 @@
+import {syntheticInterventionPayload} from './wisaa-synthetic-intervention-fixture.mjs';
+import {wisaaCurrentStatements} from './generate-review81-schema.mjs';
 // Phase-4 Comprehensive Verification Suite against the real built Worker + Miniflare D1.
 // Proves every gap raised by the R01-R46 audit:
 //   P4-01 (R22 + Audit #4): 30 submissions (1 graded + 29 pending -> partial warning -> grade remaining 29 -> edit grade -> approved v1 snapshot stays immutable while impact_flagged=1 -> refresh computed & approve v2 correction!)
@@ -17,7 +19,7 @@ import zlib from 'node:zlib';
 import {Miniflare} from 'miniflare';
 import {encodeCardMatrix, rotateMatrixCW, decodeClassroomCardPng} from '../cloudflare/published81/wisaa/classroom-cards.mjs';
 import {buildArabicDocx} from '../cloudflare/published81/wisaa/docx-export.mjs';
-import {WISAA_TRACKS, QUESTION_TYPES} from '../cloudflare/published81/wisaa/content-engine.mjs';
+import {WISAA_TRACKS, QUESTION_TYPES, validateQuestionRecord} from '../cloudflare/published81/wisaa/content-engine.mjs';
 import {CURRICULUM_BOOKS} from '../cloudflare/published81/wisaa/language-lab-data.mjs';
 import {QUESTION_TYPE_SAMPLES} from '../cloudflare/published81/wisaa/question-samples.mjs';
 import {buildCertificatesDocx, validateCertificateBatch} from '../cloudflare/published81/wisaa/certificates.mjs';
@@ -99,7 +101,7 @@ function makeOversizedHeaderPng(w, h) {
 }
 
 const mf = new Miniflare({
-  modules: true, script: workerCode, compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'],
+  modules: [{type:'ESModule',path:'worker.js',contents:workerCode}], compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'],
   cf: false, telemetry: {enabled: false}, d1Databases: {DB: 'wisaa-phase4-d1'}, d1Persist: false,
   outboundService: async () => new Response('no outbound', {status: 503}),
   serviceBindings: {ASSETS: async () => new Response('missing', {status: 404})},
@@ -115,6 +117,7 @@ for (const type of ['table', 'index', 'trigger']) for (const row of meta.filter(
 for (const f of ['public82-content.sql', 'plans-schema.sql', 'school-readiness.sql', 'school-portfolio.sql', 'wisaa/wisaa-schema.sql', 'wisaa/wisaa-schema-v2.sql', 'wisaa/wisaa-schema-v3.sql']) {
   await applySql(await fs.readFile(path.join(root, 'cloudflare/published81', f), 'utf8'));
 }
+for (const sql of await wisaaCurrentStatements()) await db.prepare(sql).run();
 
 async function req(p, {method = 'GET', data, session, cookie, headers = {}} = {}) {
   const ck = [session?.cookie, cookie].filter(Boolean).join('; ');
@@ -137,6 +140,13 @@ async function teacher(label, {email} = {}) {
   await db.prepare('INSERT INTO classroom_sessions VALUES(?,?,?,?)').bind(sha(token), id, csrf, now + 30 * day).run();
   await db.prepare('INSERT INTO classroom_access VALUES(?,?,?,?)').bind(mail, now + 30 * day, id, now).run();
   return {id, email: mail, cookie: '__Host-nafs_teacher=' + token, csrf};
+}
+async function startStudent(code, identity) {
+  const started = await req(`/api/wisaa/assessments/join/${code}/start`, {method: 'POST', data: identity});
+  assert.equal(started.status, 200, JSON.stringify(started.body));
+  const cookie = started.headers.getSetCookie().find(c => c.startsWith(`__Secure-wisaa_exam_${code}=`))?.split(';')[0];
+  assert.ok(cookie, 'student start must issue a scoped session cookie');
+  return {...started, cookie};
 }
 
 const results = [];
@@ -164,6 +174,18 @@ try {
   const DIRS = {...DIR, school: schoolId};
   const T1S = {...T1, school: schoolId};
   const T2S = {...T2, school: schoolId};
+  // Exercise both denial and explicit school entitlement on an isolated fixture.
+  const beforeGrant = await req('/api/wisaa/entitlements', {session: DIRS});
+  assert.equal(beforeGrant.body.entitlements.tier, 'teacher');
+  assert.equal(beforeGrant.body.entitlements.canSchoolApprove, false);
+  const grantTime = Date.now();
+  await db.prepare("INSERT INTO classroom_plans (scope_type, scope_id, starts_at, expires_at, seats, revision, cancel_at) VALUES ('school', ?, ?, ?, 30, 1, NULL)")
+    .bind(schoolId, grantTime - day, grantTime + 30 * day).run();
+  const afterGrant = await req('/api/wisaa/entitlements', {session: DIRS});
+  assert.equal(afterGrant.body.entitlements.tier, 'school');
+  assert.equal(afterGrant.body.entitlements.canSchoolApprove, true);
+  console.log('PLAN', JSON.stringify([beforeGrant, afterGrant].map(({body}) => [body.entitlements.tier, body.entitlements.canSchoolApprove])));
+
 
   // ---------- P4-01: Audit #4 + R22 (30 submissions: 1 graded + 29 pending -> partial warning -> grade 29 -> edit grade -> approved v1 immutable + impact_flagged -> v2 correction!) ----------
   await check('P4-01 (R22/Audit#4) 30-submission partial sample (1/30) -> approved v1 immutable -> grade remaining 29 & regrade -> impact_flagged -> v2 correction', async () => {
@@ -183,8 +205,9 @@ try {
     // Submit 30 students (all have pending manual essay!)
     const subIds = [];
     for (let i = 1; i <= 30; i++) {
+      const student = await startStudent(code, {studentName: `طالب صف ${i}`, studentRef: `S-${i}`});
       const s = await req(`/api/wisaa/assessments/join/${code}/submit`, {
-        method: 'POST', data: {studentName: `طالب صف ${i}`, studentRef: `S-${i}`, answers: {q1: i <= 20 ? 'a' : 'b', q2: `شرح الطالب رقم ${i}`}},
+        method: 'POST', cookie: student.cookie, data: {studentName: `طالب صف ${i}`, studentRef: `S-${i}`, answers: {q1: i <= 20 ? 'a' : 'b', q2: `شرح الطالب رقم ${i}`}},
       });
       assert.equal(s.status, 201);
       subIds.push(s.body.submissionId);
@@ -208,7 +231,7 @@ try {
     assert.ok(listPartial.body.partialSampleWarningAr.includes('1 تسليمًا مصححًا فقط من أصل 30'));
 
     // Create report from partial 1/30 snapshot, submit & director-approve v1!
-    const bundle1 = await req('/api/wisaa/analytics/connect-intervention', {method: 'POST', session: T1S, data: listPartial.body.interventionPayload});
+    const bundle1 = await req('/api/wisaa/analytics/connect-intervention', {method: 'POST', session: T1S, data: {...listPartial.body.interventionPayload, operationId: 'p4_partial_1'}});
     assert.equal(bundle1.status, 201);
     const repId = bundle1.body.report.id;
     assert.ok(bundle1.body.report.sections[0].body.includes('تنبيه عينة جزئية'));
@@ -282,8 +305,9 @@ try {
     const asmId = asm.body.assessment.id, code = asm.body.assessment.shareCode;
 
     // Student answers 'a' (الرياض) -> initially gets 0 on MCQ because key was wrongly 'b'; teacher manually grades essay = 3/4!
+    const student = await startStudent(code, {studentName: 'فهد'});
     const sub = await req(`/api/wisaa/assessments/join/${code}/submit`, {
-      method: 'POST', data: {studentName: 'فهد', answers: {[oldQid]: 'a', [essayQid]: 'سبب أول وثانٍ واضحان'}},
+      method: 'POST', cookie: student.cookie, data: {studentName: 'فهد', answers: {[oldQid]: 'a', [essayQid]: 'سبب أول وثانٍ واضحان'}},
     });
     assert.equal(sub.status, 201);
     const gManual = await req(`/api/wisaa/assessments/${asmId}/submissions/${sub.body.submissionId}/grade`, {
@@ -294,7 +318,7 @@ try {
 
     // Create linked report before rekey
     const subsBefore = await req(`/api/wisaa/assessments/${asmId}/submissions`, {session: T1S});
-    const rep = await req('/api/wisaa/analytics/connect-intervention', {method: 'POST', session: T1S, data: subsBefore.body.interventionPayload});
+    const rep = await req('/api/wisaa/analytics/connect-intervention', {method: 'POST', session: T1S, data: {...subsBefore.body.interventionPayload, operationId: 'p4_rekey_1'}});
     const repId = rep.body.report.id;
 
     // Version bank question -> oldQid becomes deprecated and blocked from new assessments, re-versioning, or in-place editing (M-04)!
@@ -304,7 +328,44 @@ try {
     assert.equal(v2.status, 201);
     assert.equal(v2.body.deprecatedId, oldQid);
     assert.equal(v2.body.question.version, 2);
+    assert.equal(v2.body.question.answerKey, 'a');
+    assert.equal(v2.body.question.correctOptionId, 'a');
+    assert.equal(v2.body.question.correctIndex, 0, 'a changed key must replace inherited normalized aliases');
     assert.ok(v2.body.referencingAssessments.some(a => a.id === asmId));
+
+    // Explicit contradictory keys remain invalid; only inherited aliases are replaced.
+    const activeVersionId = v2.body.question.id;
+    const conflict = await req(`/api/wisaa/bank/questions/${activeVersionId}/version`, {
+      method: 'POST', session: T1S, data: {answerKey: 'a', correctIndex: 1},
+    });
+    assert.equal(conflict.status, 422);
+    assert.equal(conflict.body.error, 'invalid_question');
+
+    // A database failure after the insert must roll back both changes in the D1 batch.
+    assert.match(activeVersionId, /^[a-zA-Z0-9_-]+$/);
+    await db.prepare(`CREATE TRIGGER phase1_version_fault BEFORE UPDATE ON wisaa_bank_questions
+      WHEN OLD.id='${activeVersionId}' AND NEW.review_status='deprecated'
+      BEGIN SELECT RAISE(ABORT, 'phase1 simulated version failure'); END`).run();
+    try {
+      const failed = await req(`/api/wisaa/bank/questions/${activeVersionId}/version`, {method: 'POST', session: T1S, data: {answerKey: 'b'}});
+      assert.equal(failed.status, 503, 'a D1 transaction failure must be reported as storage unavailable');
+      assert.equal(failed.body.error, 'storage_unavailable');
+    } finally {
+      await db.prepare('DROP TRIGGER phase1_version_fault').run();
+    }
+    assert.notEqual((await db.prepare('SELECT review_status FROM wisaa_bank_questions WHERE id=?').bind(activeVersionId).first()).review_status, 'deprecated');
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM wisaa_bank_questions WHERE json_extract(payload_json,'$.previousVersionId')=?").bind(activeVersionId).first()).n, 0, 'failed version batch must leave no orphan replacement');
+
+    // Reordering alternatives preserves the answer ID and recomputes its position.
+    // Concurrent callers must create exactly one replacement.
+    const reordered = {options: [{id: 'b', text: 'جدة'}, {id: 'a', text: 'الرياض'}]};
+    const competingVersions = await Promise.all([0, 1].map(() => req(`/api/wisaa/bank/questions/${activeVersionId}/version`, {method: 'POST', session: T1S, data: reordered})));
+    assert.deepEqual(competingVersions.map(result => result.status).sort(), [201, 409]);
+    const v3 = competingVersions.find(result => result.status === 201).body.question;
+    assert.equal(v3.answerKey, 'a');
+    assert.equal(v3.correctOptionId, 'a');
+    assert.equal(v3.correctIndex, 1);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM wisaa_bank_questions WHERE json_extract(payload_json,'$.previousVersionId')=?").bind(activeVersionId).first()).n, 1);
     assert.equal((await req(`/api/wisaa/bank/questions/${oldQid}/version`, {method: 'POST', session: T1S, data: {answerKey: 'a', reason: 'محاولة تكرار'}})).status, 409);
     assert.equal((await req('/api/wisaa/bank/questions', {method: 'POST', session: T1S, data: {id: oldQid, type: 'mcq', stem: 'محاولة إحياء', options: [{id: 'a', text: '1'}, {id: 'b', text: '2'}], answerKey: 'a'}})).status, 409);
     const blockedAsm = await req('/api/wisaa/assessments', {
@@ -345,6 +406,28 @@ try {
     assert.ok(rekey.body.impactedReportIds.includes(repId));
     const repCheck = await req(`/api/wisaa/reports/${repId}`, {session: T1S});
     assert.equal(repCheck.body.report.impactFlagged, true);
+
+    const storedQuestion = async () => {
+      const row = await db.prepare('SELECT forms_json FROM wisaa_saved_assessments WHERE id=?').bind(asmId).first();
+      return JSON.parse(row.forms_json).forms[0].items.find(item => item.questionId === oldQid);
+    };
+    const rekeyedQuestion = await storedQuestion();
+    assert.equal(rekeyedQuestion.answerKey, 'a');
+    assert.equal(rekeyedQuestion.correctIndex, 0);
+    assert.deepEqual(rekeyedQuestion.correctIndices, [0]);
+    assert.equal(validateQuestionRecord(rekeyedQuestion).valid, true, 'rekeyed form must remain valid for subsequent rendering');
+
+    const rollback = await req(`/api/wisaa/assessments/${asmId}/rekey/rollback`, {
+      method: 'POST', session: T1S, data: {rekeyId: rekey.body.rekeyId, reason: 'فحص استرجاع المؤشرات والدرجات'},
+    });
+    assert.equal(rollback.status, 200);
+    const restoredQuestion = await storedQuestion();
+    assert.equal(restoredQuestion.answerKey, 'b');
+    assert.equal(restoredQuestion.correctIndex, 1);
+    assert.deepEqual(restoredQuestion.correctIndices, [1]);
+    assert.equal(validateQuestionRecord(restoredQuestion).valid, true, 'rollback must restore all key aliases consistently');
+    const restoredSubs = await req(`/api/wisaa/assessments/${asmId}/submissions`, {session: T1S});
+    assert.equal(restoredSubs.body.submissions[0].earned, 3, 'rollback must preserve the manual grade while restoring the MCQ grade');
 
     // Horizontal isolation: T2S cannot rekey T1S's assessment or version T1S's bank question
     assert.equal((await req(`/api/wisaa/assessments/${asmId}/rekey`, {method: 'POST', session: T2S, data: {questionId: oldQid, newAnswerKey: 'b', reason: 'محاولة معلم آخر'}})).status, 404);
@@ -465,23 +548,17 @@ try {
 
   // ---------- P4-05: R27 Full Remedial Plan Execution & Independent Pre/Post Remeasurement ----------
   await check('P4-05 (R27) remedial plan lifecycle: assign owner/dueDate -> log execution -> pre/post matched remeasurement (Δ percentage points, absentees separated)', async () => {
-    const bundle = await req('/api/wisaa/analytics/connect-intervention', {
-      method: 'POST', session: T1S, data: {
-        sourceType: 'noor_import', sourceRef: 'noor:p4-05', title: 'خطة الكسور',
-        cohortSummary: {enrolled: 3, graded: 3, maxScore: 20, mean: 10, meanPercent: 50},
-        supportStudents: [
-          {name: 'أحمد علي', score: 8, weaknessSkills: ['fractions']},
-          {name: 'سارة محمد', score: 10, weaknessSkills: ['fractions']},
-          {name: 'خالد فهد', score: 10, weaknessSkills: ['fractions']},
-        ],
-        excellenceStudents: [],
-      },
-    });
+    const sourcePayload = await syntheticInterventionPayload(db, T1S, {id: 'p4_remedial_1', title: 'خطة الكسور', maxScore: 20, focusSkills: ['fractions'], students: [
+      {name: 'أحمد علي', score: 8}, {name: 'سارة محمد', score: 10}, {name: 'خالد فهد', score: 10},
+    ]});
+    const bundle = await req('/api/wisaa/analytics/connect-intervention', {method: 'POST', session: T1S, data: sourcePayload});
+    assert.equal(bundle.status, 201, JSON.stringify(bundle.body));
     const planId = bundle.body.plan.id;
 
     // Assign owner, due date, and log execution evidence
     const upd = await req(`/api/wisaa/plans/${planId}`, {
       method: 'PATCH', session: T1S, data: {
+        operationId: 'p4_remedial_update_1', expectedVersion: bundle.body.plan.version,
         assignedTo: 'معلم الرياضيات — الصف الخامس',
         dueDate: '2026-12-20',
         planStatus: 'active',
@@ -491,12 +568,25 @@ try {
     assert.equal(upd.status, 200);
     assert.equal(upd.body.plan.payload.executionLog.length, 1);
 
-    // Independent post remeasurement: أحمد 8->14 (+30pp, maxScore: null falls back cleanly — N-02!), سارة 10->16 (+30pp), خالد whitespace excluded, null entry ignored!
+    // Reject malformed rows explicitly and atomically; no silent dropping.
+    const rejected = await req(`/api/wisaa/plans/${planId}/remeasure`, {
+      method: 'POST', session: T1S, data: {
+        operationId: 'p4_remedial_invalid_rows_1', expectedVersion: upd.body.plan.version,
+        postMaxScore: 20, postRecords: [null, {name: 'أحمد علي', score: 14}],
+      },
+    });
+    assert.equal(rejected.status, 422);
+    assert.equal(rejected.body.error, 'invalid_remeasurement_rows');
+    const unchanged = await req(`/api/wisaa/entities/${planId}`, {session: T1S});
+    assert.equal(unchanged.body.entity.version, upd.body.plan.version);
+    assert.deepEqual(unchanged.body.entity.payload, upd.body.plan.payload);
+
+    // أحمد 8->14 (+30pp, explicit global max20 supplies null row max), سارة 10->16 (+30pp); whitespace stays excluded.
     const rem = await req(`/api/wisaa/plans/${planId}/remeasure`, {
       method: 'POST', session: T1S, data: {
+        operationId: 'p4_remedial_remeasure_1', expectedVersion: upd.body.plan.version,
         postMaxScore: 20,
         postRecords: [
-          null,
           {name: 'أحمد علي', score: '١٤', maxScore: null}, // Arabic-Indic digit + null maxScore fallback (N-02)
           {name: 'سارة محمد', score: 16},
           {name: 'خالد فهد', score: '   '}, // whitespace must NOT coerce to 0!
@@ -522,8 +612,9 @@ try {
     assert.equal((await req(`/api/wisaa/plans/${planId}`, {method: 'PATCH', session: T2S, data: {assignedTo: 'سرقة'}})).status, 404);
 
     // M-02 archived plan cannot be remeasured (409)
-    await req(`/api/wisaa/plans/${planId}`, {method: 'PATCH', session: T1S, data: {planStatus: 'archived'}});
-    assert.equal((await req(`/api/wisaa/plans/${planId}/remeasure`, {method: 'POST', session: T1S, data: {postRecords: [{name: 'أحمد علي', score: 18}]}})).status, 409);
+    const archived = await req(`/api/wisaa/plans/${planId}`, {method: 'PATCH', session: T1S, data: {operationId: 'p4_remedial_archive_1', expectedVersion: rem.body.version, planStatus: 'archived'}});
+    assert.equal(archived.status, 200, JSON.stringify(archived.body));
+    assert.equal((await req(`/api/wisaa/plans/${planId}/remeasure`, {method: 'POST', session: T1S, data: {operationId: 'p4_archived_remeasure_1', expectedVersion: archived.body.plan.version, postRecords: [{name: 'أحمد علي', score: 18}]}})).status, 409);
     return {matchedCount: 2, deltaPercentagePoints: 30};
   });
 
@@ -575,14 +666,10 @@ try {
     assert.equal(forged.body.report.sections[0].sourceRef, null, 'client must NEVER forge sourceRef');
 
     // Genuine server-produced computed report via connect-intervention (for reorder + computed lock + version restore)
-    const conn = await req('/api/wisaa/analytics/connect-intervention', {
-      method: 'POST', session: T1S, data: {
-        sourceType: 'noor_import', sourceRef: 'noor:p4-06', title: 'تقرير الزيارة الصفية المحسوب',
-        cohortSummary: {enrolled: 20, graded: 20, maxScore: 20, mean: 16, meanPercent: 80},
-        supportStudents: [{name: 'طالب دعم', score: 9, weaknessSkills: ['reading']}],
-        excellenceStudents: [{name: 'طالب تميز', score: 19}],
-      },
-    });
+    const sourcePayload = await syntheticInterventionPayload(db, T1S, {id: 'p4_report_1', title: 'تقرير الزيارة الصفية المحسوب', maxScore: 20, focusSkills: ['reading'], students: [
+      {name: 'طالب دعم', score: 9}, {name: 'طالب تميز', score: 19},
+    ]});
+    const conn = await req('/api/wisaa/analytics/connect-intervention', {method: 'POST', session: T1S, data: sourcePayload});
     assert.equal(conn.status, 201);
     const repId = conn.body.report.id;
     const origComp = conn.body.report.sections.find(s => s.computed === true);
@@ -632,8 +719,12 @@ try {
     });
     assert.equal(restored.status, 200);
     assert.equal(restored.body.report.version, 3);
-    assert.ok(restored.body.report.facts.includes('noor:p4-06'));
-    assert.ok(restored.body.report.sections.some(s => s.id === origComp.id && s.computed === true));
+    assert.equal(restored.body.report.facts, conn.body.report.facts, 'restore must recover the original facts from the saved source');
+    assert.ok(restored.body.report.facts.includes(sourcePayload.sourceRef), 'restored facts must retain the real persisted import reference');
+    const restoredComputed = restored.body.report.sections.find(s => s.id === origComp.id && s.computed === true);
+    assert.deepEqual(restoredComputed, origComp, 'restore must preserve the complete locked section, including its source reference and version');
+    assert.equal(restoredComputed.sourceRef, sourcePayload.sourceRef);
+    assert.equal(restoredComputed.sourceVersion, sourcePayload.expectedSourceVersion);
     return {parsedSections: parsed.body.sections.length, restoredVersion: 3, computedForgeBlocked: true};
   });
 
@@ -653,11 +744,24 @@ try {
       },
     });
     const code = asm.body.assessment.shareCode;
-    await req(`/api/wisaa/assessments/join/${code}/submit`, {method: 'POST', data: {studentName: 'سالم العتيبي', studentRef: 'STU-3A-14', answers: {fq1: 'b'}}});
-    // B-01 regression 1: classmate with the EXACT same studentRef (if someone used a class label) MUST NOT leak!
-    await req(`/api/wisaa/assessments/join/${code}/submit`, {method: 'POST', data: {studentName: 'زميل نفس الفصل', studentRef: 'STU-3A-14', answers: {fq1: 'a'}}});
+    const child = await startStudent(code, {studentName: 'سالم العتيبي', studentRef: 'STU-3A-14'});
+    const childSubmission = await req(`/api/wisaa/assessments/join/${code}/submit`, {method: 'POST', cookie: child.cookie, data: {studentName: 'سالم العتيبي', studentRef: 'STU-3A-14', answers: {fq1: 'b'}}});
+    assert.equal(childSubmission.status, 201);
+    // A reference alone cannot reclaim the existing attempt. Keep the family
+    // boundary fixture via another legitimate assessment, not an auth bypass.
+    const otherClaim = await req(`/api/wisaa/assessments/join/${code}/start`, {method: 'POST', data: {studentName: 'زميل نفس الفصل', studentRef: 'STU-3A-14'}});
+    assert.equal(otherClaim.status, 401);
+    const peerAsm = await req('/api/wisaa/assessments', {method: 'POST', session: T1S, data: {
+      title: 'اختبار الزميل بمرجع مشترك', status: 'assigned', formCount: 1,
+      questions: [{id: 'fq1', type: 'mcq', stem: 'نصف العشرة؟', points: 2, options: [{id: 'a', text: '5'}, {id: 'b', text: '4'}], answerKey: 'a'}],
+    }});
+    assert.equal(peerAsm.status, 201);
+    const peerCode = peerAsm.body.assessment.shareCode;
+    const peer = await startStudent(peerCode, {studentName: 'زميل نفس الفصل', studentRef: 'STU-3A-14'});
+    assert.equal((await req(`/api/wisaa/assessments/join/${peerCode}/submit`, {method: 'POST', cookie: peer.cookie, data: {studentName: 'زميل نفس الفصل', studentRef: 'STU-3A-14', answers: {fq1: 'a'}}})).status, 201);
     // B-01 regression 2: another student with same name but blank studentRef MUST NOT leak into a ref-bound link!
-    await req(`/api/wisaa/assessments/join/${code}/submit`, {method: 'POST', data: {studentName: 'سالم العتيبي', answers: {fq1: 'a'}}});
+    const homonym = await startStudent(code, {studentName: 'سالم العتيبي'});
+    assert.equal((await req(`/api/wisaa/assessments/join/${code}/submit`, {method: 'POST', cookie: homonym.cookie, data: {studentName: 'سالم العتيبي', answers: {fq1: 'a'}}})).status, 201);
     // B-01 regression 3: restricted auto-graded exam MUST hide score & weakness from guardian!
     const restAsm = await req('/api/wisaa/assessments', {
       method: 'POST', session: T1S, data: {
@@ -665,9 +769,11 @@ try {
         questions: [{id: 'rq1', type: 'mcq', stem: 'ربع الثمانية؟', skillId: 'secret_restricted_skill', points: 2, options: [{id: 'a', text: '2'}, {id: 'b', text: '3'}], answerKey: 'a'}],
       },
     });
-    await req(`/api/wisaa/assessments/join/${restAsm.body.assessment.shareCode}/submit`, {
-      method: 'POST', data: {studentName: 'سالم العتيبي', studentRef: 'STU-3A-14', answers: {rq1: 'b'}},
+    const restrictedChild = await startStudent(restAsm.body.assessment.shareCode, {studentName: 'سالم العتيبي', studentRef: 'STU-3A-14'});
+    const restrictedSubmission = await req(`/api/wisaa/assessments/join/${restAsm.body.assessment.shareCode}/submit`, {
+      method: 'POST', cookie: restrictedChild.cookie, data: {studentName: 'سالم العتيبي', studentRef: 'STU-3A-14', answers: {rq1: 'b'}},
     });
+    assert.equal(restrictedSubmission.status, 201);
 
     // Reject link without relationship confirmation
     const noConf = await req('/api/wisaa/family/links', {method: 'POST', session: T1S, data: {studentName: 'سالم العتيبي', relationshipConfirmed: false}});
@@ -752,10 +858,55 @@ try {
     assert.equal((await req('/api/wisaa/school/handover', {method: 'POST', session: DIRS, data: {targetTeacherId: T2.id, reason: 'محاولة تسليم لمعلم موقوف'}})).status, 404);
 
     // Term rollover closes active assessments, plans & live sessions while preserving reports & submissions
-    const roll = await req('/api/wisaa/school/rollover', {method: 'POST', session: DIRS, data: {termLabel: 'الفصل الدراسي الأول 1448هـ'}});
+    const createdTerm = await req('/api/wisaa/school/terms', {method: 'POST', session: DIRS, data: {yearId: '1448', termId: 'p4_term_1448_first', termLabel: 'الفصل الدراسي الأول'}});
+    assert.equal(createdTerm.status, 201, JSON.stringify(createdTerm.body));
+    const assignable = await req('/api/wisaa/school/terms/entities?unclassifiedOnly=true&limit=500', {session: DIRS});
+    assert.equal(assignable.status, 200); assert.equal(assignable.body.hasMore, false);
+    assert.ok(assignable.body.items.length > 0);
+    const assigned = await req('/api/wisaa/school/terms/assign', {method: 'POST', session: DIRS, data: {
+      termId: createdTerm.body.term.termId, expectedTermVersion: createdTerm.body.term.version, operationId: 'p4_term_assign_1',
+      items: assignable.body.items.map(i => ({entityType: i.entityType, entityId: i.entityId, expectedVersion: i.version, expectedAssignmentVersion: i.assignmentVersion})),
+    }});
+    assert.equal(assigned.status, 200, JSON.stringify(assigned.body));
+    const preview = await req('/api/wisaa/school/rollover/preview', {method: 'POST', session: DIRS, data: {termId: createdTerm.body.term.termId}});
+    assert.equal(preview.status, 200, JSON.stringify(preview.body));
+    const roll = await req('/api/wisaa/school/rollover', {method: 'POST', session: DIRS, data: {previewId: preview.body.previewId, confirmationToken: preview.body.confirmationToken, confirmed: true, operationId: 'p4_term_rollover_1'}});
     assert.equal(roll.status, 200);
     assert.ok(roll.body.preservedReports >= 2);
     assert.ok(roll.body.preservedSubmissions >= 30);
+
+    // The reviewed archive also has an owned, versioned restoration path.
+    // Exercise the actual HTTP routes rather than only service functions.
+    const termsAfterArchive = await req('/api/wisaa/school/terms', {session: DIRS});
+    assert.equal(termsAfterArchive.status, 200);
+    const archivedTerm = termsAfterArchive.body.terms.find(term => term.termId === createdTerm.body.term.termId);
+    assert.equal(archivedTerm.status, 'archived');
+    assert.ok(archivedTerm.archiveId, 'a new archive must retain its restoration identity');
+    assert.equal((await req('/api/wisaa/school/rollover/restore/preview', {method: 'POST', session: T1S, data: {archiveId: archivedTerm.archiveId}})).status, 403);
+    assert.equal((await req('/api/wisaa/school/rollover/restore/preview', {method: 'POST', session: {...DIRB, school: schoolB}, data: {archiveId: archivedTerm.archiveId}})).status, 404);
+    const restorePreview = await req('/api/wisaa/school/rollover/restore/preview', {method: 'POST', session: DIRS, data: {archiveId: archivedTerm.archiveId}});
+    assert.equal(restorePreview.status, 200, JSON.stringify(restorePreview.body));
+    assert.equal(restorePreview.body.items.length, preview.body.items.length);
+    for (const item of restorePreview.body.items) {
+      const before = preview.body.items.find(candidate => candidate.entityType === item.entityType && candidate.entityId === item.entityId);
+      assert.ok(before);
+      assert.equal(item.beforeStatus, before.status);
+    }
+    const restoreBody = {previewId: restorePreview.body.previewId, confirmationToken: restorePreview.body.confirmationToken, confirmed: true, reason: 'استرجاع أرشفة اصطناعية لاختبار التعافي', operationId: 'p4_term_restore_1'};
+    const restoredTerm = await req('/api/wisaa/school/rollover/restore', {method: 'POST', session: DIRS, data: restoreBody});
+    assert.equal(restoredTerm.status, 200, JSON.stringify(restoredTerm.body));
+    const restoreReplay = await req('/api/wisaa/school/rollover/restore', {method: 'POST', session: DIRS, data: restoreBody});
+    assert.equal(restoreReplay.status, 200);
+    assert.equal(restoreReplay.body.operation.replayed, true);
+    for (const item of preview.body.items) {
+      const [table, field] = {assessment: ['wisaa_saved_assessments', 'status'], plan: ['wisaa_entities', 'status'], live: ['wisaa_live_sessions', 'state']}[item.entityType];
+      const row = await db.prepare(`SELECT ${field} AS state FROM ${table} WHERE scope_id=? AND id=?`).bind('school:' + schoolId, item.entityId).first();
+      assert.equal(row.state, item.status, 'restore the exact prior state for ' + item.entityId);
+    }
+    const termsAfterRestore = await req('/api/wisaa/school/terms', {session: DIRS});
+    assert.equal(termsAfterRestore.body.terms.find(term => term.termId === createdTerm.body.term.termId).status, 'open');
+    assert.equal(Number((await db.prepare('SELECT COUNT(*) AS n FROM wisaa_reports WHERE scope_id=?').bind('school:' + schoolId).first()).n), roll.body.preservedReports);
+    assert.equal(Number((await db.prepare('SELECT COUNT(*) AS n FROM wisaa_assessment_submissions WHERE scope_id=?').bind('school:' + schoolId).first()).n), roll.body.preservedSubmissions);
 
     // Atomic director handover to T1 -> T1 gains director rights, old DIR loses director rights (403), exactly 1 principal exists!
     const hand = await req('/api/wisaa/school/handover', {

@@ -1,3 +1,4 @@
+import {SAMPLE_PATH,privateTeacherSample,canUseTeacherSample} from './wisaa/private-teacher-sample.mjs';
 import {withEnv} from 'cloudflare:workers';
 import {reviewDatabase} from './review81-database.js';
 import {privateReviewClient,patchPrivateReviewClassroomClient,patchPrivateReviewEasyClient} from './private-review-client.js';
@@ -9,7 +10,6 @@ import {privateReviewErrorResponse} from './private-review-errors.js';
 export {reviewDatabase,prefixReviewSql} from './review81-database.js';
 
 const CANONICAL='https://upgrade-nafes.top';
-const OWNER_EMAIL='alywsfyans93@gmail.com';
 const STUDENT_COOKIE='__Host-review81_student_v2',VISITOR_COOKIE='review81-visitor-v1';
 const WISAA_LEARNER_COOKIE='__Host-review81_wisaa_learner',WISAA_LIVE_COOKIE='__Host-review81_wisaa_live',WISAA_GUARDIAN_COOKIE='__Host-review81_wisaa_guardian';
 const rewriteReviewCookie=(line,from,to,userKeyPrefix='')=>{const[pair,...attrs]=line.split(';');const eq=pair.indexOf('=');const val=eq>=0?pair.slice(eq+1):'';const boundVal=val&&userKeyPrefix?userKeyPrefix+'.'+val:val;const kept=attrs.map(v=>v.trim()).filter(v=>!/^(?:domain|path|httponly|secure|samesite|partitioned)(?:=|$)/i.test(v));return[to+'='+boundVal,...kept,'Path=/','HttpOnly','Secure','SameSite=None','Partitioned'].join('; ');};
@@ -28,6 +28,11 @@ export function privateReviewIdentity(request){
  // There is no query/body/cookie fallback and no production Google identity claim.
  if(!uid||uid.length>512||/[\u0000-\u001f]/.test(uid)||!email||email.length>254||!email.includes('@'))return null;
  return {uid,email,name:name.slice(0,120)};
+}
+export function privateOwner(identity,env){
+ // Owner access requires an explicit binding, even for previously provisioned accounts.
+ const expected=typeof env?.REVIEW81_OWNER_EMAIL==='string'?env.REVIEW81_OWNER_EMAIL.trim().toLowerCase():'';
+ return Boolean(expected.length<=254 && /^[^@\s]+@[^@\s]+$/.test(expected) && identity?.email===expected);
 }
 function cookie(request,name){const list=(request.headers.get('cookie')||'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(name+'='));return list.length===1?list[0].slice(name.length+1):'';}
 const REVIEW_MODE_PREFIX = 'native-private-review-mode:';
@@ -56,9 +61,10 @@ async function accountFor(db,identity,env){
   db.prepare("INSERT INTO classroom_teachers(id,google_sub,email,name,school,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET email=excluded.email").bind(teacherId,'native-sites-review81|'+userKey,email,identity.name||'مراجع المعاينة الخاصة','',now),
   db.prepare("INSERT INTO review81_native_accounts(user_key,teacher_id,email,display_name,secret,created_at,last_seen_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_key) DO UPDATE SET email=excluded.email,display_name=excluded.display_name,last_seen_at=excluded.last_seen_at").bind(userKey,teacherId,identity.email,identity.name,random(),now,now),
  ]);
- if(identity.email===(env.REVIEW81_OWNER_EMAIL||OWNER_EMAIL).toLowerCase())await db.prepare("UPDATE review81_native_accounts SET role='owner' WHERE user_key=? AND NOT EXISTS(SELECT 1 FROM review81_native_accounts WHERE role='owner')").bind(userKey).run();
+ if(privateOwner(identity,env))await db.prepare("UPDATE review81_native_accounts SET role='owner' WHERE user_key=? AND NOT EXISTS(SELECT 1 FROM review81_native_accounts WHERE role='owner')").bind(userKey).run();
  const account=await db.prepare('SELECT user_key,teacher_id,role,secret FROM review81_native_accounts WHERE user_key=?').bind(userKey).first();
- const owner=await db.prepare("SELECT teacher_id FROM review81_native_accounts WHERE role='owner'").first();
+ const owner=privateOwner(identity,env)?await db.prepare("SELECT teacher_id FROM review81_native_accounts WHERE role='owner'").first():null;
+ if(account.role==='owner' && !owner)account.role='reviewer';
  const token=await hash('review81-teacher-session|'+account.secret+'|'+userKey),csrf=await hash('review81-native-csrf|'+account.secret+'|'+userKey);
  await db.batch([
   db.prepare('INSERT INTO classroom_sessions(token_hash,teacher_id,csrf,expires_at) VALUES(?,?,?,?) ON CONFLICT(token_hash) DO UPDATE SET expires_at=excluded.expires_at').bind(await hash(token),teacherId,csrf,now+86400000),
@@ -117,8 +123,16 @@ async function outbound(response,request,account,db){
   // attachment endpoint. No PDF is retained by that endpoint.
   body=(await response.text()).replaceAll('لا تُرسل للطباعة خارج جهازك.','يُجهّز PDF في جهازك، ويمرّ عند التنزيل عبر اتصال حسابك الآمن دون حفظ نسخة على الخادم.');
   if(['/help','/help.html'].includes(url.pathname))body=body.replaceAll('سجّل باستخدام Google','ادخل بحساب ChatGPT المسموح له في هذه المعاينة').replace('تسجيل الدخول باستخدام Google مخصص لحساب المعلم.','الدخول إلى هذه المعاينة الخاصة يتطلب حساب ChatGPT المسموح له، سواء للتجربة كمعلم أو كطالب.').replace('إنشاء التكليفات والنتائج والتقارير يحتاج إلى تفعيل إضافة لوحة المعلم من إدارة المنصة.','إنشاء التكليفات والنتائج والتقارير يتبع صلاحية المعلم المحددة لحسابك في المعاينة الخاصة.').replace('إذا لم يكن الحساب مفعّلًا، استخدم «إرسال طلب تفعيل للإدارة»، ثم «تحديث حالة التفعيل» بعد مراجعة الطلب. تسجيل الدخول وطلب التفعيل لا يسحبان أي مبلغ؛ الاتفاق على المدة والسعر يتم مع الإدارة.','يستطيع مالك المعاينة تجربة حالات الصلاحية من أدوات المراجعة المتاحة له. هذه تجربة خاصة بحساب ChatGPT؛ لا تختبر دخول Google أو دفع اشتراك فعلي.');
-  const transformed=new HTMLRewriter().on('head',{element(e){e.prepend(`<meta name="nafs-review-scope" content="${account.scope}"><meta name="nafs-review-mode" content="${account.reviewMode}"><script src="/review81-native.js"></script>`,{html:true});}}).on('a[href]',{element(e){const href=e.getAttribute('href');if(href?.startsWith(CANONICAL))e.setAttribute('href',url.origin+href.slice(CANONICAL.length));}}).transform(new Response(body,{status:response.status,headers:h}));
-  return transformed;
+  const teacherTools=url.pathname==='/wisaa/create' && await canUseTeacherSample(db,account).catch(()=>false) ? '<meta name="wisaa-teacher-tools" content="enabled">' : '';
+  // Keep the account bootstrap synchronous and before product JS. Never delay
+  // charset detection or the document title on a second authenticated roundtrip.
+  const bootstrap=`${teacherTools}<meta name="nafs-review-scope" content="${account.scope}"><meta name="nafs-review-mode" content="${account.reviewMode}"><script src="/review81-native.js"></script>`;
+  const beforeTitle=body.match(/^([\s\S]*?<\/title>)/i)?.[1];
+  const early=beforeTitle && !/<script\b|<\/head>/i.test(beforeTitle);
+  if(early)body=beforeTitle+bootstrap+body.slice(beforeTitle.length);
+  h.delete('Content-Encoding');h.delete('Last-Modified');
+  const transformed=new HTMLRewriter().on('head',{element(e){if(!early)e.prepend(bootstrap,{html:true});}}).on('a[href]',{element(e){const href=e.getAttribute('href');if(href?.startsWith(CANONICAL))e.setAttribute('href',url.origin+href.slice(CANONICAL.length));}}).transform(new Response(body,{status:response.status,headers:h}));
+  return new Response(await transformed.text(),{status:response.status,headers:h});
  }
  return new Response(body,{status:response.status,statusText:response.statusText,headers:h});
 }
@@ -136,6 +150,20 @@ export async function privateReviewFetch(request,env,ctx,actual){
  if(['GET','HEAD'].includes(request.method)&&['/classroom.html','/help.html','/terms.html','/classroom-privacy.html'].includes(path))return new Response(null,{status:307,headers:{...headers,Location:path.slice(0,-5)+url.search}});
  if(!['GET','HEAD','OPTIONS'].includes(request.method)&&(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-Fetch-Site')==='cross-site'))return json({error:'origin_rejected'},403);
  try{
+  // Static code only. Identity, preview and binding checks must stay above.
+  if(path==='/review81-native.js'){
+   if(!['GET','HEAD'].includes(request.method))return json({error:'method_not_allowed'},405);
+   return new Response(request.method==='HEAD'?null:privateReviewClient,{headers:{...headers,'Content-Type':'application/javascript; charset=utf-8'}});
+  }
+  if(path==='/assets/wisaa-visuals/wisaa-theme-boot.js'&&['GET','HEAD'].includes(request.method)){
+   const js=await env.ASSETS.fetch(new Request(new URL(path,url)));
+   const type=js.headers.get('Content-Type')||'';
+   if(js.status===200&&/^(?:text|application)\/javascript(?:;|$)/i.test(type)){
+    if(request.method==='HEAD')await js.body?.cancel();
+    return new Response(request.method==='HEAD'?null:js.body,{headers:{...headers,'Content-Type':type}});
+   }
+   await js.body?.cancel();
+  }
   const sharedAsset=await sharedReviewAssetResponse(request,env);
   if(sharedAsset)return sharedAsset;
   const db=reviewDatabase(env.DB);await bootstrapReviewCounters(db);const account=await accountFor(db,identity,env);
@@ -154,7 +182,6 @@ export async function privateReviewFetch(request,env,ctx,actual){
    return json({ok:true,reviewMode:value.mode});
   }
   if(path==='/review-context')return request.method==='GET'?json(context,200,{'X-Nafs-Review-Scope':account.scope}):json({error:'method_not_allowed'},405);
-  if(path==='/review81-native.js')return new Response(request.method==='HEAD'?null:privateReviewClient,{headers:{...headers,'Content-Type':'application/javascript; charset=utf-8','X-Nafs-Review-Scope':account.scope}});
   if(path.startsWith('/api/classroom/auth/'))return json({error:'native_private_sign_in',message:'تستخدم المعاينة الخاصة دخول ChatGPT/Sites. دخول Google خاص بالمنصة العامة.'},403);
   if(path==='/api/classroom/status')return json({enabled:true,googleConfigured:false,nativeAuth:'sites',preview:true,siteUserScope:account.scope},200,{'X-Nafs-Review-Scope':account.scope});
   const studentToken=cookie(request,STUDENT_COOKIE),validStudent=await assertStudent(db,studentToken,account.user_key);
@@ -168,11 +195,11 @@ export async function privateReviewFetch(request,env,ctx,actual){
     db.prepare('DELETE FROM classroom_sessions WHERE teacher_id=?').bind(account.teacher_id),
     db.prepare('DELETE FROM classroom_student_sessions WHERE student_id IN (SELECT student_id FROM review81_native_student_owners WHERE user_key=?)').bind(account.user_key),
    ];
+   // Revoke all presented, identity-bound sessions in the same transaction as logout.
+   if(tokLearner){stmts.push(db.prepare('UPDATE wisaa_learners SET token_hash=? WHERE token_hash=?').bind(await hash('revoked|'+random()),await hash(tokLearner)));}
+   if(tokLive){stmts.push(db.prepare('UPDATE wisaa_live_participants SET token_hash=? WHERE token_hash=?').bind(await hash('revoked|'+random()),await hash(tokLive)));}
+   if(tokGuardian){const nowTs=Date.now();stmts.push(db.prepare('UPDATE wisaa_family_links SET guardian_token_hash=NULL, revoked_at=COALESCE(revoked_at,?), updated_at=? WHERE guardian_token_hash=?').bind(nowTs,nowTs,await hash(tokGuardian)));}
    await db.batch(stmts);
-   // Revoke Wisaa learner/live/guardian session tokens server-side if tables & tokens exist.
-   if(tokLearner){try{await db.prepare('UPDATE wisaa_learners SET token_hash=? WHERE token_hash=?').bind(await hash('revoked|'+random()),await hash(tokLearner)).run();}catch{}}
-   if(tokLive){try{await db.prepare('UPDATE wisaa_live_participants SET token_hash=? WHERE token_hash=?').bind(await hash('revoked|'+random()),await hash(tokLive)).run();}catch{}}
-   if(tokGuardian){try{const nowTs=Date.now();await db.prepare('UPDATE wisaa_family_links SET guardian_token_hash=NULL, revoked_at=COALESCE(revoked_at,?), updated_at=? WHERE guardian_token_hash=?').bind(nowTs,nowTs,await hash(tokGuardian)).run();}catch{}}
    const logoutHeaders=new Headers({...headers,'X-Nafs-Review-Scope':account.scope});
    logoutHeaders.append('Set-Cookie',clearStudent());
    if(rawWisaaLearner)logoutHeaders.append('Set-Cookie',clearWisaaCookies()[0]);
@@ -188,6 +215,12 @@ export async function privateReviewFetch(request,env,ctx,actual){
   const isolated={...env,DB:db,AI:ai,CLASSROOM_AI_ENABLED:ai?'1':'0',CLASSROOM_ENABLED:'1',CLASSROOM_ORIGIN:CANONICAL,CLASSROOM_ADMIN_EMAIL:ownerIsTeacher?'no-owner@native-sites.review.invalid':owner?.email||'no-owner@native-sites.review.invalid',GOOGLE_CLIENT_ID:'native-private-review-no-oauth',GOOGLE_CLIENT_SECRET:'native-private-review-no-oauth'};
   const internalUrl=new URL(CANONICAL);internalUrl.pathname=url.pathname;internalUrl.search=url.search;
   const wisaaLearner=unwrapBoundWisaaToken(cookie(request,WISAA_LEARNER_COOKIE),account.user_key),wisaaLive=unwrapBoundWisaaToken(cookie(request,WISAA_LIVE_COOKIE),account.user_key),wisaaGuardian=unwrapBoundWisaaToken(cookie(request,WISAA_GUARDIAN_COOKIE),account.user_key);
+  // An authenticated account may recover its notebook in a new session, but
+  // a revoked cookie must not be treated as an implicit fresh login.
+  if(path.startsWith('/api/wisaa/learn/') && path!=='/api/wisaa/learn/start' && cookie(request,WISAA_LEARNER_COOKIE)) {
+    const valid=wisaaLearner && await db.prepare('SELECT id FROM wisaa_learners WHERE token_hash=?').bind(await hash(wisaaLearner)).first();
+    if(!valid)return json({error:'learner_session_required',message:'انتهت جلسة التعلّم. ابدأ جلسة جديدة.'},401,{'Set-Cookie':clearWisaaCookies()[0]});
+  }
   const inputHeaders=new Headers(request.headers);inputHeaders.delete('Authorization');inputHeaders.delete('Cookie');inputHeaders.set('Cookie','__Host-nafs_teacher='+account.token+(validStudent?'; __Host-nafs_student='+studentToken:'')+(cookie(request,VISITOR_COOKIE)?'; nafs-visitor-v1='+cookie(request,VISITOR_COOKIE):'')+(wisaaLearner?'; __Host-wisaa_learner='+wisaaLearner:'')+(wisaaLive?'; __Host-wisaa_live='+wisaaLive:'')+(wisaaGuardian?'; __Host-wisaa_guardian='+wisaaGuardian:''));
   if(inputHeaders.has('Origin'))inputHeaders.set('Origin',CANONICAL);
   let body;
@@ -195,7 +228,9 @@ export async function privateReviewFetch(request,env,ctx,actual){
    const parsed=await boundedBody(request),value=parsed.value;body=parsed.raw;inputHeaders.delete('Content-Length');if(value?.attemptToken&&typeof value.attemptToken==='string'&&/^[a-f0-9]{64}$/.test(value.attemptToken)){value.attemptToken=await hash('review81-join|'+account.user_key+'|'+value.attemptToken);body=JSON.stringify(value);}
   }
   const internal=new Request(internalUrl,{method:request.method,headers:inputHeaders,...(!['GET','HEAD'].includes(request.method)?{body:body??request.body,duplex:'half'}:{})});
-  const response=await withEnv(isolated,()=>actual.fetch(internal,isolated,ctx));
+  const response=await withEnv(isolated,()=>path===SAMPLE_PATH
+    ? privateTeacherSample(request,internal,isolated,ctx,actual,account)
+    : actual.fetch(internal,isolated,ctx));
   if(path==='/api/classroom/join'&&request.method==='POST'&&response.ok){
    const token=setCookies(response).find(v=>v.startsWith('__Host-nafs_student='))?.split(';')[0].slice('__Host-nafs_student='.length),value=await response.clone().json(),studentId=value?.student?.id;
    if(!token||!studentId)return json({error:'student_identity_unverified'},503,{'Set-Cookie':clearStudent()});

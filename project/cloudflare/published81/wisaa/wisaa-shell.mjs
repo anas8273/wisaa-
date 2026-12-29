@@ -3,7 +3,7 @@
 // Pure ESM, safe for Cloudflare Worker SSR.
 import {WISAA_BRAND, WISAA_FAVICON_DATA_URI, renderWisaaBrandSvg} from './brand-assets.mjs';
 
-export const ASSET_VER = '20261221b';
+export const ASSET_VER = '20261229e';
 export const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 export const AR_DIGITS = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
@@ -76,7 +76,7 @@ export function ico(name, tone = 'teal', size = '') {
 // Primary app navigation exports (preserved for tools hub & compatibility).
 export const APP_NAV = [
   ['/wisaa/home', 'الرئيسية', 'home'],
-  ['/wisaa/browse', 'المنهج', 'bookOpen'],
+  ['/wisaa/browse', 'مكتبة النماذج', 'bookOpen'],
   ['/wisaa/category/qiyas', 'اختبارات قياس', 'target'],
   ['/wisaa/category/nafes', 'تدريب نافس', 'zap'],
   ['/wisaa/teachers', 'نماذج المعلمين', 'users'],
@@ -85,13 +85,15 @@ export const APP_NAV = [
   ['/wisaa/language-lab', 'مختبر الكلمات', 'abc'],
 ];
 
-// 6 Clean Primary Teacher Workspaces (desktop sidebar & mobile drawer top section).
+// Primary teacher workspaces (desktop sidebar & mobile drawer top section).
 const SIDEBAR_PRIMARY = [
   ['/wisaa/home', 'الرئيسية', 'home'],
-  ['/wisaa/browse', 'المناهج وقياس', 'bookOpen'],
-  ['/wisaa/create', 'الإنشاء والتصحيح', 'spark'],
+  ['/wisaa/create', 'أنشئ اختبارًا', 'spark'],
+  ['/wisaa/browse', 'مكتبة النماذج', 'bookOpen'],
+  ['/wisaa/archive', 'تجميعات الاختبارات', 'layers'],
+  ['/wisaa/teacher-tools#lib-card', 'مساحة المعلم', 'library'],
   ['/wisaa/analytics', 'النتائج والشهادات', 'chart'],
-  ['/wisaa/student', 'مساحة الطالب', 'book'],
+  ['/wisaa/student', 'تدرّب وتعلّم', 'book'],
   ['/wisaa/school', 'إدارة المدرسة', 'shield'],
 ];
 
@@ -109,7 +111,7 @@ const SIDEBAR_GROUPS = [
   {
     label: 'المكتبة والإثراء',
     items: [
-      ['/wisaa/library', 'مكتبتي', 'library'],
+      ['/wisaa/library', 'اختباراتي', 'library'],
       ['/wisaa/teachers', 'نماذج المعلمين', 'users'],
       ['/wisaa/language-lab', 'مختبر الكلمات', 'abc'],
       ['/wisaa/initiatives', 'المبادرات التفاعلية', 'spark'],
@@ -125,12 +127,13 @@ const SIDEBAR_GROUPS = [
   },
 ];
 
-// Dedicated Learner Sidebar (isolated & clean: 8 primary items + collapsed exam/live group).
+// Dedicated Learner Sidebar (isolated & clean: primary items + collapsed exam/live group).
 const STUDENT_PRIMARY_NAV = [
   ['/wisaa/student', 'مساحة الطالب', 'book'],
   ['/wisaa/learn', 'التدريب اليومي', 'play'],
   ['/wisaa/library', 'مكتبتي', 'library'],
-  ['/wisaa/browse', 'المنهج', 'bookOpen'],
+  ['/wisaa/browse', 'مكتبة النماذج', 'bookOpen'],
+  ['/wisaa/archive', 'التجميعات والملخصات', 'layers'],
   ['/wisaa/category/qiyas', 'قياس', 'target'],
   ['/wisaa/language-lab', 'مختبر الكلمات', 'abc'],
   ['/wisaa/initiatives', 'المبادرات', 'spark'],
@@ -156,6 +159,7 @@ export const TOOLS_NAV = [
   ['/wisaa/analytics', 'النتائج والخطط', 'chart'],
   ['/wisaa/reports', 'التقارير والشواهد', 'doc'],
   ['/wisaa/teacher-tools', 'سجلات المعلم والمكتبة', 'briefcase'],
+  ['/wisaa/sources', 'مراجعي المعتمدة', 'bookOpen'],
   ['/wisaa/school', 'القيادة المدرسية والحوكمة', 'shield'],
   ['/wisaa/admin', 'إدارة المنصة والتحكيم', 'award'],
 ];
@@ -193,6 +197,7 @@ const isOn = (href, active) => (Array.isArray(active) ? active.includes(href) : 
 function resolveSidebarActive(allItems, active) {
   const all = new Set(allItems.map(it => it[0]));
   const list = Array.isArray(active) ? active : [active || ''];
+  if (list[0] === '/wisaa/teacher-tools' && all.has('/wisaa/teacher-tools#lib-card')) return '/wisaa/teacher-tools#lib-card';
   const matches = list.filter(h => all.has(h));
   const specific = matches.find(h => h !== '/wisaa/tools' && h !== '/wisaa/home');
   if (specific) return specific;
@@ -283,16 +288,16 @@ function drawer(active, context = 'teacher') {
     const secItems = STUDENT_SECONDARY_GROUPS[0].items;
     const secOpen = secItems.some(([href]) => href === act);
     return `<div class="wisaa-drawer-backdrop" id="wisaa-drawer-backdrop" hidden></div>
-<aside class="wisaa-drawer" id="wisaa-drawer" aria-label="قائمة الطالب" hidden>
+<aside class="wisaa-drawer" id="wisaa-drawer" role="dialog" aria-modal="true" tabindex="-1" aria-label="قائمة الطالب" hidden>
  <div class="wisaa-drawer-head">${brandLockup('/wisaa/student', 'dr')}<button type="button" class="wisaa-icon-btn" id="wisaa-drawer-close" aria-label="إغلاق القائمة">${svg('x', 18)}</button></div>
  <a href="/wisaa/learn" class="wisaa-btn-primary wisaa-drawer-cta">${svg('play', 18)} ابدأ التدريب الآن</a>
  <p class="wisaa-drawer-label">مساحتي</p>
- <nav class="wisaa-drawer-nav">${STUDENT_PRIMARY_NAV.map(n => navLink(n, act, 'wisaa-drawer-link')).join('')}</nav>
+ <nav class="wisaa-drawer-nav" aria-label="روابط الطالب">${STUDENT_PRIMARY_NAV.map(n => navLink(n, act, 'wisaa-drawer-link')).join('')}</nav>
  <details class="wisaa-drawer-more"${secOpen ? ' open' : ''}><summary>الاختبارات والجلسات</summary>
-  <nav class="wisaa-drawer-nav">${secItems.map(n => navLink(n, act, 'wisaa-drawer-link')).join('')}</nav>
+  <nav class="wisaa-drawer-nav" aria-label="الاختبارات والجلسات">${secItems.map(n => navLink(n, act, 'wisaa-drawer-link')).join('')}</nav>
  </details>
  <p class="wisaa-drawer-label">تبديل البوابة</p>
- <nav class="wisaa-drawer-nav">${navLink(['/wisaa/home', 'بوابة المعلم والمدرسة', 'briefcase'], act, 'wisaa-drawer-link wisaa-drawer-account')}</nav>
+ <nav class="wisaa-drawer-nav" aria-label="تبديل البوابة">${navLink(['/wisaa/home', 'بوابة المعلم والمدرسة', 'briefcase'], act, 'wisaa-drawer-link')}${navLink(ACCOUNT_NAV, act, 'wisaa-drawer-link wisaa-drawer-account')}</nav>
 </aside>`;
   }
 
@@ -301,18 +306,18 @@ function drawer(active, context = 'teacher') {
   const toolsOpen = DRAWER_SECONDARY_ITEMS.some(([href]) => href === act);
   const moreOpen = DRAWER_EXTRA_LINKS.some(([href]) => href === act);
   return `<div class="wisaa-drawer-backdrop" id="wisaa-drawer-backdrop" hidden></div>
-<aside class="wisaa-drawer" id="wisaa-drawer" aria-label="القائمة" hidden>
+<aside class="wisaa-drawer" id="wisaa-drawer" role="dialog" aria-modal="true" tabindex="-1" aria-label="القائمة" hidden>
  <div class="wisaa-drawer-head">${brandLockup('/wisaa/home', 'dr')}<button type="button" class="wisaa-icon-btn" id="wisaa-drawer-close" aria-label="إغلاق القائمة">${svg('x', 18)}</button></div>
  <a href="/wisaa/create" class="wisaa-btn-primary wisaa-drawer-cta">${svg('spark', 18)} أنشئ نموذجك</a>
  <div class="wisaa-account-bar wisaa-drawer-account-bar" id="wisaa-drawer-account-bar" aria-live="polite"></div>
  <nav class="wisaa-drawer-nav wisaa-drawer-account-nav" aria-label="الحساب">${navLink(ACCOUNT_NAV, act, 'wisaa-drawer-link wisaa-drawer-account')}</nav>
  <p class="wisaa-drawer-label">مساحات العمل</p>
- <nav class="wisaa-drawer-nav">${SIDEBAR_PRIMARY.map(n => navLink(n, act, 'wisaa-drawer-link')).join('')}</nav>
+ <nav class="wisaa-drawer-nav" aria-label="مساحات العمل">${SIDEBAR_PRIMARY.map(n => navLink(n, act, 'wisaa-drawer-link')).join('')}<a href="/wisaa/admin" class="wisaa-drawer-link wisaa-owner-link${isOn('/wisaa/admin', act) ? ' is-active' : ''}" data-owner-only hidden>${svg('award', 18)}<span>لوحة الإدارة</span></a></nav>
  <details class="wisaa-drawer-more"${toolsOpen ? ' open' : ''}><summary>أدوات ومسارات متقدمة</summary>
-  <nav class="wisaa-drawer-nav">${DRAWER_SECONDARY_ITEMS.map(n => navLink(n, act, 'wisaa-drawer-link')).join('')}</nav>
+  <nav class="wisaa-drawer-nav" aria-label="أدوات ومسارات متقدمة">${DRAWER_SECONDARY_ITEMS.map(n => navLink(n, act, 'wisaa-drawer-link')).join('')}</nav>
  </details>
  <details class="wisaa-drawer-more"${moreOpen ? ' open' : ''}><summary>المزيد</summary>
-  <nav class="wisaa-drawer-nav">${DRAWER_EXTRA_LINKS.map(n => navLink(n, act, 'wisaa-drawer-link')).join('')}</nav>
+  <nav class="wisaa-drawer-nav" aria-label="روابط إضافية">${DRAWER_EXTRA_LINKS.map(n => navLink(n, act, 'wisaa-drawer-link')).join('')}</nav>
  </details>
 </aside>`;
 }
@@ -321,16 +326,16 @@ function aiAssistantDrawer(context, page = '') {
   if (context !== 'teacher') {
     if (page === 'learn') {
       return `<button type="button" class="wisaa-ai-fab" id="wisaa-ai-fab" hidden aria-hidden="true"></button>
-<aside class="wisaa-ai-drawer" id="wisaa-ai-drawer" hidden aria-label="تلميح السؤال">
+<aside class="wisaa-ai-drawer" id="wisaa-ai-drawer" role="dialog" aria-modal="true" tabindex="-1" hidden aria-label="تلميح السؤال">
  <div class="wisaa-ai-drawer-head"><strong>تلميح التدريب</strong><button type="button" class="wisaa-btn wisaa-btn-ghost" id="wisaa-ai-close" aria-label="إغلاق">×</button></div>
- <div class="wisaa-ai-drawer-body" id="wisaa-ai-output"></div>
+ <div class="wisaa-ai-drawer-body" id="wisaa-ai-output" aria-live="polite"></div>
 </aside>`;
     }
     return `<button type="button" class="wisaa-ai-fab" id="wisaa-ai-fab" hidden aria-hidden="true"></button>`;
   }
-  return `<aside class="wisaa-ai-drawer" id="wisaa-ai-drawer" hidden aria-label="المساعد">
+  return `<aside class="wisaa-ai-drawer" id="wisaa-ai-drawer" role="dialog" aria-modal="true" tabindex="-1" hidden aria-label="المساعد">
  <div class="wisaa-ai-drawer-head"><strong>تجهيز مسودات حصة</strong><button type="button" class="wisaa-btn wisaa-btn-ghost" id="wisaa-ai-close" aria-label="إغلاق">×</button></div>
- <div class="wisaa-ai-drawer-body" id="wisaa-ai-output"></div>
+ <div class="wisaa-ai-drawer-body" id="wisaa-ai-output" aria-live="polite"></div>
  <form class="wisaa-ai-form" id="wisaa-ai-form">
   <label>الطلب<input id="wisaa-ai-input" class="wisaa-input" required minlength="5" placeholder="مثال: جهّز نشاط دعم، نسخة إثراء، بطاقة خروج، ومسودة تقرير" data-sample="جهز لهذه المجموعة نشاط دعم، ونسخة إثراء، وبطاقة خروج، ومسودة تقرير"></label>
   <label>المهارة<input id="wisaa-ai-skill" class="wisaa-input" placeholder="مثال: جمع الكسور غير المتشابهة"></label>
@@ -368,7 +373,8 @@ function sidebar(active, context = 'teacher') {
   const allItems = [...primaryItems, ...groups.flatMap(g => g.items)];
   const singleActive = resolveSidebarActive(allItems, active);
 
-  const primaryHtml = `<div class="wisaa-nav-primary">${primaryItems.map(n => navLink(n, singleActive, 'wisaa-sb-link wisaa-sb-link--primary')).join('')}</div>`;
+  const ownerNav = isLearner ? '' : `<a href="/wisaa/admin" class="wisaa-sb-link wisaa-sb-link--primary wisaa-owner-link${isOn('/wisaa/admin', active) ? ' is-active' : ''}" data-owner-only hidden>${svg('award', 18)}<span>لوحة الإدارة</span></a>`;
+  const primaryHtml = `<div class="wisaa-nav-primary">${primaryItems.map(n => navLink(n, singleActive, 'wisaa-sb-link wisaa-sb-link--primary')).join('')}${ownerNav}</div>`;
   const groupsHtml = groups.map(grp => {
     const hasActive = grp.items.some(([href]) => href === singleActive);
     return `<details class="wisaa-nav-group"${hasActive ? ' open' : ''}>
@@ -420,7 +426,10 @@ export function appLayout({
   page = '',
   context = 'teacher',
   styles = [],
+  deferredStyles = [],
   scripts = [],
+  lowPriorityScripts = [],
+  postPaintScripts = [],
   focus = false,
   noSidebar = false,
   noTopbar = false,
@@ -477,31 +486,30 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}
 <meta name="theme-color" content="#1D4ED8">
 <link rel="manifest" href="/assets/wisaa-visuals/wisaa-manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/wisaa-visuals/wisaa-icon-192.png?v=${ASSET_VER}">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/arabic-400.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="/fonts/arabic-600.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="/fonts/arabic-700.woff2" crossorigin>
 <script src="/assets/wisaa-visuals/wisaa-theme-boot.js?v=${ASSET_VER}"></script>
 <link rel="icon" type="image/svg+xml" href="${WISAA_FAVICON_DATA_URI}">
 <link rel="stylesheet" href="/wisaa/wisaa-ui.css?v=${ASSET_VER}">
-<link rel="stylesheet" href="/wisaa/wisaa-app.css?v=${ASSET_VER}">
+${page === 'create-wizard' ? '' : `<link rel="stylesheet" href="/wisaa/wisaa-app.css?v=${ASSET_VER}">`}
 ${styles.map(s => `<link rel="stylesheet" href="${esc(withVer(s))}">`).join('\n')}
 <link rel="stylesheet" href="/assets/wisaa-visuals/wisaa-motion.css?v=${ASSET_VER}">
+${deferredStyles.map(s => `<link rel="stylesheet" href="${esc(withVer(s))}" media="print" data-wisaa-async-css>`).join('\n')}
+${page==='catalog-browse'||canonicalPath==='/wisaa/teacher-tools'?`<link rel="stylesheet" href="/assets/wisaa-visuals/catalog-ui.css?v=${ASSET_VER}">`:''}
 </head>
 <body class="${bodyCls}" data-wisaa-page="${esc(page)}" data-wisaa-context="${esc(context)}">
 <a class="wisaa-skip-link" href="#wisaa-main">انتقل إلى المحتوى</a>
-${hideSidebar ? '' : sidebar(active, context)}
 ${hideTopbar ? '' : `<header class="wisaa-header wisaa-app-top">
  <div class="wisaa-container wisaa-header-inner">
   <button type="button" class="wisaa-icon-btn wisaa-drawer-toggle" id="wisaa-drawer-btn" aria-label="القائمة" aria-controls="wisaa-drawer" aria-expanded="false">${svg('menu', 19)}</button>
   ${brandLockup(homeHref, 'hd')}
+  ${page==='hub'?'<nav class="ws-links" aria-label="أقسام وِساع"><a href="#roles">حسب دورك</a><a href="#explore">تصفّح النماذج</a><a href="/wisaa/teacher-tools#lib-card">مكتبتي</a><a href="/wisaa/student">بوابة الطالب</a></nav>':''}
   <div class="wisaa-top-ctx" aria-label="الموقع الحالي"><span class="wisaa-top-ctx-dot" aria-hidden="true"></span><span class="wisaa-top-ctx-root">${isLearner && title !== 'مساحة الطالب' ? 'مساحة الطالب' : 'وِساع'}</span><span class="wisaa-top-ctx-sep" aria-hidden="true">/</span><strong class="wisaa-top-ctx-cur">${esc(title || 'مساحة العمل')}</strong></div>
   <span class="wisaa-top-spacer"></span>
   <div class="wisaa-header-tools">
    <button type="button" class="wisaa-cmd-search" id="wisaa-search-btn" aria-label="بحث" aria-controls="wisaa-gsearch">${svg('search', 15)}<span class="wisaa-cmd-search-lbl">ابحث عن نموذج أو أداة…</span><kbd class="wisaa-kbd" id="wisaa-search-kbd" dir="ltr">Ctrl+K</kbd></button>
-   ${context === 'teacher' ? `<button type="button" class="wisaa-ai-fab wisaa-ai-docked" id="wisaa-ai-fab" aria-controls="wisaa-ai-drawer" aria-expanded="false">${svg('spark', 14)}<span>المساعد</span></button>` : ''}
+   ${context === 'teacher' ? `<button type="button" class="wisaa-ai-fab wisaa-ai-docked" id="wisaa-ai-fab" aria-label="مساعد وِساع" aria-controls="wisaa-ai-drawer" aria-expanded="false">${svg('spark', 14)}<span class="wisaa-ai-lbl">المساعد</span></button>` : ''}
    <button type="button" class="wisaa-icon-btn" id="wisaa-reading-toggle" aria-label="قراءة مريحة" aria-expanded="false" aria-controls="wisaa-reading-bar">${svg('text', 17)}</button>
    <button type="button" class="wisaa-icon-btn" id="wisaa-theme-toggle" aria-label="المظهر">${svg('moon', 17)}</button>
-   ${isLearner ? `<a href="/wisaa/library" class="wisaa-icon-btn wisaa-account-btn" aria-label="مكتبتي وسجلي">${svg('library', 17)}</a>` : `<a href="/wisaa/login" class="wisaa-icon-btn wisaa-account-btn" aria-label="حسابي — دخول المعلم">${svg('user', 17)}</a>`}
+   ${isLearner ? `<a href="/wisaa/library" class="wisaa-icon-btn wisaa-account-btn" aria-label="اختباراتي وسجلي">${svg('library', 17)}<span class="wisaa-acct-lbl">اختباراتي</span></a>` : `<a href="/wisaa/login" class="wisaa-icon-btn wisaa-account-btn" aria-label="دخول المعلم">${svg('user', 17)}<span class="wisaa-acct-lbl">دخول<span class="wisaa-acct-full"> المعلم</span></span></a>`}
   </div>
  </div>
  <div class="wisaa-reading-bar" id="wisaa-reading-bar" hidden>
@@ -514,28 +522,47 @@ ${hideTopbar ? '' : `<header class="wisaa-header wisaa-app-top">
    <span class="wisaa-theme-opts" role="group" aria-label="المظهر"><span>المظهر:</span><button type="button" class="wisaa-chip" data-theme-opt="auto" aria-pressed="true">تلقائي</button><button type="button" class="wisaa-chip" data-theme-opt="light" aria-pressed="false">فاتح</button><button type="button" class="wisaa-chip" data-theme-opt="dark" aria-pressed="false">داكن</button></span>
   </div>
  </div>
-</header>
-${drawer(active, context)}
-${searchDialog()}`}
-<main id="wisaa-main" class="${mainCls}">${body}</main>
+</header>`}
+<main id="wisaa-main" class="${mainCls}" tabindex="-1">${body}</main>
+<div id="wisaa-live-status" class="wisaa-sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="wisaa-live-alert" class="wisaa-sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
 ${footerHtml}
+${hideSidebar ? '' : sidebar(active, context)}
+${hideTopbar ? '' : `${drawer(active, context)}\n${searchDialog()}`}
 ${hideBnav ? '' : isLearner ? `<nav class="wisaa-bnav" aria-label="التنقل السفلي">
  <a href="/wisaa/student" class="wisaa-bnav-item${isOn('/wisaa/student', active) ? ' is-active' : ''}"><i>${svg('book', 20)}</i><span>الطالب</span></a>
- <a href="/wisaa/browse" class="wisaa-bnav-item${isOn('/wisaa/browse', active) ? ' is-active' : ''}"><i>${svg('bookOpen', 20)}</i><span>المنهج</span></a>
+ <a href="/wisaa/browse" class="wisaa-bnav-item${isOn('/wisaa/browse', active) ? ' is-active' : ''}"><i>${svg('bookOpen', 20)}</i><span>المكتبة</span></a>
  <a href="/wisaa/learn" class="wisaa-bnav-item wisaa-bnav-fab"><i>${svg('play', 20)}</i><span>تدرّب</span></a>
- <button type="button" class="wisaa-bnav-item" data-open-drawer><i>${svg('menu', 20)}</i><span>القائمة</span></button>
+ <button type="button" class="wisaa-bnav-item" data-open-drawer aria-controls="wisaa-drawer" aria-expanded="false"><i>${svg('menu', 20)}</i><span>القائمة</span></button>
 </nav>` : `<nav class="wisaa-bnav" aria-label="التنقل السفلي">
  <a href="/wisaa/home" class="wisaa-bnav-item${isOn('/wisaa/home', active) ? ' is-active' : ''}"><i>${svg('home', 20)}</i><span>الرئيسية</span></a>
- <a href="/wisaa/browse" class="wisaa-bnav-item${isOn('/wisaa/browse', active) ? ' is-active' : ''}"><i>${svg('bookOpen', 20)}</i><span>المنهج</span></a>
+ <a href="/wisaa/browse" class="wisaa-bnav-item${isOn('/wisaa/browse', active) ? ' is-active' : ''}"><i>${svg('bookOpen', 20)}</i><span>المكتبة</span></a>
  <a href="/wisaa/create" class="wisaa-bnav-item wisaa-bnav-fab"><i>${svg('spark', 20)}</i><span>أنشئ</span></a>
- <button type="button" class="wisaa-bnav-item" data-open-drawer><i>${svg('menu', 20)}</i><span>القائمة</span></button>
+ <button type="button" class="wisaa-bnav-item" data-open-drawer aria-controls="wisaa-drawer" aria-expanded="false"><i>${svg('menu', 20)}</i><span>القائمة</span></button>
 </nav>`}
 ${aiAssistantDrawer(focus || hideTopbar ? 'bare' : context, page)}
-<script src="/assets/wisaa-visuals/wisaa-ui-kit.js?v=${ASSET_VER}" defer></script>
-<script src="/wisaa/wisaa-client.js?v=${ASSET_VER}" defer></script>
-<script src="/wisaa/wisaa-shell.js?v=${ASSET_VER}" defer></script>
-<script src="/assets/wisaa-visuals/wisaa-motion.js?v=${ASSET_VER}" defer></script>
-${scripts.map(s => `<script src="${esc(withVer(s))}" defer></script>`).join('\n')}
+${(() => {
+  const clientSrc = `/wisaa/wisaa-client.js?v=${ASSET_VER}${page === 'create-wizard' || page === 'catalog-library' ? '&surface=author' : page === 'hub' ? '&surface=hub' : ''}`;
+  const isFastBoot = page === 'hub' || page === 'catalog-library' || page === 'create-wizard';
+  const deferredList = isFastBoot
+    ? [
+        `/assets/wisaa-visuals/wisaa-ui-kit.js?v=${ASSET_VER}`,
+        clientSrc,
+        `/assets/wisaa-visuals/wisaa-motion.js?v=${ASSET_VER}`,
+        ...postPaintScripts.map(withVer),
+      ]
+    : postPaintScripts.map(withVer);
+  const directCore = isFastBoot
+    ? `<script src="/wisaa/wisaa-shell.js?v=${ASSET_VER}" defer fetchpriority="low"></script>`
+    : `<script src="/assets/wisaa-visuals/wisaa-ui-kit.js?v=${ASSET_VER}" defer fetchpriority="low"></script>\n<script src="${esc(clientSrc)}" defer fetchpriority="low"></script>\n<script src="/wisaa/wisaa-shell.js?v=${ASSET_VER}" defer fetchpriority="low"></script>\n<script src="/assets/wisaa-visuals/wisaa-motion.js?v=${ASSET_VER}" defer fetchpriority="low"></script>`;
+  const bootTag = deferredList.length
+    ? `\n<script src="/assets/wisaa-visuals/wisaa-boot-defer.js?v=${ASSET_VER}" data-wisaa-scripts="${esc(deferredList.join(','))}" defer fetchpriority="low"></script>`
+    : '';
+  return directCore + '\n' + scripts.map(s => `<script src="${esc(withVer(s))}" defer fetchpriority="low"></script>`).join('\n')
+    + (lowPriorityScripts.length ? '\n' + lowPriorityScripts.map(s => `<script src="${esc(withVer(s))}" defer fetchpriority="low"></script>`).join('\n') : '')
+    + bootTag;
+})()}
+${page==='catalog-browse'||canonicalPath==='/wisaa/teacher-tools'?`<script src="/assets/wisaa-visuals/catalog-ui.js?v=${ASSET_VER}" defer fetchpriority="low"></script>`:''}
 </body></html>`;
 }
 

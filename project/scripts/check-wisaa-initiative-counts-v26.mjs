@@ -1,0 +1,21 @@
+import {DatabaseSync} from 'node:sqlite';
+import assert from 'node:assert/strict';
+import {registerHooks} from 'node:module';
+import {readFileSync} from 'node:fs';
+registerHooks({load(url,context,next){
+ if(!url.endsWith('?raw'))return next(url,context);
+ return {format:'module',shortCircuit:true,source:'export default '+JSON.stringify(readFileSync(new URL(url),'utf8'))+';'};
+}});
+const {aggregateInitiativeEvidence:collect}=await import('../cloudflare/published81/wisaa/feature-initiatives.mjs');
+const sql=new DatabaseSync(':memory:');
+sql.exec('CREATE TABLE wisaa_operations(scope_id TEXT,kind TEXT,operation_id TEXT,result_json TEXT,updated_at INTEGER)');
+const db={prepare: s=>({bind:(...values)=>({all:()=>({results:sql.prepare(s).all(...values)})})})};
+const add=(i,learnerRef,assignCode,passed)=>sql.prepare('INSERT INTO wisaa_operations VALUES(?,?,?,?,?)').run('scope','initiative_evidence','initevd:test:'+i,JSON.stringify({assignCode,learnerRef,status:'completed',independentTransfer:{attempted:true,passed}}),i);
+add(1,'same','ONE',true);add(2,'same','ONE',false);
+for(let i=3;i<=505;i++)add(i,String(i),'TWO',true);
+const get=a=>collect(db,{scopeId:'scope'},{id:'test'},{assignCode:a});
+const v=(await get('ONE')).counts;
+assert.deepEqual([v.attemptCount,v.startedCount,v.completedCount,v.transferMasteryPct],[2,1,1,0]);
+assert.equal((await get('TWO')).counts.completedCount,503);
+assert.equal((await get('')).counts.completedCount,504);
+console.log('PASS: 505 attempts, 504 identities, latest per learner, bounded by assignment');

@@ -1,0 +1,221 @@
+{
+  "title": "English Practice Assessment — Grade 5",
+  "modelId": "visual-audit-Current-Bilingual-English",
+  "forms": [
+    {
+      "label": "A",
+      "questions": [
+        {
+          "id": "en-01",
+          "type": "mcq",
+          "stem": "Choose the correct sentence.",
+          "options": [
+            "The students are reading quietly in the library.",
+            "The students is reading quietly in the library.",
+            "The students reading quietly in the library.",
+            "The students reads quietly in the library."
+          ],
+          "correctIndex": 0,
+          "answerKey": "The students are reading quietly in the library.",
+          "points": 1
+        },
+        {
+          "id": "en-02",
+          "type": "mcq",
+          "stem": "What is 3.25 − 1.8?",
+          "options": [
+            "1.45",
+            "2.55",
+            "1.55",
+            "4.05"
+          ],
+          "correctIndex": 0,
+          "answerKey": "1.45",
+          "points": 1
+        },
+        {
+          "id": "en-03",
+          "type": "true_false",
+          "stem": "A library is a place where people can read and borrow books.",
+          "answerKey": true,
+          "points": 1
+        },
+        {
+          "id": "en-04",
+          "type": "fill_blank",
+          "stem": "Complete the sentence: Maha ______ to school every morning. (walk)",
+          "answerKey": "walks",
+          "points": 1
+        },
+        {
+          "id": "en-05",
+          "type": "short_answer",
+          "stem": "Write one complete sentence about a place you like to visit.",
+          "modelAnswer": "I like to visit the library because I enjoy reading.",
+          "answerLines": 3,
+          "points": 2
+        },
+        {
+          "id": "en-06",
+          "type": "numeric",
+          "stem": "A ribbon is 2.4 m long. It is cut into 3 equal pieces. What is the length of each piece?",
+          "answerKey": "0.8",
+          "unit": "m",
+          "answerLines": 2,
+          "points": 2
+        },
+        {
+          "id": "en-07",
+          "type": "matching",
+          "stem": "Match each verb to its past tense.",
+          "items": [
+            {
+              "id": "go",
+              "text": "go"
+            },
+            {
+              "id": "write",
+              "text": "write"
+            },
+            {
+              "id": "read",
+              "text": "read"
+            },
+            {
+              "id": "buy",
+              "text": "buy"
+            }
+          ],
+          "targets": [
+            {
+              "id": "read-past",
+              "text": "read"
+            },
+            {
+              "id": "bought",
+              "text": "bought"
+            },
+            {
+              "id": "went",
+              "text": "went"
+            },
+            {
+              "id": "wrote",
+              "text": "wrote"
+            }
+          ],
+          "answerKey": {
+            "go": "went",
+            "write": "wrote",
+            "read": "read-past",
+            "buy": "bought"
+          },
+          "points": 4
+        },
+        {
+          "id": "en-08",
+          "type": "reading_comprehension",
+          "stem": "Read the passage and answer the two questions.",
+          "passage": "Every Wednesday, a group of students works in the school garden. They grow tomatoes, mint and small flowers. Before planting, they check the soil and choose a sunny place. Each group has a different job. Some students carry water while others remove dry leaves. They write their observations in a notebook every week. In the first month, the plants grew slowly because the weather was cool. When the days became warmer, new leaves appeared. The students learned that plants need regular care, enough light and the right amount of water. At the end of the term, they shared the vegetables with their families and explained what they had learned.",
+          "subQuestions": [
+            {
+              "id": "en-08a",
+              "type": "short_answer",
+              "stem": "Why did the plants grow slowly in the first month?",
+              "answerKey": "Because the weather was cool.",
+              "points": 2,
+              "answerLines": 2
+            },
+            {
+              "id": "en-08b",
+              "type": "short_answer",
+              "stem": "Name two things that plants need, according to the passage.",
+              "answerKey": "Enough light and the right amount of water.",
+              "acceptedAnswers": [
+                "Regular care and enough light."
+              ],
+              "points": 2,
+              "answerLines": 3
+            }
+          ],
+          "points": 4
+        },
+        {
+          "id": "en-09",
+          "type": "essay",
+          "stem": "Write four sentences about how students can keep their classroom clean.",
+          "modelAnswer": "Students can put litter in a bin. They can tidy their desks. They can arrange their books. They can share classroom jobs.",
+          "rubric": [
+            {
+              "criterion": "Relevant ideas",
+              "max": 1
+            },
+            {
+              "criterion": "Clear complete sentences",
+              "max": 1
+            }
+          ],
+          "answerLines": 6,
+          "points": 2
+        },
+        {
+          "id": "en-10",
+          "type": "short_answer",
+          "stem": "Simplify 3/6 and explain your answer.",
+          "answerKey": "1/2, because both the numerator and denominator are divided by 3.",
+          "answerLines": 2,
+          "points": 2
+        }
+      ]
+    }
+  ],
+  "opts": {
+    "hdr": "saudi",
+    "tpl": "exam",
+    "school": "مدرسة الاختبار المحلي / Local Primary School",
+    "teacher": "",
+    "ministry": false,
+    "headerLayout": "bilingual",
+    "scoreTableMode": "total",
+    "coverMode": "inline",
+    "headerLanguage": "en",
+    "closingSignatures": false,
+    "border": true,
+    "sigTable": true,
+    "basmala": true,
+    "mirror": "compact",
+    "clicheTemplate": "compact",
+    "studentGender": "boys",
+    "staffGender": "neutral",
+    "teacherRole": "",
+    "principalRole": "",
+    "includeKey": true,
+    "inPlaceKey": false,
+    "gov1": "",
+    "gov2": "",
+    "eduDir": "",
+    "eduOffice": "",
+    "principal": "",
+    "term": "First Semester",
+    "curriculumEdition": "1447",
+    "year": "1448",
+    "round": "",
+    "day": "",
+    "period": "",
+    "duration": "45 minutes",
+    "date": "",
+    "subject": "اللغة الإنجليزية / English",
+    "grade": "Grade 5",
+    "logoDataUrl": "",
+    "font": "default",
+    "digits": "en",
+    "color": "bw",
+    "inkSaver": false,
+    "grades": true,
+    "explain": false,
+    "student": true,
+    "omr": false,
+    "total": 20,
+    "isLtr": true
+  }
+}

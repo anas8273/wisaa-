@@ -1,10 +1,10 @@
 // Wisa'a catalog pages (SSR). Every count comes from catalog-lib.mjs (Nafes + Wisa'a original bank) or WISAA_TRACKS.
-import {appLayout, esc, svg, ico, breadcrumbs, banner, AR_DIGITS, WISAA_CONTACT} from './wisaa-shell.mjs';
+import {appLayout, esc, svg, ico, breadcrumbs, banner, AR_DIGITS, WISAA_CONTACT, ASSET_VER} from './wisaa-shell.mjs';
 import {WISAA_TRACKS} from './content-engine.mjs';
 import {
-  STAGES, GRADES, SUBJECTS, TERM_AR, SOURCE_AR, WISAA_ORIGINAL_SOURCE_AR, sourceLabelFor, EXAM_TYPES, EXAM_TYPE_AR, EXAM_TYPE_FULL_AR,
+  learnerView, STAGES, GRADES, SUBJECTS, TERM_AR, SOURCE_AR, WISAA_ORIGINAL_SOURCE_AR, sourceLabelFor, EXAM_TYPES, EXAM_TYPE_AR, EXAM_TYPE_FULL_AR,
   TOTAL_MODELS, TOTAL_ITEMS, gradeById, stageById, subjectById, modelById, modelsWhere, unitsFor,
-  gradesWithModels, modelStats, publicItems, passageById, KIND_AR, normAr, FORM_LABELS, firstStem, pageEstimate, nPages, COMMUNITY_SOURCE_AR,
+  gradesWithModels, modelStats, publicItems, passageById, KIND_AR, normAr, FORM_LABELS, firstStem, pageEstimate, nPages, COMMUNITY_SOURCE_AR, COMMUNITY_TYPE_AR, catalogCoverage, catalogScopeRequest, ACTIVE_EDITION,
 } from './catalog-lib.mjs';
 import {
   WISAA_MONO_PRINT_SVG, renderMathHtml, isEnglishModel, isMostlyLatin, optionLettersFor, optionLayoutKind,
@@ -33,8 +33,9 @@ const isMostlyLatinStr = s => {
   return latin > arabic * 2 && latin > 6;
 };
 export function modelCard(m, {source = false} = {}) {
+  m=learnerView(m);
   const et = m.examType || 'nafes';
-  const etLabel = EXAM_TYPE_AR[et] || TERM_AR[m.term] || '';
+  const etLabel = m.practiceOnly ? 'تدريب إضافي' : EXAM_TYPE_AR[et] || TERM_AR[m.term] || '';
   const termLabel = TERM_AR[m.term] || '';
   const extraSyns = [
     m.term === 1 ? 'ف1 الفترة الاولى الفصل الاول' : m.term === 2 ? 'ف2 الفترة الثانية الفصل الثاني' : '',
@@ -47,7 +48,7 @@ export function modelCard(m, {source = false} = {}) {
     m.track === 'professional-license' || et === 'license' ? 'رخصة مهنية قياس' : '',
     m.track === 'mawhiba' || et === 'mawhiba' ? 'موهبة قياس' : '',
   ];
-  const text = normAr([m.title, m.unitAr, m.gradeAr, m.subjectAr, EXAM_TYPE_AR[et] || '', termLabel, ...(m.skills || []), ...extraSyns].filter(Boolean).join(' '));
+  const text = normAr([m.title, m.unitAr, m.gradeAr, m.subjectAr, etLabel, termLabel, ...(m.skills || []), ...extraSyns].filter(Boolean).join(' '));
   const pages = pageEstimate(m.count);
   const kinds = Object.keys(modelStats(m).kinds || {}).join(',');
   const srcKey = m.community ? 'community' : m.source === 'wisaa_original_bank' ? 'wisaa' : 'nafes';
@@ -102,14 +103,15 @@ function curatedHomeModels() {
 export function renderHome() {
   const nafesCount = modelsWhere({track: 'nafes'}).length;
   const sg = stageGridHtml(false);
+  const featuredModel = curatedHomeModels()[0];
   const quickLaunches = [
-    ['/wisaa/create', 'spark', true, 'أنشئ اختبارًا سعوديًا', '٢٥ نوع سؤال · ٤ نماذج · Word وPDF جاهز للطباعة'],
-    ['/wisaa/grading', 'camera', false, 'صحّح OMR أو ابدأ جلسة حية', 'مسح بالكاميرا حتى ٦٠ خانة وبث تفاعلي للسبورة'],
-    ['/wisaa/analytics', 'chart', false, 'حلّل كشف نور وأصدر الشهادات', 'خطط علاجية وكراسات دعم و٤ قوالب شهادات فورية'],
+    ['/wisaa/create', 'spark', true, 'أنشئ اختبارًا', 'من طلبك، أو نصّك، أو بنك الأسئلة'],
+    ['/wisaa/student', 'play', false, 'تدرّب على مهارة', 'اختر نموذجًا وابدأ التدريب'],
+    ['/wisaa/browse', 'bookOpen', false, 'استكشف المكتبة', 'نماذج حسب الصف والمادة والمسار'],
   ];
   const loopStages = [
     ['/wisaa/blueprint', '٠١', 'المواصفات', 'توزيع الأوزان وبلوم'],
-    ['/wisaa/create', '٠٢', 'التصميم والطباعة', 'كليشة A4 و٤ نماذج'],
+    ['/wisaa/create', '٠٢', 'التصميم والطباعة', 'راجع ورقتك ومفتاحها'],
     ['/wisaa/grading', '٠٣', 'التطبيق والتصحيح', 'OMR وجلسة صفية'],
     ['/wisaa/analytics', '٠٤', 'التحليل والعلاج', 'نور · خطط · شهادات'],
   ];
@@ -128,15 +130,16 @@ export function renderHome() {
     <a class="wisaa-btn wisaa-btn-ghost" href="/wisaa/model/${enc(m.id)}">تفاصيل</a>
    </div>
   </article>`).join('');
-  return page({active: '/wisaa/home', title: 'الرئيسية', description: 'مساحة عمل المعلم في وِساع: إنشاء الاختبارات السعودية، التصحيح بالكاميرا OMR، الجلسات الصفية الحية، وتحليل كشف نور وإصدار الشهادات.', page: 'hub', body: `
+  return page({active: '/wisaa/home', title: 'الرئيسية', description: 'وِساع: مساحة لإنشاء الاختبارات ومراجعة أسئلتها، واستكشاف نماذج المكتبة والتدريب عليها.', page: 'hub', body: `
 <section class="wh-zone wh-header" aria-labelledby="wh-h1">
  <div class="wh-header-top">
   <div class="wh-greeting">
-   <span class="wh-kicker">${svg('spark', 13)} مساحة عمل المعلم · ${esc(nM(TOTAL_MODELS))} جاهزة</span>
-   <h1 class="wh-h1" id="wh-h1">مساحة عمل التقويم والاختبارات</h1>
-   <p class="wh-sub">أعدّ اختبارك السعودي، صحّحه، وحلّل نتائجه في دورة واحدة هادئة ومنظمة.</p>
+   <span class="wh-kicker">${svg('spark', 15)} وِساع · مساحة الاختبارات والتعلّم</span>
+   <h1 class="wh-h1" id="wh-h1">فكرة الاختبار منك.<br><span>ابدأ ترتيبها هنا.</span></h1>
+   <p class="wh-sub">حدّد ما تريد تقويمه، راجع أسئلتك، ثم جهّز ورقتك. أو ابدأ من نموذج في المكتبة وامنح تعلّمك خطوة جديدة.</p>
+   <div class="wh-workflow-note"><span>حدّد السياق</span><i aria-hidden="true"></i><span>راجع الأسئلة</span><i aria-hidden="true"></i><span>جهّز المخرجات</span></div>
   </div>
-  <button type="button" class="wh-kbd-btn" data-open-search aria-label="فتح البحث السريع ولوحة الأوامر">${svg('search', 14)}<span>الأوامر والبحث</span><kbd dir="ltr">Ctrl+K</kbd></button>
+  ${featuredModel ? `<aside class="wh-featured-preview" aria-label="سؤال من نموذج في مكتبة وِساع"><div class="wh-featured-label"><span>${svg('doc', 16)} من المكتبة</span><span>معاينة سؤال</span></div>${modelCard(featuredModel, {source: true})}<p>افتح النموذج للاطلاع على تفاصيله قبل استخدامه.</p></aside>` : ''}
  </div>
  <div class="wh-launch-grid" aria-label="الإجراءات الرئيسة">
   ${quickLaunches.map(([href, iconName, isPrimary, title, sub]) => `<a class="wh-launch-tile${isPrimary ? ' wh-launch-tile--primary' : ''}" href="${href}">
@@ -147,22 +150,10 @@ export function renderHome() {
  </div>
 </section>
 
-<section class="wh-zone wh-loop-zone" aria-label="دورة التقويم والانتقال للمراحل">
- <nav class="wh-loop-track" aria-label="مراحل دورة التقويم الأربع">
-  ${loopStages.map(([href, num, title, sub]) => `<a class="wh-loop-step" href="${href}"><span class="wh-loop-num">${num}</span><span class="wh-loop-body"><strong>${esc(title)}</strong><small>${esc(sub)}</small></span></a>`).join('')}
- </nav>
- <nav class="wh-stage-strip" aria-label="وصول سريع للمراحل الدراسية">
-  <span class="wh-stage-label">تصفّح المنهج:</span>
-  <div class="wh-stage-pills">
-   ${stageJumps.map(([href, lbl, cnt, isOchre]) => `<a class="wh-stage-pill${isOchre ? ' wh-stage-pill--ochre' : ''}" href="${href}"><span>${esc(lbl)}</span><b>${esc(AR(cnt))}</b></a>`).join('')}
-  </div>
- </nav>
-</section>
-
 <section class="wh-zone wh-search-zone" aria-labelledby="wc-search-h">
  <div class="wh-search-head">
-  <div><h2 id="wc-search-h">ابحث في النماذج والأدوات</h2><p>اكتب المادة والصف أو المهارة للوصول الفوري إلى النماذج الجاهزة للحل والطباعة.</p></div>
-  <a class="wh-browse-all" href="/wisaa/browse">تصفّح الكل (${esc(AR(TOTAL_MODELS))}) ←</a>
+  <div><span class="wh-section-eyebrow">ابدأ من محتوى موجود</span><h2 id="wc-search-h">ابحث عن نموذج في المكتبة</h2><p>ابحث بالصف والمادة أو المهارة، وافتح تفاصيل النموذج لمراجعة ملاءمته.</p></div>
+  <a class="wh-browse-all" href="/wisaa/browse">استكشف المكتبة ${svg('chevron', 16)}</a>
  </div>
  <form id="wisaa-smart-search-form" class="wh-search-bar" role="search">
   <label class="wisaa-sr-only" for="wisaa-smart-search-input">وصف ما تبحث عنه</label>
@@ -173,6 +164,19 @@ export function renderHome() {
  <div id="wisaa-search-filters" class="wisaa-chips wh-search-filters" aria-live="polite"></div>
  <div id="wisaa-search-results" class="wh-search-results"><div class="wh-curated-grid">${curatedCards}</div></div>
  <div id="wisaa-resume" class="wc-resume" hidden></div>
+</section>
+
+<section class="wh-zone wh-loop-zone" aria-label="أدوات مساندة ومراحل دراسية">
+ <div class="wh-section-caption"><span>أكمل ما تحتاجه</span><a href="/wisaa/tools">كل أدوات المعلم ${svg('chevron', 15)}</a></div>
+ <nav class="wh-loop-track" aria-label="مراحل دورة التقويم الأربع">
+  ${loopStages.map(([href, num, title, sub]) => `<a class="wh-loop-step" href="${href}"><span class="wh-loop-num">${num}</span><span class="wh-loop-body"><strong>${esc(title)}</strong><small>${esc(sub)}</small></span></a>`).join('')}
+ </nav>
+ <nav class="wh-stage-strip" aria-label="وصول سريع للمراحل الدراسية">
+  <span class="wh-stage-label">انتقل إلى مرحلتك:</span>
+  <div class="wh-stage-pills">
+   ${stageJumps.map(([href, lbl, cnt, isOchre]) => `<a class="wh-stage-pill${isOchre ? ' wh-stage-pill--ochre' : ''}" href="${href}"><span>${esc(lbl)}</span><b>${esc(AR(cnt))}</b></a>`).join('')}
+  </div>
+ </nav>
 </section>`});
 }
 
@@ -313,6 +317,8 @@ ${breadcrumbs([['/wisaa', 'وِساع'], [null, 'مساحة الطالب']], '/w
 // ---------- 2. Browse (Sleek Segmented Stage Switcher) ----------
 export function renderBrowse() {
   const sg = stageGridHtml(true);
+  const coverage = catalogCoverage();
+  const coverageHtml = `<details class="wisaa-card wc-coverage" id="catalog-coverage"><summary>ما المتاح فعلًا؟ مصفوفة الصفوف والمواد والمراجعة</summary><p>هذه أعداد الفهرس الحالي: ${esc(nM(coverage.modelCount))}، و${esc(nQ(coverage.questionCount))}. وجود نموذج لا يعني اكتمال منهج أو تغطية جميع الاختبارات. الصف والمادة والفصل ومصدر كل نموذج تُراجع قبل الاستخدام. عدد الأسئلة ذات الفصل والطبعة المثبتين في الفهرس: ${AR(coverage.provenCurriculumQuestionCount)}؛ وإثبات التصنيف لا يعني تحكيم مختص.</p><p>هناك ${AR(coverage.missingCells)} خانة بلا نموذج في تصنيفات الفهرس. تصنيفات المواد هنا ليست شهادة بأن المادة مقررة لكل صف. تجميعات المجتمع تعرض حالة مصدرها منفصلة.</p>${[...STAGES.map(s => ({id:s.id,title:s.full})),{id:'tracks',title:'مسارات التدريب'}].map(stage => `<details><summary>${esc(stage.title)}</summary><div class="wc-coverage-scroll" tabindex="0" role="region" aria-label="مصفوفة ${esc(stage.title)}"><table><caption>المتوفر والناقص في ${esc(stage.title)}</caption><thead><tr>${['الصف / المادة','النماذج / الأسئلة','توثيق الفصل والطبعة','المهارات المعلنة','مراجعة مختص'].map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${coverage.rows.filter(row => row.stage === stage.id).map(row => `<tr><th scope="row">${row.gradeId ? `<a href="${subjHref(row.gradeId,row.subject)}">${esc(row.gradeAr)} / ${esc(row.subjectAr)}</a>` : `${esc(row.gradeAr)} / ${esc(row.subjectAr)}`}</th><td>${row.modelCount ? `${AR(row.modelCount)} / ${AR(row.questionCount)}` : 'لا نماذج؛ افتح المادة لإضافة مرجع أو استيراد أسئلتك'}</td><td>${row.semesterCoverage.length ? row.semesterCoverage.map(v => `الفصل ${AR(v.semester)}: ${AR(v.questionCount)} سؤالًا · طبعة ${esc(AR(v.edition))}`).join('<br>') : 'لا أسئلة مثبتة الفصل والطبعة'}${row.unknownSemesterCount ? `<br>${AR(row.unknownSemesterCount)} نموذجًا بلا فصل مثبت` : ''}<br>${row.editions.length ? 'الطبعات المذكورة في بيانات النماذج: ' + row.editions.map(esc).join('، ') : 'لا طبعة مذكورة'}</td><td>${row.skills.length ? `<details><summary>${AR(row.skills.length)} مهارة</summary>${row.skills.map(esc).join('، ')}</details>` : 'غير محددة'}</td><td>${row.humanReviewedCount ? `${AR(row.humanReviewedCount)} نموذجًا` : 'لم يُثبت تحكيم مختص'}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}<p>تكرار المهارة وصف لهذا الفهرس فقط؛ لا يحسب احتمال ظهور سؤال قادم ولا يضمن محتوى أي اختبار.</p></details>`;
   const qiyasDefs = [
     ['qudrat', 'target', 'قدرات عامة · كمي ولفظي'],
     ['tahsili', 'award', 'تحصيلي علمي وأدبي'],
@@ -338,7 +344,7 @@ export function renderBrowse() {
     const cards = gs.map(g => `<a class="wb-grade-card${g.count ? '' : ' wisaa-soon'}" href="${gradeHref(g.id)}"><span class="wb-grade-num">${AR(g.n)}</span><span class="wb-grade-body"><strong>${esc(g.ar)}</strong><small>${g.count ? esc(nM(g.count)) : 'قريبًا'}</small></span>${chev}</a>`).join('');
     return `<section class="wb-stage-panel${idx === 0 ? ' is-active' : ''}" id="wb-panel-${st.id}" data-wb-panel="${st.id}" role="tabpanel" aria-labelledby="wb-tab-${st.id}"${idx === 0 ? '' : ' hidden'}>
   <div class="wb-panel-head">
-   <div><h2>${esc(st.full)}</h2><p class="wisaa-muted">${esc(nG(gs.length))} · ${esc(nM(sg.counts[idx]))} جاهزة للحل والطباعة</p></div>
+   <div><h2>${esc(st.full)}</h2><p class="wisaa-muted">${esc(nG(gs.length))} · ${esc(nM(sg.counts[idx]))} في الفهرس</p></div>
    <a class="wb-stage-all" href="/wisaa/browse/${st.id}">عرض المرحلة كاملة ←</a>
   </div>
   <div class="wb-grade-grid">${cards}</div>
@@ -346,19 +352,21 @@ export function renderBrowse() {
   }).join('');
   const qiyasPanel = `<section class="wb-stage-panel" id="wb-panel-qiyas" data-wb-panel="qiyas" role="tabpanel" aria-labelledby="wb-tab-qiyas" hidden>
   <div class="wb-panel-head">
-   <div><h2>اختبارات قياس والقدرات والتأسيس</h2><p class="wisaa-muted">${esc(nM(sg.qiyasCount))} للتدريب والمحاكاة بالوقت مع تحليل المهارات</p></div>
+   <div><h2>قياس والقدرات والتأسيس</h2><p class="wisaa-muted">${esc(nM(sg.qiyasCount))} في مسارات التدريب؛ راجع نطاق كل نموذج قبل البدء.</p></div>
    <a class="wb-stage-all" href="/wisaa/category/qiyas">بوابة قياس الكاملة ←</a>
   </div>
   <div class="wb-grade-grid">${qiyasCards}</div>
  </section>`;
-  return page({active: '/wisaa/browse', title: 'المنهج', description: 'مكتبة المنهج السعودي ومسارات قياس في وِساع: نماذج تدريبية جاهزة للحل التفاعلي والمحاكاة والطباعة لجميع الصفوف الـ ١٢.', page: 'catalog-browse', body: `
-${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'المنهج']], '/wisaa/home')}
-<div class="wc-page-head">${ico('bookOpen', 'soft-teal')}<div><h1>مكتبة المنهج والمسارات</h1><p class="wisaa-muted">${esc(nM(TOTAL_MODELS))} جاهزة للطباعة والحل (${esc(AR(sg.counts[0]))} ابتدائي · ${esc(AR(sg.counts[1]))} متوسط · ${esc(AR(sg.counts[2]))} ثانوي · ${esc(AR(sg.qiyasCount))} قياس وتأسيس).</p></div></div>
+  return page({active: '/wisaa/browse', title: 'مكتبة النماذج', description: 'استكشف مكتبة وِساع حسب الصف والمادة والمسار. افتح النموذج لمراجعة أسئلته ومصدره، ثم ابدأ التدريب أو جهّز نسختك.', page: 'catalog-browse', body: `
+${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'مكتبة النماذج']], '/wisaa/home')}
+<section class="wc-page-head wc-resource-hero" aria-labelledby="wc-resource-title"><div class="wc-resource-copy"><span class="wh-section-eyebrow">مكتبة وِساع</span><h1 id="wc-resource-title">اعثر على نموذج.<br><span>وابدأ منه.</span></h1><p class="wisaa-muted">اختر صفّك ومادتك، أو ابحث عن مهارة. راجع محتوى النموذج ومصدره، ثم استخدمه بالطريقة المناسبة لك.</p><div class="wc-resource-meta">${svg('library', 17)}<span>${esc(nM(TOTAL_MODELS))} في الفهرس</span><span class="wc-resource-meta-dot" aria-hidden="true"></span><span>تعليم عام ومسارات تدريب</span></div><a href="#catalog-coverage">راجع تغطية الفصول والطبعات وحالة تحكيم المحتوى</a></div><nav class="wc-resource-shortcuts" aria-label="مجموعات المكتبة"><a href="/wisaa/category/finals">${svg('clipboard', 20)}<span><strong>نماذج الاختبارات</strong><small>نهائي وفتري</small></span>${chev}</a><a href="/wisaa/community">${svg('users', 20)}<span><strong>تجميعات المجتمع</strong><small>استكشف المشاركات المنشورة</small></span>${chev}</a><a href="/wisaa/my">${svg('book', 20)}<span><strong>نماذجي المحفوظة</strong><small>عد إلى ما حفظته</small></span>${chev}</a></nav></section>
 <section class="wisaa-card wc-browse-bar" aria-label="بحث وتصفية في المنهج">
+ <div class="wc-search-heading"><label for="wc-browse-q">ما الذي تبحث عنه؟</label><span>صف، مادة، أو مهارة</span></div>
  <form class="wc-browse-search" id="wc-browse-form" role="search">
-  <label class="wc-searchbox wc-searchbox--grow">${svg('search', 18)}<span class="wisaa-sr-only">ابحث في المنهج والنماذج</span><input type="search" id="wc-browse-q" placeholder="ابحث فورًا عن صف، مادة، مهارة، أو نموذج (مثل: الكسور، ثالث متوسط، قدرات)…"></label>
+  <label class="wc-searchbox wc-searchbox--grow">${svg('search', 20)}<span class="wisaa-sr-only">ابحث في المنهج والنماذج</span><input type="search" id="wc-browse-q" placeholder="مثال: كسور سادس ابتدائي، أو قدرات كمي" aria-describedby="wc-browse-hint"></label>
   <button type="button" class="wisaa-btn wisaa-btn-ghost" id="wc-browse-clear" hidden>مسح</button>
  </form>
+ <p class="wc-browse-hint" id="wc-browse-hint">تظهر النتائج أثناء الكتابة. ويمكنك التصفّح حسب المرحلة أدناه.</p>
  <div id="wc-browse-live" class="wc-browse-live" hidden aria-live="polite">
   <div class="wc-result-row"><strong id="wc-browse-live-count"></strong><button type="button" class="wc-linkbtn" id="wc-browse-live-close">إخفاء النتائج</button></div>
   <div class="wisaa-mcard-grid" id="wc-browse-live-grid"></div>
@@ -370,6 +378,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'المنهج']], '/w
  </div>
 </div>
 <div class="wb-panels" id="wc-browse-panels">${stagePanels}${qiyasPanel}</div>
+${coverageHtml}
 <nav class="wb-hubs-strip" aria-label="مجموعات إضافية">
  <a class="wb-hub-link" href="/wisaa/category/finals">${svg('clipboard', 16)}<span>الاختبارات النهائية والفترية</span>${chev}</a>
  <a class="wb-hub-link" href="/wisaa/category/nafes">${svg('zap', 16)}<span>تدريب اختبارات نافس</span>${chev}</a>
@@ -397,10 +406,8 @@ export function renderGrade(gradeId) {
   const cards = stageSubjects.map(sub => {
     const count = modelsWhere({gradeId: g.id, subject: sub.id}).length;
     const label = (sub.id === 'reading' && g.stage === 'secondary') ? 'الكفايات اللغوية' : (sub.id === 'digital' && g.stage === 'secondary') ? 'التقنية الرقمية' : sub.ar;
-    const inner = `<span class="wc-subj-ico">${svg(sub.icon, 26)}</span><strong>${esc(label)}</strong><small>${count ? esc(nM(count)) : 'قريبًا'}</small>`;
-    return count
-      ? `<a class="wc-subj-card wc-tone-${sub.tone}" href="${subjHref(g.id, sub.id)}">${inner}</a>`
-      : `<div class="wc-subj-card wc-tone-${sub.tone} wisaa-soon" aria-disabled="true">${inner}</div>`;
+    const inner = `<span class="wc-subj-ico">${svg(sub.icon, 26)}</span><strong>${esc(label)}</strong><small>${count ? esc(nM(count)) : 'لا نماذج في الفهرس'}</small>`;
+    return `<a class="wc-subj-card wc-tone-${sub.tone}" href="${subjHref(g.id, sub.id)}">${inner}${count ? '' : '<small>افحص النطاق أو أضف مرجعك</small>'}</a>`;
   }).join('');
   const total = modelsWhere({gradeId: g.id}).length;
   return page({active: '/wisaa/browse', canonicalPath: '/wisaa/browse/grade/' + enc(g.id), title: g.ar, description: `نماذج ${g.ar} في منصة وِساع — حل تفاعلي، محاكاة بالوقت، وأوراق عمل واختبارات قابلة للطباعة.`, page: 'catalog-browse', body: `
@@ -411,7 +418,30 @@ ${total ? '' : `<p class="wc-center"><a class="wisaa-btn wisaa-btn-primary" href
 }
 
 function subjectBanner(g, sub, count) {
-  return banner({icon: sub.icon, title: sub.ar, sub: g.ar, count: count ? nM(count) : 'قريبًا', tone: sub.tone === 'emerald' ? 'emerald' : sub.tone === 'teal' ? 'teal' : sub.tone === 'indigo' ? 'indigo' : sub.tone === 'amber' ? 'amber' : sub.tone === 'rose' ? 'rose' : 'sky'});
+  return banner({icon: sub.icon, title: sub.ar, sub: g.ar, count: count ? nM(count) + ' في الفهرس' : 'لا نماذج في الفهرس', tone: sub.tone === 'emerald' ? 'emerald' : sub.tone === 'teal' ? 'teal' : sub.tone === 'indigo' ? 'indigo' : sub.tone === 'amber' ? 'amber' : sub.tone === 'rose' ? 'rose' : 'sky'});
+}
+
+export function renderCatalogScopePanel(gradeId, subjectId, url) {
+  const state = catalogScopeRequest({gradeId, subjectId, semester: url.searchParams.get('semester'), edition: url.searchParams.get('edition'), count: url.searchParams.get('count')});
+  const semester = state.scope.semester;
+  const edition = String(url.searchParams.get('edition') || '').slice(0, 24);
+  const pending = state.status === 'pending';
+  return `<section class="wisaa-card wc-scope-check" id="wc-scope-check" data-state="${state.status}" data-requested-count="${state.requestedCount}"${pending ? ` data-bank-request="${esc(JSON.stringify(state.request))}"` : ''}>
+ <h2>هل يكفي البنك لاختبارك؟</h2>
+ <p>عدد النماذج في الفهرس منفصل عن الأسئلة التي تثبت مطابقتها للفصل والطبعة. افحص بنك الاختيار المتعدد لكل وحدات هذه المادة، ثم اضبط الوحدة وتوزيع الأنواع في المعالج.</p>
+ <form class="wc-scope-form" method="get" action="${subjHref(gradeId, subjectId)}#wc-scope-check">
+  ${url.searchParams.get('u') ? `<input type="hidden" name="u" value="${esc(url.searchParams.get('u'))}">` : ''}
+  ${url.searchParams.get('t') ? `<input type="hidden" name="t" value="${esc(url.searchParams.get('t'))}">` : ''}
+  <label class="wc-field" for="wc-scope-semester"><span>الفصل الدراسي</span><select class="wisaa-input" name="semester" id="wc-scope-semester" required><option value="">اختر الفصل</option><option value="1"${semester === 1 ? ' selected' : ''}>الفصل الأول</option><option value="2"${semester === 2 ? ' selected' : ''}>الفصل الثاني</option></select></label>
+  <label class="wc-field" for="wc-scope-edition"><span>طبعة مرجع الأسئلة</span><input class="wisaa-input" name="edition" id="wc-scope-edition" inputmode="numeric" maxlength="4" pattern="[0-9٠-٩۰-۹]{4}" placeholder="مثل ${esc(ACTIVE_EDITION)}" value="${esc(edition)}" required></label>
+  <label class="wc-field" for="wc-scope-count"><span>عدد الأسئلة المطلوب</span><input class="wisaa-input" name="count" id="wc-scope-count" type="number" min="4" max="60" value="${state.requestedCount}" required></label>
+  <button class="wisaa-btn wisaa-btn-secondary" type="submit">افحص نفس نطاق المنشئ</button>
+ </form>
+ <p class="wisaa-muted">عام الترويسة مستقل عن طبعة مرجع الأسئلة. تصنيف الفهرس للطبعة ${esc(AR(ACTIVE_EDITION))} لا يثبت مطابقته تلقائيًا لطبعة أحدث. إثبات الفصل لا يعني تحكيم مختص.</p>
+ <div id="wc-scope-result" role="status" aria-live="polite"><strong id="wc-scope-summary">${pending ? 'جارٍ فحص بنك الاختيار المتعدد…' : 'حدّد الفصل والطبعة لعرض التوفر؛ لم يُحسب بعد.'}</strong><p id="wc-scope-detail">${pending ? 'ستظهر النتيجة من نفس خدمة تجميع البنك التي يستخدمها منشئ الاختبار.' : 'لن نعرض صفرًا أو نعدك باكتمال الأسئلة قبل اكتمال النطاق.'}</p></div>
+ <div class="wisaa-actions-row"><a class="wisaa-btn wisaa-btn-primary" id="wc-scope-create" href="${esc(state.createHref)}">افتح المعالج بهذا النطاق</a><a class="wisaa-btn wisaa-btn-secondary" href="${state.sourceHref}">أضف مرجعًا في مصادري</a><button class="wisaa-btn wisaa-btn-ghost" id="wc-scope-retry" type="button" hidden>أعد فحص التوفر</button></div>
+ <p class="wisaa-muted">عند النقص: أضف مرجعك في «مصادري» أو استورد أسئلتك في المعالج، ثم راجعها. لا تُضاف الأسئلة غير المثبتة تلقائيًا ولا تُستبدل الطبعة المختارة.</p>
+</section>`;
 }
 
 export function renderSubject(gradeId, subjectId, url) {
@@ -424,11 +454,13 @@ export function renderSubject(gradeId, subjectId, url) {
   const baseTrail = [['/wisaa/browse', 'المنهج'], ['/wisaa/browse/' + s.id, s.ar], [gradeHref(g.id), g.ar]];
   const here = subjHref(g.id, sub.id);
   const subjCanonical = '/wisaa/browse/grade/' + enc(g.id) + '/' + enc(sub.id);
+  const scopePanel = renderCatalogScopePanel(g.id, sub.id, url);
   if (!models.length) {
     return page({active: '/wisaa/browse', canonicalPath: subjCanonical, title: sub.ar + ' — ' + g.ar, description: `نماذج ${sub.ar} (${g.ar}) في وِساع — اختبارات جاهزة للحل التفاعلي والطباعة.`, page: 'catalog-browse', body: `
 ${breadcrumbs([...baseTrail, [null, sub.ar]], gradeHref(g.id))}
 ${subjectBanner(g, sub, 0)}
-<div class="wisaa-empty"><strong>لا نماذج بعد لهذه المادة</strong><p>قريبًا — لن نعرض نماذج غير موجودة. أنشئ نموذجك وشاركه مع زملائك.</p><a class="wisaa-btn wisaa-btn-primary" href="/wisaa/create">${svg('spark', 18)} أنشئ نموذجًا</a></div>`});
+${scopePanel}
+<div class="wisaa-empty"><strong>لا نماذج جاهزة لهذه المادة في الفهرس</strong><p>يمكنك حفظ مرجعك أو استيراد أسئلتك عبر المسار أعلاه ثم مراجعتها وإعداد الورقة.</p></div>`});
   }
   const units = unitsFor(g.id, sub.id);
   if (!u) {
@@ -443,6 +475,7 @@ ${subjectBanner(g, sub, 0)}
     return page({active: '/wisaa/browse', canonicalPath: subjCanonical, title: sub.ar + ' — ' + g.ar, description: `نماذج ${sub.ar} (${g.ar}) في وِساع — اختبارات جاهزة للحل التفاعلي والطباعة.`, page: 'catalog-browse', body: `
 ${breadcrumbs([...baseTrail, [null, sub.ar]], gradeHref(g.id))}
 ${subjectBanner(g, sub, models.length)}
+${scopePanel}
 <div class="wisaa-list-cards"><a class="wisaa-list-card wc-all-units" href="${here}?u=all">${ico('layers', 'soft-teal')}<span><strong>كل الوحدات</strong><small>${esc(nM(models.length))} في ${esc(nU(units.filter(un => models.some(m => m.unitId === un.id)).length))}</small></span>${chev}</a></div>
 ${termSections}
 ${empty.length ? `<section class="wc-term"><div class="wisaa-sec-h"><h2>وحدات بلا نماذج بعد</h2></div><div class="wisaa-list-cards wc-grid-list">${empty.map(un => `<div class="wisaa-list-card wisaa-soon"><span class="wisaa-num-tile">—</span><span><strong>${esc(un.title)}</strong><small>لا نماذج بعد</small></span></div>`).join('')}</div></section>` : ''}`});
@@ -459,6 +492,7 @@ ${empty.length ? `<section class="wc-term"><div class="wisaa-sec-h"><h2>وحدا
   return page({active: '/wisaa/browse', canonicalPath: subjCanonical, title: label + ' — ' + sub.ar, description: `نماذج ${label} في مادة ${sub.ar} (${g.ar}) — حل تفاعلي فوري وتصدير Word وPDF وOMR.`, page: 'catalog-unit', body: `
 ${breadcrumbs([...baseTrail, [here, sub.ar], [null, label]], here)}
 ${banner({icon: sub.icon, title: sub.ar, sub: g.ar, count: countSummary, tone: sub.tone === 'emerald' ? 'emerald' : sub.tone === 'teal' ? 'teal' : sub.tone === 'indigo' ? 'indigo' : sub.tone === 'amber' ? 'amber' : sub.tone === 'rose' ? 'rose' : 'sky'})}
+${scopePanel}
 <div class="wc-unitbar">
  <span class="wc-unitbar-tag">${svg('layers', 18)} الوحدات</span>
  <span class="wc-unitbar-txt"><small id="wc-count-line">${esc(countSummary)}</small><strong id="wc-unit-label">${esc(label)}</strong></span>
@@ -472,7 +506,7 @@ ${banner({icon: sub.icon, title: sub.ar, sub: g.ar, count: countSummary, tone: s
  <button type="button" class="wisaa-btn wisaa-btn-ghost" id="wc-f-reset">مسح الفلاتر</button>
 </div>
 <div class="wisaa-mcard-grid" id="wc-unit-grid" data-total="${models.length}">${models.map(m => modelCard(m).replace('<a class="wisaa-mcard', `<a${visible.includes(m) ? '' : ' hidden'} class="wisaa-mcard`)).join('')}</div>
-<div class="wisaa-empty" id="wc-unit-empty"${visible.length ? ' hidden' : ''}><strong>لا نماذج تطابق الفلاتر</strong><p>جرّب فترة أو وحدة أخرى أو امسح الفلاتر.</p></div>`});
+<div class="wisaa-empty" id="wc-unit-empty"${visible.length ? ' hidden' : ''}><strong>لا نماذج تطابق الفلاتر</strong><p>جرّب فترة أو وحدة أخرى أو امسح الفلاتر، أو استخدم فحص النطاق أعلاه للانتقال إلى المعالج وإضافة مرجعك.</p><a href="#wc-scope-check" class="wisaa-btn wisaa-btn-secondary">افحص النطاق وأكمل من مرجعك</a></div>`});
 }
 
 // ---------- 3. Categories ----------
@@ -667,12 +701,12 @@ function modelTrail(m, last) {
 }
 const modelBack = m => (m.community ? '/wisaa/teachers' : !m.gradeId ? (TRACK_HREF[m.track] || '/wisaa/category/qiyas') : subjHref(m.gradeId, m.subject) + '?u=' + enc(m.unitId));
 const sourceLine = m => (m.community
-  ? `المصدر: ${esc(COMMUNITY_SOURCE_AR)} ونُشر بعد مراجعة المنصة. ${m.rightsNote ? esc(m.rightsNote) + '. ' : ''}مُعدّ للتدريب والاستخدام المدرسي الداخلي؛ راجع الأسئلة قبل استخدامها مع طلابك.`
+  ? `المصدر: ${esc(COMMUNITY_SOURCE_AR)}. ${m.rightsNote ? esc(m.rightsNote) + '. ' : ''}راجع الأسئلة ومفاتيحها ونطاق المصدر قبل استخدامها مع طلابك.`
   : m.source === 'wisaa_original_bank'
-    ? `المصدر: ${esc(WISAA_ORIGINAL_SOURCE_AR)} — متوافق مع نواتج التعلّم ومراجَع داخليًا للتدريب والتقويم.`
-    : `المصدر: ${esc(SOURCE_AR)} — متوافق مع نواتج التعلّم ومراجَع داخليًا للتدريب والتقويم.`);
+    ? `المصدر: ${esc(WISAA_ORIGINAL_SOURCE_AR)} — تدريب بمراجعة داخلية؛ لم يُثبت تحكيم مختص لكل سؤال أو تطابقه مع ناتج تعلم محدد.`
+    : `المصدر: ${esc(SOURCE_AR)} — تدريب بمراجعة داخلية؛ لا يمثل اختبارًا رسميًا أو توقعًا لأسئلة قادمة.`);
 export function renderModel(idOrModel) {
-  const m = typeof idOrModel === 'string' ? modelById(idOrModel) : idOrModel;
+  const m = learnerView(typeof idOrModel === 'string' ? modelById(idOrModel) : idOrModel);
   if (!m) return null;
   const items = publicItems(m);
   const st = modelStats(m);
@@ -684,14 +718,14 @@ export function renderModel(idOrModel) {
   const mail = `mailto:${WISAA_CONTACT.email}?subject=${enc('بلاغ عن خطأ في نموذج ' + m.id)}&body=${enc('رقم النموذج: ' + m.id + '\nعنوان النموذج: ' + m.title + '\nرقم السؤال:\nوصف الخطأ:\n')}`;
   const head = `<header class="wc-paper-head"><strong>${esc(m.title)}</strong><span>${esc(m.gradeAr)} · ${esc(m.subjectAr)} · ${esc(nQ(st.count))}</span></header>`;
   const pp = playable ? paperPages(m, items, head) : {html: '', total: 0};
-  const tags = m.community ? [m.gradeAr, m.subjectAr, 'نموذج معلم'] : [m.gradeAr, m.subjectAr, EXAM_TYPE_FULL_AR[m.examType] || TERM_AR[m.term] || '', m.unitAr];
-  const skippedNote = m.community && m.skipped
-    ? `<div class="wc-alert wc-alert--warn" id="wc-skipped-note">${svg('info', 18)} <span>${playable ? `يحتوي النموذج أيضًا ${esc(nQ(m.skipped))} من أنواع لا يدعمها الحل التفاعلي والطباعة هنا بعد (مثل الإجابة القصيرة أو المقالية أو متعدد الإجابات)، فلم نعرضها. ` : `كل أسئلة هذا النموذج (${esc(nQ(m.skipped))}) من أنواع لا يدعمها الحل التفاعلي والطباعة هنا بعد. `}انسخه إلى مكتبتك لتراجعه كاملًا في أدوات المعلم.</span></div>`
+  const tags = m.community ? [m.gradeAr, m.subjectAr, 'نموذج معلم'] : [m.gradeAr, m.subjectAr, m.practiceOnly?'تدريب إضافي':EXAM_TYPE_FULL_AR[m.examType] || TERM_AR[m.term] || '', m.unitAr];
+  const skippedNote = m.community && (m.skipped || m.unresolvedResources)
+    ? `<div class="wc-alert wc-alert--warn" id="wc-skipped-note">${svg('info', 18)} <span>المحفوظ في الأصل: ${esc(nQ(m.totalQuestions))}. المتاح للتدريب والطباعة من هذه الصفحة: ${esc(nQ(st.count))}.${m.unavailableReasons?.unsupported ? ` ${esc(nQ(m.unavailableReasons.unsupported))} تحتاج مسار تصحيح أو محتوى إضافيًا لا يقدمه هذا التدريب.` : ''}${m.unavailableReasons?.invalid ? ` ${esc(nQ(m.unavailableReasons.invalid))} تحتاج مراجعة النص أو الخيارات أو مفتاح الإجابة.` : ''}${m.unresolvedResources ? ` توجد ${AR(m.unresolvedResources)} عناصر أو مراجع لا تحتوي أسئلة مضمّنة قابلة للفتح هنا؛ لا نحمّل مراجع خاصة تلقائيًا.` : ''} النسخ إلى المكتبة يحفظ المحتوى الأصلي وإسناده؛ لا تُحذف الأسئلة الأخرى من الأصل.</span></div>`
     : '';
   const copyBtn = m.community
-    ? `<button type="button" class="wc-action wc-action--emerald wc-copy-lib" id="wc-copy-lib" data-lib="${esc(m.id)}"><span class="wc-action-ico">${svg('plus', 26)}</span><span><strong>انسخ إلى مكتبتي</strong><small>نسخة مستقلة تعدّلها في أدوات المعلم</small></span>${chev}</button>`
+    ? `<button type="button" class="wc-action wc-action--emerald wc-copy-lib" id="wc-copy-lib" data-lib="${esc(m.id)}"><span class="wc-action-ico">${svg('plus', 26)}</span><span><strong>انسخ إلى مكتبتي</strong><small>يحفظ الأصل كاملًا وإسناده في نسخة خاصة</small></span>${chev}</button>`
     : '';
-  return page({active: m.community ? '/wisaa/teachers' : '/wisaa/browse', canonicalPath: '/wisaa/model/' + enc(m.id), title: m.title, description: `نموذج ${m.title} (${m.gradeAr} · ${m.subjectAr} · ${nQ(st.count)}) — حل تفاعلي وتحليل مهارات ومحاكاة بالوقت وتصدير Word وPDF وOMR.`, page: 'catalog-model', body: `
+  return page({active: m.community ? '/wisaa/teachers' : '/wisaa/browse', canonicalPath: '/wisaa/model/' + enc(m.id), title: m.title, description: `نموذج ${m.title} (${m.gradeAr} · ${m.subjectAr}) — ${playable ? nQ(st.count) + ' متاحة للتدريب والطباعة' : 'تفاصيل المورد المنشور ونسخه إلى المكتبة'}.`, page: 'catalog-model', body: `
 ${breadcrumbs(modelTrail(m, [[null, m.title]]), modelBack(m))}
 <section class="wisaa-card wc-model-head ${subCls(m)}" id="wc-model" data-model="${esc(m.id)}" data-title="${esc(m.title)}" data-grade="${esc(m.gradeAr)}" data-subject="${esc(m.subjectAr)}" data-count="${esc(st.count)}" data-community="${m.community ? '1' : '0'}">
  <div class="wc-model-title"><h1>${esc(m.title)}</h1><button type="button" class="wisaa-btn wisaa-btn-ghost wc-save" id="wc-save" aria-pressed="false">${svg('star', 18)} <span>احفظ</span></button></div>
@@ -701,13 +735,14 @@ ${breadcrumbs(modelTrail(m, [[null, m.title]]), modelBack(m))}
  <div class="wc-stats"><span>${st.count === 1 ? '<b>سؤال واحد</b>' : st.count === 2 ? '<b>سؤالان</b>' : `<b>${AR(st.count)}</b> ${st.count > 10 ? 'سؤالًا' : 'أسئلة'}`}</span><span>${kinds.length === 1 ? '<b>نوع واحد</b>' : kinds.length === 2 ? '<b>نوعان</b>' : `<b>${AR(kinds.length)}</b> ${kinds.length > 10 ? 'نوعًا' : 'أنواع'}`}</span><span>${skills.length === 1 ? '<b>مهارة واحدة</b>' : skills.length === 2 ? '<b>مهارتان</b>' : `<b>${AR(skills.length)}</b> ${skills.length > 10 ? 'مهارة' : 'مهارات'}`}</span>${playable ? `<span>${pp.total === 1 ? '<b>صفحة واحدة</b>' : pp.total === 2 ? '<b>صفحتان</b>' : `<b>${AR(pp.total)}</b> ${pp.total > 10 ? 'صفحة' : 'صفحات'}`} A4 تقريبًا</span>` : ''}</div>
 </section>
 ${skippedNote}
+${m.community && (m.skipped || m.unresolvedResources) ? `<section class="wisaa-card wc-partial-notice"><h2>اختر نطاق النسخة</h2><p>المصدر يحتوي ${esc(nQ(m.totalQuestions))}، والتدريب التفاعلي هنا يضم ${esc(nQ(st.count))} بإجابة واحدة فقط. الأنواع الأخرى تحتاج محرر الاختبار أو مراجعة المعلم.</p><a class="wisaa-btn wisaa-btn-primary" href="/wisaa/create?library=${enc(m.id)}">افتح الأصل كاملًا وعدّل أنواع الأسئلة</a><label class="wc-partial-accept"><input id="wc-partial-model" type="checkbox"> أوافق على تجهيز Forms للأسئلة المتاحة فقط؛ هذه نسخة جزئية من الأصل.</label></section>` : ''}
 <div class="wc-actions">
  ${playable ? action(base + '/play', 'play', 'teal', 'ابدأ الاختبار التفاعلي', 'تصحيح فوري · تحليل مهارات · إعادة الأخطاء') : ''}
  ${playable ? action(base + '/play?mode=exam', 'target', 'emerald', `محاكاة بالوقت (${AR(m.durationMin || 20)} دقيقة)`, 'عدّاد تنازلي دون تلميحات + تسليم نهائي') : ''}
  ${playable ? action('/wisaa/live/host?modelId=' + enc(m.id), 'radio', 'teal', 'أطلق كجلسة صفية حية', 'رمز دخول للطلاب + شاشة عرض للسبورة') : ''}
- ${playable ? action(base + '/print', 'print', 'sky', 'ملفات للطباعة', 'PDF · Word سعودي · OMR · مفتاح الإجابة') : ''}
+ ${playable ? action(base + '/print', 'print', 'sky', m.skipped ? 'اطبع أسئلة التدريب المتاحة' : 'ملفات للطباعة', 'PDF · Word · OMR · مفتاح للمعلم') : ''}
  <button type="button" class="wc-action wc-action--amber" id="wc-share-btn" aria-expanded="false" aria-controls="wc-share"><span class="wc-action-ico">${svg('share', 26)}</span><span><strong>شارك</strong><small>رابط وباركود QR وواتساب</small></span>${chev}</button>
- ${playable ? `<button type="button" class="wc-action wc-action--indigo" id="wc-forms-btn"><span class="wc-action-ico">${svg('clipboard', 26)}</span><span><strong>حوّل إلى اختبار Microsoft Forms</strong><small>ملف Word للاستيراد السريع + خريطة الأسئلة (للمعلم)</small></span>${chev}</button>` : ''}
+ ${playable ? `<button type="button" class="wc-action wc-action--indigo" id="wc-forms-btn"><span class="wc-action-ico">${svg('clipboard', 26)}</span><span><strong>جهّز استيراد Microsoft Forms</strong><small>ملف Word وخريطة للأسئلة المتاحة؛ تراجعه وتستورده في حسابك</small></span>${chev}</button>` : ''}
  ${copyBtn}
 </div>
 <div class="wc-alert" id="wc-copy-lib-msg" role="status" hidden></div>
@@ -728,8 +763,9 @@ ${skippedNote}
   <div class="wc-pages" id="wc-pages">${pp.html}</div>
  </section>` : ''}
  <aside class="wc-side">
-  ${kinds.length ? `<section class="wisaa-card"><h2 class="wc-h3">أنواع الأسئلة</h2><ul class="wc-bars">${kinds.map(([k, c]) => `<li><span>${esc(KIND_AR[k])}</span><b>${AR(c)}</b><i style="--w:${Math.round((c / st.count) * 100)}%"></i></li>`).join('')}</ul></section>` : ''}
-  ${skills.length ? `<section class="wisaa-card"><h2 class="wc-h3">المهارات</h2><ul class="wc-bars">${skills.map(([k, c]) => `<li><span>${esc(k)}</span><b>${AR(c)}</b><i style="--w:${Math.round((c / st.count) * 100)}%"></i></li>`).join('')}</ul></section>` : ''}
+  ${m.community ? `<section class="wisaa-card"><h2 class="wc-h3">محتوى الأصل والتدريب</h2><p class="wisaa-muted">${esc(nQ(m.totalQuestions))} في الأصل · ${esc(nQ(st.count))} متاحة هنا بإجابة واحدة وتصحيح فوري.</p><ul class="wc-source-types">${Object.entries(m.questionTypes || {}).map(([type, count]) => `<li><span>${esc(COMMUNITY_TYPE_AR[type] || type)}</span><b>${AR(count)}</b></li>`).join('')}</ul></section>` : ''}
+  ${kinds.length ? `<section class="wisaa-card"><h2 class="wc-h3">أسئلة التدريب المتاحة</h2><ul class="wc-bars">${kinds.map(([k, c]) => `<li><span>${esc(KIND_AR[k])}</span><b>${AR(c)}</b><i style="--w:${Math.round((c / st.count) * 100)}%"></i></li>`).join('')}</ul></section>` : ''}
+  ${skills.length ? `<section class="wisaa-card"><h2 class="wc-h3">المهارات في هذا النموذج</h2><p class="wisaa-muted">الأعداد تصف تكرار المهارات داخل هذه الأسئلة فقط؛ ليست احتمالًا لورود سؤال في اختبار قادم.</p><ul class="wc-bars">${skills.map(([k, c]) => `<li><span>${esc(k)}</span><b>${AR(c)}</b><i style="--w:${Math.round((c / st.count) * 100)}%"></i></li>`).join('')}</ul></section>` : ''}
   <section class="wisaa-card wc-report-card">
    <button type="button" class="wisaa-btn wisaa-btn-ghost wc-report" id="wc-report-btn" aria-expanded="false" aria-controls="wc-report-form">${svg('flag', 16)} بلّغ عن خطأ</button>
    <form class="wc-report-form" id="wc-report-form" hidden novalidate>
@@ -748,7 +784,7 @@ ${skippedNote}
 const COLORS = [['teal', 'أزرق وِساع'], ['sky', 'كحلي أكاديمي'], ['indigo', 'ليلي عميق'], ['violet', 'أرجواني هادئ'], ['rose', 'عنابي مدرسي'], ['amber', 'عنبري تراثي'], ['emerald', 'أخضر زمردي'], ['bw', 'أبيض وأسود — رسمي كلاسيكي']];
 export const PRINT_COLORS = COLORS.map(c => c[0]);
 const S_TERM = {1: 'الفصل الدراسي الأول', 2: 'الفصل الدراسي الثاني'};
-const S_GOV1 = 'المملكة العربية السعودية', S_GOV2 = '', S_YEAR = '١٤٤٨ هـ', S_ROUND = 'الدور الأول', S_PERIOD = 'الأولى';
+const S_GOV1 = 'المملكة العربية السعودية', S_GOV2 = '', S_YEAR = '', S_ROUND = 'الدور الأول', S_PERIOD = 'الأولى';
 const SAFE_LOGO_RE = /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+$/;
 const AR_EN_FORM = {'أ': 'A', 'ب': 'B', 'ج': 'C', 'د': 'D', 'هـ': 'E', 'و': 'F'};
 const EN_TERM = {'الفصل الدراسي الأول': 'First Term', 'الفصل الدراسي الثاني': 'Second Term'};
@@ -763,16 +799,22 @@ export function renderPrint(idOrModel) {
   const m = typeof idOrModel === 'string' ? modelById(idOrModel) : idOrModel;
   if (!m) return null;
   const items = publicItems(m);
+  const defaultTotal = Math.round(items.reduce((sum, it) => sum + Number(it.points ?? 1), 0) * 100) / 100;
   const base = '/wisaa/model/' + enc(m.id);
   const defTerm = S_TERM[Number(m.term) >= 2 ? 2 : 1], defDurMin = Number(m.durationMin) || 45, defDur = `${AR(defDurMin)} دقيقة`;
   const seg = (name, opts, on) => `<div class="wisaa-seg" data-opt="${name}" role="group">${opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === on}">${esc(l)}</button>`).join('')}</div>`;
   const toggle = (name, label, on) => `<label class="wc-toggle"><input type="checkbox" data-opt="${name}"${on ? ' checked' : ''}><span class="wc-switch" aria-hidden="true"></span><span>${esc(label)}</span></label>`;
   const fld = (opt, lbl, max, val = '', ph = '', cls = '') => `<label class="wc-field${cls ? ' ' + cls : ''}"><span>${esc(lbl)}</span><input class="wisaa-input" data-opt="${opt}" maxlength="${max}"${val ? ` value="${esc(val)}"` : ''}${ph ? ` placeholder="${esc(ph)}"` : ''}></label>`;
-  return page({active: m.community ? '/wisaa/teachers' : '/wisaa/browse', title: 'الطباعة — ' + m.title, description: `إعدادات طباعة وتصدير ${m.title} بصيغة Word سعودي وA4 PDF وورقة التظليل OMR مع النماذج المتعددة.`, page: 'catalog-print', body: `
+  return page({active: m.community ? '/wisaa/teachers' : '/wisaa/browse', title: 'الطباعة — ' + m.title, description: `إعدادات طباعة وتصدير ${m.title} بصيغة Word سعودي وA4 PDF وورقة التظليل OMR مع النماذج المتعددة.`, styles: [...STYLES, '/wisaa/catalog-sheet.css'], page: 'catalog-print', body: `
 ${breadcrumbs(modelTrail(m, [[base, m.title], [null, 'الطباعة']]), base)}
 <div class="wc-page-head">${ico('print', 'soft-sky')}<div><h1>إعدادات الطباعة والتصدير</h1><p class="wisaa-muted">${esc(m.title)} · ${esc(m.gradeAr)} · ${esc(m.subjectAr)}</p></div></div>
+<div class="wc-print-mobile-bar" id="wc-print-mobile-bar">
+ <span class="wc-print-mobile-sum" id="wc-mobile-sum">${esc(nQ(items.length))} · ${AR(defaultTotal)} ${esc(marksLabel(defaultTotal, false))} · ورقة طالب + مفتاح</span>
+ <a class="wisaa-btn wisaa-btn-secondary wc-print-jump" id="wc-print-jump" href="#wc-print-preview">${svg('doc', 16)} معاينة الورقة A4</a>
+</div>
 <div class="wc-print" id="wc-print" data-model="${esc(m.id)}" data-title="${esc(m.title)}" data-grade="${esc(m.gradeAr)}" data-subject="${esc(m.subjectAr)}" data-term="${esc(m.term || 1)}" data-duration="${esc(defDurMin)}" data-source="${esc(sourceLabelFor(m))}">
  <div class="wc-print-opts">
+  ${m.community && (m.skipped || m.unresolvedResources) ? `<section class="wisaa-card wc-partial-notice"><h2>هذه معاينة جزئية</h2><p>الأصل: ${esc(nQ(m.totalQuestions))}. المتاح هنا: ${esc(nQ(items.length))}. الأنواع المحفوظة في المصدر: ${Object.entries(m.questionTypes || {}).map(([type,count]) => `${esc(COMMUNITY_TYPE_AR[type] || type)} (${AR(count)})`).join('، ')}.</p><a href="/wisaa/create?library=${enc(m.id)}">افتح الأصل كاملًا في محرر الاختبار للتعديل والطباعة</a><label class="wc-partial-accept"><input id="wc-partial-print" type="checkbox"> أوافق على تصدير الأسئلة المتاحة فقط، مع استبعاد ما لا يدعمه هذا المسار.</label></section>` : ''}
   <section class="wisaa-card wc-psec">
    <div class="wc-psec-h">${ico('clipboard', 'soft-teal', 'sm')}<div><h2>الأسئلة</h2><small id="wc-sel-count">اختر الأسئلة التي تريد تضمينها (${AR(items.length)} من ${AR(items.length)})</small></div><button type="button" class="wisaa-btn wisaa-btn-secondary" id="wc-sel-all">إلغاء الكل</button></div>
    <ul class="wc-qpick">${items.map((it, i) => `<li><label><input type="checkbox" value="${esc(it.id)}" checked><span>${AR(i + 1)}. ${renderMathHtml(it.q, {ltrParagraph: isEnglishModel(m) || isMostlyLatin(it.q)})}</span></label></li>`).join('')}</ul>
@@ -795,7 +837,7 @@ ${breadcrumbs(modelTrail(m, [[base, m.title], [null, 'الطباعة']]), base)}
      </div>
      <small class="wisaa-muted" id="wc-logo-msg">اختياري — يُعرض في وسط الكليشة فقط عند اختياره، ودونه تبقى الكليشة خالية من أي شعار.</small>
     </div>
-    <div class="wc-saudi-grid">${fld('eduDir', 'إدارة التعليم', 80, '', 'مثال: الإدارة العامة للتعليم بمنطقة الرياض', 'wc-span-2')}${fld('eduOffice', 'مكتب التعليم (اختياري)', 80, '', 'مثال: مكتب التعليم بشرق الرياض', 'wc-span-2')}${fld('principal', 'مدير/ة المدرسة', 60, '', 'اختياري')}${fld('term', 'الفصل الدراسي', 40, defTerm, 'الفصل الدراسي الأول / الفصل الدراسي الثاني')}${fld('year', 'العام الدراسي', 24, S_YEAR, S_YEAR)}${fld('round', 'الدور', 30, S_ROUND, S_ROUND)}${fld('day', 'اليوم', 30, '', 'مثال: الأحد')}${fld('date', 'التاريخ', 30, '', 'مثال: ١٥ / ١٠ / ١٤٤٨ هـ')}${fld('period', 'الفترة', 24, S_PERIOD, S_PERIOD)}${fld('duration', 'الزمن', 30, defDur, defDur)}</div>
+    <div class="wc-saudi-grid">${fld('eduDir', 'إدارة التعليم', 80, '', 'مثال: الإدارة العامة للتعليم بمنطقة الرياض', 'wc-span-2')}${fld('eduOffice', 'مكتب التعليم (اختياري)', 80, '', 'مثال: مكتب التعليم بشرق الرياض', 'wc-span-2')}${fld('principal', 'مدير/ة المدرسة', 60, '', 'اختياري')}${fld('term', 'الفصل الدراسي', 40, defTerm, 'الفصل الدراسي الأول / الفصل الدراسي الثاني')}${fld('year', 'العام الدراسي', 24, S_YEAR, S_YEAR)}${fld('round', 'الدور', 30, S_ROUND, S_ROUND)}${fld('day', 'اليوم', 30, '', 'مثال: الأحد')}${fld('date', 'التاريخ', 30, '', 'مثال: ١٥ / ١٠ / ____ هـ')}${fld('period', 'الفترة', 24, S_PERIOD, S_PERIOD)}${fld('duration', 'الزمن', 30, defDur, defDur)}</div>
     <details class="wc-saudi-more"><summary>تخصيص سطري الترويسة العليا والمادة والصف</summary><div class="wc-saudi-grid">${fld('gov1', 'السطر الأول', 60, S_GOV1)}${fld('gov2', 'السطر الثاني (اختياري)', 60, S_GOV2, 'الجهة التعليمية (اختياري)')}${fld('subject', 'المادة (اختياري)', 60, '', m.subjectAr)}${fld('grade', 'الصف (اختياري)', 60, '', m.gradeAr)}</div></details>
    </div>
   </section>
@@ -815,7 +857,8 @@ ${breadcrumbs(modelTrail(m, [[base, m.title], [null, 'الطباعة']]), base)}
    <summary class="wc-pfold-sum"><span class="wc-psec-h">${ico('award', 'soft-teal', 'sm')}<span><strong>الدرجة الكلية</strong><small>تخصيص الدرجة الكلية للاختبار</small></span></span><span class="wc-pfold-chev" aria-hidden="true">${svg('chevron', 18)}</span></summary>
    <div class="wc-pfold-body">
     <div class="wisaa-chips" id="wc-total">${[['0', 'الافتراضي'], ['10', '١٠'], ['15', '١٥'], ['20', '٢٠'], ['25', '٢٥'], ['30', '٣٠'], ['40', '٤٠'], ['50', '٥٠']].map(([v, l], i) => `<button type="button" data-total="${v}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>
-    <label class="wc-field"><span>أو اكتبها</span><input type="number" min="1" max="200" class="wisaa-input" id="wc-total-custom" inputmode="numeric" placeholder="مثال: 35"></label>
+    <label class="wc-field"><span>أو اكتبها</span><input type="number" min="0.01" max="200" step="0.01" class="wisaa-input" id="wc-total-custom" inputmode="decimal" placeholder="مثال: 35"></label>
+    <p class="wisaa-muted" id="wc-total-note" role="status">الافتراضي يحفظ درجات الأسئلة الأصلية. المجموع المخصص يعيد توزيعها بنفس نسب الأوزان، بدقة جزء من مئة.</p>
    </div>
   </details>
   <details class="wisaa-card wc-psec wc-pfold">
@@ -830,21 +873,21 @@ ${breadcrumbs(modelTrail(m, [[base, m.title], [null, 'الطباعة']]), base)}
    <div class="wc-pfold-body">
     <div class="wc-swatches" role="group" aria-label="اللون">${COLORS.map(([v, l]) => `<button type="button" class="wc-sw wc-sw--${v}" data-color="${v}" aria-pressed="${v === 'bw'}" aria-label="${esc(l)}" title="${esc(l)}"></button>`).join('')}</div>
     <div class="wc-field"><span>تنسيق الأرقام</span>${seg('digits', [['auto', 'تلقائي'], ['ar', 'عربية ١٢٣'], ['en', 'إنجليزية 123']], 'auto')}</div>
-    <div class="wc-field"><span>خط الورقة والـ Word</span>${seg('font', [['default', 'افتراضي (وِساع)'], ['majalla', 'Sakkal Majalla'], ['traditional', 'Traditional Arabic'], ['arial', 'Arial']], 'default')}</div>
+     <div class="wc-field"><span>خط الورقة والـ Word</span>${seg('font', [['sans', 'مدرسي واضح · Noto Sans Arabic'], ['arial', 'Arial · من جهازك'], ['naskh', 'نسخ · Noto Naskh Arabic'], ['majalla', 'Sakkal Majalla · من جهازك'], ['traditional', 'Traditional Arabic · من جهازك']], 'sans')}<small class="wisaa-muted">المدرسي والنسخ يستخدمان خطوطًا محلية، مع Noto Sans للنص اللاتيني. خيارات الجهاز تُستخدم عند توفرها عليه.</small></div>
    </div>
   </details>
   <section class="wisaa-card wc-psec wc-exports">
    <div class="wc-psec-h">${ico('print', 'soft-sky', 'sm')}<div><h2>التصدير</h2></div></div>
-   <a class="wc-exp" id="wc-exp-pdf" href="${base}/sheet" target="_blank" rel="noopener">${svg('print', 20)}<span><strong>ورقة الأسئلة PDF</strong><small>صفحة طباعة A4 — اختر «حفظ كـ PDF»</small></span></a>
-   <a class="wc-exp" id="wc-exp-docx" href="/api/wisaa/catalog/model/${enc(m.id)}/sheet.docx">${svg('doc', 20)}<span><strong>ورقة الأسئلة Word</strong><small>بدون مفتاح الإجابة</small></span></a>
+    <a class="wc-exp" id="wc-exp-pdf" href="${base}/sheet?font=sans" target="_blank" rel="noopener">${svg('print', 20)}<span><strong>ورقة الأسئلة PDF</strong><small>صفحة طباعة A4 — اختر «حفظ كـ PDF»</small></span></a>
+    <a class="wc-exp" id="wc-exp-docx" href="/api/wisaa/catalog/model/${enc(m.id)}/sheet.docx?font=sans">${svg('doc', 20)}<span><strong>ورقة الأسئلة Word</strong><small>بدون مفتاح الإجابة</small></span></a>
    <div class="wc-omr-links" id="wc-omr-links"><a class="wc-exp" id="wc-exp-omr" href="/api/wisaa/omr/print?questions=${items.length}&amp;form=${enc('أ')}&amp;title=${enc(m.title)}" target="_blank" rel="noopener">${svg('grid', 20)}<span><strong>ورقة التظليل OMR</strong><small>صفحة طباعة بمقياس ١٠٠٪ للتصحيح بالكاميرا</small></span></a></div>
-   <a class="wc-exp" id="wc-exp-keypdf" href="${base}/key" target="_blank" rel="noopener">${svg('shield', 20)}<span><strong>مفتاح الإجابة PDF</strong><small>صفحة طباعة للمعلم بعد تسجيل الدخول — جدول لكل نموذج</small></span></a>
+    <a class="wc-exp" id="wc-exp-keypdf" href="${base}/key?font=sans" target="_blank" rel="noopener">${svg('shield', 20)}<span><strong>مفتاح الإجابة PDF</strong><small>صفحة طباعة للمعلم بعد تسجيل الدخول — جدول لكل نموذج</small></span></a>
    <button type="button" class="wc-exp" id="wc-exp-key">${svg('shield', 20)}<span><strong>مفتاح الإجابة ونموذج الإجابة</strong><small>Word — للمعلم بعد تسجيل الدخول</small></span></button>
    <button type="button" class="wc-exp" id="wc-exp-forms">${svg('clipboard', 20)}<span><strong>اختبار Microsoft Forms</strong><small>حزمة الاستيراد السريع — للمعلم</small></span></button>
    <div class="wc-alert" id="wc-exp-msg" hidden></div>
   </section>
  </div>
- <div class="wc-print-preview"><div class="wc-prev-bar"><strong>معاينة مباشرة</strong><span id="wc-prev-info" class="wisaa-muted"></span></div><div id="wc-prev" class="wc-prev-paper" aria-live="polite"><p class="wisaa-muted">جارٍ تجهيز المعاينة…</p></div></div>
+  <div class="wc-print-preview" id="wc-print-preview"><div class="wc-prev-bar"><strong>معاينة مباشرة</strong><span id="wc-prev-info" class="wisaa-muted"></span></div><div id="wc-prev" class="wc-prev-paper" data-exam-font="sans" aria-live="polite"><p class="wisaa-muted">جارٍ تجهيز المعاينة…</p></div></div>
 </div>`});
 }
 
@@ -860,29 +903,32 @@ export function renderPlay(idOrModel) {
 
 // ---------- 8. Library ----------
 export function renderLibrary() {
-  return page({active: '/wisaa/library', title: 'مكتبتي', description: 'مكتبتي وسجل نتائجي في وِساع: تتبّع عدد الاختبارات المنجزة وأفضل نتيجة ونقاط الخبرة وسلسلة الأيام المتتالية على جهازك.', page: 'catalog-library', body: `
-<div class="wc-lib-head"><h1>مكتبتي</h1><span class="wc-guest" id="wc-guest"></span></div>
-<div class="wc-stat-tiles" id="wc-lib-stats">
- <div class="wc-stat"><b data-stat="tests">٠</b><span>اختبار</span></div>
- <div class="wc-stat wc-stat--ok"><b data-stat="best" class="wstu-pct" dir="rtl">٠ ٪</b><span>أفضل نتيجة</span></div>
- <div class="wc-stat wc-stat--xp"><b data-stat="xp">٠</b><span>نقطة خبرة</span></div>
- <div class="wc-stat wc-stat--fire"><b data-stat="streak">٠</b><span>أيام متتالية</span></div>
+  return page({active: '/wisaa/library', title: 'اختباراتي', styles: ['/assets/wisaa-visuals/wisaa-library.css'], description: 'اختباراتي وسجل نتائجي في وِساع: تتبّع عدد الاختبارات المنجزة وأفضل نتيجة ونقاط الخبرة وسلسلة الأيام المتتالية على جهازك.', page: 'catalog-library', body: `
+<div class="wc-lib-head"><div><span class="wh-section-eyebrow">مساحتك في وِساع</span><h1>اختباراتي وسجلّ تدريبي</h1><p class="wisaa-muted">عد إلى نماذجك، وتابع محاولاتك المحفوظة على هذا الجهاز.</p></div><span class="wc-guest" id="wc-guest"></span></div>
+<a class="wisaa-btn wisaa-btn-secondary" href="/wisaa/archive">تجميعات الاختبارات وملخصات الطالب</a>
+<div class="wc-stat-tiles" id="wc-lib-stats" data-empty-stats="1">
+ <div class="wc-stat"><b data-stat="tests">لا اختبارات</b><span>اختبار</span></div>
+ <div class="wc-stat wc-stat--ok"><b data-stat="best" class="wstu-pct" dir="rtl">بلا تقييم</b><span>أفضل نتيجة</span></div>
+ <div class="wc-stat wc-stat--xp"><b data-stat="xp">بلا نقاط</b><span>نقطة خبرة</span></div>
+ <div class="wc-stat wc-stat--fire"><b data-stat="streak">لم يبدأ</b><span>أيام متتالية</span></div>
 </div>
-<div class="wisaa-sec-h"><h2>تاريخ الاختبارات</h2><button type="button" class="wisaa-btn wisaa-btn-ghost" id="wc-lib-clear" hidden>مسح السجل</button></div>
+<div class="wisaa-sec-h"><h2>محاولاتي السابقة</h2><button type="button" class="wisaa-btn wisaa-btn-ghost" id="wc-lib-clear" hidden>مسح السجل</button></div>
 <div id="wc-lib-history" class="wisaa-list-cards"></div>
-<div class="wisaa-empty" id="wc-lib-empty" hidden><strong>لم تحلّ أي اختبار بعد</strong><p>ابدأ بنموذج من المنهج، وستظهر نتائجك هنا على هذا الجهاز.</p><a class="wisaa-btn wisaa-btn-primary" href="/wisaa/browse">تصفّح النماذج</a></div>
+<div class="wisaa-empty" id="wc-lib-empty"><span class="wisaa-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8"/><path d="M8 14h5"/></svg></span><strong>لم تحلّ أي اختبار بعد</strong><p>ابدأ بنموذج من المنهج، وستظهر نتائجك هنا على هذا الجهاز.</p><a class="wisaa-btn wisaa-btn-primary" href="/wisaa/browse">تصفّح النماذج</a></div>
 <div class="wisaa-list-cards wc-lib-links">
+ <a class="wisaa-list-card" href="/wisaa/learn">${ico('book', 'soft-teal')}<span><strong>دفتر التعلم والمراجعة</strong><small>محاولات التدريب المحفوظة على الخادم؛ اربطها بحسابك لاستعادتها على جهاز آخر</small></span>${chev}</a>
  <a class="wisaa-list-card" href="/wisaa/my">${ico('layers', 'soft-teal')}<span><strong>نماذجي</strong><small>النماذج التي حفظتها ومشاركاتك</small></span>${chev}</a>
- <a class="wisaa-list-card" id="wc-lib-teacher" href="/wisaa/studio" hidden>${ico('spark', 'soft-sky')}<span><strong>بنك أسئلتي واختباراتي</strong><small>مساحة المعلم المحفوظة في حسابك</small></span>${chev}</a>
+ <a class="wisaa-list-card" id="wc-lib-teacher" href="/wisaa/teacher-tools#lib-card" data-lib-surface="personal">${ico('library', 'soft-sky')}<span><strong>مكتبتي والتجميعات</strong><small>افتح محرر الموارد، ورتّب التجميعات، واحفظ الإصدارات وشارك نسخة للزميل</small></span>${chev}</a>
 </div>
-<p class="wisaa-muted wc-lib-note">سجلّك محفوظ على هذا المتصفح فقط ولا يُرسل إلى الخادم. مسح بيانات المتصفح يحذفه.</p>`});
+<p class="wisaa-muted wc-lib-note">الملخصات والمفضلات أعلاه محفوظة على هذا المتصفح. محاولات التدريب سؤالًا بسؤال تُحفظ أيضًا في دفتر التعلم عند تأكيد الحفظ، ويستعيد الحساب الدفتر المرتبط به على جهاز آخر. المحاكاة الموقوتة تبقى في هذا السجل المحلي، ولا تُدمج في سجل الاختبارات المدرسية.</p>`});
 }
 
 // ---------- 9. My ----------
 export function renderMy() {
   return page({active: '/wisaa/library', title: 'نماذجي', description: 'نماذجي المحفوظة ومشاركاتي في منصة وِساع للعودة السريعة إلى الاختبارات وأوراق العمل.', page: 'catalog-my', body: `
-${breadcrumbs([['/wisaa/library', 'مكتبتي'], [null, 'نماذجي']], '/wisaa/library')}
+${breadcrumbs([['/wisaa/library', 'اختباراتي'], [null, 'نماذجي']], '/wisaa/library')}
 <div class="wc-lib-head"><h1>نماذجي</h1><a class="wisaa-btn wisaa-btn-primary" href="/wisaa/create">${svg('plus', 18)} أنشئ نموذجاً</a></div>
+<p><a class="wisaa-btn wisaa-btn-secondary" href="/wisaa/teacher-tools#lib-card">${svg('library', 18)} افتح مكتبتي والتجميعات</a></p>
 <div class="wisaa-seg wc-tabs" role="tablist" id="wc-my-tabs"><button type="button" role="tab" data-tab="saved" aria-pressed="true" aria-selected="true">المحفوظة</button><button type="button" role="tab" data-tab="mine" aria-pressed="false" aria-selected="false">مشاركاتي</button></div>
 <section id="wc-my-saved" role="tabpanel"><div class="wisaa-mcard-grid" id="wc-my-saved-grid"></div><div class="wisaa-empty" id="wc-my-saved-empty" hidden><strong>لا نماذج محفوظة بعد</strong><p>اضغط «احفظ» في صفحة أي نموذج ليظهر هنا (حتى ٤٠ نموذجًا على هذا الجهاز).</p><a class="wisaa-btn wisaa-btn-primary" href="/wisaa/browse">تصفّح النماذج</a></div></section>
 <section id="wc-my-mine" role="tabpanel" hidden><div id="wc-my-mine-body"><p class="wisaa-muted">جارٍ التحقق من تسجيل الدخول…</p></div></section>`});
@@ -893,9 +939,13 @@ export function renderCommunity() {
   return page({active: '/wisaa/community', title: 'تجميعات المجتمع', description: 'تجميعات ونماذج مجتمع معلمي وِساع المنشورة بعد المراجعة والجاهزة للنسخ والاستخدام الصفي.', page: 'catalog-community', body: `
 ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'تجميعات المجتمع']], '/wisaa/home')}
 ${banner({icon: 'globe', title: 'تجميعات مجتمع وِساع', sub: 'تجميعات ونماذج نشرها معلمون بعد المراجعة — انسخها إلى مكتبتك', count: null, tone: 'rose'})}
+<form class="wc-community-search" id="wc-c-search" action="/wisaa/community" method="get"><label class="wc-searchbox"><span class="wisaa-sr-only">ابحث في التجميعات المنشورة</span>${svg('search', 18)}<input type="search" name="q" id="wc-c-q" maxlength="120" placeholder="عنوان، مادة، صف، أو نص سؤال"></label><button type="submit" class="wisaa-btn wisaa-btn-primary">ابحث</button></form>
+<a class="wisaa-btn wisaa-btn-secondary" href="/wisaa/archive">تجميعات الاختبارات وملخصات الطالب</a>
 <div class="wc-result-row"><strong id="wc-c-count">جارٍ التحميل…</strong><div class="wisaa-seg" id="wc-c-sort" role="group" aria-label="الترتيب"><button type="button" data-sort="copies" aria-pressed="true">الأكثر نسخاً</button><button type="button" data-sort="new" aria-pressed="false">الأحدث</button></div></div>
+<p class="wisaa-muted" id="wc-c-status" role="status" aria-live="polite"></p>
 <div class="wisaa-mcard-grid" id="wc-c-grid"></div>
-<div class="wisaa-empty" id="wc-c-empty" hidden><strong>لا تجميعات منشورة بعد</strong><p>كن أول من ينشر: جهّز تجميعتك في مكتبة المعلم وانشرها للمجتمع، وستظهر هنا بعد المراجعة.</p><a class="wisaa-btn wisaa-btn-primary" href="/wisaa/teacher-tools">${svg('plus', 18)} انشر من أدوات المعلم</a></div>`});
+<div class="wc-more-row"><button type="button" class="wisaa-btn wisaa-btn-secondary" id="wc-c-more" hidden>تحميل المزيد</button></div>
+<div class="wisaa-empty" id="wc-c-empty" hidden><strong>لا تجميعات منشورة بعد</strong><p>كن أول من ينشر: جهّز تجميعتك في مكتبة المعلم وانشرها للمجتمع، وستظهر هنا بعد المراجعة.</p><a class="wisaa-btn wisaa-btn-primary" href="/wisaa/teacher-tools#lib-card">${svg('plus', 18)} افتح محرر التجميعات</a></div>`});
 }
 
 // ---------- Printable sheet (standalone A4 page) ----------
@@ -963,7 +1013,7 @@ function saudiClicheHtml(ctx, {title, formLabel, showFormBadge, isKey, isLtr, tp
         kv('Subject:', enSub),
         kv('Grade:', enGrd),
         kv('Day:', ctx.day || '............'),
-        kv('Date:', ctx.date || '\u00A0\u00A0\u00A0\u00A0/\u00A0\u00A0\u00A0\u00A0/ 1448 H', 'sh-sh-date-kv'),
+        kv('Date:', ctx.date || '\u00A0\u00A0\u00A0\u00A0/\u00A0\u00A0\u00A0\u00A0/ ____ H', 'sh-sh-date-kv'),
         enP ? kv('Period:', enP) : '',
         kv('Time:', enDur),
         kv(isKey ? 'Questions:' : 'Pages:', num(isKey ? count : pages)),
@@ -972,7 +1022,7 @@ function saudiClicheHtml(ctx, {title, formLabel, showFormBadge, isKey, isLtr, tp
         kv('المادة :', D(ctx.subject)),
         kv('الصف :', D(ctx.grade)),
         kv('اليوم :', ctx.day ? D(ctx.day) : '................'),
-        kv('التاريخ :', ctx.date ? D(ctx.date) : (useEnDigits ? '\u00A0\u00A0\u00A0\u00A0/\u00A0\u00A0\u00A0\u00A0/ 1448 H' : '\u00A0\u00A0\u00A0\u00A0/\u00A0\u00A0\u00A0\u00A0/ ١٤٤٨ هـ'), 'sh-sh-date-kv'),
+        kv('التاريخ :', ctx.date ? D(ctx.date) : (useEnDigits ? '\u00A0\u00A0\u00A0\u00A0/\u00A0\u00A0\u00A0\u00A0/ ____ H' : '\u00A0\u00A0\u00A0\u00A0/\u00A0\u00A0\u00A0\u00A0/ ____ هـ'), 'sh-sh-date-kv'),
         ctx.period ? kv('الفترة :', D(ctx.period)) : '',
         kv('الزمن :', D(ctx.duration)),
         kv(isKey ? 'عدد الأسئلة :' : 'عدد الصفحات :', num(isKey ? count : pages)),
@@ -1063,14 +1113,20 @@ function sheetDoc(m, title, opts, toolbar, inner) {
   const isSaudi = opts.hdr === 'saudi' || opts.header === 'saudi' || opts.tpl === 'saudi';
   const borderOn = isSaudi ? (opts.border !== false) : Boolean(opts.border);
   const bodyCls = `sh-body${opts.color === 'bw' ? ' sh-bw' : ''}${isSaudi ? ' sh-body--saudi' : ''}`;
-  const examFont = ['majalla', 'traditional', 'arial'].includes(opts.font) ? opts.font : '';
+  const examFont = ['sans', 'majalla', 'traditional', 'arial', 'naskh'].includes(opts.font) ? opts.font : 'sans';
+  const fontPreloads = ['sans', 'naskh'].includes(examFont) ? [
+    '/assets/wisaa-visuals/fonts/noto-sans-latin-400.ttf', '/assets/wisaa-visuals/fonts/noto-sans-latin-700.ttf',
+    ...(examFont === 'naskh'
+      ? ['/assets/wisaa-visuals/fonts/noto-naskh-arabic-400.ttf', '/assets/wisaa-visuals/fonts/noto-naskh-arabic-700.ttf']
+      : ['/fonts/noto-arabic-400.ttf', '/fonts/noto-arabic-700.ttf']),
+  ].map(href => `<link rel="preload" href="${href}" as="font" type="font/ttf" crossorigin>`).join('') : '';
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title><link rel="stylesheet" href="/wisaa/wisaa-ui.css?v=20261218a"><link rel="stylesheet" href="/wisaa/catalog-sheet.css?v=20261218a"></head>
-<body class="${bodyCls}"${isSaudi ? ' data-wisaa-page="catalog-sheet"' : ''}${examFont ? ` data-exam-font="${esc(examFont)}"` : ''} style="--sh:${color}">
+<title>${esc(title)}</title>${fontPreloads}<link rel="stylesheet" href="/wisaa/wisaa-ui.css?v=${ASSET_VER}"><link rel="stylesheet" href="/wisaa/catalog-sheet.css?v=${ASSET_VER}"></head>
+<body class="${bodyCls}"${isSaudi ? ' data-wisaa-page="catalog-sheet"' : ''} data-exam-font="${esc(examFont)}" style="--sh:${color}">
 ${toolbar}
 ${borderOn ? '<div class="sh-page-frame" aria-hidden="true"></div>' : ''}
 ${inner}
-${isSaudi ? '<script src="/wisaa/catalog-app.js?v=20261218a" defer></script>' : ''}<script src="/wisaa/catalog-sheet.js?v=20261218a" defer></script></body></html>`;
+${isSaudi ? `<script src="/wisaa/catalog-app.js?v=${ASSET_VER}" defer></script>` : ''}<script src="/wisaa/catalog-sheet.js?v=${ASSET_VER}" defer></script></body></html>`;
 }
 /** Printable question sheet. One section per form, alternating 1 student -> 1 variant when a roster & multiple forms are given. */
 export function renderSheet(m, opts, forms, {back = ''} = {}) {
@@ -1122,7 +1178,7 @@ export function renderSheet(m, opts, forms, {back = ''} = {}) {
       return `<li><b>${esc(letters[k] || num(k + 1))}</b><span class="sh-opt-txt"${oLtr ? ' dir="ltr"' : ''}>${renderMathHtml(oStr, {ltrParagraph: oLtr})}</span></li>`;
     }).join('');
     const work = tpl === 'booklet' ? workLinesHtml(3) : tpl === 'worksheet' ? workLinesHtml(2) : '';
-    return `${pre}<li class="sh-q"${qLtr ? ' dir="ltr"' : ''}><p class="sh-q-stem"><span class="sh-n">${num(i + 1)}</span><span class="sh-q-txt">${qHtml}</span></p>${q.img ? `<figure class="sh-fig"><img src="${esc(q.img)}" alt="${esc(q.alt || '')}"></figure>` : ''}<ol class="sh-opts sh-opts--${layout}">${optsHtml}</ol>${work}</li>`;
+    return `${pre}<li class="sh-q"${qLtr ? ' dir="ltr"' : ''}><p class="sh-q-stem"><span class="sh-n">${num(i + 1)}</span><span class="sh-q-txt">${qHtml} <small class="sh-q-points">(${fmtNum(q.points ?? 1, useEnDigits)} ${esc(marksLabel(q.points ?? 1, isLtr))})</small></span></p>${q.img ? `<figure class="sh-fig"><img src="${esc(q.img)}" alt="${esc(q.alt || '')}"></figure>` : ''}<ol class="sh-opts sh-opts--${layout}">${optsHtml}</ol>${work}</li>`;
   };
 
   const formHtml = (f, name) => {
@@ -1169,12 +1225,12 @@ export function renderSheet(m, opts, forms, {back = ''} = {}) {
       : '';
 
     const scoreTableHtml = (!ctx.isSaudi && opts.grades && tpl === 'exam')
-      ? `<table class="sh-grades"><tr><th>${isLtr ? 'Questions' : 'عدد الأسئلة'}</th><th>${isLtr ? 'Marks / Q' : 'درجة السؤال'}</th><th>${isLtr ? 'Total Marks' : 'الدرجة الكلية'}</th><th>${isLtr ? 'Student Score' : 'درجة الطالب'}</th></tr><tr><td>${num(n)}</td><td>${esc(num(Math.round((total / n) * 100) / 100))}</td><td>${num(total)}</td><td></td></tr></table>`
+      ? `<table class="sh-grades"><tr><th>${isLtr ? 'Questions' : 'عدد الأسئلة'}</th><th>${isLtr ? 'Marks / Q' : 'درجة السؤال'}</th><th>${isLtr ? 'Total Marks' : 'الدرجة الكلية'}</th><th>${isLtr ? 'Student Score' : 'درجة الطالب'}</th></tr><tr><td>${num(n)}</td><td>${f.questions.every(q => q.points === f.questions[0].points) ? num(f.questions[0].points ?? 1) : (isLtr ? "Varies by question" : "متفاوتة حسب السؤال")}</td><td>${num(total)}</td><td></td></tr></table>`
       : '';
 
     const footText = ctx.isSaudi
-      ? `أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي · ${pairCodeHtml(m.id, f.label)}${name ? ' · ' + esc(name) : ''}`
-      : `${sheetSource(m)} · ${pairCodeHtml(m.id, f.label)}${name ? ' · ' + esc(name) : ''}`;
+      ? `أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي · ${pairCodeHtml(m.id, f.label)}`
+      : `${sheetSource(m)} · ${pairCodeHtml(m.id, f.label)}`;
 
     const pageCls = ctx.isSaudi ? ` sh-saudi${isLtr ? ' sh-saudi-en' : ''}${estPages > 1 ? ' sh-saudi-multi' : ''}` : '';
     const formCls = `sh-form sh-tpl--${tpl}${pageCls}${ctx.border ? ' sh-border' : ''}`;
@@ -1230,12 +1286,12 @@ export function renderKeySheet(m, opts, forms, {back = ''} = {}) {
     const keyContent = `
  ${headHtml}
  <p class="sh-key-strip"${isLtr ? ' dir="ltr"' : ''}>${f.questions.map((q, i) => `<span>${num(i + 1)}-${esc(letters[q.key] || '؟')}</span>`).join('')}</p>
- <table class="sh-key-table"><thead><tr><th>السؤال</th><th>الإجابة</th><th>نص الإجابة</th><th>المهارة</th>${opts.explain ? '<th>الشرح</th>' : ''}</tr></thead><tbody>
+ <table class="sh-key-table"><thead><tr><th>السؤال</th><th>الإجابة</th><th>نص الإجابة</th><th>الدرجة</th><th>المهارة</th>${opts.explain ? '<th>الشرح</th>' : ''}</tr></thead><tbody>
  ${f.questions.map((q, i) => {
    const ans = D(q.o[q.key] || '');
    const ansLtr = isLtr || isMostlyLatin(ans);
    const exp = D(q.e || '');
-   return `<tr><td>${num(i + 1)}</td><td><b>${esc(letters[q.key] || '؟')}</b></td><td class="${ansLtr ? 'sh-ltr-cell' : ''}"${ansLtr ? ' dir="ltr"' : ''}>${renderMathHtml(ans, {ltrParagraph: ansLtr})}</td><td>${esc(q.s || '—')}</td>${opts.explain ? `<td>${renderMathHtml(exp, {ltrParagraph: isMostlyLatin(exp)})}</td>` : ''}</tr>`;
+   return `<tr><td>${num(i + 1)}</td><td><b>${esc(letters[q.key] || '؟')}</b></td><td class="${ansLtr ? 'sh-ltr-cell' : ''}"${ansLtr ? ' dir="ltr"' : ''}>${renderMathHtml(ans, {ltrParagraph: ansLtr})}</td><td>${num(q.points ?? 1)}</td><td>${esc(q.s || '—')}</td>${opts.explain ? `<td>${renderMathHtml(exp, {ltrParagraph: isMostlyLatin(exp)})}</td>` : ''}</tr>`;
  }).join('')}
  </tbody></table>
  ${ctx.isSaudi ? saudiClosingHtml(ctx, isLtr, true) : ''}

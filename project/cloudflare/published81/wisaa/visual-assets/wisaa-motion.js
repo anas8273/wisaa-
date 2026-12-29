@@ -41,8 +41,7 @@
         indicator.style.inlineSize = Math.round(btnRect.width) + 'px';
         indicator.style.transform = 'translateX(' + Math.round(btnRect.left - barRect.left - (tabBar.clientLeft || 0)) + 'px)';
         if (instant) {
-          void indicator.offsetWidth;
-          indicator.style.transition = '';
+          requestAnimationFrame(() => { indicator.style.transition = ''; });
         }
       }
 
@@ -483,10 +482,35 @@
         });
       });
 
-      // --- Tab 3 (v5.0): Live Mastery Threshold Slider & Dynamic SVG Spline ---
+      // This is a visibly labelled, fixed demo cohort. Moving a criterion does
+      // not change anyone's score or manufacture longitudinal learning growth.
+      function summarizeAnalyticsDemo(values, threshold) {
+        const rows = Array.isArray(values) ? values : [];
+        const scores = rows.filter(v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100);
+        const absent = rows.filter(v => v === null).length;
+        const th = Math.max(70, Math.min(95, Number(threshold) || 85));
+        const present = scores.length;
+        const mastered = scores.filter(v => v >= th).length;
+        const practice = scores.filter(v => v < th && v >= 60).length;
+        const support = scores.filter(v => v < 60).length;
+        return {threshold: th, present, absent, invalid: rows.length - present - absent,
+          mastered, practice, support,
+          average: present ? Math.round(scores.reduce((sum, v) => sum + v, 0) / present) : null,
+          masteryPct: present ? Math.round(mastered / present * 100) : null};
+      }
+      function analyticsDistributionPath(values) {
+        const scores = (Array.isArray(values) ? values : []).filter(v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100).sort((a, b) => a - b);
+        return scores.map((value, i) => (i ? 'L' : 'M') + (scores.length === 1 ? 210 : 16 + 388 * i / (scores.length - 1)).toFixed(2) + ' ' + (124 - value * 1.04).toFixed(2)).join(' ');
+      }
       const anSlider = document.getElementById('ws-an-threshold');
+      const anPanel = root.querySelector('[data-an-scores]');
+      let anScores = [];
+      try { const rows = JSON.parse(anPanel?.getAttribute('data-an-scores') || '[]'); if (Array.isArray(rows)) anScores = rows; } catch {}
       const anThreshLbl = root.querySelector('[data-an-thresh-lbl]');
       const anPctEl = root.querySelector('[data-an-pct]');
+      const anAverageEl = root.querySelector('[data-an-average]');
+      const anDenominatorEl = root.querySelector('[data-an-denominator]');
+      const anAbsentEl = root.querySelector('[data-an-absent]');
       const anLine = root.querySelector('[data-an-thresh-line]');
       const anPath = root.querySelector('[data-an-path]');
       const anArea = root.querySelector('[data-an-area]');
@@ -499,29 +523,22 @@
       const anB3 = root.querySelector('[data-an-b3]');
 
       function paintAnalyticsSim(threshold) {
-        const th = Math.max(70, Math.min(95, Number(threshold) || 85));
-        const scores = [98, 96, 94, 93, 92, 91, 90, 89, 88, 87, 86, 86, 85, 85, 85, 82, 80, 78, 75, 72, 68, 58, 54, 48];
-        const g1 = scores.filter(s => s >= th).length;
-        const g2 = scores.filter(s => s < th && s >= 60).length;
-        const g3 = scores.filter(s => s < 60).length;
-        const total = scores.length;
-        const avg = Math.round(scores.reduce((a, b) => a + b, 0) / total);
-        const lineY = Math.round(124 - ((th - 45) / 55) * 104);
-        const endY = Math.max(14, Math.min(48, Math.round(22 + (th - 85) * 0.75)));
-        const midY = Math.round(64 + (th - 85) * 0.45);
-        const dPath = 'M16 106 C 84 94, 130 82, 196 ' + midY + ' C 260 ' + (midY - 16) + ', 320 ' + (endY + 18) + ', 404 ' + endY;
-        if (anThreshLbl) anThreshLbl.textContent = toAr(th) + '٪';
-        if (anPctEl) anPctEl.textContent = toAr(avg) + '٪';
+        const result = summarizeAnalyticsDemo(anScores, threshold);
+        const lineY = 124 - result.threshold * 1.04;
+        const dPath = analyticsDistributionPath(anScores);
+        if (anThreshLbl) anThreshLbl.textContent = toAr(result.threshold) + '٪';
+        if (anPctEl) anPctEl.textContent = result.masteryPct === null ? '—' : toAr(result.masteryPct) + '٪';
+        if (anAverageEl) anAverageEl.textContent = result.average === null ? '—' : toAr(result.average) + '٪';
+        if (anDenominatorEl) anDenominatorEl.textContent = toAr(result.mastered) + ' من ' + toAr(result.present);
+        if (anAbsentEl) anAbsentEl.textContent = toAr(result.absent);
         if (anLine) { anLine.setAttribute('y1', String(lineY)); anLine.setAttribute('y2', String(lineY)); }
         if (anPath) anPath.setAttribute('d', dPath);
-        if (anArea) anArea.setAttribute('d', dPath + ' L 404 124 L 16 124 Z');
-        if (anDot) anDot.setAttribute('cy', String(endY));
-        if (anG1) anG1.textContent = toAr(g1) + ' طالبًا';
-        if (anG2) anG2.textContent = toAr(g2) + ' طلاب';
-        if (anG3) anG3.textContent = toAr(g3) + ' طلاب';
-        if (anB1) anB1.style.inlineSize = Math.round((g1 / total) * 100) + '%';
-        if (anB2) anB2.style.inlineSize = Math.round((g2 / total) * 100) + '%';
-        if (anB3) anB3.style.inlineSize = Math.round((g3 / total) * 100) + '%';
+        if (anArea) anArea.setAttribute('d', dPath ? dPath + ' L 404 124 L 16 124 Z' : '');
+        if (anDot) { anDot.setAttribute('visibility', dPath ? 'visible' : 'hidden'); if (dPath) anDot.setAttribute('cy', dPath.split(' ').at(-1)); }
+        if (anG1) anG1.textContent = toAr(result.mastered) + ' طالبًا';
+        if (anG2) anG2.textContent = toAr(result.practice) + ' طالبًا';
+        if (anG3) anG3.textContent = toAr(result.support) + ' طالبًا';
+        [anB1, anB2, anB3].forEach((el, i) => { if (el) el.style.inlineSize = (result.present ? Math.round([result.mastered, result.practice, result.support][i] / result.present * 100) : 0) + '%'; });
       }
 
       if (anSlider) {
@@ -742,7 +759,7 @@
   function initAutoTabs() {
     const containers = Array.from(document.querySelectorAll('[data-ws-tabs]'));
 
-    function activateIn(container, tabId, focusBtn) {
+    function activateIn(container, tabId, focusBtn, userAction = false) {
       if (!container || !tabId) return false;
       const btns = Array.from(container.querySelectorAll('.ws-tab-btn[data-tab-target]')).filter(
         b => b.closest('[data-ws-tabs]') === container
@@ -784,6 +801,9 @@
       }
 
       if (focusBtn && activeBtn) activeBtn.focus();
+      if (userAction && activeBtn && bar && bar.scrollWidth > bar.clientWidth + 4 && typeof activeBtn.scrollIntoView === 'function') {
+        activeBtn.scrollIntoView({inline: 'nearest', block: 'nearest'});
+      }
       container.dispatchEvent(new CustomEvent('wisaa:tab-change', {
         bubbles: true,
         detail: {tabId, container},
@@ -797,7 +817,7 @@
       if (!panel || panel.classList.contains('is-active')) return false;
       const container = panel.closest('[data-ws-tabs]');
       if (!container) return false;
-      return activateIn(container, panel.dataset.tabId, false);
+      return activateIn(container, panel.dataset.tabId, false, false);
     }
 
     containers.forEach(container => {
@@ -810,7 +830,7 @@
       if (!btns.length || !panels.length) return;
 
       btns.forEach((btn, idx) => {
-        btn.addEventListener('click', () => activateIn(container, btn.dataset.tabTarget, false));
+        btn.addEventListener('click', () => activateIn(container, btn.dataset.tabTarget, false, true));
         btn.addEventListener('keydown', ev => {
           let next = -1;
           if (ev.key === 'ArrowLeft') next = (idx + 1) % btns.length;
@@ -819,7 +839,7 @@
           else if (ev.key === 'End') next = btns.length - 1;
           if (next >= 0) {
             ev.preventDefault();
-            activateIn(container, btns[next].dataset.tabTarget, true);
+            activateIn(container, btns[next].dataset.tabTarget, true, true);
           }
         });
       });
@@ -847,11 +867,13 @@
     });
 
     // Global capture-phase safety net for dynamically added panels or programmatic events
-    ['focusin', 'input', 'change', 'click'].forEach(evName => {
-      document.addEventListener(evName, ev => {
-        if (ev.target instanceof Element) activatePanelOfNode(ev.target);
-      }, true);
-    });
+    if (containers.length) {
+      ['focusin', 'input', 'change', 'click'].forEach(evName => {
+        document.addEventListener(evName, ev => {
+          if (ev.target instanceof Element) activatePanelOfNode(ev.target);
+        }, true);
+      });
+    }
 
     // Public global helper for cross-tab buttons & automated E2E tests
     window.WisaaActivateTab = function (tabIdOrEl) {
@@ -1031,25 +1053,72 @@
       }
     }
 
+    const originalRole = desk.getAttribute('role');
+    const originalModal = desk.getAttribute('aria-modal');
+    const originalLabelled = desk.getAttribute('aria-labelledby');
+    const title = desk.querySelector('.cw-desk-label');
+    if (title && !title.id) title.id = 'cw-mobile-preview-title';
+    const isolated = new Map();
+    let opener = trigger;
+    function focusables() {
+      return [...desk.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el => !el.hidden && el.getClientRects().length && !el.closest('[inert]'));
+    }
+    function isolateBackground() {
+      let branch = desk;
+      while (branch.parentElement) {
+        for (const sibling of branch.parentElement.children) {
+          if (sibling === branch || sibling === backdrop || ['SCRIPT', 'STYLE', 'LINK'].includes(sibling.tagName)) continue;
+          if (!isolated.has(sibling)) isolated.set(sibling, sibling.inert);
+          sibling.inert = true;
+        }
+        if (branch.parentElement === document.body) break;
+        branch = branch.parentElement;
+      }
+    }
     function setOpen(open) {
+      if (open) { opener = document.activeElement; isolateBackground(); }
+      else { isolated.forEach((wasInert, node) => { node.inert = wasInert; }); isolated.clear(); }
       desk.classList.toggle('is-sheet-open', open);
       desk.classList.toggle('cw-sheet-modal', open);
       backdrop.hidden = !open;
       backdrop.classList.toggle('is-open', open);
       trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
       document.documentElement.classList.toggle('cw-sheet-lock', open);
-      if (open && closeBtn) closeBtn.focus();
-      if (!open) trigger.focus();
+      if (open) {
+        desk.setAttribute('role', 'dialog'); desk.setAttribute('aria-modal', 'true');
+        if (title) desk.setAttribute('aria-labelledby', title.id);
+        (closeBtn || focusables()[0] || desk).focus({preventScroll: true});
+      } else {
+        if (originalRole === null) desk.removeAttribute('role'); else desk.setAttribute('role', originalRole);
+        if (originalModal === null) desk.removeAttribute('aria-modal'); else desk.setAttribute('aria-modal', originalModal);
+        if (originalLabelled === null) desk.removeAttribute('aria-labelledby'); else desk.setAttribute('aria-labelledby', originalLabelled);
+        const back = opener && opener.isConnected && opener.getClientRects().length ? opener : trigger;
+        if (back && back.getClientRects().length) back.focus({preventScroll: true});
+      }
     }
 
     trigger.setAttribute('aria-expanded', 'false');
     trigger.setAttribute('aria-controls', 'cw-live-desk');
+    trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.addEventListener('click', () => setOpen(!desk.classList.contains('is-sheet-open')));
     backdrop.addEventListener('click', () => setOpen(false));
     closeBtn?.addEventListener('click', () => setOpen(false));
     document.addEventListener('keydown', ev => {
-      if (ev.key === 'Escape' && desk.classList.contains('is-sheet-open')) setOpen(false);
+      if (!desk.classList.contains('is-sheet-open')) return;
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); setOpen(false); }
+      if (ev.key === 'Tab') {
+        const controls = focusables();
+        if (!controls.length) { ev.preventDefault(); return; }
+        const first = controls[0], last = controls[controls.length - 1];
+        if (ev.shiftKey && (document.activeElement === first || !desk.contains(document.activeElement))) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && (document.activeElement === last || !desk.contains(document.activeElement))) { ev.preventDefault(); first.focus(); }
+      }
     });
+    document.addEventListener('focusin', ev => {
+      if (desk.classList.contains('is-sheet-open') && !desk.contains(ev.target)) (closeBtn || focusables()[0])?.focus({preventScroll: true});
+    });
+    window.addEventListener('wisaa:create-state', ev => { if (ev.detail?.phase === 3 && desk.classList.contains('is-sheet-open')) setOpen(false); });
+
   }
 
   // ==========================================================================
@@ -1066,19 +1135,44 @@
     const dpUnits = document.getElementById('cw-dp-units');
     const dpQs = document.getElementById('cw-dp-qs');
     const deskMeta = document.getElementById('cw-desk-meta');
+    const dpSchool = document.getElementById('cw-dp-school');
+    const dpEdu = document.getElementById('cw-dp-edu');
+    const dpYear = document.getElementById('cw-dp-year');
+    const dpPeriod = document.getElementById('cw-dp-period');
 
     function paint(d) {
       if (!d) return;
-      if (dpKind) dpKind.textContent = d.kindTitle || 'ورقة تقويم';
-      if (dpTerm) dpTerm.textContent = d.termLabel || 'الفصل الدراسي الأول · ١٤٤٨ هـ';
-      if (dpSubj) dpSubj.textContent = 'المادة: ' + (d.subjectLabel || (d.kind === 'text' ? 'نص مرجعي' : 'الرياضيات (مثال)'));
-      if (dpGrade) dpGrade.textContent = 'الصف: ' + (d.gradeLabel || d.stageTitle || 'السادس الابتدائي');
-      const count = d.itemsCount || d.total || 0;
-      if (dpTotal) dpTotal.textContent = 'الأسئلة: ' + (count ? toAr(count) : '١٠');
+      const hasItems = Array.isArray(d.firstItems) && d.firstItems.length > 0;
+      const hasTypes = Array.isArray(d.types) && d.types.length > 0;
+      const itemCount = Math.max(0, Number(d.itemsCount) || 0);
+      const requestedCount = Math.max(0, Number(d.total) || 0);
+      desk.dataset.previewState = hasItems ? 'content' : hasTypes ? 'structure' : 'empty';
+      if (dpKind) dpKind.textContent = d.kindTitle || 'نوع الاختبار: لم يُحدد';
+      if (dpTerm) dpTerm.textContent = d.termLabel || 'الفصل الدراسي: لم يُحدد';
+      if (dpSubj) dpSubj.textContent = 'المادة: ' + (d.subjectLabel || (d.kind === 'text' ? 'محتوى المعلم' : 'لم تُحدد'));
+      if (dpGrade) dpGrade.textContent = 'الصف: ' + (d.gradeLabel || 'لم يُحدد');
+      if (dpSchool) dpSchool.textContent = d.schoolName || 'اسم المدرسة · اختياري';
+      if (dpEdu) dpEdu.textContent = d.eduDir || 'بيانات الجهة عند إضافتها';
+      if (dpYear) dpYear.textContent = 'العام الدراسي: ' + (d.academicYear || 'لم يُحدد');
+      if (dpPeriod) {
+        const periodText = [d.period, d.examRound].filter(Boolean).join(' · ');
+        dpPeriod.textContent = periodText;
+        dpPeriod.hidden = !periodText;
+      }
+      if (dpTotal) dpTotal.textContent = itemCount
+        ? 'الأسئلة: ' + toAr(itemCount)
+        : requestedCount ? 'الأسئلة المطلوبة: ' + toAr(requestedCount) : 'الأسئلة: لم تُحدد';
+      const stuSpans = desk.querySelectorAll('.cw-desk-student span');
+      if (stuSpans && stuSpans.length >= 3) {
+        const ptsNum = Number(d.totalPoints);
+        stuSpans[2].textContent = Number.isFinite(ptsNum) && ptsNum > 0 && (d.totalExplicit || itemCount)
+          ? 'الدرجة: ..... / ' + toAr(ptsNum)
+          : 'الدرجة: لم تُحدد';
+      }
       if (deskMeta) {
-        deskMeta.textContent = d.itemsCount
-          ? 'تمت قراءة ' + toAr(d.itemsCount) + ' سؤال — جاهز للانتقال لمرحلة الطباعة'
-          : 'تتحدّث فوريًا مع كل اختيار';
+        deskMeta.textContent = hasItems
+          ? 'عينة من أسئلتك · راجع المحتوى قبل التصدير'
+          : hasTypes ? 'توزيع أولي · لم تُضف الأسئلة بعد' : 'بنية أولية · لم تُضف أسئلة بعد';
       }
 
       if (dpUnits) {
@@ -1087,78 +1181,271 @@
         } else if (d.extraTopic) {
           dpUnits.textContent = 'الموضوع: ' + d.extraTopic;
         } else if (d.kind === 'text') {
-          dpUnits.textContent = 'الأسئلة مبنية مباشرة على النص أو الصورة التي يقدّمها المعلم.';
+          dpUnits.textContent = 'محتوى يقدّمه المعلم؛ تظهر عينة هنا بعد إضافة الأسئلة.';
         } else {
-          dpUnits.textContent = 'معاينة حيّة لبنية الورقة السعودية — تتغيّر الترويسة والأسئلة تلقائيًا مع اختياراتك.';
+          dpUnits.textContent = 'تظهر هنا بيانات الاختبار التي تحددها. أضف النطاق أو الوحدات من لوحة الإعداد.';
         }
       }
 
       if (dpQs) {
+        const isLatinDominant = text => {
+          const s = String(text || '');
+          const lat = (s.match(/[A-Za-z]/g) || []).length;
+          const ar = (s.match(/[\u0600-\u06FF]/g) || []).length;
+          return lat >= 4 && lat > ar;
+        };
         const appendRich = (target, text) => {
+          const s = String(text || '');
+          if (isLatinDominant(s)) {
+            const bdi = document.createElement('bdi');
+            bdi.className = 'cw-ltr-run';
+            bdi.setAttribute('dir', 'ltr');
+            bdi.setAttribute('lang', 'en');
+            if (window.WisaaMath && typeof window.WisaaMath.appendMathNodes === 'function') {
+              window.WisaaMath.appendMathNodes(bdi, s, false);
+            } else {
+              bdi.append(document.createTextNode(s));
+            }
+            target.append(bdi);
+            return;
+          }
           if (window.WisaaMath && typeof window.WisaaMath.appendMathNodes === 'function') {
-            window.WisaaMath.appendMathNodes(target, text, false);
+            window.WisaaMath.appendMathNodes(target, s, false);
           } else {
-            target.append(document.createTextNode(String(text || '')));
+            target.append(document.createTextNode(s));
           }
         };
         const nodes = [];
-        if (Array.isArray(d.firstItems) && d.firstItems.length) {
+        if (hasItems) {
           d.firstItems.forEach((it, idx) => {
-            const q = mk('div', 'cw-desk-q');
+            const stemText = String(it.stem || '');
+            const enQ = isLatinDominant(stemText);
+            const q = mk('div', 'cw-desk-q' + (enQ ? ' cw-desk-q--ltr' : ''));
+            if (enQ) { q.setAttribute('dir', 'ltr'); q.setAttribute('lang', 'en'); }
             const stEl = mk('strong', '');
-            stEl.append(document.createTextNode('س' + toAr(idx + 1) + ': '));
-            appendRich(stEl, String(it.stem || '').slice(0, 120));
+            stEl.append(document.createTextNode(enQ ? ('Q' + (idx + 1) + ': ') : ('س' + toAr(idx + 1) + ': ')));
+            appendRich(stEl, stemText);
             q.append(stEl);
             if (it.options && it.options.length) {
               const row = mk('div', 'cw-desk-q-opts');
-              it.options.slice(0, 4).forEach((o, oi) => {
+              const enOpts = enQ || it.options.some(o => isLatinDominant(o));
+              if (enOpts) { row.setAttribute('dir', 'ltr'); row.setAttribute('lang', 'en'); }
+              const EN_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+              it.options.slice(0, 6).forEach((o, oi) => {
                 const pill = mk('span', 'cw-desk-opt');
-                pill.append(mk('b', '', (AR_LETTERS[oi] || '') + ')'));
-                appendRich(pill, String(o).slice(0, 32));
+                pill.append(mk('b', '', (enOpts ? (EN_LETTERS[oi] || String(oi + 1)) : (AR_LETTERS[oi] || toAr(oi + 1))) + ')'));
+                appendRich(pill, String(o || ''));
                 row.append(pill);
               });
               q.append(row);
             }
             nodes.push(q);
           });
-        } else if (Array.isArray(d.types) && d.types.length) {
+        } else if (hasTypes) {
           d.types.slice(0, 4).forEach((t, idx) => {
             const q = mk('div', 'cw-desk-q');
             q.append(mk('strong', '', 'القسم ' + toAr(idx + 1) + ': ' + t.title + ' (' + toAr(t.count) + ')'));
-            q.append(mk('span', 'cw-desk-q-opts', 'ستُنسّق الأسئلة والخيارات آليًا في نموذج A4 وملف Word قابل للتعديل.'));
+            q.append(mk('span', 'cw-desk-q-opts', 'توزيع مقترح؛ يظهر محتوى هذا القسم بعد إضافة الأسئلة.'));
             nodes.push(q);
           });
         } else {
-          const sample = [
-            ['س١: ما ناتج جمع الكسرين: ١/٢ + ٣/٤ في أبسط صورة؟', [['أ', '٥/٤'], ['ب', '٤/٦'], ['ج', '٣/٨'], ['د', '١']]],
-            ['س٢: ما قيمة س التي تحقّق التناسب: ٣/٥ = س/٢٠؟', [['أ', 'س = ١٢'], ['ب', 'س = ١٥'], ['ج', 'س = ٨'], ['د', 'س = ٩']]],
-          ];
-          sample.forEach(([title, opts]) => {
-            const q = mk('div', 'cw-desk-q');
-            const stEl = mk('strong', '');
-            appendRich(stEl, title);
-            q.append(stEl);
-            const row = mk('div', 'cw-desk-q-opts');
-            opts.forEach(([letCh, val]) => {
-              const pill = mk('span', 'cw-desk-opt');
-              pill.append(mk('b', '', letCh + ')'));
-              appendRich(pill, val);
-              row.append(pill);
-            });
-            q.append(row);
-            nodes.push(q);
-          });
+          const empty = mk('div', 'cw-desk-empty');
+          const motif = mk('div', 'cw-desk-empty-lines');
+          motif.setAttribute('aria-hidden', 'true');
+          motif.append(mk('span', ''), mk('span', ''), mk('span', ''));
+          empty.append(motif, mk('strong', '', 'لم تُضف أسئلة بعد'),
+            mk('p', '', 'حدّد سياق اختبارك وأضف الأسئلة. ستظهر هنا عينة من محتواك، مع الترويسة التي اخترتها.'));
+          nodes.push(empty);
         }
+        dpQs.setAttribute('aria-label', hasItems ? 'عينة من أسئلة الاختبار' : 'بنية الورقة قبل إضافة الأسئلة');
         dpQs.replaceChildren(...nodes);
       }
     }
 
-    window.addEventListener('wisaa:create-state', ev => paint(ev.detail));
-    paint(window.__WISAA_CREATE_STATE__ || {});
+    let deskRaf = 0;
+    let deskPending = window.__WISAA_CREATE_STATE__ || null;
+    let deskDirty = false;
+    const mobileMq = typeof matchMedia === 'function' ? matchMedia('(max-width: 999px)') : null;
+    let isMobileDesk = mobileMq ? mobileMq.matches : window.innerWidth < 1000;
+    try { mobileMq?.addEventListener('change', e => { isMobileDesk = e.matches; }); } catch {}
+    const isDeskHiddenMobile = () => isMobileDesk && !desk.classList.contains('is-sheet-open');
+    const flushDesk = () => {
+      deskRaf = 0;
+      if (!deskPending) return;
+      if (isDeskHiddenMobile()) { deskDirty = true; return; }
+      deskDirty = false;
+      paint(deskPending);
+    };
+    window.addEventListener('wisaa:create-state', ev => {
+      deskPending = ev.detail;
+      if (isDeskHiddenMobile()) { deskDirty = true; return; }
+      if (!deskRaf) deskRaf = requestAnimationFrame(flushDesk);
+    });
+    document.getElementById('cw-mobile-preview-btn')?.addEventListener('click', () => {
+      if (deskDirty && deskPending) requestAnimationFrame(() => { deskDirty = false; paint(deskPending); });
+    });
+    if (!isDeskHiddenMobile()) {
+      paint(deskPending || {});
+    } else {
+      deskDirty = true;
+    }
   }
 
   // ==========================================================================
-  // 6. Polished Empty States Icon Framing (.wisaa-empty)
+  // 6. Zero-Reflow Theme Toggle & Standalone Theme Support (/wisaa + all routes)
+  // ==========================================================================
+  function initFastThemeToggle() {
+    const doc = document.documentElement;
+    const THEME_LABEL = {auto: 'تلقائي حسب الجهاز', light: 'فاتح', dark: 'داكن'};
+    const darkMq = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
+    const themeOpts = Array.from(document.querySelectorAll('[data-theme-opt]'));
+    const toggleBtn = document.getElementById('wisaa-theme-toggle');
+    const themeMode = () => {
+      try {
+        const v = localStorage.getItem('wisaa_theme');
+        return v === 'light' || v === 'dark' ? v : 'auto';
+      } catch {
+        return 'auto';
+      }
+    };
+    const resolvedTheme = (mode = themeMode()) =>
+      mode === 'auto' ? (darkMq && darkMq.matches ? 'dark' : 'light') : mode;
+    const nextThemeMode = () => {
+      const mode = themeMode();
+      if (mode === 'auto') return resolvedTheme('auto') === 'dark' ? 'light' : 'dark';
+      const startedDark = Boolean(darkMq && darkMq.matches);
+      if (mode === 'dark') return startedDark ? 'auto' : 'light';
+      return startedDark ? 'dark' : 'auto';
+    };
+    const syncBtn = mode => {
+      for (const c of themeOpts) c.setAttribute('aria-pressed', String(c.dataset.themeOpt === mode));
+      const btn = toggleBtn || document.getElementById('wisaa-theme-toggle');
+      if (!btn) return;
+      const next = nextThemeMode();
+      const label = 'المظهر: ' + THEME_LABEL[mode] + ' — اضغط للتبديل إلى: ' + THEME_LABEL[next];
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+      btn.dataset.themeMode = mode;
+      const ns = 'http://www.w3.org/2000/svg';
+      const s = document.createElementNS(ns, 'svg');
+      s.setAttribute('viewBox', '0 0 24 24');
+      s.setAttribute('width', '19');
+      s.setAttribute('height', '19');
+      s.setAttribute('fill', 'none');
+      s.setAttribute('stroke', 'currentColor');
+      s.setAttribute('stroke-width', '2');
+      s.setAttribute('stroke-linecap', 'round');
+      s.setAttribute('stroke-linejoin', 'round');
+      s.setAttribute('aria-hidden', 'true');
+      const addPath = d => {
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', d);
+        s.append(p);
+        return p;
+      };
+      if (mode === 'light') {
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', '12'); c.setAttribute('cy', '12'); c.setAttribute('r', '4');
+        s.append(c);
+        for (const d of ['M12 2v2', 'M12 20v2', 'M4.93 4.93l1.41 1.41', 'M17.66 17.66l1.41 1.41', 'M2 12h2', 'M20 12h2', 'M6.34 17.66l-1.41 1.41', 'M19.07 4.93l-1.41 1.41']) addPath(d);
+      } else if (mode === 'dark') {
+        addPath('M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z');
+      } else {
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', '12'); c.setAttribute('cy', '12'); c.setAttribute('r', '9');
+        s.append(c);
+        addPath('M12 3a9 9 0 0 1 0 18z').setAttribute('fill', 'currentColor');
+      }
+      btn.replaceChildren(s);
+    };
+    const syncMeta = (m, resolved) => {
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      if (metaScheme) metaScheme.setAttribute('content', m === 'auto' ? 'light dark' : m);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', resolved === 'dark' ? '#060B18' : '#1D4ED8');
+    };
+    const applyFast = (mode, deferMeta = false) => {
+      const m = mode === 'light' || mode === 'dark' ? mode : 'auto';
+      const resolved = resolvedTheme(m);
+      doc.setAttribute('data-theme', resolved);
+      doc.setAttribute('data-theme-mode', m);
+      syncBtn(m);
+      if (!deferMeta) syncMeta(m, resolved);
+      return resolved;
+    };
+    let paintRaf = 0;
+    let paintTimer = 0;
+    let metaTimer = 0;
+    const setFastMode = (mode, yieldPaint = false) => {
+      const m = mode === 'light' || mode === 'dark' ? mode : 'auto';
+      try {
+        if (m === 'auto') localStorage.removeItem('wisaa_theme');
+        else localStorage.setItem('wisaa_theme', m);
+      } catch {}
+      const resolved = resolvedTheme(m);
+      const detail = {mode: m, theme: resolved};
+      if (paintRaf && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(paintRaf); paintRaf = 0; }
+      clearTimeout(paintTimer);
+      clearTimeout(metaTimer);
+      const commitPaint = () => {
+        doc.classList.add('wisaa-theme-switching');
+        doc.setAttribute('data-theme', resolved);
+        metaTimer = setTimeout(() => {
+          doc.classList.remove('wisaa-theme-switching');
+          syncMeta(m, resolved);
+          document.dispatchEvent(new CustomEvent('wisaa:theme', {detail}));
+        }, 160);
+      };
+      if (yieldPaint && typeof requestAnimationFrame === 'function') {
+        doc.setAttribute('data-theme-mode', m);
+        syncBtn(m);
+        paintRaf = requestAnimationFrame(() => {
+          paintRaf = 0;
+          paintTimer = setTimeout(commitPaint, 0);
+        });
+      } else {
+        doc.setAttribute('data-theme-mode', m);
+        syncBtn(m);
+        commitPaint();
+      }
+    };
+    window.WisaaTheme = {
+      mode: themeMode,
+      resolved: () => resolvedTheme(),
+      set: m => setFastMode(m, false),
+      cycle: () => setFastMode(nextThemeMode(), false),
+      labels: THEME_LABEL,
+    };
+    syncBtn(themeMode());
+    try {
+      darkMq?.addEventListener('change', () => {
+        if (themeMode() === 'auto') applyFast('auto');
+      });
+    } catch {}
+    try {
+      window.addEventListener('storage', e => {
+        if (!e.key || e.key === 'wisaa_theme') applyFast(themeMode());
+      });
+    } catch {}
+    document.addEventListener('click', ev => {
+      const target = ev.target instanceof Element ? ev.target : null;
+      if (!target) return;
+      const toggle = target.closest('#wisaa-theme-toggle');
+      if (toggle) {
+        ev.stopPropagation();
+        setFastMode(nextThemeMode(), true);
+        return;
+      }
+      const opt = target.closest('[data-theme-opt]');
+      if (opt) {
+        ev.stopPropagation();
+        setFastMode(opt.dataset.themeOpt, true);
+      }
+    }, true);
+  }
+
+  // ==========================================================================
+  // 7. Polished Empty States Icon Framing (.wisaa-empty)
   // ==========================================================================
   function polishEmptyStates() {
     const NS = 'http://www.w3.org/2000/svg';
@@ -1192,6 +1479,7 @@
   }
 
   function boot() {
+    initFastThemeToggle();
     initLandingPlayground();
     initAutoTabs();
     initStudentDailyChallenge();

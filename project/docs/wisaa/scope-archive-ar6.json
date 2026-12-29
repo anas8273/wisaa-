@@ -1,0 +1,142 @@
+{
+  "baseManifest": "4308e672f0fe91b5bf38060c157c6d04cb42fad63fc6c0d6d3d20bb79bdb2bad",
+  "generatedAtBefore": "2026-12-27T02:33:00.000Z",
+  "scope": "AR6 English editorial review • pending independent educator sign-off",
+  "changes": [
+    {
+      "id": "ws-p1-english-final-s1-a-q5",
+      "previous": {
+        "id": "ws-p1-english-final-s1-a-q5",
+        "q": "Omar counts his school notebooks and finds 1, 2, 3, 4, and 5. The total count is _____.",
+        "o": [
+          "six books",
+          "two books",
+          "ten books",
+          "five books"
+        ],
+        "c": 3,
+        "e": "Counting up to 5 gives the total of five books.",
+        "s": "Numbers 1 to 10 Counting Objects",
+        "h": "Count the listed numbers carefully from one to five.",
+        "bloom": "apply",
+        "difficulty": "easy",
+        "lessonAr": "Numbers",
+        "outcomeAr": "Student can count numbers from 1 to 5.",
+        "unitId": "wsu-v8-p1-english-s1-u4",
+        "unitAr": "Unit 4: How Old Are You?",
+        "lessonId": "wsl-v8-p1-english-s1-u4-l1",
+        "bloomRationaleAr": "تطبيق مهارة العد البسيط للأشياء حتى الرقم 5 - مستوى سهل"
+      },
+      "sha256": "102a4a1ae1277c089bb37f77bf4683298d010af8df5d778e34ded625ac5abb7d",
+      "reasonAr": "توحيد المعدود في السؤال والاختيارات والتفسير."
+    },
+    {
+      "id": "ws-p1-english-final-s2-a-q8",
+      "previous": {
+        "id": "ws-p1-english-final-s2-a-q8",
+        "q": "Reem loves animals very much. She smiles and says, '_____ a small white cat.'",
+        "o": [
+          "I have",
+          "You like",
+          "They are",
+          "We do"
+        ],
+        "c": 0,
+        "e": "The phrase 'I have' is used to express possession or ownership of pets, toys, or items.",
+        "s": "I like and I have Simple Statements",
+        "h": "Use the first person subject with a verb indicating possession.",
+        "bloom": "apply",
+        "difficulty": "medium",
+        "lessonAr": "جمل الملكية البسيطة",
+        "outcomeAr": "Construct simple affirmative statements of personal possession.",
+        "unitId": "wsu-v8-p1-english-s2-u5",
+        "unitAr": "الوحدة الخامسة: الصفات والقواعد البسيطة (Adjectives and Grammar)",
+        "lessonId": "wsl-v8-p1-english-s2-u5-l4",
+        "bloomRationaleAr": "اختيار صيغة الملكية الصحيحة للتعبير عن امتلاك حيوان أليف — مستوى متوسط"
+      },
+      "sha256": "5a367de8689ae7640ffb83a8c923c5d59b57cbe96335d23514eae0a3053027b3",
+      "reasonAr": "تحديد الملكية والمتكلم لمنع جواب آخر صحيح لغويًا."
+    },
+    {
+      "id": "ws-p1-english-final-s2-a-q10",
+      "previous": {
+        "id": "ws-p1-english-final-s2-a-q10",
+        "q": "Read the short sentence: 'The big dog barks.' What action word tells what the dog does in this sentence?",
+        "o": [
+          "The action is barks",
+          "The action is dog",
+          "The action is big",
+          "The action is the"
+        ],
+        "c": 0,
+        "e": "The word barks tells what action the dog is doing.",
+        "s": "Short Simple Sentence Reading Comprehension",
+        "h": "Look for the word that shows action.",
+        "bloom": "analyze",
+        "difficulty": "hard",
+        "lessonAr": "قراءة الجمل البسيطة",
+        "outcomeAr": "فهم الجمل القصيرة وتحليل مفرداتها",
+        "unitId": "wsu-v8-p1-english-s2-u5",
+        "unitAr": "الوحدة الخامسة: الصفات والقواعد البسيطة (Adjectives and Grammar)",
+        "lessonId": "wsl-v8-p1-english-s2-u5-l5",
+        "bloomRationaleAr": "تحليل مكونات الجملة للتمييز بين الاسم والصفة والفعل (كلمة الحركة) — مستوى صعب لطلاب أول ابتدائي"
+      },
+      "sha256": "5cdc01f174ea3d64602be63814fb6a9ca095beb89c4da1b5d641babca9d8af80",
+      "reasonAr": "اختيار الفعل نفسه من كلمات الجملة بدل تراكيب إنجليزية ركيكة."
+    },
+    {
+      "id": "ws-p2-english-final-s1-a-q2",
+      "previous": {
+        "id": "ws-p2-english-final-s1-a-q2",
+        "q": "Select the word that names your mother's husband in the family.",
+        "o": [
+          "Sister",
+          "Brother",
+          "Father",
+          "Cousin"
+        ],
+        "c": 2,
+        "e": "Father is the correct term for a male parent in the family tree.",
+        "s": "Family Members Vocabulary",
+        "h": "He is the parent who is male.",
+        "bloom": "remember",
+        "difficulty": "easy",
+        "lessonAr": "Family Members",
+        "outcomeAr": "Identify core family member vocabulary correctly.",
+        "unitId": "wsu-v8-p2-english-s1-u2",
+        "unitAr": "الوحدة الثانية: أفراد العائلة",
+        "lessonId": "wsl-v8-p2-english-s1-u2-l1",
+        "bloomRationaleAr": "استرجاع مفردة فرد العائلة (الأب) بناء على الوصف — مستوى سهل"
+      },
+      "sha256": "98b59b218a85e8e109b70126d7c847407a2090196aa10515403f5cb847cb2490",
+      "reasonAr": "قياس اسم الأب مباشرةً دون افتراض علاقة نسب من الزواج."
+    },
+    {
+      "id": "ws-p2-english-final-s2-a-q1",
+      "previous": {
+        "id": "ws-p2-english-final-s2-a-q1",
+        "q": "Which word names the healthy breakfast fruit that is red and sweet?",
+        "o": [
+          "a jacket",
+          "a pencil",
+          "an apple",
+          "a soccer"
+        ],
+        "c": 2,
+        "e": "An apple is a common food item eaten for breakfast, whereas the other options are school supplies, clothing, or sports items.",
+        "s": "Food and Drinks Vocabulary",
+        "h": "Think of a sweet red fruit.",
+        "bloom": "remember",
+        "difficulty": "easy",
+        "lessonAr": "Food and Drinks",
+        "outcomeAr": "Identify healthy food vocabulary items correctly.",
+        "unitId": "wsu-v8-p2-english-s2-u2",
+        "unitAr": "الوحدة الثانية: Food and Drinks",
+        "lessonId": "wsl-v8-p2-english-s2-u2-l1",
+        "bloomRationaleAr": "استرجاع مباشر لمفردات الطعام (التفاح) من خلال الوصف البسيط — مستوى سهل"
+      },
+      "sha256": "f855df06d9dd0209f056f3dedf8d2d5afd6c14ddf355d1e903d9b684d2b8e2bd",
+      "reasonAr": "تصحيح عبارة المشتت الإنجليزي وتحديد الفئة المقصودة دون افتراض اللون."
+    }
+  ]
+}

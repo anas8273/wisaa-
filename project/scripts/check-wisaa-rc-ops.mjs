@@ -1,3 +1,5 @@
+import {wisaaCurrentStatements} from './generate-review81-schema.mjs';
+import {syntheticLibraryProvenance, syntheticLibraryQuestion, syntheticVersionReview} from './wisaa-synthetic-library-fixture.mjs';
 // Wisaa (وِساع — من Upgrade) Final Public-Release Candidate — Section 5 & Section 7 Verification Suite.
 // Proves every application logic, multi-school/5-role permissions, known-answer math, edge-state,
 // end-to-end 1-student/1-score DOCX traceability, exam-free initiative report, UX-A & UX-B requirement
@@ -19,6 +21,31 @@ import { QUESTION_TYPE_SAMPLES } from '../cloudflare/published81/wisaa/question-
 import { buildZipStored } from '../cloudflare/published81/wisaa/zip.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
+
+// Serve only real application-owned print assets from this canonical build.
+// Keep the concurrent shared fixture's origin/method guards, without a new dependency.
+async function printAssetFixture(request) {
+  let url;
+  try { url = new URL(typeof request === 'string' || request instanceof URL ? String(request) : request.url); }
+  catch { return new Response('missing', {status: 404}); }
+  const method = String(request?.method || 'GET').toUpperCase();
+  if (url.origin !== origin || url.username || url.password || !['GET', 'HEAD'].includes(method)) return new Response('missing', {status: 404});
+  const pathname = url.pathname;
+  const allowed = /^\/fonts\/noto-arabic-(?:400|700)\.ttf$/.test(pathname)
+    || /^\/assets\/wisaa-visuals\/fonts\/noto-(?:naskh-arabic|sans-latin)-(?:400|700)\.ttf$/.test(pathname)
+    || pathname === '/assets/wisaa-visuals/yamal-mark.png';
+  if (!allowed) return new Response('missing', {status: 404});
+  try {
+    const bytes = await fs.readFile(path.join(root, 'dist/public-draft/assets', pathname));
+    return new Response(method === 'HEAD' ? null : bytes, {headers: {
+      'Content-Type': pathname.endsWith('.png') ? 'image/png' : 'font/ttf',
+      'Content-Length': String(bytes.byteLength), 'Cache-Control': 'no-store',
+    }});
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return new Response('missing', {status: 404});
+    throw error;
+  }
+}
 const origin = 'https://wisaa-rc-ops.test';
 const hex = n => crypto.randomBytes(n).toString('hex');
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
@@ -138,8 +165,7 @@ function createMiniflare({ withMockAi = false } = {}) {
     };
   `;
   const base = {
-    modules: true,
-    script: workerCode,
+    modules: [{type:'ESModule',path:'worker.js',contents:workerCode}],
     compatibilityDate: '2026-05-22',
     compatibilityFlags: ['nodejs_compat'],
     cf: false,
@@ -147,7 +173,7 @@ function createMiniflare({ withMockAi = false } = {}) {
     d1Databases: { DB: 'wisaa-rc-ops-db' },
     d1Persist: persistDir,
     outboundService: async () => new Response('no outbound', { status: 503 }),
-    serviceBindings: { ASSETS: async () => new Response('missing', { status: 404 }) },
+    serviceBindings: { ASSETS: printAssetFixture },
     bindings: {
       CLASSROOM_ENABLED: '1',
       CLASSROOM_SCHOOL_ENABLED: '1',
@@ -189,6 +215,7 @@ async function initSchema(database) {
   ]) {
     await applySql(database, await fs.readFile(path.join(root, 'cloudflare/published81', f), 'utf8'));
   }
+  for (const sql of await wisaaCurrentStatements()) await database.prepare(sql).run();
 }
 
 async function req(p, { method = 'GET', data, session, cookie, headers = {}, binary = false, mfInst = mf } = {}) {
@@ -210,6 +237,14 @@ async function req(p, { method = 'GET', data, session, cookie, headers = {}, bin
   let body;
   try { body = JSON.parse(text); } catch { body = text; }
   return { status: res.status, headers: res.headers, body };
+}
+
+async function startStudent(code, identity) {
+  const started = await req(`/api/wisaa/assessments/join/${code}/start`, {method: 'POST', data: identity});
+  assert.equal(started.status, 200, JSON.stringify(started.body));
+  const cookie = started.headers.getSetCookie().find(c => c.startsWith(`__Secure-wisaa_exam_${code}=`))?.split(';')[0];
+  assert.ok(cookie, 'student start must issue a scoped session cookie');
+  return {...started, cookie};
 }
 
 async function makeUser(label, { email, name } = {}) {
@@ -265,10 +300,23 @@ try {
   const S_DIR_B = { ...dirB, school: schoolB };
   const S_TB1 = { ...tB1, school: schoolB };
   const S_ADMIN = { ...adminUser };
+  // Exercise both denial and explicit school entitlement on an isolated fixture.
+  const beforeGrant = await req('/api/wisaa/entitlements', {session: S_DIR_A});
+  assert.equal(beforeGrant.body.entitlements.tier, 'teacher');
+  assert.equal(beforeGrant.body.entitlements.canSchoolApprove, false);
+  const grantTime = Date.now();
+  await db.prepare("INSERT INTO classroom_plans (scope_type, scope_id, starts_at, expires_at, seats, revision, cancel_at) VALUES ('school', ?, ?, ?, 30, 1, NULL)")
+    .bind(schoolA, grantTime - day, grantTime + 30 * day).run();
+  const afterGrant = await req('/api/wisaa/entitlements', {session: S_DIR_A});
+  assert.equal(afterGrant.body.entitlements.tier, 'school');
+  assert.equal(afterGrant.body.entitlements.canSchoolApprove, true);
+  console.log('PLAN', JSON.stringify([beforeGrant, afterGrant].map(({body}) => [body.entitlements.tier, body.entitlements.canSchoolApprove])));
+
 
   // Shared fixtures captured across checks for server-restart & revocation verification
   let journeyAssessmentId = null;
   let journeyReportId = null;
+  let approvedJourneyReportVersion = null;
   let journeyPlanId = null;
   let journeyLiveId = null;
   let traceStudentName = 'خالد المنصور';
@@ -314,7 +362,7 @@ try {
 
     const commLib = await req('/api/wisaa/library', {
       method: 'POST', session: S_TA1,
-      data: { kind: 'form', title: 'نموذج الكسور للمجتمع', subject: 'الرياضيات', grade: 'ثالث متوسط', visibility: 'private', payload: { description: 'نموذج مراجع بدون بيانات طلاب' } },
+      data: { kind: 'form', title: 'نموذج الكسور للمجتمع', subject: 'الرياضيات', grade: 'ثالث متوسط', visibility: 'private', provenance: syntheticLibraryProvenance, payload: { description: 'نموذج مراجع بدون بيانات طلاب', questions: [syntheticLibraryQuestion] } },
     });
     assert.equal(commLib.status, 201);
     const submitComm = await req(`/api/wisaa/library/${commLib.body.item.id}/publish`, {
@@ -330,7 +378,7 @@ try {
         subject: 'الرياضيات',
         grade: 'ثالث متوسط',
         visibility: 'community',
-        duplicateUrl: 'https://forms.office.com/Pages/ShareFormPage.aspx?id=RC01COMM',
+        duplicateUrl: 'https://forms.office.com/Pages/ShareFormPage.aspx?id=RC01COMM&sharetoken=TEST_ONLY_FIXTURE',
         questionMap: [{ formsIndex: 1, questionId: 'q1', header: 'ما ناتج 3+4؟', skillId: 'math-add' }],
       },
     });
@@ -364,7 +412,7 @@ try {
 
     // Platform Admin approves both community resources -> now visible in School B!
     const appLib = await req(`/api/wisaa/library/${commLib.body.item.id}/publish`, {
-      method: 'POST', session: S_ADMIN, data: { visibility: 'community', reviewStatus: 'published' },
+      method: 'POST', session: S_ADMIN, data: { visibility: 'community', reviewStatus: 'published', review: syntheticVersionReview(submitComm.body.item.version) },
     });
     assert.equal(appLib.status, 200);
     assert.equal(appLib.body.item.reviewStatus, 'published');
@@ -422,14 +470,15 @@ try {
     assert.equal((await req(`/api/wisaa/assessments/${asm.id}/submissions`, { session: S_DIR_A })).status, 200);
 
     // 1. Digital student submission: خالد المنصور (STD-2026-001) gets MCQ (4/4) + short_answer (2/2), essay pending manual
-    const joinRes = await req(`/api/wisaa/assessments/join/${shareCode}`);
+    const student = await startStudent(shareCode, {studentName: traceStudentName, studentRef: traceStudentRef});
+    const joinRes = await req(`/api/wisaa/assessments/join/${shareCode}`, {cookie: student.cookie});
     assert.equal(joinRes.status, 200);
     const formA = joinRes.body.selectedForm;
     const mcqItem = formA.items.find(i => i.questionId === 'q_mcq_frac');
     const optCorrect = mcqItem.options.find(o => o.text === '3/4');
 
     const subDigital = await req(`/api/wisaa/assessments/join/${shareCode}/submit`, {
-      method: 'POST',
+      method: 'POST', cookie: student.cookie,
       data: {
         studentName: traceStudentName,
         studentRef: traceStudentRef,
@@ -543,6 +592,7 @@ try {
       method: 'POST', session: S_TA1,
       data: {
         ...subsPost.body.interventionPayload,
+        operationId: 'rc_remedial_skill_1',
         subject: 'الرياضيات',
         grade: 'سادس ابتدائي',
         focusSkills: [targetSkill],
@@ -567,6 +617,7 @@ try {
     const editPlan = await req(`/api/wisaa/plans/${journeyPlanId}`, {
       method: 'PATCH', session: S_TA1,
       data: {
+        operationId: 'rc_remedial_update_1', expectedVersion: bundle.body.plan.version,
         title: 'خطة علاجية محررة — جمع الكسور غير المتشابهة',
         dueDate: '2026-12-22',
         executionEntry: { note: 'تنفيذ ورشة توحيد المقامات العملية مع مجموعة الدعم', attendedCount: 2 },
@@ -588,6 +639,7 @@ try {
     const remRes = await req(`/api/wisaa/plans/${journeyPlanId}/remeasure`, {
       method: 'POST', session: S_TA1,
       data: {
+        operationId: 'rc_remedial_remeasure_1', expectedVersion: editPlan.body.plan.version,
         postMaxScore: 10,
         postRecords: [
           { name: 'نورة السبيعي', score: 8, maxScore: 10 },
@@ -600,12 +652,16 @@ try {
     assert.equal(remRes.body.remeasurement.matchedCount, 2, 'BOTH support and average students must be matched in remeasurement');
     assert.equal(remRes.body.remeasurement.deltaPercentagePoints, 30);
 
-    // 9. Submit report -> block teacher self-approval -> director approves v1 -> export DOCX WITHOUT ?version= -> trace 1 student + 1 score!
+    // 9. Approve the version that includes the dated plan update and independent remeasurement.
+    const currentReport = await req(`/api/wisaa/reports/${journeyReportId}`, {session: S_TA1});
+    assert.equal(currentReport.status, 200);
+    approvedJourneyReportVersion = currentReport.body.report.version;
+    assert.equal(approvedJourneyReportVersion, bundle.body.report.version + 2, "plan execution and remeasurement each revise the linked draft exactly once");
     const submitRep = await req(`/api/wisaa/reports/${journeyReportId}/transition`, { method: 'POST', session: S_TA1, data: { action: 'submit' } });
     assert.equal(submitRep.status, 200);
-    const selfApp = await req(`/api/wisaa/reports/${journeyReportId}/transition`, { method: 'POST', session: S_TA1, data: { action: 'approve', expectedVersion: 1 } });
+    const selfApp = await req(`/api/wisaa/reports/${journeyReportId}/transition`, { method: 'POST', session: S_TA1, data: { action: 'approve', expectedVersion: approvedJourneyReportVersion } });
     assert.equal(selfApp.status, 403);
-    const dirApp = await req(`/api/wisaa/reports/${journeyReportId}/transition`, { method: 'POST', session: S_DIR_A, data: { action: 'approve', expectedVersion: 1 } });
+    const dirApp = await req(`/api/wisaa/reports/${journeyReportId}/transition`, { method: 'POST', session: S_DIR_A, data: { action: 'approve', expectedVersion: approvedJourneyReportVersion } });
     assert.equal(dirApp.status, 200);
     assert.equal(dirApp.body.report.approvalStatus, 'approved_internal');
 
@@ -613,7 +669,7 @@ try {
     const docxRes = await req(`/api/wisaa/reports/${journeyReportId}/export.docx`, { session: S_TA1, binary: true });
     assert.equal(docxRes.status, 200);
     const repXml = docxVisibleText(new TextDecoder().decode((await readZip(docxRes.body)).get('word/document.xml')));
-    assert.ok(repXml.includes('النسخة المعتمدة رقم 1'), 'default export of approved report must serve approved snapshot');
+    assert.ok(repXml.includes('النسخة المعتمدة رقم ' + approvedJourneyReportVersion), 'default export of approved report must serve approved snapshot');
     assert.ok(!repXml.includes('غير معتمدة'), 'approved report export must NOT contradict itself with غير معتمدة');
     // End-to-end 1-student & 1-score trace inside exported Word DOCX!
     assert.ok(repXml.includes(traceStudentName), 'traced student name must appear in exported DOCX');
@@ -768,7 +824,7 @@ try {
     // 3. Connected Intervention -> Plan + Report + Exported DOCX must ALL carry 65% AND 60% (18/30)!
     const conn = await req('/api/wisaa/analytics/connect-intervention', {
       method: 'POST', session: S_TA1,
-      data: subs.body.interventionPayload,
+      data: {...subs.body.interventionPayload, operationId: 'rc_mixed_denominator_1'},
     });
     assert.equal(conn.status, 201);
     const planMetrics = conn.body.plan.payload.baseline.metrics;
@@ -789,6 +845,7 @@ try {
     const rem = await req(`/api/wisaa/plans/${conn.body.plan.id}/remeasure`, {
       method: 'POST', session: S_TA1,
       data: {
+        operationId: 'rc_mixed_remeasure_1', expectedVersion: conn.body.plan.version,
         postRecords: [
           { name: 'سارة الحسن', score: 9, maxScore: 10 },
           { name: 'بدر السالم', score: 14, maxScore: 20 },
@@ -818,11 +875,11 @@ try {
     assert.equal(n2.body.persisted.reimport, true);
     assert.equal(n1.body.persisted.importId, n2.body.persisted.importId);
 
-    const formsBytes = makeXlsx([{ name: 'Sheet1', rows: [['Name', 'Email', 'Total points'], ['سارة', 'sara@school.test', 8], ['بدر', 'badr@school.test', 10]] }]);
+    const formsBytes = makeXlsx([{ name: 'Sheet1', rows: [['ID', 'Name', 'Email', 'Total points'], ['r1','سارة', 'sara@school.test', 8], ['r2','بدر', 'badr@school.test', 10]] }]);
     const formsB64 = Buffer.from(formsBytes).toString('base64');
     const formsRoster = [{ name: 'سارة', email: 'sara@school.test' }, { name: 'بدر', email: 'badr@school.test' }, { name: 'وليد', email: 'waleed@school.test' }];
-    const f1 = await req('/api/wisaa/import/forms', { method: 'POST', session: S_TA1, data: { fileBase64: formsB64, roster: formsRoster, maxScore: 10, persist: true } });
-    const f2 = await req('/api/wisaa/import/forms', { method: 'POST', session: S_TA1, data: { fileBase64: formsB64, roster: formsRoster, maxScore: 10, persist: true } });
+    const f1 = await req('/api/wisaa/import/forms', { method: 'POST', session: S_TA1, data: { fileBase64: formsB64, roster: formsRoster, maxScore: 10, persist: true, gradingConfirmed: true } });
+    const f2 = await req('/api/wisaa/import/forms', { method: 'POST', session: S_TA1, data: { fileBase64: formsB64, roster: formsRoster, maxScore: 10, persist: true, gradingConfirmed: true } });
     assert.equal(f1.status, 200);
     assert.equal(f1.body.persisted.reimport, false);
     assert.equal(f2.body.persisted.reimport, true);
@@ -853,9 +910,10 @@ try {
     const restId = restAsm.body.assessment.id;
     const restCode = restAsm.body.assessment.shareCode;
     const cSubId = 'esub_interrupted_retry_01';
+    const retryStudent = await startStudent(restCode, {studentName: 'معاذ الزهراني', studentRef: 'R-001'});
 
     const firstSub = await req(`/api/wisaa/assessments/join/${restCode}/submit`, {
-      method: 'POST',
+      method: 'POST', cookie: retryStudent.cookie,
       data: { studentName: 'معاذ الزهراني', studentRef: 'R-001', clientSubmissionId: cSubId, answers: { q_txt_rekey: 'الرياض' } },
     });
     assert.equal(firstSub.status, 201);
@@ -864,7 +922,7 @@ try {
 
     // Network retry with same clientSubmissionId -> idempotent replay (NOT 409 already_submitted, ZERO duplicate row!)
     const retrySub = await req(`/api/wisaa/assessments/join/${restCode}/submit`, {
-      method: 'POST',
+      method: 'POST', cookie: retryStudent.cookie,
       data: { studentName: 'معاذ الزهراني', studentRef: 'R-001', clientSubmissionId: cSubId, answers: { q_txt_rekey: 'الرياض' } },
     });
     assert.equal(retrySub.status, 201);
@@ -872,12 +930,16 @@ try {
     assert.equal(retrySub.body.submissionId, firstSub.body.submissionId);
     assert.equal(retrySub.body.earned, null, 'replayed restricted receipt must keep score hidden');
 
-    // Genuine second attempt WITHOUT matching clientSubmissionId is still blocked 409
+    // A different clientSubmissionId cannot create a second attempt in the
+    // already committed server session: return its immutable previous receipt.
     const dupSub = await req(`/api/wisaa/assessments/join/${restCode}/submit`, {
-      method: 'POST',
+      method: 'POST', cookie: retryStudent.cookie,
       data: { studentName: 'معاذ الزهراني', studentRef: 'R-001', clientSubmissionId: 'esub_different_attempt_02', answers: { q_txt_rekey: 'الرياض' } },
     });
-    assert.equal(dupSub.status, 409);
+    assert.equal(dupSub.status, 201);
+    assert.equal(dupSub.body.replayed, true);
+    assert.equal(dupSub.body.submissionId, firstSub.body.submissionId);
+    assert.equal(dupSub.body.earned, null);
 
     // (c) Changed Answer Key on TEXT_TYPES (`short_answer` with `acceptedAnswers`): 'جدة' -> 'الرياض'
     const beforeRekey = await req(`/api/wisaa/assessments/${restId}/submissions`, { session: S_TA1 });
@@ -925,16 +987,16 @@ try {
     assert.equal(ambigVerified.status, 201);
 
     // (e) Previously approved report immutability & re-versioning + URL credential rejection
-    const v1Before = await req(`/api/wisaa/reports/${journeyReportId}/export.docx?version=1`, { session: S_TA1, binary: true });
+    const v1Before = await req(`/api/wisaa/reports/${journeyReportId}/export.docx?version=${approvedJourneyReportVersion}`, { session: S_TA1, binary: true });
     assert.equal(v1Before.status, 200);
     const v1Hash = sha(Buffer.from(v1Before.body));
 
     const editV2 = await req(`/api/wisaa/reports/${journeyReportId}`, {
       method: 'PATCH', session: S_TA1,
-      data: { expectedVersion: 1, facts: 'تحديث الإصدار الثاني بعد إعادة القياس البعدي المستقل للفوج المشترك (+30 نقطة مئوية).' },
+      data: { expectedVersion: approvedJourneyReportVersion, facts: 'تحديث المسودة بعد إعادة القياس البعدي المستقل للفوج المشترك (+30 نقطة مئوية).' },
     });
     assert.equal(editV2.status, 200);
-    assert.equal(editV2.body.report.version, 2);
+    assert.equal(editV2.body.report.version, approvedJourneyReportVersion + 1);
     assert.equal(editV2.body.report.approvalStatus, 'not_submitted');
 
     // Reject credential-bearing evidence URL
@@ -947,8 +1009,8 @@ try {
     // Default export while v2 is draft must show غير معتمدة, while ?version=1 stays byte-identical!
     const draftV2Docx = await req(`/api/wisaa/reports/${journeyReportId}/export.docx`, { session: S_TA1, binary: true });
     const draftV2Xml = docxVisibleText(new TextDecoder().decode((await readZip(draftV2Docx.body)).get('word/document.xml')));
-    assert.ok(draftV2Xml.includes('مسودة الإصدار 2 — غير معتمدة'));
-    const v1After = await req(`/api/wisaa/reports/${journeyReportId}/export.docx?version=1`, { session: S_TA1, binary: true });
+    assert.ok(draftV2Xml.includes('مسودة الإصدار ' + (approvedJourneyReportVersion + 1) + ' — غير معتمدة'));
+    const v1After = await req(`/api/wisaa/reports/${journeyReportId}/export.docx?version=${approvedJourneyReportVersion}`, { session: S_TA1, binary: true });
     assert.equal(sha(Buffer.from(v1After.body)), v1Hash, 'approved v1 snapshot DOCX must remain byte-for-byte immutable');
 
     // (f) Account switch before offline sync -> 403 offline_account_mismatch
@@ -1036,24 +1098,31 @@ try {
     assert.notEqual(metaA.body.formId, metaB.body.formId, 'Variant A and Variant B must have distinct formIds');
 
     // Student DOCX for Variant B: valid OOXML, contains Form B formId & questions, ZERO answer keys!
-    const stuRes = await req(`/api/wisaa/assessments/${journeyAssessmentId}/variant-pack?form=ب&part=student&schoolName=${encodeURIComponent('مدرسة الأمل النموذجية')}`, { session: S_TA1, binary: true });
+    const stuRes = await req(`/api/wisaa/assessments/${journeyAssessmentId}/variant-pack?form=ب&part=student&font=naskh&schoolName=${encodeURIComponent('مدرسة الأمل النموذجية')}`, { session: S_TA1, binary: true });
     assert.equal(stuRes.status, 200);
-    const stuXml = docxVisibleText(new TextDecoder().decode((await readZip(stuRes.body)).get('word/document.xml')));
-    assert.ok(stuXml.includes(metaB.body.formId), 'student DOCX must carry exact matching formId');
+    const stuEntries = await readZip(stuRes.body);
+    const stuXml = docxVisibleText(new TextDecoder().decode(stuEntries.get('word/document.xml')));
+    // V9 keeps the full identity in document metadata and a compact matching code on the paper.
+    assert.ok(new TextDecoder().decode(stuEntries.get('docProps/core.xml')).includes(metaB.body.formId), 'student DOCX metadata must retain the exact matching formId');
+    const compactFormId = metaB.body.formId.length > 22 ? metaB.body.formId.slice(0, 7) + '…' + metaB.body.formId.slice(-8) : metaB.body.formId;
+    const visibleParts = entries => docxVisibleText([...entries].filter(([name]) => /^word\/(?:document|header\d*|footer\d*)\.xml$/.test(name)).map(([, bytes]) => new TextDecoder().decode(bytes)).join(''));
+    assert.ok(visibleParts(stuEntries).includes(compactFormId), 'student paper footer must show the compact matching identifier: ' + compactFormId);
     assert.ok(stuXml.includes('مدرسة الأمل النموذجية'), 'schoolName param must render without colliding with schoolId auth');
     assert.ok(!stuXml.includes('نوحد المقام إلى 4'), 'student DOCX must strictly strip explanations');
     assert.ok(!stuXml.includes('مفتاح إجابة المعلم'), 'student DOCX must contain zero teacher answer keys');
 
     // Key DOCX for Variant B: matches exact formId & version
-    const keyRes = await req(`/api/wisaa/assessments/${journeyAssessmentId}/variant-pack?form=ب&part=key`, { session: S_TA1, binary: true });
+    const keyRes = await req(`/api/wisaa/assessments/${journeyAssessmentId}/variant-pack?form=ب&part=key&font=naskh`, { session: S_TA1, binary: true });
     assert.equal(keyRes.status, 200);
-    const keyXml = docxVisibleText(new TextDecoder().decode((await readZip(keyRes.body)).get('word/document.xml')));
-    assert.ok(keyXml.includes(metaB.body.formId), 'teacher key DOCX must match exact student variant formId');
+    const keyEntries = await readZip(keyRes.body);
+    const keyXml = docxVisibleText(new TextDecoder().decode(keyEntries.get('word/document.xml')));
+    assert.ok(new TextDecoder().decode(keyEntries.get('docProps/core.xml')).includes(metaB.body.formId), 'teacher key metadata must match exact student variant formId');
+    assert.ok(visibleParts(keyEntries).includes(compactFormId), 'teacher key footer must show the same compact matching identifier');
     assert.ok(keyXml.includes('نوحد المقام إلى 4'), 'teacher key DOCX includes explanation when explain=1');
 
     // Paired ZIP contains student DOCX + matching key DOCX + pairing manifest
-    const zipRes = await req(`/api/wisaa/assessments/${journeyAssessmentId}/variant-pack?form=ب&part=zip`, { session: S_TA1, binary: true });
-    assert.equal(zipRes.status, 200);
+    const zipRes = await req(`/api/wisaa/assessments/${journeyAssessmentId}/variant-pack?form=ب&part=zip&font=naskh`, { session: S_TA1, binary: true });
+    assert.equal(zipRes.status, 200, new TextDecoder().decode(zipRes.body));
     const zEntries = await readZip(zipRes.body);
     assert.ok(zEntries.has('01-student-form-b.docx'));
     assert.ok(zEntries.has('02-teacher-key-form-b.docx'));
@@ -1083,10 +1152,10 @@ try {
     assert.equal(plansAfter.status, 200);
     assert.ok(plansAfter.body.plans.some(p => p.id === journeyPlanId && p.payload.remeasurementResult?.deltaPercentagePoints === 30));
 
-    const repAfter = await req(`/api/wisaa/reports/${journeyReportId}/export.docx?version=1`, { session: S_TA1, binary: true });
+    const repAfter = await req(`/api/wisaa/reports/${journeyReportId}/export.docx?version=${approvedJourneyReportVersion}`, { session: S_TA1, binary: true });
     assert.equal(repAfter.status, 200);
     const xmlAfter = docxVisibleText(new TextDecoder().decode((await readZip(repAfter.body)).get('word/document.xml')));
-    assert.ok(xmlAfter.includes(traceStudentName) && xmlAfter.includes('النسخة المعتمدة رقم 1'));
+    assert.ok(xmlAfter.includes(traceStudentName) && xmlAfter.includes('النسخة المعتمدة رقم ' + approvedJourneyReportVersion));
 
     const liveAfter = await req(`/api/wisaa/live/${journeyLiveId}`, { session: S_TA1 });
     assert.equal(liveAfter.status, 200);
@@ -1115,22 +1184,24 @@ try {
     const uCode = uuidAsm.body.assessment.shareCode;
     const uuidV4 = '550e8400-e29b-41d4-a716-446655440000';
     const longId72 = 'sub_' + 'a1b2c3d4'.repeat(8) + 'abcd';
+    const firstUuidStudent = await startStudent(uCode, {studentName: 'طالب معرّف طويل أول', studentRef: 'U-01'});
 
     const subUuid1 = await req(`/api/wisaa/assessments/join/${uCode}/submit`, {
-      method: 'POST',
+      method: 'POST', cookie: firstUuidStudent.cookie,
       data: { studentName: 'طالب معرّف طويل أول', studentRef: 'U-01', clientSubmissionId: uuidV4, answers: { q_u1: '2' } },
     });
     assert.equal(subUuid1.status, 201, `36-char UUID submit failed: ${JSON.stringify(subUuid1.body)}`);
     const subUuidReplay = await req(`/api/wisaa/assessments/join/${uCode}/submit`, {
-      method: 'POST',
+      method: 'POST', cookie: firstUuidStudent.cookie,
       data: { studentName: 'طالب معرّف طويل أول', studentRef: 'U-01', clientSubmissionId: uuidV4, answers: { q_u1: '2' } },
     });
     assert.equal(subUuidReplay.status, 201, `36-char UUID replay failed: ${JSON.stringify(subUuidReplay.body)}`);
     assert.equal(subUuidReplay.body.replayed, true);
     assert.equal(subUuidReplay.body.submissionId, subUuid1.body.submissionId);
 
+    const longIdStudent = await startStudent(uCode, {studentName: 'طالب معرّف طويل ثان', studentRef: 'U-02'});
     const subLong72 = await req(`/api/wisaa/assessments/join/${uCode}/submit`, {
-      method: 'POST',
+      method: 'POST', cookie: longIdStudent.cookie,
       data: { studentName: 'طالب معرّف طويل ثان', studentRef: 'U-02', clientSubmissionId: longId72, answers: { q_u1: '2' } },
     });
     assert.equal(subLong72.status, 201, `72-char clientSubmissionId failed: ${JSON.stringify(subLong72.body)}`);
@@ -1189,9 +1260,9 @@ try {
   });
 
   // =========================================================================
-  // RC-09: Revocation Before Export Collection (ALL Export Endpoints 403 for Revoked Teacher, 200 Preserved for Director!)
+  // RC-09: Verify each owner can export, including a director working on a separate resource.
   // =========================================================================
-  await check('RC-09 revoked membership before export collection: immediate 403 across ALL export endpoints while school director retains full access', async () => {
+  await check('RC-09 revoked teacher blocked on all five exports; director keeps own exports and approved institutional summary only', async () => {
     // Create a performance evidence record first so portfolio.docx is populated too
     const recRes = await req('/api/wisaa/teacher/records', {
       method: 'POST', session: S_TA1,
@@ -1199,6 +1270,31 @@ try {
     });
     assert.equal(recRes.status, 201);
 
+    // A director can author a separate assessment and linked plan. Keep the
+    // positive ZIP and workbook checks, with an ownership control for each.
+    const own = await req('/api/wisaa/assessments', {method:'POST',session:S_DIR_A,data:{
+      title:'اختبار المدير المستقل',status:'assigned',formCount:1,
+      questions:[{id:'q_area',type:'numeric',skillId:'المساحة',points:10,stem:'ما مساحة مربع ضلعه 3؟',answerKey:'9'}]
+    }});
+    assert.equal(own.status,201,JSON.stringify(own.body));
+    const ownPath='/api/wisaa/assessments/'+own.body.assessment.id;
+    const grade = await req(ownPath+'/paper-submission',{method:'POST',session:S_DIR_A,data:{
+      submissionKind:'paper_omr',studentName:'عينة المدير',studentRef:'DIRECTOR-01',score:4,maxPoints:10,teacherVerified:true
+    }});
+    assert.equal(grade.status,201,JSON.stringify(grade.body));
+    const baseline = await req(ownPath+'/submissions',{session:S_DIR_A});
+    assert.equal(baseline.status,200);
+    const linked = await req('/api/wisaa/analytics/connect-intervention',{method:'POST',session:S_DIR_A,
+      data:{...baseline.body.interventionPayload,operationId:'rc_director_plan'}});
+    assert.equal(linked.status,201,JSON.stringify(linked.body));
+    const teacherFiles=[
+      `/api/wisaa/plans/${journeyPlanId}/workbook.docx`,
+      `/api/wisaa/assessments/${journeyAssessmentId}/variant-pack?form=0&part=zip&font=naskh`
+    ];
+    for(const file of teacherFiles){
+      assert.equal((await req(file,{session:S_TA1,binary:true})).status,200);
+      assert.equal((await req(file,{session:S_DIR_A})).status,404);
+    }
     // Director revokes teacherA1 immediately BEFORE teacherA1 collects exports
     const rev = await req(`/api/wisaa/school/members/${tA1.id}/revoke`, {
       method: 'POST', session: S_DIR_A,
@@ -1208,10 +1304,10 @@ try {
 
     // Revoked teacherA1 MUST receive 403 school_access_required on EVERY export endpoint!
     const exportEndpoints = [
-      `/api/wisaa/reports/${journeyReportId}/export.docx?version=1`,
-      `/api/wisaa/reports/${journeyReportId}/print?version=1`,
+      `/api/wisaa/reports/${journeyReportId}/export.docx?version=${approvedJourneyReportVersion}`,
+      `/api/wisaa/reports/${journeyReportId}/print?version=${approvedJourneyReportVersion}`,
       `/api/wisaa/plans/${journeyPlanId}/workbook.docx`,
-      `/api/wisaa/assessments/${journeyAssessmentId}/variant-pack?form=0&part=zip`,
+      `/api/wisaa/assessments/${journeyAssessmentId}/variant-pack?form=0&part=zip&font=naskh`,
       `/api/wisaa/teacher/portfolio.docx`,
     ];
     for (const ep of exportEndpoints) {
@@ -1220,12 +1316,18 @@ try {
       assert.equal(res.body.error, 'school_access_required');
     }
 
-    // School Director MUST still collect all institutional exports cleanly (200)!
-    assert.equal((await req(`/api/wisaa/reports/${journeyReportId}/export.docx?version=1`, { session: S_DIR_A, binary: true })).status, 200);
-    assert.equal((await req(`/api/wisaa/plans/${journeyPlanId}/workbook.docx`, { session: S_DIR_A, binary: true })).status, 200);
-    assert.equal((await req(`/api/wisaa/assessments/${journeyAssessmentId}/variant-pack?form=0&part=zip`, { session: S_DIR_A, binary: true })).status, 200);
-
-    return { revokedTeacherBlockedEndpoints: exportEndpoints.length, directorAccessPreserved: true };
+    // Revocation cannot transfer the former teacher's draft or key.
+    const summary=await req(`/api/wisaa/reports/${journeyReportId}/export.docx?version=${approvedJourneyReportVersion}`,{session:S_DIR_A,binary:true});
+    assert.equal(summary.status,200);
+    const xml=docxVisibleText(new TextDecoder().decode((await readZip(summary.body)).get('word/document.xml')));
+    assert.ok(!xml.includes(traceStudentName)&&!xml.includes(traceStudentRef));
+    for (const file of teacherFiles) assert.equal((await req(file,{session:S_DIR_A})).status,404);
+    for(const file of [`/api/wisaa/plans/${linked.body.plan.id}/workbook.docx`,ownPath+'/variant-pack?form=0&part=zip&font=naskh']){
+      const exported=await req(file,{session:S_DIR_A,binary:true});
+      assert.equal(exported.status,200);
+      assert.ok((await readZip(exported.body)).size>0);
+    }
+    return {revokedTeacherBlockedEndpoints:exportEndpoints.length,directorOwnExports:2,protectedTeacherFiles:teacherFiles.length,approvedSummaryNoRoster:true};
   });
 
   console.log('\nSUMMARY:', JSON.stringify({

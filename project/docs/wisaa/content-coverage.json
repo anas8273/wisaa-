@@ -1,11 +1,104 @@
 {
-  "generatedAt": "2026-12-03T22:27:55.322Z",
+  "generatedAt": "2026-12-29T04:00:00.000Z",
+  "schemaVersion": "wisaa-content-coverage-v2-ux126",
   "statusVocabulary": {
     "reviewed_local_bank": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
     "metadata_only": "تعريف مسار فقط — 0 أسئلة في البنك",
     "framework_only_needs_licensed_material": "إطار فقط — يتطلب مواد مرخصة"
   },
-  "countingRule": "itemCount = عناصر بنك فعلية مقاسة ومزالة التكرار بالمعرّف. العينات المسودة (draftSampleCount) وعينات الأنواع الـ25 لا تُحتسب أبدًا.",
+  "countingRule": "itemCount = عناصر بنك فعلية مقاسة ومزالة التكرار بالمعرّف. العينات المسودة (draftSampleCount، 37 عينة) وعينات الأنواع الـ25 لا تُحتسب أبدًا ضمن البنك.",
+  "unifiedInventory": {
+    "reconciledWith": [
+      "project/docs/wisaa/CONTENT_COVERAGE_AR.md",
+      "project/cloudflare/published81/wisaa/catalog-coverage.mjs",
+      "project/cloudflare/published81/wisaa/content-engine.mjs",
+      "project/scripts/check-wisaa-bank-reconciliation-phase1.mjs"
+    ],
+    "totalModels": 674,
+    "embeddedModels": 350,
+    "offloadedModels": 324,
+    "offloadedPackFiles": 81,
+    "wisaaOriginalModels": 491,
+    "nafesCatalogModels": 183,
+    "finalExamModels": 417,
+    "totalQuestions": 6554,
+    "embeddedQuestions": 3314,
+    "offloadedQuestions": 3240,
+    "exactDuplicateGroups": 0,
+    "termAndEditionBoundQuestions": 3360,
+    "v37Scopes": {
+      "total": 168,
+      "finalAvailable": 156,
+      "practiceOnlyRestricted": 12,
+      "restrictedScopeIds": [
+        "s1-biology-2",
+        "s1-critical-2",
+        "s3-digital-2",
+        "s3-reading-1",
+        "s3-biology-1",
+        "s3-biology-2",
+        "s2-business-1",
+        "s2-business-2",
+        "s3-business-1",
+        "s3-business-2",
+        "s2-chemistry-2",
+        "s3-chemistry-2"
+      ]
+    },
+    "coverageRowsTotal": 103,
+    "coveredFinalCombos": 84,
+    "nonGradeTrackRows": 7,
+    "emptyCombos": {
+      "total": 12,
+      "notTaughtInSaudiGrade": 11,
+      "openGapNoFinal": [
+        "s3/islamic"
+      ]
+    },
+    "netUnrepresentedCourses": 14,
+    "edition1448Scope": {
+      "scopeId": "sa-p5-science-1448-part1",
+      "lessons": 12,
+      "questions": 20,
+      "illustratedQuestions": 6,
+      "semesterVerified": false,
+      "certified": false,
+      "practiceOnly": true,
+      "independentTeacherApprovals": 0
+    },
+    "term240Reconciliation": {
+      "totalRows": 240,
+      "formerlyIndexed": 78,
+      "unresolvedTerms1448": 162,
+      "alignmentVsOldId": {
+        "differentTerm": 105,
+        "sameTermUnconfirmed": 37,
+        "unknownEconomics": 20
+      },
+      "candidatePlacement": {
+        "semester1": 123,
+        "semester2": 19,
+        "emptyEconomics": 20
+      },
+      "approved": 0
+    },
+    "quarantinedPacksInProduction": 0,
+    "humanExpertApprovedModels": 0,
+    "humanExpertApprovedItems": 0,
+    "draftSamplesExcludedFromBank": 37
+  },
+  "nafesActiveInventory": {
+    "source": "project/cloudflare/published81/wisaa/content-engine.mjs (NAFES_ACTIVE_INVENTORY) & Nafes310.csv",
+    "total": 2850,
+    "baseItems": 2562,
+    "depthPractice": 288,
+    "training": 2242,
+    "reassessment": 608,
+    "skillKeys": 310,
+    "scopes": 8,
+    "humanSmeApprovals": 0,
+    "certified": false
+  },
   "nafesMeasurement": {
     "source": "docs/wisaa/evidence/content-20261201/nafes-bank-measurement.json",
     "method": "worker-v46 nafsQuestionBank + registerAdditionalQuestions (in-memory esbuild bundle, no build output written); de-duplicated by id.",
@@ -116,13 +209,16 @@
     "relationship": {
       "79": "بدائل إعادة قياس محجوزة لـ77 مهارة (45 رياضيات، 29 علوم، 5 قراءة) بحالة pending-subject-review؛ ليست في الـ2562 (0 تقاطع بالمعرّف) وتُضاف فقط في نسخة المعاينة المعزولة (npm run review:remeasure) فيصبح المجموع 2641 (reassessment.json: 608 → 687). كل بند مرتبط بسؤال مرساة موجود في الـ2562.",
       "406": "مصنف التحكيم التخصصي (26 نوفمبر 2026): 108 الجولة الثالثة + 28 محجوزة لإعادة القياس + 277 قراءة محررة − 7 تقاطع = 406 معرّفًا فريدًا؛ كلها (406/406) موجودة داخل الـ2562، ولا تقاطع لها مع الـ79. قرارات المختصين المسجلة = 0.",
-      "2562": "البنك الاعتيادي الذي يجمعه الخادم (worker-v46 + registerAdditionalQuestions): 1954 تدريب + 608 إعادة قياس، 0 معرّف مكرر. يطابق مسارات العامل المقاسة سابقًا: 180 + 138 + 1636 + 608 = 2562 (docs/nafes-audit/remeasure-77/evidence/entry.json).",
-      "reviewedVsPending": "لا يوجد أي بند معتمد من مختص بشري. 406 من الـ2562 محالة صراحة للتحكيم وتنتظر قرارًا؛ الـ2156 الباقية خضعت لفحوص ذاتية/تقنية فقط (مفتاح، تعليل، فحوص بناء ورحلة) وليست «محكّمة». الـ79 خارج البنك وتنتظر التحكيم.",
-      "undetermined": "لا يمكن من المستودع تحديد أي من الـ2156 خارج المصنف سبق أن راجعه مختص خارج النظام؛ لا يوجد سجل لذلك. كما أن الرقم 15 (pendingAlignmentCandidates في NAFES-CURRENT.json) لم يُعَد قياسه هنا."
+      "2562": "البنك الاعتيادي في الوحدات الـ14 المجمّدة (worker-v46 + registerAdditionalQuestions): 1954 تدريب + 608 إعادة قياس، 0 معرّف مكرر. وبإضافة 288 تمرين توسعة تدريبية يصبح مخزون نافس الفعّال 2850 سؤالًا (2242 تدريب + 608 إعادة قياس) عبر 310 مفاتيح مهارة.",
+      "reviewedVsPending": "لا يوجد أي بند معتمد من مختص بشري (0 اعتماد). 406 من الـ2562 محالة صراحة للتحكيم وتنتظر قرارًا؛ الـ2156 الباقية وتوسعة الـ288 خضعت لفحوص ذاتية/تقنية فقط وليست «محكّمة». الـ79 خارج البنك وتنتظر التحكيم.",
+      "undetermined": "لا يمكن من المستودع تحديد أي من البنود خارج المصنف سبق أن راجعه مختص خارج النظام؛ لا يوجد سجل لذلك."
     }
   },
   "questionTypes": {
     "total": 25,
+    "deterministic": 19,
+    "composite": 2,
+    "manual": 4,
     "samples": 25,
     "samplesReviewStatus": "draft_needs_sme",
     "formsExportSupported": 15
@@ -134,25 +230,29 @@
       "authority": "هيئة تقويم التعليم والتدريب (ETEC)",
       "status": "reviewed_local_bank",
       "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
-      "itemCount": 2562,
-      "skillsCount": 481,
+      "modelsCount": 183,
+      "itemCount": 2850,
+      "baseItemCount": 2562,
+      "depthPracticeCount": 288,
+      "skillsCount": 310,
+      "legacyBaselineSkillsCount": 481,
       "draftSampleCount": 0,
       "draftSampleIds": [],
       "reviewState": "internal_review_only_0_human_sme_approvals",
-      "reviewStateAr": "مراجعة ذاتية/تقنية داخلية فقط؛ عدد اعتمادات المختصين البشريين = 0. من ضمن الـ2562 يوجد 406 بندًا في مصنف التحكيم التخصصي بلا أي قرار بشري (منها 108 بنود الجولة الثالثة و28 بندًا محجوزًا لإعادة القياس).",
+      "reviewStateAr": "مراجعة تقنية داخلية فقط؛ عدد اعتمادات المختصين البشريين = 0. يشمل المخزون الفعّال 2562 سؤالًا أساسيًا (1954 تدريب + 608 إعادة قياس، منها 406 في مصنف التحكيم بلا قرار) + 288 تمرين توسعة تدريبية (36 نشاطًا) = 2850 سؤالًا.",
       "rightsNote": "أسئلة من إعداد المنصة أو مُحررة أو مولّدة بقوالب محسوبة، مع 180 سؤالًا من الملف الشامل المراجع؛ ليست أسئلة رسمية من هيئة تقويم التعليم.",
-      "coverageNote": "8 نطاقات (ثالث: رياضيات وقراءة؛ سادس وثالث متوسط: رياضيات وقراءة وعلوم): 2562 سؤالًا في البنك الاعتيادي (1954 تدريب + 608 إعادة قياس) على 481 مهارة. 79 بديل إعادة قياس إضافيًا موجودة فقط في بنك المعاينة (2641) وتنتظر تحكيم المختص. لا يوجد أي اعتماد بشري من مختص حتى الآن.",
+      "coverageNote": "8 نطاقات تشمل القراءة والرياضيات في ثالث ابتدائي، وتضاف العلوم في سادس ابتدائي وثالث متوسط. يضم المخزون 2850 سؤالًا (2242 تدريب + 608 إعادة قياس؛ 2562 أساسيًا + 288 توسعة) على 310 مفاتيح مهارة (صف+مادة+مهارة). 79 بديل إعادة قياس محجوزة للمعاينة فقط. 0 اعتماد مختص بشري.",
       "media": {
         "imageStimulus": 113,
         "tableStimulus": 85,
         "passageLinked": 240
       },
       "explanations": {
-        "itemsWithExplanation": 2562,
-        "of": 2562
+        "itemsWithExplanation": 2850,
+        "of": 2850
       },
-      "scoringPolicy": "اختيار من متعدد بمفتاح واحد؛ تصحيح آلي حتمي؛ أسئلة إعادة القياس (608) منفصلة عن التدريب (1954).",
-      "gapAndNextAction": "تسجيل قرارات مختصين بشريين على مصنف الـ406 (0 قرار حاليًا) ثم على البدائل الـ79؛ ضم المعتمد فقط إلى البنك الاعتيادي.",
+      "scoringPolicy": "اختيار من متعدد بمفتاح واحد؛ تصحيح آلي حتمي؛ أسئلة إعادة القياس (608) منفصلة عن التدريب (2242).",
+      "gapAndNextAction": "تسجيل قرارات مختصين بشريين عبر /wisaa/review على مصنف الـ406 (0 قرار حاليًا) ثم البدائل الـ79 وتوسعة الـ288؛ ضم المعتمد فقط.",
       "scopes": {
         "g3/reading": {
           "items": 142,
@@ -218,6 +318,7 @@
       "authority": "هيئة تقويم التعليم والتدريب (قياس)",
       "status": "reviewed_local_bank",
       "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "modelsCount": 6,
       "itemCount": 60,
       "skillsCount": 60,
       "draftSampleCount": 3,
@@ -244,6 +345,7 @@
       "authority": "هيئة تقويم التعليم والتدريب (قياس)",
       "status": "reviewed_local_bank",
       "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "modelsCount": 6,
       "itemCount": 60,
       "skillsCount": 60,
       "draftSampleCount": 3,
@@ -270,6 +372,7 @@
       "authority": "هيئة تقويم التعليم والتدريب (قياس)",
       "status": "reviewed_local_bank",
       "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "modelsCount": 5,
       "itemCount": 50,
       "skillsCount": 50,
       "draftSampleCount": 3,
@@ -296,6 +399,7 @@
       "authority": "هيئة تقويم التعليم والتدريب",
       "status": "reviewed_local_bank",
       "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "modelsCount": 4,
       "itemCount": 40,
       "skillsCount": 40,
       "draftSampleCount": 3,
@@ -322,21 +426,23 @@
       "authority": "وزارة التعليم — المنهج السعودي",
       "status": "reviewed_local_bank",
       "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
-      "itemCount": 901,
-      "skillsCount": 890,
+      "modelsCount": 447,
+      "itemCount": 4342,
+      "skillsCount": 2559,
+      "termAndEditionBoundQuestions": 3360,
       "draftSampleCount": 0,
       "draftSampleIds": [],
       "reviewState": "internal_review_only_0_human_sme_approvals",
-      "reviewStateAr": "بنك تدريبي أصلي مراجع داخليًا (901 سؤال في 102 نموذج عبر الصفوف الـ12 والمسارات وجميع المواد الأساسية)؛ عدد اعتمادات المختصين = 0.",
+      "reviewStateAr": "بنك تدريبي محلي: 4342 سؤالًا في 447 نموذجًا، مع 2559 معرّفًا/نصًا للمهارات من المصدر؛ عدد اعتمادات المختصين البشريين = 0.",
       "rightsNote": "أسئلة تدريبية أصلية أعدّتها المنصة وفق نواتج التعلم؛ ليست منسوخة من الكتب المدرسية ولا تمثل اختبارات رسمية للوزارة.",
-      "coverageNote": "102 نموذج أصلي (901 سؤال) تغطي جميع الصفوف الـ12 (ابتدائي، متوسط، ثانوي مسارات) وأنواع الاختبارات (تشخيصي، قصير، وحدة، فتري، نهائي) مع جدول المواصفات.",
+      "coverageNote": "447 نموذجًا و4342 سؤالًا عبر الصفوف الـ12 والمسارات (منها 3360 سؤالًا مقرونًا بالفصل وطبعة 1447هـ عبر 168 نطاق V37: 156 نهائيًا + 12 للتدريب فقط، و3240 في 81 حزمة خارجية). 0 اعتماد مختص بشري وتبقى 14 مقررًا غير ممثلة صافيًا.",
       "media": null,
       "explanations": {
-        "itemsWithExplanation": 901,
-        "of": 901
+        "itemsWithExplanation": 4342,
+        "of": 4342
       },
-      "scoringPolicy": "غير مؤقت، تلميحات مسموحة",
-      "gapAndNextAction": "تتوفر 901 فقرة تدريبية أصلية عبر الصفوف الـ12 بمراجعة داخلية (0 اعتماد مختص بشري): يلزم تحكيم معلمين ومشرفين تربويين قبل أي اعتماد مدرسي رسمي."
+      "scoringPolicy": "غير مؤقت، تلميحات مسموحة؛ يدعم جدول المواصفات",
+      "gapAndNextAction": "تتوفر 4342 فقرة تدريبية أصلية عبر الصفوف الـ12 بمراجعة داخلية (0 اعتماد مختص بشري): يلزم تحكيم معلمين ومشرفين تربويين، اعتماد طبعات 1448هـ، وتغطية المقررات الـ14 غير الممثلة."
     },
     {
       "id": "central-exams",
@@ -344,21 +450,22 @@
       "authority": "وزارة التعليم / إدارات التعليم",
       "status": "reviewed_local_bank",
       "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
-      "itemCount": 133,
+      "modelsCount": 17,
+      "itemCount": 160,
       "skillsCount": 132,
       "draftSampleCount": 0,
       "draftSampleIds": [],
       "reviewState": "internal_review_only_0_human_sme_approvals",
-      "reviewStateAr": "بنك تدريبي أصلي على نمط الاختبارات المركزية (133 سؤالًا في 14 نموذجًا)؛ ليس اختبارًا مركزيًا رسميًا وعدد اعتمادات المختصين = 0.",
-      "rightsNote": "المواد المركزية الرسمية للوزارة لا تُنسخ؛ هذه النماذج تدريبية أصلية لمحاكاة نمط الاختبارات المركزية فقط.",
-      "coverageNote": "14 نموذجًا تدريبيًا أصليًا (133 سؤالًا في الابتدائي والمتوسط والثانوي) للتدريب على نمط الاختبارات المركزية بوقت محدّد، وليست تعميمًا رسميًا.",
+      "reviewStateAr": "بنك تدريبي أصلي على نمط الاختبارات المركزية (160 سؤالًا في 17 نموذجًا)؛ ليس اختبارًا مركزيًا رسميًا وعدد اعتمادات المختصين = 0.",
+      "rightsNote": "المواد المركزية الرسمية للوزارة لا تُنسخ؛ هذه النماذج تدريبية أصلية لمحاكاة نمط الاختبارات المركزية فقط وتبقى «محاكاة تدريبية — بلا إسناد تعميم رسمي» ما لم يوثّق المعلم الإدارة والتعميم.",
+      "coverageNote": "17 نموذجًا تدريبيًا أصليًا (160 سؤالًا في الابتدائي والمتوسط والثانوي) للتدريب على نمط الاختبارات المركزية بوقت محدّد، وليست تعميمًا رسميًا.",
       "media": null,
       "explanations": {
-        "itemsWithExplanation": 133,
-        "of": 133
+        "itemsWithExplanation": 160,
+        "of": 160
       },
       "scoringPolicy": "مؤقت، بلا تلميحات أثناء الاختبار",
-      "gapAndNextAction": "تتوفر 133 فقرة تدريبية أصلية على نمط المركزي بمراجعة داخلية (0 اعتماد مختص بشري): يلزم تحكيم مختص قبل الاعتماد وتبقى غير رسمية."
+      "gapAndNextAction": "تتوفر 160 فقرة تدريبية أصلية على نمط المركزي بمراجعة داخلية (0 اعتماد مختص بشري): يلزم تحكيم مختص قبل الاعتماد وتبقى غير رسمية."
     },
     {
       "id": "mawhiba",
@@ -366,6 +473,7 @@
       "authority": "مؤسسة الملك عبدالعزيز ورجاله للموهبة والإبداع",
       "status": "reviewed_local_bank",
       "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "modelsCount": 3,
       "itemCount": 30,
       "skillsCount": 30,
       "draftSampleCount": 0,
@@ -388,6 +496,7 @@
       "authority": "IEA / OECD (المواد المنشورة المصرح بها)",
       "status": "framework_only_needs_licensed_material",
       "statusLabelAr": "إطار فقط — يتطلب مواد مرخصة",
+      "modelsCount": 0,
       "itemCount": 0,
       "skillsCount": 0,
       "draftSampleCount": 0,
@@ -407,6 +516,7 @@
       "authority": "منصة وِساع — مسار التأسيس",
       "status": "reviewed_local_bank",
       "statusLabelAr": "بنك محلي مُقاس (مراجعة داخلية — 0 اعتماد مختص بشري)",
+      "modelsCount": 3,
       "itemCount": 30,
       "skillsCount": 30,
       "draftSampleCount": 0,

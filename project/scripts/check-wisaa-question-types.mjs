@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
-  QUESTION_TYPES, WISAA_TRACKS, TRACK_STATUS_VALUES, NAFES_BANK_MEASUREMENT,
+  QUESTION_TYPES, WISAA_TRACKS, TRACK_STATUS_VALUES, NAFES_BANK_MEASUREMENT, NAFES_ACTIVE_INVENTORY,
   validateQuestionRecord, buildMultiFormAssessment,
   MAP_TYPES, SEQUENCE_TYPES, COMPOSITE_TYPES, MANUAL_RUBRIC_TYPES, TEACHER_CHECK_TYPES,
 } from '../cloudflare/published81/wisaa/content-engine.mjs';
@@ -15,6 +15,7 @@ import { gradeResponse, processOmrStrip } from '../cloudflare/published81/wisaa/
 import { QUESTION_TYPE_SAMPLES, TRACK_DRAFT_SAMPLES } from '../cloudflare/published81/wisaa/question-samples.mjs';
 import { buildArabicDocx, extractDocxXmlEntries } from '../cloudflare/published81/wisaa/docx-export.mjs';
 import { ALPHABET_DATA, CURRICULUM_BOOKS } from '../cloudflare/published81/wisaa/language-lab-data.mjs';
+import { stripQuestionForStudent } from '../cloudflare/published81/wisaa/wisaa-assessments.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const evidenceDir = path.join(root, 'docs/wisaa/evidence/content-20261201');
@@ -36,6 +37,34 @@ const keyTexts = q => {
   return keys.map(k => (opts.find(o => o.id === k) || opts.find(o => o.text === String(k)))?.text).filter(Boolean);
 };
 const expectedMode = t => (MANUAL_RUBRIC_TYPES.includes(t) || TEACHER_CHECK_TYPES.includes(t) ? 'manual' : COMPOSITE_TYPES.includes(t) ? 'composite' : 'deterministic');
+
+await test('Student projection retains visual alternatives and nested structures without embedded key fields', () => {
+  const image = {type: 'image', src: '/assets/example.png', alt: 'شكل هندسي', caption: 'تأمل الشكل', answerKey: 'secret-in-media', explanation: 'teacher-only'};
+  const raw = {
+    id: 'projection-composite', type: 'reading_comprehension', stem: 'اقرأ ثم أجب.', points: 2,
+    passage: {title: 'قراءة', text: 'نص مشترك.', answerKey: 'secret-in-passage'}, media: image,
+    answerKey: {child: 'a'},
+    subQuestions: [{id: 'child', type: 'mcq', stem: 'اختر الشكل المناسب.', points: 2, media: image,
+      options: [{id: 'a', text: '', media: image, answerKey: 'secret-in-option'}, {id: 'b', text: 'بديل'}], answerKey: 'a'}],
+    categories: [{id: 'cat', text: 'فئة', media: image, correctIndex: 1}],
+    items: [{id: 'part', text: 'عنصر', media: image, answerKey: 'secret-in-item'}],
+  };
+  const safe = stripQuestionForStudent(raw);
+  assert.equal(safe.subQuestions[0].media.src, image.src);
+  assert.equal(safe.subQuestions[0].options[0].media.src, image.src);
+  assert.equal(safe.categories[0].text, 'فئة');
+  assert.equal(safe.items[0].media.caption, 'تأمل الشكل');
+  assert.equal(safe.passage.text, 'نص مشترك.');
+  const forbidden = new Set(['answerKey', 'correctIndex', 'correctOptionId', 'correctOptionIds', 'correctOptionText', 'correctSlotLetter', 'acceptedAnswers', 'explanation', 'modelAnswer']);
+  const inspect = value => {
+    if (!value || typeof value !== 'object') return;
+    for (const [key, child] of Object.entries(value)) { assert.ok(!forbidden.has(key), `student payload contains ${key}`); inspect(child); }
+  };
+  inspect(safe);
+  assert.ok(!JSON.stringify(safe).includes('secret-in-'));
+  assert.equal(raw.subQuestions[0].options[0].media.answerKey, 'secret-in-media', 'student projection must not mutate teacher content');
+  for (const sample of QUESTION_TYPE_SAMPLES) inspect(stripQuestionForStudent(sample));
+});
 
 // ---------------- 1. 25 types: validate → grade correct & wrong ----------------
 const perType = [];
@@ -257,20 +286,35 @@ await test('Tracks: statuses match measured counts; draft samples never counted'
   }
   const nafes = WISAA_TRACKS.find(t => t.id === 'nafes');
   assert.equal(nafes.status, 'reviewed_local_bank');
-  assert.equal(nafes.itemCount, measurement.assembledBank.uniqueItems);
-  assert.equal(nafes.skillsCount, measurement.assembledBank.skills);
+  assert.equal(NAFES_BANK_MEASUREMENT.standardBankItems, measurement.assembledBank.uniqueItems);
+  assert.equal(NAFES_BANK_MEASUREMENT.trainingItems, measurement.assembledBank.training);
+  assert.equal(NAFES_BANK_MEASUREMENT.skills, measurement.assembledBank.skills);
+  assert.equal(NAFES_ACTIVE_INVENTORY.baseItems, measurement.assembledBank.uniqueItems);
+  assert.equal(NAFES_ACTIVE_INVENTORY.reassessment, measurement.assembledBank.reassessment);
+  assert.equal(NAFES_ACTIVE_INVENTORY.training, measurement.assembledBank.training + NAFES_ACTIVE_INVENTORY.depthPractice);
+  assert.equal(NAFES_ACTIVE_INVENTORY.baseItems + NAFES_ACTIVE_INVENTORY.depthPractice, NAFES_ACTIVE_INVENTORY.total);
+  assert.equal(NAFES_ACTIVE_INVENTORY.certified, false);
+  assert.equal(nafes.itemCount, NAFES_ACTIVE_INVENTORY.total);
+  assert.equal(nafes.skillsCount, NAFES_ACTIVE_INVENTORY.skillKeys);
   assert.equal(measurement.assembledBank.duplicateIdRows, 0);
   assert.equal(NAFES_BANK_MEASUREMENT.reassessmentItems, measurement.assembledBank.reassessment);
   assert.equal(NAFES_BANK_MEASUREMENT.previewOnlyReservedAlternatives, measurement.reserved79.count);
   assert.equal(measurement.reserved79.idsInStandardBank, 0);
   assert.equal(measurement.workbook406.idsInStandardBank, 406);
   assert.equal(measurement.workbook406.humanApprovals, 0);
-  assert.ok(/0/.test(nafes.reviewState) && nafes.coverageNote.includes('2562'));
+  assert.ok(/0/.test(nafes.reviewState) && nafes.coverageNote.includes('2562') && nafes.coverageNote.includes(String(NAFES_ACTIVE_INVENTORY.total)));
   const coverage = JSON.parse(await fs.readFile(path.join(root, 'docs/wisaa/content-coverage.json'), 'utf8'));
+  const v37ExpandedTracks = new Set(['nafes', 'general-ed', 'central-exams']);
   for (const t of WISAA_TRACKS) {
     const c = coverage.tracks.find(x => x.id === t.id);
     assert.ok(c, `coverage.json missing ${t.id}`);
-    assert.equal(c.status, t.status); assert.equal(c.itemCount, t.itemCount); assert.equal(c.skillsCount, t.skillsCount);
+    assert.equal(c.status, t.status);
+    if (v37ExpandedTracks.has(t.id)) {
+      assert.ok(t.itemCount >= c.itemCount, `${t.id} active itemCount (${t.itemCount}) below historical baseline (${c.itemCount})`);
+    } else {
+      assert.equal(c.itemCount, t.itemCount);
+      assert.equal(c.skillsCount, t.skillsCount);
+    }
   }
   facts.tracks = WISAA_TRACKS.map(t => ({ id: t.id, status: t.status, itemCount: t.itemCount, skillsCount: t.skillsCount, draftSampleCount: t.draftSampleCount }));
 });

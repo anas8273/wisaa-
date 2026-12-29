@@ -120,7 +120,34 @@
         const p = it && it.points != null && Number.isFinite(Number(it.points)) && Number(it.points) > 0 ? round2(it.points) : 1;
         out.push(p);
       }
-    } else {
+    } else if (Array.isArray(handoffQuotas) && handoffQuotas.some(q => Number(q?.marks) > 0)) {
+      const byUnit = new Map();
+      list.forEach((it, idx) => {
+        const k = it.unitId || it.unitAr || '';
+        if (!byUnit.has(k)) byUnit.set(k, []);
+        byUnit.get(k).push({it, idx});
+      });
+      const assigned = new Array(n).fill(0);
+      let anyAssigned = false;
+      for (const [, group] of byUnit.entries()) {
+        const q = quotaForUnit({id: group[0].it.unitId, title: group[0].it.unitAr});
+        const unitMarks = Number(q?.marks);
+        if (Number.isFinite(unitMarks) && unitMarks > 0) {
+          anyAssigned = true;
+          const base = round2(unitMarks / group.length);
+          let run = 0;
+          group.forEach((g, gi) => {
+            const p = gi === group.length - 1 ? Math.max(0.25, round2(unitMarks - run)) : Math.max(0.25, base);
+            assigned[g.idx] = p;
+            run = round2(run + p);
+          });
+        }
+      }
+      if (anyAssigned) {
+        for (let i = 0; i < n; i++) out.push(assigned[i] || 1);
+      }
+    }
+    if (!out.length) {
       const raw = Number(totalMarks);
       const tgt = Number.isFinite(raw) && raw > 0 ? round2(raw) : n;
       const base = round2(tgt / n);
@@ -531,6 +558,20 @@
       }
     }
     const pillNodes = [];
+    if (fCount > 1) {
+      const rel = el('span', 'bld-skill-pill');
+      rel.append(el('span', '', 'علاقة النماذج'), el('b', '', 'تبديل ترتيب (shuffled_copy) — ليس تكافؤًا مقاسًا'));
+      pillNodes.push(rel);
+    }
+    if (Array.isArray(assembled.unitsSummary)) {
+      for (const u of assembled.unitsSummary) {
+        if (u.assignedMarks > 0) {
+          const up = el('span', 'bld-skill-pill');
+          up.append(el('span', '', u.unitAr), el('b', '', fmtNum(u.assignedMarks) + ' درجة'));
+          pillNodes.push(up);
+        }
+      }
+    }
     if (hasBloom && handoffBloom) {
       for (const [bk, bl] of bloomLabels) {
         if (bloomCounts[bk] > 0) {
@@ -698,11 +739,11 @@
         teacher: String(teacherEl.value || '').trim(),
         hdr: hdrMode,
         header: hdrMode,
-        term: (termEl && termEl.value) || 'الفصل الدراسي الأول',
-        year: '١٤٤٨ هـ',
+        term: (termEl && termEl.value) || '',
+        year: '',
         duration: durationText,
         durationMinutes,
-        ministry: isSaudi,
+        ministry: false,
         border: isSaudi,
         sigTable: isSaudi,
         basmala: isSaudi,
@@ -991,10 +1032,10 @@
           school: String(schoolEl.value || '').trim(),
           schoolName: String(schoolEl.value || '').trim(),
           teacher: String(teacherEl.value || '').trim(),
-          term: (termEl && termEl.value) || 'الفصل الدراسي الأول',
-          year: '١٤٤٨ هـ',
+          term: (termEl && termEl.value) || '',
+          year: '',
           duration: durationText,
-          ministry: isSaudi,
+          ministry: false,
           border: isSaudi,
           sigTable: isSaudi,
           basmala: isSaudi,
@@ -1013,11 +1054,27 @@
         at: Date.now(),
       };
       const w = window.open('about:blank', '_blank');
-      const json = JSON.stringify(payload);
-      try { sessionStorage.setItem('wisaa_create_print_v1', json); } catch { /* ignore */ }
-      try { if (w && w.sessionStorage) w.sessionStorage.setItem('wisaa_create_print_v1', json); } catch { /* ignore */ }
-      if (w) w.location.href = '/wisaa/create/print';
-      else location.href = '/wisaa/create/print';
+      // The print tab consumes exactly one student job, never an inherited key.
+      const key = 'wisaa_create_print_v1';
+      try { localStorage.removeItem(key); } catch {}
+      try { sessionStorage.removeItem(key); } catch {}
+      let storage;
+      try {
+        if (w && (w.closed || w.location.href !== 'about:blank')) throw new Error();
+        const jobId = crypto.randomUUID();
+        const json = JSON.stringify({...payload, jobId, version: jobId, role: 'student'});
+        storage = w ? w.sessionStorage : sessionStorage;
+        storage.removeItem(key);
+        storage.setItem(key, json);
+        if (storage.getItem(key) !== json) throw new Error();
+        const url = '/wisaa/create/print#handoff=' + jobId;
+        if (w) w.location.href = url;
+        else location.href = url;
+      } catch {
+        try { if (storage) storage.removeItem(key); } catch {}
+        if (w) w.close();
+        setStatus(actionStatusEl, 'warn', 'تعذّر نقل ورقة الأسئلة الحالية. أبقِ الصفحة مفتوحة وتحقق من مساحة المتصفح ثم أعد المحاولة.');
+      }
     });
   }
 
@@ -1048,12 +1105,15 @@
     }
     const durRaw = sp.get('duration');
     if (durRaw && durationEl) durationEl.value = durRaw.slice(0, 40);
+    const formsRaw = Number(sp.get('forms'));
+    if (formsEl && Number.isInteger(formsRaw) && formsRaw >= 1 && formsRaw <= 4) formsEl.value = String(formsRaw);
     if (fromBlueprint) {
       try {
         const st = JSON.parse(sessionStorage.getItem('wisaa_blueprint_handoff_v1') || 'null');
         if (st && Date.now() - Number(st.at) < 30 * 60 * 1000 && st.grade === gradeEl.value && st.subject === subjectEl.value) {
           if (!handoffQuotas.length && Array.isArray(st.quotas)) handoffQuotas = st.quotas.slice(0, 30);
           if (!handoffBloom && st.bloom) handoffBloom = st.bloom;
+          if (!formsRaw && st.forms && formsEl && Number(st.forms) >= 1 && Number(st.forms) <= 4) formsEl.value = String(Math.round(Number(st.forms)));
           if (st.school && schoolEl && !schoolEl.value) schoolEl.value = st.school;
           if (st.teacher && teacherEl && !teacherEl.value) teacherEl.value = st.teacher;
           if (st.duration && durationEl && !durRaw) durationEl.value = String(st.duration).slice(0, 40);

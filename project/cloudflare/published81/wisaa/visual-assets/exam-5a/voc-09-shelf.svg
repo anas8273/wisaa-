@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- Wall shelf plank -->
+    <rect x="14" y="68" width="92" height="10" rx="2" fill="#E5E7EB"/>
+    <!-- Wall brackets -->
+    <path d="M26 78 L26 96 L38 78 Z" fill="#FFFFFF"/>
+    <path d="M94 78 L94 96 L82 78 Z" fill="#FFFFFF"/>
+    <!-- Standing books on shelf -->
+    <rect x="22" y="28" width="12" height="40" rx="1.5" fill="#FFFFFF"/>
+    <line x1="25" y1="36" x2="31" y2="36" stroke-width="2"/>
+    <line x1="25" y1="58" x2="31" y2="58" stroke-width="2"/>
+    <rect x="35" y="22" width="13" height="46" rx="1.5" fill="#F3F4F6"/>
+    <line x1="38" y1="30" x2="45" y2="30" stroke-width="2"/>
+    <rect x="49" y="32" width="11" height="36" rx="1.5" fill="#FFFFFF"/>
+    <!-- Leaning book -->
+    <path d="M62 68 L72 30 L83 33 L73 68 Z" fill="#E5E7EB"/>
+    <!-- Small decorative pot / bookend -->
+    <path d="M88 68 L90 52 L102 52 L104 68 Z" fill="#FFFFFF"/>
+    <path d="M96 52 C92 42 88 44 92 38 M96 52 C100 42 104 44 100 38" stroke-width="2"/>
+</svg>

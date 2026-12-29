@@ -17,43 +17,230 @@
     return x === 0 ? '٠ أسئلة' : x === 1 ? 'سؤال واحد' : x === 2 ? 'سؤالان'
       : r >= 3 && r <= 10 ? arNum(x) + ' أسئلة' : r >= 11 ? arNum(x) + ' سؤالًا' : arNum(x) + ' سؤال';
   };
-  const FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-  const focusablesIn = root => Array.from(root.querySelectorAll(FOCUSABLE_SEL)).filter(n => !n.hidden && n.offsetParent !== null);
+  const FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+  const focusablesIn = root => Array.from(root.querySelectorAll(FOCUSABLE_SEL)).filter(n => !n.hidden && n.offsetParent !== null && !n.closest('details:not([open]) > :not(summary)'));
 
-  // ---------- Drawer ----------
+  const inertSaved = new Map();
+  let inertOwner = null;
+  function setOverlayInert(target, open, extraKeep) {
+    if (!target) return;
+    if (open) {
+      if (inertOwner && inertOwner !== target) setOverlayInert(inertOwner, false);
+      inertOwner = target;
+      for (const child of Array.from(document.body.children)) {
+        if (child === target || child === extraKeep || child.contains(target)) continue;
+        if (/^(SCRIPT|STYLE|LINK)$/i.test(child.tagName) || child.id === 'wui-toast-stack' || child.id === 'wisaa-live-status' || child.id === 'wisaa-live-alert') continue;
+        if (!inertSaved.has(child)) inertSaved.set(child, child.inert);
+        child.inert = true;
+      }
+      document.body.classList.add('wisaa-overlay-lock');
+    } else if (inertOwner === target) {
+      inertSaved.forEach((was, node) => { try { node.inert = was; } catch {} });
+      inertSaved.clear();
+      inertOwner = null;
+      document.body.classList.remove('wisaa-overlay-lock');
+    }
+  }
+  function trapTab(container, e) {
+    if (e.key !== 'Tab') return;
+    const list = focusablesIn(container);
+    if (!list.length) { e.preventDefault(); container.focus?.(); return; }
+    const first = list[0], last = list[list.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || !container.contains(document.activeElement)) { e.preventDefault(); last.focus(); }
+    } else if (document.activeElement === last || !container.contains(document.activeElement)) {
+      e.preventDefault(); first.focus();
+    }
+  }
+  function isRealFocusTarget(el) {
+    return Boolean(el && el !== document.body && el !== document.documentElement && el.isConnected && typeof el.focus === 'function');
+  }
+
+  // Global Arabic ARIA live announcer for save/error status updates
+  window.WisaaAnnounce = function (msg, assertive) {
+    const node = $(assertive ? 'wisaa-live-alert' : 'wisaa-live-status');
+    const text = String(msg || '').trim();
+    if (!node || !text) return;
+    node.textContent = '';
+    requestAnimationFrame(() => { node.textContent = text; });
+  };
+  document.querySelector('.wisaa-skip-link')?.addEventListener('click', () => {
+    const main = $('wisaa-main');
+    if (main) { main.setAttribute('tabindex', '-1'); main.focus({preventScroll: true}); }
+  });
+
+  // ---------- Drawer (role="dialog", inert backdrop, focus trap & restoration) ----------
   const drawer = $('wisaa-drawer'), backdrop = $('wisaa-drawer-backdrop'), drawerBtn = $('wisaa-drawer-btn');
+  const drawerTriggers = Array.from(document.querySelectorAll('#wisaa-drawer-btn, [data-open-drawer]'));
   const drawerAccountBar = $('wisaa-drawer-account-bar');
+  const sidebarAccountBar = $('wisaa-account-bar');
   let lastFocus = null;
+  let ownerChecked = false;
+  function revealOwnerLinks(isOwner) {
+    document.querySelectorAll('[data-owner-only]').forEach(a => { a.hidden = !isOwner; });
+  }
+  function checkOwnerOnce() {
+    if (ownerChecked || !document.querySelector('[data-owner-only]')) return;
+    ownerChecked = true;
+    fetch('/api/wisaa/me?probe=1', {credentials: 'same-origin'})
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { revealOwnerLinks(Boolean(d && (d.platformAdmin || d.isOwner || d.isPlatformAdmin || d.role === 'platform_admin'))); })
+      .catch(() => {});
+  }
   function syncDrawerAuthState() {
+    const signedIn = Boolean(drawerAccountBar?.querySelector('.wisaa-acct-user') || sidebarAccountBar?.querySelector('.wisaa-acct-user'));
+    if (signedIn) checkOwnerOnce();
+    else revealOwnerLinks(false);
     if (!drawer || !drawerAccountBar) return;
-    const signedIn = Boolean(drawerAccountBar.querySelector('.wisaa-acct-user'));
     const hydrated = signedIn || Boolean(drawerAccountBar.querySelector('.wisaa-acct-guest'));
     drawer.classList.toggle('is-signed-in', signedIn);
     const acctNav = drawer.querySelector('.wisaa-drawer-account-nav');
     if (acctNav) acctNav.hidden = hydrated;
   }
-  if (drawerAccountBar && typeof MutationObserver === 'function') {
-    new MutationObserver(syncDrawerAuthState).observe(drawerAccountBar, {childList: true, subtree: true});
+  if (typeof MutationObserver === 'function') {
+    const obs = new MutationObserver(syncDrawerAuthState);
+    if (drawerAccountBar) obs.observe(drawerAccountBar, {childList: true, subtree: true});
+    if (sidebarAccountBar) obs.observe(sidebarAccountBar, {childList: true, subtree: true});
     syncDrawerAuthState();
   }
-  function openDrawer() {
+  function afterPaint(fn) {
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => setTimeout(fn, 0));
+    else setTimeout(fn, 0);
+  }
+  function openDrawer(triggerEl) {
     if (!drawer) return;
-    syncDrawerAuthState();
-    lastFocus = document.activeElement;
+    lastFocus = isRealFocusTarget(triggerEl) ? triggerEl : (isRealFocusTarget(document.activeElement) ? document.activeElement : drawerBtn);
     drawer.hidden = false; if (backdrop) backdrop.hidden = false;
-    drawerBtn?.setAttribute('aria-expanded', 'true');
-    drawer.querySelector('a, button')?.focus();
+    drawerTriggers.forEach(b => b.setAttribute('aria-expanded', 'true'));
+    afterPaint(() => {
+      if (drawer.hidden) return;
+      syncDrawerAuthState();
+      setOverlayInert(drawer, true, backdrop);
+      const first = $('wisaa-drawer-close') || drawer.querySelector('a[href], button:not([disabled])') || drawer;
+      first.focus({preventScroll: true});
+    });
   }
   function closeDrawer() {
     if (!drawer || drawer.hidden) return;
     drawer.hidden = true; if (backdrop) backdrop.hidden = true;
-    drawerBtn?.setAttribute('aria-expanded', 'false');
-    lastFocus?.focus?.();
+    drawerTriggers.forEach(b => b.setAttribute('aria-expanded', 'false'));
+    afterPaint(() => {
+      if (!drawer.hidden) return;
+      setOverlayInert(drawer, false);
+      const target = isRealFocusTarget(lastFocus) ? lastFocus : drawerBtn;
+      target?.focus?.({preventScroll: true});
+    });
   }
-  drawerBtn?.addEventListener('click', openDrawer);
-  document.querySelectorAll('[data-open-drawer]').forEach(b => b.addEventListener('click', openDrawer));
+  drawerTriggers.forEach(b => b.addEventListener('click', e => openDrawer(e.currentTarget)));
   $('wisaa-drawer-close')?.addEventListener('click', closeDrawer);
   backdrop?.addEventListener('click', closeDrawer);
+  drawer?.addEventListener('keydown', e => { if (!drawer.hidden) trapTab(drawer, e); });
+  document.addEventListener('focusin', e => {
+    if (drawer && !drawer.hidden && !drawer.contains(e.target)) (focusablesIn(drawer)[0] || drawer).focus({preventScroll: true});
+  });
+
+  // ---------- Progressive Shell Clarity: Explicit Labels, Unified Library IA & WCAG Announcements ----------
+  function enhanceShellClarity() {
+    // 1. Give Account CTA & AI Assistant explicit visible Arabic labels without causing header wrap
+    const acctBtn = document.querySelector('.wisaa-account-btn');
+    if (acctBtn && !acctBtn.querySelector('.wisaa-acct-lbl')) {
+      const signed = Boolean(document.querySelector('.wisaa-acct-user'));
+      const label = el('span', 'wisaa-acct-lbl');
+      if (signed) {
+        label.textContent = 'حسابي';
+      } else {
+        label.append(document.createTextNode('دخول'), el('span', 'wisaa-acct-full', ' المعلم'));
+      }
+      acctBtn.append(label);
+      acctBtn.setAttribute('aria-label', signed ? 'حسابي' : 'دخول المعلم');
+    }
+    const aiFab = $('wisaa-ai-fab');
+    if (aiFab) {
+      let sp = aiFab.querySelector('span');
+      if (!sp) {
+        sp = el('span', 'wisaa-ai-lbl', 'المساعد');
+        aiFab.append(sp);
+      } else if (!sp.textContent.trim() || sp.textContent.trim().length > 14) {
+        sp.textContent = 'المساعد';
+      }
+      sp.classList.add('wisaa-ai-lbl');
+      aiFab.setAttribute('aria-label', 'مساعد وِساع');
+    }
+    // 2. Unify library labels with zero duplicate sidebar items:
+    //    /wisaa/browse -> «مكتبة النماذج» | /wisaa/library & /wisaa/my -> «اختباراتي» | /wisaa/teacher-tools#lib-card (sidebar/drawer) -> «مساحة المعلم»
+    const rewriteLinkLabel = (a, nextText) => {
+      const span = a.querySelector('span:not(.wisaa-badge):not(.wisaa-pill-count)') || Array.from(a.childNodes).find(n => n.nodeType === 3 && n.textContent.trim());
+      if (span) {
+        if (span.nodeType === 3) span.textContent = ' ' + nextText;
+        else span.textContent = nextText;
+      }
+    };
+    document.querySelectorAll('.wisaa-app-top a, .wisaa-sidebar a, .wisaa-drawer a, .wisaa-bnav a, .wisaa-cmd-nav a').forEach(a => {
+      const href = a.getAttribute('href') || '';
+      const txt = (a.textContent || '').replace(/\s+/g, ' ').trim();
+      const inSidebarOrDrawer = Boolean(a.closest('.wisaa-sidebar, .wisaa-drawer'));
+      if (href === '/wisaa/browse' && /المكتبة|مكتبة المنهج|المناهج وقياس|تصفّح/.test(txt)) {
+        rewriteLinkLabel(a, 'مكتبة النماذج');
+      } else if (href === '/wisaa/teacher-tools#lib-card' && inSidebarOrDrawer) {
+        rewriteLinkLabel(a, 'مساحة المعلم');
+      } else if ((href === '/wisaa/library' || href === '/wisaa/my' || href === '/wisaa/teacher-tools#lib-card') && /المكتبة|مكتبتي|مكتبة المعلم|سجل التدريب|أعمالي/.test(txt)) {
+        rewriteLinkLabel(a, 'اختباراتي');
+      } else if (href === '/wisaa/archive' && /مكتبتي والتجميعات|الأرشيف/.test(txt)) {
+        rewriteLinkLabel(a, 'التجميعات والملخصات');
+      }
+    });
+    if (location.pathname === '/wisaa/library' || location.pathname === '/wisaa/my') {
+      const h1 = document.querySelector('main h1');
+      if (h1 && /مكتبتي/.test(h1.textContent || '')) {
+        h1.textContent = h1.textContent.replace(/مكتبتي/g, 'اختباراتي');
+      }
+      document.querySelectorAll('.wisaa-crumb').forEach(c => {
+        if (/مكتبتي/.test(c.textContent || '')) c.textContent = 'اختباراتي';
+      });
+    }
+    // 3. Ensure every student/workspace tab has an accessible Arabic label
+    document.querySelectorAll('[role="tablist"] [role="tab"]').forEach((tab, idx) => {
+      const lbl = (tab.textContent || '').trim();
+      if (!lbl && !tab.getAttribute('aria-label')) {
+        const fallback = tab.dataset.tabTarget === 'qiyas' ? 'قياس والقدرات' : tab.dataset.tabTarget === 'lab' ? 'مختبر الكلمات' : 'مسار ' + (idx + 1);
+        tab.setAttribute('aria-label', fallback);
+        tab.append(el('span', '', fallback));
+      }
+    });
+    // 4. Announce theme changes into #wisaa-live-status (WCAG 2.2 AA status message)
+    if (typeof MutationObserver === 'function' && !document.documentElement.dataset.wisaaThemeObs) {
+      document.documentElement.dataset.wisaaThemeObs = '1';
+      let lastTheme = document.documentElement.getAttribute('data-theme') || '';
+      const themeObs = new MutationObserver(() => {
+        const nextTheme = document.documentElement.getAttribute('data-theme') || '';
+        if (nextTheme && nextTheme !== lastTheme) {
+          lastTheme = nextTheme;
+          window.WisaaAnnounce?.(nextTheme === 'dark' ? 'تم تفعيل المظهر الداكن' : 'تم تفعيل المظهر الفاتح');
+        }
+      });
+      themeObs.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+    }
+    // 5. Family quick-review picker (Blind Card E: 0-code instant review link builder)
+    const famGrade = $('fam-quick-grade'), famSubj = $('fam-quick-subj'), famGo = $('fam-quick-go');
+    if (famGrade && famSubj && famGo) {
+      const syncFamHref = () => {
+        const gRaw = String(famGrade.value || '6');
+        const sRaw = String(famSubj.value || 'رياضيات');
+        const g = encodeURIComponent(gRaw);
+        const s = encodeURIComponent(sRaw);
+        if (gRaw === '6') {
+          const unitKey = sRaw === 'علوم' ? 'six-1' : (sRaw === 'لغتي' || sRaw === 'قراءة' ? 'six-2' : 'six-0');
+          famGo.href = '/wisaa/archive#mode=practice&grade=6&term=0&unit=' + unitKey + '&subject=' + s;
+        } else {
+          famGo.href = '/wisaa/archive#mode=practice&grade=' + g + '&subject=' + s;
+        }
+      };
+      famGrade.addEventListener('change', syncFamHref);
+      famSubj.addEventListener('change', syncFamHref);
+      syncFamHref();
+    }
+  }
+  enhanceShellClarity();
 
   // ---------- Recently Visited Pages (shared key: wisaa_recent_pages, max 5) ----------
   const RECENT_KEY = 'wisaa_recent_pages';
@@ -156,7 +343,10 @@
     .replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 
   const QUICK_ACTIONS = [
-    {id: 'create', title: 'إنشاء اختبار جديد', sub: 'معالج الورقة السعودية بـ ٢٥ نوع سؤال و٤ نماذج', href: '/wisaa/create', badge: 'إنشاء', kw: 'انشاء اختبار نموذج ورقة عمل واجب a4 word'},
+    {id: 'create', title: 'إنشاء اختبار جديد', sub: 'معالج الورقة السعودية: توليد ٤ أنواع ومحرر منظّم و٤ ترتيبات', href: '/wisaa/create', badge: 'إنشاء', kw: 'انشاء اختبار نموذج ورقة عمل واجب a4 word'},
+    {id: 'browse-lib', title: 'مكتبة النماذج', sub: 'نماذج عامة مراجعة حسب الصف والمادة ومسارات قياس ونافس', href: '/wisaa/browse', badge: 'مكتبة النماذج', kw: 'مكتبة النماذج نماذج جاهزة منهج صفوف مواد تصفح'},
+    {id: 'my-exams', title: 'اختباراتي', sub: 'مسوداتك واختباراتك المحفوظة وتجميعاتك الشخصية', href: '/wisaa/teacher-tools#lib-card', badge: 'اختباراتي', kw: 'اختباراتي مكتبتي اعمالي المحفوظة مسوداتي'},
+    {id: 'archive', title: 'التجميعات والملخصات', sub: 'أرشيف الاختبارات المركزية والملخصات الدراسية والتدريب', href: '/wisaa/archive', badge: 'تجميعات', kw: 'تجميعات ارشيف ملخصات مركزي نافس فترية نهائية'},
     {id: 'blueprint', title: 'جدول المواصفات', sub: 'حساب الأوزان النسبية وتوزيع بلوم وتصدير Word و PDF', href: '/wisaa/blueprint', badge: 'تخطيط', kw: 'جدول المواصفات بلوم اوزان حصص'},
     {id: 'live', title: 'جلسة صفية حية', sub: 'إطلاق جلسة تفاعلية للطلاب وشاشة عرض السبورة', href: '/wisaa/live/host', badge: 'مباشر', kw: 'جلسة صفية حية مباشرة سبورة بطاقات'},
     {id: 'grading', title: 'تصحيح OMR', sub: 'تصوير أوراق التظليل حتى ٦٠ خانة ودمج المقالي', href: '/wisaa/grading', badge: 'تصحيح', kw: 'تصحيح تظليل omr كاميرا ورقة اجابة'},
@@ -185,7 +375,7 @@
 
   let seq = 0, timer = null, selectableItems = [], selectedIdx = -1, lastQueried = '';
 
-  function setSelected(idx) {
+  function setSelected(idx, skipScroll) {
     if (!selectableItems.length) { selectedIdx = -1; return; }
     const next = ((idx % selectableItems.length) + selectableItems.length) % selectableItems.length;
     selectedIdx = next;
@@ -193,7 +383,7 @@
       const on = i === next;
       node.classList.toggle('is-selected', on);
       node.setAttribute('aria-selected', on ? 'true' : 'false');
-      if (on) node.scrollIntoView({block: 'nearest'});
+      if (on && !skipScroll) node.scrollIntoView({block: 'nearest'});
     });
   }
 
@@ -249,7 +439,7 @@
     }
 
     results.replaceChildren(...nodes);
-    setSelected(0);
+    setSelected(0, true);
   }
 
   function renderLoadingShimmer() {
@@ -267,17 +457,26 @@
 
   function openSearch() {
     if (!dlg) return;
-    lastFocus = document.activeElement;
+    lastFocus = isRealFocusTarget(document.activeElement) ? document.activeElement : $('wisaa-search-btn');
     dlg.hidden = false;
-    const curVal = (input?.value || '').replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim();
-    if (!curVal || (curVal.length < 2 && !/^[1-9\u0661-\u0669\u06F1-\u06F9]$/.test(curVal))) renderIdlePalette();
-    input?.focus();
-    setTimeout(() => { if (!dlg.hidden) { input?.focus(); input?.select?.(); } }, 30);
+    afterPaint(() => {
+      if (dlg.hidden) return;
+      input?.focus({preventScroll: true});
+      setOverlayInert(dlg, true);
+      const curVal = (input?.value || '').replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim();
+      if (!curVal || (curVal.length < 2 && !/^[1-9\u0661-\u0669\u06F1-\u06F9]$/.test(curVal))) renderIdlePalette();
+      input?.select?.();
+    });
   }
   function closeSearch() {
     if (!dlg || dlg.hidden) return;
     dlg.hidden = true;
-    lastFocus?.focus?.();
+    afterPaint(() => {
+      if (!dlg.hidden) return;
+      setOverlayInert(dlg, false);
+      const target = isRealFocusTarget(lastFocus) ? lastFocus : $('wisaa-search-btn');
+      target?.focus?.({preventScroll: true});
+    });
   }
   $('wisaa-search-btn')?.addEventListener('click', openSearch);
   $('wisaa-gsearch-close')?.addEventListener('click', closeSearch);
@@ -367,7 +566,7 @@
 
     if (!nodes.length) {
       nodes.push(el('p', 'wisaa-muted', 'لا توجد نتائج مطابقة لـ «' + q + '». جرّب كلمة أخرى أو ابدأ نموذجًا جديدًا:'));
-      nodes.push(buildItemRow('إنشاء اختبار جديد', 'معالج الورقة السعودية بـ ٢٥ نوع سؤال', 'إنشاء', {href: '/wisaa/create'}));
+      nodes.push(buildItemRow('إنشاء اختبار جديد', 'معالج الورقة السعودية ومراجعة الأسئلة والتنسيق', 'إنشاء', {href: '/wisaa/create'}));
       nodes.push(buildItemRow('تصفّح المنهج السعودي', 'استعرض الصفوف الـ ١٢ ومسارات قياس ونافس', 'تصفح', {href: '/wisaa/browse'}));
     }
     lastQueried = q;
@@ -417,26 +616,22 @@
         return;
       }
     }
-    if (e.key === 'Tab') {
-      const panel = dlg.querySelector('.wisaa-search-panel') || dlg;
-      const list = focusablesIn(panel);
-      if (!list.length) return;
-      const first = list[0], last = list[list.length - 1];
-      if (e.shiftKey) {
-        if (document.activeElement === first || !panel.contains(document.activeElement)) {
-          e.preventDefault();
-          last.focus();
-        }
-      } else if (document.activeElement === last || !panel.contains(document.activeElement)) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
+    if (e.key === 'Tab') trapTab(dlg.querySelector('.wisaa-search-panel') || dlg, e);
   });
 
   document.addEventListener('keydown', e => {
     if (document.querySelector('.wui-backdrop')) return;
-    if (e.key === 'Escape') { closeSearch(); closeDrawer(); return; }
+    if (e.key === 'Escape') {
+      closeSearch();
+      closeDrawer();
+      const aiD = $('wisaa-ai-drawer'), aiF = $('wisaa-ai-fab');
+      if (aiD && !aiD.hidden) {
+        aiD.hidden = true;
+        aiF?.setAttribute('aria-expanded', 'false');
+        if (aiF && !aiF.hidden) aiF.focus({preventScroll: true});
+      }
+      return;
+    }
     const activeEl = document.activeElement;
     const isField = /input|textarea|select/i.test(activeEl?.tagName || '') || Boolean(activeEl?.isContentEditable);
     const isCmdK = e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey);
@@ -483,8 +678,6 @@
     window.addEventListener('online', syncOnlineState);
     if (navigator.onLine === false) syncOnlineState();
   }
-  initOfflinePill();
-
   function registerWisaaSw() {
     if (!('serviceWorker' in navigator)) return;
     if (document.querySelector('[data-private-review]')) return;
@@ -496,7 +689,23 @@
     if (document.readyState === 'complete') doReg();
     else window.addEventListener('load', doReg, {once: true});
   }
-  registerWisaaSw();
+  function activateDeferredCss() {
+    document.querySelectorAll('link[data-wisaa-async-css]').forEach(link => {
+      if (link.media !== 'all') link.media = 'all';
+    });
+  }
+  function prewarmOverlays() {
+    if (drawer) drawer.classList.add('is-prewarmed');
+    if (backdrop) backdrop.classList.add('is-prewarmed');
+    if (dlg) dlg.classList.add('is-prewarmed');
+  }
+  window.WisaaActivateDeferredCss = activateDeferredCss;
+  const deferIdle = typeof requestIdleCallback === 'function' ? fn => requestIdleCallback(fn, {timeout: 1500}) : fn => setTimeout(fn, 0);
+  deferIdle(activateDeferredCss);
+  deferIdle(initOfflinePill);
+  deferIdle(registerWisaaSw);
+  if (document.readyState === 'complete') deferIdle(prewarmOverlays);
+  else window.addEventListener('load', () => deferIdle(prewarmOverlays), {once: true});
 
   // ---------- Shared pure-DOM Math/BiDi formatter (single regex source injected from doc-math-qr.mjs) ----------
   const MS = window.__WISAA_MATH_SPEC__ || {};

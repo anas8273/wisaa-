@@ -1,0 +1,1210 @@
+{
+  "schema": "wisaa.reserve.v18.1",
+  "gradeId": "s2",
+  "edition": "1447",
+  "examType": "final",
+  "source": "original_supplement",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "needsHumanSmeSignoff": true,
+  "difficultyCalibration": "editorial_estimate_only",
+  "items": [
+    {
+      "id": "ws-extra18-s2-biology-s1-01",
+      "subject": "biology",
+      "semester": 1,
+      "anchor": "ws-s2-biology-final-s1-a-q5",
+      "lessonAr": "الثدييات",
+      "q": "لدى حيوان بحري رئتان وزعانف، ويرضع صغاره. ما الدليل الفاصل لتصنيفه مقارنة بالأسماك؟",
+      "o": [
+        "إرضاع الصغار يدل على الثدييات",
+        "الزعانف تثبت أنه سمكة",
+        "التنفس بالرئتين يجعله طائرًا",
+        "الماء يجعله برمائيًا"
+      ],
+      "c": 0,
+      "e": "تتشابه التكيفات مع السباحة، لكن إنتاج الحليب للصغار سمة مميزة للثدييات.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-biology-s1-u1-l5",
+      "unitId": "wsu-v8-s2-biology-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-biology-s1-02",
+      "subject": "biology",
+      "semester": 1,
+      "anchor": "ws-s2-biology-final-s1-a-q4",
+      "lessonAr": "الطيور",
+      "q": "ما الصفتان اللتان تساعدان على تمييز طائر لا يطير عن خفاش يطير؟",
+      "o": [
+        "للطائر ريش وللخفاش شعر",
+        "للطائر شعر وللخفاش ريش",
+        "القدرة على الطيران وحدها",
+        "كلاهما له ريش"
+      ],
+      "c": 0,
+      "e": "يُصنّف الطائر بامتلاكه ريشًا، أما الخفاش فثديي له شعر وإن كان يطير.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-biology-s1-u1-l4",
+      "unitId": "wsu-v8-s2-biology-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-biology-s2-01-r28",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s2-biology-final-s2-a-q4-r28",
+      "lessonAr": "جهاز الدوران",
+      "q": "أي حجرة تستقبل معظم الدم العائد من أنسجة الجسم، وأي حجرة تدفعه مباشرة إلى الشريان الرئوي؟",
+      "o": [
+        "الأذين الأيسر ثم البطين الأيسر",
+        "البطين الأيمن ثم الأذين الأيمن",
+        "الأذين الأيمن ثم البطين الأيمن",
+        "البطين الأيسر ثم الأذين الأيسر"
+      ],
+      "c": 2,
+      "e": "تبدأ عودة الدم الوريدي من الجسم بالجانب الأيمن، وينطلق منه إلى الرئتين.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-biology-s2-u30-l1",
+      "unitId": "wsu-v8-s2-biology-s2-u30"
+    },
+    {
+      "id": "ws-extra18-s2-biology-s2-02-r28",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s2-biology-final-s2-a-q6-r28",
+      "lessonAr": "الجهاز الإخراجي",
+      "q": "دخل ١٠٠ مل من راشح افتراضي يحمل ٣٠ وحدة من مذاب ما، أُعيد امتصاص ثلثيها وأضيفت خمس وحدات بالإفراز. كم وحدة تُطرح؟",
+      "o": [
+        "١٠ وحدات",
+        "١٥ وحدة",
+        "٢٠ وحدة",
+        "٢٥ وحدة"
+      ],
+      "c": 1,
+      "e": "تبقى ١٠ وحدات من الترشيح وتضاف ٥ بالإفراز.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-biology-s2-u30-l3",
+      "unitId": "wsu-v8-s2-biology-s2-u30"
+    },
+    {
+      "id": "ws-extra18-s2-business-s1-01",
+      "subject": "business",
+      "semester": 1,
+      "anchor": "ws-s2-business-final-s1-a-q5",
+      "lessonAr": "الرقابة الإدارية",
+      "q": "خُطّط لإنتاج ٤٠٠ قطعة وبلغ الفعلي ٣٦٠. ما الإجراء الرقابي بعد تحديد نسبة العجز الصحيحة؟",
+      "o": [
+        "عجز ١٠٪ ثم فحص الأسباب",
+        "عجز ٤٠٪ ثم زيادة الإنتاج فورًا",
+        "فائض ١٠٪ ثم التوقف",
+        "لا انحراف لأن الإنتاج موجب"
+      ],
+      "c": 0,
+      "e": "الفارق ٤٠ من أصل ٤٠٠، أي عجز ١٠٪. يُحلّل سببه قبل التصحيح.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-business-s1-u1-l5",
+      "unitId": "wsu-v8-s2-business-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-business-s2-01",
+      "subject": "business",
+      "semester": 2,
+      "anchor": "ws-s2-business-final-s2-a-q4",
+      "lessonAr": "الأشخاص القانونية والأهلية",
+      "q": "يميز درس الشخصية القانونية بين الفرد والمؤسسة ذات الشخصية المعنوية. كيف يُصنَّف مدير شركة وشركته ذات الشخصية المستقلة بالترتيب؟",
+      "o": [
+        "شخصان طبيعيان",
+        "شخص اعتباري ثم طبيعي",
+        "شخصان اعتباريان",
+        "شخص طبيعي ثم شخص اعتباري"
+      ],
+      "c": 3,
+      "e": "المدير فرد، أما الكيان المنظّم ذو الشخصية المستقلة فهو شخص اعتباري.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-business-s2-u2-l2",
+      "unitId": "wsu-v8-s2-business-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s2-chemistry-s1-01",
+      "subject": "chemistry",
+      "semester": 1,
+      "anchor": "ws-s2-chemistry-final-s1-a-q4",
+      "lessonAr": "الجدول الدوري الحديث وتدرج الخواص",
+      "q": "يتشابه عنصران ممثّلان من غير الهيليوم في عدد إلكترونات التكافؤ ويختلفان في عدد مستويات الطاقة المشغولة. ما العلاقة المتوقعة؟",
+      "o": [
+        "العدد الذري نفسه",
+        "الدورة والمجموعة نفسيهما",
+        "الدورة نفسها ومجموعتان مختلفتان",
+        "المجموعة نفسها ودورتان مختلفتان"
+      ],
+      "c": 3,
+      "e": "يتعلق رقم الدورة بعدد المستويات، ويتفق عدد إلكترونات التكافؤ عادةً داخل مجموعة العناصر الممثلة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-chemistry-s1-u2-l1",
+      "unitId": "wsu-v8-s2-chemistry-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s2-chemistry-s2-01",
+      "subject": "chemistry",
+      "semester": 2,
+      "anchor": "ws-s2-chemistry-final-s2-a-q4",
+      "lessonAr": "قوانين الغازات",
+      "q": "يشغل غاز مثالي ٣ لترات عند ضغط ثابت ودرجة حرارة ٣٠٠ كلفن. إذا صار حجمه ٤٫٥ لترات وبقيت كمية الغاز كما هي، فما درجة حرارته؟",
+      "o": [
+        "٢٠٠ كلفن",
+        "٦٠٠ كلفن",
+        "٣٠٠ كلفن",
+        "٤٥٠ كلفن"
+      ],
+      "c": 3,
+      "e": "عند ثبات الضغط يتناسب الحجم مع الحرارة المطلقة. زاد الحجم ٥٠٪ وصار ١٫٥ من الحجم الأصلي فنضرب ٣٠٠ في ١٫٥.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-chemistry-s2-u2-l2",
+      "unitId": "wsu-v8-s2-chemistry-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s2-chemistry-s2-02",
+      "subject": "chemistry",
+      "semester": 2,
+      "anchor": "ws-s2-chemistry-final-s2-a-q5",
+      "lessonAr": "التعبير عن التركيز",
+      "q": "أضيف ماء إلى ١٠٠ مل من محلول تركيزه ٢ مول/لتر حتى صار حجم المحلول ٤٠٠ مل. ما التركيز الجديد؟",
+      "o": [
+        "٢ مول/لتر",
+        "٨ مول/لتر",
+        "٠٫٥ مول/لتر",
+        "١٫٥ مول/لتر"
+      ],
+      "c": 2,
+      "e": "تثبت كمية المذاب ويصير الحجم أربعة أمثال حجمه الأول، فيصبح التركيز ربعه.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-chemistry-s2-u3-l1",
+      "unitId": "wsu-v8-s2-chemistry-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s2-digital-s1-01",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s2-digital-final-s1-a-q2",
+      "lessonAr": "جمع وتطهير البيانات",
+      "q": "ورد القياس ٢٠ مرتين بالسجل نفسه بسبب خطأ نسخ، وتوجد قراءتان مستقلتان ١٠ و٦٠. ما المتوسط بعد إزالة التكرار الزائد فقط؟",
+      "o": [
+        "٣٥",
+        "٣٠",
+        "٢٠",
+        "٢٧٫٥"
+      ],
+      "c": 1,
+      "e": "تبقى ١٠ و٢٠ و٦٠، فالمجموع ٩٠ وعدد القيم ٣.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-digital-s1-u1-l2",
+      "unitId": "wsu-v8-s2-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-digital-s1-02",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s2-digital-final-s1-a-q5",
+      "lessonAr": "تصور البيانات وعرضها",
+      "q": "يجب إظهار تطور المبيعات شهريًا ونسبة كل فئة من إجمالي السنة. ما الزوج الأنسب من المخططات بالترتيب؟",
+      "o": [
+        "مبعثر لكليهما",
+        "خطي ثم دائري",
+        "دائري ثم خطي",
+        "دائري لكليهما"
+      ],
+      "c": 1,
+      "e": "يمثل الخطي اتجاه التغيّر الزمني، ويبين الدائري أجزاء الكل.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-digital-s1-u1-l5",
+      "unitId": "wsu-v8-s2-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-digital-s2-01",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-s2-digital-final-s2-a-q7",
+      "lessonAr": "تطوير صفحات الويب",
+      "q": "يظهر عنوان الصفحة في تبويب المتصفّح لكن النص المطلوب لم يظهر داخل الصفحة. أيّ فصل صحيح بين الموضعين؟",
+      "o": [
+        "العنوان في رأس المستند والنص المرئي في جسمه",
+        "كل المحتوى في الرأس",
+        "النص المرئي في عنوان التبويب وحده",
+        "العنوان في الجسم والفقرات في الرأس"
+      ],
+      "c": 0,
+      "e": "يعرض المتصفح عنوان المستند في التبويب، أما الفقرات المرئية فمكانها جسم الصفحة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-digital-s2-u2-l1",
+      "unitId": "wsu-v8-s2-digital-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s2-english-s1-01",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-s2-english-final-s1-a-q4",
+      "lessonAr": "Passive Voice with Modals",
+      "q": "Choose the passive form that retains the original time relation. “The crew had repaired the bridge before the storm began.”",
+      "o": [
+        "The bridge has been repaired before the storm begins.",
+        "The bridge was being repaired when the storm began.",
+        "The bridge had been repaired before the storm began.",
+        "The storm had been repaired before work began."
+      ],
+      "c": 2,
+      "e": "The repair was complete before a second past event. The past perfect passive is had been repaired.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-english-s1-u2-l2",
+      "unitId": "wsu-v8-s2-english-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s2-english-s2-01",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-s2-english-final-s2-a-q1",
+      "lessonAr": "الحالة الشرطية الثالثة",
+      "q": "The train left yesterday before we arrived. Which sentence imagines the opposite past condition and its possible past result?",
+      "o": [
+        "If we had arrived earlier, we would have caught it.",
+        "If we arrived earlier, we would catch it tomorrow.",
+        "If we had arrived earlier, we will catch it.",
+        "If we arrive earlier, we will catch it."
+      ],
+      "c": 0,
+      "e": "The third conditional links an unreal past condition to an unreal past result.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-english-s2-u1-l1",
+      "unitId": "wsu-v8-s2-english-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s2-islamic-s1-01",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-s2-islamic-final-s1-a-q3",
+      "lessonAr": "شروط قبول العبادة الإخلاص والمتابعة ومقتضيات الشهادتين",
+      "q": "أيّ مقارنة تبيّن الفرق بين إخلاص العمل ومتابعة الرسول ﷺ فيه؟",
+      "o": [
+        "الأول يتعلق بالقصد والثاني بصفة العمل",
+        "كلاهما يقتصر على ظاهر العمل",
+        "كلاهما يعني كثرة العمل",
+        "الأول بصفة العمل والثاني بالزمن"
+      ],
+      "c": 0,
+      "e": "الإخلاص أن يُقصد بالعبادة وجه الله، والمتابعة أن تكون وفق هدي الرسول ﷺ.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-islamic-s1-u1-l2",
+      "unitId": "wsu-v8-s2-islamic-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-islamic-s2-01",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-s2-islamic-final-s2-a-q1",
+      "lessonAr": "مراتب الإيمان بالقدر",
+      "q": "رتّب طالب مراتب الإيمان بالقدر هكذا «العلم، المشيئة، الكتابة، الخلق». ما التعديل الواحد الذي يصحّح ترتيبه؟",
+      "o": [
+        "تبادل موضعي العلم والكتابة",
+        "نقل الخلق إلى البداية",
+        "تبادل موضعي الكتابة والمشيئة",
+        "نقل العلم إلى النهاية"
+      ],
+      "c": 2,
+      "e": "الترتيب هو العلم ثم الكتابة ثم المشيئة ثم الخلق. عكس الطالب موضعي المرتبتين الوسطيتين.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-islamic-s2-u1-l1",
+      "unitId": "wsu-v8-s2-islamic-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s2-islamic-s2-02",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-s2-islamic-final-s2-a-q7",
+      "lessonAr": "الأيمان والنذور والكفارات",
+      "q": "أقسم شخص ألّا يؤدي عملًا مباحًا ثم رأى أن فعله خير. أيّ تمييز صحيح بين اليمين المنعقدة ولغو اليمين عند الحنث؟",
+      "o": [
+        "لا كفارة في المنعقدة مطلقًا",
+        "تتساويان في وجوب الكفارة",
+        "الكفارة للغو وحده",
+        "الكفارة تتعلق بالمنعقدة دون اللغو"
+      ],
+      "c": 3,
+      "e": "تتعلق الكفارة بالحنث في يمين مقصودة منعقدة، ويختلف عنها اللغو الذي لم يعقده القلب.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-islamic-s2-u4-l2",
+      "unitId": "wsu-v8-s2-islamic-s2-u4"
+    },
+    {
+      "id": "ws-extra18-s2-math-s1-01",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-s2-math-final-s1-a-q6",
+      "lessonAr": "المحددات وقاعدة كرامر",
+      "q": "مصفوفة مربعة من الرتبة الثانية صفها الأول ٢ و٣ والثاني ٤ وس بالترتيب. متى لا يوجد لها نظير ضربي؟",
+      "o": [
+        "عندما س = ٦",
+        "عندما س = ٣",
+        "عندما س = ١٢",
+        "عندما س = ٤"
+      ],
+      "c": 0,
+      "e": "المحدد ٢س − ١٢، وينعدم عند س = ٦، فلا يوجد نظير ضربي.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-math-s1-u2-l3",
+      "unitId": "wsu-v8-s2-math-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s2-math-s1-02",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-s2-math-final-s1-a-q2",
+      "lessonAr": "الدوال الخاصة",
+      "q": "يتقاضى مزود خدمة اشتراكًا ثابتًا و٥ ريالات لكل استخدام. بلغت الفاتورة ٤٥ ريالًا لستة استخدامات. فما فاتورة تسعة استخدامات؟",
+      "o": [
+        "٤٥ ريالًا",
+        "٦٠ ريالًا",
+        "٥٠ ريالًا",
+        "٧٥ ريالًا"
+      ],
+      "c": 1,
+      "e": "الثابت ٤٥ − ٣٠ = ١٥ ثم نضيف تسعة أمثال ٥ لتحصل على ٦٠.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-math-s1-u1-l2",
+      "unitId": "wsu-v8-s2-math-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-math-s2-01",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-s2-math-final-s2-a-q5",
+      "lessonAr": "المتتابعات والمتسلسلات الحسابية",
+      "q": "الحد الثالث لمتتابعة حسابية ١١ والسابع ٢٣. ما الحد الأول؟",
+      "o": [
+        "٣",
+        "٥",
+        "٨",
+        "١٤"
+      ],
+      "c": 1,
+      "e": "يزداد الحد بمقدار ١٢ في أربع خطوات، فأساس المتتابعة ٣. نطرح ٦ من الحد الثالث لنجد الأول.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-math-s2-u2-l1",
+      "unitId": "wsu-v8-s2-math-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s2-physics-s1-01",
+      "subject": "physics",
+      "semester": 1,
+      "anchor": "ws-s2-physics-final-s1-a-q2",
+      "lessonAr": "العزم وشرطا الاتزان",
+      "q": "تؤثر قوة عمودية ٣٠ نيوتن على بعد ٠٫٤ م من محور دوران. ما القوة العمودية اللازمة على الجانب المقابل على بعد ٠٫٦ م لتحقيق الاتزان الدوراني؟",
+      "o": [
+        "٣٠ نيوتن",
+        "١٢ نيوتن",
+        "٢٠ نيوتن",
+        "٤٥ نيوتن"
+      ],
+      "c": 2,
+      "e": "العزم الأول ١٢ نيوتن متر، فيلزم أن يساويه العزم الآخر. قسمة ١٢ على ٠٫٦ تعطي ٢٠ نيوتن.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-physics-s1-u1-l2",
+      "unitId": "wsu-v8-s2-physics-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-physics-s1-02",
+      "subject": "physics",
+      "semester": 1,
+      "anchor": "ws-s2-physics-final-s1-a-q4",
+      "lessonAr": "قانون حفظ الزخم",
+      "q": "عربة كتلتها ٢ كجم تتحرك بسرعة ٦ م/ث وتصطدم بعربة ساكنة كتلتها ٤ كجم فتلتصقان. بإهمال الدفع الخارجي، ما السرعة المشتركة؟",
+      "o": [
+        "٦ م/ث",
+        "٢ م/ث",
+        "٣ م/ث",
+        "٤ م/ث"
+      ],
+      "c": 1,
+      "e": "الزخم قبل التصادم ١٢ كجم م/ث. بعد الالتصاق الكتلة ٦ كجم، فتكون السرعة ٢ م/ث.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-physics-s1-u2-l2",
+      "unitId": "wsu-v8-s2-physics-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s2-physics-s2-01-r28",
+      "subject": "physics",
+      "semester": 2,
+      "anchor": "ws-s2-physics-final-s2-a-q2-r28",
+      "lessonAr": "ديناميكا الحركة الدورانية",
+      "q": "أثرت قوتان عموديتان على ذراعيهما في باب، الأولى ١٢ نيوتن على بعد ٠٫٥ م والثانية ١٠ نيوتن على بعد ٠٫٤ م بعزم معاكس. فما مقدار محصلة العزمين؟",
+      "o": [
+        "١٠ نيوتن متر",
+        "٢ نيوتن متر",
+        "٦ نيوتن متر",
+        "٤ نيوتن متر"
+      ],
+      "c": 1,
+      "e": "نطرح العزمين المتعاكسين ٦ − ٤ = ٢ نيوتن متر.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-physics-s2-u29-l1",
+      "unitId": "wsu-v8-s2-physics-s2-u29"
+    },
+    {
+      "id": "ws-extra18-s2-reading-s1-01",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-s2-reading-final-s1-a-q3",
+      "lessonAr": "أسلوب الاستثناء",
+      "q": "ما إعراب «طالب» في «حضر الطلابُ إلا طالبًا»، وكيف يتغير في «ما حضر إلا طالبٌ»؟",
+      "o": [
+        "فاعل مرفوع في الجملتين",
+        "مستثنى منصوب ثم فاعل مرفوع",
+        "مفعول به ثم مستثنى",
+        "مستثنى منصوب في الجملتين"
+      ],
+      "c": 1,
+      "e": "الأولى تامة مثبتة فينصب المستثنى. الثانية مفرّغة فيُعرب الاسم بحسب موقعه فاعلًا.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-reading-s1-u1-l3",
+      "unitId": "wsu-v8-s2-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-reading-s2-01",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-s2-reading-final-s2-a-q1",
+      "lessonAr": "التشبيه أركانه وأنواعه",
+      "q": "قارن «العلم كالنور في الهداية» و«العلم نور». أيّ ركنين حُذفا في الثانية؟",
+      "o": [
+        "الأداة ووجه الشبه",
+        "المشبّه والمشبّه به",
+        "الأداة والمشبّه",
+        "المشبّه به ووجه الشبه"
+      ],
+      "c": 0,
+      "e": "بقي العلم والنور، وحُذفت الكاف ووجه الشبه وهو الهداية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-reading-s2-u1-l1",
+      "unitId": "wsu-v8-s2-reading-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s2-math-s2-02",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-s2-math-final-s2-a-q7",
+      "lessonAr": "التباديل والتوافيق",
+      "q": "من بين ٥ طالبات و٤ طلاب نكوّن لجنة تضم طالبتين وطالبًا دون توزيع أدوار. كم لجنة تضم طالبة محددة سلفًا؟",
+      "o": [
+        "٨",
+        "١٦",
+        "٢٠",
+        "٤٠"
+      ],
+      "c": 1,
+      "e": "بعد تثبيت الطالبة نختار زميلة من الأربع الباقيات وطالبًا من الأربعة. عدد اللجان ٤ × ٤.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-math-s2-u3-l1",
+      "unitId": "wsu-v8-s2-math-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s2-chemistry-s1-02",
+      "subject": "chemistry",
+      "semester": 1,
+      "anchor": "ws-s2-chemistry-final-s1-a-q5",
+      "lessonAr": "تكوين الأيونات والرابطة الأيونية",
+      "q": "ذرّة متعادلة لها ١٢ بروتونًا فقدت إلكترونين. ما عدد الإلكترونات وشحنة الأيون الناتج؟",
+      "o": [
+        "١٠ إلكترونات وشحنة سالبة مقدارها اثنان",
+        "١٢ إلكترونًا وشحنة متعادلة",
+        "١٠ إلكترونات وشحنة موجبة مقدارها اثنان",
+        "١٤ إلكترونًا وشحنة موجبة مقدارها اثنان"
+      ],
+      "c": 2,
+      "e": "للذرة المتعادلة ١٢ إلكترونًا في البداية، ويبقى بعد الفقد ١٠ إلكترونات وفرق شحنتين موجبتين.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s2-chemistry-s1-u3-l1",
+      "unitId": "wsu-v8-s2-chemistry-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s2-reading-s1-02",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-s2-reading-final-s1-a-q6",
+      "lessonAr": "العدد وتمييزه",
+      "q": "أيّ عبارة تكمل الجملة «اشتريت …» بعدد صحيح الصياغة من ثلاثة إلى عشرة وتمييزه؟",
+      "o": [
+        "خمسةَ قصصٍ",
+        "خمسَ قصصٍ",
+        "خمسَ قصةً",
+        "خمسةَ قصةً"
+      ],
+      "c": 1,
+      "e": "مفرد قصص هو قصة وهو مؤنث، فيخالفه العدد ويأتي التمييز جمعًا مجرورًا.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s2-reading-s1-u1-l6",
+      "unitId": "wsu-v8-s2-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-reading-s2-02",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-s2-reading-final-s2-a-q4",
+      "lessonAr": "علم البديع الطباق والمقابلة والجناس والسجع والتورية",
+      "q": "في «يُحيي الأملُ العزائمَ، ويُميت اليأسُ الهممَ» ما المحسّن القائم على ترتيب المعاني المتضادّة في الجملتين؟",
+      "o": [
+        "سجع بين العزائم والهمم",
+        "مقابلة بين الإحياء والإماتة والأمل واليأس",
+        "ترادف بين يحيي ويميت",
+        "جناس تام بين الأمل واليأس"
+      ],
+      "c": 1,
+      "e": "يلتقي معنيان في الجملة الأولى ويقابلهما ضدّاهما بالترتيب في الثانية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-reading-s2-u1-l4",
+      "unitId": "wsu-v8-s2-reading-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s2-digital-s2-02",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-s2-digital-final-s2-a-q9",
+      "lessonAr": "تصميم واجهات المستخدم",
+      "q": "لم يعرف مشاركون في اختبار واجهة ما إذا كان طلبهم قد أُرسل، فضغطوا الزر مرارًا أثناء بطء الاتصال. أيّ تعديل يعالج السببين معًا؟",
+      "o": [
+        "تحويل لون الزر عند فتح الصفحة وإتاحة الضغط المتكرر حتى وصول النتيجة",
+        "عرض رسالة نجاح فور الضغط وقبل استلام النتيجة مع إبقاء زر الإرسال نشطًا",
+        "تسجيل كل ضغطة كطلب مستقل وعرض عدد الطلبات دون إشعار بنتيجة أي طلب",
+        "إظهار حالة الإرسال ومنع إعادة الضغط حتى وصول النتيجة مع خيار إعادة المحاولة عند الفشل"
+      ],
+      "c": 3,
+      "e": "توضح الحالة ما يحدث، ويمنع تعطيل الزر مؤقتًا تكرار الطلب، ويتيح التنبيه الاستعادة عند الفشل.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-digital-s2-u2-l3",
+      "unitId": "wsu-v8-s2-digital-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s2-islamic-s1-02",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-s2-islamic-final-s1-a-q2",
+      "lessonAr": "أقسام التوحيد الربوبية والألوهية والأسماء والصفات وأثرها في الحياة",
+      "q": "قول المسلم إن الله وحده خالق السماوات والأرض يندرج مباشرة في أيّ قسم من أقسام التوحيد؟",
+      "o": [
+        "توحيد الألوهية",
+        "توحيد الأسماء والصفات من جهة إثبات اسم السميع",
+        "توحيد الربوبية",
+        "لا صلة له بالتوحيد"
+      ],
+      "c": 2,
+      "e": "إفراد الله بأفعاله كالخلق والتدبير من توحيد الربوبية.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s2-islamic-s1-u2-l1",
+      "unitId": "wsu-v8-s2-islamic-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s2-math-s1-03",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-s2-math-final-s1-a-q5",
+      "lessonAr": "ضرب المصفوفات",
+      "q": "مصفوفة أ أبعادها ٢ في ٣، ومصفوفة ب أبعادها ٣ في ٤، ومصفوفة ج أبعادها ٤ في ٥. ما أبعاد حاصل ضرب أ في ب ثم في ج؟",
+      "o": [
+        "٢ في ٥",
+        "٣ في ٥",
+        "٢ في ٤",
+        "الضرب غير معرّف"
+      ],
+      "c": 0,
+      "e": "يكون ناتج أ في ب من رتبة ٢ في ٤، ثم نحصل عند ضربه في ج على صفّين وخمسة أعمدة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-math-s1-u2-l2",
+      "unitId": "wsu-v8-s2-math-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s2-math-s1-04",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-s2-math-final-s1-a-q9",
+      "lessonAr": "القانون العام والمميز",
+      "q": "في المعادلة التربيعية س² − ٦س + ك = ٠ نريد جذرًا حقيقيًا مكررًا. ما قيمة ك وما الجذر؟",
+      "o": [
+        "ك تساوي ٣ والجذر ٩",
+        "ك تساوي ٩ والجذر سالب ٣",
+        "ك تساوي ٦ والجذر ٣",
+        "ك تساوي ٩ والجذر ٣"
+      ],
+      "c": 3,
+      "e": "ينعدم المميز عندما يكون ٣٦ − ٤ك = ٠، أي ك = ٩، فتتحول المعادلة إلى مربع الفرق بين س و٣.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-math-s1-u3-l2",
+      "unitId": "wsu-v8-s2-math-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s2-physics-s1-03",
+      "subject": "physics",
+      "semester": 1,
+      "anchor": "ws-s2-physics-final-s1-a-q5",
+      "lessonAr": "الشغل والقدرة الميكانيكية",
+      "q": "رفع محرك جسمًا وزنه ٤٠٠ نيوتن مسافة رأسية ٦ أمتار خلال ٨ ثوانٍ. إذا ضاع ربع القدرة الداخلة، فما متوسط القدرة الداخلة؟",
+      "o": [
+        "٣٠٠ واط",
+        "١٢٠٠ واط",
+        "٤٠٠ واط",
+        "٢٢٥ واط"
+      ],
+      "c": 2,
+      "e": "القدرة المفيدة ٢٤٠٠ ÷ ٨ = ٣٠٠ واط، وهي ثلاثة أرباع القدرة الداخلة البالغة ٤٠٠ واط.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-physics-s1-u3-l1",
+      "unitId": "wsu-v8-s2-physics-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s2-physics-s1-04",
+      "subject": "physics",
+      "semester": 1,
+      "anchor": "ws-s2-physics-final-s1-a-q6",
+      "lessonAr": "الطاقة الحركية وطاقة الوضع",
+      "q": "إذا نقصت كتلة جسم متحرك إلى النصف وأصبحت سرعته ثلاثة أمثالها، فبأي عامل تتغير طاقته الحركية؟",
+      "o": [
+        "٤٫٥ أمثال",
+        "١٫٥ مثل",
+        "٦ أمثال",
+        "٩ أمثال"
+      ],
+      "c": 0,
+      "e": "الطاقة الحركية تتناسب مع الكتلة ومربع السرعة. العامل الجديد نصف مضروب في تسعة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-physics-s1-u3-l2",
+      "unitId": "wsu-v8-s2-physics-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s2-physics-s2-02-r28",
+      "subject": "physics",
+      "semester": 2,
+      "anchor": "ws-s2-physics-final-s2-a-q1-r28",
+      "lessonAr": "حركة الكواكب والجاذبية",
+      "q": "عند زيادة المسافة بين مركزي كرتين إلى ثلاثة أمثالها دون تغيير كتلتيهما، تصير القوة أي جزء من قيمتها الأولى؟",
+      "o": [
+        "الثلث",
+        "السدس",
+        "النصف",
+        "التسع"
+      ],
+      "c": 3,
+      "e": "مربع ثلاثة يساوي تسعة والقوة تتناسب عكسيًا معه.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s2-physics-s2-u28-l1",
+      "unitId": "wsu-v8-s2-physics-s2-u28"
+    },
+    {
+      "id": "ws-extra18-s2-physics-s2-03-r28",
+      "subject": "physics",
+      "semester": 2,
+      "anchor": "ws-s2-physics-final-s2-a-q4-r28",
+      "lessonAr": "الدفع والزخم",
+      "q": "أوقف حارس كرة زخمها ١٥ كجم م/ث خلال نصف ثانية. كم مقدار دفع القوة المحصلة في الكرة؟",
+      "o": [
+        "١٥ نيوتن ثانية",
+        "٣٠ نيوتن ثانية",
+        "٧٫٥ نيوتن ثانية",
+        "٣ نيوتن ثانية"
+      ],
+      "c": 0,
+      "e": "التغير في الزخم من ١٥ إلى صفر مقداره ١٥.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s2-physics-s2-u30-l1",
+      "unitId": "wsu-v8-s2-physics-s2-u30"
+    },
+    {
+      "id": "ws-extra18-s2-chemistry-s2-03",
+      "subject": "chemistry",
+      "semester": 2,
+      "anchor": "ws-s2-chemistry-final-s2-a-q1",
+      "lessonAr": "النسب المولية",
+      "q": "تمثّل معادلة موزونة تفاعل مولين من مادة أ مع ثلاثة من ب لإنتاج أربعة من ج. إذا استُهلك ٩ مولات من ب تمامًا، فكم مولًا استُهلك من أ وكم نتج من ج؟",
+      "o": [
+        "٦ من أ و٤ من ج",
+        "٦ من أ و١٢ من ج",
+        "٣ من أ و١٢ من ج",
+        "١٢ من أ و٦ من ج"
+      ],
+      "c": 1,
+      "e": "عدد مولات ب يساوي ثلاثة أمثال معامله، فيُضرب معاملا أ وج في ثلاثة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-chemistry-s2-u1-l1",
+      "unitId": "wsu-v8-s2-chemistry-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s2-chemistry-s2-04",
+      "subject": "chemistry",
+      "semester": 2,
+      "anchor": "ws-s2-chemistry-final-s2-a-q4",
+      "lessonAr": "قوانين الغازات",
+      "q": "غاز مثالي محصور في وعاء متغيّر الحجم. تضاعف ضغطه وأصبحت حرارته المطلقة مرة ونصف ما كانت عليه. إذا كان حجمه أولًا ٨ لترات وثبت عدد المولات، فكم صار حجمه؟",
+      "o": [
+        "٤ لترات",
+        "٦ لترات",
+        "١٢ لترًا",
+        "٢٤ لترًا"
+      ],
+      "c": 1,
+      "e": "الحجم يتناسب مع الحرارة المطلقة طرديًا ومع الضغط عكسيًا، فيصبح ٨ × ١٫٥ ÷ ٢.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-chemistry-s2-u2-l2",
+      "unitId": "wsu-v8-s2-chemistry-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s2-biology-s1-03",
+      "subject": "biology",
+      "semester": 1,
+      "anchor": "ws-s2-biology-final-s1-a-q6",
+      "lessonAr": "الجهاز الهيكلي والجهاز العضلي",
+      "q": "في نموذج لمفصل المرفق وُصلت عضلة بعظم بواسطة شريط، ووُصل عظمان بشريط مختلف لتثبيت المفصل. ما التركيبان اللذان يمثلهما الشريطان؟",
+      "o": [
+        "عصب ثم وتر",
+        "وتر ثم رباط",
+        "رباط ثم وتر",
+        "غضروف ثم عصب"
+      ],
+      "c": 1,
+      "e": "الوتر ينقل الشد من العضلة إلى العظم، والرباط يصل بين العظام عند المفصل.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-biology-s1-u2-l1",
+      "unitId": "wsu-v8-s2-biology-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s2-biology-s1-04",
+      "subject": "biology",
+      "semester": 1,
+      "anchor": "ws-s2-biology-final-s1-a-q2",
+      "lessonAr": "خصائص البرمائيات والتحول والدورة الدموية المزدوجة",
+      "q": "سجّل طالب للضفدع في مرحلة الشرغوف خياشيم وذيلًا، وفي مرحلة البلوغ رئتين وأطرافًا. ما التفسير الأدق لتغيّر وسيلة التنفس؟",
+      "o": [
+        "توقّف تبادل الغازات بعد البلوغ",
+        "انتقال الفرد من الأسماك إلى الزواحف",
+        "تحوّل خلال دورة حياة برمائي مع استمرار دور الجلد في البالغ",
+        "اكتساب صفات الثدييات لوجود الرئتين"
+      ],
+      "c": 2,
+      "e": "يتغير تركيب الضفدع أثناء التحول، ويعتمد البالغ على الرئتين والجلد في تبادل الغازات.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-biology-s1-u1-l2",
+      "unitId": "wsu-v8-s2-biology-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-english-s1-02",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-s2-english-final-s1-a-q1",
+      "lessonAr": "الماضي التام البسيط مقابل الماضي التام المستمر",
+      "q": "Which auxiliary verb forms the past perfect before a past participle?",
+      "o": [
+        "is",
+        "does",
+        "had",
+        "will"
+      ],
+      "c": 2,
+      "e": "The past perfect consists of had and the past participle.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-s2-english-s1-u1-l1",
+      "unitId": "wsu-v8-s2-english-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-english-s1-03",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-s2-english-final-s1-a-q5",
+      "lessonAr": "Gerunds vs Infinitives",
+      "q": "Which form follows enjoy in “I enjoy _____ about history”?",
+      "o": [
+        "to read",
+        "read",
+        "reading",
+        "reads"
+      ],
+      "c": 2,
+      "e": "Enjoy is followed by a gerund, so reading is the required form.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-s2-english-s1-u3-l1",
+      "unitId": "wsu-v8-s2-english-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s2-english-s2-02",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-s2-english-final-s2-a-q7",
+      "lessonAr": "المستقبل التام والمستقبل المستمر",
+      "q": "Which sentence is in the future continuous?",
+      "o": [
+        "She had worked.",
+        "She worked.",
+        "She has worked.",
+        "She will be working."
+      ],
+      "c": 3,
+      "e": "The future continuous uses will be followed by a verb ending in ing.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-s2-english-s2-u3-l1",
+      "unitId": "wsu-v8-s2-english-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s2-english-s2-03",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-s2-english-final-s2-a-q5",
+      "lessonAr": "Paired Conjunctions",
+      "q": "Which word completes the pair “neither … _____”?",
+      "o": [
+        "nor",
+        "or",
+        "and",
+        "but"
+      ],
+      "c": 0,
+      "e": "Neither pairs with nor to link two negative alternatives.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-s2-english-s2-u2-l2",
+      "unitId": "wsu-v8-s2-english-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s2-business-s2-02",
+      "subject": "business",
+      "semester": 2,
+      "anchor": "ws-s2-business-final-s2-a-q7",
+      "lessonAr": "عيوب الإرادة وبطلان العقد",
+      "q": "خلط طالب بين عيبين في الإرادة. في المثال الأول قدّم أحد الطرفين بيانات كاذبة عمدًا لحمل الآخر على التعاقد، وفي الثاني هدّده لإجباره. ما المصطلحان بالترتيب؟",
+      "o": [
+        "إكراه ثم تدليس",
+        "خطأ حسابي ثم رضا",
+        "رضا في الحالتين",
+        "تدليس ثم إكراه"
+      ],
+      "c": 3,
+      "e": "التضليل المتعمد يمثل التدليس، أما الضغط بالتهديد فيمثل الإكراه في المثال الدراسي.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-business-s2-u3-l2",
+      "unitId": "wsu-v8-s2-business-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s2-business-s2-03",
+      "subject": "business",
+      "semester": 2,
+      "anchor": "ws-s2-business-final-s2-a-q6",
+      "lessonAr": "العقد وأركانه وآثاره القانونية",
+      "q": "في تمرين عن الإيجاب والقبول عرض بائع بيع جهاز بمئة، فرد المشتري «أشتريه بتسعين». لماذا لا يطابق الرد الإيجاب الأول؟",
+      "o": [
+        "غيّر الثمن فكان عرضًا جديدًا",
+        "لم يعرض البائع ثمنًا في الأصل",
+        "وافق المشتري على الثمن نفسه",
+        "الثمنان متساويان حسابيًا"
+      ],
+      "c": 0,
+      "e": "موافقة المشتري على أصل الشراء لا تكفي للمطابقة هنا، لأن ردّه غيّر مبلغ العرض.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-business-s2-u3-l1",
+      "unitId": "wsu-v8-s2-business-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s2-islamic-s2-03",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-s2-islamic-final-s2-a-q9",
+      "lessonAr": "أخلاقيات العمل وإتقانه والأمانة المهنية",
+      "q": "اكتشف مسؤول جودة عيبًا في منتج بعد إعداد التقرير وقبل تسليمه. كيف يجمع بين الأمانة وإتقان العمل؟",
+      "o": [
+        "نقل الملف لزميل دون إخباره بالعيب",
+        "تجاهل العيب لأن التقرير مكتوب",
+        "حذف بيانات الفحص المخالفة",
+        "تصحيح التقرير وإبلاغ الفريق بالعيب ومتابعة معالجته"
+      ],
+      "c": 3,
+      "e": "يقتضي الصدق تصحيح البيان قبل اعتماده، ويشمل الإتقان متابعة الخلل إلى أن يُعالج.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-islamic-s2-u5-l2",
+      "unitId": "wsu-v8-s2-islamic-s2-u5"
+    },
+    {
+      "id": "ws-extra18-s2-islamic-s2-04",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-s2-islamic-final-s2-a-q8",
+      "lessonAr": "مبادئ القضاء والشهادة",
+      "q": "طلب صديق من زميله الشهادة بأنه شاهد تسليم مبلغ، والزميل لم ير إلا لقاء الطرفين. ما التصرف الذي يفصل العلم المباشر عن الاستنتاج؟",
+      "o": [
+        "ينفي التسليم قطعًا لأنه لم يره",
+        "يشهد بالتسليم لأنهما التقيا",
+        "يشهد باللقاء وحده ولا يدّعي رؤية التسليم",
+        "يختار رواية صديقه دون تحقق"
+      ],
+      "c": 2,
+      "e": "رؤية اللقاء معلومة مباشرة، أما التسليم وعدمه فكلاهما خارج ما شاهده الزميل.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-islamic-s2-u5-l1",
+      "unitId": "wsu-v8-s2-islamic-s2-u5"
+    },
+    {
+      "id": "ws-extra18-s2-biology-s2-03-r28",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s2-biology-final-s2-a-q1-r28",
+      "lessonAr": "الجهاز الهيكلي",
+      "q": "أي جزء في بعض العظام مسؤول عن إنتاج خلايا الدم؟",
+      "o": [
+        "المحفظة المفصلية",
+        "الغضروف",
+        "نخاع العظم الأحمر",
+        "الرباط"
+      ],
+      "c": 2,
+      "e": "تتكون خلايا الدم في النخاع الأحمر.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s2-biology-s2-u28-l1",
+      "unitId": "wsu-v8-s2-biology-s2-u28"
+    },
+    {
+      "id": "ws-extra18-s2-biology-s2-04-r28",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s2-biology-final-s2-a-q3-r28",
+      "lessonAr": "تركيب الجهاز العصبي",
+      "q": "أي بنية تنتقل عندها الإشارة من عصبون إلى خلية أخرى؟",
+      "o": [
+        "المشبك العصبي",
+        "الغضروف",
+        "الحويصلة الهوائية",
+        "الكبيبة"
+      ],
+      "c": 0,
+      "e": "يحدث الاتصال العصبي عند المشبك.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s2-biology-s2-u29-l1",
+      "unitId": "wsu-v8-s2-biology-s2-u29"
+    },
+    {
+      "id": "ws-extra18-s2-biology-s2-05-r28",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s2-biology-final-s2-a-q7-r28",
+      "lessonAr": "الجهاز الهضمي",
+      "q": "نموذج معوي مساحته ٦٠ سم² يمتص ١٢ وحدة في الساعة. إذا زادت المساحة إلى ٩٠ سم² وثبت الامتصاص لكل سم² فكم تمتص خلال ساعتين؟",
+      "o": [
+        "١٨ وحدة",
+        "٣٦ وحدة",
+        "٢٤ وحدة",
+        "٤٨ وحدة"
+      ],
+      "c": 1,
+      "e": "يتضاعف الزمن وتزداد المساحة مرة ونصف فيصبح الامتصاص ثلاثة أمثال ١٢.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-biology-s2-u31-l1",
+      "unitId": "wsu-v8-s2-biology-s2-u31"
+    },
+    {
+      "id": "ws-extra18-s2-biology-s2-06-r28",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s2-biology-final-s2-a-q10-r28",
+      "lessonAr": "المناعة المتخصصة",
+      "q": "كوّنت مجموعة خلايا ذاكرة للمستضد س فقط. عند تعرّضها للمستضدين س وص المختلفين تمامًا، فأي استجابة يُتوقع أن تسبق الأخرى إذا تساوت الظروف؟",
+      "o": [
+        "استجابة س الثانوية تسبق استجابة ص الأولية",
+        "استجابة ص الثانوية تسبق س",
+        "كلاهما استجابة أولية",
+        "كلاهما استجابة ثانوية"
+      ],
+      "c": 0,
+      "e": "الذاكرة النوعية تخص المستضد الذي سبق التعرض له.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-biology-s2-u33-l1",
+      "unitId": "wsu-v8-s2-biology-s2-u33"
+    },
+    {
+      "id": "ws-extra18-s2-business-s1-02",
+      "subject": "business",
+      "semester": 1,
+      "anchor": "ws-s2-business-final-s1-a-q2",
+      "lessonAr": "التخطيط الإداري",
+      "q": "أيّ صياغة تمثّل هدفًا إداريًا يمكن قياسه ضمن مدة محددة؟",
+      "o": [
+        "تحسين الخدمة قدر المستطاع",
+        "العمل بجد دائمًا",
+        "إسعاد الجميع يومًا ما",
+        "خفض زمن الانتظار إلى خمس دقائق خلال شهرين"
+      ],
+      "c": 3,
+      "e": "يحدد الهدف مقدار الزمن المطلوب وموعد الوصول إليه.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s2-business-s1-u1-l2",
+      "unitId": "wsu-v8-s2-business-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-business-s1-03",
+      "subject": "business",
+      "semester": 1,
+      "anchor": "ws-s2-business-final-s1-a-q3",
+      "lessonAr": "التنظيم الإداري والهياكل",
+      "q": "تلقّى موظف أمرين متعارضين من رئيسين في المهمة نفسها. ما المبدأ التنظيمي الذي يحتاج إلى توضيح؟",
+      "o": [
+        "موقع السوق",
+        "وحدة الأمر",
+        "حجم المنتج",
+        "تنوع الإعلانات"
+      ],
+      "c": 1,
+      "e": "توضيح سلطة إعطاء الأمر للمهمة يمنع تضارب التكليفات.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s2-business-s1-u1-l3",
+      "unitId": "wsu-v8-s2-business-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-business-s1-04",
+      "subject": "business",
+      "semester": 1,
+      "anchor": "ws-s2-business-final-s1-a-q4",
+      "lessonAr": "التوجيه والقيادة الإدارية",
+      "q": "يشرح قائد لفريقه مهام اليوم ويجيب عن استفساراتهم ويحفّزهم أثناء التنفيذ. ما الوظيفة الإدارية الأبرز؟",
+      "o": [
+        "التوجيه",
+        "شراء الأصول",
+        "تحديد سعر المنتج",
+        "تصفية الحسابات"
+      ],
+      "c": 0,
+      "e": "الاتصال بالعاملين وتحفيزهم أثناء التنفيذ من مهام التوجيه.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s2-business-s1-u1-l4",
+      "unitId": "wsu-v8-s2-business-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-business-s1-05",
+      "subject": "business",
+      "semester": 1,
+      "anchor": "ws-s2-business-final-s1-a-q7",
+      "lessonAr": "المزيج التسويقي الرباعي",
+      "q": "نقل متجر منتجاته من نقطة بيع واحدة إلى فروع عديدة دون تغيير السعر أو الإعلان. أيّ عنصر من المزيج التسويقي غيّر؟",
+      "o": [
+        "تصميم المنتج",
+        "الترويج",
+        "السعر",
+        "التوزيع"
+      ],
+      "c": 3,
+      "e": "يتعلق التوزيع بالقنوات التي تتيح المنتج للمستهلك.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s2-business-s1-u3-l1",
+      "unitId": "wsu-v8-s2-business-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s2-business-s1-06",
+      "subject": "business",
+      "semester": 1,
+      "anchor": "ws-s2-business-final-s1-a-q8",
+      "lessonAr": "تحليل البيئة التنظيمية SWOT",
+      "q": "يملك فريق موظفين ذوي خبرة، لكنه يواجه دخول منافس جديد إلى السوق. كيف يصنّف العاملين في التحليل الرباعي؟",
+      "o": [
+        "قوتان داخليتان",
+        "قوة داخلية وتهديد خارجي",
+        "ضعف داخلي وفرصة خارجية",
+        "فرصة خارجية وضعف داخلي"
+      ],
+      "c": 1,
+      "e": "الخبرة ميزة يملكها الفريق، والمنافس عامل خارجي محتمل الضرر.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-business-s1-u1-l6",
+      "unitId": "wsu-v8-s2-business-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-business-s1-07",
+      "subject": "business",
+      "semester": 1,
+      "anchor": "ws-s2-business-final-s1-a-q10",
+      "lessonAr": "تحليل الحالة الإدارية",
+      "q": "تأخرت الطلبات رغم انتهاء التصنيع مبكرًا، وأظهرت السجلات أنها تنتظر الموافقة يومين قبل الشحن. أيّ إجراء ومؤشر يختبران سبب التأخر الأقرب؟",
+      "o": [
+        "تخفيض سعره وقياس الإعلانات",
+        "تنظيم مسار الموافقة وقياس زمن الانتظار قبل الشحن",
+        "زيادة ساعات التصنيع وقياس كمية المواد",
+        "تغيير شعار المنتج وقياس المشاهدات"
+      ],
+      "c": 1,
+      "e": "العائق المرصود بعد التصنيع وقبل الشحن، لذا نختبر مرحلة الموافقة ونقيس الزمن المرتبط بها.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-business-s1-u1-l7",
+      "unitId": "wsu-v8-s2-business-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-digital-s1-03",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s2-digital-final-s1-a-q3",
+      "lessonAr": "التحليل الاستكشافي للبيانات",
+      "q": "لدى فريق رواتب متقاربة باستثناء راتب مرتفع جدًا. أيّ مقياس يصف القيمة الوسطى بأثر أقل من القيمة المتطرفة؟",
+      "o": [
+        "القيمة العظمى",
+        "المدى",
+        "الوسيط",
+        "المتوسط الحسابي"
+      ],
+      "c": 2,
+      "e": "يتحدد الوسيط بموقع القيمة بعد الترتيب، فلا تسحبه قيمة مرتفعة كما تسحب المتوسط.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s2-digital-s1-u1-l3",
+      "unitId": "wsu-v8-s2-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-digital-s1-04",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s2-digital-final-s1-a-q8",
+      "lessonAr": "تعلم الآلة غير الموجّه",
+      "q": "يعطي محلل لنظام مجموعة مشتريات دون تصنيفات مسبقة ويطلب تكوين مجموعات متشابهة. ما نوع المهمة؟",
+      "o": [
+        "تجميع غير خاضع للإشراف",
+        "حساب مجموع الفواتير فقط",
+        "ترتيب زمني يدوي",
+        "تصنيف بفئات معنونة مسبقًا"
+      ],
+      "c": 0,
+      "e": "لا توجد فئات صحيحة مقدمة سلفًا، فيبحث النظام عن مجموعات بحسب التشابه.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s2-digital-s1-u2-l3",
+      "unitId": "wsu-v8-s2-digital-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s2-digital-s1-05",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s2-digital-final-s1-a-q4",
+      "lessonAr": "التنبؤ والانحدار الخطي",
+      "q": "يتنبأ نموذج بالمبيعات وفق قاعدة «٥٠ وحدة أساسية و٣ وحدات لكل إعلان». عند ٨ إعلانات كانت المبيعات الفعلية ٧٠. ما التنبؤ واتجاه الخطأ؟",
+      "o": [
+        "٧٤ ومبالغة بأربع وحدات",
+        "٧٠ ولا خطأ",
+        "٥٨ وتقليل باثنتي عشرة وحدة",
+        "٧٤ وتقليل بأربع وحدات"
+      ],
+      "c": 0,
+      "e": "التنبؤ ٥٠ + ٢٤ = ٧٤ وهو يتجاوز الفعلي بأربع وحدات.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-digital-s1-u1-l4",
+      "unitId": "wsu-v8-s2-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s2-digital-s1-06",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s2-digital-final-s1-a-q10",
+      "lessonAr": "أخلاقيات الذكاء الاصطناعي",
+      "q": "صدرت دقة عامة مرتفعة لنظام توصية تعليمي، لكن عدد أمثلة مرحلة ثانوية قليل جدًا. ما الخطوة الأفضل قبل القول إن أداءه متساوٍ في جميع المراحل؟",
+      "o": [
+        "اعتماد المتوسط العام وحده",
+        "تقييم مستقل لكل مرحلة بعينة كافية ومقارنة النتائج",
+        "تغيير ألوان لوحة العرض",
+        "حذف المرحلة الصغيرة وإعلان المساواة"
+      ],
+      "c": 1,
+      "e": "المتوسط العام قد يخفي ضعف أداء فئة قليلة التمثيل، وتحتاج المقارنة إلى بيانات كافية لكل مرحلة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s2-digital-s1-u2-l5",
+      "unitId": "wsu-v8-s2-digital-s1-u2"
+    }
+  ]
+}

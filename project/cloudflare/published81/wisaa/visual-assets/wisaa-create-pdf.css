@@ -1,0 +1,72 @@
+.cp-pdf-status{flex-basis:100%;margin:0;color:#dbeafe;font-size:.9rem;line-height:1.6}
+.cp-pdf-status:empty{display:none}.cp-btn:disabled{cursor:wait;opacity:.65}
+/* Fixed staging preserves A4 layout without extending the RTL document's
+   scrollable area. Preview and print restore normal flow below. */
+.cp-pdf-workspace{position:fixed;left:-12000px;top:0;width:210mm;pointer-events:none;z-index:-1;background:white}
+.cp-pdf-workspace .cp-pdf-sheet{position:relative;display:block;inline-size:210mm!important;width:210mm!important;max-inline-size:none!important;block-size:297mm!important;height:297mm!important;min-block-size:297mm!important;margin:0!important;padding:12mm 12mm 15mm!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;--saudi-tint:#f1f5f9;break-after:page}
+.cp-pdf-workspace .cp-pdf-sheet *{box-shadow:none!important;background-image:none!important;animation:none!important;transition:none!important}
+.cp-pdf-content{height:270mm;max-height:270mm;overflow:visible;display:flow-root}
+.cp-pdf-workspace .cp-qs,.cp-pdf-workspace .cp-key{margin-block:4px}
+.cp-pdf-workspace .cp-foot{margin-block:5px 0!important;font-size:8pt}
+.cp-pdf-workspace .cp-closing{margin-block-start:7px}
+.cp-pdf-workspace .cp-saudi-cliche{margin-block-end:6px}
+.cp-pdf-workspace .cp-page-frame{display:none!important}
+.cp-pdf-workspace .cp-paper--border{outline:1.5px solid #111827;outline-offset:-8mm}
+.cp-pdf-cont{font-size:9pt;line-height:1.6;font-weight:700;border-bottom:1px solid #cbd5e1;margin:0 0 8px;padding:0 0 5px;color:#334155}
+.cp-pdf-page-footer{position:absolute;bottom:7mm;left:12mm;right:12mm;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:4mm;font-size:8.5pt;line-height:1.4;color:#444}
+.cp-pdf-page-footer b{font-family:inherit;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cp-pdf-page-footer span{max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.cp-pdf-page-footer .cp-pdf-turn{flex:1;text-align:center;max-width:none;font-weight:600}
+
+.cp-pdf-preview { position:static!important; left:auto!important; top:auto!important; pointer-events:auto!important; z-index:auto!important; width:210mm!important; inline-size:210mm!important; margin-inline:auto; }
+.cp-pdf-preview .cp-pdf-sheet { margin-block-end:8mm!important; }
+.cp-pdf-workspace .cp-cover { min-block-size:258mm; }
+.cp-pdf-workspace .cp-cover-break,.cp-pdf-workspace .cp-continuation-manual { display:none!important; }
+.cp-pdf-workspace .cp-paper--border { outline:0!important; }
+.cp-pdf-preview .cp-paper--border:after { content:''; position:absolute; inset:5mm; border:2px double #111827; pointer-events:none; }
+.cp-pdf-workspace .cp-cliche-t1 { grid-template-columns:minmax(0,34fr) minmax(0,32fr) minmax(0,34fr); }
+.cp-pdf-workspace .cp-cliche-t2 { grid-template-columns:minmax(0,54fr) minmax(0,23fr) minmax(0,23fr); }
+.cp-pdf-workspace .cp-cliche-t2--compact { grid-template-columns:minmax(0,44fr) minmax(0,18fr) minmax(0,18fr) minmax(0,20fr); }
+.cp-pdf-workspace .cp-cover .cp-cliche-t2 { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.cp-pdf-workspace .cp-opts--row,.cp-pdf-workspace .cp-opts--2col { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.cp-pdf-workspace .cp-opts--4col { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.cp-pdf-workspace .cp-closing-sigs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.cp-pdf-workspace .cp-body-cols--omr { grid-template-columns:minmax(0,1fr) 44mm; }
+.cp-pdf-workspace .cp-body-cols--omr:has(.cp-omr-strip--wide) { grid-template-columns:minmax(0,1fr) 54mm; }
+.cp-pdf-workspace .cp-sp-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.cp-pdf-workspace .cp-sp-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); }
+
+/* Native PDF uses the measured A4 DOM pages, not page screenshots. */
+@media screen { .cp-pdf-text-print { visibility:hidden; } }
+@page wisaa-native-pdf {
+  size:A4 portrait; margin:0;
+  @top-left { content:none; } @top-center { content:none; } @top-right { content:none; }
+  @bottom-left { content:none; } @bottom-center { content:none; } @bottom-right { content:none; }
+}
+@media print {
+  .cp-pdf-workspace,.cp-pdf-status,#cp-pdf { display:none!important; }
+  body.cp-native-pdf-active #cp-root,body.cp-native-pdf-active .cp-toolbar { display:none!important; }
+  body.cp-native-pdf-active .cp-pdf-text-print { display:block!important; visibility:visible!important; position:static!important; left:auto!important; top:auto!important; z-index:auto!important; width:210mm!important; margin:0!important; }
+  .cp-pdf-text-print .cp-pdf-sheet { page:wisaa-native-pdf!important; box-sizing:border-box!important; width:210mm!important; height:297mm!important; min-height:297mm!important; margin:0!important; padding:12mm 12mm 15mm!important; break-inside:avoid!important; break-after:page!important; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  .cp-pdf-text-print .cp-pdf-sheet:last-child { break-after:auto!important; }
+  .cp-pdf-text-print .cp-pdf-content { height:270mm!important; max-height:270mm!important; }
+  .cp-pdf-text-print .cp-paper--border:after { content:''; position:absolute; inset:5mm; border:2px double #111827; pointer-events:none; }
+  .cp-pdf-text-print .cp-continuation-manual { display:none!important; }
+  body.cp-native-pdf-active .cp-pdf-text-print.cp-pdf-landscape { width:297mm!important; }
+  .cp-pdf-text-print.cp-pdf-landscape .cp-pdf-sheet { page:wisaa-native-wide!important; }
+}
+
+/* Landscape uses the same 12 mm top and 15 mm bottom reservations. */
+.cp-pdf-workspace.cp-pdf-landscape { inline-size:297mm!important; width:297mm!important; }
+.cp-pdf-workspace.cp-pdf-landscape .cp-pdf-sheet {
+  inline-size:297mm!important; width:297mm!important; block-size:210mm!important;
+  height:210mm!important; min-block-size:210mm!important; min-height:210mm!important;
+}
+.cp-pdf-landscape .cp-pdf-content { height:183mm!important; max-height:183mm!important; }
+.cp-pdf-workspace.cp-pdf-landscape .cp-cover { min-block-size:171mm; }
+@page wisaa-native-wide {
+  size:A4 landscape; margin:0;
+  @top-left { content:none; } @top-center { content:none; } @top-right { content:none; }
+  @bottom-left { content:none; } @bottom-center { content:none; } @bottom-right { content:none; }
+}

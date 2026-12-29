@@ -1,17 +1,26 @@
 /* Wisa'a printable question sheet, answer key & worksheet/booklet (A4, RTL + auto-LTR).
    --sh is the chosen accent colour. Strict @media screen guards prevent mobile collapse in A4 print! */
+/* Same bundled print faces as the create wizard; system faces remain explicit device options. */
+@font-face { font-family: 'WisaaSans'; src: url('/fonts/noto-arabic-400.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'WisaaSans'; src: url('/fonts/noto-arabic-700.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'WisaaLatin'; src: url('/assets/wisaa-visuals/fonts/noto-sans-latin-400.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'WisaaLatin'; src: url('/assets/wisaa-visuals/fonts/noto-sans-latin-700.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'WisaaNaskh'; src: url('/assets/wisaa-visuals/fonts/noto-naskh-arabic-400.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'WisaaNaskh'; src: url('/assets/wisaa-visuals/fonts/noto-naskh-arabic-700.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
 @page { size: A4 portrait; margin: 12mm 12mm 13mm; }
-@page saudi { size: A4 portrait; margin: 10mm 10mm 12mm; @bottom-center { content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic); font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; color: #334155; } }
-@page saudi-multi { size: A4 portrait; margin: 10mm 10mm 12mm; @bottom-center { content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic); font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; color: #334155; } }
-@page saudi-multi:first { @bottom-left { content: "يتبع ←"; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; } }
-@page saudi-en { size: A4 portrait; margin: 10mm 10mm 12mm; @bottom-center { content: "Page " counter(page) " of " counter(pages); direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #334155; } }
-@page saudi-en-multi { size: A4 portrait; margin: 10mm 10mm 12mm; @bottom-center { content: "Page " counter(page) " of " counter(pages); direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #334155; } }
-@page saudi-en-multi:first { @bottom-right { content: "Continued →"; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; } }
+@page saudi { size: A4 portrait; margin: 10mm 10mm 12mm; @bottom-center { content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic); font-family: 'WisaaLatin', 'WisaaSans', 'Noto Sans Arabic', sans-serif; font-size: 8.5pt; color: #334155; } }
+@page saudi-multi { size: A4 portrait; margin: 10mm 10mm 12mm; @bottom-center { content: "الصفحة " counter(page, arabic-indic) " من " counter(pages, arabic-indic); font-family: 'WisaaLatin', 'WisaaSans', 'Noto Sans Arabic', sans-serif; font-size: 8.5pt; color: #334155; } }
+@page saudi-multi:first { @bottom-left { content: "يتبع ←"; font-family: 'WisaaLatin', 'WisaaSans', 'Noto Sans Arabic', sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; } }
+@page saudi-en { size: A4 portrait; margin: 10mm 10mm 12mm; @bottom-center { content: "Page " counter(page) " of " counter(pages); direction: ltr; font-family: 'WisaaLatin', 'Noto Sans', sans-serif; font-size: 8.5pt; color: #334155; } }
+@page saudi-en-multi { size: A4 portrait; margin: 10mm 10mm 12mm; @bottom-center { content: "Page " counter(page) " of " counter(pages); direction: ltr; font-family: 'WisaaLatin', 'Noto Sans', sans-serif; font-size: 8.5pt; color: #334155; } }
+@page saudi-en-multi:first { @bottom-right { content: "Continued →"; direction: ltr; font-family: 'WisaaLatin', 'Noto Sans', sans-serif; font-size: 8.5pt; font-weight: 700; color: #334155; } }
 *, *::before, *::after { box-sizing: border-box; }
-.sh-body { margin: 0; background: #e9eef0; color: #111827; font-family: 'WisaaArabic', 'Segoe UI', Tahoma, sans-serif; line-height: 1.65; }
-.sh-body[data-exam-font="majalla"] { font-family: 'Sakkal Majalla', 'WisaaArabic', 'Traditional Arabic', serif; }
-.sh-body[data-exam-font="traditional"] { font-family: 'Traditional Arabic', 'Sakkal Majalla', 'WisaaArabic', serif; }
-.sh-body[data-exam-font="arial"] { font-family: Arial, 'WisaaArabic', Tahoma, sans-serif; }
+.sh-body { margin: 0; background: #e9eef0; color: #111827; line-height: 1.65; }
+.sh-body, .wc-prev-paper[data-exam-font] { --sh-exam-font: 'WisaaLatin', 'WisaaSans', 'Noto Sans Arabic', sans-serif; --sh-latin-font: 'WisaaLatin', 'Noto Sans', sans-serif; font-family: var(--sh-exam-font); }
+.sh-body[data-exam-font="majalla"], .wc-prev-paper[data-exam-font="majalla"] { --sh-exam-font: 'Sakkal Majalla', 'WisaaLatin', 'WisaaSans', serif; }
+.sh-body[data-exam-font="traditional"], .wc-prev-paper[data-exam-font="traditional"] { --sh-exam-font: 'Traditional Arabic', 'WisaaLatin', 'WisaaSans', serif; }
+.sh-body[data-exam-font="arial"], .wc-prev-paper[data-exam-font="arial"] { --sh-exam-font: Arial, 'WisaaLatin', 'WisaaSans', sans-serif; --sh-latin-font: Arial, 'WisaaLatin', 'Noto Sans', sans-serif; }
+.sh-body[data-exam-font="naskh"], .wc-prev-paper[data-exam-font="naskh"] { --sh-exam-font: 'WisaaLatin', 'WisaaNaskh', 'Noto Naskh Arabic', serif; }
 .sh-page-frame, .sh-frame-sp { display: none; }
 .sh-frame-tbl { inline-size: 100%; border-collapse: collapse; }
 .sh-frame-cell { padding: 0; border: 0; vertical-align: top; }
@@ -144,7 +153,7 @@
 .sh-closing-sigs strong { color: #111827; font-weight: 900; }
 
 /* English / LTR exam & passage typography */
-.sh-ltr-block { direction: ltr; text-align: left; font-family: 'Segoe UI', Arial, sans-serif; }
+.sh-ltr-block { direction: ltr; text-align: left; font-family: var(--sh-latin-font); }
 .sh-ltr-block .sh-passage { border-inline-start: 3.5px solid var(--sh); text-align: left; }
 .sh-ltr-block .sh-q-stem { direction: ltr; text-align: left; }
 .sh-ltr-block .sh-opts { direction: ltr; text-align: left; padding-inline-start: 29px; }
@@ -153,7 +162,7 @@
 /* Textbook Math Formatting (Stacked Fractions, Bracketed Matrices, BiDi-Isolated LTR Math) */
 .w-math, .w-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; padding-inline: 0.12em; margin-inline: 0.06em; font-family: 'Cambria Math', 'Times New Roman', 'Segoe UI', serif; }
 .w-an { display: inline; direction: ltr; unicode-bidi: isolate; }
-.w-ltr { font-family: 'Segoe UI', Arial, sans-serif; padding-inline: 0.04em; margin-inline: 0.03em; }
+.w-ltr { font-family: var(--sh-latin-font, 'WisaaLatin', 'Noto Sans', sans-serif); padding-inline: 0.04em; margin-inline: 0.03em; }
 .w-fexpr { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; white-space: nowrap; direction: ltr; unicode-bidi: isolate; padding-inline: 3px; }
 .w-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.12; margin-inline: 2px; font-size: 0.9em; white-space: nowrap; }
 .w-num { border-block-end: 1.25px solid currentColor; padding: 0 3px 1px; text-align: center; }

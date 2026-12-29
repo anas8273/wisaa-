@@ -191,7 +191,7 @@
           h('div', {class: 'wi-ev-kpi'}, h('strong', {}, AR(c.inProgressCount || 0)), h('span', {}, 'قيد التنفيذ')),
           h('div', {class: 'wi-ev-kpi'}, h('strong', {}, masteryText), h('span', {}, 'إتقان النقل المستقل')),
         ),
-        h('p', {class: 'wisaa-muted', style: 'margin:0'}, d.denominatorNoteAr || ''),
+        h('p', {class: 'wisaa-muted', style: 'margin:0'}, 'عدد المحاولات ' + AR(c.attemptCount ?? c.startedCount ?? 0) + ' • ' + (d.denominatorNoteAr || '')),
         rows.length
           ? h('div', {class: 'wi-ev-table-wrap'},
               h('table', {class: 'wi-ev-table'},

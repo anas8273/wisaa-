@@ -1,3 +1,4 @@
+import {depthFeedback} from './nafes-depth-v37.mjs';
 import reviews from './distractor-reviews.json' with {type: 'json'};
 import readingReviews from './reading-distractor-reviews.json' with {type: 'json'};
 import scienceReviews from './science-distractor-reviews.json' with {type: 'json'};
@@ -14,7 +15,7 @@ import {applyReadingReviewEdits} from './reading-option-balance.mjs';
 const scienceNotes=Object.fromEntries(Object.entries(scienceReviews).map(([id,{question,options,correct,passage,reasons}])=>
  [id,{question,options,correct,passage,reasons}]
 ));
-export const additionalReviews=applyReadingReviewEdits({...expandedScience,...expandedReading,...otherReading,...otherScience,...otherMath,...round3OptionReviews,...reassessmentGapReviews});
+export const additionalReviews=applyReadingReviewEdits({...expandedScience,...expandedReading,...otherReading,...otherScience,...otherMath,...round3OptionReviews,...reassessmentGapReviews,...depthFeedback});
 const immediateReviews=applyReadingReviewEdits({...reviews,...readingReviews,...scienceNotes});
 export const reviewedOptionEvidence={...immediateReviews,...additionalReviews};
 

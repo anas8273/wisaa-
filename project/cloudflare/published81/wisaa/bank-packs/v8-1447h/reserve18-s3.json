@@ -1,0 +1,963 @@
+{
+  "schema": "wisaa.reserve.v18.1",
+  "gradeId": "s3",
+  "edition": "1447",
+  "examType": "final",
+  "source": "original_supplement",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "needsHumanSmeSignoff": true,
+  "difficultyCalibration": "editorial_estimate_only",
+  "items": [
+    {
+      "id": "ws-extra18-s3-biology-s1-01",
+      "subject": "biology",
+      "semester": 1,
+      "anchor": "ws-s3-biology-final-s1-a-q5",
+      "lessonAr": "النمو الخلوي",
+      "q": "خليتان مكعّبتان طول ضلع الأولى وحدة والثانية وحدتان. كيف تتغيّر نسبة مساحة السطح إلى الحجم عند تضاعف الضلع؟",
+      "o": [
+        "تبقى ٦",
+        "تزداد من ٦ إلى ١٢",
+        "تنخفض من ٦ إلى ٣",
+        "تزداد من ٣ إلى ٦"
+      ],
+      "c": 2,
+      "e": "النسبة للأولى ٦ ÷ ١، وللثانية ٢٤ ÷ ٨ = ٣. يتزايد الحجم أسرع من السطح.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-biology-s1-u2-l1",
+      "unitId": "wsu-v8-s3-biology-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s3-biology-s2-01",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s3-biology-final-s2-a-q7",
+      "lessonAr": "المناعة المتخصصة",
+      "q": "كيف تفسّر استجابة الجسم الأسرع عند التعرض لمستضد مألوف بعد استجابة أولى؟",
+      "o": [
+        "تكوّنت خلايا ذاكرة نوعية تباشر استجابة لاحقة",
+        "المستضدات جميعها متطابقة",
+        "توقف الجهاز المناعي عن التمييز",
+        "تختفي جميع الخلايا بعد الاستجابة الأولى"
+      ],
+      "c": 0,
+      "e": "تتكون خلايا ذاكرة في المناعة المكتسبة، فتتعرف على المستضد نفسه في التعرض اللاحق.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-biology-s2-u4-l1",
+      "unitId": "wsu-v8-s3-biology-s2-u4"
+    },
+    {
+      "id": "ws-extra18-s3-biology-s2-02",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s3-biology-final-s2-a-q6",
+      "lessonAr": "مبادئ العلوم الصحية",
+      "q": "في دراسة رصدية وُجد ارتباط بين النوم الكافي ودرجات الطلاب. أيّ استنتاج تبرّره البيانات وحدها؟",
+      "o": [
+        "كل طالب ينام أكثر يتفوق حتمًا",
+        "التفوّق هو السبب الوحيد للنوم الكافي",
+        "توجد علاقة مرصودة وتحتاج السببية دليلًا آخر",
+        "النوم وحده يضمن التفوّق"
+      ],
+      "c": 2,
+      "e": "الارتباط في بيانات الرصد لا يعزل بقية العوامل، فلا يثبت وحده اتجاه السببية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-biology-s2-u3-l1",
+      "unitId": "wsu-v8-s3-biology-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s3-business-s1-01",
+      "subject": "business",
+      "semester": 1,
+      "anchor": "ws-s3-business-final-s1-a-q2",
+      "lessonAr": "قانون الطلب والعوامل المحددة",
+      "q": "انخفض سعر سلعة مع ثبات دخل المستهلكين وأذواقهم وأسعار البدائل. كيف يصف نموذج الطلب التقليدي الأثر؟",
+      "o": [
+        "انتقال منحنى الطلب كله إلى اليمين",
+        "زيادة الكمية المطلوبة بحركة على المنحنى",
+        "انخفاض الكمية المطلوبة بحركة على المنحنى",
+        "انتقال منحنى الطلب كله إلى اليسار"
+      ],
+      "c": 1,
+      "e": "تغيّر سعر السلعة نفسها مع ثبات بقية العوامل يؤدي إلى حركة على منحنى طلبها.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-business-s1-u1-l2",
+      "unitId": "wsu-v8-s3-business-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s3-business-s2-01",
+      "subject": "business",
+      "semester": 2,
+      "anchor": "ws-s3-business-final-s2-a-q2",
+      "lessonAr": "قائمة الدخل",
+      "q": "بلغت مبيعات منشأة افتراضية ٩٠ ألف ريال، وتكلفة المبيعات ٥٠ ألفًا، ومصروفات التشغيل ٢٥ ألفًا. ما مجمل الربح ثم الربح التشغيلي؟",
+      "o": [
+        "٤٠ ثم ٦٥ ألفًا",
+        "١٥ ثم ٤٠ ألفًا",
+        "٦٥ ثم ١٥ ألفًا",
+        "٤٠ ثم ١٥ ألفًا"
+      ],
+      "c": 3,
+      "e": "مجمل الربح المبيعات ناقص تكلفتها، ثم نطرح مصروفات التشغيل للوصول إلى الربح التشغيلي.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-business-s2-u2-l1",
+      "unitId": "wsu-v8-s3-business-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s3-chemistry-s1-01",
+      "subject": "chemistry",
+      "semester": 1,
+      "anchor": "ws-s3-chemistry-final-s1-a-q3",
+      "lessonAr": "التأين الذاتي للماء والرقم الهيدروجيني",
+      "q": "عند ٢٥ درجة مئوية، محلول رقمه الهيدروجيني ٤ وآخر رقمه ٦. كم مرّة يزيد تركيز أيونات الهيدروجين في الأول على الثاني؟",
+      "o": [
+        "١٠٠ مرة",
+        "١٠ مرات",
+        "مرتان",
+        "١٠٠٠ مرة"
+      ],
+      "c": 0,
+      "e": "كل درجة على مقياس الرقم الهيدروجيني تقابل عامل عشرة في التركيز، والفرق درجتان.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-chemistry-s1-u1-l3",
+      "unitId": "wsu-v8-s3-chemistry-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s3-chemistry-s1-02",
+      "subject": "chemistry",
+      "semester": 1,
+      "anchor": "ws-s3-chemistry-final-s1-a-q6",
+      "lessonAr": "أعداد التأكسد",
+      "q": "في أيون الكبريتات مجموع أعداد التأكسد يساوي سالب اثنين. إذا كان فيه أربع ذرات أكسجين عدد تأكسد كل منها سالب اثنين، فما عدد تأكسد الكبريت؟",
+      "o": [
+        "موجب ستة",
+        "موجب ثمانية",
+        "سالب ستة",
+        "موجب أربعة"
+      ],
+      "c": 0,
+      "e": "يسهم الأكسجين بمجموع سالب ثمانية. للوصول إلى سالب اثنين يجب أن يساهم الكبريت بموجب ستة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-chemistry-s1-u3-l1",
+      "unitId": "wsu-v8-s3-chemistry-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s3-chemistry-s2-01",
+      "subject": "chemistry",
+      "semester": 2,
+      "anchor": "ws-s3-chemistry-final-s2-a-q1",
+      "lessonAr": "الألكانات",
+      "q": "ألكان مفتوح السلسلة يحوي ١٤ ذرة هيدروجين في الجزيء. كم ذرة كربون يحوي، وما اسمه إذا كانت السلسلة مستقيمة؟",
+      "o": [
+        "٨ والأوكتان",
+        "٧ والهبتان",
+        "٥ والبنتان",
+        "٦ والهكسان"
+      ],
+      "c": 3,
+      "e": "عدد الهيدروجين يساوي ضعفي عدد الكربون زائد اثنين، فنحصل على ٦ ذرات كربون.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-chemistry-s2-u1-l1",
+      "unitId": "wsu-v8-s3-chemistry-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s3-chemistry-s2-02",
+      "subject": "chemistry",
+      "semester": 2,
+      "anchor": "ws-s3-chemistry-final-s2-a-q2",
+      "lessonAr": "الهيدروكربونات الأروماتية",
+      "q": "للبنزين ٦ ذرات كربون و٦ هيدروجين. حلّت مجموعة ميثيل تحوي ذرة كربون و٣ ذرات هيدروجين محلّ ذرة هيدروجين واحدة فيه. كم ذرة كربون وهيدروجين في الجزيء الجديد؟",
+      "o": [
+        "٧ و٩ على الترتيب",
+        "٦ و٨ على الترتيب",
+        "٧ و٨ على الترتيب",
+        "٦ و٩ على الترتيب"
+      ],
+      "c": 2,
+      "e": "يصبح عدد ذرات الكربون ٦ + ١ = ٧ والهيدروجين ٦ − ١ + ٣ = ٨ بعد احتساب الذرة المستبدلة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-chemistry-s2-u1-l2",
+      "unitId": "wsu-v8-s3-chemistry-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s3-digital-s1-01-r29",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s3-digital-final-s1-a-q3-r29",
+      "lessonAr": "إدارة المهام",
+      "q": "بدأت مراجعة النصوص وتحرير الصور في الوقت نفسه واستغرقتا ٣ أيام و٧ أيام. احتاج الدمج اللاحق يومين. إذا تطلّب تحرير الصور ٥ أيام بدلًا من ٧ والمراجعة ٦ بدلًا من ٣، فما أثر ذلك في موعد الانتهاء؟",
+      "o": [
+        "يتقدّم يومين",
+        "يتقدّم يومًا واحدًا",
+        "يتأخر يومًا",
+        "لا يتغير"
+      ],
+      "c": 1,
+      "e": "انخفض أطول الفرعين من ٧ إلى ٦ أيام، فصارت المدة ٨ بدلًا من ٩ أيام.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-digital-s1-u29-l3",
+      "unitId": "wsu-v8-s3-digital-s1-u29"
+    },
+    {
+      "id": "ws-extra18-s3-digital-s2-01-r29",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-s3-digital-final-s2-a-q3-r29",
+      "lessonAr": "إدارة المهام",
+      "q": "يستغرق إعداد المحتوى ٥ أيام. يبدأ تصميم الغلاف بالتزامن معه ويستغرق يومين، ثم يراجَع الغلاف ٤ أيام. يلي اكتمال المحتوى والغلاف يومان للطباعة. كم تستغرق الخطة دون تأخير؟",
+      "o": [
+        "١٣ يومًا",
+        "٨ أيام",
+        "٧ أيام",
+        "١١ يومًا"
+      ],
+      "c": 1,
+      "e": "زمن فرع الغلاف ٦ أيام، وهو الأطول. تبدأ الطباعة بعده وتستغرق يومين.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-digital-s2-u29-l3",
+      "unitId": "wsu-v8-s3-digital-s2-u29"
+    },
+    {
+      "id": "ws-extra18-s3-english-s1-01",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-s3-english-final-s1-a-q1",
+      "lessonAr": "Negative Inversion",
+      "q": "Choose the sentence that correctly inverts “The team had never faced such a challenge” without changing the tense.",
+      "o": [
+        "Never did the team had faced such a challenge.",
+        "Never had the team faced such a challenge.",
+        "Never the team had faced such a challenge.",
+        "Never has the team faced such a challenge."
+      ],
+      "c": 1,
+      "e": "Initial never triggers inversion. Move the past perfect auxiliary had before the subject.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-english-s1-u2-l1",
+      "unitId": "wsu-v8-s3-english-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s3-english-s2-01",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-s3-english-final-s2-a-q3",
+      "lessonAr": "Hedging and Modality",
+      "q": "A small survey found a positive link between reading time and scores. Which statement best reflects the limited evidence?",
+      "o": [
+        "Reading always causes higher scores for all students.",
+        "No further research could change this result.",
+        "More reading may be associated with higher scores in this sample.",
+        "The study proves that scores determine reading time."
+      ],
+      "c": 2,
+      "e": "May and in this sample limit the claim to what a small observational survey can support.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-english-s2-u2-l1",
+      "unitId": "wsu-v8-s3-english-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s3-math-s1-01",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-s3-math-final-s1-a-q5",
+      "lessonAr": "اللوغاريتمات وخصائصها",
+      "q": "إذا كان لوغاريتم س للأساس ٢ يساوي ٣، فما لوغاريتم حاصل ضرب ٤س للأساس نفسه؟",
+      "o": [
+        "٥",
+        "٦",
+        "٧",
+        "١٢"
+      ],
+      "c": 0,
+      "e": "لوغاريتم ٤ للأساس ٢ يساوي ٢، وبتطبيق قاعدة لوغاريتم حاصل الضرب يكون الناتج ٢ + ٣ = ٥.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-math-s1-u2-l2",
+      "unitId": "wsu-v8-s3-math-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s3-math-s2-01",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-s3-math-final-s2-a-q1",
+      "lessonAr": "المتجهات في الفضاء الثلاثي الأبعاد",
+      "q": "أيّ متجه تكون جميع إحداثياته أصفارًا في الفضاء؟",
+      "o": [
+        "متجه الوحدة الصادي",
+        "متجه الوحدة السيني",
+        "المتجه الصفري",
+        "متجه الوحدة العيني"
+      ],
+      "c": 2,
+      "e": "جميع مركبات المتجه الصفري تساوي صفرًا، ولذلك يكون مقداره صفرًا.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-s3-math-s2-u1-l1",
+      "unitId": "wsu-v8-s3-math-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s3-physics-s1-01-r28",
+      "subject": "physics",
+      "semester": 1,
+      "anchor": "ws-s3-physics-final-s1-a-q2-r28",
+      "lessonAr": "الموائع الساكنة",
+      "q": "جسم وزنه ٥٠ نيوتن وحجمه ٠٫٠٠٢ م³ مغمور في الماء. إذا كانت كثافة الماء ١٠٠٠ كجم/م³ وتسارع الجاذبية ١٠ م/ث² فما وزنه الظاهري؟",
+      "o": [
+        "٢٠ نيوتن",
+        "٥٠ نيوتن",
+        "٧٠ نيوتن",
+        "٣٠ نيوتن"
+      ],
+      "c": 3,
+      "e": "نطرح وزن السائل المزاح ٢٠ نيوتن من وزن الجسم.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-physics-s1-u28-l2",
+      "unitId": "wsu-v8-s3-physics-s1-u28"
+    },
+    {
+      "id": "ws-extra18-s3-physics-s2-01",
+      "subject": "physics",
+      "semester": 2,
+      "anchor": "ws-s3-physics-final-s2-a-q4",
+      "lessonAr": "المحولات الكهربائية",
+      "q": "محول مثالي جهده الابتدائي ٢٤٠ فولت والثانوي ٦٠ فولت. إذا كان التيار الابتدائي ٢ أمبير فما التيار الثانوي؟",
+      "o": [
+        "٠٫٥ أمبير",
+        "١٦ أمبير",
+        "٨ أمبير",
+        "٤ أمبير"
+      ],
+      "c": 2,
+      "e": "تتساوى القدرة في الملفين في النموذج المثالي. بقسمة ٤٨٠ واط على ٦٠ فولت يكون التيار ٨ أمبير.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-physics-s2-u2-l2",
+      "unitId": "wsu-v8-s3-physics-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s3-reading-s1-01",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-s3-reading-final-s1-a-q2",
+      "lessonAr": "كتابة التقارير المهنية هيكلها وعناصرها",
+      "q": "ذكر تقرير أن ٦٠٪ من ٥٠ مشاركًا اختاروا الصباح. أيّ عبارة تعيد النتيجة بعدد صحيح وتفصلها عن التوصيات؟",
+      "o": [
+        "اختار ٣٠ من أصل ٥٠ مشاركًا الفترة الصباحية",
+        "اختار ٢٠ مشاركًا الصباح",
+        "أقترح تكرار البرنامج لثلاثين مشاركًا",
+        "اختار ٤٠ مشاركًا الفترة الصباحية"
+      ],
+      "c": 0,
+      "e": "ستة أعشار خمسين تساوي ثلاثين، وذكر عدد من اختاروا الصباح يصف النتيجة دون تقديم اقتراح.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-reading-s1-u1-l2",
+      "unitId": "wsu-v8-s3-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s3-reading-s2-01",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-s3-reading-final-s2-a-q7",
+      "lessonAr": "فن المقالة والقصة والرواية في الأدب السعودي",
+      "q": "في مقالة عن القراءة بدأ الكاتب بحكاية شخصية ثم قدّم شواهد وختم بدعوة القارئ للتجربة. ما وظيفة الحكاية في هذا البناء؟",
+      "o": [
+        "فهرس يحصر المصادر",
+        "خاتمة تتضمن القرار النهائي",
+        "مدخل يشدّ الانتباه ويمهّد للفكرة",
+        "مرجع إحصائي يثبت كل النتائج"
+      ],
+      "c": 2,
+      "e": "وقوع الحكاية في البداية وربطها بالموضوع يجعلها مدخلًا يمهّد للشواهد التالية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-reading-s2-u2-l3",
+      "unitId": "wsu-v8-s3-reading-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s3-math-s1-02",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-s3-math-final-s1-a-q3",
+      "lessonAr": "التحويلات الهندسية لمنحنيات الدوال الرئيسة الأم والعمليات عليها",
+      "q": "انتقل منحنى دالة تربيعية رأسها نقطة الأصل وحدتين إلى اليسار وثلاث وحدات إلى أعلى. ما إحداثيا الرأس الجديد؟",
+      "o": [
+        "السيني ٢ والصادي ٣",
+        "السيني سالب ٣ والصادي ٢",
+        "السيني ٣ والصادي سالب ٢",
+        "السيني سالب ٢ والصادي ٣"
+      ],
+      "c": 3,
+      "e": "الحركة يسارًا تنقص الإحداثي السيني، والحركة إلى أعلى تزيد الإحداثي الصادي.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s3-math-s1-u1-l3",
+      "unitId": "wsu-v8-s3-math-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s3-physics-s2-02",
+      "subject": "physics",
+      "semester": 2,
+      "anchor": "ws-s3-physics-final-s2-a-q3",
+      "lessonAr": "الحث الكهرومغناطيسي",
+      "q": "ملف من ٥٠ لفة تغيّر الفيض المغناطيسي عبر كل لفة من ٠٫٠٦ إلى ٠٫٠٢ ويبر خلال ٠٫٢ ثانية. ما مقدار القوة الدافعة الكهربائية المتوسطة المستحثة؟",
+      "o": [
+        "٥ فولت",
+        "١٥ فولت",
+        "١٠ فولت",
+        "٢٠ فولت"
+      ],
+      "c": 2,
+      "e": "مقدار التغير في الفيض لكل لفة ٠٫٠٤ ويبر. نضرب في ٥٠ ونقسم على ٠٫٢ ثانية، فيكون المقدار ١٠ فولت.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-physics-s2-u2-l1",
+      "unitId": "wsu-v8-s3-physics-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s3-english-s1-02",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-s3-english-final-s1-a-q8",
+      "lessonAr": "Cohesive Devices",
+      "q": "Which linking word signals a contrast between two statements?",
+      "o": [
+        "Similarly",
+        "Therefore",
+        "However",
+        "Furthermore"
+      ],
+      "c": 2,
+      "e": "However introduces a contrasting point. The other words indicate a result, an addition or a similarity.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-s3-english-s1-u3-l4",
+      "unitId": "wsu-v8-s3-english-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s3-english-s2-02",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-s3-english-final-s2-a-q5",
+      "lessonAr": "Parallel Structure and Avoiding Dangling Modifiers",
+      "q": "Which revision fixes the lack of parallel structure while keeping all three actions in “Students must compare sources, checking dates, and a summary of findings”?",
+      "o": [
+        "Students must compare sources and check dates.",
+        "Students must compare sources, checking dates, and summarizing findings.",
+        "Students must compare dates, check findings, and summarize sources.",
+        "Students must compare sources, check dates, and summarize findings."
+      ],
+      "c": 3,
+      "e": "The three base verbs share must. Their objects preserve the original activities and none is omitted.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-english-s2-u1-l3",
+      "unitId": "wsu-v8-s3-english-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s3-digital-s1-02-r29",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s3-digital-final-s1-a-q10-r29",
+      "lessonAr": "برمجة التطبيق",
+      "q": "يحتفظ تطبيق بنقاط تبدأ من ٦. تمنح الإجابة الصحيحة ٤ نقاط، ويطرح التلميح نصف الرصيد الموجود وقت طلبه. بعد إجابة صحيحة ثم تلميح ثم إجابة صحيحة، كم نقطة بقيت؟",
+      "o": [
+        "٩ نقاط",
+        "٧ نقاط",
+        "١١ نقطة",
+        "٥ نقاط"
+      ],
+      "c": 0,
+      "e": "ترتفع النقاط إلى ١٠ ثم تُنصّف إلى ٥ ثم تضاف ٤ نقاط أخرى.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-digital-s1-u31-l3",
+      "unitId": "wsu-v8-s3-digital-s1-u31"
+    },
+    {
+      "id": "ws-extra18-s3-business-s1-02",
+      "subject": "business",
+      "semester": 1,
+      "anchor": "ws-s3-business-final-s1-a-q1",
+      "lessonAr": "المشكلة الاقتصادية والندرة",
+      "q": "ماذا يسمّي الاقتصاديون محدودية الموارد مقارنة بتعدّد الحاجات؟",
+      "o": [
+        "المنافسة",
+        "الندرة",
+        "التضخم",
+        "التصدير"
+      ],
+      "c": 1,
+      "e": "الندرة هي أساس الحاجة إلى الاختيار بين استخدامات متعددة للموارد المحدودة.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-s3-business-s1-u1-l1",
+      "unitId": "wsu-v8-s3-business-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s3-reading-s1-02",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-s3-reading-final-s1-a-q3",
+      "lessonAr": "كتابة محاضر الاجتماعات الرسمية",
+      "q": "أيّ سطر من محضر اجتماع يحدّد مسؤول التنفيذ وموعده بوضوح؟",
+      "o": [
+        "وافق الفريق من حيث المبدأ",
+        "تُستكمل المسودة قريبًا",
+        "تُسلّم هند المسودة يوم الأحد المقبل",
+        "نوقشت أهمية المسودة"
+      ],
+      "c": 2,
+      "e": "يحدد السطر اسم المكلّفة والمهمة والموعد، فيمكن متابعة القرار.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s3-reading-s1-u1-l3",
+      "unitId": "wsu-v8-s3-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s3-reading-s2-02",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-s3-reading-final-s2-a-q9",
+      "lessonAr": "توظيف الرمز والصورة الشعرية والإيقاع في النص الأدبي",
+      "q": "تكرر في قصة وصف نافذة مغلقة مع كل محاولة فاشلة للبطل. وعندما حسم قراره فُتحت النافذة. ما القراءة الرمزية الأوثق ارتباطًا بالبناء؟",
+      "o": [
+        "تحديد موقع المنزل الجغرافي",
+        "الانتقال من العجز إلى إمكان الفعل",
+        "وصف مهارة البطل في النجارة",
+        "مرور فصل الشتاء حتمًا"
+      ],
+      "c": 1,
+      "e": "اقتران الإغلاق بتعثر المحاولات والانفتاح باتخاذ القرار يربط النافذة بتحول الشخصية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-reading-s2-u2-l5",
+      "unitId": "wsu-v8-s3-reading-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s3-physics-s1-02-r28",
+      "subject": "physics",
+      "semester": 1,
+      "anchor": "ws-s3-physics-final-s1-a-q3-r28",
+      "lessonAr": "خصائص الموجات",
+      "q": "تمر عشر قمم متتالية بنقطة، وتمضي ٣ ثوان بين الأولى والأخيرة. إذا كان الطول الموجي مترين، فكم سرعة الموجة؟",
+      "o": [
+        "٣ م/ث",
+        "٢٠ م/ث",
+        "٦ م/ث",
+        "١٨ م/ث"
+      ],
+      "c": 2,
+      "e": "ينقضي زمن تسع دورات في ٣ ثوان، فالتردد ٣ هرتز.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-s3-physics-s1-u29-l1",
+      "unitId": "wsu-v8-s3-physics-s1-u29"
+    },
+    {
+      "id": "ws-extra18-s3-physics-s1-03-r28",
+      "subject": "physics",
+      "semester": 1,
+      "anchor": "ws-s3-physics-final-s1-a-q6-r28",
+      "lessonAr": "المرايا المستوية",
+      "q": "يقترب طفل من مرآة مستوية بسرعة ١٫٥ م/ث. بمَ تقل المسافة بينه وبين صورته في ثانيتين؟",
+      "o": [
+        "٣ أمتار",
+        "متر ونصف",
+        "١٢ مترًا",
+        "٦ أمتار"
+      ],
+      "c": 3,
+      "e": "يتحرك الطفل ٣ م وتقل مسافة الصورة عن المرآة بالمقدار نفسه.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-physics-s1-u32-l1",
+      "unitId": "wsu-v8-s3-physics-s1-u32"
+    },
+    {
+      "id": "ws-extra18-s3-chemistry-s1-03",
+      "subject": "chemistry",
+      "semester": 1,
+      "anchor": "ws-s3-chemistry-final-s1-a-q7",
+      "lessonAr": "الأكسدة والاختزال",
+      "q": "في تغيّر افتراضي ارتفع عدد تأكسد كل ذرة من عنصر من موجب اثنين إلى موجب خمسة. كم إلكترونًا تتبادل ذرتان وما نوع التغيّر؟",
+      "o": [
+        "اكتساب ثلاثة إلكترونات وتأكسد",
+        "اكتساب ستة إلكترونات واختزال",
+        "فقد ستة إلكترونات وتأكسد",
+        "فقد ثلاثة إلكترونات واختزال"
+      ],
+      "c": 2,
+      "e": "ارتفاع العدد بثلاث درجات يعني فقد ثلاثة إلكترونات لكل ذرة، أي ستة في الذرتين.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-chemistry-s1-u3-l2",
+      "unitId": "wsu-v8-s3-chemistry-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s3-chemistry-s1-04",
+      "subject": "chemistry",
+      "semester": 1,
+      "anchor": "ws-s3-chemistry-final-s1-a-q3",
+      "lessonAr": "التأين الذاتي للماء والرقم الهيدروجيني",
+      "q": "عند ٢٥ درجة مئوية تغيّر الرقم الهيدروجيني لمحلول من ١٠ إلى ٨. أيّ وصف صحيح للتغيّر وطبيعة المحلول النهائية؟",
+      "o": [
+        "زاد تركيزها مرتين وأصبح متعادلًا",
+        "زاد تركيز أيونات الهيدرونيوم مئة مرة وبقي المحلول قاعديًا",
+        "لم يتغير التركيز وبقي المحلول قاعديًا",
+        "نقص تركيزها مئة مرة وأصبح حمضيًا"
+      ],
+      "c": 1,
+      "e": "انخفاض الرقم بدرجتين يوافق زيادة التركيز بمعامل مئة في النموذج المدرسي، والرقم ٨ أعلى من قيمة التعادل.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-chemistry-s1-u1-l3",
+      "unitId": "wsu-v8-s3-chemistry-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s3-business-s2-02",
+      "subject": "business",
+      "semester": 2,
+      "anchor": "ws-s3-business-final-s2-a-q3",
+      "lessonAr": "الميزانية العمومية",
+      "q": "في ميزانية مبسّطة بلغت الأصول ١٥٠ ألف ريال والالتزامات ٩٠ ألفًا. ما قيمة حقوق الملكية؟",
+      "o": [
+        "٢٤٠ ألف ريال",
+        "٦٠ ألف ريال",
+        "٩٠ ألف ريال",
+        "١٥ ألف ريال"
+      ],
+      "c": 1,
+      "e": "تساوي حقوق الملكية الفرق بين الأصول والالتزامات، أي ١٥٠ − ٩٠.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s3-business-s2-u2-l2",
+      "unitId": "wsu-v8-s3-business-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s3-business-s2-03",
+      "subject": "business",
+      "semester": 2,
+      "anchor": "ws-s3-business-final-s2-a-q4",
+      "lessonAr": "قائمة التدفقات النقدية",
+      "q": "سجّلت منشأة افتراضية خلال شهر مقبوضات نقدية ٢٨ ألف ريال ومدفوعات نقدية ٣٤ ألفًا، دون تدفقات أخرى. كيف يتغيّر رصيد النقد؟",
+      "o": [
+        "يزيد ٦٢ ألفًا",
+        "يزيد ٦ آلاف",
+        "ينخفض ٦ آلاف",
+        "ينخفض ٢٨ ألفًا"
+      ],
+      "c": 2,
+      "e": "صافي التدفق هو المقبوضات ناقص المدفوعات، أي سالب ٦ آلاف ريال.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s3-business-s2-u2-l3",
+      "unitId": "wsu-v8-s3-business-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s3-biology-s1-02",
+      "subject": "biology",
+      "semester": 1,
+      "anchor": "ws-s3-biology-final-s1-a-q2",
+      "lessonAr": "البناء الضوئي",
+      "q": "ما العضية التي تلتقط فيها خلايا أوراق النبات الطاقة الضوئية اللازمة لصنع السكريات؟",
+      "o": [
+        "الجسيم الحال",
+        "الفجوة العصارية",
+        "النواة",
+        "البلاستيدة الخضراء"
+      ],
+      "c": 3,
+      "e": "تحتوي البلاستيدة الخضراء أصباغًا تلتقط الضوء.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s3-biology-s1-u1-l2",
+      "unitId": "wsu-v8-s3-biology-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s3-biology-s1-03",
+      "subject": "biology",
+      "semester": 1,
+      "anchor": "ws-s3-biology-final-s1-a-q6",
+      "lessonAr": "الانقسام المتساوي",
+      "q": "خلية جسمية افتراضية فيها ١٦ كروموسومًا أتمت انقسامًا متساويًا اعتياديًا ثم أتمت كل خلية ناتجة انقسامًا مماثلًا. ما عدد الخلايا النهائي وعدد الكروموسومات في كل واحدة؟",
+      "o": [
+        "أربع خلايا وفي كل منها ٤",
+        "خليتان وفي كل منهما ٣٢",
+        "خليتان وفي كل منهما ٨",
+        "أربع خلايا وفي كل منها ١٦"
+      ],
+      "c": 3,
+      "e": "يتضاعف عدد الخلايا في كل جولة مع بقاء عدد الكروموسومات ثابتًا في الانقسام المتساوي.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-biology-s1-u2-l2",
+      "unitId": "wsu-v8-s3-biology-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s3-biology-s1-04",
+      "subject": "biology",
+      "semester": 1,
+      "anchor": "ws-s3-biology-final-s1-a-q5",
+      "lessonAr": "النمو الخلوي",
+      "q": "لمكعبين متماثلي الشكل طول ضلع الثاني ثلاثة أمثال الأول. كيف تتغير نسبة مساحة السطح إلى الحجم في الثاني مقارنة بالأول؟",
+      "o": [
+        "تزيد ثلاثة أمثال",
+        "تبقى ثابتة",
+        "تنخفض إلى الثلث",
+        "تنخفض إلى التسع"
+      ],
+      "c": 2,
+      "e": "تزداد المساحة بعامل تسعة ويزداد الحجم بعامل سبعة وعشرين، فتُضرب النسبة في الثلث.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-biology-s1-u2-l1",
+      "unitId": "wsu-v8-s3-biology-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s3-biology-s2-03",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s3-biology-final-s2-a-q1",
+      "lessonAr": "تركيب جزيء DNA",
+      "q": "في نموذج السلم الملتوي للمادة الوراثية، ما الذي يمثّل جانبي السلم؟",
+      "o": [
+        "القواعد النيتروجينية وحدها",
+        "سلاسل الأحماض الأمينية",
+        "وحدات السكر والفوسفات المتعاقبة",
+        "الأحماض الدهنية وحدها"
+      ],
+      "c": 2,
+      "e": "يتكون العمود الفقري لكل شريط من سكر وفوسفات بالتناوب.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s3-biology-s2-u1-l1",
+      "unitId": "wsu-v8-s3-biology-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s3-biology-s2-04",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s3-biology-final-s2-a-q6",
+      "lessonAr": "مبادئ العلوم الصحية",
+      "q": "أيّ وصف لدراسة رصدية يميّزها عن تجربة يتدخل فيها الباحث؟",
+      "o": [
+        "فرض مدة نشاط محددة على كل مجموعة",
+        "تسجيل ما يحدث دون فرض معاملة على المشاركين",
+        "تعيين الأنشطة للمشاركين مسبقًا واختبار أثرها",
+        "تغيير عامل عمدًا بين المجموعات"
+      ],
+      "c": 1,
+      "e": "ترصد الدراسة الظاهرة كما تقع دون إسناد تدخل محدد للمشاركين.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s3-biology-s2-u3-l1",
+      "unitId": "wsu-v8-s3-biology-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s3-biology-s2-05",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s3-biology-final-s2-a-q9",
+      "lessonAr": "أثر نمط الحياة",
+      "q": "سجّل فريق أوقات نوم متطوعين فوجد أن المجموعة الأكثر نشاطًا تنام أبكر، لكنها تبدأ الدراسة أبكر أيضًا. لماذا لا نستنتج أن النشاط وحده سبب التبكير؟",
+      "o": [
+        "موعد الدراسة عامل آخر قد يرتبط بتوقيت النوم",
+        "اختلاف المجموعتين يثبت السببية وحده",
+        "وجود وقتين مختلفين يلغي أي ارتباط",
+        "النشاط يحدد النوم دائمًا مهما اختلف الجدول"
+      ],
+      "c": 0,
+      "e": "قد يؤثر موعد بدء اليوم في وقت النوم، فلا يمكن عزل أثر النشاط من هذه الملاحظة وحدها.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-biology-s2-u3-l3",
+      "unitId": "wsu-v8-s3-biology-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s3-biology-s2-06",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s3-biology-final-s2-a-q6",
+      "lessonAr": "مبادئ العلوم الصحية",
+      "q": "في استبانة مدرسية قال ١٨ من ٣٠ مشاركًا من صف أول و٢٤ من ٦٠ من صف آخر إنهم يمشون للمدرسة. أيّ صف أعلى نسبة وبكم نقطة مئوية؟",
+      "o": [
+        "الأول بعشرين نقطة",
+        "الثاني بست نقاط",
+        "الثاني بعشرين نقطة",
+        "الأول بست نقاط"
+      ],
+      "c": 0,
+      "e": "نسبة الأول ٦٠٪ والثاني ٤٠٪، والمقارنة بالنسب لازمة لاختلاف حجم المجموعتين.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-biology-s2-u3-l1",
+      "unitId": "wsu-v8-s3-biology-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s3-chemistry-s2-03",
+      "subject": "chemistry",
+      "semester": 2,
+      "anchor": "ws-s3-chemistry-final-s2-a-q4",
+      "lessonAr": "الكحولات والإيثرات والأمينات",
+      "q": "مركّبان لهما الصيغة الجزيئية نفسها. يحتوي أحدهما مجموعة هيدروكسيل متصلة بذرة كربون مشبعة والآخر ذرة أكسجين بين مجموعتين ألكيليتين. ما الفئتان؟",
+      "o": [
+        "إيثر ثم كحول",
+        "كيتون ثم ألكان",
+        "ألدهيد ثم ألكان",
+        "كحول ثم إيثر"
+      ],
+      "c": 3,
+      "e": "تدل الهيدروكسيل هنا على الكحول، والأكسجين الواصل بين مجموعتين ألكيليتين على الإيثر.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s3-chemistry-s2-u2-l2",
+      "unitId": "wsu-v8-s3-chemistry-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s3-chemistry-s2-04",
+      "subject": "chemistry",
+      "semester": 2,
+      "anchor": "ws-s3-chemistry-final-s2-a-q7",
+      "lessonAr": "البوليمرات الاصطناعية",
+      "q": "ما الاسم الذي يطلق على الجزيئات الصغيرة التي ترتبط لتكوين سلسلة بوليمرية طويلة؟",
+      "o": [
+        "مونومرات",
+        "نظائر",
+        "أيونات موجبة بالضرورة",
+        "فلزات"
+      ],
+      "c": 0,
+      "e": "تتكون السلسلة من وحدات بنائية مصدرها جزيئات المونومر.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s3-chemistry-s2-u2-l5",
+      "unitId": "wsu-v8-s3-chemistry-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s3-chemistry-s2-05",
+      "subject": "chemistry",
+      "semester": 2,
+      "anchor": "ws-s3-chemistry-final-s2-a-q5",
+      "lessonAr": "الألدهيدات والكيتونات",
+      "q": "لجزيئين الصيغة نفسها وفي كل منهما ثلاث ذرات كربون ومجموعة كربونيل واحدة. في الأول الكربونيل طرفية مرتبطة بهيدروجين وفي الثاني تتصل بذرتي كربون. ما نوعا المركبين؟",
+      "o": [
+        "ألدهيد ثم كيتون",
+        "كحول ثم إيثر",
+        "كيتون ثم ألدهيد",
+        "كلاهما كيتون لأن الصيغة واحدة"
+      ],
+      "c": 0,
+      "e": "يعتمد التصنيف على موقع مجموعة الكربونيل واتصالاتها، لا على الصيغة الإجمالية وحدها.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-chemistry-s2-u2-l3",
+      "unitId": "wsu-v8-s3-chemistry-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s3-chemistry-s2-06",
+      "subject": "chemistry",
+      "semester": 2,
+      "anchor": "ws-s3-chemistry-final-s2-a-q8",
+      "lessonAr": "الكربوهيدرات",
+      "q": "أمام طالب ثلاثة سكريات هي الجلوكوز والسكروز والنشا. أيّ ترتيب تصاعدي بحسب عدد الوحدات السكرية في الجزيء؟",
+      "o": [
+        "جلوكوز ثم نشا ثم سكروز",
+        "سكروز ثم جلوكوز ثم نشا",
+        "نشا ثم سكروز ثم جلوكوز",
+        "جلوكوز ثم سكروز ثم نشا"
+      ],
+      "c": 3,
+      "e": "الجلوكوز أحادي، والسكروز ثنائي، والنشا عديد التسكر.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-chemistry-s2-u3-l1",
+      "unitId": "wsu-v8-s3-chemistry-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s3-digital-s2-02-r29",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-s3-digital-final-s2-a-q4-r29",
+      "lessonAr": "دورة حياة النظام",
+      "q": "تعارضت إجابات الطلاب عن الحاجة إلى ميزة في التطبيق. ما الخطوة الأنسب قبل اعتماد المواصفات؟",
+      "o": [
+        "اعتماد التصميم النهائي فورًا",
+        "مقابلة عينة منهم لتحديد حالات الاستخدام",
+        "إغلاق باب الملاحظات",
+        "إعلان بدء صيانة النظام"
+      ],
+      "c": 1,
+      "e": "يفيد الاستيضاح أثناء التحليل في تحديد المتطلبات الحقيقية قبل اعتمادها.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s3-digital-s2-u30-l1",
+      "unitId": "wsu-v8-s3-digital-s2-u30"
+    },
+    {
+      "id": "ws-extra18-s3-digital-s2-03-r29",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-s3-digital-final-s2-a-q9-r29",
+      "lessonAr": "برمجة التطبيق",
+      "q": "عند تشغيل تطبيق عدّاد، يزيد العدد وحده كل ثانية عوضًا عن زيادته عند اللمس فقط. ما التعديل المناسب؟",
+      "o": [
+        "زيادة زمن المؤقت مع إبقاء الزيادة فيه",
+        "تغيير نص الزر عند النقر وترك المؤقت يعمل",
+        "نقل الزيادة من المؤقت إلى حدث نقر الزر",
+        "تصفير العدد عند اللمس وترك الزيادة للمؤقت"
+      ],
+      "c": 2,
+      "e": "الزيادة التلقائية تدل على تنفيذ دوري، والمطلوب ربطها بحدث اللمس وحده.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s3-digital-s2-u31-l3",
+      "unitId": "wsu-v8-s3-digital-s2-u31"
+    },
+    {
+      "id": "ws-extra18-s3-digital-s2-04-r29",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-s3-digital-final-s2-a-q10-r29",
+      "lessonAr": "برمجة التطبيق",
+      "q": "في تطبيق للنقاط يبدأ الرصيد بقيمة مجهولة. نُقر زر المضاعفة ثم زر خصم ٣ ووصل الرصيد إلى ١١. ما قيمة الرصيد قبل الضغطتين؟",
+      "o": [
+        "٤",
+        "١٤",
+        "٨",
+        "٧"
+      ],
+      "c": 3,
+      "e": "نعكس ترتيب العمليتين. نضيف ٣ إلى ١١ ثم نقسم ١٤ على ٢.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s3-digital-s2-u31-l3",
+      "unitId": "wsu-v8-s3-digital-s2-u31"
+    },
+    {
+      "id": "ws-extra18-s3-math-s2-02",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-s3-math-final-s2-a-q4",
+      "lessonAr": "التوزيع الطبيعي",
+      "q": "في التوزيع الطبيعي، ما العلاقة بين المتوسط والوسيط والمنوال؟",
+      "o": [
+        "الوسيط يساوي صفرًا دائمًا",
+        "المنوال أصغرها دائمًا",
+        "متساوية",
+        "المتوسط أكبرها دائمًا"
+      ],
+      "c": 2,
+      "e": "التوزيع الطبيعي متماثل حول مركز واحد تجتمع عنده المقاييس الثلاثة.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-s3-math-s2-u2-l1",
+      "unitId": "wsu-v8-s3-math-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s3-math-s2-03",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-s3-math-final-s2-a-q5",
+      "lessonAr": "التوزيع ذو الحدين",
+      "q": "في نموذج التوزيع ذي الحدين، كم عدد النواتج الممكنة للمحاولة الواحدة بعد تصنيفها إلى نجاح وإخفاق؟",
+      "o": [
+        "١",
+        "٢",
+        "٣",
+        "٤"
+      ],
+      "c": 1,
+      "e": "لكل محاولة حالتان متمايزتان.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-s3-math-s2-u2-l2",
+      "unitId": "wsu-v8-s3-math-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s3-math-s2-04",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-s3-math-final-s2-a-q7",
+      "lessonAr": "المماس والسرعة المتجهة اللحظية وتعريف المشتقة",
+      "q": "ماذا يمثل ميل المماس لمنحنى الموقع بالنسبة إلى الزمن عند لحظة محددة؟",
+      "o": [
+        "الزمن المستغرق وحده",
+        "المسافة الكلية دائمًا",
+        "الموقع الابتدائي دائمًا",
+        "السرعة المتجهة اللحظية"
+      ],
+      "c": 3,
+      "e": "معدل تغير الموقع بالنسبة إلى الزمن عند اللحظة هو السرعة المتجهة اللحظية.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-s3-math-s2-u3-l2",
+      "unitId": "wsu-v8-s3-math-s2-u3"
+    }
+  ]
+}

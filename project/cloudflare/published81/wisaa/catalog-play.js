@@ -179,25 +179,44 @@
     return AR(Math.floor(s / 60)) + ':' + AR(String(s % 60).padStart(2, '0'));
   }
 
+  function practiceSummary(items, resolved) {
+    let score = 0, answered = 0, earned = 0, possible = 0, answeredPossible = 0;
+    items.forEach((it, idx) => {
+      const units = Math.round((Number(it.points) || 1) * 100), a = resolved[idx];
+      possible += units;
+      if (a && (a.status === 'ok' || a.status === 'bad')) {
+        answered++; answeredPossible += units;
+        if (a.status === 'ok') { score++; earned += units; }
+      }
+    });
+    const complete = answered === items.length;
+    return {score, total: items.length, answered, skipped: items.length - answered, complete,
+      earnedPoints: earned / 100, maxPoints: possible / 100, answeredPoints: answeredPossible / 100,
+      unansweredPoints: (possible - answeredPossible) / 100,
+      pct: complete && possible ? Math.round(earned / possible * 100) : null,
+      answeredPct: answeredPossible ? Math.round(earned / answeredPossible * 100) : null};
+  }
+
   const xpFor = (score, total) => score * 10 + (total > 0 ? 10 : 0);
   // Records a finished full run, or updates the existing runId entry when revisiting skipped questions.
   function recordAttempt(mObj, score, total, timeSec, rId) {
     const lib = LS.get(LIB_KEY, {});
     if (!lib.guest) lib.guest = 'زائر-' + String(Math.floor(1000 + Math.random() * 9000));
-    const pct = total ? Math.round((score / total) * 100) : 0;
+    const metrics = practiceSummary(mObj.items, answers);
+    const pct = metrics.pct;
     const xpEarned = xpFor(score, total);
     if (!Array.isArray(lib.history)) lib.history = [];
     const prevIdx = lib.history.findIndex(h => h && h.runId === rId && h.modelId === mObj.id);
     if (prevIdx >= 0) {
       const prev = lib.history[prevIdx];
       lib.xp = Math.max(0, (Number(lib.xp) || 0) - (Number(prev.xp) || xpFor(Number(prev.score) || 0, Number(prev.total) || 0)) + xpEarned);
-      lib.history[prevIdx] = {...prev, score, total, pct, timeSec, xp: xpEarned, at: Date.now()};
-      lib.best = Math.max(Number(lib.best) || 0, pct);
+      lib.history[prevIdx] = {...prev, ...metrics, timeSec, xp: xpEarned, at: Date.now()};
+      if (metrics.complete && pct !== null) lib.best = Math.max(Number(lib.best) || 0, pct);
       LS.set(LIB_KEY, lib);
-      return {pct, xpEarned};
+      return {...metrics, xpEarned};
     }
     lib.tests = (Number(lib.tests) || 0) + 1;
-    lib.best = Math.max(Number(lib.best) || 0, pct);
+    if (metrics.complete && pct !== null) lib.best = Math.max(Number(lib.best) || 0, pct);
     lib.xp = (Number(lib.xp) || 0) + xpEarned;
 
     const now = new Date();
@@ -211,9 +230,7 @@
     lib.history.unshift({
       modelId: mObj.id,
       title: mObj.title,
-      score,
-      total,
-      pct,
+      ...metrics,
       timeSec,
       xp: xpEarned,
       runId: rId,
@@ -221,10 +238,12 @@
     });
     lib.history = lib.history.slice(0, 100);
     LS.set(LIB_KEY, lib);
-    return {pct, xpEarned};
+    return {...metrics, xpEarned};
   }
 
   // Player state
+  const PLAY_DRAFT_PREFIX = 'wisaa_play_draft_v1:';
+  const playDraftKey = mId => PLAY_DRAFT_PREFIX + String(mId || '');
   let fullModel = null;
   let model = null;       // active view (fullModel, or focused mistakes-only subset)
   let mistakesOnly = false;
@@ -239,6 +258,10 @@
   let savedRun = false;
   let startedAt = Date.now();
   let runId = String(startedAt) + '-' + Math.floor(Math.random() * 1e6);
+  const hintedItems = new Set();
+  let learningSyncNote = '';
+  let pendingCheck = null; // {idx, itemId, choice, clientAttemptId, assisted} persisted before fetch for F06 disconnect recovery
+  let restoredDraftNotice = '';
   const newRunId = () => String(Date.now()) + '-' + Math.floor(Math.random() * 1e6);
   let runSummary = null;
   // answers[idx] = {status: 'ok'|'bad'|'skip'|'picked', choice?: number, correctIndex?: number, explanation?: string}
@@ -247,6 +270,41 @@
   let practiceStreak = 0;
   let bestStreak = 0;
   let lastRenderedCur = -1;
+
+  function readPlayDraft(mObj) {
+    if (!mObj || !mObj.id || !Array.isArray(mObj.items) || !mObj.items.length) return null;
+    const key = playDraftKey(mObj.id);
+    let raw = null;
+    try { raw = sessionStorage.getItem(key); } catch {}
+    if (!raw) { try { raw = localStorage.getItem(key); } catch {} }
+    if (!raw) return null;
+    try {
+      const d = JSON.parse(raw);
+      if (!d || d.v !== 1 || d.modelId !== mObj.id || typeof d.runId !== 'string' || !d.runId) return null;
+      if (!Array.isArray(d.itemIds) || d.itemIds.length !== mObj.items.length || d.itemIds.some((id, i) => id !== mObj.items[i].id)) return null;
+      if (!Array.isArray(d.answers) || d.answers.length !== mObj.items.length) return null;
+      if (Date.now() - Number(d.savedAt || 0) > 7 * 86400_000) return null;
+      const hasProgress = d.answers.some(a => a && a.status) || Boolean(d.pendingCheck);
+      return hasProgress ? d : null;
+    } catch { return null; }
+  }
+  function savePlayDraft() {
+    if (!model || !model.id || mistakesOnly || finished) return;
+    const key = playDraftKey(model.id);
+    const payload = JSON.stringify({
+      v: 1, modelId: model.id, runId, mode, cur, startedAt,
+      itemIds: model.items.map(it => it.id),
+      answers, flagged: [...flagged], hinted: [...hintedItems],
+      practiceStreak, bestStreak, pendingCheck, savedAt: Date.now(),
+    });
+    try { sessionStorage.setItem(key, payload); } catch {}
+    try { localStorage.setItem(key, payload); } catch {}
+  }
+  function clearPlayDraft(mId) {
+    const key = playDraftKey(mId || model?.id || modelId);
+    try { sessionStorage.removeItem(key); } catch {}
+    try { localStorage.removeItem(key); } catch {}
+  }
 
   // Practice-only calculator, scratchpad & read-aloud state (strictly hidden in exam simulation mode)
   let calcOpen = false;
@@ -423,6 +481,31 @@
   // ---------------- STEP Listening Audio Engine ----------------
   let audioManifest = null;
   const localAudioMeta = new Map(); // clipId -> {clipId, durationSec, mimeType, speakerName, recordedAt, tier}
+  const AUDIO_PLAYS_PREFIX = 'wisaa_play_audio_v1:';
+  function loadPersistedPlayCounts(mId) {
+    const map = new Map();
+    if (!mId) return map;
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(AUDIO_PLAYS_PREFIX + mId) || 'null');
+      if (raw && typeof raw === 'object') {
+        for (const [k, v] of Object.entries(raw)) {
+          const n = Math.max(0, Math.trunc(Number(v) || 0));
+          if (n > 0) map.set(k, n);
+        }
+      }
+    } catch {}
+    return map;
+  }
+  function persistPlayCounts(mId, map) {
+    if (!mId || mode !== 'exam') return;
+    try {
+      sessionStorage.setItem(AUDIO_PLAYS_PREFIX + mId, JSON.stringify(Object.fromEntries(map.entries())));
+    } catch {}
+  }
+  function clearPersistedPlayCounts(mId) {
+    if (!mId) return;
+    try { sessionStorage.removeItem(AUDIO_PLAYS_PREFIX + mId); } catch {}
+  }
   let clipPlayCounts = new Map();   // clipId -> listens started during this run
   let transcriptOpen = new Set();   // clipId -> whether post-answer drawer is open
   let endTranscriptsOpen = true;
@@ -841,9 +924,13 @@
     stopActiveAudio();
     const nextCount = used + 1;
     clipPlayCounts.set(spec.clipId, nextCount);
+    persistPlayCounts(model?.id || modelId, clipPlayCounts);
     const rollbackCount = () => {
       const c = clipPlayCounts.get(spec.clipId) || 0;
-      if (c > used) clipPlayCounts.set(spec.clipId, used);
+      if (c > used) {
+        clipPlayCounts.set(spec.clipId, used);
+        persistPlayCounts(model?.id || modelId, clipPlayCounts);
+      }
     };
 
     // Tier 1: Local human recording in IndexedDB
@@ -1117,13 +1204,32 @@
     if (Number.isFinite(mins) && mins >= 5 && mins <= 180) return Math.round(mins * 60);
     return Math.max(10, Math.round(((mObj && mObj.items ? mObj.items.length : 10) * 1.5))) * 60;
   }
+  function examDeadlineKey() {
+    return 'wisaa_exam_deadline_v1:' + String(model?.id || modelId || 'default');
+  }
+  function clearExamDeadline() {
+    try { localStorage.removeItem(examDeadlineKey()); } catch {}
+  }
   function startExamTimer() {
     stopTimer();
     examSecondsTotal = defaultDurationSec(model);
-    examSecondsLeft = examSecondsTotal;
+    const key = examDeadlineKey();
+    let deadline = 0;
+    try { deadline = Number(localStorage.getItem(key) || 0); } catch {}
+    const now = Date.now();
+    if (!Number.isFinite(deadline) || deadline <= now || deadline - now > (examSecondsTotal + 60) * 1000) {
+      deadline = now + examSecondsTotal * 1000;
+      try { localStorage.setItem(key, String(deadline)); } catch {}
+    }
+    examSecondsLeft = Math.max(0, Math.ceil((deadline - now) / 1000));
+    const badge0 = document.getElementById('wc-play-timer');
+    if (badge0) {
+      badge0.textContent = fmtDuration(examSecondsLeft);
+      badge0.classList.toggle('is-low', examSecondsLeft <= 120);
+    }
     examTimerId = setInterval(() => {
-      if (finished || mode !== 'exam') { stopTimer(); return; }
-      examSecondsLeft = Math.max(0, examSecondsLeft - 1);
+      if (finished || mode !== 'exam') { stopTimer(); clearExamDeadline(); return; }
+      examSecondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       const badge = document.getElementById('wc-play-timer');
       if (badge) {
         badge.textContent = fmtDuration(examSecondsLeft);
@@ -1131,6 +1237,7 @@
       }
       if (examSecondsLeft === 0) {
         stopTimer();
+        clearExamDeadline();
         submitExamBatch(true);
       }
     }, 1000);
@@ -1157,7 +1264,7 @@
       return;
     }
     if (finished || (mode === 'exam' && examSubmitted)) {
-      out.replaceChildren(el('p', 'wisaa-muted', 'انتهى الاختبار. يمكنك مراجعة تحليل مهاراتك أدناه أو التدريب على أخطائك فقط.'));
+      out.replaceChildren(el('p', 'wisaa-muted', 'انتهى الاختبار. يمكنك مراجعة تحليل مهاراتك أدناه أو مراجعة الأسئلة التي تحتاج تدريبًا.'));
       return;
     }
     const item = model.items[cur];
@@ -1296,13 +1403,14 @@
     if (!document.fullscreenElement && presentMode) { presentMode = false; paintPresent(); }
   });
 
-  function startRun(targetModel, {isMistakes = false, nextMode = mode} = {}) {
+  function startRun(targetModel, {isMistakes = false, nextMode = mode, resetAudioCounts = false, resetTimer = false, restoreDraft = null} = {}) {
     stopTimer();
     stopActiveAudio();
     model = targetModel;
     mistakesOnly = Boolean(isMistakes);
-    mode = isMistakes ? 'practice' : nextMode;
-    cur = 0;
+    const useDraft = !mistakesOnly && restoreDraft && restoreDraft.modelId === targetModel.id;
+    mode = isMistakes ? 'practice' : (useDraft && (restoreDraft.mode === 'exam' || restoreDraft.mode === 'practice') ? restoreDraft.mode : nextMode);
+    cur = useDraft ? Math.max(0, Math.min(model.items.length - 1, Math.trunc(Number(restoreDraft.cur) || 0))) : 0;
     selectedChoice = null;
     checking = false;
     jumpOpen = false;
@@ -1310,14 +1418,28 @@
     examSubmitted = false;
     savedRun = false;
     runSummary = null;
-    startedAt = Date.now();
-    runId = newRunId();
-    answers = model.items.map(() => null);
-    flagged = new Set();
-    practiceStreak = 0;
-    bestStreak = 0;
+    startedAt = useDraft && Number.isFinite(Number(restoreDraft.startedAt)) ? Number(restoreDraft.startedAt) : Date.now();
+    runId = useDraft ? String(restoreDraft.runId) : newRunId();
+    hintedItems.clear();
+    if (useDraft && Array.isArray(restoreDraft.hinted)) restoreDraft.hinted.forEach(id => hintedItems.add(String(id)));
+    learningSyncNote = '';
+    answers = useDraft ? restoreDraft.answers.map(a => (a && typeof a === 'object' ? {...a} : null)) : model.items.map(() => null);
+    flagged = new Set(useDraft && Array.isArray(restoreDraft.flagged) ? restoreDraft.flagged.filter(i => Number.isInteger(i) && i >= 0 && i < model.items.length) : []);
+    practiceStreak = useDraft ? Math.max(0, Number(restoreDraft.practiceStreak) || 0) : 0;
+    bestStreak = useDraft ? Math.max(0, Number(restoreDraft.bestStreak) || 0) : 0;
+    pendingCheck = useDraft && restoreDraft.pendingCheck && Number.isInteger(restoreDraft.pendingCheck.idx) ? {...restoreDraft.pendingCheck} : null;
+    restoredDraftNotice = useDraft ? 'تمت استعادة إجاباتك المحفوظة دون تسجيل دخول خارجي — أكمل محاولتك.' : '';
+    if (pendingCheck) {
+      cur = Math.max(0, Math.min(model.items.length - 1, pendingCheck.idx));
+      selectedChoice = Number.isInteger(pendingCheck.choice) ? pendingCheck.choice : null;
+    } else if (useDraft && mode === 'exam' && answers[cur] && answers[cur].status === 'picked') {
+      selectedChoice = answers[cur].choice;
+    }
+    if (!useDraft && !mistakesOnly) clearPlayDraft(model.id);
+    if (resetTimer) clearExamDeadline();
     lastRenderedCur = -1;
-    clipPlayCounts = new Map();
+    if (resetAudioCounts) clearPersistedPlayCounts(model?.id || modelId);
+    clipPlayCounts = mode === 'exam' && !resetAudioCounts ? loadPersistedPlayCounts(model?.id || modelId) : new Map();
     transcriptOpen = new Set();
     endTranscriptsOpen = true;
     calcOpen = false;
@@ -1327,6 +1449,7 @@
     scratchText = '';
     if (mode === 'exam') startExamTimer();
     render();
+    if (pendingCheck) replayPendingCheck();
   }
 
   function syncCalcDisplay() {
@@ -1535,7 +1658,7 @@
     const countText = finished
       ? AR(model.items.length) + ' من ' + AR(model.items.length)
       : AR(cur + 1) + ' من ' + AR(model.items.length);
-    const titleText = mistakesOnly ? 'إتقان الأخطاء — ' + (model.title || initialTitle) : (model.title || initialTitle);
+    const titleText = mistakesOnly ? 'مراجعة مركزة — ' + (model.title || initialTitle) : (model.title || initialTitle);
     titleRow.append(el('span', '', titleText), el('small', '', countText));
 
     const segs = el('div', 'wc-segs');
@@ -1641,7 +1764,7 @@
     eBtn.type = 'button';
     eBtn.id = 'wc-mode-exam';
     eBtn.setAttribute('aria-pressed', String(mode === 'exam'));
-    eBtn.addEventListener('click', () => { if (mode !== 'exam') startRun(fullModel, {nextMode: 'exam'}); });
+    eBtn.addEventListener('click', () => { if (mode !== 'exam') startRun(fullModel, {nextMode: 'exam', resetTimer: true}); });
 
     bar.append(pBtn, eBtn);
     return bar;
@@ -1817,10 +1940,15 @@
       fb.append(expEl);
     }
     card.append(fb);
+    if (learningSyncNote) {
+      const sync = el('p', 'wc-note', learningSyncNote + ' '), link = el('a', '', 'دفتر التعلم');
+      link.href = '/wisaa/learn'; sync.append(link); card.append(sync);
+    }
 
     // Swap primary bottom button cleanly in place
     const oldMain = document.getElementById('wc-pmain');
     if (oldMain) {
+      const restoreFocus = document.activeElement === oldMain || card.contains(document.activeElement);
       const nextMain = el('button', 'wc-pmain');
       nextMain.type = 'button';
       nextMain.id = 'wc-pmain';
@@ -1830,6 +1958,7 @@
       nextMain.disabled = false;
       nextMain.addEventListener('click', advanceFromCurrent);
       oldMain.replaceWith(nextMain);
+      if (restoreFocus) nextMain.focus({preventScroll:true});
     }
     const skipBtn = document.getElementById('wc-pskip');
     if (skipBtn) skipBtn.hidden = true;
@@ -1839,12 +1968,32 @@
     return true;
   }
 
-  async function checkAnswer(btnEl) {
-    if (checking || selectedChoice === null) return;
-    const targetIdx = cur;
-    const picked = selectedChoice;
+  async function replayPendingCheck() {
+    if (!pendingCheck || checking || !model || finished) return;
+    const p = pendingCheck;
+    const item = model.items[p.idx];
+    if (!item || item.id !== p.itemId) { pendingCheck = null; savePlayDraft(); return; }
+    if (answers[p.idx] && (answers[p.idx].status === 'ok' || answers[p.idx].status === 'bad')) {
+      pendingCheck = null; savePlayDraft(); return;
+    }
+    cur = p.idx;
+    selectedChoice = p.choice;
+    await checkAnswer(document.getElementById('wc-pmain'), p);
+  }
+  window.addEventListener('online', () => { if (pendingCheck) replayPendingCheck(); });
+
+  async function checkAnswer(btnEl, replay = null) {
+    const targetIdx = replay ? replay.idx : cur;
+    const picked = replay ? replay.choice : selectedChoice;
+    if (checking || picked === null || picked === undefined) return;
     const item = model.items[targetIdx];
     if (!item) return;
+    const reusedKey = (replay && replay.clientAttemptId)
+      || (pendingCheck && pendingCheck.idx === targetIdx && pendingCheck.itemId === item.id && pendingCheck.clientAttemptId)
+      || ('catalog:' + runId + ':' + targetIdx);
+    const isAssisted = replay ? Boolean(replay.assisted) : hintedItems.has(item.id);
+    pendingCheck = {idx: targetIdx, itemId: item.id, choice: picked, clientAttemptId: reusedKey, assisted: isAssisted};
+    savePlayDraft();
     checking = true;
     if (btnEl) {
       btnEl.disabled = true;
@@ -1857,7 +2006,8 @@
         method: 'POST',
         credentials: 'same-origin',
         headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-        body: JSON.stringify({modelId: model.id, itemId: item.id, choice: picked}),
+        body: JSON.stringify({modelId: model.id, itemId: item.id, choice: picked,
+          clientAttemptId: reusedKey, clientAttemptKey: reusedKey, assisted: isAssisted}),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -1865,29 +2015,34 @@
         render(d.messageAr || 'تعذّر التحقق من الإجابة. حاول مرة أخرى.');
         return;
       }
+      pendingCheck = null;
       answers[targetIdx] = {
         status: d.correct ? 'ok' : 'bad',
         choice: picked,
         correctIndex: Number(d.correctIndex),
-        explanation: String(d.explanation || ''),
+        explanation: String(d.explanation || ''), earnedPoints: d.earnedPoints, maxPoints: d.maxPoints,
       };
+      learningSyncNote = d.learning?.saved
+        ? (d.learning.claimed ? 'حُفظت المحاولة في دفتر التعلم المرتبط بحسابك.' : 'حُفظت المحاولة في دفتر تعلم هذا المتصفح؛ اربطه بحسابك لاستعادته على جهاز آخر.')
+        : (d.learning?.noteAr || 'نتيجة هذه المحاولة معروضة هنا؛ لم تؤكد الخدمة حفظها في دفتر التعلم.');
       if (d.correct) {
         practiceStreak += 1;
         if (practiceStreak > bestStreak) bestStreak = practiceStreak;
       } else {
         practiceStreak = 0;
       }
+      savePlayDraft();
       if (savedRun && !mistakesOnly) {
         const total = model.items.length;
         const score = answers.filter(a => a && a.status === 'ok').length;
         const timeSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
         const rec = recordAttempt(model, score, total, timeSec, runId);
-        runSummary = {score, total, pct: rec.pct, xpEarned: rec.xpEarned, timeSec};
+        runSummary = {...rec, timeSec};
       }
       chime(Boolean(d.correct));
     } catch (e) {
       checking = false;
-      render('تعذّر الاتصال بالخادم. تحقق من الشبكة ثم أعد المحاولة.');
+      render('حُفظت إجابتك محليًا؛ تعذّر الاتصال بالخادم. عند عودة الاتصال أعد المحاولة أو أعد التحميل للاستئناف مرة واحدة دون تكرار.');
       return;
     }
     checking = false;
@@ -1906,6 +2061,7 @@
     });
     if (!payload.length) {
       if (timedOut) {
+        clearExamDeadline();
         finishRun();
         return;
       }
@@ -1915,6 +2071,8 @@
     checking = true;
     const mainBtn = document.getElementById('wc-pmain');
     if (mainBtn) { mainBtn.disabled = true; mainBtn.textContent = 'جارٍ تصحيح المحاكاة…'; }
+    const earlyBtn = document.getElementById('wc-psubmit-now');
+    if (earlyBtn) { earlyBtn.disabled = true; earlyBtn.hidden = true; }
     try {
       const r = await fetch('/api/wisaa/catalog/grade-batch', {
         method: 'POST',
@@ -1928,11 +2086,12 @@
         render(d.messageAr || 'تعذّر تصحيح المحاكاة. حاول مرة أخرى.');
         return;
       }
+      clearExamDeadline();
       const byId = new Map(d.results.map(x => [x.itemId, x]));
       model.items.forEach((it, idx) => {
         const res = byId.get(it.id);
         if (res && (res.status === 'ok' || res.status === 'bad')) {
-          answers[idx] = {status: res.status, choice: res.choice, correctIndex: res.correctIndex, explanation: res.explanation || ''};
+          answers[idx] = {status: res.status, choice: res.choice, correctIndex: res.correctIndex, explanation: res.explanation || '', earnedPoints: res.earnedPoints, maxPoints: res.maxPoints};
         } else {
           answers[idx] = {status: 'skip'};
         }
@@ -1950,18 +2109,19 @@
     stopTimer();
     stopActiveAudio();
     finished = true;
+    pendingCheck = null;
     if (mode === 'exam') examSubmitted = true;
     jumpOpen = false;
     const total = model.items.length;
     const score = answers.filter(a => a && a.status === 'ok').length;
     const timeSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
     if (!mistakesOnly) {
+      clearPlayDraft(model.id);
       const rec = recordAttempt(model, score, total, timeSec, runId);
       savedRun = true;
-      runSummary = {score, total, pct: rec.pct, xpEarned: rec.xpEarned, timeSec};
+      runSummary = {...rec, timeSec};
     } else {
-      const pct = total ? Math.round((score / total) * 100) : 0;
-      runSummary = {score, total, pct, xpEarned: score * 10, timeSec};
+      runSummary = {...practiceSummary(model.items, answers), xpEarned: score * 10, timeSec};
     }
     render();
   }
@@ -1976,6 +2136,7 @@
     if (nextIdx >= 0 && nextIdx !== cur) {
       cur = nextIdx;
       selectedChoice = null;
+      savePlayDraft();
       render();
       return;
     }
@@ -1986,32 +2147,30 @@
     const map = new Map();
     model.items.forEach((it, idx) => {
       const sk = it.s || 'مهارة عامة';
-      if (!map.has(sk)) map.set(sk, {skill: sk, ok: 0, total: 0});
-      const row = map.get(sk);
-      row.total += 1;
-      const a = answers[idx];
-      if (a && a.status === 'ok') row.ok += 1;
+      if (!map.has(sk)) map.set(sk, {skill: sk, items: [], answers: []});
+      const row = map.get(sk); row.items.push(it); row.answers.push(answers[idx]);
     });
-    return [...map.values()]
-      .map(x => ({...x, pct: x.total ? Math.round((x.ok / x.total) * 100) : 0}))
-      .sort((a, b) => a.pct - b.pct || b.total - a.total);
+    return [...map.values()].map(row => {
+      const metrics = practiceSummary(row.items, row.answers);
+      return {...metrics, skill: row.skill, ok: metrics.score};
+    }).sort((a, b) => (a.answeredPct ?? -1) - (b.answeredPct ?? -1) || b.total - a.total);
   }
 
   function renderEndScreen() {
-    const total = model.items.length;
-    const score = answers.filter(a => a && a.status === 'ok').length;
-    const skipped = answers.filter(a => !a || a.status === 'skip').length;
+    const metrics = practiceSummary(model.items, answers);
+    const {total, score, skipped, complete, earnedPoints, maxPoints, answeredPoints, unansweredPoints, answered} = metrics;
     const missedIndices = [];
     model.items.forEach((_, idx) => {
       const a = answers[idx];
       if (!a || a.status !== 'ok') missedIndices.push(idx);
     });
-    const pct = total ? Math.round((score / total) * 100) : 0;
+    const pct = complete ? metrics.pct : metrics.answeredPct;
+    const mastery = complete && pct !== null && pct >= 80;
     const timeSec = runSummary ? runSummary.timeSec : Math.max(1, Math.round((Date.now() - startedAt) / 1000));
     const xpEarned = mistakesOnly ? score * 10 : xpFor(score, total);
 
-    const box = el('section', 'wc-end' + (pct >= 80 ? ' is-mastery' : ''));
-    if (pct >= 80) {
+    const box = el('section', 'wc-end' + (mastery ? ' is-mastery' : ''));
+    if (mastery) {
       const confetti = el('div', 'wplay-confetti');
       confetti.setAttribute('aria-hidden', 'true');
       for (let ci = 1; ci <= 18; ci++) confetti.append(el('span', 'wplay-confetti-p wplay-confetti-p--' + ci));
@@ -2020,33 +2179,34 @@
       badge.append(iconSvg('sparkle', 15), el('span', '', 'إتقان متميّز · ٨٠٪ فأعلى'));
       box.append(badge);
     }
-    if (mistakesOnly) box.append(el('span', 'wc-subrun-pill', 'جولة إتقان الأخطاء'));
+    if (mistakesOnly) box.append(el('span', 'wc-subrun-pill', 'جولة مراجعة مركزة'));
     box.append(
-      el('h1', '', pct >= 80 ? 'أحسنت! نتيجة ممتازة' : pct >= 50 ? 'أداء جيد، استمر!' : 'انتهى الاختبار'),
+      el('h1', '', !complete ? 'محاولة غير مكتملة' : pct >= 80 ? 'أحسنت! نتيجة ممتازة' : pct >= 50 ? 'أداء جيد، استمر!' : 'انتهى الاختبار'),
       el('p', 'wisaa-muted', model.title + (mode === 'exam' ? ' · محاكاة بالوقت' : ''))
     );
 
     const ring = el('div', 'wc-ring');
-    ring.style.setProperty('--p', String(pct));
-    ring.setAttribute('aria-label', 'النتيجة ' + AR(pct) + ' بالمئة');
-    const ringSpan = el('span', 'wstu-pct', AR(pct) + ' ٪');
+    ring.style.setProperty('--p', String(pct ?? 0));
+    ring.setAttribute('aria-label', (complete ? 'النتيجة النهائية ' : 'دقة الإجابات المقدمة فقط ') + (pct === null ? 'لا توجد إجابات مصححة' : AR(pct) + ' بالمئة'));
+    const ringSpan = el('span', 'wstu-pct', pct === null ? '—' : AR(pct) + ' ٪');
     ringSpan.dir = 'rtl';
     ring.append(ringSpan);
-    box.append(ring);
+    box.append(ring, el('p', 'wisaa-muted', complete ? 'النسبة النهائية محسوبة من أوزان الأسئلة.' : 'النسبة تخص الإجابات المقدمة فقط؛ لا تمثل نتيجة نهائية أو إتقان النموذج.'));
 
     const stats = el('div', 'wc-end-stats');
     stats.append(
-      el('span', '', AR(score) + ' من ' + AR(total) + ' صحيح'),
+      el('span', '', 'النقاط: ' + AR(earnedPoints) + ' من ' + AR(complete ? maxPoints : answeredPoints)),
+      el('span', '', 'صحيح: ' + AR(score) + ' من ' + AR(answered) + ' إجابة مقدمة'),
       el('span', '', 'الوقت: ' + fmtDuration(timeSec)),
       el('span', '', '+' + AR(xpEarned) + ' نقطة خبرة')
     );
     if (bestStreak >= 2) stats.append(el('span', '', 'أطول سلسلة: ' + AR(bestStreak)));
-    if (skipped > 0) stats.append(el('span', '', 'متخطّى: ' + AR(skipped)));
+    if (skipped > 0) stats.append(el('span', '', 'لم تُجب عن ' + AR(skipped) + ' سؤال — نقاطها ' + AR(unansweredPoints) + ' من مجموع النموذج ' + AR(maxPoints)));
     box.append(stats);
 
     const actions = el('div', 'wc-end-actions');
     if (missedIndices.length > 0 && missedIndices.length < total) {
-      const missBtn = el('button', 'wisaa-btn wisaa-btn-primary', 'تدرّب على أخطائي فقط (' + AR(missedIndices.length) + ')');
+      const missBtn = el('button', 'wisaa-btn wisaa-btn-primary', (skipped > 0 ? 'راجع الأخطاء وغير المجاب (' : 'تدرّب على أخطائي فقط (') + AR(missedIndices.length) + ')');
       missBtn.type = 'button';
       missBtn.id = 'wc-play-retry-missed';
       missBtn.addEventListener('click', () => {
@@ -2058,11 +2218,11 @@
     const retryBtn = el('button', missedIndices.length > 0 && missedIndices.length < total ? 'wisaa-btn wisaa-btn-secondary' : 'wisaa-btn wisaa-btn-primary', mistakesOnly ? 'أعد النموذج الكامل' : 'أعد الاختبار');
     retryBtn.type = 'button';
     retryBtn.id = 'wc-play-retry';
-    retryBtn.addEventListener('click', () => startRun(fullModel, {isMistakes: false, nextMode: mode}));
+    retryBtn.addEventListener('click', () => startRun(fullModel, {isMistakes: false, nextMode: mode, resetAudioCounts: true, resetTimer: true}));
 
     const backBtn = el('a', 'wisaa-btn wisaa-btn-secondary', 'العودة للنموذج');
     backBtn.href = backHref;
-    const libBtn = el('a', 'wisaa-btn wisaa-btn-ghost', 'مكتبتي');
+    const libBtn = el('a', 'wisaa-btn wisaa-btn-ghost', 'سجلّي');
     libBtn.href = '/wisaa/library';
     actions.append(retryBtn, backBtn, libBtn);
     box.append(actions);
@@ -2073,17 +2233,18 @@
       const skBox = el('div', 'wc-skills-box');
       skBox.append(el('h2', '', 'تحليل أدائك حسب المهارة'));
       skills.forEach(sk => {
-        const tone = sk.pct >= 80 ? 'ok' : sk.pct >= 50 ? 'mid' : 'low';
-        const tag = sk.pct >= 80 ? 'متقَن' : sk.pct >= 50 ? 'يحتاج تقوية' : 'أولوية مراجعة';
+        const shownPct = sk.complete ? sk.pct : sk.answeredPct;
+        const tone = !sk.complete ? 'mid' : sk.pct >= 80 ? 'ok' : sk.pct >= 50 ? 'mid' : 'low';
+        const tag = !sk.complete ? 'غير مكتمل' : sk.pct >= 80 ? 'متقَن' : sk.pct >= 50 ? 'يحتاج تقوية' : 'أولوية مراجعة';
         const row = el('div', 'wc-skill-row');
         const head = el('div', 'wc-skill-head');
         head.append(
           el('strong', '', sk.skill),
-          el('span', 'wc-skill-tag is-' + tone, tag + ' · ' + AR(sk.ok) + '/' + AR(sk.total) + ' (' + AR(sk.pct) + ' ٪)')
+          el('span', 'wc-skill-tag is-' + tone, tag + ' · ' + AR(sk.earnedPoints) + '/' + AR(sk.complete ? sk.maxPoints : sk.answeredPoints) + ' نقطة' + (shownPct === null ? ' — بلا إجابات' : ' (' + AR(shownPct) + ' ٪' + (sk.complete ? ')' : ' من المجاب)')))
         );
         const bar = el('div', 'wc-skill-bar');
         const fill = el('i', 'is-' + tone);
-        fill.style.inlineSize = sk.pct + '%';
+        fill.style.inlineSize = (shownPct ?? 0) + '%';
         bar.append(fill);
         row.append(head, bar);
         skBox.append(row);
@@ -2264,6 +2425,7 @@
           btn.classList.add('wplay-pick-pop');
           if (mode === 'exam') {
             answers[cur] = {status: 'picked', choice: idx};
+            savePlayDraft();
             syncProgressChrome(false);
             return;
           }
@@ -2310,8 +2472,20 @@
     } else if (mode === 'practice' && item.h) {
       const det = el('details', 'wc-hint');
       const hintP = el('p');
-      appendMathNodes(hintP, item.h, false);
+      hintP.textContent = 'افتح التلميح عند الحاجة؛ يُسجل استخدامه كمساعدة.';
       det.append(el('summary', '', 'تلميح'), hintP);
+      det.addEventListener('toggle', async () => {
+        if (!det.open || det.dataset.loaded) return;
+        hintedItems.add(item.id); det.dataset.loaded = '1'; savePlayDraft();
+        try {
+          const response = await fetch('/api/wisaa/catalog/hint', {method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({modelId:model.id,itemId:item.id})});
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.messageAr || 'تعذر تسجيل التلميح.');
+          hintP.replaceChildren(); appendMathNodes(hintP, data.hintAr || item.h, false);
+        } catch {
+          hintP.textContent = 'تعذر الاتصال لتسجيل المساعدة؛ أعد فتح التلميح للمحاولة مجددًا.'; delete det.dataset.loaded;
+        }
+      });
       card.append(det);
     }
 
@@ -2320,7 +2494,7 @@
       const prevBtn = el('button', 'wc-pskip', 'السابق');
       prevBtn.type = 'button';
       prevBtn.disabled = cur === 0;
-      prevBtn.addEventListener('click', () => { if (cur > 0) { stopActiveAudio(); cur -= 1; render(); } });
+      prevBtn.addEventListener('click', () => { if (cur > 0) { stopActiveAudio(); cur -= 1; savePlayDraft(); render(); } });
 
       const isLast = cur === model.items.length - 1;
       const mainBtn = el('button', 'wc-pmain');
@@ -2344,7 +2518,7 @@
         } else {
           mainBtn.textContent = 'السؤال التالي';
           mainBtn.disabled = false;
-          mainBtn.addEventListener('click', () => { stopActiveAudio(); cur += 1; render(); });
+          mainBtn.addEventListener('click', () => { stopActiveAudio(); cur += 1; savePlayDraft(); render(); });
         }
 
         const submitEarly = el('button', 'wc-pskip', 'تسليم الآن');
@@ -2386,6 +2560,7 @@
         if (cur < model.items.length - 1) {
           cur += 1;
           selectedChoice = null;
+          savePlayDraft();
           render();
         } else {
           finishRun();
@@ -2397,7 +2572,17 @@
     return [card, bottom];
   }
 
+  let renderedQuestionKey = '';
+  const questionAnnouncer = el('p', 'wisaa-sr-only');
+  questionAnnouncer.setAttribute('role', 'status');
+  questionAnnouncer.setAttribute('aria-live', 'polite');
+  root.before(questionAnnouncer);
   function render(errorMsg) {
+    const previousFocus = root.contains(document.activeElement) ? document.activeElement : null;
+    const priorId = previousFocus?.id;
+    const priorChoice = previousFocus?.getAttribute('data-choice');
+    const questionKey = finished ? 'finished:' + runId : runId + ':' + cur;
+    const changedQuestion = renderedQuestionKey && renderedQuestionKey !== questionKey;
     root.classList.toggle('wc-present', presentMode);
     const nodes = [renderTopBar()];
     const mb = renderModeBar();
@@ -2406,12 +2591,31 @@
     if (finished) {
       nodes.push(renderEndScreen());
     } else {
+      if (typeof restoredDraftNotice !== 'undefined' && restoredDraftNotice) {
+        const notice = el('p', 'wc-note', restoredDraftNotice);
+        notice.id = 'wc-restored-notice';
+        notice.setAttribute('role', 'status');
+        nodes.push(notice);
+      }
       const curItem = model.items[cur];
       const tools = renderPracticeTools(curItem, resolveItemAudioSpec(curItem, model));
       if (tools) nodes.push(tools);
       nodes.push(...renderQuestion(errorMsg));
     }
     root.replaceChildren(...nodes);
+    if (learningSyncNote) {
+      const sync = el('p', 'wc-note', learningSyncNote + ' ');
+      const link = el('a', '', 'فتح دفتر التعلم'); link.href = '/wisaa/learn'; sync.append(link); root.append(sync);
+    }
+    const heading = root.querySelector('.wc-qtext, h1, h2, h3');
+    if (changedQuestion && heading) {
+      heading.tabIndex = -1; heading.focus({preventScroll:false});
+      questionAnnouncer.textContent = finished ? 'انتهت المحاولة. النتيجة والمراجعة.' : 'السؤال ' + AR(cur + 1) + ' من ' + AR(model.items.length);
+    } else if (previousFocus) {
+      const replacement = priorId ? document.getElementById(priorId) : priorChoice !== null && priorChoice !== undefined ? root.querySelector('[data-choice="' + priorChoice + '"]') : null;
+      if (replacement && !replacement.disabled) replacement.focus({preventScroll:true});
+    }
+    renderedQuestionKey = questionKey;
     paintPresent();
     syncLearnerHelpDrawer();
   }
@@ -2493,6 +2697,16 @@
         return;
       }
       fullModel = d.model;
+      const savedDraft = readPlayDraft(fullModel);
+      if (!savedDraft && fullModel.community && (fullModel.skipped || fullModel.unresolvedResources)) {
+        renderedQuestionKey = 'preflight:' + runId;
+        const gate = el('section', 'wisaa-card wc-partial-notice');
+        gate.append(el('h1', '', 'قبل بدء التدريب'), el('p', '', 'هذا المصدر يضم ' + AR(fullModel.totalQuestions || 0) + ' سؤالًا. التدريب هنا يضم ' + AR(fullModel.items.length) + ' سؤالًا بإجابة واحدة وتصحيح فوري. بقية الأنواع تحتاج مراجعة المعلم.'));
+        const back = el('a', 'wisaa-btn wisaa-btn-secondary', 'العودة لصفحة النموذج'); back.href = backHref;
+        const start = el('button', 'wisaa-btn wisaa-btn-primary', 'ابدأ تدريب الأسئلة المتاحة فقط'); start.type = 'button';
+        gate.append(back, start); root.replaceChildren(gate);
+        await new Promise(resolve => start.addEventListener('click', resolve, {once:true}));
+      }
       if (hasAudioItems(fullModel)) {
         await Promise.all([
           loadLocalAudioIndex(),
@@ -2502,7 +2716,7 @@
             .catch(() => {}),
         ]);
       }
-      startRun(fullModel, {isMistakes: false, nextMode: urlMode});
+      startRun(fullModel, {isMistakes: false, nextMode: savedDraft?.mode || urlMode, restoreDraft: savedDraft});
     } catch (e) {
       const box = el('div', 'wisaa-empty');
       box.append(el('strong', '', 'تعذّر الاتصال بالخادم'), el('p', '', 'تحقق من الاتصال ثم أعد تحميل الصفحة.'));

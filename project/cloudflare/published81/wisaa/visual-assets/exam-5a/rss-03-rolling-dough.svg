@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- Tabletop line -->
+    <path d="M10 96 L110 96" stroke-width="2.2"/>
+    <!-- Flat rolled dough sheet -->
+    <path d="M16 90 C14 78 30 70 60 70 C90 70 106 78 104 90 C102 98 85 103 60 103 C35 103 18 98 16 90 Z" fill="#F3F4F6"/>
+    <!-- Rolling pin body -->
+    <rect x="30" y="56" width="60" height="16" rx="7" fill="#FFFFFF"/>
+    <line x1="36" y1="62" x2="84" y2="62" stroke-width="1.6"/>
+    <!-- Rolling pin handles -->
+    <rect x="14" y="60" width="16" height="8" rx="4" fill="#E5E7EB"/>
+    <rect x="90" y="60" width="16" height="8" rx="4" fill="#E5E7EB"/>
+    <!-- Left hand pressing -->
+    <path d="M22 30 L28 52 C28 56 38 58 44 55 C48 53 47 46 43 44 L36 28" fill="#FFFFFF"/>
+    <path d="M33 48 L35 55 M38 47 L40 54" stroke-width="2"/>
+    <!-- Right hand pressing -->
+    <path d="M98 30 L92 52 C92 56 82 58 76 55 C72 53 73 46 77 44 L84 28" fill="#FFFFFF"/>
+    <path d="M87 48 L85 55 M82 47 L80 54" stroke-width="2"/>
+    <!-- Flour dots -->
+    <circle cx="28" cy="84" r="1.3" fill="#111827"/>
+    <circle cx="90" cy="86" r="1.3" fill="#111827"/>
+    <circle cx="62" cy="91" r="1.3" fill="#111827"/>
+</svg>

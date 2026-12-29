@@ -1,0 +1,30 @@
+// Reproducible opt-in integration check. No credentials are printed. No publication or student data.
+import {generateWisaaQuestions} from '../cloudflare/published81/wisaa/wisaa-workflow.mjs';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+const request={gradeId:'p6',grade:'السادس الابتدائي',subject:'الرياضيات',subjectId:'math',count:2,types:['mcq'],totalPoints:4,language:'ar',difficulty:'medium',topic:'مقارنة الكسور وحساب المتوسط الحسابي',maxRegenAttempts:0};
+const system=process.env;
+const live=process.argv.includes('--live');
+if (live && !system.GEMINI_API_KEY && !(system.CLOUDFLARE_ACCOUNT_ID && system.CLOUDFLARE_API_TOKEN))throw Error('Missing a configured test provider');
+const example={type:'mcq',stem:'ما المتوسط الحسابي للأعداد ٦ و٨ و١٠؟',options:['٦','٧','٨','١٠'],answerKey:'٨',explanation:'نقسم المجموع ٢٤ على عدد القيم وهو ٣.',difficulty:'medium',points:2,skillId:'المتوسط الحسابي'};
+const other={type:'mcq',stem:'أي الكسور الآتية هو الأكبر قيمة؟',options:['١/٢','١/٤','١/٨','٣/٤'],answerKey:'٣/٤',explanation:'ثلاثة أرباع أكبر من نصف وربع وثمن.',difficulty:'medium',points:2,skillId:'مقارنة الكسور'};
+const capture=process.argv.includes('--capture'),replay=process.argv.includes('--replay');
+let calls=0;
+const AI={async run(model,payload){
+ calls++;
+ assert.equal(model,'@cf/google/gemma-4-26b-a4b-it');
+ assert.ok(payload.messages[1].content.includes(request.topic));
+ assert.equal(payload.response_format.type,'json_object');
+ if(capture)await fs.writeFile('model-request-v18.json',JSON.stringify({model,payload}));
+ if(replay)return JSON.parse(await fs.readFile('model-response-v18.json','utf8'));
+ if(!live)return {choices:[{message:{content:JSON.stringify({questions:[example,other]})}}]};
+ const endpoint='https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(system.CLOUDFLARE_ACCOUNT_ID)+'/ai/run/'+model;
+ const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+system.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)});
+ if(!res.ok)throw Error('Provider '+res.status);
+ return (await res.json()).result;
+}};
+const config=live && system.GEMINI_API_KEY ? {GEMINI_API_KEY:system.GEMINI_API_KEY}:{AI};
+const result=await generateWisaaQuestions(config,{...request,mode:config.AI?'workers_ai':'gemini'});
+console.log(JSON.stringify({run:live?'live':replay?'captured_output_replay':'simulated',model:result.provider.model,calls:result.provider.attempts.length,matched:result.matchedCount,target:2,missing:result.deficit,errors:result.quality?.acceptedCriticalErrors,rejected:result.draft?.rejected?.map(r=>r.reasonCodes),source:result.source,questions:result.questions.map(q=>({stem:q.stem,key:q.answerKey,points:q.points}))}));
+assert.equal(result.matchedCount,2);assert.equal(result.exportReady,false);assert.equal(result.questions.reduce((s,q)=>s+q.points,0),4);
+if(!live&&!replay)assert.equal(calls,1);

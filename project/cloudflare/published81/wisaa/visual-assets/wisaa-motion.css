@@ -17,7 +17,7 @@ html.wisaa-theme-switching *::after {
    ========================================================================== */
 :root,
 html[data-theme="light"] {
-  --wisaa-font-display: 'WisaaArabic', 'IBM Plex Sans Arabic', 'SF Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --wisaa-font-display: 'WisaaArabic', 'IBM Plex Sans Arabic', 'SF Arabic', Tahoma, Arial, 'Segoe UI', sans-serif;
   --wf-bg: #f8fafc;
   --wf-rail: #ffffff;
   --wf-surface: #ffffff;
@@ -124,15 +124,15 @@ button {
 }
 
 /* Consistent Editorial Inner Workspace H1 Scale (26px–32px) */
-.wisaa-app h1,
+.wisaa-app h1:not(#wx-h1),
 .wc-cockpit-h1,
 .wl-studio-h1,
 .sp-pro-h1,
 body[data-wisaa-page="create-wizard"] h1.cw-title,
 .cw-app h1.cw-title {
-  font-size: clamp(1.65rem, 2.4vw, 2rem) !important;
+  font-size: clamp(1.4rem, 1.1rem + 1.1vw, 1.95rem) !important;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.42;
   letter-spacing: 0 !important;
 }
 
@@ -274,7 +274,7 @@ html[data-theme="dark"] .cw-xbtn--pdf:hover:not(:disabled) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
+  /* The separate editor document does not opt into cross-document transitions. */
 
   .wisaa-sb-link.is-active { view-transition-name: wisaa-sidebar-active; }
   .wisaa-app-top { view-transition-name: wisaa-topbar; }
@@ -635,7 +635,9 @@ details.wisaa-nav-group > summary:hover { color: var(--wf-ink); background: colo
 details.wisaa-nav-group .wisaa-sb-list { margin-block-start: 3px; padding-inline-start: 4px; }
 details.wisaa-nav-group .wisaa-sb-link { min-block-size: 34px; font-size: 0.82rem; padding: 5px 10px; }
 
-/* Dark Obsidian Sidebar Polish */
+/* Dark Obsidian Sidebar Polish & Analytics Dark Contrast */
+html[data-theme="dark"] .wisaa-sb-link { color: #cbd5e1; }
+html[data-theme="dark"] details.wisaa-nav-group > summary { color: #94a3b8; }
 html[data-theme="dark"] .wisaa-sb-link:hover { background: rgba(255, 255, 255, 0.05); color: #f8fafc; }
 html[data-theme="dark"] .wisaa-sb-link.is-active {
   background: #16223a;
@@ -643,6 +645,7 @@ html[data-theme="dark"] .wisaa-sb-link.is-active {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
 }
 html[data-theme="dark"] .wisaa-sb-link.is-active svg { color: #34d399; }
+html[data-theme="dark"] #noor-source-action { color: #93c5fd; }
 
 /* Sidebar Integrated Account Footer */
 .wisaa-sb-footer {
@@ -723,15 +726,48 @@ html[data-theme="dark"] .wisaa-sb-link.is-active svg { color: #34d399; }
     inset-inline: 0;
     inset-block-end: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--wf-bg) 96%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--wf-bg);
     border-block-start: 1px solid var(--wf-line-strong);
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .wisaa-app-top,
+  .ws-site .ws-header {
+    background: var(--wf-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   body.wisaa-has-sidebar > main.wisaa-main { padding: 16px 14px calc(7rem + env(safe-area-inset-bottom, 0px)); }
   body.wisaa-has-sidebar > footer.wisaa-footer,
   body.wisaa-has-sidebar > footer.wisaa-app-foot { padding-block-end: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Keep every 44px header action inside narrow phones, including an RTL
+   scrollbar gutter. The empty spacer must not consume another flex gap. */
+@media (max-width: 380px) {
+  .wisaa-app-top .wisaa-header-inner {
+    padding-inline: 4px;
+    gap: 2px;
+    overflow: visible;
+  }
+  .wisaa-app-top .wisaa-top-spacer { display: none !important; }
+  .wisaa-app-top .wisaa-brand-link { gap: 4px; }
+  .wisaa-app-top .wisaa-brand-link .wisaa-brand-name { font-size: 1rem; }
+  .wisaa-app-top .wisaa-brand-mark {
+    display: inline-flex;
+    flex: 0 0 24px;
+    inline-size: 24px;
+    block-size: 24px;
+  }
+  .wisaa-app-top .wisaa-brand-mark svg {
+    display: block;
+    inline-size: 24px;
+    block-size: 24px;
+  }
+  .wisaa-app-top .wisaa-header-tools {
+    gap: 2px;
+    flex-shrink: 0;
+    margin-inline-start: auto;
+  }
 }
 
 /* ==========================================================================
@@ -885,17 +921,17 @@ html[data-theme="dark"] .wisaa-sb-link.is-active svg { color: #34d399; }
 }
 .ws-site .ws-brand-badge svg { inline-size: 32px; block-size: 32px; }
 .ws-brand-txt b { font-family: var(--wisaa-font-display); font-size: 1.24rem; font-weight: 700; color: var(--wf-ink); }
-.ws-site .ws-nav { display: flex; align-items: center; justify-content: center; gap: 24px; flex: 1 1 auto; }
-.ws-site .ws-nav a { position: relative; color: var(--wf-ink2); font-size: 0.9rem; font-weight: 600; text-decoration: none; padding-block: 6px; white-space: nowrap; transition: color 140ms ease; }
+.ws-site .ws-nav { display: flex; align-items: center; justify-content: center; gap: 20px; flex: 1 1 auto; min-inline-size: 0; }
+.ws-site .ws-nav a { position: relative; display: inline-flex; align-items: center; min-block-size: 44px; color: var(--wf-ink2); font-size: 0.9rem; font-weight: 600; text-decoration: none; padding-block: 6px; white-space: nowrap; transition: color 140ms ease; }
 .ws-site .ws-nav a:hover, .ws-site .ws-nav a.is-active { color: var(--wf-ink); }
 .ws-site .ws-nav a.is-active::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 2px; background: var(--wf-pine); }
-.ws-site .ws-header-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.ws-site .ws-icon-btn { display: inline-flex; align-items: center; justify-content: center; inline-size: 38px; block-size: 38px; border-radius: 9px; border: 1px solid var(--wf-line-strong); background: var(--wf-surface); color: var(--wf-ink); cursor: pointer; }
+.ws-site .ws-header-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-inline-size: 0; max-inline-size: 100%; }
+.ws-site .ws-icon-btn { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 44px; min-block-size: 44px; inline-size: 44px; block-size: 44px; border-radius: 10px; border: 1px solid var(--wf-line-strong); background: var(--wf-surface); color: var(--wf-ink); cursor: pointer; }
 .ws-site .ws-icon-btn:hover { border-color: var(--wf-pine); color: var(--wf-pine); }
 .ws-site .ws-menu-btn { display: none; }
-.ws-login-link { display: inline-flex; align-items: center; min-block-size: 38px; padding: 0 13px; border-radius: 8px; border: 1px solid var(--wf-line-strong); background: transparent; color: var(--wf-ink); font-size: 0.86rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.ws-login-link { display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--wf-line-strong); background: transparent; color: var(--wf-ink); font-size: 0.86rem; font-weight: 700; text-decoration: none; }
 .ws-login-link:hover { border-color: var(--wf-pine); background: var(--wf-surface); }
-.ws-cta-pill { min-block-size: 38px !important; padding: 0 16px !important; border-radius: 8px !important; font-size: 0.86rem !important; font-weight: 700 !important; white-space: nowrap; }
+.ws-cta-pill { min-block-size: 44px !important; padding: 0 14px; border-radius: 10px !important; font-size: 0.86rem; font-weight: 700 !important; }
 
 /* Outcome-First Editorial Hero */
 .ws-hero,
@@ -1697,9 +1733,7 @@ html[data-theme="dark"] body[data-wisaa-page="create-wizard"] .cw-next.wisaa-btn
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(6, 11, 24, 0.62);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(6, 11, 24, 0.68);
 }
 .cw-sheet-modal[hidden] { display: none !important; }
 .cw-sheet-panel {
@@ -1915,7 +1949,7 @@ html[data-theme="dark"] :is(.rv-q-item:hover, .rv-q-item.is-active, .rv-opt-row,
    ========================================================================== */
 
 /* A. Accessible RTL UI Kit (.wui-*) */
-.wui-backdrop { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; background: rgba(6, 11, 24, 0.64); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.wui-backdrop { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; background: rgba(6, 11, 24, 0.68); }
 .wui-modal { inline-size: min(460px, calc(100vw - 28px)); max-block-size: min(86vh, 680px); display: flex; flex-direction: column; border-radius: var(--wf-r-lg); border: 1px solid var(--wf-line-strong); background: var(--wf-surface); color: var(--wf-ink); box-shadow: var(--wf-shadow-md); overflow: hidden; outline: none; }
 .wui-modal--wide { inline-size: min(600px, calc(100vw - 28px)); }
 .wui-modal--danger { border-color: color-mix(in srgb, var(--wf-danger) 42%, transparent); }
@@ -2007,7 +2041,7 @@ html[data-theme="dark"] :is(.rv-q-item:hover, .rv-q-item.is-active, .rv-opt-row,
 .wsnap-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-block-start: 4px; }
 
 /* E. OMR Studio (.womr-*) */
-.womr-cam-modal { position: fixed; inset: 0; z-index: 125; display: grid; place-items: center; padding: 14px; background: rgba(6, 11, 24, 0.80); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.womr-cam-modal { position: fixed; inset: 0; z-index: 125; display: grid; place-items: center; padding: 14px; background: rgba(6, 11, 24, 0.84); }
 .womr-cam-panel { inline-size: min(560px, calc(100vw - 24px)); max-block-size: 92vh; overflow-y: auto; display: grid; gap: 12px; padding: 16px; border-radius: var(--wf-r-lg); border: 1px solid var(--wf-line-strong); background: var(--wf-surface); color: var(--wf-ink); box-shadow: var(--wf-shadow-md); }
 .womr-cam-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .womr-cam-status { margin: 0; font-size: 0.85rem; }
@@ -2227,7 +2261,18 @@ html[data-theme="dark"] .wexam-jump-btn.is-current, html[data-theme="dark"] .wex
   .ws-site .ws-nav a { padding: 10px 12px; border-radius: 7px; min-block-size: 44px; display: flex; align-items: center; }
   .ws-site .ws-nav a.is-active::after { display: none; }
   .ws-site .ws-header-in { position: relative; }
-  .ws-login-link { display: none; }
+  .ws-site .ws-login-link { display: inline-flex; min-block-size: 44px; padding: 0 10px; font-size: 0.84rem; }
+}
+@media (max-width: 760px) {
+  .ws-tabs-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .ws-tabs-bar::-webkit-scrollbar { display: none; }
+  .ws-tab-btn { flex: 0 0 auto; scroll-snap-align: start; }
 }
 @media (max-width: 680px) {
   .ws-play-body { padding: 14px; }

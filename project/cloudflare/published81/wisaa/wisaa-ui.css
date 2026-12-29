@@ -4,28 +4,28 @@
   src: url('/fonts/arabic-400.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 @font-face {
   font-family: 'WisaaArabic';
   src: url('/fonts/arabic-500.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 @font-face {
   font-family: 'WisaaArabic';
   src: url('/fonts/arabic-600.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 @font-face {
   font-family: 'WisaaArabic';
   src: url('/fonts/arabic-700.woff2') format('woff2');
   font-weight: 700 900;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 
 :root,
@@ -111,7 +111,7 @@ html[data-theme="light"],
   --wisaa-mark-dot: #d97706;
 
   /* Typography — Self-Hosted IBM Plex Sans Arabic (400/500/600/700) */
-  --wisaa-font-sans: 'WisaaArabic', 'IBM Plex Sans Arabic', 'SF Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --wisaa-font-sans: 'WisaaArabic', 'IBM Plex Sans Arabic', 'SF Arabic', Tahoma, Arial, 'Segoe UI', sans-serif;
   --wisaa-font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, monospace;
   --wisaa-font-size-base: 16px;
   --wisaa-line-height-base: 1.75;
@@ -230,16 +230,17 @@ html[data-theme="dark"],
 
 html {
   direction: rtl;
-  font-size: var(--wisaa-font-size-base);
+  font-size: 100%;
   background-color: var(--wisaa-bg);
   color: var(--wisaa-text);
   color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 104px;
-  scroll-padding-bottom: 112px;
-  overflow-x: clip;
+  scroll-padding-top: 84px;
+  scroll-padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px));
 }
+html.wisaa-overlay-lock, body.wisaa-overlay-lock { overflow: hidden; }
+.wisaa-focus .wisaa-main { padding-block: 0 2rem; }
 html[data-theme="light"], :root[data-theme="light"] { color-scheme: light; }
 
 body.wisaa-app,
@@ -255,7 +256,6 @@ body.wisaa-app,
   letter-spacing: 0;
   word-spacing: var(--wisaa-word-spacing);
   caret-color: var(--wisaa-teal);
-  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 .wisaa-body * { box-sizing: border-box; }
@@ -291,7 +291,7 @@ p { margin: 0 0 0.85em; color: var(--wisaa-text-secondary); letter-spacing: 0; t
 a { color: var(--wisaa-teal); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 a:hover { color: var(--wisaa-teal-hover); }
 button, input, select, textarea { font-family: var(--wisaa-font-sans); letter-spacing: 0; }
-:focus-visible { outline: none; box-shadow: var(--wisaa-focus-ring); border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--wisaa-teal, currentColor); outline-offset: 2px; box-shadow: var(--wisaa-focus-ring); border-radius: 6px; }
 
 .wisaa-sr-only { position: absolute !important; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .wisaa-skip-link { position: absolute; inset-inline-start: 1rem; inset-block-start: -3rem; background: var(--wisaa-teal); color: var(--wisaa-text-inverse); padding: .5rem 1rem; border-radius: var(--wisaa-radius-pill); z-index: 100; font-weight: 700; text-decoration: none; }
@@ -316,6 +316,19 @@ html[data-theme="dark"] .wisaa-topbar,
 html[data-theme="dark"] .wisaa-header {
   background: rgba(6, 11, 24, 0.88);
   border-block-end-color: var(--wisaa-border);
+}
+
+@media (max-width: 900px) {
+  .wisaa-topbar,
+  .wisaa-header {
+    background: rgba(248, 250, 252, 0.97);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  html[data-theme="dark"] .wisaa-topbar,
+  html[data-theme="dark"] .wisaa-header {
+    background: rgba(6, 11, 24, 0.97);
+  }
 }
 
 .wisaa-topbar-inner,
@@ -459,13 +472,13 @@ html[data-theme="dark"] .wisaa-nav-cta:hover { background: #ffffff; color: #060b
   --wisaa-mark-ochre-2: #fbbf24;
   background: #060b18;
   color: #cbd5e1;
-  padding-block: 2.5rem 2.25rem;
-  font-size: 0.9rem;
+  padding-block: 1.75rem 1.5rem;
+  font-size: 0.88rem;
   border-block-start: 1px solid rgba(255, 255, 255, 0.09);
 }
-.wisaa-footer-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-block-end: 1.5rem; }
-.wisaa-footer h3 { color: #f8fafc; font-size: 0.94rem; font-weight: 700; margin: 0 0 0.65rem; }
-.wisaa-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.wisaa-footer-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 1.15rem 1.25rem; margin-block-end: 1.15rem; }
+.wisaa-footer h3 { color: #f8fafc; font-size: 0.92rem; font-weight: 700; margin: 0 0 0.5rem; }
+.wisaa-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
 .wisaa-footer a { display: inline-flex; align-items: center; color: #cbd5e1; text-decoration: none; font-weight: 500; transition: color var(--wisaa-transition); }
 .wisaa-footer a:hover { color: #ffffff; text-decoration: underline; }
 .wisaa-footer a:focus-visible { outline: 2.5px solid #93c5fd; outline-offset: 2px; border-radius: 4px; box-shadow: none; }
@@ -680,6 +693,27 @@ html[data-theme="dark"] .wisaa-btn-dark:disabled {
 }
 .wisaa-textarea,
 .wisaa-body .wisaa-textarea { min-block-size: 96px; resize: vertical; line-height: 1.7; }
+.wisaa-textarea.wisaa-share-invite-ta,
+.wisaa-body .wisaa-textarea.wisaa-share-invite-ta {
+  min-block-size: 116px;
+  line-height: 1.65;
+  overflow-y: auto;
+}
+.wchart-delta-svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+.wisaa-rekey-preview {
+  border-inline-start: 4px solid #d97706;
+  background: color-mix(in srgb, #fffbeb 60%, var(--wisaa-surface, #ffffff));
+}
+html[data-theme="dark"] .wisaa-rekey-preview {
+  background: rgba(245, 158, 11, 0.14);
+  border-inline-start-color: #fbbf24;
+}
 
 .wisaa-body select.wisaa-input,
 .wisaa-body select.wisaa-select,
@@ -741,7 +775,8 @@ html[data-theme="dark"] .wisaa-body select {
 .wisaa-body .wisaa-input:focus,
 .wisaa-body .wisaa-textarea:focus,
 .wisaa-body select.wisaa-input:focus {
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: 1px;
   border-color: var(--wisaa-teal);
   box-shadow: var(--wisaa-focus-ring);
 }
@@ -923,12 +958,13 @@ html[data-theme="dark"][data-reading-calm="true"], html[data-theme="dark"] [data
 .wisaa-ai-fab:hover { background: #1e40af; border-color: #1e40af; transform: translateY(-1px); }
 html[data-theme="dark"] .wisaa-ai-fab { background: #16223a; color: #f8fafc; border-color: rgba(52, 211, 153, 0.36); box-shadow: var(--wisaa-shadow-sm); }
 html[data-theme="dark"] .wisaa-ai-fab:hover { background: #20252c; border-color: #34d399; color: #ffffff; }
-.wisaa-ai-drawer { position: fixed; inset-inline-end: 18px; inset-block-start: 72px; z-index: 65; inline-size: min(380px, calc(100vw - 24px)); max-block-size: min(540px, calc(100vh - 110px)); display: flex; flex-direction: column; background: var(--wisaa-surface-elevated); border: 1px solid var(--wisaa-border-strong); border-radius: var(--wisaa-radius-lg); box-shadow: var(--wisaa-shadow-lg); overflow: hidden; }
+.wisaa-ai-drawer { position: fixed; inset-inline-end: 18px; inset-block-start: 72px; z-index: 75; inline-size: min(380px, calc(100vw - 24px)); max-block-size: min(560px, calc(100dvh - 84px)); display: flex; flex-direction: column; background: var(--wisaa-surface-elevated); border: 1px solid var(--wisaa-border-strong); border-radius: var(--wisaa-radius-lg); box-shadow: var(--wisaa-shadow-lg); overflow-y: auto; overscroll-behavior: contain; }
 .wisaa-ai-drawer[hidden] { display: none !important; }
-.wisaa-ai-drawer-header, .wisaa-ai-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-block-end: 1px solid var(--wisaa-border); background: var(--wisaa-surface-subtle); }
-.wisaa-ai-drawer-body { padding: 14px 16px; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; }
+.wisaa-ai-drawer-header, .wisaa-ai-drawer-head { position: sticky; inset-block-start: 0; z-index: 2; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-block-end: 1px solid var(--wisaa-border); background: var(--wisaa-surface-subtle); }
+.wisaa-ai-drawer-body { padding: 12px 16px; flex: 0 1 auto; display: flex; flex-direction: column; gap: 10px; }
+.wisaa-ai-drawer-body:empty { display: none; }
 .wisaa-ai-drawer-footer { padding: 12px 14px; border-block-start: 1px solid var(--wisaa-border); display: flex; gap: 8px; background: var(--wisaa-surface); }
-.wisaa-ai-form { display: grid; gap: 0.45rem; padding: 0.85rem 1rem; border-block-start: 1px solid var(--wisaa-border); }
+.wisaa-ai-form { display: grid; gap: 0.45rem; padding: 0.85rem 1rem; border-block-start: 1px solid var(--wisaa-border); flex-shrink: 0; }
 [data-session-active="true"] .wisaa-ai-fab, [data-session-active="true"] .wisaa-ai-drawer,
 body[data-wisaa-page="exam"] #wisaa-ai-fab, body[data-wisaa-page="exam"] #wisaa-ai-drawer { display: none !important; }
 
@@ -953,9 +989,10 @@ html[data-theme="dark"] .wisaa-ico--soft-sapphire-gold { background: rgba(29, 78
 .wisaa-eyebrow { display: inline-flex; align-items: center; gap: 6px; color: var(--wisaa-teal); font-weight: 700; background: var(--wisaa-teal-soft); border: 1px solid color-mix(in srgb, var(--wisaa-teal) 24%, transparent); padding: 4px 12px; border-radius: var(--wisaa-radius-pill); font-size: 0.82rem; }
 .wisaa-lead { color: var(--wisaa-text-secondary); font-size: 1.05rem; line-height: 1.75; max-inline-size: 56ch; margin-block-end: 1.1rem; }
 
-.wisaa-page-head { display: flex; align-items: flex-start; gap: 1rem; padding: 1.4rem 1.6rem; margin-block-end: 1.5rem; border-radius: var(--wisaa-radius-lg); background: var(--wisaa-surface); border: 1px solid var(--wisaa-border); box-shadow: var(--wisaa-shadow-xs); }
-.wisaa-page-head h1 { font-size: clamp(1.65rem, 2.4vw, 2rem); font-weight: 700; margin: 0 0 0.25rem; line-height: 1.3; }
-.wisaa-page-head p { margin: 0; font-size: 0.95rem; }
+.wisaa-page-head { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 1rem; padding: 1.4rem 1.6rem; margin-block-end: 1.5rem; border-radius: var(--wisaa-radius-lg); background: var(--wisaa-surface); border: 1px solid var(--wisaa-border); box-shadow: var(--wisaa-shadow-xs); min-inline-size: 0; }
+.wisaa-page-head > div { min-inline-size: 0; flex: 1 1 180px; overflow-wrap: anywhere; }
+.wisaa-page-head h1 { font-size: clamp(1.65rem, 2.4vw, 2rem); font-weight: 700; margin: 0 0 0.25rem; line-height: 1.3; overflow-wrap: anywhere; }
+.wisaa-page-head p { margin: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
 
 .wisaa-stepper { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.65rem; margin-block-end: 1.35rem; }
 .wisaa-step-pill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.42rem 0.95rem; border-radius: var(--wisaa-radius-pill); background: var(--wisaa-surface); border: 1px solid var(--wisaa-border); color: var(--wisaa-text-muted); font-weight: 700; font-size: 0.86rem; }
@@ -1025,6 +1062,57 @@ html[data-theme="dark"] .wisaa-ico--soft-sapphire-gold { background: rgba(29, 78
 .wisaa-exam-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1rem; border-block-end: 1px solid var(--wisaa-border); padding-block-end: 0.75rem; }
 .wisaa-exam-timer { padding: 0.45rem 0.95rem; border-radius: var(--wisaa-radius-pill); background: var(--wisaa-teal-soft); color: var(--wisaa-teal); font-weight: 700; font-family: var(--wisaa-font-mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wisaa-exam-item { background: var(--wisaa-surface); padding: 1.15rem; }
+/* Keep illustrated choices inside narrow exam cards without squeezing
+   their controls or distorting image-only answers. */
+#exam-questions, #exam-questions .wisaa-options { grid-template-columns: minmax(0,1fr); }
+#exam-questions :is(.wisaa-exam-item,.wisaa-options,.wisaa-option,.wisaa-option > span) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+#exam-questions .wisaa-media-img { max-inline-size: min(100%,240px); object-fit: contain; }
+#exam-questions .wisaa-option:has(> .wisaa-media-img) {
+  display: grid !important;
+  grid-template-columns: auto minmax(0,1fr);
+  gap: 0 10px;
+}
+#exam-questions .wisaa-option > input { margin: 0; flex-shrink: 0; }
+#exam-questions .wisaa-option:has(> .wisaa-media-img) > input { grid-row: 1 / 3; }
+#exam-questions .wisaa-option > .wisaa-media-img { justify-self: center; margin-block: 4px; }
+#exam-questions .wisaa-option > .wisaa-media-img + span { grid-column: 2; }
+#exam-paper .wexam-figures { margin-block: 0 12px; min-block-size: 44px; white-space: normal; }
+#exam-paper .wexam-jump-btn { min-inline-size: 44px; min-block-size: 44px; }
+#exam-paper:has(#exam-receipt) .wexam-progress-bar { position: static; }
+dialog.wexam-viewer {
+  inline-size: min(94vw,760px); padding: 0; max-block-size: 90vh; max-block-size: 90dvh;
+  border: 1px solid var(--wisaa-border); border-radius: 18px; margin: auto;
+  background: var(--wisaa-surface); color: var(--wisaa-text); overflow: hidden;
+}
+dialog.wexam-viewer[open] { display: flex; flex-direction: column; }
+dialog.wexam-viewer::backdrop { background: rgb(9 28 51 / 48%); }
+.wexam-viewer-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px; }
+.wexam-viewer-bar strong { margin-inline-end: auto; }
+.wexam-viewer-bar button { min-block-size: 44px; }
+.wexam-figure-body { padding: 8px 12px 12px; overflow: auto; overscroll-behavior: contain; }
+.wexam-figure-body figure { margin: 0 auto 14px; inline-size: 100%; }
+.wexam-figure-body.is-large figure { inline-size: 200%; }
+.wexam-figure-body figcaption { font-weight: 700; padding-bottom: 6px; }
+.wexam-figure-body img { display: block; inline-size: 100%; max-inline-size: none; block-size: auto; background: white; }
+@media (max-width: 1024px) {
+  body[data-wisaa-page="exam"] .wisaa-bnav { position: static !important; margin-block-start: 1rem; }
+}
+@media (max-width: 768px) {
+  body[data-wisaa-page="exam"]:has(#exam-paper:not([hidden])):not(:has(#exam-receipt)) .wisaa-bnav { display: none; }
+  #exam-paper .wexam-progress-bar { inset-block-start: 64px; padding: 7px 12px; gap: 5px; }
+  #exam-paper .wexam-progress-head .wisaa-muted { display: none; }
+  #exam-paper .wexam-progress-track { block-size: 5px; }
+  #exam-paper .wisaa-exam-item > img.wisaa-media-img { max-inline-size: 100%; inline-size: 100%; }
+}
+#exam-result strong > bdi[dir=ltr] { display: inline-block; white-space: nowrap; }
+@media (max-width:400px) {
+  #exam-questions .wisaa-option { padding-inline: 10px; }
+  #exam-questions .wisaa-exam-item { padding-inline: 12px; }
+}
+
 .wisaa-code-input { font-family: var(--wisaa-font-mono); text-transform: uppercase; letter-spacing: 0.12em; direction: ltr; }
 
 /* ---------- Shared Textbook Math, Stacked Fractions & Matrices ---------- */
@@ -1075,16 +1163,11 @@ html[data-theme="dark"] .wisaa-ico--soft-sapphire-gold { background: rgba(29, 78
 .wisaa-projector-shell .wisaa-display-code { color: #34d399; }
 .wisaa-projector-shell .wisaa-bar-fill { background: linear-gradient(90deg, #10b981, #34d399); }
 
-/* ---------- State Animation & Reduced Motion ---------- */
+/* ---------- State Animation & Responsive Breakpoints ---------- */
 @keyframes wisaaSettleIn { from { transform: translateY(6px); } to { transform: none; } }
 .wisaa-state-enter { animation: wisaaSettleIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.wisaa-card, .wisaa-footer li, .wisaa-footer a { min-inline-size: 0; overflow-wrap: anywhere; }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-}
-
-/* ---------- Responsive Breakpoints ---------- */
 @media (max-width: 1020px) {
   .wisaa-steps-4, .wisaa-mode-grid, .wisaa-tracks-grid, .wisaa-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1096,13 +1179,30 @@ html[data-theme="dark"] .wisaa-ico--soft-sapphire-gold { background: rgba(29, 78
 @media (max-width: 900px) {
   .wisaa-split-2, .wisaa-grid-2, .wisaa-grid-3, .wisaa-diff-grid { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 768px), (pointer: coarse) {
-  .wisaa-btn, .wisaa-btn-primary, .wisaa-btn-secondary, .wisaa-btn-ghost, .wisaa-btn-dark, .wisaa-chip, .wisaa-nav-link, .wisaa-ai-fab.wisaa-ai-docked { min-block-size: 44px; min-inline-size: 44px; }
+@media (max-width: 1024px), (pointer: coarse) {
+  .wisaa-btn, .wisaa-btn-primary, .wisaa-btn-secondary, .wisaa-btn-ghost, .wisaa-btn-dark,
+  .wisaa-chip, .wisaa-nav-link, .wisaa-ai-fab.wisaa-ai-docked, .wisaa-icon-btn,
+  .wisaa-brand-link, body .wisaa-crumb, .wisaa-app-foot a, .ws-tab-btn, .wisaa-check,
+  details > summary, .wisaa-link-btn {
+    min-block-size: 44px !important;
+    min-inline-size: 44px;
+  }
+  details > summary, .wisaa-link-btn, body .wisaa-crumb, .wisaa-app-foot a, .wisaa-footer a { display: inline-flex; align-items: center; }
+  details > summary { inline-size: 100%; }
   .wisaa-footer a { min-block-size: 44px; padding-block: 4px; }
+  .wisaa-body .wisaa-input, .wisaa-body .wisaa-select, .wisaa-body .wisaa-textarea, .wisaa-body .wisaa-code-input,
+  .wisaa-input, .wisaa-select, .wisaa-textarea, .wisaa-code-input { font-size: max(16px, 1rem); }
+  :where(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-block-start: 84px;
+    scroll-margin-block-end: calc(132px + env(safe-area-inset-bottom, 0px));
+  }
+  body.wisaa-app .wisaa-main { padding-block-end: calc(8.5rem + env(safe-area-inset-bottom, 0px)); }
+  body.wisaa-app .wisaa-app-foot, body.wisaa-app .wisaa-footer { padding-block-end: calc(7.5rem + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 640px) {
   :root { --wisaa-mobile-bar-offset: 68px; }
   .wisaa-container { padding-inline: 14px; }
+  .wisaa-page-head { padding: 1rem; gap: 0.75rem; margin-block-end: 1rem; }
   .wisaa-grid--2, .wisaa-grid--3, .wisaa-grid--4, .wisaa-steps-4, .wisaa-mode-grid, .wisaa-tracks-grid { grid-template-columns: minmax(0, 1fr); }
   .wisaa-footer { padding-block: 1.75rem 5.5rem; }
   .wisaa-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem 1rem; margin-block-end: 1.15rem; }
@@ -1116,7 +1216,7 @@ html[data-theme="dark"] .wisaa-ico--soft-sapphire-gold { background: rgba(29, 78
   .wisaa-question-actions { flex-direction: column; align-items: stretch; }
   .wisaa-question-actions .wisaa-btn { inline-size: 100%; }
   .wisaa-ai-fab { inset-inline-end: 12px; padding: 0 14px; min-block-size: 44px; min-inline-size: 44px; }
-  .wisaa-ai-drawer { inset-inline: 12px; inline-size: auto; inset-block-end: calc(68px + env(safe-area-inset-bottom, 0px) + var(--wisaa-mobile-bar-offset)); max-block-size: calc(100vh - 150px); }
+  .wisaa-ai-drawer { inset-inline: 12px; inline-size: auto; inset-block-start: 64px; inset-block-end: auto; max-block-size: calc(100dvh - 76px - env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 480px) {
   .wisaa-container { padding-inline: 12px; }
@@ -1125,7 +1225,7 @@ html[data-theme="dark"] .wisaa-ico--soft-sapphire-gold { background: rgba(29, 78
   .wisaa-table th, .wisaa-table td { padding: 0.45rem 0.5rem; }
   .wisaa-bar { grid-template-columns: 1fr; }
   .wisaa-color-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wisaa-main { padding-block-end: 7.5rem; }
+  .wisaa-main { padding-block-end: calc(8.5rem + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 390px) {
   .wisaa-btn { padding-inline: 14px; font-size: 0.9rem; }
@@ -1174,6 +1274,7 @@ body[data-wisaa-page="hub"] .wh-ps-retry-row {
 }
 @media (max-width: 640px) {
   body[data-wisaa-page="hub"] .wh-header { padding: 14px 12px; gap: 10px; }
+  body[data-wisaa-page="hub"] .wh-header:has(#wh-prompt-studio) .wh-launch-tile--primary { display: none !important; }
   body[data-wisaa-page="hub"] .wh-header-top { gap: 8px; }
   body[data-wisaa-page="hub"] .wh-header-top h1 { font-size: 1.38rem; line-height: 1.28; margin-block-end: 0.25rem; }
   body[data-wisaa-page="hub"] .wh-header-top p { font-size: 0.86rem; line-height: 1.5; margin-block-end: 0.2rem; }
@@ -1206,10 +1307,13 @@ body[data-wisaa-page="hub"] .wh-ps-retry-row {
 }
 @media (max-height: 500px) {
   .wisaa-topbar, .wisaa-header { position: static; }
-  .wisaa-main { padding-block: 1rem 3rem; }
+  .wisaa-bnav { position: static !important; }
+  .wisaa-main { padding-block: 1rem 2rem; }
+  .wisaa-ai-drawer { inset-block-start: 8px !important; inset-block-end: 8px !important; max-block-size: calc(100dvh - 16px) !important; z-index: 80; }
+  .wisaa-ai-form { padding: 0.55rem 0.85rem; gap: 0.35rem; }
 }
 
-/* ---------- BiDi Isolation, Native Dialog Scroll Containment & Reduced Motion ---------- */
+/* ---------- BiDi Isolation, Native Dialog Scroll Containment, Forced Colors & Reduced Motion ---------- */
 .w-ltr-iso {
   direction: ltr;
   unicode-bidi: isolate;
@@ -1218,8 +1322,15 @@ body[data-wisaa-page="hub"] .wh-ps-retry-row {
 }
 
 :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2.5px solid var(--wisaa-teal, #1d4ed8);
+  outline: 2px solid var(--wisaa-teal, currentColor);
   outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
 }
 
 dialog:modal {
@@ -1232,10 +1343,11 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
 }
@@ -1295,5 +1407,23 @@ dialog::backdrop {
   .wisaa-print-doc thead { display: table-header-group; }
   .wisaa-print-doc tr { page-break-inside: avoid; }
   .wisaa-print-doc h2 { page-break-after: avoid; }
+  .wisaa-table-wrap { overflow: visible !important; }
+  .wisaa-table { inline-size: 100%; border-collapse: collapse; }
+  .wisaa-table th, .wisaa-table td { border: 1px solid #374151 !important; color: #000000 !important; }
+  .wisaa-actions-row, .wisaa-form-grid, .wisaa-details > summary { display: none !important; }
   a { color: #000000 !important; text-decoration: none !important; }
+}
+
+/* Post-grading rekey impact preview table polish */
+.wisaa-rekey-preview .wisaa-table th {
+  white-space: nowrap;
+  padding: 6px 8px;
+  font-size: 0.8rem;
+}
+.wisaa-rekey-preview .wisaa-table td {
+  padding: 6px 8px;
+  font-size: 0.82rem;
+}
+.wisaa-rekey-preview .wisaa-table td:not(:first-child) {
+  white-space: nowrap;
 }

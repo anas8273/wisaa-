@@ -1,3 +1,6 @@
+import {syntheticInterventionPayload} from './wisaa-synthetic-intervention-fixture.mjs';
+import {wisaaCurrentStatements} from './generate-review81-schema.mjs';
+import {syntheticLibraryProvenance, syntheticLibraryQuestion, syntheticVersionReview} from './wisaa-synthetic-library-fixture.mjs';
 // End-to-end Phase-2 verification suite against the real built Worker + Miniflare D1
 // (both canonical public81 worker and private review81 adapter).
 // Covers J02, J05, J07, J10, J11, J15, J16, J18, J19, J20, J22 + R2-17, R2-20, R2-21 + all 21 interactive learn types.
@@ -10,6 +13,7 @@ import {readZip} from '../cloudflare/published81/wisaa/zip.mjs';
 import {QUESTION_TYPE_SAMPLES} from '../cloudflare/published81/wisaa/question-samples.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
+const includePrivateAdapter = process.argv.includes('--include-private-adapter');
 const workerCode = await fs.readFile(path.join(root, '.sites-runtime/public81-draft-build/canonical-worker.js'), 'utf8');
 const origin = 'https://wisaa-complete.test';
 const hex = n => crypto.randomBytes(n).toString('hex');
@@ -19,7 +23,7 @@ const day = 86_400_000;
 let mf, db;
 function mkMf(extra = {}) {
   return new Miniflare({
-    modules: true, script: workerCode, compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'],
+    modules: [{type:'ESModule',path:'worker.js',contents:workerCode}], compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'],
     cf: false, telemetry: {enabled: false}, d1Databases: {DB: 'wisaa-complete-d1'}, d1Persist: false,
     outboundService: async () => new Response('no outbound', {status: 503}),
     serviceBindings: {ASSETS: async () => new Response('missing', {status: 404})},
@@ -36,6 +40,7 @@ async function migrate(database) {
   for (const f of ['public82-content.sql', 'plans-schema.sql', 'school-readiness.sql', 'school-portfolio.sql', 'wisaa/wisaa-schema.sql', 'wisaa/wisaa-schema-v2.sql', 'wisaa/wisaa-schema-v3.sql']) {
     await applySql(database, await fs.readFile(path.join(root, 'cloudflare/published81', f), 'utf8'));
   }
+  for (const sql of await wisaaCurrentStatements()) await database.prepare(sql).run();
 }
 
 async function req(p, {method = 'GET', data, session, cookie, headers = {}, clock} = {}) {
@@ -66,6 +71,14 @@ async function teacher(label, {email, grantAccess = true, accessExpiresAt} = {})
   return {id, email: mail, cookie: '__Host-nafs_teacher=' + token, csrf};
 }
 
+async function startStudent(code, identity) {
+  const started = await req(`/api/wisaa/assessments/join/${code}/start`, {method: 'POST', data: identity});
+  assert.equal(started.status, 200, JSON.stringify(started.body));
+  const cookie = started.headers.getSetCookie().find(c => c.startsWith(`__Secure-wisaa_exam_${code}=`))?.split(';')[0];
+  assert.ok(cookie, 'student start must issue a scoped session cookie');
+  return {...started, cookie};
+}
+
 const results = [];
 async function check(name, fn) {
   try { await fn(); results.push({name, ok: true}); console.log('PASS', name); }
@@ -91,8 +104,9 @@ try {
   await check('COM-01 community library: PII strip, nested search, publish moderation, independent copy, upstream diff, flag', async () => {
     const cr = await req('/api/wisaa/library', {method: 'POST', session: T1S, data: {
       kind: 'collection', title: 'حقيبة المعادلات', subject: 'الرياضيات', grade: 'ثالث متوسط',
+      provenance: syntheticLibraryProvenance,
       payload: {
-        items: [{title: 'ورقة حل معادلات خطوة واحدة'}],
+        items: [{title: 'ورقة حل معادلات خطوة واحدة', payload: {provenance: syntheticLibraryProvenance, questions: [syntheticLibraryQuestion]}}],
         students: [{name: 'سري جدًا', grade: 10}],
       },
     }});
@@ -109,7 +123,7 @@ try {
     const pub1 = await req(`/api/wisaa/library/${itemId}/publish`, {method: 'POST', session: T1S, data: {visibility: 'community'}});
     assert.equal(pub1.status, 200);
     assert.equal(pub1.body.item.reviewStatus, 'pending_review');
-    const pub2 = await req(`/api/wisaa/library/${itemId}/publish`, {method: 'POST', session: ADM, data: {visibility: 'community', reviewStatus: 'published'}});
+    const pub2 = await req(`/api/wisaa/library/${itemId}/publish`, {method: 'POST', session: ADM, data: {visibility: 'community', reviewStatus: 'published', review: syntheticVersionReview(pub1.body.item.version)}});
     assert.equal(pub2.status, 200);
     assert.equal(pub2.body.item.reviewStatus, 'published');
 
@@ -123,6 +137,11 @@ try {
 
     // Simulate upstream update on original & check upstream diff
     await db.prepare('UPDATE wisaa_library_items SET version=version+1, updated_at=? WHERE id=?').bind(Date.now() + 1000, itemId).run();
+    // A changed public revision is unavailable until that exact revision is reviewed again.
+    const staleDiff = await req(`/api/wisaa/library/${copyId}/upstream-diff`, {session: T2});
+    assert.equal(staleDiff.status, 200); assert.equal(staleDiff.body.sourceAccessible, false);
+    const reviewedUpdate = await req(`/api/wisaa/library/${itemId}/publish`, {method: 'POST', session: ADM, data: {visibility: 'community', reviewStatus: 'published', review: syntheticVersionReview(pub2.body.item.version + 1)}});
+    assert.equal(reviewedUpdate.status, 200);
     const diff = await req(`/api/wisaa/library/${copyId}/upstream-diff`, {session: T2});
     assert.equal(diff.status, 200);
     assert.equal(diff.body.hasUpdate, true);
@@ -216,8 +235,9 @@ try {
     const code = asm.body.assessment.shareCode;
     assert.ok(code && code.length >= 6);
 
-    // Public student join view leaks ZERO answer keys
-    const view = await req(`/api/wisaa/assessments/join/${code}`);
+    // The authorized student join view leaks ZERO answer keys.
+    const student = await startStudent(code, {studentName: 'سالم العتيبي'});
+    const view = await req(`/api/wisaa/assessments/join/${code}`, {cookie: student.cookie});
     assert.equal(view.status, 200);
     const viewStr = JSON.stringify(view.body);
     assert.ok(!viewStr.includes('answerKey') && !viewStr.includes('correctOption') && !viewStr.includes('6 × 7 = 42'), 'student share view leaked answer key or explanation');
@@ -227,7 +247,7 @@ try {
     const mcqItem = firstForm.items.find(i => i.type === 'mcq');
     const essayItem = firstForm.items.find(i => i.type === 'essay');
     const opt42 = mcqItem.options.find(o => o.text === '42');
-    const sub = await req(`/api/wisaa/assessments/join/${code}/submit`, {method: 'POST', data: {
+    const sub = await req(`/api/wisaa/assessments/join/${code}/submit`, {method: 'POST', cookie: student.cookie, data: {
       studentName: 'سالم العتيبي', formCode: firstForm.formCode,
       answers: {[mcqItem.questionId]: opt42.id, [essayItem.questionId]: 'الكسور تساعد في القياس والتقسيم.'},
     }});
@@ -239,12 +259,10 @@ try {
 
   // ---------- COM-04 Connected Action Engine (J15) ----------
   await check('COM-04 connected action engine: analysis -> linked plan + workbook DOCX (no keys) + report with locked computed section', async () => {
-    const bundle = await req('/api/wisaa/analytics/connect-intervention', {method: 'POST', session: T1S, data: {
-      sourceType: 'noor_import', sourceRef: 'imp-noor-20261201', title: 'تدخل مهارات الكسور', subject: 'الرياضيات', grade: 'ثالث متوسط',
-      cohortSummary: {counts: {enrolled: 25, graded: 23, absent: 2, unrecorded: 0, needsReview: 0}, stats: {mean: 14.5, median: 15, passCount: 18, passRatePercent: 78.3}},
-      supportStudents: [{name: 'أحمد علي', weaknessSkills: ['جمع الكسور غير المتشابهة']}, {name: 'سارة محمد', weaknessSkills: ['جمع الكسور غير المتشابهة', 'حل المعادلات']}],
-      excellenceStudents: [{name: 'عمر حسن'}],
-    }});
+    const sourcePayload = await syntheticInterventionPayload(db, T1S, {id: 'complete_remedial_1', title: 'تدخل مهارات الكسور', maxScore: 20, focusSkills: ['جمع الكسور غير المتشابهة', 'حل المعادلات'], students: [
+      {name: 'أحمد علي', score: 7}, {name: 'سارة محمد', score: 8}, {name: 'عمر حسن', score: 19},
+    ]});
+    const bundle = await req('/api/wisaa/analytics/connect-intervention', {method: 'POST', session: T1S, data: {...sourcePayload, subject: 'الرياضيات', grade: 'ثالث متوسط'}});
     assert.equal(bundle.status, 201);
     const planId = bundle.body.plan.id;
     const reportId = bundle.body.report.id;
@@ -277,8 +295,8 @@ try {
     assert.ok(pkg.body.excludedWithNotice.length >= 1);
     assert.equal(pkg.body.manifest.usesUndocumentedGraphApi, false);
 
-    // ZIP format download
-    const zRes = await req('/api/wisaa/forms/export-package?format=zip', {method: 'POST', data: {title: 'اختبار Forms', questions: sampleSubset}});
+    // ZIP format download (requires explicit teacherChoice for partial/converted subsets per FORM-01)
+    const zRes = await req('/api/wisaa/forms/export-package?format=zip', {method: 'POST', data: {title: 'اختبار Forms', questions: sampleSubset, teacherChoice: 'proceed_partial_acknowledge_loss'}});
     assert.equal(zRes.status, 200);
     const zFiles = await readZip(zRes.body);
     assert.ok(zFiles.has('wisaa-forms-quick-import.docx') && zFiles.has('wisaa-forms-manifest.json'));
@@ -291,7 +309,7 @@ try {
 
     // Save verified Forms URL
     const goodTpl = await req('/api/wisaa/forms/templates', {method: 'POST', session: T1S, data: {
-      title: 'قالب رياضيات معتمد', duplicateUrl: 'https://forms.office.com/Pages/ShareFormPage.aspx?id=ABC123', visibility: 'school', questionMap: pkg.body.questionMap,
+      title: 'قالب رياضيات معتمد', duplicateUrl: 'https://forms.office.com/Pages/ShareFormPage.aspx?id=ABC123&sharetoken=TEST_ONLY_FIXTURE', visibility: 'school', questionMap: pkg.body.questionMap,
     }});
     assert.equal(goodTpl.status, 201);
 
@@ -518,11 +536,11 @@ try {
 
     // R3-04: Non-admin community Forms template is pending_review (invisible globally), school template blocked in personal scope
     const badSchoolTpl = await req('/api/wisaa/forms/templates', {method: 'POST', session: T3, data: {
-      title: 'مدرسة من حساب شخصي', duplicateUrl: 'https://forms.office.com/Pages/ShareFormPage.aspx?id=X1', visibility: 'school', questionMap: [],
+      title: 'مدرسة من حساب شخصي', duplicateUrl: 'https://forms.office.com/Pages/ShareFormPage.aspx?id=X1&sharetoken=TEST_ONLY_FIXTURE', visibility: 'school', questionMap: [],
     }});
     assert.equal(badSchoolTpl.status, 403);
     const nonAdmComm = await req('/api/wisaa/forms/templates', {method: 'POST', session: T3, data: {
-      title: 'قالب مجتمعي غير مراجع', duplicateUrl: 'https://forms.office.com/Pages/ShareFormPage.aspx?id=X2', visibility: 'community', questionMap: [],
+      title: 'قالب مجتمعي غير مراجع', duplicateUrl: 'https://forms.office.com/Pages/ShareFormPage.aspx?id=X2&sharetoken=TEST_ONLY_FIXTURE', visibility: 'community', questionMap: [],
     }});
     assert.equal(nonAdmComm.status, 201);
     assert.equal(nonAdmComm.body.template.reviewStatus, 'pending_review');
@@ -582,16 +600,22 @@ try {
       questions: [{type: 'mcq', stem: '2+2؟', options: [{id: 'a', text: '4'}, {id: 'b', text: '5'}], answerKey: 'a'}],
     }});
     const rCode = restAsm.body.assessment.shareCode;
-    const rJoin = await req(`/api/wisaa/assessments/join/${rCode}`);
+    const restrictedStudent = await startStudent(rCode, {studentName: 'طالب مقيد'});
+    const rJoin = await req(`/api/wisaa/assessments/join/${rCode}`, {cookie: restrictedStudent.cookie});
     assert.equal(rJoin.status, 200);
     assert.equal(rJoin.body.forms, undefined, 'join endpoint must return only selectedForm, not all forms');
     const qId = rJoin.body.selectedForm.items[0].questionId;
-    const sub1 = await req(`/api/wisaa/assessments/join/${rCode}/submit`, {method: 'POST', data: {studentName: 'طالب مقيد', answers: {[qId]: 'a'}}});
+    const sub1 = await req(`/api/wisaa/assessments/join/${rCode}/submit`, {method: 'POST', cookie: restrictedStudent.cookie, data: {studentName: 'طالب مقيد', answers: {[qId]: 'a'}}});
     assert.equal(sub1.status, 201);
     assert.equal(sub1.body.earned, null, 'restricted exam must hide earned score');
     assert.equal(sub1.body.items[0].isCorrect, null, 'restricted exam must hide per-item isCorrect');
-    const sub2 = await req(`/api/wisaa/assessments/join/${rCode}/submit`, {method: 'POST', data: {studentName: 'طالب مقيد', answers: {[qId]: 'b'}}});
-    assert.equal(sub2.status, 409, 'restricted exam must reject duplicate submission for same student');
+    const sub2 = await req(`/api/wisaa/assessments/join/${rCode}/submit`, {method: 'POST', cookie: restrictedStudent.cookie, data: {studentName: 'طالب مقيد', answers: {[qId]: 'b'}}});
+    assert.equal(sub2.status, 201, 'a committed bound session returns its previous receipt');
+    assert.equal(sub2.body.replayed, true);
+    assert.equal(sub2.body.submissionId, sub1.body.submissionId, 'retry must not create a new attempt');
+    assert.equal(sub2.body.earned, null, 'replayed restricted receipt must keep the grade hidden');
+    const persisted = await db.prepare('SELECT COUNT(*) n, MAX(earned) earned FROM wisaa_assessment_submissions WHERE assessment_id=?').bind(restAsm.body.assessment.id).first();
+    assert.equal(persisted.n, 1); assert.equal(persisted.earned, 1, 'changed retry answer must not overwrite the original result');
 
     // R3-10: Offline-synced writing_draft is reachable via GET /api/wisaa/writing/drafts by authenticated teacher
     const offW = await req('/api/wisaa/offline/sync', {method: 'POST', session: T1, data: {items: [
@@ -611,16 +635,16 @@ try {
     assert.equal(ent0.body.entitlements.aiDailyLimit, 3);
   });
 
-  await check('R3-FIX-12 private-review adapter cryptographically binds Wisaa cookies to user_key & revokes on logout', async () => {
+  if (includePrivateAdapter) await check('R3-FIX-12 private-review adapter binds Wisaa cookies to user_key & revokes on logout', async () => {
     const privCode = await fs.readFile(path.join(root, 'dist/server/index.js'), 'utf8');
     const privMf = new Miniflare({
-      modules: true, script: privCode, compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'], cf: false, telemetry: {enabled: false},
+      modules: [{type:'ESModule',path:'private.js',contents:privCode}], compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'], cf: false, telemetry: {enabled: false},
       d1Databases: {DB: 'wisaa-priv-r3-12'}, d1Persist: false, outboundService: async () => new Response('', {status: 503}),
       serviceBindings: {ASSETS: async () => new Response('', {status: 404})}, bindings: {NAFS_REVIEW81_PRIVATE: '1'},
     });
     try {
       const pdb = await privMf.getD1Database('DB');
-      for (const mig of ['0000_public81_review_schema.sql', '0001_review81_plan_scopes.sql', '0002_review81_teacher_bank.sql', '0003_review81_teacher_activation.sql', '0004_review81_suggestions.sql', '0005_review81_teacher_stimuli.sql', '0006_review81_school_portfolio.sql', '0007_review81_wisaa_platform.sql', '0008_review81_wisaa_complete.sql', '0009_review81_wisaa_lifecycle.sql']) {
+      for (const mig of (await fs.readdir(path.join(root, 'drizzle'))).filter(name=>/^[0-9]{4}_.*[.]sql$/.test(name)).sort()) {
         await applySql(pdb, await fs.readFile(path.join(root, 'drizzle', mig), 'utf8'));
       }
       const pOrig = 'https://priv-r3.test';
@@ -665,6 +689,7 @@ try {
       await privMf.dispose();
     }
   });
+  else results.push({name: 'R3-FIX-12 private-review adapter', ok: null, skipped: true, reason: 'Canonical target excludes the separate private Sites adapter. Build that target and run with --include-private-adapter to execute this check.'});
 
   await check('COM-11 closed-loop /wisaa/exam + submissions list + manual rubric grading w/ audit + cohort intervention + L1/L2', async () => {
     // 1. /wisaa/exam page loads cleanly
@@ -712,10 +737,11 @@ try {
     const shareCode = mixed.body.assessment.shareCode;
 
     // 3. Student joins & submits via share code (wrong MCQ, written essay, right sq1 + written sq2)
-    const joined = await req(`/api/wisaa/assessments/join/${shareCode}`);
+    const student = await startStudent(shareCode, {studentName: 'سالم المتدرب', studentRef: '3A-14'});
+    const joined = await req(`/api/wisaa/assessments/join/${shareCode}`, {cookie: student.cookie});
     assert.equal(joined.status, 200);
     const subRes = await req(`/api/wisaa/assessments/join/${shareCode}/submit`, {
-      method: 'POST',
+      method: 'POST', cookie: student.cookie,
       data: {
         studentName: 'سالم المتدرب',
         studentRef: '3A-14',
@@ -775,8 +801,9 @@ try {
     assert.equal(gradeAuto.status, 422);
 
     // 6b. Omitted manual essay + omitted composite manual sub-question must stay pending (NEVER silently 0!)
+    const omittedStudent = await startStudent(shareCode, {studentName: 'خالد بدون إجابة مقالية'});
     const omittedSub = await req(`/api/wisaa/assessments/join/${shareCode}/submit`, {
-      method: 'POST',
+      method: 'POST', cookie: omittedStudent.cookie,
       data: {
         studentName: 'خالد بدون إجابة مقالية',
         formCode: joined.body.selectedForm.formCode,
@@ -828,10 +855,12 @@ try {
     });
     assert.equal(compOnly.status, 201);
     const compCode = compOnly.body.assessment.shareCode;
-    await req(`/api/wisaa/assessments/join/${compCode}/submit`, {
-      method: 'POST',
+    const compositeStudent = await startStudent(compCode, {studentName: 'طالب مركب'});
+    const compositeSubmission = await req(`/api/wisaa/assessments/join/${compCode}/submit`, {
+      method: 'POST', cookie: compositeStudent.cookie,
       data: {studentName: 'طالب مركب', answers: {rc_max_1: {a: 'o1', b: 'o1'}, rc_max_2: {a: 'o2', b: 'o2'}}},
     });
+    assert.equal(compositeSubmission.status, 201, JSON.stringify(compositeSubmission.body));
     const compSubs = await req(`/api/wisaa/assessments/${compOnly.body.assessment.id}/submissions`, {session: T4S});
     assert.equal(compSubs.status, 200);
     assert.equal(compSubs.body.assessment.maxPoints, 4, 'composite defaultMax must sum subQuestions (4), not parent item count (2)');
@@ -864,7 +893,7 @@ try {
     assert.equal(subs2.body.supportStudents.length, 1);
     assert.ok(subs2.body.supportStudents[0].weaknessSkills.includes('multiplication'));
     const bundle = await req('/api/wisaa/analytics/connect-intervention', {
-      method: 'POST', session: T4S, data: subs2.body.interventionPayload,
+      method: 'POST', session: T4S, data: {...subs2.body.interventionPayload, operationId: 'complete_graded_1'},
     });
     assert.equal(bundle.status, 201, JSON.stringify(bundle.body));
     assert.ok(bundle.body.plan.id && bundle.body.report.id);
@@ -872,18 +901,18 @@ try {
 
     // 9. L1: Admin republishing flagged library item resets flagsCount to 0
     const libItem = await req('/api/wisaa/library', {
-      method: 'POST', session: T1, data: {title: 'مورد لاختبار إعادة النشر', kind: 'form', payload: {description: 'نص نظيف'}},
+      method: 'POST', session: T1, data: {title: 'مورد لاختبار إعادة النشر', kind: 'form', provenance: syntheticLibraryProvenance, payload: {description: 'نص نظيف', questions: [syntheticLibraryQuestion]}},
     });
     assert.equal(libItem.status, 201);
     const libId = libItem.body.item.id;
     const reqPub = await req(`/api/wisaa/library/${libId}/publish`, {method: 'POST', session: T1, data: {visibility: 'community'}});
     assert.equal(reqPub.status, 200);
-    const admPub = await req(`/api/wisaa/library/${libId}/publish`, {method: 'POST', session: ADM, data: {visibility: 'community', reviewStatus: 'published'}});
+    const admPub = await req(`/api/wisaa/library/${libId}/publish`, {method: 'POST', session: ADM, data: {visibility: 'community', reviewStatus: 'published', review: syntheticVersionReview(reqPub.body.item.version)}});
     assert.equal(admPub.status, 200);
     const fl = await req(`/api/wisaa/library/${libId}/flag`, {method: 'POST', session: T4, data: {reason: 'بلاغ تجريبي للمراجعة'}});
     assert.equal(fl.status, 200);
     assert.equal(fl.body.item.flagsCount, 1);
-    const repub = await req(`/api/wisaa/library/${libId}/publish`, {method: 'POST', session: ADM, data: {visibility: 'community', reviewStatus: 'published'}});
+    const repub = await req(`/api/wisaa/library/${libId}/publish`, {method: 'POST', session: ADM, data: {visibility: 'community', reviewStatus: 'published', review: syntheticVersionReview(fl.body.item.version)}});
     assert.equal(repub.status, 200);
     assert.equal(repub.body.item.flagsCount, 0, 'L1: admin republishing must reset flags_count to 0');
 
@@ -903,6 +932,8 @@ try {
   await mf.dispose();
 }
 
-const passed = results.filter(r => r.ok).length;
-console.log(JSON.stringify({suite: 'wisaa-complete-phase2', total: results.length, passed, failed: results.length - passed}));
-if (passed !== results.length) process.exit(1);
+const passed = results.filter(r => r.ok === true).length;
+const skipped = results.filter(r => r.skipped);
+const failed = results.filter(r => r.ok === false).length;
+console.log(JSON.stringify({suite: 'wisaa-complete-phase2', target: includePrivateAdapter ? 'canonical-and-private-adapter' : 'canonical', total: results.length, executedCount: results.length - skipped.length, passed, failed, skippedCount: skipped.length, skipped}));
+if (failed) process.exit(1);

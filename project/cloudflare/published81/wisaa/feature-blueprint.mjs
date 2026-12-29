@@ -7,12 +7,15 @@ import blueprintJs from './blueprint-client.js?raw';
 import builderJs from './builder-client.js?raw';
 import {
   STAGES, GRADES, SUBJECTS, MODELS, UNITS as CATALOG_UNITS, gradeById, subjectById, fullItem, passageById, itemKind, normImgUrl, FORM_LABELS,
+  DEFAULT_SEMESTER_INDEX, ACTIVE_EDITION, SEMESTER_PROVEN, semesterInfo, semesterMatch,
+  preloadCatalogScope, preloadOffloadedPacksForIds,
 } from './catalog-lib.mjs';
 import {
   buildArabicDocx as fallbackBuildArabicDocx, buildExamSheetDocx, buildExamKeyDocx, normalizeSaudiPrintOpts, fetchLocalSvgAssets, DOCX_MIME,
 } from './docx-export.mjs';
 import {WISAA_MONO_PRINT_SVG, isEnglishQuestions} from './doc-math-qr.mjs';
 import {renderBlueprintPage, renderBuilderPage} from './blueprint-pages.mjs';
+import {fetchExamPrintAssets} from './exam-print-assets.mjs';
 
 const CSS = 'text/css; charset=utf-8';
 const JS = 'application/javascript; charset=utf-8';
@@ -118,6 +121,8 @@ export function computeBlueprintTable({units = [], totalQuestions = 20, totalMar
   const cleanUnits = (Array.isArray(units) ? units : [])
     .slice(0, 30)
     .map((u, idx) => ({
+      id: clip(u?.id || u?.unitId, 120) || `custom_unit_${idx + 1}`,
+      learningOutcomeId: clip(u?.learningOutcomeId, 120),
       title: clip(u?.title, 120) || `الوحدة ${AR(idx + 1)}`,
       periods: Math.max(0.5, Math.min(200, Number(u?.periods) || 0)),
     }))
@@ -196,6 +201,8 @@ export function computeBlueprintTable({units = [], totalQuestions = 20, totalMar
   }
 
   const rows = cleanUnits.map((u, i) => ({
+    id: u.id,
+    learningOutcomeId: u.learningOutcomeId,
     title: u.title,
     periods: u.periods,
     weightPct: weightTenths[i] / 10,
@@ -235,13 +242,17 @@ export function computeBlueprintTable({units = [], totalQuestions = 20, totalMar
 
 // ---------- Lazy Memoized Catalog Index (Non-Reassessment, Zero Key Exposure) ----------
 let CATALOG_INDEX = null;
+let CATALOG_INDEX_VERSION = -1;
 
 function isReassessmentRef(str) {
   return /reassess/i.test(String(str || ''));
 }
 
 function getCatalogIndex() {
-  if (CATALOG_INDEX) return CATALOG_INDEX;
+  const version = MODELS.reduce((sum, model) => sum + (model.offloadedV8 && model.contentLoaded ? 1 : 0), 0);
+  if (CATALOG_INDEX && CATALOG_INDEX_VERSION === version) return CATALOG_INDEX;
+  CATALOG_INDEX_VERSION = version;
+  FACETS_CACHE = null;
   const itemMeta = new Map();
   const unitItemSets = new Map();
   const unitModelCounts = new Map();
@@ -258,17 +269,21 @@ function getCatalogIndex() {
   for (const m of MODELS) {
     if (!m || m.source === 'reassessment' || isReassessmentRef(m.id)) continue;
     const validIds = [];
+    const modelUnits = new Set();
     for (const id of (Array.isArray(m.items) ? m.items : [])) {
       if (isReassessmentRef(id)) continue;
       const it = fullItem(id);
-      if (!it || !it.q || !Array.isArray(it.o) || it.o.length < 2) continue;
+      const indexedOnly = !it && m.offloadedV8 && !m.contentLoaded;
+      if (!indexedOnly && (!it || !it.q || !Array.isArray(it.o) || it.o.length < 2)) continue;
+      const unitId = it?.unitId || m.unitId, unitAr = it?.unitAr || m.unitAr;
+      modelUnits.add(unitId);
       validIds.push(id);
       if (!itemMeta.has(id)) {
         itemMeta.set(id, {
           id,
           modelId: m.id,
-          unitId: m.unitId,
-          unitAr: m.unitAr,
+          unitId,
+          unitAr,
           gradeId: m.gradeId,
           gradeAr: m.gradeAr,
           stage: m.stage,
@@ -276,10 +291,11 @@ function getCatalogIndex() {
           subjectAr: m.subjectAr,
           track: m.track || 'nafes',
           term: Number(m.term) || 1,
+          ...(m.offloadedV8 ? {offloadedV8:true, bankCourseKey:m.bankCourseKey, sourceVersion:m.sourceVersion, rightsStatus:m.rightsStatus} : {}),
         });
       }
-      if (!unitItemSets.has(m.unitId)) unitItemSets.set(m.unitId, new Set());
-      unitItemSets.get(m.unitId).add(id);
+      if (!unitItemSets.has(unitId)) unitItemSets.set(unitId, new Set());
+      unitItemSets.get(unitId).add(id);
 
       if (!gradeItemSets.has(m.gradeId)) gradeItemSets.set(m.gradeId, new Set());
       gradeItemSets.get(m.gradeId).add(id);
@@ -290,20 +306,22 @@ function getCatalogIndex() {
       if (!stageItemSets.has(m.stage)) stageItemSets.set(m.stage, new Set());
       stageItemSets.get(m.stage).add(id);
 
-      if (it.s) {
-        if (!unitSkills.has(m.unitId)) unitSkills.set(m.unitId, new Set());
-        unitSkills.get(m.unitId).add(it.s);
+      if (it?.s) {
+        if (!unitSkills.has(unitId)) unitSkills.set(unitId, new Set());
+        unitSkills.get(unitId).add(it.s);
       }
     }
     if (!validIds.length) continue;
     eligibleModels.push({...m, validIds});
-    unitModelCounts.set(m.unitId, (unitModelCounts.get(m.unitId) || 0) + 1);
+    for (const unitId of modelUnits) unitModelCounts.set(unitId, (unitModelCounts.get(unitId) || 0) + 1);
     gradeModelCounts.set(m.gradeId, (gradeModelCounts.get(m.gradeId) || 0) + 1);
     subjectModelCounts.set(m.subject, (subjectModelCounts.get(m.subject) || 0) + 1);
     stageModelCounts.set(m.stage, (stageModelCounts.get(m.stage) || 0) + 1);
     if (m.term) {
-      if (!unitTerms.has(m.unitId)) unitTerms.set(m.unitId, new Set());
-      unitTerms.get(m.unitId).add(Number(m.term));
+      for (const unitId of modelUnits) {
+        if (!unitTerms.has(unitId)) unitTerms.set(unitId, new Set());
+        unitTerms.get(unitId).add(Number(m.term));
+      }
     }
   }
 
@@ -327,8 +345,8 @@ function getCatalogIndex() {
 let FACETS_CACHE = null;
 
 export function buildBlueprintFacets() {
-  if (FACETS_CACHE) return FACETS_CACHE;
   const idx = getCatalogIndex();
+  if (FACETS_CACHE) return FACETS_CACHE;
   const stages = STAGES.map(s => ({
     id: s.id,
     ar: s.ar,
@@ -368,6 +386,7 @@ export function buildBlueprintFacets() {
       itemCount,
       skillsCount,
       terms,
+      ...(u.semester ? {semester:u.semester, edition:u.edition, bankCourseKey:u.bankCourseKey} : {}),
     };
   }).filter(u => u.itemCount > 0 && u.gradeId);
 
@@ -397,13 +416,16 @@ export function buildBlueprintFacets() {
     units,
     totalModels,
     totalItems,
-    bankNoteAr: `يغطي بنك وِساع حاليًا ${AR(totalModels)} نموذجًا و${AR(totalItems)} سؤالًا عبر جميع الصفوف الـ ١٢ ونظام المسارات ونافس (دون أسئلة إعادة القياس)، ويعمل مُنشئ جدول المواصفات لكافة الصفوف والمواد.`,
+    humanExpertApprovals:0,
+    completeCurriculumCoverage:false,
+    bankNoteAr: `يضم فهرس وِساع ${AR(totalModels)} نموذجًا و${AR(totalItems)} سؤالًا تدريبيًا. راجع توافق الصف والمادة والفصل والطبعة؛ هذه الأعداد لا تعني تغطية جميع دروس المناهج أو اعتماد مختص بشري.`,
   };
   return FACETS_CACHE;
 }
 
 function inferItemBloom(it) {
   if (!it) return 'understand';
+  if (BLOOM_KEYS.includes(it.bloom)) return it.bloom;
   const txt = `${it.s || ''} ${it.q || ''}`;
   if (/تحليل|استنتاج|تقييم|مقارن|لماذا|تفسير|برهن|دليل|تبرير|نقد|استدلال|السبب والنتيجة|أفضل|الأدق|يُستنتج|أنسب|inference|analy|evaluat|compar|\bwhy\b/i.test(txt)) {
     return 'analyze';
@@ -460,11 +482,21 @@ function pickIdsByBloom(ids, count, bloomSpec) {
 export function assembleBankItems(params = {}) {
   const idx = getCatalogIndex();
   const gradeId = clip(params.gradeId, 12).toLowerCase();
-  const subject = clip(params.subject, 24).toLowerCase();
+  const subject = clip(params.subjectId || params.subject, 24).toLowerCase();
   const track = clip(params.track, 24).toLowerCase() || 'all';
   const examType = clip(params.examType, 24).toLowerCase() || 'final';
   const stage = clip(params.stage, 24).toLowerCase();
-  const term = [1, 2, 3].includes(Number(params.term)) ? Number(params.term) : 0;
+  const semesterRequested = params.semester !== undefined && params.semester !== null && params.semester !== '' && Number(params.semester) !== 0;
+  const semester = [1, 2].includes(Number(params.semester)) ? Number(params.semester) : 0;
+  const invalidSemester = semesterRequested && !semester;
+  // Legacy term denotes a period, never proof of a semester. A caller supplying
+  // an explicit semester must supply period separately if both are intended.
+  const rawPeriod = params.period ?? (semesterRequested ? 0 : params.term);
+  const term = [1, 2, 3].includes(Number(rawPeriod)) ? Number(rawPeriod) : 0;
+  const rawEdition = clip(params.edition || params.activeEdition, 24).replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const edition = rawEdition || ACTIVE_EDITION;
+  const proofIndex = {...DEFAULT_SEMESTER_INDEX, activeEdition: edition};
+  const requireProof = semesterRequested || Boolean(rawEdition);
   const requestedCount = Math.max(1, Math.min(60, Math.round(Number(params.count) || 20)));
   const forms = Math.max(1, Math.min(4, Math.round(Number(params.forms) || 1)));
 
@@ -475,12 +507,21 @@ export function assembleBankItems(params = {}) {
 
   const rawQuotas = Array.isArray(params.unitQuotas) ? params.unitQuotas : [];
   const quotaByKey = new Map();
+  const marksByKey = new Map();
   const normKey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
   for (const q of rawQuotas.slice(0, 40)) {
     const cnt = Math.max(0, Math.min(60, Math.round(Number(q?.questions ?? q?.count ?? 0))));
-    if (cnt <= 0) continue;
-    if (q?.unitId) quotaByKey.set('id:' + clip(q.unitId, 48), cnt);
-    if (q?.title) quotaByKey.set('t:' + normKey(clip(q.title, 120)), cnt);
+    const mrk = Number(q?.marks);
+    const validMrk = Number.isFinite(mrk) && mrk > 0 && mrk <= 1000 ? Math.round(mrk * 100) / 100 : 0;
+    if (cnt <= 0 && !validMrk) continue;
+    if (q?.unitId) {
+      if (cnt > 0) quotaByKey.set('id:' + clip(q.unitId, 48), cnt);
+      if (validMrk > 0) marksByKey.set('id:' + clip(q.unitId, 48), validMrk);
+    }
+    if (q?.title) {
+      if (cnt > 0) quotaByKey.set('t:' + normKey(clip(q.title, 120)), cnt);
+      if (validMrk > 0) marksByKey.set('t:' + normKey(clip(q.title, 120)), validMrk);
+    }
   }
   const bloomSpec = params.bloom && typeof params.bloom === 'object' ? {
     remember: Math.max(0, Math.min(100, Math.round(Number(params.bloom.remember) || 0))),
@@ -494,25 +535,48 @@ export function assembleBankItems(params = {}) {
     : new Set();
 
   const matchingModels = idx.eligibleModels.filter(m =>
+    !invalidSemester &&
     (!gradeId || m.gradeId === gradeId) &&
     (!stage || gradeId || m.stage === stage) &&
     (!subject || m.subject === subject) &&
     (!track || track === 'all' || m.track === track) &&
+    (!params.examType || params.examType === 'all' || m.examType === examType) &&
+    (!m.offloadedV8 || !term) &&
     (!term || m.term === term) &&
-    (!unitSet || unitSet.has(m.unitId))
+    (!unitSet || unitSet.has(m.unitId) || m.validIds.some(id => unitSet.has(idx.itemMeta.get(id)?.unitId)))
   );
 
   // Deduplicate candidate items while grouping by unit for balanced coverage.
   const seen = new Set();
   const byUnit = new Map();
+  const candidateMeta = new Map();
+  const proofById = new Map();
+  let unverifiedCandidatesCount = 0;
   for (const m of matchingModels) {
     for (const id of m.validIds) {
       if (seen.has(id) || excludeIds.has(id)) continue;
-      seen.add(id);
+      const item = fullItem(id);
+      if (!item) continue; // Metadata-only inventory is never an assembled question.
       const meta = idx.itemMeta.get(id);
       if (!meta) continue;
-      if (!byUnit.has(meta.unitId)) byUnit.set(meta.unitId, {unitId: meta.unitId, unitAr: meta.unitAr, ids: []});
-      byUnit.get(meta.unitId).ids.push(id);
+      if (unitSet && !unitSet.has(m.unitId) && !unitSet.has(meta.unitId)) continue;
+      const info = semesterInfo(m, id, proofIndex, item);
+      const proven = info.status === SEMESTER_PROVEN && String(info.edition) === String(edition);
+      if (requireProof && (!proven || (semester && semesterMatch(info, semester) !== 'match'))) {
+        if (!proven) unverifiedCandidatesCount++;
+        continue;
+      }
+      seen.add(id);
+      // A cold facets page can select the source's semester-wide unit. Preserve
+      // that explicit quota while the loaded item still retains its fine unit.
+      const aggregate = unitSet?.has(m.unitId) || quotaByKey.has('id:' + m.unitId) || quotaByKey.has('t:' + normKey(m.unitAr));
+      const selectedUnitId = aggregate ? m.unitId : meta.unitId, selectedUnitAr = aggregate ? m.unitAr : meta.unitAr;
+      const matchingMeta = {...meta, modelId: m.id, unitId:selectedUnitId, unitAr:selectedUnitAr,
+        gradeId: m.gradeId, gradeAr: m.gradeAr, subject: m.subject, subjectAr: m.subjectAr, stage: m.stage};
+      candidateMeta.set(id, matchingMeta);
+      proofById.set(id, info);
+      if (!byUnit.has(selectedUnitId)) byUnit.set(selectedUnitId, {unitId:selectedUnitId, unitAr:selectedUnitAr, ids:[]});
+      byUnit.get(selectedUnitId).ids.push(id);
     }
   }
 
@@ -521,7 +585,7 @@ export function assembleBankItems(params = {}) {
 
   const seedInput = params.seed !== undefined && params.seed !== null && String(params.seed).trim() !== ''
     ? String(params.seed).trim().slice(0, 64)
-    : `${gradeId}|${subject}|${track}|${examType}|${unitIds.join(',')}|${requestedCount}`;
+    : `${gradeId}|${subject}|${track}|${examType}|${semester}|${edition}|${unitIds.join(',')}|${requestedCount}`;
   const numericSeed = hash32(seedInput);
   const rand = mulberry32(numericSeed);
 
@@ -532,7 +596,8 @@ export function assembleBankItems(params = {}) {
   const title = clip(params.title, 140) || defaultTitle;
 
   if (availableCount === 0) {
-    const gapAr = gradeObj || subjObj
+    const gapAr = invalidSemester ? 'الفصل المطلوب غير مدعوم؛ اختر فصلًا دراسيًا موثقًا دون تغيير النطاق تلقائيًا.' : requireProof
+      ? `لا تتوفر أسئلة موثقة للفصل والطبعة والوحدات المطلوبة (العجز ${AR(requestedCount)}). لم يُوسّع النطاق؛ أضف مادة مرجعية أو غيّر الاختيار صراحة.` : gradeObj || subjObj
       ? `لا تتوفر أسئلة جاهزة في البنك حاليًا لـ ${[subjObj?.ar, gradeObj?.ar].filter(Boolean).join(' — ')} ضمن هذا المصدر. جرّب اختيار «جميع الأسئلة المتاحة في البنك» أو مادة أخرى للصف، أو أنشئ اختبارك المخصص عبر معالج الإنشاء.`
       : 'لا توجد أسئلة مطابقة للفلاتر المحددة؛ عدّل اختيار الصف أو المادة أو الوحدات.';
     return {
@@ -545,6 +610,13 @@ export function assembleBankItems(params = {}) {
       subjectAr: subjObj?.ar || '',
       examType,
       term,
+      semester: semester || null,
+      edition,
+      scope: {gradeId, subject, semester: semester || null, edition, unitIds, period: term || null},
+      coverageGapStatus: 'OPEN',
+      coverageSufficient: false,
+      semesterUnverified: requireProof,
+      unverifiedCandidatesCount,
       matchedCount: 0,
       requestedCount,
       deficit: requestedCount,
@@ -672,7 +744,7 @@ export function assembleBankItems(params = {}) {
 
   for (const id of orderedIds) {
     const it = fullItem(id);
-    const meta = idx.itemMeta.get(id);
+    const meta = candidateMeta.get(id);
     if (!it || !meta) continue;
     const bLvl = inferItemBloom(it);
     bloomSummary[bLvl] += 1;
@@ -682,10 +754,17 @@ export function assembleBankItems(params = {}) {
       o: it.o.slice(),
       s: it.s || '',
       bloom: bLvl,
+      ...(it.difficulty ? {difficulty:it.difficulty} : {}),
+      ...(it.lessonId ? {lessonId:it.lessonId, lessonAr:it.lessonAr || ''} : {}),
+      ...(meta.offloadedV8 ? {humanExpertVerified:false, needsHumanSmeSignoff:true, bankCourseKey:meta.bankCourseKey, sourceVersion:meta.sourceVersion} : {}),
       kind: itemKind(it),
       unitId: meta.unitId,
       unitAr: meta.unitAr,
       modelId: meta.modelId,
+      semester: proofById.get(id)?.semester ?? null,
+      semesterStatus: proofById.get(id)?.status || 'unknown',
+      edition: proofById.get(id)?.edition || null,
+      curriculumRef: proofById.get(id)?.reference || null,
     };
     if (it.p) {
       pub.p = it.p;
@@ -706,6 +785,22 @@ export function assembleBankItems(params = {}) {
     unitCounts.set(meta.unitId, uEntry);
   }
 
+  if (marksByKey.size) {
+    const byUnitItems = new Map();
+    for (const it of items) {
+      if (!byUnitItems.has(it.unitId)) byUnitItems.set(it.unitId, []);
+      byUnitItems.get(it.unitId).push(it);
+    }
+    for (const [uId, list] of byUnitItems.entries()) {
+      const targetM = marksByKey.get('id:' + uId) ?? marksByKey.get('t:' + normKey(list[0]?.unitAr)) ?? 0;
+      if (targetM <= 0 || !list.length) continue;
+      const steps = hamiltonAllocate(list.map(() => 1), Math.round(targetM * 100));
+      list.forEach((it, idx) => { it.points = Math.round(steps[idx]) / 100; });
+      const uEntry = unitCounts.get(uId);
+      if (uEntry) { uEntry.targetMarks = targetM; uEntry.assignedMarks = Math.round(list.reduce((s, it) => s + (Number(it.points) || 0), 0) * 100) / 100; }
+    }
+  }
+
   const skillsSummary = [...skillCounts.entries()]
     .map(([skill, count]) => ({skill, count}))
     .sort((a, b) => b.count - a.count || a.skill.localeCompare(b.skill, 'ar'));
@@ -717,7 +812,7 @@ export function assembleBankItems(params = {}) {
     ? `المتاح في البنك للنطاق المختار هو ${AR(availableCount)} سؤالًا فقط من أصل ${AR(requestedCount)} مطلوبًا (نقص ${AR(requestedCount - availableCount)}). لم يُضَف أي سؤال وهمي — يمكنك توسيع الوحدات أو إكمال النقص من معالج الإنشاء.`
     : null;
 
-  const firstMeta = items.length ? idx.itemMeta.get(items[0].id) : null;
+  const firstMeta = items.length ? candidateMeta.get(items[0].id) : null;
   const resolvedGradeId = gradeId || firstMeta?.gradeId || '';
   const resolvedGradeObj = resolvedGradeId ? gradeById(resolvedGradeId) : null;
   const resolvedSubject = subject || firstMeta?.subject || '';
@@ -733,12 +828,20 @@ export function assembleBankItems(params = {}) {
     subjectAr: resolvedSubjObj?.ar || firstMeta?.subjectAr || '',
     examType,
     term: term || firstMeta?.term || 0,
+    semester: semester || null,
+    edition,
+    scope: {gradeId: resolvedGradeId, subject: resolvedSubject, semester: semester || null, edition, unitIds, period: term || null},
+    coverageGapStatus: items.length < requestedCount ? 'PARTIAL' : (items.every(it => it.semesterStatus === SEMESTER_PROVEN && String(it.edition) === String(edition)) ? 'PROVEN_COMPLETE' : 'UNVERIFIED'),
+    coverageSufficient: items.length === requestedCount && items.every(it => it.semesterStatus === SEMESTER_PROVEN && String(it.edition) === String(edition)),
+    semesterUnverified: items.some(it => it.semesterStatus !== SEMESTER_PROVEN || String(it.edition) !== String(edition)),
+    unverifiedCandidatesCount,
     matchedCount: items.length,
     requestedCount,
     deficit: Math.max(0, requestedCount - items.length),
     assembledCount: items.length,
     availableCount,
     forms,
+    ...(forms > 1 ? {formsRelation: 'shuffled_copy', formsEquivalenceNoteAr: 'النماذج الإضافية هنا نسخ تبديل ترتيب للأسئلة والخيارات نفسها وليست تكافؤًا مقاسًا بأسئلة مستقلة.'} : {}),
     seed: numericSeed,
     gapAr,
     selectedIds: items.map(it => it.id),
@@ -748,6 +851,7 @@ export function assembleBankItems(params = {}) {
     unitsSummary,
     bloomSummary,
     ...(hasExplicitQuotas ? {quotasApplied: true} : {}),
+    ...(marksByKey.size ? {unitMarksApplied: true} : {}),
     ...(bloomSpec ? {bloomSpec} : {}),
   };
 }
@@ -971,11 +1075,20 @@ function extractBpPrintOpts(body, firstQ) {
   });
 }
 
+function applyItemPointsToForms(forms, rawMap) {
+  if (!rawMap || typeof rawMap !== 'object') return;
+  for (const f of forms) for (const q of f.questions || []) {
+    const p = Number(rawMap[q.id]);
+    if (Number.isFinite(p) && p > 0 && p <= 1000) q.points = Math.round(p * 100) / 100;
+  }
+}
+
 async function sheetDocxBytes(body, helpers, request, env) {
   const {ids, forms: allForms} = buildAssembledForms(body.itemIds, body.forms, body.seed, {withKeys: false});
   if (!ids.length) {
     throw new helpers.WisaaError(422, 'invalid_item_ids', 'اختر سؤالًا واحدًا على الأقل من بنك وِساع قبل التصدير.');
   }
+  applyItemPointsToForms(allForms, body.itemPoints);
   const variant = parseBpVariant(body.variant, allForms.length);
   const forms = variant !== null ? [allForms[variant]] : allForms;
   const title = clip(body.title, 140) || 'اختبار مُجمّع من بنك وِساع';
@@ -986,7 +1099,9 @@ async function sheetDocxBytes(body, helpers, request, env) {
   const metaLine = subtitle || [firstQ?.gradeAr, firstQ?.subjectAr].filter(Boolean).join(' · ') || 'بنك أسئلة وِساع';
   const bpOpts = extractBpPrintOpts(body, firstQ);
   const svgByPath = await fetchLocalSvgAssets(forms, request, env);
+  const printAssets = await fetchExamPrintAssets(bpOpts, request, env);
   return buildExamSheetDocx({
+    ...printAssets,
     title,
     metaLine,
     modelId: `asm-${String(body.seed || ids.length).slice(0, 12)}`,
@@ -1003,11 +1118,12 @@ async function sheetDocxBytes(body, helpers, request, env) {
   });
 }
 
-function keyDocxBytes(body, helpers) {
+async function keyDocxBytes(body, helpers, request, env) {
   const {ids, forms: allForms} = buildAssembledForms(body.itemIds, body.forms, body.seed, {withKeys: true});
   if (!ids.length) {
     throw new helpers.WisaaError(422, 'invalid_item_ids', 'اختر سؤالًا واحدًا على الأقل من بنك وِساع قبل تصدير مفتاح الإجابة.');
   }
+  applyItemPointsToForms(allForms, body.itemPoints);
   const variant = parseBpVariant(body.variant, allForms.length);
   const forms = variant !== null ? [allForms[variant]] : allForms;
   const title = clip(body.title, 140) || 'اختبار مُجمّع من بنك وِساع';
@@ -1022,7 +1138,10 @@ function keyDocxBytes(body, helpers) {
   const originLabel = trackSet.size === 1 && trackSet.has('nafes')
     ? 'بنك نافس التدريبي داخل وِساع'
     : 'بنك وِساع التدريبي الأصلي (متعدد المسارات)';
+  const svgByPath = await fetchLocalSvgAssets(forms, request, env);
+  const printAssets = await fetchExamPrintAssets(bpOpts, request, env);
   return buildExamKeyDocx({
+    ...printAssets,
     title,
     metaLine,
     modelId: `asm-${String(body.seed || ids.length).slice(0, 12)}`,
@@ -1032,12 +1151,66 @@ function keyDocxBytes(body, helpers) {
       total: totalMarks, variant,
       isLtr: isEnglishQuestions(forms[0]?.questions),
     },
+    svgByPath,
     contentStatus: 'مفتاح إجابة مُجمّع من بنك وِساع — يُراجَع قبل الاعتماد',
     templateOrigin: originLabel,
     approvalStatus: 'ليس اختبارًا رسميًا',
     footerNote: 'مفتاح إجابة خاص بالمعلم — أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي',
     brandLogoSvg: WISAA_MONO_PRINT_SVG,
   });
+}
+
+function resolveItemCurriculumFields(it, meta) {
+  const cm = it?.curriculumMeta && typeof it.curriculumMeta === 'object' ? it.curriculumMeta : null;
+  const lessonAr = clip(it?.lessonAr || cm?.lessonAr || meta?.lessonAr || '', 160);
+  const lessonId = clip(it?.lessonId || cm?.lessonId || meta?.lessonId || (lessonAr ? 'lsn_' + hash32(lessonAr).toString(36) : ''), 80);
+  const unitAr = clip(it?.unitAr || cm?.unitAr || meta?.unitAr || lessonAr || '', 160);
+  const unitId = clip(it?.unitId || cm?.unitId || meta?.unitId || (unitAr ? 'unt_' + hash32(unitAr).toString(36) : ''), 80);
+  const outcomeAr = clip(it?.outcomeAr || cm?.outcomeAr || meta?.outcomeAr || '', 240);
+  return {lessonId, lessonAr, unitId, unitAr, outcomeAr};
+}
+
+export function buildTraceableBlueprintFromItems(rawItems, {groupBy = 'lesson', defaultPoints = 1} = {}) {
+  const idx = getCatalogIndex();
+  const list = Array.isArray(rawItems) ? rawItems : [];
+  const itemTrace = [];
+  const groups = new Map();
+  const totals = {remember: 0, understand: 0, apply: 0, analyze: 0, questions: 0, marks: 0, weightPct: 100};
+  for (let i = 0; i < list.length; i++) {
+    const raw = list[i];
+    const id = typeof raw === 'string' ? clip(raw, 120) : clip(raw?.id || raw?.questionId, 120);
+    const catIt = id ? fullItem(id) : null;
+    const catMeta = id ? idx.itemMeta.get(id) : null;
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const mergedIt = catIt ? {...catIt, ...src} : src;
+    const cf = resolveItemCurriculumFields(mergedIt, catMeta);
+    const bLvl = inferItemBloom(mergedIt);
+    const pts = Math.round(((Number(src.points) > 0 ? Number(src.points) : Number(defaultPoints) || 1) + Number.EPSILON) * 100) / 100;
+    const grpUseLesson = groupBy === 'lesson' && cf.lessonAr;
+    const gKey = grpUseLesson ? `l:${cf.lessonId || cf.lessonAr}` : `u:${cf.unitId || cf.unitAr || cf.lessonId || cf.lessonAr || 'unassigned'}`;
+    const gTitle = grpUseLesson ? cf.lessonAr : (cf.unitAr || cf.lessonAr || 'غير مصنف');
+    let g = groups.get(gKey);
+    if (!g) {
+      g = {unitId: cf.unitId || '', unitAr: cf.unitAr || '', lessonId: grpUseLesson ? cf.lessonId : '', lessonAr: grpUseLesson ? cf.lessonAr : '', title: gTitle, remember: 0, understand: 0, apply: 0, analyze: 0, questions: 0, marks: 0, itemIds: []};
+      groups.set(gKey, g);
+    }
+    g[bLvl] += 1;
+    g.questions += 1;
+    g.marks = Math.round((g.marks + pts + Number.EPSILON) * 100) / 100;
+    g.itemIds.push(id || `q_${i + 1}`);
+    totals[bLvl] += 1;
+    totals.questions += 1;
+    totals.marks = Math.round((totals.marks + pts + Number.EPSILON) * 100) / 100;
+    itemTrace.push({slot: i + 1, id: id || `q_${i + 1}`, lessonId: cf.lessonId, lessonAr: cf.lessonAr, unitId: cf.unitId, unitAr: cf.unitAr, skill: clip(mergedIt.s || mergedIt.skillId || '', 160), bloom: bLvl, points: pts});
+  }
+  const rows = [...groups.values()];
+  const weightTenths = hamiltonAllocate(rows.map(r => r.marks), 1000);
+  rows.forEach((r, i) => { r.weightPct = weightTenths[i] / 10; });
+  return {
+    ok: rows.length > 0, groupBy, rows, totals, itemTrace,
+    marksSumExact: Math.abs(rows.reduce((s, r) => s + r.marks, 0) - totals.marks) < 1e-6,
+    questionsSumExact: rows.reduce((s, r) => s + r.questions, 0) === totals.questions,
+  };
 }
 
 // ---------- Page Router ----------
@@ -1058,7 +1231,8 @@ export async function handleApi(request, env, ctx, helpers) {
   const docxMime = helpers.DOCX || DOCX_MIME;
 
   if (path === '/api/wisaa/blueprint/facets' && method === 'GET') {
-    return jsonRes(buildBlueprintFacets(), 200, {'Cache-Control': 'public, max-age=300'});
+    await preloadCatalogScope(env, Object.fromEntries(url.searchParams));
+    return jsonRes(buildBlueprintFacets(), 200, {'Cache-Control': 'no-store'});
   }
 
   if (path === '/api/wisaa/blueprint/export.docx' && method === 'POST') {
@@ -1068,15 +1242,29 @@ export async function handleApi(request, env, ctx, helpers) {
     return binaryRes(bytes, docxMime, 'wisaa-table-of-specs.docx');
   }
 
+  if (path === '/api/wisaa/blueprint/traceable' && method === 'POST') {
+    sameOrigin(request, url, WisaaError);
+    const body = await readJson(request, 64 * 1024);
+    const ids = (Array.isArray(body?.items) ? body.items : (Array.isArray(body?.itemIds) ? body.itemIds : []))
+      .map(x => (typeof x === 'string' ? x : x?.id)).filter(Boolean);
+    if (ids.length) await preloadOffloadedPacksForIds(env, ids);
+    return jsonRes(buildTraceableBlueprintFromItems(body?.items || body?.itemIds || [], {
+      groupBy: body?.groupBy === 'unit' ? 'unit' : 'lesson',
+      defaultPoints: Number(body?.defaultPoints) || 1,
+    }), 200, {'Cache-Control': 'no-store'});
+  }
+
   if (path === '/api/wisaa/builder/assemble' && method === 'POST') {
     sameOrigin(request, url, WisaaError);
     const body = await readJson(request, 16 * 1024);
+    await preloadCatalogScope(env, body);
     return jsonRes(assembleBankItems(body), 200, {'Cache-Control': 'no-store'});
   }
 
   if (path === '/api/wisaa/builder/sheet.docx' && method === 'POST') {
     sameOrigin(request, url, WisaaError);
     const body = await readJson(request, 320 * 1024);
+    await preloadOffloadedPacksForIds(env, body.itemIds || []);
     const bytes = await sheetDocxBytes(body, helpers, request, env);
     return binaryRes(bytes, docxMime, 'wisaa-assembled-sheet.docx');
   }
@@ -1085,7 +1273,8 @@ export async function handleApi(request, env, ctx, helpers) {
     sameOrigin(request, url, WisaaError);
     await requireTeacherRead(helpers, 'مفتاح الإجابة');
     const body = await readJson(request, 320 * 1024);
-    const bytes = await keyDocxBytes(body, helpers);
+    await preloadOffloadedPacksForIds(env, body.itemIds || []);
+    const bytes = await keyDocxBytes(body, helpers, request, env);
     return binaryRes(bytes, docxMime, 'wisaa-assembled-answer-key.docx');
   }
 
@@ -1094,6 +1283,7 @@ export async function handleApi(request, env, ctx, helpers) {
     await requireTeacherRead(helpers, 'مفاتيح الإجابات');
     const body = await readJson(request, 32 * 1024);
     const rawIds = Array.isArray(body?.itemIds) ? body.itemIds : [];
+    await preloadOffloadedPacksForIds(env, rawIds.slice(0, 120));
     const idx = getCatalogIndex();
     const keys = {};
     const seen = new Set();
@@ -1120,6 +1310,7 @@ export async function handleApi(request, env, ctx, helpers) {
   if (path === '/api/wisaa/builder/save-assessment' && method === 'POST') {
     const actor = await requireTeacherWrite(helpers, 'حفظ الاختبار برابط طلاب');
     const body = await readJson(request, 32 * 1024);
+    await preloadOffloadedPacksForIds(env, body.itemIds || []);
     const idx = getCatalogIndex();
     const {ids} = buildAssembledForms(body.itemIds, 1, body.seed, {withKeys: false});
     if (!ids.length) {
@@ -1129,6 +1320,7 @@ export async function handleApi(request, env, ctx, helpers) {
     const rawMarks = Number(body.totalMarks);
     const totalMarks = Number.isFinite(rawMarks) && rawMarks >= 1 && rawMarks <= 200 ? rawMarks : ids.length;
     const perItemPts = Math.max(0.25, Math.round((totalMarks / ids.length) * 100) / 100);
+    const itemPtsMap = body.itemPoints && typeof body.itemPoints === 'object' ? body.itemPoints : {};
     const durationMinutes = Math.max(5, Math.min(240, Math.round(Number(body.durationMinutes) || 30)));
     const title = clip(body.title, 160) || 'اختبار مُجمّع من بنك وِساع';
     const gradeObj = body.gradeId ? gradeById(clip(body.gradeId, 12)) : null;
@@ -1142,6 +1334,8 @@ export async function handleApi(request, env, ctx, helpers) {
       const itemTrack = meta?.track || 'general-ed';
       tracksFound.add(itemTrack);
       const ps = it.p ? passageById(it.p) : null;
+      const customPt = Number(itemPtsMap[id]);
+      const pts = Number.isFinite(customPt) && customPt > 0 && customPt <= 1000 ? Math.round(customPt * 100) / 100 : perItemPts;
       return {
         id: 'cat_' + id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 60),
         type: 'mcq',
@@ -1154,10 +1348,16 @@ export async function handleApi(request, env, ctx, helpers) {
         trackId: itemTrack,
         skillId: it.s || meta?.unitAr || 'عام',
         skills: it.s ? [it.s] : [],
-        points: perItemPts,
+        points: pts,
         sourceType: 'reviewed_practice',
         sourceRef: 'catalog:' + id,
         reviewStatus: 'reviewed',
+        ...(meta?.offloadedV8 ? {catalogItemId:id, modelId:meta.modelId, gradeId:meta.gradeId,
+          humanExpertVerified:false, isOfficialExam:false, needsHumanSmeSignoff:true,
+          bankCourseKey:meta.bankCourseKey, sourceVersion:meta.sourceVersion, rightsStatus:meta.rightsStatus,
+          sourceReviewState:'internal_checks_only', unitId:it.unitId, lessonId:it.lessonId,
+          difficulty:it.difficulty, bloom:it.bloom, semester:it.curriculumMeta?.semester,
+          edition:it.curriculumMeta?.edition, curriculumRef:it.curriculumMeta?.reference} : {}),
         ...(ps ? {passage: (ps.title ? ps.title + '\n' : '') + ps.text} : {}),
         ...(it.img ? {media: {type: 'image', src: normImgUrl(it.img), alt: it.alt || 'شكل توضيحي'}} : {}),
         ...(it.o.some(o => FIXED_ORDER.test(o)) ? {shuffleOptions: false} : {}),

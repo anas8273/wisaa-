@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- Tilted classic door key -->
+    <g transform="rotate(-42 60 60)">
+      <!-- Key bow (handle) -->
+      <circle cx="88" cy="60" r="21" fill="#FFFFFF"/>
+      <circle cx="93" cy="60" r="7" fill="#E5E7EB"/>
+      <!-- Key shaft & notched teeth -->
+      <path d="M68 54 L16 54 L12 60 L16 66 L26 66 L26 76 L35 76 L35 68 L43 68 L43 75 L52 75 L52 66 L68 66" fill="#FFFFFF"/>
+      <line x1="20" y1="60" x2="64" y2="60" stroke-width="1.8"/>
+    </g>
+</svg>

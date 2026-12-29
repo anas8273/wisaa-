@@ -6,8 +6,9 @@
 //   'composite'     — sum of independently graded sub-questions (each sub-result keeps its own gradingMode).
 
 import { normalizeArabicDigits } from './analytics-engine.mjs';
+import {parseQuestionNumber, normalizeQuestionDigits, inspectQuestionRubric} from './question-plan.mjs';
 import {
-  OPTION_TYPES, MAP_TYPES, SEQUENCE_TYPES, COMPOSITE_TYPES, NUMERIC_TYPES, TEXT_TYPES,
+  optionKeyIndex, OPTION_TYPES, MAP_TYPES, SEQUENCE_TYPES, COMPOSITE_TYPES, NUMERIC_TYPES, TEXT_TYPES,
   MANUAL_RUBRIC_TYPES, TEACHER_CHECK_TYPES, PATH_TYPES,
 } from './content-engine.mjs';
 
@@ -15,7 +16,7 @@ const round2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 function isEmptyResponse(response) {
-  if (response === undefined || response === null || response === '') return true;
+  if (response === undefined || response === null || (typeof response === 'string' && !response.trim())) return true;
   if (Array.isArray(response) && response.length === 0) return true;
   if (isPlainObject(response) && Object.keys(response).length === 0) return true;
   return false;
@@ -23,21 +24,23 @@ function isEmptyResponse(response) {
 
 function normalizeOptionChoice(question, value) {
   const s = String(value ?? '').trim();
+  // A missing label must never select the first image option.
+  if (!s || typeof value === 'object') return '';
   const opts = Array.isArray(question?.options)
-    ? question.options.map((o, i) => (typeof o === 'string' ? { id: `opt_${i + 1}`, text: o } : o))
+    ? question.options.map((o, i) => ({id:o?.id ?? `opt_${i + 1}`, text:o?.text ?? o?.label ?? o}))
     : [];
   if (!opts.length) return s;
   const hit = opts.find(o => String(o.id).trim() === s) || opts.find(o => String(o.text ?? '').trim() === s);
   return hit ? String(hit.id).trim() : s;
 }
 function optionEquals(question, response, key) {
-  const r = String(response).trim();
-  const k = String(key).trim();
-  if (r === k) return true;
-  const opts = Array.isArray(question.options) ? question.options.map((o, i) => (typeof o === 'string' ? { id: `opt_${i + 1}`, text: o } : o)) : [];
-  const keyOpt = opts.find(o => o.id === k) || opts.find(o => String(o.text).trim() === k);
-  if (!keyOpt) return false;
-  return r === keyOpt.id || r === String(keyOpt.text).trim();
+  if (Array.isArray(response) || isPlainObject(response)) return false;
+  const opts = question.options || [];
+  if (!opts.length) return key != null && String(response).trim() === String(key).trim();
+  const index = optionKeyIndex(question.type, key, opts);
+  if (index < 0) return false;
+  const correctId = String(opts[index]?.id ?? `opt_${index + 1}`).trim();
+  return normalizeOptionChoice(question, response) === correctId;
 }
 
 function gradeMap(question, response, policy, base) {
@@ -65,35 +68,79 @@ function gradeSequence(question, response, policy, base) {
   if (exact || policy.adjacentPairCredit !== true) {
     return { ...base, status: 'graded', scoringType: 'exact_sequence', earnedPoints: exact ? base.maxPoints : 0, isCorrect: exact };
   }
-  const keyPairs = new Set(key.slice(1).map((v, i) => `${key[i]}\u0000${v}`));
+  // A response may be incomplete, but cannot invent or repeat sequence members
+  // beyond their multiplicity in the key. Count each expected adjacent pair once.
+  const remainingItems = new Map();
+  for (const value of key) remainingItems.set(value, (remainingItems.get(value) || 0) + 1);
+  for (const value of resp) {
+    const left = remainingItems.get(value) || 0;
+    if (!left) return {...base, status: 'graded', scoringType: 'adjacent_pair_partial', earnedPoints: 0, isCorrect: false, reason: 'invalid_sequence_members'};
+    remainingItems.set(value, left - 1);
+  }
+  const keyPairs = new Map();
+  for (let i = 1; i < key.length; i++) {
+    const pair = JSON.stringify([key[i - 1], key[i]]);
+    keyPairs.set(pair, (keyPairs.get(pair) || 0) + 1);
+  }
   let pairHits = 0;
-  for (let i = 1; i < resp.length; i++) if (keyPairs.has(`${resp[i - 1]}\u0000${resp[i]}`)) pairHits++;
+  for (let i = 1; i < resp.length; i++) {
+    const pair = JSON.stringify([resp[i - 1], resp[i]]);
+    const remaining = keyPairs.get(pair) || 0;
+    if (remaining > 0) { pairHits++; keyPairs.set(pair, remaining - 1); }
+  }
+  const totalPairs = Math.max(0, key.length - 1);
   return {
     ...base, status: 'graded', scoringType: 'adjacent_pair_partial',
-    earnedPoints: round2((pairHits / keyPairs.size) * base.maxPoints), isCorrect: false, correctAdjacentPairs: pairHits, totalAdjacentPairs: keyPairs.size,
+    earnedPoints: totalPairs ? round2(Math.min(base.maxPoints, (pairHits / totalPairs) * base.maxPoints)) : 0,
+    isCorrect: false, correctAdjacentPairs: pairHits, totalAdjacentPairs: totalPairs,
   };
+}
+
+// Called only after parseQuestionNumber accepted its bounded numeric grammar.
+// Compare exact rational values without scale-dependent floating point slack.
+function ratio(input) {
+  const value = normalizeQuestionDigits(input).trim();
+  const mixed = /^([+-]?\d+)\s*(?:و\s*|\s+)(\d+)\s*\/\s*(\d+)$/.exec(value);
+  if (mixed) {
+    const d = BigInt(mixed[3]);
+    return [BigInt(mixed[1])*d + BigInt(mixed[2])*(value[0] === '-' ? -1n : 1n),d];
+  }
+  function decimal(raw) {
+    const [whole, part = ''] = raw.trim().split('.');
+    return [BigInt(whole + part), 10n ** BigInt(part.length)];
+  }
+  const [x,y='1'] = value.split('/');
+  const [a,b] = decimal(x), [c,d] = decimal(y);
+  return c < 0n ? [-a*d,-b*c] : [a*d,b*c];
 }
 
 function gradeNumeric(question, response, policy, base) {
   const type = question.type;
-  let respNum;
+  let respNum, rawResponse;
   let respUnit = '';
+  const expectedNum = parseQuestionNumber(question.answerKey);
+  const tolerance = parseQuestionNumber(question.tolerance ?? policy.numericTolerance ?? 0);
+  const expectedUnit = String(question.unit || '').trim();
+  if (expectedNum === null || tolerance === null || tolerance < 0) return { ...base, status: 'invalid_question', earnedPoints: 0, isCorrect: false, reason: 'numeric_key_or_tolerance_invalid' };
   if (type === 'color_quantity' && Array.isArray(response)) {
     respNum = new Set(response.map(String)).size; // colored cell ids
   } else {
-    const normResp = normalizeArabicDigits(String(response).trim()).replace('٫', '.');
-    const m = /^([+-]?\d+(?:\.\d+)?)\s*(.*)$/.exec(normResp);
-    if (!m) return { ...base, status: 'graded', earnedPoints: 0, isCorrect: false, reason: 'non_numeric_response' };
-    respNum = Number(m[1]);
-    respUnit = (m[2] || '').trim();
+    let numberText = normalizeQuestionDigits(response).trim();
+    if (expectedUnit && numberText.endsWith(expectedUnit)) {
+      respUnit = expectedUnit;
+      numberText = numberText.slice(0, -expectedUnit.length).trim();
+    }
+    rawResponse = numberText;
+    respNum = parseQuestionNumber(numberText);
+    if (respNum === null) return { ...base, status: 'graded', earnedPoints: 0, isCorrect: false, reason: 'non_numeric_response' };
   }
-  const expectedNum = Number(normalizeArabicDigits(String(question.answerKey)));
-  const tolerance = Number(question.tolerance ?? policy.numericTolerance ?? 0);
-  const expectedUnit = String(question.unit || '').trim();
   if (expectedUnit && policy.requireUnit !== false && respUnit !== expectedUnit) {
     return { ...base, status: 'graded', earnedPoints: 0, isCorrect: false, reason: 'unit_mismatch' };
   }
-  const ok = Number.isFinite(respNum) && Number.isFinite(expectedNum) && Math.abs(respNum - expectedNum) <= tolerance;
+  const [a,b] = ratio(rawResponse ?? respNum), [c,d] = ratio(question.answerKey);
+  const [t,u] = ratio(question.tolerance ?? policy.numericTolerance ?? 0);
+  const delta = a*d - c*b;
+  const ok = (delta < 0n ? -delta : delta) * u <= t*b*d;
   return { ...base, status: 'graded', scoringType: 'numeric_tolerance', tolerance, earnedPoints: ok ? base.maxPoints : 0, isCorrect: ok };
 }
 
@@ -156,9 +203,10 @@ export function gradeResponse(question, response, policy = {}) {
 
   if (type === 'multi_select') {
     const rawExpected = Array.isArray(question.answerKey) ? question.answerKey : [question.answerKey];
-    const expected = new Set(rawExpected.filter(v => v !== null && v !== undefined && v !== '').map(v => normalizeOptionChoice(question, v)));
+    const expected = new Set(rawExpected.filter(v => !isEmptyResponse(v)).map(v => normalizeOptionChoice(question, v)).filter(Boolean));
     const rawChosen = Array.isArray(response) ? response : [response];
-    const chosen = new Set(rawChosen.filter(v => v !== null && v !== undefined && v !== '').map(v => normalizeOptionChoice(question, v)));
+    const chosen = new Set(rawChosen.filter(v => !isEmptyResponse(v)).map(v => normalizeOptionChoice(question, v)));
+    if (!chosen.size) return { ...base, status: 'omitted', earnedPoints: 0, isCorrect: false };
     let correctHits = 0;
     let wrongHits = 0;
     for (const c of chosen) {
@@ -188,7 +236,7 @@ export function gradeResponse(question, response, policy = {}) {
 
   if (TEXT_TYPES.includes(type)) {
     // Only normalize outer whitespace & Arabic-Indic digits; NEVER erase linguistic differences that change meaning!
-    const clean = s => normalizeArabicDigits(String(s).trim()).replace(/\s+/g, ' ');
+    const clean = s => normalizeArabicDigits(String(s).normalize('NFC').trim()).replace(/\s+/g, ' ');
     const accepted = Array.isArray(question.acceptedAnswers) && question.acceptedAnswers.length ? question.acceptedAnswers : [question.answerKey];
     const ok = accepted.some(a => clean(a) === clean(response));
     return { ...base, status: 'graded', scoringType: 'accepted_answers', earnedPoints: ok ? maxPoints : 0, isCorrect: ok };
@@ -200,7 +248,7 @@ export function gradeResponse(question, response, policy = {}) {
   if (PATH_TYPES.includes(type)) return gradePath(question, response, base);
 
   if (MANUAL_RUBRIC_TYPES.includes(type)) {
-    const rubricMax = Array.isArray(question.rubric) ? question.rubric.reduce((s, c) => s + Number(c.max || 0), 0) : null;
+    const rubricMax = inspectQuestionRubric(question).total ?? null;
     return {
       ...base,
       status: 'pending_manual_rubric',
@@ -305,13 +353,15 @@ export function processOmrStrip(stripInput, formAnswerKey, options = {}) {
     }
 
     if (Number.isFinite(m.confidence) && m.confidence < (options.minConfidence ?? 0.75)) {
-      needsReview.push({ slot, questionId: k.questionId, issue: 'low_confidence', confidence: m.confidence, messageAr: `السؤال ${slot}: تظليل ضعيف أو أثر ممحاة (ثقة ${Math.round(m.confidence * 100)}%) — يلزم تأكيد.` });
+      const detail = m.status === 'weak_second' ? 'partial_erasure' : (m.status === 'weak' ? 'faint_mark' : 'low_confidence');
+      needsReview.push({ slot, questionId: k.questionId, issue: 'low_confidence', detail, confidence: m.confidence, messageAr: `السؤال ${slot}: تظليل ضعيف أو أثر ممحاة (ثقة ${Math.round(m.confidence * 100)}%) — يلزم تأكيد.` });
       gradedSlots.push({ slot, questionId: k.questionId, status: 'needs_review', earnedPoints: null, maxPoints: pts });
       continue;
     }
 
     const chosen = Array.isArray(m.selected) ? m.selected[0] : m.selected;
-    const isCorrect = String(chosen) === String(k.correctSlotLetter) || String(chosen) === String(k.correctOptionId);
+    const target = k.correctSlotLetter ?? k.correctOptionId;
+    const isCorrect = target != null && String(chosen) === String(target);
     const earned = isCorrect ? pts : 0;
     objectiveEarned += earned;
     gradedSlots.push({ slot, questionId: k.questionId, status: 'graded', chosen, isCorrect, earnedPoints: earned, maxPoints: pts });
@@ -362,20 +412,19 @@ export function processOmrStrip(stripInput, formAnswerKey, options = {}) {
 export function applyRubricGrade(submission, rubricScores, actor, reason = '') {
   const beforeScore = submission?.totalEarned ?? null;
   const criteria = Array.isArray(rubricScores) ? rubricScores : [];
+  if (!criteria.length) return {ok:false,error:'rubric_criterion_invalid'};
   let afterScore = 0;
   let maxScore = 0;
+  const names = new Set();
   for (const c of criteria) {
-    if (!c || typeof c !== 'object') {
+    const name = typeof c?.name === 'string' ? c.name.normalize('NFC').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().replace(/\s+/g, ' ').toLowerCase() : '';
+    if (!name || names.has(name)) {
       return { ok: false, error: 'rubric_criterion_invalid' };
     }
-    const rawEarned = c.earned;
-    const rawMax = c.max;
-    if (rawEarned === null || rawEarned === undefined || rawEarned === '' || typeof rawEarned === 'boolean' || rawMax === null || rawMax === undefined || rawMax === '' || typeof rawMax === 'boolean') {
-      return { ok: false, error: 'rubric_criterion_out_of_range', criterion: c.name };
-    }
-    const earned = Number(rawEarned);
-    const max = Number(rawMax);
-    if (!Number.isFinite(earned) || !Number.isFinite(max) || max < 0 || earned < 0 || earned > max) {
+    names.add(name);
+    const earned = parseQuestionNumber(c.earned);
+    const max = parseQuestionNumber(c.max);
+    if (earned === null || max === null || max <= 0 || earned < 0 || earned > max) {
       return { ok: false, error: 'rubric_criterion_out_of_range', criterion: c.name };
     }
     afterScore += earned;
@@ -384,6 +433,7 @@ export function applyRubricGrade(submission, rubricScores, actor, reason = '') {
 
   const finalAfter = round2(afterScore);
   const finalMax = round2(maxScore);
+  if (finalMax <= 0 || (submission?.totalPossible != null && parseQuestionNumber(submission.totalPossible) !== finalMax)) return {ok:false,error:'rubric_total_mismatch'};
   const nowIso = new Date().toISOString();
   const actorId = actor || 'teacher';
   const auditEntry = {
@@ -408,4 +458,16 @@ export function applyRubricGrade(submission, rubricScores, actor, reason = '') {
     status: 'graded_approved',
     auditTrail: [...(submission?.auditTrail || []), auditEntry],
   };
+}
+
+export function summarizeRekeyImpact(totalEvaluated, affectedList = []) {
+  const list = Array.isArray(affectedList) ? affectedList : [];
+  let increasedCount = 0, decreasedCount = 0, unchangedScoreCount = 0, totalIncrease = 0, totalDecrease = 0, netDelta = 0;
+  for (const r of list) {
+    const d = Number(r?.delta);
+    if (!Number.isFinite(d) || !d) unchangedScoreCount++;
+    else { if (d > 0) { increasedCount++; totalIncrease += d; } else { decreasedCount++; totalDecrease += d; } netDelta += d; }
+  }
+  const totalSubmissions = Math.max(list.length, Math.max(0, Math.trunc(Number(totalEvaluated) || 0)));
+  return { totalSubmissions, affectedCount: list.length, unaffectedCount: Math.max(0, totalSubmissions - list.length), increasedCount, decreasedCount, unchangedScoreCount, totalIncrease: round2(totalIncrease), totalDecrease: round2(totalDecrease), netDelta: round2(netDelta) };
 }

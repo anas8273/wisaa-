@@ -10,13 +10,16 @@
 
 import { QUESTION_TYPES } from './content-engine.mjs';
 
-const svg = body => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80">${body}</svg>`)}`;
+const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80">${body}</svg>`;
 
 const DRAFT = Object.freeze({
   sourceType: 'ai_generated_draft',
   sourceRef: 'wisaa-original-sample-20261201',
   license: 'platform_owned_original',
   reviewStatus: 'draft_needs_sme',
+  semester: null,
+  semesterStatus: 'unknown',
+  semesterTag: 'semester:unknown',
   version: '1.0',
   countsTowardTrackItems: false,
 });
@@ -35,7 +38,7 @@ const IMG = {
   flower: svg('<rect x="0" y="66" width="120" height="14" fill="#A16207"/><rect x="58" y="24" width="4" height="42" fill="#16A34A"/><circle cx="60" cy="20" r="10" fill="#EC4899"/><circle cx="60" cy="20" r="4" fill="#F59E0B"/>'),
 };
 
-const media = (src, alt) => ({ type: 'image', src, alt });
+const media = (svg, alt) => ({ type: 'image', svg, alt });
 
 const RAW_TYPE_SAMPLES = [
   {

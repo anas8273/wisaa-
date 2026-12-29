@@ -170,14 +170,29 @@ async function saveRunAndEvidence(db, run, initiative, now) {
 export async function aggregateInitiativeEvidence(db, actor, initiative, {assignCode = ''} = {}) {
   const cleanAssign = normalizeResumeCode(assignCode);
   const prefix = `initevd:${initiative.id}:`;
-  const {results} = await db.prepare(
-    `SELECT operation_id, result_json, updated_at FROM wisaa_operations
-     WHERE scope_id=? AND kind=? AND substr(operation_id, 1, length(?)) = ? ORDER BY updated_at DESC LIMIT 500`
-  ).bind(actor.scopeId, KIND_EVIDENCE, prefix, prefix).all();
-
-  const rows = (results || [])
-    .map(r => ({operationId: r.operation_id, data: safeJson(r.result_json)}))
-    .filter(r => r.data && (!cleanAssign || r.data.assignCode === cleanAssign));
+  // Filter the requested assignment before paging. Use a stable tie-breaker
+  // for runs saved in the same millisecond. Never combine unrelated classes.
+  const latest = new Map();
+  let attemptCount = 0;
+  for (let offset = 0; ; offset += 500) {
+    const {results=[]} = await db.prepare(
+      `SELECT operation_id, result_json, updated_at FROM wisaa_operations
+       WHERE scope_id=? AND kind=? AND substr(operation_id, 1, length(?)) = ?
+         AND (? = '' OR CASE WHEN json_valid(result_json) THEN json_extract(result_json,'$.assignCode') END = ?)
+       ORDER BY updated_at DESC, operation_id DESC LIMIT 501 OFFSET ?`
+    ).bind(actor.scopeId,KIND_EVIDENCE,prefix,prefix,cleanAssign,cleanAssign,offset).all();
+    for (const row of results.slice(0,500)) {
+      const data = safeJson(row.result_json);
+      if (!data || (cleanAssign && data.assignCode !== cleanAssign)) continue;
+      attemptCount++;
+      const ref = String(data.learnerRef || '').normalize('NFC').trim();
+      const identity = JSON.stringify([data.className||'',ref ? 'roster' : data.learnerId ? 'account' : 'run',ref || data.learnerId || row.operation_id]);
+      if (!latest.has(identity)) latest.set(identity,{operationId:row.operation_id,data});
+    }
+    if (results.length<=500) break;
+    if (offset>=9500) throw new (await import('./wisaa-http.mjs')).WisaaError(413,'initiative_range','حدّد تعيينًا أصغر لعرض النتائج كاملة.');
+  }
+  const rows = [...latest.values()];
 
   let completedCount = 0;
   let inProgressCount = 0;
@@ -251,6 +266,7 @@ export async function aggregateInitiativeEvidence(db, actor, initiative, {assign
     scopeId: actor.scopeId,
     examRequired: false,
     counts: {
+      attemptCount,
       startedCount,
       completedCount,
       inProgressCount,
@@ -261,7 +277,7 @@ export async function aggregateInitiativeEvidence(db, actor, initiative, {assign
       transferMasteryPct,
     },
     denominatorNoteAr:
-      'نسبة إتقان مهمة النقل المستقلة تُحسب على المكتملين فقط؛ المتعلمون قيد التنفيذ يُعرضون منفصلين ولا يتحولون إلى صفر أو رسوب.',
+      'نعرض آخر محاولة لكل معرّف طالب في فصله. عند غياب المعرّف نستخدم حساب المتعلّم أو الجلسة. يُحسب الإتقان من المكتملين فقط. المتعلمون قيد التنفيذ يُعرضون منفصلين ولا يتحولون إلى صفر أو رسوب.',
     decisionDistribution: [...choiceCounts.values()].sort((a, b) => b.count - a.count),
     misconceptionsObserved: [...misconceptionCounts.entries()].map(([textAr, count]) => ({textAr, count})),
     participants,
@@ -278,7 +294,7 @@ export async function generateInitiativeTeacherReport(db, actor, initiative, bod
     );
   }
 
-  const todayIso = new Date(now).toISOString().slice(0, 10);
+  const todayIso = new Date(now+10800000).toISOString().slice(0, 10);
   const title = clip(body.title, 180) || `تقرير تنفيذ مبادرة «${initiative.titleAr}» (من شواهد النشاط دون اختبار)`;
   const c = agg.counts;
   const observations = clip(body.observations, 3000)
@@ -302,10 +318,10 @@ export async function generateInitiativeTeacherReport(db, actor, initiative, bod
   const out = await reports.createInitiativeEvidenceReport(db, actor, {
     initiativeId: initiative.id, title, subject: initiative.subjectAr, grade: initiative.gradeAr,
     assignmentCode: agg.assignCode || undefined, schoolName: clip(body.schoolName, 140) || undefined,
-    completedCount: c.completedCount, inProgressCount: c.inProgressCount, transferMasteryCount: c.transferPassedCount,
+    completedCount: c.completedCount, inProgressCount: c.inProgressCount, transferMasteryCount: c.completedCount>0?c.transferPassedCount:null,
     participantSnapshots: agg.participants.map(p => ({name: p.name, studentRef: p.studentRef || undefined, status: p.status, stepsCompleted: p.stepsCompleted, totalSteps: p.totalSteps, note: p.note})),
     observations, evidenceItems,
-  }, now);
+  }, now, c);
   const rep = out?.report || out;
   return {report: rep, evidence: out?.evidence || await reports.listEvidence(db, actor, rep.id), summary: agg};
 }

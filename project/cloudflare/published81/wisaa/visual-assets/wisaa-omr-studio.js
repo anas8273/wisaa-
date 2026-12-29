@@ -110,6 +110,12 @@
   // ---------- Session Batch Queue ----------
   let memBatch = null;
   let batchMount = null;
+  let storedBatch = true;
+  const capacity = 120;
+  window.addEventListener('wisaa:identity-cleared', () => {
+    memBatch = [];
+    batchMount?.replaceChildren();
+  });
 
   function readBatch() {
     if (memBatch) return memBatch;
@@ -123,10 +129,12 @@
   }
 
   function writeBatch(list) {
-    memBatch = Array.isArray(list) ? list.slice(-120) : [];
+    memBatch = Array.isArray(list) ? list.slice() : [];
     try {
       sessionStorage.setItem(BATCH_KEY, JSON.stringify(memBatch));
-    } catch {}
+      storedBatch = true;
+    } catch { storedBatch = false; }
+    window.dispatchEvent(new Event('wisaa:omr-updated'));
     const target = batchMount || document.getElementById('omr-batch-box');
     if (target) renderBatchQueue(target);
   }
@@ -140,6 +148,7 @@
     const rec = {
       id,
       fingerprint: entry.fingerprint || '',
+      resumeId: entry.resumeId || '',
       studentLabel: String(entry.studentLabel || '').trim() || ('طالب ' + (list.length + 1)),
       formCode: entry.formCode || 'أ',
       earned,
@@ -152,6 +161,10 @@
     if (existingIdx >= 0) {
       list[existingIdx] = { ...list[existingIdx], ...rec, id: list[existingIdx].id };
     } else {
+      if (list.length >= capacity) {
+        batchToast('بلغت الدفعة ١٢٠ ورقة. صدّرها وابدأ دفعة جديدة. لم تُحذف أوراق سابقة.', 'warn');
+        return null;
+      }
       list.push(rec);
     }
     writeBatch(list);
@@ -257,7 +270,7 @@
                 el('td', {}, arNum(idx + 1)),
                 el('td', {}, nameInp),
                 el('td', {}, el('span', { class: 'wisaa-badge' }, 'نموذج ' + it.formCode)),
-                el('td', {}, arNum(it.earned) + ' / ' + arNum(it.possible)),
+                el('td', {}, el('bdi', {dir:'ltr'}, arNum(it.earned) + ' / ' + arNum(it.possible))),
                 el('td', {}, el('span', { class: 'wisaa-badge ' + tone }, arNum(it.percent) + '٪')),
                 el('td', {},
                   el('button', {
@@ -281,6 +294,7 @@
           onclick: async () => {
             const ok = await confirmAction('مسح جميع أوراق دفعة الفصل الحالية من هذه الجلسة؟', 'مسح الدفعة');
             if (ok) {
+              window.dispatchEvent(new Event('wisaa:omr-clear'));
               writeBatch([]);
               batchToast('تم مسح دفعة الجلسة.', 'info');
             }
@@ -548,6 +562,7 @@
       const st = computeState();
       addSheetToBatch({
         fingerprint: g.fingerprint || scanData.fingerprint || scanData.pageHash || '',
+        resumeId: scanData.resumeId,
         studentLabel: studentInp.value,
         formCode: opts.formCode || 'أ',
         earned: st.earned,
@@ -579,6 +594,7 @@
 
   window.WisaaOmrStudio = Object.freeze({
     openCameraModal,
+    batchProgress: () => ({storedBatch, capacity, count: readBatch().length, ids: readBatch().map(row => row.resumeId).filter(Boolean)}),
     renderAmbiguityResolver,
     renderBatchQueue,
     addSheetToBatch,

@@ -92,7 +92,7 @@ html[data-theme="dark"] {
   background: #060b18;
   color: #D2D7DE;
   border-block-start: 1px solid rgba(255, 255, 255, 0.09);
-  padding-block: 3rem 4.5rem;
+  padding-block: 2rem 3rem;
 }
 .wisaa-footer--obsidian h3 {
   color: #f8fafc;
@@ -235,7 +235,8 @@ html[data-theme="dark"] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-block-size: 40px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
   padding: 0 16px;
   border-radius: 10px;
   background: var(--sp-emerald-soft);
@@ -256,7 +257,8 @@ html[data-theme="dark"] .sp-tool-open:hover {
 .sp-tool-sublink {
   display: inline-flex;
   align-items: center;
-  min-block-size: 40px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
   padding: 0 12px;
   border-radius: 10px;
   border: 1px solid var(--sp-line-strong);
@@ -295,8 +297,10 @@ html[data-theme="dark"] .sp-tool-open:hover {
   font-size: 0.92rem;
   text-decoration: none;
   letter-spacing: 0;
+  line-height: 1.35;
+  text-align: center;
   transition: background-color 160ms ease, color 160ms ease;
-  white-space: nowrap;
+  white-space: normal;
 }
 .sp-subnav-link:hover {
   background: var(--sp-stone);
@@ -824,7 +828,7 @@ html[data-theme="dark"] .sp-subnav-link.is-active--ochre {
   font-size: 1.02rem;
   font-weight: 800;
   overflow-wrap: anywhere;
-  text-align: right;
+  text-align: start;
   font-variant-numeric: tabular-nums;
 }
 .sp-channel-meta span {
@@ -1554,6 +1558,57 @@ html[data-theme="dark"] .wlogin-panel .wisaa-login-google:hover:not(:disabled) {
   }
 }
 
+.sp-doc-card,
+.sp-tool-card,
+.sp-tier,
+.sp-channel-card,
+.wlogin-panel-body,
+.wlogin-showcase-in,
+.sp-404,
+.sp-404-path {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.sp-faq-item summary:focus-visible,
+.wlogin-back:focus-visible,
+.wlogin-quick-link:focus-visible,
+.sp-subnav-link:focus-visible {
+  outline: 2px solid var(--sp-emerald, currentColor);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+  .sp-subnav-link,
+  .sp-tool-open,
+  .sp-tool-sublink,
+  .sp-quick-card,
+  .sp-topic-chip,
+  .sp-faq-item summary,
+  .wlogin-back,
+  .wlogin-quick-link,
+  .wlogin-panel-foot a,
+  .wisaa-app-foot a,
+  .wisaa-footer--obsidian a {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .sp-faq-item summary {
+    display: flex;
+    inline-size: 100%;
+  }
+}
+@media (max-height: 500px) {
+  .wlogin-split,
+  body.wisaa-bare-viewport .wisaa-main.wlogin-main {
+    min-block-size: auto;
+  }
+  .wlogin-panel {
+    padding: 12px 16px;
+    gap: 14px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .sp-quick-card,
   .sp-tool-card,

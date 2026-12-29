@@ -4,9 +4,10 @@
 // Reserves (scope_id, owner_id, client_sync_id) BEFORE side effects so concurrent retries never duplicate entities.
 import {WisaaError, newId, randomToken, sha256Hex} from './wisaa-http.mjs';
 import {createReport} from './wisaa-reports.mjs';
+import {createLibraryItem, updateLibraryItem} from './wisaa-library.mjs';
 
 const MAX_BATCH = 25;
-const ALLOWED_KINDS = new Set(['report_draft', 'teacher_record', 'writing_draft']);
+const ALLOWED_KINDS = new Set(['report_draft', 'teacher_record', 'writing_draft', 'guest_draft_migrate', 'library_merge']);
 
 function clip(v, n) { return String(v ?? '').trim().slice(0, n); }
 
@@ -102,6 +103,18 @@ export async function syncOfflineBatch(db, actor, body, now, {createTeacherRecor
         const learnerId = await resolveClaimedLearnerId(db, actor, now);
         const draft = await createWritingDraftFn(db, learnerId, payload, now);
         applied = {entityType: 'writing_draft', id: draft.id, learnerId, stage: draft.stage};
+      } else if (kind === 'guest_draft_migrate') {
+        const consent = clip(payload.consentDecision, 40);
+        if (!['migrate_separate', 'migrate_new'].includes(consent)) {
+          throw new WisaaError(422, 'consent_required', 'يلزم موافقة صريحة قبل نقل مسودة الضيف إلى حسابك.');
+        }
+        const rawDraftId = clip(payload.draftId, 80);
+        const draftId = /^exam_[a-f0-9]{32}$/.test(rawDraftId) ? rawDraftId : ('exam_' + (await sha256Hex('mig|' + syncId)).slice(0, 32));
+        const created = await createLibraryItem(db, actor, {...payload, draftId, expectedOwnerId: actor.teacherId, expectedScopeId: actor.scopeId}, now);
+        applied = {entityType: 'library_item', id: created.id, version: created.version, replayed: Boolean(created.replayed), consentDecision: consent};
+      } else if (kind === 'library_merge') {
+        const updated = await updateLibraryItem(db, actor, clip(payload.itemId, 80), {...payload, expectedOwnerId: actor.teacherId, expectedScopeId: actor.scopeId}, now);
+        applied = {entityType: 'library_item', id: updated.id, version: updated.version, approvalRevoked: Boolean(updated.approvalRevoked), revokedApprovalsCount: Number(updated.revokedApprovalsCount || 0)};
       }
 
       const resultJson = JSON.stringify(applied);

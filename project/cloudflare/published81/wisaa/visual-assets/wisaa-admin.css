@@ -1,0 +1,423 @@
+/* Wisa'a 2026 Smart Admin Dashboard & Multi-Channel Auth UI (0 B in worker.js).
+ * Follows Modern Web Guidance: semantic container-query responsive tables,
+ * native <dialog> scroll containment, and light/dark color-scheme tokens. */
+:root {
+  color-scheme: light dark;
+  --wadm-bg: #f8fafc;
+  --wadm-surface: #ffffff;
+  --wadm-surface-2: #f1f5f9;
+  --wadm-ink: #0f172a;
+  --wadm-muted: #475569;
+  --wadm-line: #e2e8f0;
+  --wadm-primary: #1d4ed8;
+  --wadm-primary-ink: #ffffff;
+  --wadm-emerald: #047857;
+  --wadm-amber: #b45309;
+  --wadm-crimson: #dc2626;
+  --wadm-sky: #0284c7;
+  --wadm-shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 8px 24px rgb(15 23 42 / 0.06);
+  --wadm-radius: 14px;
+}
+
+:root[data-theme="dark"] {
+  --wadm-bg: #060b18;
+  --wadm-surface: #0f172a;
+  --wadm-surface-2: #1e293b;
+  --wadm-ink: #f8fafc;
+  --wadm-muted: #94a3b8;
+  --wadm-line: #1e293b;
+  --wadm-primary: #1d4ed8;
+  --wadm-primary-ink: #ffffff;
+  --wadm-emerald: #34d399;
+  --wadm-amber: #fbbf24;
+  --wadm-crimson: #f87171;
+  --wadm-sky: #38bdf8;
+  --wadm-shadow: 0 8px 28px rgb(0 0 0 / 0.36);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --wadm-bg: #060b18;
+    --wadm-surface: #0f172a;
+    --wadm-surface-2: #1e293b;
+    --wadm-ink: #f8fafc;
+    --wadm-muted: #94a3b8;
+    --wadm-line: #1e293b;
+    --wadm-primary: #1d4ed8;
+    --wadm-primary-ink: #ffffff;
+    --wadm-emerald: #34d399;
+    --wadm-amber: #fbbf24;
+    --wadm-crimson: #f87171;
+    --wadm-sky: #38bdf8;
+  }
+}
+
+.wadm-app {
+  display: grid;
+  gap: 18px;
+  color: var(--wadm-ink);
+  accent-color: var(--wadm-primary);
+}
+
+.wadm-hero {
+  background: var(--wadm-surface);
+  border: 1px solid var(--wadm-line);
+  border-radius: var(--wadm-radius);
+  padding: 20px 22px;
+  box-shadow: var(--wadm-shadow);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.wadm-hero h1 {
+  margin: 0 0 4px;
+  font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+  line-height: 1.4;
+}
+
+.wadm-hero p {
+  margin: 0;
+  color: var(--wadm-muted);
+  font-size: 0.94rem;
+}
+
+.wadm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--wadm-primary) 12%, transparent);
+  color: var(--wadm-primary);
+  border: 1px solid color-mix(in srgb, var(--wadm-primary) 28%, transparent);
+}
+
+.wadm-badge--ok { background: color-mix(in srgb, var(--wadm-emerald) 14%, transparent); color: var(--wadm-emerald); border-color: color-mix(in srgb, var(--wadm-emerald) 30%, transparent); }
+.wadm-badge--warn { background: color-mix(in srgb, var(--wadm-amber) 14%, transparent); color: var(--wadm-amber); border-color: color-mix(in srgb, var(--wadm-amber) 30%, transparent); }
+.wadm-badge--danger { background: color-mix(in srgb, var(--wadm-crimson) 14%, transparent); color: var(--wadm-crimson); border-color: color-mix(in srgb, var(--wadm-crimson) 30%, transparent); }
+.wadm-badge--muted { background: var(--wadm-surface-2); color: var(--wadm-muted); border-color: var(--wadm-line); }
+
+.wadm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--wadm-surface);
+  border: 1px solid var(--wadm-line);
+  border-radius: var(--wadm-radius);
+  padding: 8px;
+}
+
+.wadm-tab {
+  min-block-size: 44px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--wadm-muted);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.wadm-tab:hover { background: var(--wadm-surface-2); color: var(--wadm-ink); }
+.wadm-tab[aria-selected="true"] {
+  background: var(--wadm-primary);
+  color: var(--wadm-primary-ink);
+}
+.wadm-tab:focus-visible, .wadm-btn:focus-visible, .wadm-input:focus-visible {
+  outline: 2px solid var(--wadm-primary);
+  outline-offset: 2px;
+}
+
+.wadm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+}
+
+.wadm-kpi {
+  background: var(--wadm-surface);
+  border: 1px solid var(--wadm-line);
+  border-radius: var(--wadm-radius);
+  padding: 15px 16px;
+  box-shadow: var(--wadm-shadow);
+  display: grid;
+  gap: 4px;
+}
+
+.wadm-kpi-lbl { font-size: 0.84rem; color: var(--wadm-muted); }
+.wadm-kpi-val { font-size: 1.65rem; font-weight: 700; line-height: 1.25; }
+.wadm-kpi-sub { font-size: 0.78rem; color: var(--wadm-muted); }
+
+.wadm-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.wadm-card {
+  background: var(--wadm-surface);
+  border: 1px solid var(--wadm-line);
+  border-radius: var(--wadm-radius);
+  padding: 18px;
+  box-shadow: var(--wadm-shadow);
+  display: grid;
+  gap: 12px;
+}
+
+.wadm-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wadm-card-head h2, .wadm-card-head h3 { margin: 0; font-size: 1.05rem; }
+
+.wadm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.wadm-input, .wadm-select {
+  min-block-size: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--wadm-line);
+  background: var(--wadm-bg);
+  color: var(--wadm-ink);
+  font-size: max(16px, 0.92rem);
+}
+
+.wadm-btn {
+  min-block-size: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--wadm-line);
+  background: var(--wadm-surface-2);
+  color: var(--wadm-ink);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.wadm-btn--sm { min-block-size: 36px; padding: 5px 10px; font-size: 0.82rem; }
+.wadm-btn--primary { background: var(--wadm-primary); color: var(--wadm-primary-ink); border-color: transparent; }
+.wadm-btn--danger { background: color-mix(in srgb, var(--wadm-crimson) 14%, transparent); color: var(--wadm-crimson); border-color: color-mix(in srgb, var(--wadm-crimson) 35%, transparent); }
+.wadm-btn--ok { background: color-mix(in srgb, var(--wadm-emerald) 14%, transparent); color: var(--wadm-emerald); border-color: color-mix(in srgb, var(--wadm-emerald) 35%, transparent); }
+.wadm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.wadm-bulk-bar {
+  position: sticky;
+  inset-block-start: 8px;
+  z-index: 15;
+  background: var(--wadm-ink);
+  color: var(--wadm-bg);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 10px 28px rgb(15 23 42 / 0.25);
+}
+
+.wadm-bulk-bar .wadm-btn { background: var(--wadm-surface); color: var(--wadm-ink); }
+.wadm-bulk-bar .wadm-btn--danger { background: var(--wadm-crimson); color: #fff; border-color: transparent; }
+
+/* Responsive semantic data table with container queries (Modern Web Guidance) */
+.wadm-table-wrap {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 72dvh);
+  container-type: inline-size;
+  border: 1px solid var(--wadm-line);
+  border-radius: 12px;
+}
+
+.wadm-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+}
+
+.wadm-table caption {
+  text-align: start;
+  padding: 10px 12px;
+  font-weight: 600;
+  color: var(--wadm-muted);
+  background: var(--wadm-surface-2);
+  border-block-end: 1px solid var(--wadm-line);
+}
+
+.wadm-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--wadm-surface-2);
+}
+
+.wadm-table th, .wadm-table td {
+  padding: 10px 12px;
+  border-block-end: 1px solid var(--wadm-line);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.wadm-table tbody tr:hover { background: color-mix(in srgb, var(--wadm-primary) 5%, transparent); }
+.wadm-table tbody tr[data-selected="1"] { background: color-mix(in srgb, var(--wadm-primary) 11%, transparent); }
+.wadm-chk { inline-size: 20px; block-size: 20px; cursor: pointer; }
+.wadm-row-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+
+@container (width < 640px) {
+  .wadm-table, .wadm-table thead, .wadm-table tbody, .wadm-table tr, .wadm-table th, .wadm-table td { display: block; }
+  .wadm-table thead { display: none; }
+  .wadm-table tr { margin: 10px; border: 1px solid var(--wadm-line); border-radius: 10px; background: var(--wadm-surface); }
+  .wadm-table td, .wadm-table tbody th { border-block-end: 1px solid var(--wadm-line); padding: 8px 12px; }
+  .wadm-table td[data-label]::before { content: attr(data-label) ": "; font-weight: 700; color: var(--wadm-muted); }
+}
+
+/* Pure-DOM SVG charts */
+.wadm-chart-svg { inline-size: 100%; block-size: auto; display: block; direction: ltr; }
+.wadm-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.82rem; color: var(--wadm-muted); }
+.wadm-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.wadm-dot { inline-size: 10px; block-size: 10px; border-radius: 50%; display: inline-block; }
+
+.wadm-flags-list { display: grid; gap: 10px; }
+.wadm-flag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--wadm-line);
+  border-radius: 12px;
+  background: var(--wadm-bg);
+}
+
+.wadm-quick-hub {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.wadm-quick-link {
+  display: grid;
+  gap: 4px;
+  padding: 13px 14px;
+  border: 1px solid var(--wadm-line);
+  border-radius: 12px;
+  background: var(--wadm-bg);
+  color: var(--wadm-ink);
+  text-decoration: none;
+}
+
+.wadm-quick-link:hover { border-color: var(--wadm-primary); }
+.wadm-quick-link small { color: var(--wadm-muted); }
+
+/* Native <dialog> modal (Modern Web Guidance) */
+dialog.wadm-dialog {
+  max-inline-size: min(520px, calc(100vw - 24px));
+  inline-size: 100%;
+  border: 1px solid var(--wadm-line);
+  border-radius: 16px;
+  background: var(--wadm-surface);
+  color: var(--wadm-ink);
+  padding: 20px;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.32);
+}
+
+dialog.wadm-dialog:modal { overscroll-behavior: contain; }
+dialog.wadm-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(6 11 24 / 0.56);
+}
+
+.wadm-dialog-form { display: grid; gap: 12px; }
+.wadm-dialog-form label { display: grid; gap: 4px; font-weight: 600; font-size: 0.9rem; }
+.wadm-dialog-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.wadm-status { padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; border: 1px solid var(--wadm-line); background: var(--wadm-surface-2); }
+.wadm-status--err { border-color: var(--wadm-crimson); color: var(--wadm-crimson); }
+.wadm-status--ok { border-color: var(--wadm-emerald); color: var(--wadm-emerald); }
+
+/* Multi-channel Auth UI enhancement on /wisaa/login */
+.wauth-panel {
+  margin-top: 16px;
+  background: var(--wadm-surface);
+  border: 1px solid var(--wadm-line);
+  border-radius: var(--wadm-radius);
+  padding: 16px;
+  box-shadow: var(--wadm-shadow);
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+.wauth-grid { display: grid; gap: 10px; min-inline-size: 0; }
+.wauth-grid label { display: grid; gap: 4px; min-inline-size: 0; }
+.wauth-panel .wadm-input, .wauth-panel .wadm-btn, .wauth-panel .wadm-tabs { max-inline-size: 100%; min-inline-size: 0; box-sizing: border-box; }
+/* Hide technical developer OAuth/SSO capability cards on public teacher login (/wisaa/login) */
+body[data-wisaa-page="login"] .wauth-providers,
+body[data-wisaa-page="login"] .wauth-prov-card {
+  display: none !important;
+}
+.wauth-providers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 8px; }
+.wauth-prov-card { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--wadm-line); background: var(--wadm-bg); display: grid; gap: 4px; font-size: 0.84rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.wadm-btn--sm { min-block-size: 44px; min-inline-size: 44px; padding: 6px 12px; font-size: 0.84rem; }
+
+/* LOGIN-VIS-05 + W3-E2E-03: 0px horizontal overflow at 320px, no duplicate lead sentence, no wrapped arrow */
+body[data-wisaa-page="login"] .wlogin-split,
+body[data-wisaa-page="login"] .wlogin-panel,
+body[data-wisaa-page="login"] .wlogin-panel-body,
+body[data-wisaa-page="login"] .wlogin-student-box {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+body[data-wisaa-page="login"] .wlogin-card-head:has(+ #wisaa-login-state .wisaa-login-lead) .wlogin-sub {
+  display: none;
+}
+body[data-wisaa-page="login"] .wlogin-student-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+  gap: 8px;
+}
+body[data-wisaa-page="login"] .wlogin-quick-link {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  font-size: 0.9rem;
+}
+@media (max-width: 360px) {
+  body[data-wisaa-page="login"] .wlogin-panel { padding-inline: 12px; }
+  body[data-wisaa-page="login"] .wlogin-panel-body { padding: 14px 12px; }
+  body[data-wisaa-page="login"] .wauth-panel { padding: 12px; }
+  body[data-wisaa-page="login"] .wadm-tab { padding: 8px 10px; font-size: 0.84rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wadm-app *, .wauth-panel * { transition: none !important; animation: none !important; }
+}

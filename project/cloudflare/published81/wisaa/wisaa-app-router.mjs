@@ -33,7 +33,9 @@ function assetEtag(body) {
 
 function serveStaticAsset(request, asset, securityHeaders) {
   const etag = assetEtag(asset.body);
-  const headers = {...securityHeaders, 'Content-Type': asset.type, 'Cache-Control': 'public, max-age=300', ETag: etag};
+  const url = new URL(request.url);
+  const cc = url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
+  const headers = {...securityHeaders, 'Content-Type': asset.type, 'Cache-Control': cc, ETag: etag};
   const inm = request.headers.get('If-None-Match');
   if (inm && (inm === '*' || inm.split(',').some(p => p.trim() === etag))) {
     return new Response(null, {status: 304, headers});
@@ -57,7 +59,23 @@ export async function routeWisaaApp(request, env, ctx, helpers) {
         // renderPage may return an HTML string, a full Response (custom status/headers), or a Promise of either.
         const out = await f.renderPage?.(path, url, {request, env, ctx, helpers});
         if (out instanceof Response) return out;
-        if (out) return helpers.htmlRes(out);
+        if (out) {
+          let html = String(out);
+          const v = helpers.ASSET_VER || '20261229e';
+          if (path === '/wisaa/create' && !html.includes('wisaa-import-ui.js')) {
+            html = html.replace('</head>', `<link rel="modulepreload" href="/wisaa/question-plan.mjs?v=${v}"></head>`)
+              .replace('</body>', `<script src="/assets/wisaa-visuals/wisaa-import-ui.js?v=${v}" defer fetchpriority="low"></script><script src="/assets/wisaa-visuals/wisaa-forms-ui.js?v=${v}" defer fetchpriority="low"></script><script src="/assets/wisaa-visuals/wisaa-draft-sync-ui.js?v=${v}" defer fetchpriority="low"></script></body>`);
+          } else if (path === '/wisaa/login' && !html.includes('wisaa-admin.js')) {
+            html = html.replace('</head>', `<link rel="stylesheet" href="/assets/wisaa-visuals/wisaa-admin.css?v=${v}"></head>`)
+              .replace('</body>', `<script src="/assets/wisaa-visuals/wisaa-admin.js?v=${v}" defer></script></body>`);
+          } else if (path === '/wisaa' || path === '/wisaa/') {
+            html = html.replace(/<script src="\/wisaa\/wisaa-client\.js\?v=[^"]+"[^>]*><\/script>\s*/, '');
+          } else if (path === '/wisaa/library') {
+            html = html
+              .replace('<span class="wc-guest" id="wc-guest"></span>', '<span class="wc-guest" id="wc-guest">حفظ محلي على هذا الجهاز</span>');
+          }
+          return helpers.htmlRes(html);
+        }
       }
     }
   }

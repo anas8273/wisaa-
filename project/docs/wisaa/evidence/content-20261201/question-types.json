@@ -1,8 +1,8 @@
 {
   "passed": true,
-  "checkedAt": "2026-12-18T00:28:39.169Z",
-  "total": 34,
-  "passedCount": 34,
+  "checkedAt": "2026-12-28T22:24:16.826Z",
+  "total": 35,
+  "passedCount": 35,
   "failedCount": 0,
   "deterministicTypes": [
     "mcq",
@@ -595,28 +595,28 @@
           "questionCount": 25,
           "bubbleSheetSlots": 4,
           "nonBubbleItemCount": 21,
-          "totalPoints": 51
+          "totalPoints": 53
         },
         {
           "formId": "wisaa-25-types_FORM-ب_v1.0",
           "questionCount": 25,
           "bubbleSheetSlots": 4,
           "nonBubbleItemCount": 21,
-          "totalPoints": 51
+          "totalPoints": 53
         },
         {
           "formId": "wisaa-25-types_FORM-ج_v1.0",
           "questionCount": 25,
           "bubbleSheetSlots": 4,
           "nonBubbleItemCount": 21,
-          "totalPoints": 51
+          "totalPoints": 53
         },
         {
           "formId": "wisaa-25-types_FORM-د_v1.0",
           "questionCount": 25,
           "bubbleSheetSlots": 4,
           "nonBubbleItemCount": 21,
-          "totalPoints": 51
+          "totalPoints": 53
         }
       ],
       "optionBasedItems": 5,
@@ -625,7 +625,7 @@
     },
     "docx": {
       "path": "docs/wisaa/evidence/content-20261201/wisaa-25-question-types-ar.docx",
-      "bytes": 119605,
+      "bytes": 133932,
       "sections": 52
     },
     "formsExport": [
@@ -760,8 +760,8 @@
       {
         "id": "nafes",
         "status": "reviewed_local_bank",
-        "itemCount": 2562,
-        "skillsCount": 481,
+        "itemCount": 2850,
+        "skillsCount": 310,
         "draftSampleCount": 0
       },
       {
@@ -795,14 +795,14 @@
       {
         "id": "general-ed",
         "status": "reviewed_local_bank",
-        "itemCount": 901,
-        "skillsCount": 890,
+        "itemCount": 4342,
+        "skillsCount": 2559,
         "draftSampleCount": 0
       },
       {
         "id": "central-exams",
         "status": "reviewed_local_bank",
-        "itemCount": 133,
+        "itemCount": 160,
         "skillsCount": 132,
         "draftSampleCount": 0
       },
@@ -830,6 +830,10 @@
     ]
   },
   "results": [
+    {
+      "name": "Student projection retains visual alternatives and nested structures without embedded key fields",
+      "passed": true
+    },
     {
       "name": "Samples: exactly one original sample per QUESTION_TYPES id (25)",
       "passed": true

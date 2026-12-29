@@ -4,16 +4,17 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-review-site.mjs",
-    "review:remeasure": "node docs/nafes-audit/remeasure-77/build-preview.mjs --serve",
-    "dev": "node scripts/dev-public81-draft.mjs",
+    "build": "node scripts/build-public81-draft.mjs --static-snapshot static-snapshot",
+    "dev": "node scripts/dev-public81-draft.mjs --no-build --teacher-qa --plan-qa --teacher-bank-qa --mobile-qa",
     "start": "node scripts/dev-public81-draft.mjs --no-build",
-    "check:review": "node scripts/check-public81-private.mjs docs/review-identity-checks.json && node scripts/check-public81-integration.mjs docs/review-integration-checks.json",
-    "check:release": "npm run build && node scripts/check-release.mjs",
-    "check:suites": "node scripts/check-release.mjs",
-    "check:quality": "node scripts/check-quality-gate.mjs",
-    "check:launch": "node scripts/check-quality-gate.mjs --require-accepted",
-    "test:quality-gate": "node scripts/test-quality-gate.mjs"
+    "check:contract": "node scripts/check-wisaa-v8-build-contract.mjs",
+    "check:local": "node scripts/check-wisaa-local.mjs",
+    "check:suites": "npm run check:local",
+    "check:review": "npm run check:local",
+    "check:release": "npm run build && npm run check:local",
+    "check:v9": "node scripts/check-wisaa-local.mjs --group=v9",
+    "check:v10": "node scripts/check-wisaa-local.mjs --group=v10",
+    "check:recovery": "node scripts/check-wisaa-local.mjs --group=recovery"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

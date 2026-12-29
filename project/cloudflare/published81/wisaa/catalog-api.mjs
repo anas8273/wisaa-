@@ -4,15 +4,18 @@
 // adapted to the same model shape server-side (libModel) so play/print/check work identically.
 import {buildFormsInterchangePackage} from './wisaa-forms-bridge.mjs';
 import {buildZip} from './zip.mjs';
-import {sanitizeLibraryPayload} from './wisaa-library.mjs';
+import {sanitizeLibraryPayload, checkLibraryRetrievalPermission} from './wisaa-library.mjs';
+import * as learning from './wisaa-learning.mjs';
+import {WisaaError} from './wisaa-http.mjs';
 import {
-  MODELS, modelById, searchModels, publicModel, answerFor, buildForms, passageById, fullItem, gradeFromText, subjectFromText, gradeById, normImgUrl, SOURCE_AR, sourceLabelFor,
-  libModel, LIB_ID_RE, COMMUNITY_SOURCE_AR, normAr,
+  learnerView, MODELS, modelById, ensureCatalogModel, searchModels, publicModel, answerFor, buildForms, passageById, fullItem, gradeFromText, subjectFromText, gradeById, normImgUrl, SOURCE_AR, sourceLabelFor,
+  libModel, LIB_ID_RE, COMMUNITY_SOURCE_AR, normAr, catalogPointUnits,
 } from './catalog-lib.mjs';
-import {unifiedSearchModels, matchesMultiTokenArabic, extractSearchIntent} from './wisaa-search-engine.mjs';
+import {unifiedSearchModels, matchesMultiTokenArabic, extractSearchIntent, primeTeacherSearch} from './wisaa-search-engine.mjs';
 import {renderSheet, renderKeySheet, PRINT_COLORS, digitsFn} from './catalog-pages.mjs';
 import {buildExamSheetDocx, buildExamKeyDocx, normalizeSaudiPrintOpts, fetchLocalSvgAssets} from './docx-export.mjs';
 import {isEnglishModel, WISAA_MONO_PRINT_SVG} from './doc-math-qr.mjs';
+import {fetchExamPrintAssets} from './exam-print-assets.mjs';
 
 const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
@@ -45,17 +48,23 @@ const SAUDI_TERM_AR = {1: 'الفصل الدراسي الأول', 2: 'الفصل
 /** Shared option parser for the printable sheet page, the key page and the Word exports (keeps them identical). */
 export function parseSheetOpts(url, m) {
   const sp = url.searchParams;
+  if (m.community && (m.skipped || m.unresolvedResources) && sp.get('allowPartial') !== '1') throw new WisaaError(409, 'partial_export_confirmation_required', 'هذا المورد يضم أنواعًا أو مراجع غير متاحة في ورقة الاختيار. افتح الأصل كاملًا في المحرر، أو وافق صراحةً على تصدير مجموعة الأسئلة المتاحة فقط.', {available:m.items.length,totalQuestions:m.totalQuestions,skipped:m.skipped,questionTypes:m.questionTypes});
   const all = m.items.filter(id => fullItem(id, m));
   let sel = all;
   const raw = sp.get('sel');
-  if (raw !== null && raw !== '') {
-    const idx = [...new Set(raw.split(',').map(x => Number(x)).filter(n => Number.isInteger(n) && n >= 0 && n < all.length))].sort((a, b) => a - b);
-    if (idx.length) sel = idx.map(i => all[i]);
+  if (raw !== null) {
+    const tokens = raw.split(',').map(x => x.trim());
+    if (!raw || tokens.some(x => !/^\d+$/.test(x) || !Number.isSafeInteger(Number(x)) || Number(x) >= all.length)) {
+      throw new WisaaError(400, 'invalid_question_selection', 'تحديد الأسئلة غير صالح أو لم تعد بعض الأسئلة متاحة. ارجع لإعدادات الورقة وحدّد الأسئلة من جديد.');
+    }
+    sel = [...new Set(tokens.map(Number))].sort((a, b) => a - b).map(i => all[i]);
   }
   const forms = Math.max(1, Math.min(4, Number(sp.get('forms')) || 1));
   const variant = parseVariant(sp.get('variant'), forms);
-  const totalRaw = Number(sp.get('total'));
-  const total = Number.isFinite(totalRaw) && totalRaw >= 1 && totalRaw <= 200 ? Math.round(totalRaw) : sel.length;
+  const originalTotal = sel.reduce((sum,id) => sum + catalogPointUnits(fullItem(id,m)), 0) / 100;
+  const totalRaw = sp.has('total') ? Number(sp.get('total')) : null;
+  if (totalRaw !== null && (!Number.isFinite(totalRaw) || totalRaw <= 0 || totalRaw > 200 || Math.abs(totalRaw*100-Math.round(totalRaw*100)) > 1e-7 || Math.round(totalRaw*100) < sel.length)) throw new WisaaError(400, 'invalid_total_points', 'اختر مجموعًا حتى ٢٠٠ وبدقة جزء من مئة، يكفي لمنح كل سؤال درجة موجبة.');
+  const total = totalRaw === null ? originalTotal : Math.round(totalRaw*100)/100;
   const names = String(sp.get('names') || '').slice(0, NAMES_CHARS).split(/\r?\n|،|,/).map(s => clip(s, 60).replace(/\s+/g, ' ')).filter(Boolean).slice(0, MAX_NAMES);
   const qObj = Object.fromEntries(sp.entries());
   const hdrParam = sp.get('hdr') || sp.get('header');
@@ -66,13 +75,14 @@ export function parseSheetOpts(url, m) {
   });
   return {
     sel, forms, variant, total, names,
-    title: clip(sp.get('title'), 120).replace(/\s+/g, ' ') || m.title,
+    title: clip(sp.get('title'), 120).replace(/\s+/g, ' ') || learnerView(m).title,
     ...base,
     color: PRINT_COLORS.includes(base.color) ? base.color : (base.hdr === 'saudi' ? 'bw' : 'teal'),
   };
 }
 
 const BACK_KEYS = [
+  'allowPartial',
   'sel', 'forms', 'variant', 'tpl', 'omr', 'hdr', 'border', 'sigTable', 'ministry',
   'gov1', 'gov2', 'eduDir', 'eduOffice', 'teacher', 'principal', 'term', 'year', 'round',
   'day', 'period', 'duration', 'date', 'basmala', 'mirror', 'font',
@@ -94,12 +104,12 @@ function backQuery(url) {
 
 export function sheetHtml(m, url) {
   const opts = parseSheetOpts(url, m);
-  const forms = filterFormsByVariant(buildForms(m, opts.sel, opts.forms), opts.variant);
+  const forms = filterFormsByVariant(buildForms(m, opts.sel, opts.forms, {totalPoints: opts.total}), opts.variant);
   return renderSheet(m, opts, forms, {back: backQuery(url)});
 }
 export function keyHtml(m, url) {
   const opts = parseSheetOpts(url, m);
-  const forms = filterFormsByVariant(buildForms(m, opts.sel, opts.forms, {withKeys: true}), opts.variant);
+  const forms = filterFormsByVariant(buildForms(m, opts.sel, opts.forms, {withKeys: true, totalPoints: opts.total}), opts.variant);
   return renderKeySheet(m, opts, forms, {back: backQuery(url)});
 }
 
@@ -137,6 +147,10 @@ function formsQuestions(m, selectedIds) {
 function parsePayload(raw) {
   try { return sanitizeLibraryPayload(JSON.parse(raw || '{}'), {stripInternalFlags: true}).clean; } catch { return {}; }
 }
+function currentCommunityPermission(row) {
+  let payload={};try { payload=JSON.parse(row?.payload_json || '{}'); } catch {}
+  return checkLibraryRetrievalPermission(payload,{reviewStatus:row?.review_status,version:row?.version});
+}
 
 /** Loads ONE published community form/collection as a catalog model, or null (never throws for missing storage). */
 export async function loadLibModel(env, helpers, id) {
@@ -144,80 +158,145 @@ export async function loadLibModel(env, helpers, id) {
   let db;
   try { db = helpers.requireDb(env); } catch { return null; }
   try {
-    const row = await db.prepare(`SELECT i.id, i.kind, i.title, i.subject, i.grade, i.payload_json, i.rights_note, i.created_at, i.updated_at,
+    const row = await db.prepare(`SELECT i.id, i.kind, i.title, i.subject, i.grade, i.payload_json, i.rights_note, i.created_at, i.updated_at, i.version, i.review_status,
       (SELECT COUNT(*) FROM wisaa_library_items c WHERE c.source_item_id = i.id) AS copies
       FROM wisaa_library_items i WHERE i.id=? AND i.visibility='community' AND i.review_status='published' AND i.kind IN ('form','collection')`).bind(id).first();
     if (!row) return null;
+    const permission=currentCommunityPermission(row);
+    if(!permission.ok)return null;
     const gId = gradeFromText(row.grade) || extractSearchIntent(row.grade).gradeId || null;
     const sId = subjectFromText(row.subject) || extractSearchIntent(row.subject).subjectId || null;
-    return libModel(row, parsePayload(row.payload_json), gId, sId);
+    const m = libModel(row, parsePayload(row.payload_json), gId, sId);
+    m.learningPermission = permission;
+    m.sourceVersion = String(row.version || 1);
+    return m;
   } catch {
     return null;
   }
 }
 export async function resolveModel(env, helpers, id) {
-  return modelById(id) || await loadLibModel(env, helpers, id);
+  return await ensureCatalogModel(env, id) || await loadLibModel(env, helpers, id);
 }
 
-const COMMUNITY_CACHE = new WeakMap();
-const COMMUNITY_CACHE_TTL_MS = 20_000;
-
-export function invalidateCommunityCache(db) {
-  if (db) COMMUNITY_CACHE.delete(db);
+async function catalogLearningContext(request, env, helpers, m, itemId, it, now) {
+  if (m.community && m.learningPermission?.ok !== true) return {unavailable: 'source_review_required'};
+  const db = helpers.requireDb(env);
+  const actor = await helpers.optionalTeacher();
+  const lrn = await learning.resolveLearner(db, request, now, {create:true, actor});
+  const passage = it.p ? passageById(it.p, m)?.text : '';
+  const q = await learning.registerCatalogSource(db, lrn, {
+    permissionVerified: !m.community || m.learningPermission?.ok === true,
+    kind: m.community ? 'community' : 'catalog', modelId:m.id, itemId,
+    version:m.sourceVersion || m.edition || '1',
+    question:{type:it.type || 'mcq', stem:it.q, options:it.o.map((text,index) => ({id:'opt_' + (index + 1),text})),
+      answerKey:'opt_' + (it.c + 1), explanation:it.e || '', points:catalogPointUnits(it) / 100,
+      skillId:it.s || null, subject:m.subjectAr || '', grade:m.gradeAr || '',
+      ...(passage ? {passage} : {}), ...(it.img ? {media:{type:'image',src:normImgUrl(it.img),alt:it.alt || ''}} : {})},
+  }, now);
+  return {db, lrn, q};
 }
 
-async function listCommunity(env, helpers, kind, {useCache = false} = {}) {
+// No cached publication window: every page checks current published visibility.
+export function invalidateCommunityCache() {}
+const COMMUNITY_BATCH = 40, COMMUNITY_SCAN_ROWS = 600, COMMUNITY_SCAN_CHARS = 2_000_000;
+const COMMUNITY_COPIES = '(SELECT COUNT(*) FROM wisaa_library_items c WHERE c.source_item_id=i.id)';
+function communityMeta(r) {
+  const gradeId = gradeFromText(r.grade) || extractSearchIntent(r.grade).gradeId || null;
+  const subjectId = subjectFromText(r.subject) || extractSearchIntent(r.subject).subjectId || null;
+  let storedType=r.exam_type; if(!storedType && r.payload_json){try{storedType=JSON.parse(r.payload_json).examType;}catch{}}
+  return {id: r.id, kind: r.kind, title: clip(r.title, 200), subject: clip(r.subject, 100), grade: clip(r.grade, 100),examType:clip(storedType || 'other',32),
+    gradeId, stage: gradeId ? gradeById(gradeId).stage : null, subjectId,
+    href: ['form', 'collection'].includes(r.kind) ? '/wisaa/model/' + encodeURIComponent(r.id) : null,
+    rightsNote: clip(r.rights_note, 200), copies: Number(r.copies) || 0, createdAt: Number(r.created_at) || null, updatedAt: Number(r.updated_at) || 0};
+}
+function communityMatch(r, opts) {
+  const it = communityMeta(r);
+  for (const [key, value] of [['stage', it.stage], ['grade', it.gradeId], ['subject', it.subjectId], ['examType',it.examType]]) if (opts[key] && opts[key] !== 'all' && opts[key] !== value) return false;
+  return !opts.q || matchesMultiTokenArabic([it.title, it.subject, it.grade, r.search_text].filter(Boolean).join(' '), opts.q);
+}
+function communityPosition(r) { return {at: Number(r.updated_at) || 0, id: r.id, copies: Number(r.copies) || 0}; }
+
+/** Bounded keyset scan. Search matches before pagination; an unfinished scan has a resumable cursor. */
+export async function scanCommunity(env, helpers, options = {}) {
+  const opts = {kind: ['form', 'collection', 'lesson'].includes(options.kind) ? options.kind : '', q: clip(options.q, 120),
+    sort: options.sort === 'copies' ? 'copies' : 'new', stage: clip(options.stage, 24), grade: clip(options.grade, 24), subject: clip(options.subject, 32), examType: clip(options.examType, 32)};
+  const size = Math.max(1, Math.min(60, Math.trunc(Number(options.limit) || 24)));
+  const scope = JSON.stringify(opts);
+  let after = null;
+  if (options.cursor) {
+    try {
+      if (String(options.cursor).length > 4000) throw new Error();
+      const c = JSON.parse(decodeURIComponent(atob(String(options.cursor))));
+      if (c.scope !== scope || !Number.isSafeInteger(c.at) || c.at < 0 || !LIB_ID_RE.test(c.id) || !Number.isSafeInteger(c.copies) || c.copies < 0) throw new Error();
+      after = c;
+    } catch { throw new helpers.WisaaError(400, 'invalid_community_cursor', 'مؤشر الصفحة لا يطابق هذا البحث. ابدأ البحث من جديد.'); }
+  }
+  const empty = {rows: [], available: true, hasMore: false, nextCursor: null, scanLimited: false, scanned: 0};
   let db;
-  try { db = helpers.requireDb(env); } catch { return {items: [], available: false}; }
-  if (useCache && !kind) {
-    const hit = COMMUNITY_CACHE.get(db);
-    if (hit && Date.now() - hit.at < COMMUNITY_CACHE_TTL_MS) {
-      return {items: hit.items, available: true};
-    }
-  }
+  try { db = helpers.requireDb(env); } catch { return {...empty, available: false}; }
+  const rows = [];
+  let scanned = 0, chars = 0, exhausted = false, lookahead = false;
   try {
-    const where = ["i.visibility='community'", "i.review_status='published'"];
-    const vals = [];
-    if (kind && ['form', 'collection', 'lesson'].includes(kind)) { where.push('i.kind=?'); vals.push(kind); }
-    const sql = `SELECT i.id, i.kind, i.title, i.subject, i.grade, i.payload_json, i.rights_note, i.created_at, i.updated_at,
-      (SELECT COUNT(*) FROM wisaa_library_items c WHERE c.source_item_id = i.id) AS copies
-      FROM wisaa_library_items i WHERE ${where.join(' AND ')} ORDER BY i.updated_at DESC LIMIT 200`;
-    const {results} = await db.prepare(sql).bind(...vals).all();
-    const items = (results || []).map(r => {
-      const payload = parsePayload(r.payload_json);
-      const qs = Array.isArray(payload.questions) ? payload.questions : Array.isArray(payload.items) ? payload.items : [];
-      const gradeId = gradeFromText(r.grade) || extractSearchIntent(r.grade).gradeId || null;
-      const subjectId = subjectFromText(r.subject) || extractSearchIntent(r.subject).subjectId || null;
-      const openable = r.kind === 'form' || r.kind === 'collection';
-      const lm = openable ? libModel(r, payload, gradeId, subjectId) : null;
-      return {
-        id: r.id, kind: r.kind, title: clip(r.title, 200), subject: clip(r.subject, 100), grade: clip(r.grade, 100),
-        gradeId, stage: gradeId ? gradeById(gradeId).stage : null, subjectId,
-        questionCount: qs.length, playableCount: lm ? lm.count : 0, firstStem: lm && lm.count ? clip(lm.itemsMap[lm.items[0]].q, 120) : '',
-        childCount: Array.isArray(payload.children) ? payload.children.length : 0,
-        description: typeof payload.description === 'string' ? clip(payload.description, 220) : '',
-        href: openable ? '/wisaa/model/' + encodeURIComponent(r.id) : null,
-        rightsNote: clip(r.rights_note, 200), copies: Number(r.copies || 0), createdAt: Number(r.created_at) || null, updatedAt: Number(r.updated_at) || null,
-      };
-    });
-    if (!kind) COMMUNITY_CACHE.set(db, {at: Date.now(), items});
-    return {items, available: true};
-  } catch {
-    return {items: [], available: false};
-  }
+    while (scanned < COMMUNITY_SCAN_ROWS && chars < COMMUNITY_SCAN_CHARS) {
+      const where = ["i.visibility='community'", "i.review_status='published'"], vals = [];
+      if (opts.kind) { where.push('i.kind=?'); vals.push(opts.kind); }
+      else where.push("i.kind IN ('form','collection')");
+      if(opts.examType && opts.examType!=='all'){where.push("json_extract(CASE WHEN json_valid(i.payload_json) THEN i.payload_json ELSE '{}' END, '$.examType')=?");vals.push(opts.examType);}
+      if (after) {
+        const keyset = '(i.updated_at < ? OR (i.updated_at = ? AND i.id < ?))';
+        if (opts.sort === 'copies') { where.push(`(${COMMUNITY_COPIES} < ? OR (${COMMUNITY_COPIES} = ? AND ${keyset}))`); vals.push(after.copies, after.copies); }
+        else where.push(keyset);
+        vals.push(after.at, after.at, after.id);
+      }
+      // Search text is an allowlist of document/question fields, never keys, solutions or student data.
+      const search = opts.q ? `,(SELECT group_concat(CAST(j.value AS TEXT),' ') FROM json_tree(CASE WHEN json_valid(i.payload_json) THEN i.payload_json ELSE '{}' END) j
+        WHERE j.type='text' AND j.key IN ('title','description','stem','q','question')
+        AND lower(j.fullkey) NOT LIKE '%answer%' AND lower(j.fullkey) NOT LIKE '%solution%'
+        AND lower(j.fullkey) NOT LIKE '%rubric%' AND lower(j.fullkey) NOT LIKE '%student%') AS search_text` : '';
+      const order = opts.sort === 'copies' ? 'copies DESC,' : '';
+      const {results = []} = await db.prepare(`SELECT i.id,i.kind,i.title,i.subject,i.grade,i.rights_note,i.created_at,i.updated_at,i.payload_json,i.version,i.review_status,json_extract(CASE WHEN json_valid(i.payload_json) THEN i.payload_json ELSE '{}' END, '$.examType') AS exam_type,${COMMUNITY_COPIES} AS copies${search}
+        FROM wisaa_library_items i WHERE ${where.join(' AND ')} ORDER BY ${order} i.updated_at DESC,i.id DESC LIMIT ${COMMUNITY_BATCH}`).bind(...vals).all();
+      if (!results.length) { exhausted = true; break; }
+      let consumed = 0;
+      for (const r of results) {
+        scanned += 1; consumed += 1; chars += String(r.search_text || '').length+String(r.payload_json || '').length;
+        after = communityPosition(r);
+        if (currentCommunityPermission(r).ok && communityMatch(r, opts)) {
+          const {payload_json,version,review_status,...metadata}=r;
+          rows.push(metadata);
+        }
+        if (!options.collect && rows.length > size) { lookahead = true; break; }
+        if (scanned >= COMMUNITY_SCAN_ROWS || chars >= COMMUNITY_SCAN_CHARS) break;
+      }
+      if (lookahead) break;
+      if (consumed === results.length && results.length < COMMUNITY_BATCH) { exhausted = true; break; }
+    }
+    const scanLimited = !lookahead && !exhausted;
+    const pageRows = options.collect ? rows : rows.slice(0, size);
+    const pos = lookahead ? communityPosition(pageRows[pageRows.length - 1]) : after;
+    const hasMore = lookahead || scanLimited;
+    return {rows: pageRows, available: true, hasMore, nextCursor: hasMore && pos ? btoa(encodeURIComponent(JSON.stringify({...pos, scope}))) : null, scanLimited, scanned};
+  } catch { return {...empty, available: false}; }
 }
-
-function communityMatches(items, q, {stage = '', grade = '', subject = '', examType = ''} = {}) {
-  if (!normAr(q)) return [];
-  if (examType && examType !== 'all') return [];
-  return items.filter(it => {
-    if (!it.href) return false;
-    if (stage && stage !== 'all' && (!it.stage || it.stage !== stage)) return false;
-    if (grade && grade !== 'all' && (!it.gradeId || it.gradeId !== grade)) return false;
-    if (subject && subject !== 'all' && (!it.subjectId || it.subjectId !== subject)) return false;
-    const hay = [it.title, it.subject, it.grade, it.description, it.firstStem].filter(Boolean).join(' ');
-    return matchesMultiTokenArabic(hay, q);
-  }).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+async function hydrateCommunity(env, helpers, rows) {
+  if (!rows.length) return [];
+  const db = helpers.requireDb(env);
+  const {results = []} = await db.prepare(`SELECT i.* FROM wisaa_library_items i WHERE i.id IN (${rows.map(() => '?').join(',')}) AND i.visibility='community' AND i.review_status='published'`).bind(...rows.map(r => r.id)).all();
+  // Recheck after the scan: a source may be withdrawn between the two reads.
+  const byId = new Map(results.filter(r=>currentCommunityPermission(r).ok).map(r => [r.id, r]));
+  return rows.filter(r => byId.has(r.id)).map(meta => {
+    const r = {...byId.get(meta.id), copies: meta.copies}, it = communityMeta(r), payload = parsePayload(r.payload_json);
+    const m = it.href ? libModel(r, payload, it.gradeId, it.subjectId) : null;
+    return {...it, questionCount: m?.totalQuestions || 0, playableCount: m?.count || 0, skipped: m?.skipped || 0,
+      questionTypes: m?.questionTypes || {}, unavailableReasons: m?.unavailableReasons || {}, unresolvedResources: m?.unresolvedResources || 0,
+      firstStem: m?.count ? clip(m.itemsMap[m.items[0]].q, 120) : '', childCount: Array.isArray(payload.children) ? payload.children.length : 0,
+      description: typeof payload.description === 'string' ? clip(payload.description, 220) : ''};
+  });
+}
+async function listCommunity(env, helpers, options) {
+  const {rows, ...status} = await scanCommunity(env, helpers, options);
+  try { return {...status, items: await hydrateCommunity(env, helpers, rows)}; }
+  catch { return {...status, available: false, items: []}; }
 }
 
 async function sha256Hex(text) {
@@ -271,6 +350,21 @@ async function handleReport(request, env, helpers, url) {
   return jsonRes({ok: true, receipt}, 201);
 }
 
+export const CATALOG_BATCH_BYTES = 256 * 1024;
+export const CATALOG_BATCH_ANSWERS = 1000;
+function validCatalogChoice(raw, item) {
+  const n = typeof raw === 'number' ? raw : typeof raw === 'string' && /^[0-5]$/.test(raw.trim()) ? Number(raw) : NaN;
+  return Number.isInteger(n) && n >= 0 && n < item.o.length ? n : null;
+}
+function pointSummary(row) {
+  const complete = row.answered === row.total;
+  return {...row, complete, skipped: row.total - row.answered,
+    earnedPoints: row.earnedUnits / 100, maxPoints: row.maxUnits / 100,
+    answeredPoints: row.answeredUnits / 100, unansweredPoints: (row.maxUnits - row.answeredUnits) / 100,
+    pct: complete && row.maxUnits ? Math.round(row.earnedUnits / row.maxUnits * 100) : null,
+    answeredPct: row.answeredUnits ? Math.round(row.earnedUnits / row.answeredUnits * 100) : null};
+}
+
 export async function handleCatalogApi(request, env, ctx, helpers) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '');
@@ -293,29 +387,36 @@ export async function handleCatalogApi(request, env, ctx, helpers) {
     const limitParam = Number(url.searchParams.get('limit'));
     const limit = Number.isFinite(limitParam) && limitParam >= 1 ? Math.min(60, Math.round(limitParam)) : (browse ? 60 : 20);
     const offsetParam = Number(url.searchParams.get('offset'));
-    const offset = Number.isFinite(offsetParam) && offsetParam >= 0 ? Math.min(500, Math.round(offsetParam)) : 0;
+    const offset = Number.isFinite(offsetParam) && offsetParam >= 0 ? Math.min(100_000, Math.round(offsetParam)) : 0;
 
-    let community = [];
+    let communityScan = {rows: [], available: true, scanLimited: false, nextCursor: null};
     if (!browse && normAr(q).length >= 1) {
-      const {items} = await listCommunity(env, helpers, null, {useCache: true});
-      community = communityMatches(items, q, {stage, grade, subject, examType}).slice(0, 6).map(it => ({
-        id: it.id, title: it.title, href: it.href, gradeAr: it.grade || '', subjectAr: it.subject || '',
-        unitAr: COMMUNITY_SOURCE_AR, count: it.playableCount, source: 'community',
-      }));
+      communityScan = await scanCommunity(env, helpers, {q, stage, grade, subject, examType, collect: true});
     }
-    const commSlice = offset < community.length ? community.slice(offset, offset + limit) : [];
+    const community = communityScan.rows;
+    const commRows = offset < community.length ? community.slice(offset, offset + limit) : [];
+    let commSlice = [];
+    try {
+      commSlice = (await hydrateCommunity(env, helpers, commRows)).map(it => ({
+        id: it.id, title: it.title, href: it.href, gradeAr: it.grade || '', subjectAr: it.subject || '',
+        unitAr: COMMUNITY_SOURCE_AR, count: it.playableCount, totalQuestions: it.questionCount, source: 'community',
+      }));
+    } catch { communityScan.available = false; }
     const bankOffset = Math.max(0, offset - community.length);
     const bankLimit = Math.max(0, limit - commSlice.length);
+    const edition = clip(url.searchParams.get('edition'),16);
+    await primeTeacherSearch(env,q,{grade,subject,examType,edition});
     const searched = unifiedSearchModels(browse ? '' : q, {
+      edition,
       stage, grade, subject, examType,
       limit: Math.max(1, bankLimit),
       offset: bankOffset,
     });
-    const bank = searched.models.map(m => ({
+    const bank = searched.models.map(learnerView).map(m => ({
       id: m.id, title: m.title, href: '/wisaa/model/' + encodeURIComponent(m.id),
       gradeAr: m.gradeAr, subjectAr: m.subjectAr, unitAr: m.unitAr,
       stage: m.stage, gradeId: m.gradeId, subject: m.subject, examType: m.examType || 'nafes',
-      count: m.count, source: 'bank',
+      count: m.count, source: 'bank',...(m.practiceOnly?{practiceOnly:true,examTypeAr:'تدريب إضافي'}:{}),
     }));
     const bankSlice = bankLimit > 0 ? bank.slice(0, bankLimit) : [];
     const merged = [...commSlice, ...bankSlice];
@@ -329,66 +430,96 @@ export async function handleCatalogApi(request, env, ctx, helpers) {
       didYouMean: searched.didYouMean,
       results: merged,
       communityCount: community.length,
+      communityAvailable: communityScan.available,
+      communityScanLimited: communityScan.scanLimited,
+      totalIsLowerBound: communityScan.scanLimited || !communityScan.available,
     }, 200, noStore);
   }
   if (path === '/api/wisaa/catalog/community' && method === 'GET') {
-    return jsonRes(await listCommunity(env, helpers, url.searchParams.get('kind')), 200, noStore);
+    const options = Object.fromEntries(['kind', 'q', 'sort', 'limit', 'cursor', 'stage', 'grade', 'subject', 'examType'].map(k => [k, url.searchParams.get(k) || '']));
+    return jsonRes(await listCommunity(env, helpers, options), 200, noStore);
   }
   if (path === '/api/wisaa/catalog/report' && method === 'POST') {
     return handleReport(request, env, helpers, url);
   }
-  if (path === '/api/wisaa/catalog/check' && method === 'POST') {
+  if ((path === '/api/wisaa/catalog/check' || path === '/api/wisaa/catalog/hint') && method === 'POST') {
+    sameOrigin(request, url, WisaaError);
     const b = await helpers.readJson(request, 2048);
     const m = await resolveModel(env, helpers, clip(b.modelId, 120));
-    const choice = Number(b.choice);
     if (!m) throw new WisaaError(404, 'model_not_found', 'النموذج غير موجود.');
-    if (!Number.isInteger(choice) || choice < 0 || choice > 5) throw new WisaaError(400, 'invalid_choice', 'اختر إجابة صالحة.');
-    const a = answerFor(m, String(b.itemId || ''));
-    if (!a) throw new WisaaError(404, 'item_not_found', 'السؤال غير موجود في هذا النموذج.');
-    return jsonRes({correct: a.c === choice, correctIndex: a.c, explanation: a.e}, 200, noStore);
+    const itemId = String(b.itemId || '');
+    const it = m.items.includes(itemId) ? fullItem(itemId, m) : null;
+    if (!it) throw new WisaaError(404, 'item_not_found', 'السؤال غير موجود في هذا النموذج.');
+    if (path.endsWith('/hint')) {
+      const context = await catalogLearningContext(request, env, helpers, m, itemId, it, Date.now());
+      if (context.unavailable) return jsonRes({hintAr:it.h || '', saved:false, noteAr:'عرض التلميح متاح؛ الربط بدفتر التعلم ينتظر مراجعة سند هذا المصدر.'}, 200, noStore);
+      await learning.hint(context.db, context.lrn, {itemId:context.q.id}, Date.now());
+      return jsonRes({hintAr:it.h || '', saved:true, recordAs:'assisted'}, 200, {...noStore, ...(context.lrn.setCookie ? {'Set-Cookie':context.lrn.setCookie} : {})});
+    }
+    const choice = validCatalogChoice(b.choice, it);
+    if (choice === null) throw new WisaaError(400, 'invalid_choice', 'اختر إجابة صالحة من خيارات هذا السؤال.');
+    const units = catalogPointUnits(it);
+    if (units === null) throw new WisaaError(422, 'invalid_question_points', 'درجة السؤال تحتاج مراجعة المعلم.');
+    const maxPoints = units / 100;
+    let correct = it.c === choice;
+    let learningResult = {saved:false, reason:'attempt_id_required'}, setCookie = null;
+    const attemptKey = b.clientAttemptId || b.clientAttemptKey;
+    if (attemptKey) {
+      const context = await catalogLearningContext(request, env, helpers, m, itemId, it, Date.now());
+      if (context.unavailable) learningResult = {saved:false, reason:context.unavailable, noteAr:'لم يُحفظ في دفتر التعلم لأن مراجعة المصدر أو سند استعماله غير مكتملة.'};
+      else {
+        const result = await learning.recordAttempt(context.db, context.lrn, {itemId:context.q.id, clientAttemptId:String(attemptKey), mode:'practice', response:'opt_' + (choice + 1), assisted:b.assisted === true}, Date.now(), learning.reviewIntervals(env));
+        correct = result.correct === true;
+        learningResult = {saved:true, itemId:result.itemId, attemptId:result.attemptId, claimed:Boolean(context.lrn.claimedBy), replayed:result.replayed};
+        setCookie = context.lrn.setCookie;
+      }
+    }
+    return jsonRes({correct, correctIndex: it.c, explanation: it.e || '', earnedPoints: correct ? maxPoints : 0, maxPoints, learning:learningResult}, 200, {...noStore, ...(setCookie ? {'Set-Cookie':setCookie} : {})});
   }
   if (path === '/api/wisaa/catalog/grade-batch' && method === 'POST') {
     sameOrigin(request, url, WisaaError);
-    const b = await helpers.readJson(request, 16384);
+    const b = await helpers.readJson(request, CATALOG_BATCH_BYTES);
     const m = await resolveModel(env, helpers, clip(b.modelId, 120));
     if (!m) throw new WisaaError(404, 'model_not_found', 'النموذج غير موجود.');
-    if (!Array.isArray(b.answers) || b.answers.length > Math.max(60, m.items.length)) {
-      throw new WisaaError(400, 'invalid_answers', 'قائمة الإجابات غير صالحة.');
-    }
-    const picked = new Map();
+    if (!Array.isArray(b.answers)) throw new WisaaError(400, 'invalid_answers', 'قائمة الإجابات غير صالحة.');
+    if (b.answers.length > CATALOG_BATCH_ANSWERS) throw new WisaaError(413, 'too_many_answers', 'الحد ١٠٠٠ إجابة في تسليم المحاكاة؛ استخدم نموذجًا أقصر أو وضع التدريب سؤالًا بسؤال.');
+    const picked = new Map(), seen = new Set(), modelIds = new Set(m.items);
     for (const row of b.answers) {
-      if (!row || typeof row !== 'object') continue;
-      const itemId = String(row.itemId || '');
-      const ch = Number(row.choice);
-      if (itemId && Number.isInteger(ch) && ch >= 0 && ch <= 5 && !picked.has(itemId)) picked.set(itemId, ch);
+      if (!row || typeof row !== 'object' || Array.isArray(row)) throw new WisaaError(400, 'invalid_answers', 'أحد صفوف الإجابات غير صالح.');
+      const itemId = typeof row.itemId === 'string' ? row.itemId : '';
+      if (!modelIds.has(itemId)) throw new WisaaError(400, 'invalid_item', 'تحتوي الإجابات سؤالًا لا ينتمي إلى هذا النموذج.');
+      if (seen.has(itemId)) throw new WisaaError(400, 'duplicate_answer', 'أُرسل السؤال نفسه أكثر من مرة.');
+      seen.add(itemId);
+      if (row.choice == null || typeof row.choice === 'string' && !row.choice.trim()) continue;
+      const it = fullItem(itemId, m), choice = it ? validCatalogChoice(row.choice, it) : null;
+      if (choice === null) throw new WisaaError(400, 'invalid_choice', 'أحد الاختيارات خارج خيارات سؤاله؛ راجع الإجابة وأعد التسليم.');
+      picked.set(itemId, choice);
     }
     if (!picked.size) throw new WisaaError(400, 'empty_submission', 'أجب عن سؤال واحد على الأقل قبل التسليم.');
-    const results = [];
-    const skillMap = new Map();
-    let score = 0;
-    let answered = 0;
+    const results = [], skillMap = new Map();
+    const totals = {score: 0, total: 0, answered: 0, earnedUnits: 0, maxUnits: 0, answeredUnits: 0};
     for (const itemId of m.items) {
       const it = fullItem(itemId, m);
       if (!it) continue;
+      const units = catalogPointUnits(it);
+      if (units === null) throw new WisaaError(422, 'invalid_question_points', 'درجات أحد أسئلة النموذج تحتاج مراجعة المعلم.');
       const sk = it.s || 'مهارة عامة';
-      if (!skillMap.has(sk)) skillMap.set(sk, {skill: sk, ok: 0, total: 0});
+      if (!skillMap.has(sk)) skillMap.set(sk, {skill: sk, ok: 0, total: 0, answered: 0, earnedUnits: 0, maxUnits: 0, answeredUnits: 0});
       const skRow = skillMap.get(sk);
-      skRow.total += 1;
+      totals.total++; skRow.total++; totals.maxUnits += units; skRow.maxUnits += units;
       if (picked.has(itemId)) {
-        answered += 1;
-        const ch = picked.get(itemId);
-        const ok = ch === it.c;
-        if (ok) { score += 1; skRow.ok += 1; }
-        results.push({itemId, status: ok ? 'ok' : 'bad', choice: ch, correct: ok, correctIndex: it.c, explanation: it.e || ''});
+        totals.answered++; skRow.answered++; totals.answeredUnits += units; skRow.answeredUnits += units;
+        const ch = picked.get(itemId), ok = ch === it.c;
+        if (ok) { totals.score++; skRow.ok++; totals.earnedUnits += units; skRow.earnedUnits += units; }
+        results.push({itemId, status: ok ? 'ok' : 'bad', choice: ch, correct: ok, correctIndex: it.c, explanation: it.e || '', earnedPoints: ok ? units / 100 : 0, maxPoints: units / 100});
       } else {
-        // Never reveal keys for unanswered items so grade-batch cannot be abused as a zero-effort key scraper.
-        results.push({itemId, status: 'skip', correct: false});
+        // Missing responses have neither a verdict nor an answer key.
+        results.push({itemId, status: 'skip', maxPoints: units / 100});
       }
     }
-    const total = results.length;
-    const pct = total ? Math.round((score / total) * 100) : 0;
-    const skills = [...skillMap.values()].map(x => ({...x, pct: x.total ? Math.round((x.ok / x.total) * 100) : 0})).sort((a, b2) => a.pct - b2.pct || b2.total - a.total);
-    return jsonRes({ok: true, score, total, answered, skipped: total - answered, pct, results, skills}, 200, noStore);
+    const stripUnits = row => { const {earnedUnits, maxUnits, answeredUnits, ...out} = pointSummary(row); return out; };
+    const skills = [...skillMap.values()].map(stripUnits).sort((a, b2) => (a.answeredPct ?? -1) - (b2.answeredPct ?? -1) || b2.total - a.total);
+    return jsonRes({ok: true, ...stripUnits(totals), results, skills}, 200, noStore);
   }
   const mm = /^\/api\/wisaa\/catalog\/model\/([^/]+)(?:\/(sheet\.docx|key\.docx|forms\.zip|forms\.docx))?$/.exec(path);
   if (mm && method === 'GET') {
@@ -403,15 +534,16 @@ export async function handleCatalogApi(request, env, ctx, helpers) {
     const status = m.community ? 'نموذج معلم منشور في المجتمع — راجعه قبل الاستخدام' : 'نموذج تدريبي — مراجعة داخلية دون تحكيم مختص';
     if (sub === 'sheet.docx') {
       const opts = parseSheetOpts(url, m);
-      const forms = filterFormsByVariant(buildForms(m, opts.sel, opts.forms), opts.variant);
+      const forms = filterFormsByVariant(buildForms(m, opts.sel, opts.forms, {totalPoints: opts.total}), opts.variant);
       const svgByPath = await fetchLocalSvgAssets(forms, request, env);
+      const printAssets = await fetchExamPrintAssets(opts, request, env);
       const bytes = buildExamSheetDocx({
         title: opts.title,
         metaLine: [m.gradeAr, m.subjectAr, m.unitAr].filter(Boolean).join(' · '),
         modelId: m.id,
         forms,
         opts: {...opts, subject: opts.subject || m.subjectAr || '', grade: opts.grade || m.gradeAr || '', isLtr: isEnglishModel(m)},
-        svgByPath,
+        svgByPath, ...printAssets,
         passageLookup: pid => passageById(pid, m),
         footerNote: `أُعدّت عبر منصة وِساع — للاستخدام المدرسي الداخلي · ${m.id}`,
         brandLogoSvg: WISAA_MONO_PRINT_SVG,
@@ -422,8 +554,12 @@ export async function handleCatalogApi(request, env, ctx, helpers) {
     if (sub === 'key.docx') {
       await requireTeacher(helpers, 'مفتاح الإجابة');
       const opts = parseSheetOpts(url, m);
-      const forms = filterFormsByVariant(buildForms(m, opts.sel, opts.forms, {withKeys: true}), opts.variant);
+      const forms = filterFormsByVariant(buildForms(m, opts.sel, opts.forms, {withKeys: true, totalPoints: opts.total}), opts.variant);
+      const svgByPath = await fetchLocalSvgAssets(forms, request, env);
+      const printAssets = await fetchExamPrintAssets(opts, request, env);
       const bytes = buildExamKeyDocx({
+        ...printAssets,
+        svgByPath,
         title: opts.title,
         metaLine: [m.gradeAr, m.subjectAr].filter(Boolean).join(' · '),
         modelId: m.id,

@@ -1,0 +1,12 @@
+import {appLayout,svg} from './wisaa-shell.mjs';
+export function renderSourceCenterPage(){
+ return appLayout({active:'/wisaa/sources',title:'مراجعي',page:'sources',canonicalPath:'/wisaa/sources',styles:['/assets/wisaa-visuals/wisaa-source-center.css'],scripts:['/assets/wisaa-visuals/wisaa-source-center.js'],body:`
+<section class="wsrc-hero" aria-labelledby="wsrc-title"><div><span class="wsrc-kicker">${svg('bookOpen',18)} محتوى تعرف مصدره</span><h1 id="wsrc-title">مراجعك، قبل أن تصبح أسئلة.</h1><p>اجمع النص الذي يحق لك استخدامه، راجعه، ثم اختر منه ما يناسب اختبارك. كل استخدام يرتبط بإصدار واضح.</p></div><a class="wisaa-btn wisaa-btn-secondary" href="/wisaa/create">العودة إلى إنشاء اختبار</a></section>
+<p class="wsrc-boundary">يبني وِساع الأسئلة من المقاطع التي تضيفها وتعتمدها. المحتوى للتدريب، ولا يثبت ما سيأتي في الاختبارات.</p>
+<div id="wsrc-message" class="wsrc-message" role="status" aria-live="polite">جارٍ فتح مراجعك…</div>
+<section id="wsrc-guest" class="wsrc-empty" hidden><h2>مراجعك محفوظة لحسابك.</h2><p>سجّل الدخول لإضافة المصادر ومراجعة إصداراتها واستخدام مقاطع منها.</p><a class="wisaa-btn wisaa-btn-primary" href="/wisaa/login?next=%2Fwisaa%2Fsources">دخول المعلم</a></section>
+<div id="wsrc-workspace" hidden><div class="wsrc-toolbar"><form id="wsrc-search" role="search"><label class="wsrc-sr" for="wsrc-query">ابحث في عناوين مراجعك</label><input id="wsrc-query" class="wisaa-input" type="search" maxlength="120" placeholder="ابحث عن مرجع…"><label class="wsrc-sr" for="wsrc-filter">حالة المراجعة</label><select id="wsrc-filter" class="wisaa-input"><option value="">كل المراجع</option><option value="pending">بانتظار مراجعتي</option><option value="approved">معتمدة للاستخدام</option><option value="revoked">مبطلة</option></select><button class="wisaa-btn wisaa-btn-secondary" type="submit">بحث</button></form><button id="wsrc-add" class="wisaa-btn wisaa-btn-primary" type="button">${svg('plus',18)} أضف مرجعًا</button></div>
+<div class="wsrc-layout"><aside class="wsrc-list-panel" aria-label="قائمة المراجع"><p id="wsrc-count" class="wsrc-muted"></p><div id="wsrc-list"></div></aside><section id="wsrc-detail" class="wsrc-detail" aria-label="تفاصيل المرجع"><div class="wsrc-empty"><h2>ابدأ بمصدر واحد.</h2><p>قد يكون نصًا من تأليفك، أو مقتطفًا من ملفك، أو محتوى مرخّصًا من الويب أو Telegram.</p><p>أضف النص نفسه مع بياناته؛ حفظ الرابط وحده لا يقرأ محتواه.</p></div></section></div></div>
+<dialog id="wsrc-dialog" class="wsrc-dialog" aria-labelledby="wsrc-dialog-title"></dialog>
+`});
+}

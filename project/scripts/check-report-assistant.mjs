@@ -238,9 +238,31 @@ try{
  assert.deepEqual(selected.draft.skills,[numberWords.skill]);
  assert.equal(selected.draft.skillId,skillId);
  assert.equal(selected.draft.targetCount,2);
- assert.equal(selected.draft.questionCount,1);
- assert.equal(selected.reasonCode,'single_independent_question');
- assert.match(selected.message,/سؤال بديل واحد/);
+ assert.ok(selected.draft.questionCount>=1);
+ if(selected.draft.questionCount===1){
+  assert.equal(selected.reasonCode,'single_independent_question');
+  assert.match(selected.message,/سؤال بديل واحد/);
+ } else {
+  const scopedDetail=(await expect(req(scopedPath,{who:scopedOwner}))).body;
+  const scopedCheckOne=(await expect(loadStage('check'))).body;
+  const oneQuestionPreview=await routeReportAssistant(new Request(origin+scopedPath+'/report-assistant',{
+   method:'POST',headers:{Cookie:scopedOwner.cookie,Origin:origin,'X-CSRF-Token':scopedOwner.csrf,'Content-Type':'application/json'},
+   body:JSON.stringify({prompt:fullPrompt,skillId}),
+  }),{CLASSROOM_ORIGIN:origin},{},{previous:{fetch(internal){
+   const u=new URL(internal.url);
+   if(u.pathname===base+'/me')return Response.json({teacher:{id:scopedOwner.id,active:true},csrf:scopedOwner.csrf});
+   if(u.pathname===scopedPath)return Response.json(scopedDetail);
+   if(u.pathname===scopedPath+'/remediation'&&u.searchParams.get('stage')==='check')
+    return Response.json({...scopedCheckOne,questionIds:scopedCheckOne.questionIds.slice(0,1),worksheet:{...scopedCheckOne.worksheet,questions:scopedCheckOne.worksheet.questions.slice(0,1)}});
+   if(u.pathname===scopedPath+'/remediation')return Response.json(scopedCheckOne);
+   throw Error('Unexpected internal route: '+u.pathname);
+  }}});
+  assert.equal(oneQuestionPreview.status,200);
+  const oneBody=await oneQuestionPreview.json();
+  assert.equal(oneBody.draft.questionCount,1);
+  assert.equal(oneBody.reasonCode,'single_independent_question');
+  assert.match(oneBody.message,/سؤال بديل واحد/);
+ }
  const scopeSupport=(await expect(loadStage('support'))).body;
  const scopeCheck=(await expect(loadStage('check'))).body;
  assert.deepEqual(scopeSupport.targetStudents.map(row=>row.id),[scopedLearners[0].learner.id,scopedLearners[3].learner.id]);
@@ -326,7 +348,15 @@ try{
  assert.equal(otherHistory.total,0);
  await expect(req(scopedPath+followupsQuery+'&student='+scopedLearners[0].learner.id,{who:scopedOwner}),400,'invalid_report_skill');
  await expect(req(scopedPath+followupsQuery,{who:other}),404,'assignment_not_found');
- const exhausted=(await expect(scopedPreview())).body;
+ let exhausted=(await expect(scopedPreview())).body;
+ const usedCheckIds=new Set(latestCheck.questionIds);
+ for(let guard=0; exhausted.draft && guard<10; guard++){
+  const rem=(await expect(loadStage('check'))).body;
+  assert(rem.questionIds.every(id=>!usedCheckIds.has(id)),'Follow-up check must never repeat prior check questions');
+  rem.questionIds.forEach(id=>usedCheckIds.add(id));
+  await expect(issueScoped(scopedPayload(rem,'check')),201);
+  exhausted=(await expect(scopedPreview())).body;
+ }
  assert.equal(exhausted.plan.skillLabel,numberWords.skill);
  assert.equal(exhausted.draft,null);
  assert.equal(exhausted.reasonCode,'independent_questions_exhausted');

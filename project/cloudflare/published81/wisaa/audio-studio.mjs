@@ -326,6 +326,71 @@ export const INITIATIVE_AUDIO_CLIPS = Object.freeze({
   }),
 });
 
+// Confidential Exam Listening clips (Stage 3 KEY-05 / Pack 09).
+// Served via /api/wisaa/audio/clip/<clipId>.mp3 (Workers Static Assets — 0 B in worker.js gzip),
+// honestly labeled `studio_generated` (NOT recorded_human).
+// CONFIDENTIALITY: `transcript` and `readingPassage` MUST NEVER be exposed on public manifest,
+// targets, or student-clip endpoints — teacher authentication is strictly required.
+const EXAM_REPLAY_CONTROLS = Object.freeze({play: true, pause: true, replay: true, maxReplays: 2, remainingReplaysTracked: true, seekLockedInExamMode: true});
+const EXAM_REPLAY_POLICY_AR = 'يُسمح بتشغيل المقطع الصوتي مرتين فقط بفاصل دقيقة واحدة للمراجعة.';
+const mkLQ = (id, type, skill, stem, options, correctOptionId) => Object.freeze({id, type, skill, stem, options: Object.freeze(options), correctOptionId});
+
+export const EXAM_LISTENING_CLIPS = Object.freeze({
+  'exam-listen-09-water': Object.freeze({
+    clipId: 'exam-listen-09-water',
+    packId: '09-listening-oral-practical-rubric',
+    category: 'exam_listening',
+    confidentialScript: true,
+    title: 'Pack 09 — Listening Exam: Household Water Conservation',
+    titleAr: 'اختبار الاستماع (الصف الخامس) — ترشيد استهلاك المياه في المنزل',
+    scenarioAr: 'مقطع اختبار استماع رسمي (يُسمح بإعادة التشغيل مرتين فقط)',
+    lang: 'ar-SA',
+    durationSec: 40.3,
+    maxReplaysExam: 2,
+    replayControls: EXAM_REPLAY_CONTROLS,
+    replayPolicyAr: EXAM_REPLAY_POLICY_AR,
+    transcript:
+      'أبنائي الطلاب، استمعوا جيدًا إلى النص الآتي: الماء نعمة عظيمة لا تستقيم الحياة دونها، وترشيد استهلاك المياه في المنزل مسؤولية يومية تبدأ بخطوات يسيرة. احرص دائمًا على إغلاق الصنبور أثناء تنظيف الأسنان، وأبلغ أسرتك فورًا عند ملاحظة أي تسرب في الأنابيب لإصلاحه سريعًا. وعند سقاية نباتات الحديقة المنزلية، يُفضّل الري في الصباح الباكر أو بعد الغروب لتقليل تبخّر الماء. بهذه العادات البسيطة نحافظ على مواردنا المائية للأجيال القادمة.',
+    readingPassage:
+      'القراءةُ الجهريةُ الواعيةُ تُنمّي الطلاقةَ اللغويةَ، وتُعينُ الطالبَ على الفهمِ السليمِ؛ فاحرصْ على ضبطِ أواخرِ الكلماتِ، ومراعاةِ علاماتِ الترقيمِ، والوقفِ المناسبِ عندَ نهايةِ كلِّ جملةٍ.',
+    audioUrl: '/api/wisaa/audio/clip/exam-listen-09-water.m4a',
+    mimeType: 'audio/mp4',
+    tier: 'studio_generated',
+    voiceEngine: 'edge-tts (ar-SA-HamedNeural)',
+    recordedBy: null,
+    verifiedAt: '2026-12-22',
+  }),
+  'exam-listen-en-01-school': Object.freeze({
+    clipId: 'exam-listen-en-01-school',
+    packId: '04-english-p5-listening',
+    category: 'exam_listening',
+    confidentialScript: true,
+    title: 'Grade 5 English Listening — School Art Club & Baking Project',
+    titleAr: 'اختبار الاستماع (اللغة الإنجليزية — الصف الخامس) — نادي الفن ومشروع الخَبز',
+    scenarioAr: 'مقطع استماع إنجليزي رسمي (مرتان فقط)',
+    lang: 'en-US',
+    durationSec: 36.7,
+    maxReplaysExam: 2,
+    replayControls: EXAM_REPLAY_CONTROLS,
+    replayPolicyAr: EXAM_REPLAY_POLICY_AR,
+    transcript:
+      'Good morning, Grade Five students. Welcome to our school announcement for Thursday. The School Art Club will meet in Room Twelve after the second break to paint posters for Earth Day. Please bring your colored pencils and a small ruler. Also, our Friday Baking Project starts at nine thirty in the school kitchen. Nora and Sami will help the teacher bake twenty-four date cookies for the class charity table. Remember to wash your hands and wear a clean apron before you enter the kitchen. Thank you for listening.',
+    linkedQuestions: Object.freeze([
+      mkLQ('en-l-q1', 'mcq', 'listening_detail_location', 'Where will the School Art Club meet after the second break?', ['Room Ten', 'Room Twelve', 'Room Two', 'The Library'], 'opt_2'),
+      mkLQ('en-l-q2', 'mcq', 'listening_detail_purpose', 'What event are the Art Club students painting posters for?', ['Earth Day', 'Sports Day', 'Book Week', 'Science Fair'], 'opt_1'),
+      mkLQ('en-l-q3', 'mcq', 'listening_detail_time', 'What time does the Friday Baking Project start?', ['8:30', '9:00', '9:30', '10:30'], 'opt_3'),
+      mkLQ('en-l-q4', 'mcq', 'listening_detail_number', 'How many date cookies will Nora and Sami help bake?', ['12', '18', '20', '24'], 'opt_4'),
+      mkLQ('en-l-q5', 'true_false', 'listening_detail_rule', 'Students must wash their hands and wear a clean apron before entering the kitchen.', ['True', 'False'], 'opt_1'),
+    ]),
+    audioUrl: '/api/wisaa/audio/clip/exam-listen-en-01-school.m4a',
+    mimeType: 'audio/mp4',
+    tier: 'studio_generated',
+    voiceEngine: 'edge-tts (en-US-AriaNeural)',
+    recordedBy: null,
+    verifiedAt: '2026-12-24',
+  }),
+});
+
 export const RECORDING_SPEC = Object.freeze({
   preferredMimeTypes: Object.freeze([
     'audio/webm;codecs=opus',
@@ -340,6 +405,7 @@ export const RECORDING_SPEC = Object.freeze({
     phoneme: 12,
     step: 90,
     initiative: 90,
+    exam_listening: 120,
   }),
   maxClipBytes: 3 * 1024 * 1024,
   recommendedBitrateBps: 48000,
@@ -396,9 +462,16 @@ export function resolveAudioProvenance(clip, {hasLocalHumanRecording = false, lo
     };
   }
   if (hasRealUrl && clip.tier === 'studio_generated') {
+    const isM4a = clip.mimeType === 'audio/mp4' || /\.m4a$/i.test(String(clip.audioUrl || ''));
     return {
       ...AUDIO_PROVENANCE.studio_generated,
-      source: 'static_asset_mp3',
+      ...(isM4a ? {
+        labelAr: 'سرد صوتي مولّد مسبقًا (M4A/AAC — غير بشري)',
+        shortAr: 'سرد مولّد مسبقًا (M4A)',
+        source: 'static_asset_audio',
+      } : {
+        source: 'static_asset_mp3',
+      }),
       localOnly: false,
       speakerName: null,
       speakerRole: null,
@@ -448,6 +521,7 @@ export function buildAudioManifestPayload(env = {}) {
   let stepStudioGenerated = 0;
   let stepTtsFallback = 0;
   let initStudioGenerated = 0;
+  let examListeningStudioGenerated = 0;
 
   for (const [id, raw] of Object.entries(STEP_LISTENING_CLIPS)) {
     const prov = resolveAudioProvenance(raw, {allowedBaseUrl: baseUrl});
@@ -498,6 +572,35 @@ export function buildAudioManifestPayload(env = {}) {
     };
   }
 
+  for (const [id, raw] of Object.entries(EXAM_LISTENING_CLIPS)) {
+    const prov = resolveAudioProvenance(raw, {allowedBaseUrl: baseUrl});
+    if (prov.tier === 'studio_generated' || prov.tier === 'studio_audio') examListeningStudioGenerated += 1;
+    // Strictly redact transcript & readingPassage on public manifest!
+    clips[id] = {
+      clipId: raw.clipId,
+      packId: raw.packId,
+      category: raw.category,
+      confidentialScript: true,
+      scriptRedactedForPublic: true,
+      title: raw.title,
+      titleAr: raw.titleAr,
+      scenarioAr: raw.scenarioAr,
+      lang: raw.lang,
+      durationSec: raw.durationSec,
+      maxReplaysExam: raw.maxReplaysExam,
+      replayControls: raw.replayControls,
+      linkedQuestionCount: Array.isArray(raw.linkedQuestions) ? raw.linkedQuestions.length : 0,
+      audioUrl: prov.isRecorded ? raw.audioUrl : null,
+      mimeType: prov.isRecorded ? raw.mimeType : null,
+      tier: prov.tier,
+      isHuman: Boolean(prov.isHuman),
+      voiceEngine: raw.voiceEngine || null,
+      provenanceLabelAr: prov.labelAr,
+      recordedBy: prov.speakerName,
+      verifiedAt: prov.recordedAt,
+    };
+  }
+
   let curriculumWordCount = 0;
   for (const book of CURRICULUM_BOOKS) {
     for (const unit of book.units || []) curriculumWordCount += (unit.words || []).length;
@@ -521,6 +624,8 @@ export function buildAudioManifestPayload(env = {}) {
       stepClipsTtsFallback: stepTtsFallback,
       initiativeClipsTotal: Object.keys(INITIATIVE_AUDIO_CLIPS).length,
       initiativeClipsStudioGenerated: initStudioGenerated,
+      examListeningClipsTotal: Object.keys(EXAM_LISTENING_CLIPS).length,
+      examListeningClipsStudioGenerated: examListeningStudioGenerated,
       wordlabLettersTotal: ALPHABET_DATA.length,
       wordlabPhonicsPairsTotal: PHONICS_MINIMAL_PAIRS.length,
       wordlabCurriculumWordsTotal: curriculumWordCount,
@@ -636,6 +741,117 @@ export function validateAudioPackManifest(pack) {
   };
 }
 
+/**
+ * Student-safe metadata for a listening exam clip: returns audioUrl + replayControls
+ * WITHOUT leaking teacher listening script, reading-aloud text, rubric, or answer keys.
+ */
+export function getStudentListeningAudioMeta(clipId, env = {}) {
+  const id = String(clipId || '').trim();
+  const raw = EXAM_LISTENING_CLIPS[id] || STEP_LISTENING_CLIPS[id] || null;
+  if (!raw) return null;
+  const baseUrl = normalizeBaseUrl(env?.WISAA_AUDIO_BASE_URL || '');
+  const prov = resolveAudioProvenance(raw, {allowedBaseUrl: baseUrl});
+  return {
+    ok: true,
+    role: 'student',
+    clipId: raw.clipId,
+    packId: raw.packId || null,
+    modelId: raw.modelId || null,
+    category: raw.category,
+    titleAr: raw.titleAr,
+    lang: raw.lang,
+    durationSec: raw.durationSec,
+    audioUrl: prov.isRecorded ? raw.audioUrl : null,
+    mimeType: prov.isRecorded ? raw.mimeType : null,
+    tier: prov.tier,
+    isHuman: Boolean(prov.isHuman),
+    provenanceLabelAr: prov.labelAr,
+    maxReplaysExam: raw.maxReplaysExam || 2,
+    replayControls: raw.replayControls || {
+      play: true,
+      pause: true,
+      replay: true,
+      maxReplays: raw.maxReplaysExam || 2,
+      remainingReplaysTracked: true,
+      seekLockedInExamMode: true,
+    },
+    confidentialScript: Boolean(raw.confidentialScript),
+    scriptRedactedForStudent: true,
+    linkedQuestionCount: Array.isArray(raw.linkedQuestions) ? raw.linkedQuestions.length : 0,
+    ...(Array.isArray(raw.linkedQuestions) ? {linkedQuestionIds: raw.linkedQuestions.map(q => q.id)} : {}),
+  };
+}
+
+const NON_TEACHER_ROLES = new Set('student,learner,guardian,parent,guest'.split(','));
+const FAKE_AUDIO_ORIGINS = new Set('wisaa.sa,www.wisaa.sa,example.com,www.example.com,example.test,example.org,invalid,localhost.invalid'.split(','));
+const normAudioLang = raw => { const s = String(raw || '').trim().toLowerCase(); return !s ? '' : (s.startsWith('ar') || /arab|عرب|لغت/.test(s)) ? 'ar' : (s.startsWith('en') || /engl|انجل|إنجل/.test(s)) ? 'en' : s.split(/[-_]/)[0]; };
+
+export function validateListeningClipForExam(clipId, {examLang = '', origin = '', expectedOrigin = '', linkedQuestionIds = null, allowLocalOrigin = false} = {}) {
+  const id = String(clipId || '').trim();
+  const fail = (reason, extra = {}) => ({ok: false, showQr: false, hideQr: true, reason, clipId: id || null, ...extra});
+  const raw = EXAM_LISTENING_CLIPS[id] || STEP_LISTENING_CLIPS[id] || null;
+  if (!raw || typeof raw.audioUrl !== 'string' || !/^\/api\/wisaa\/audio\/clip\/[a-z0-9:_-]+\.(?:mp3|m4a|wav|ogg|webm)$/i.test(raw.audioUrl)) return fail('clip_not_found');
+  const clipPrimary = normAudioLang(raw.lang), examPrimary = normAudioLang(examLang);
+  if (examPrimary && clipPrimary && examPrimary !== clipPrimary) return fail('language_mismatch', {clipLang: raw.lang, examLang});
+  let cleanOrigin = '';
+  const parseU = s => { try { return new URL(String(s).trim()); } catch { return null; } };
+  if (origin !== undefined && origin !== null && String(origin).trim() !== '') {
+    const p = parseU(origin), host = p?.hostname?.toLowerCase() || '';
+    if (!p || !host || FAKE_AUDIO_ORIGINS.has(host) || host.endsWith('.wisaa.sa')) return fail('invalid_or_fake_origin', {origin: String(origin)});
+    const isLocal = /^(?:localhost|127\.0\.0\.1|::1)$/.test(host) || host.endsWith('.local');
+    if ((p.protocol !== 'https:' && !(allowLocalOrigin && p.protocol === 'http:' && isLocal)) || (isLocal && !allowLocalOrigin)) return fail('unreachable_origin', {origin: p.origin});
+    if (expectedOrigin) {
+      const exp = parseU(expectedOrigin);
+      if (!exp || exp.origin !== p.origin) return fail('origin_mismatch', {origin: p.origin, expectedOrigin: String(expectedOrigin)});
+    }
+    cleanOrigin = p.origin;
+  } else if (expectedOrigin) return fail('missing_origin');
+  if (Array.isArray(linkedQuestionIds) && linkedQuestionIds.length && Array.isArray(raw.linkedQuestions) && raw.linkedQuestions.length) {
+    const known = new Set(raw.linkedQuestions.map(q => q.id));
+    if (!linkedQuestionIds.some(q => known.has(String(q)))) return fail('question_linkage_mismatch');
+  }
+  return {
+    ok: true, showQr: true, hideQr: false, clipId: raw.clipId, lang: raw.lang,
+    audioUrl: raw.audioUrl, fullAudioUrl: cleanOrigin ? `${cleanOrigin}${raw.audioUrl}` : raw.audioUrl,
+    mimeType: raw.mimeType, tier: raw.tier, isHuman: false,
+    linkedQuestionCount: Array.isArray(raw.linkedQuestions) ? raw.linkedQuestions.length : 0,
+  };
+}
+
+/**
+ * Teacher-only confidential listening script accessor.
+ * Strictly refuses unauthenticated callers (401) and non-teacher roles (403).
+ */
+export function getTeacherListeningScript(clipId, {teacherAuthenticated = false, role = ''} = {}) {
+  if (teacherAuthenticated !== true) {
+    return {ok: false, status: 401, error: 'teacher_auth_required', messageAr: 'نص الاستماع خاص بالمعلم فقط ويتطلب تسجيل الدخول.'};
+  }
+  if (role && NON_TEACHER_ROLES.has(String(role).trim().toLowerCase())) {
+    return {ok: false, status: 403, error: 'teacher_role_required', messageAr: 'نص الاستماع محصور بحساب المعلم ولا يُعرض للطالب أو ولي الأمر.'};
+  }
+  const id = String(clipId || '').trim();
+  const raw = EXAM_LISTENING_CLIPS[id] || STEP_LISTENING_CLIPS[id] || null;
+  if (!raw) {
+    return {ok: false, status: 404, error: 'listening_clip_not_found', messageAr: 'المقطع الصوتي غير موجود.'};
+  }
+  return {
+    ok: true,
+    role: 'teacher',
+    confidentialTeacherOnly: true,
+    clipId: raw.clipId,
+    packId: raw.packId || null,
+    titleAr: raw.titleAr,
+    lang: raw.lang,
+    durationSec: raw.durationSec,
+    maxReplaysExam: raw.maxReplaysExam || 2,
+    replayPolicyAr: raw.replayPolicyAr || 'يُسمح بإعادة التشغيل وفق ضوابط الاختبار.',
+    listeningScript: raw.transcript,
+    ...(raw.readingPassage ? {readingPassage: raw.readingPassage} : {}),
+    ...(Array.isArray(raw.linkedQuestions) ? {linkedQuestions: raw.linkedQuestions} : {}),
+  };
+}
+
+// Note: confidential `EXAM_LISTENING_CLIPS` scripts are intentionally excluded from public recording targets.
 export function buildRecordingTargetsCatalog() {
   const step = Object.values(STEP_LISTENING_CLIPS).map(c => ({
     clipId: c.clipId,
@@ -714,6 +930,47 @@ export async function handleApi(request, env, _ctx, helpers) {
 
   if ((request.method === 'GET' || request.method === 'HEAD') && path === '/api/wisaa/audio/targets') {
     return helpers.jsonRes({ok: true, ...buildRecordingTargetsCatalog()}, 200, {'Cache-Control': 'public, max-age=300'});
+  }
+
+  const studentClipMatch = /^\/api\/wisaa\/audio\/student-clip\/([^/]+)$/.exec(path);
+  if ((request.method === 'GET' || request.method === 'HEAD') && studentClipMatch) {
+    let cid = '';
+    try { cid = decodeURIComponent(studentClipMatch[1]); } catch { cid = ''; }
+    const meta = getStudentListeningAudioMeta(cid, env);
+    if (!meta) throw new helpers.WisaaError(404, 'listening_clip_not_found', 'المقطع الصوتي غير موجود.');
+    return helpers.jsonRes(meta, 200, {'Cache-Control': 'no-store'});
+  }
+
+  if ((request.method === 'GET' || request.method === 'HEAD') && path === '/api/wisaa/audio/validate-exam-clip') {
+    const cid = url.searchParams.get('clipId') || '';
+    const examLang = url.searchParams.get('examLang') || '';
+    const reqOrigin = url.searchParams.get('origin') || url.origin;
+    const expectedOrigin = url.searchParams.get('expectedOrigin') || '';
+    const linked = url.searchParams.get('questionIds');
+    const report = validateListeningClipForExam(cid, {
+      examLang,
+      origin: reqOrigin,
+      expectedOrigin,
+      linkedQuestionIds: linked ? linked.split(',').map(s => s.trim()).filter(Boolean) : null,
+      allowLocalOrigin: url.searchParams.get('allowLocal') === '1',
+    });
+    return helpers.jsonRes(report, report.ok ? 200 : 422, {'Cache-Control': 'no-store'});
+  }
+
+  const teacherScriptMatch = /^\/api\/wisaa\/audio\/teacher-script\/([^/]+)$/.exec(path);
+  if ((request.method === 'GET' || request.method === 'HEAD') && teacherScriptMatch) {
+    const cookieHdr = request.headers.get('Cookie') || '';
+    const hasTeacherCookie = /(?:^|;\s*)(?:__Host-)?nafs_teacher=/.test(cookieHdr);
+    const hasNonTeacherCookie = /(?:^|;\s*)(?:__Host-)?wisaa_(?:learner|live_p|guardian|student)=/.test(cookieHdr);
+    if (!hasTeacherCookie && hasNonTeacherCookie) {
+      throw new helpers.WisaaError(403, 'teacher_role_required', 'نص الاستماع خاص بالمعلم فقط ولا يُعرض لحساب الطالب أو ولي الأمر.');
+    }
+    const actor = await helpers.teacher(false);
+    let cid = '';
+    try { cid = decodeURIComponent(teacherScriptMatch[1]); } catch { cid = ''; }
+    const data = getTeacherListeningScript(cid, {teacherAuthenticated: true, role: actor?.role || ''});
+    if (!data.ok) throw new helpers.WisaaError(data.status || 404, data.error, data.messageAr);
+    return helpers.jsonRes(data, 200, {'Cache-Control': 'no-store'});
   }
 
   const clipMatch = /^\/api\/wisaa\/audio\/clip\/([^/]+)$/.exec(path);

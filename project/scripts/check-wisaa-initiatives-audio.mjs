@@ -10,6 +10,7 @@ import {registerHooks} from 'node:module';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import zlib from 'node:zlib';
+import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {DatabaseSync} from 'node:sqlite';
 
@@ -162,17 +163,18 @@ async function main() {
   });
 
   // 2. Audio assets & ASR verification proof + Audio Studio R2 -> ASSETS -> 404 resolution
-  await check('INIT-02 12 MP3 clips verified audible + ASR + honest R2/ASSETS/404 provenance', async () => {
+  await check('INIT-02 12 MP3 clips match historical audible/ASR receipt by SHA-256 + honest R2/ASSETS/404 provenance', async () => {
     const proof = JSON.parse(await fs.readFile(PROOF_FILE, 'utf8'));
     assert.equal(proof.summary.totalClips, 12);
     assert.equal(proof.summary.allAudible, true);
-    assert.equal(proof.summary.asrVerifiedCount, 12, 'All 12 clips must pass faster-whisper ASR intelligibility');
+    assert.equal(proof.summary.asrVerifiedCount, 12, 'The historical receipt must record ASR verification for all 12 clips');
     assert.equal(proof.summary.workerBundleAddedBytes, 0);
 
     for (const c of proof.clips) {
       assert.equal(c.provenanceTier, 'studio_generated');
       const st = await fs.stat(path.join(AUDIO_DIR, `${c.clipId}.mp3`));
       assert.equal(st.size, c.bytes);
+      assert.equal(createHash('sha256').update(await fs.readFile(path.join(AUDIO_DIR, `${c.clipId}.mp3`))).digest('hex'), c.sha256, `${c.clipId}: current bytes must match the historical ASR receipt`);
     }
 
     // Mock env.ASSETS backed by local audio-assets dir

@@ -1,5 +1,9 @@
 // Unified Content Authoring, 25-Type Question Acceptance Matrix, 10 Tracks Registry,
 // External AI Prompt Builder/Parser, and Multi-Form (4+ Forms) Test Builder.
+import {buildQuestionPlan, checkQuestionPlan, distributeQuestionPoints, copyQuestionRecord, parseQuestionNumber, normalizeQuestionDigits, normalizeQuestionDifficulty, QUESTION_DIFFICULTIES, questionTextKey, resolveQuestionOptionKey, DIRECT_GENERATION_TYPES, AUTHORING_EDITOR_TYPES} from './question-plan.mjs';
+import {OMR_FORM_CODES, OMR_OPTION_LETTERS} from './omr-sheet.mjs';
+import {WisaaError} from './wisaa-http.mjs';
+import {inspectQuestionRubric} from './question-plan.mjs';
 
 // Track statuses are MEASURED, not aspirational. Allowed values:
 //   reviewed_local_bank                     — a local item bank exists in this repository and passed internal (non-SME) checks.
@@ -15,6 +19,7 @@ export const TRACK_STATUS_LABELS_AR = {
   metadata_only: 'تعريف مسار فقط — 0 أسئلة في البنك',
   framework_only_needs_licensed_material: 'إطار فقط — يتطلب مواد مرخصة',
 };
+// Historical comparison only. Its workbook and preview counts do not certify the deployed training catalog.
 export const NAFES_BANK_MEASUREMENT = Object.freeze({
   source: 'docs/wisaa/evidence/content-20261201/nafes-bank-measurement.json',
   standardBankItems: 2562,
@@ -34,15 +39,22 @@ export const NAFES_BANK_MEASUREMENT = Object.freeze({
   humanSmeApprovals: 0,
 });
 
+// Count a skill by grade + subject + skill, as in audit-nafes-v37.mjs.
+// Additional depth items are practice-only. This is not a count of exam-ready questions.
+export const NAFES_ACTIVE_INVENTORY = Object.freeze({
+  baseItems: 2562, depthPractice: 288, training: 2242, reassessment: 608,
+  total: 2850, skillKeys: 310, scopes: 8, certified: false
+});
+const ni = NAFES_ACTIVE_INVENTORY;
 const trackDefaults = (status, extra) => ({ status, statusLabelAr: TRACK_STATUS_LABELS_AR[status], itemCount: 0, skillsCount: 0, draftSampleCount: 0, ...extra });
 
 export const WISAA_TRACKS = [
   { id: 'nafes', nameAr: 'نافس (الاختبارات الوطنية)', authority: 'هيئة تقويم التعليم والتدريب (ETEC)',
-    ...trackDefaults('reviewed_local_bank', { itemCount: 2562, skillsCount: 481 }),
+    ...trackDefaults('reviewed_local_bank', { itemCount: ni.total, skillsCount: ni.skillKeys }),
     reviewState: 'internal_review_only_0_human_sme_approvals',
-    reviewStateAr: 'مراجعة ذاتية/تقنية داخلية فقط؛ عدد اعتمادات المختصين البشريين = 0. من ضمن الـ2562 يوجد 406 بندًا في مصنف التحكيم التخصصي بلا أي قرار بشري (منها 108 بنود الجولة الثالثة و28 بندًا محجوزًا لإعادة القياس).',
+    reviewStateAr: 'مراجعة تقنية داخلية. لم يُثبت اعتماد تربوي من مختص. تمارين التوسّع مخصّصة للتدريب فقط.',
     rightsNote: 'أسئلة من إعداد المنصة أو مُحررة أو مولّدة بقوالب محسوبة، مع 180 سؤالًا من الملف الشامل المراجع؛ ليست أسئلة رسمية من هيئة تقويم التعليم.',
-    coverageNote: '8 نطاقات (ثالث: رياضيات وقراءة؛ سادس وثالث متوسط: رياضيات وقراءة وعلوم): 2562 سؤالًا في البنك الاعتيادي (1954 تدريب + 608 إعادة قياس) على 481 مهارة. 79 بديل إعادة قياس إضافيًا موجودة فقط في بنك المعاينة (2641) وتنتظر تحكيم المختص. لا يوجد أي اعتماد بشري من مختص حتى الآن.',
+    coverageNote: `${ni.scopes} نطاقات تشمل القراءة والرياضيات في ثالث ابتدائي، وتضاف العلوم في سادس ابتدائي وثالث متوسط. يضم المخزون ${ni.total} سؤالًا، منها ${ni.training} للتدريب و${ni.reassessment} لإعادة القياس. يتكوّن من ${ni.baseItems} سؤالًا أساسيًا و${ni.depthPractice} تمرين توسّع. عدد المهارات عند تمييز الصف والمادة والمهارة معًا هو ${ni.skillKeys}. لا يُعدّ ذلك اعتمادًا رسميًا أو عدد أسئلة اختبار جاهز.`,
     policy: { timed: true, allowHintsInExam: false, independentReassessment: true } },
   { id: 'qudrat', nameAr: 'القدرات العامة (كمي ولفظي)', authority: 'هيئة تقويم التعليم والتدريب (قياس)',
     ...trackDefaults('reviewed_local_bank', { itemCount: 60, skillsCount: 60, draftSampleCount: 3 }),
@@ -69,16 +81,16 @@ export const WISAA_TRACKS = [
     coverageNote: '4 نماذج أصلية للتربوي العام (40 سؤالًا: القيم المهنية، نظريات التعلم، استراتيجيات التدريس، والقياس والتقويم) وتنتظر تحكيم مختص تربوي.',
     policy: { timed: true, allowHintsInExam: false, independentReassessment: true } },
   { id: 'general-ed', nameAr: 'التعليم العام (تشخيصي، قصير، وحدة، فترة، نهائي)', authority: 'وزارة التعليم — المنهج السعودي',
-    ...trackDefaults('reviewed_local_bank', { itemCount: 901, skillsCount: 890 }),
-    reviewState: 'internal_review_only_0_human_sme_approvals', reviewStateAr: 'بنك تدريبي أصلي مراجع داخليًا (901 سؤال في 102 نموذج عبر الصفوف الـ12 والمسارات وجميع المواد الأساسية)؛ عدد اعتمادات المختصين = 0.',
+    ...trackDefaults('reviewed_local_bank', { itemCount: 4342, skillsCount: 2559 }),
+    reviewState: 'internal_review_only_0_human_sme_approvals', reviewStateAr: 'بنك تدريبي محلي: 4342 سؤالًا في 447 نموذجًا، مع 2559 معرّفًا/نصًا للمهارات من المصدر؛ عدد اعتمادات المختصين البشريين = 0.',
     rightsNote: 'أسئلة تدريبية أصلية أعدّتها المنصة وفق نواتج التعلم؛ ليست منسوخة من الكتب المدرسية ولا تمثل اختبارات رسمية للوزارة.',
-    coverageNote: '102 نموذج أصلي (901 سؤال) تغطي جميع الصفوف الـ12 (ابتدائي، متوسط، ثانوي مسارات) وأنواع الاختبارات (تشخيصي، قصير، وحدة، فتري، نهائي) مع جدول المواصفات.',
+    coverageNote: '447 نموذجًا و4342 سؤالًا عبر الصفوف الاثني عشر. تتضمن الإضافة 3240 سؤال اختيار متعدد مرتبطة ببيانات إصدار 1447 المعلنة في المصدر؛ هذه الأعداد لا تثبت اكتمال المنهج أو اعتماد نواتج التعلم.',
     policy: { timed: false, allowHintsInExam: true, independentReassessment: false } },
   { id: 'central-exams', nameAr: 'الاختبارات المركزية', authority: 'وزارة التعليم / إدارات التعليم',
-    ...trackDefaults('reviewed_local_bank', { itemCount: 133, skillsCount: 132 }),
-    reviewState: 'internal_review_only_0_human_sme_approvals', reviewStateAr: 'بنك تدريبي أصلي على نمط الاختبارات المركزية (133 سؤالًا في 14 نموذجًا)؛ ليس اختبارًا مركزيًا رسميًا وعدد اعتمادات المختصين = 0.',
+    ...trackDefaults('reviewed_local_bank', { itemCount: 160, skillsCount: 132 }),
+    reviewState: 'internal_review_only_0_human_sme_approvals', reviewStateAr: 'بنك تدريبي أصلي على نمط الاختبارات المركزية (160 سؤالًا في 17 نموذجًا)؛ ليس اختبارًا مركزيًا رسميًا وعدد اعتمادات المختصين = 0.',
     rightsNote: 'المواد المركزية الرسمية للوزارة لا تُنسخ؛ هذه النماذج تدريبية أصلية لمحاكاة نمط الاختبارات المركزية فقط.',
-    coverageNote: '14 نموذجًا تدريبيًا أصليًا (133 سؤالًا في الابتدائي والمتوسط والثانوي) للتدريب على نمط الاختبارات المركزية بوقت محدّد، وليست تعميمًا رسميًا.',
+    coverageNote: '17 نموذجًا تدريبيًا أصليًا (160 سؤالًا في الابتدائي والمتوسط والثانوي) للتدريب على نمط الاختبارات المركزية بوقت محدّد، وليست تعميمًا رسميًا.',
     policy: { timed: true, allowHintsInExam: false, independentReassessment: false } },
   { id: 'mawhiba', nameAr: 'مقياس موهبة للقدرات العقلية المتعددة', authority: 'مؤسسة الملك عبدالعزيز ورجاله للموهبة والإبداع',
     ...trackDefaults('reviewed_local_bank', { itemCount: 30, skillsCount: 30 }),
@@ -129,7 +141,7 @@ export const QUESTION_TYPES = [
   { id: 'multi_select', nameAr: 'اختيار متعدد الإجابات', group: 'مدمج إضافي', gradingMode: 'auto_partial', supportsDigital: true, supportsPrint: true, supportsFormsExport: true, formsConversionNote: 'Choice (Multiple answers) مع سياسة درجة جزئية' },
   { id: 'numeric', nameAr: 'إجابة عددية (مع سماحية ووحدة)', group: 'مدمج إضافي', gradingMode: 'auto_numeric', supportsDigital: true, supportsPrint: true, supportsFormsExport: true, formsConversionNote: 'Text رقمي (تُراجع السماحية والوحدة)' },
   { id: 'short_answer', nameAr: 'إجابة قصيرة', group: 'مدمج إضافي', gradingMode: 'auto_or_manual', supportsDigital: true, supportsPrint: true, supportsFormsExport: true, formsConversionNote: 'Text قصير بإجابات مقبولة محددة' },
-].map(t => ({ ...t, formsSupport: t.supportsFormsExport ? 'candidate' : 'unsupported', omrSupported: OMR_TYPES.has(t.id) }));
+].map(t => ({ ...t, formsSupport: t.supportsFormsExport ? 'candidate' : 'unsupported', omrSupported: OMR_TYPES.has(t.id), directGeneration: DIRECT_GENERATION_TYPES.includes(t.id), typedEditor: AUTHORING_EDITOR_TYPES.includes(t.id) }));
 
 // 11 Saudi Exam Families Taxonomy (constructibility != bank coverage)
 const fam = (id, nameAr, sub, f, notesAr) => ({
@@ -186,53 +198,139 @@ export const PATH_TYPES = ['branching_story'];
 
 const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const PLACEHOLDER_KEY_RE = /^[؟?….\-—_/\s]+$/;
-const CE_LTR_IDX = { 'أ': 0, 'ا': 0, 'إ': 0, 'آ': 0, a: 0, 'ب': 1, b: 1, 'ج': 2, c: 2, 'د': 3, d: 3, 'هـ': 4, 'ه': 4, e: 4, 'و': 5, f: 5 };
-const CE_TF_RE = /^(?:true|false|1|0|t|f|yes|no|صواب|صح|صحيح|صحيحة|خطأ|خطا|خاطئ|خاطئة|نعم|لا|✓|✗)$/i;
+const VERIFIED_BANK_ID_RE = /^[A-Za-z0-9_.:-]{3,120}$/;
 
-function matchOptKey(opts, raw) {
-  if (typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw < opts.length) return true;
-  const ks = String(raw ?? '').trim();
-  if (!ks || PLACEHOLDER_KEY_RE.test(ks)) return false;
-  if (opts.some((o, i) => (typeof o === 'object' ? (o.id || `opt_${i + 1}`) === ks || String(o.text ?? '').trim() === ks : String(o ?? '').trim() === ks))) return true;
-  const om = /^opt_([1-9]\d?)$/i.exec(ks);
-  if (om && Number(om[1]) <= opts.length) return true;
-  const c = ks.replace(/^[\(\[\s]+|[\)\]\.\-:\s]+$/g, '').toLowerCase();
-  return Object.prototype.hasOwnProperty.call(CE_LTR_IDX, c) && CE_LTR_IDX[c] < opts.length;
+/** True only when a question carries a verified public bank identifier and has not been invalidated by an unreviewed edit. */
+export function isVerifiedPublicBankItem(q) {
+  if (!q || typeof q !== 'object' || Array.isArray(q) || q.needsKeyReview === true) return false;
+  const ref = String(q.sourceRef || '').trim();
+  const cid = String(q.catalogItemId || '').trim();
+  const st = String(q.sourceType || q.sourceChannel || '').trim();
+  return (ref.startsWith('catalog:') && VERIFIED_BANK_ID_RE.test(ref.slice(8)))
+    || VERIFIED_BANK_ID_RE.test(cid)
+    || (st === 'catalog_bank' && VERIFIED_BANK_ID_RE.test(String(q.id || '').trim()));
 }
 
-function structuralErrors(q, { nested = false } = {}) {
+export const CONTENT_ERROR_AR = Object.freeze({
+  invalid_object: 'بيانات السؤال غير صالحة.',
+  unknown_question_type: 'نوع السؤال غير مدعوم.',
+  missing_stem: 'نص السؤال مفقود أو قصير جدًا.',
+  invalid_options_count: 'يجب أن يتضمن السؤال خيارين على الأقل ولا يزيد على ١٢ خيارًا.',
+  duplicate_option_id: 'معرّفات الخيارات مكررة أو غير صالحة.',
+  invalid_options: 'أحد الخيارات فارغ أو غير مكتمل.',
+  duplicate_options: 'توجد خيارات مكررة داخل السؤال.',
+  missing_answer_key: 'مفتاح الإجابة مفقود أو غير مرتبط بخيار صحيح؛ حدّد الإجابة الصحيحة قبل تصدير نموذج الإجابة.',
+  answer_key_not_in_options: 'مفتاح الإجابة لا يطابق أيًا من الخيارات المعروضة.',
+  answer_key_conflict: 'حقول مفتاح الإجابة تشير إلى خيارات متعارضة.',
+  invalid_points: 'درجة السؤال يجب أن تكون موجبة حتى ١٠٠٠ وبحد أقصى منزلتين عشريتين.',
+  invalid_difficulty: 'مستوى الصعوبة غير معروف.',
+});
+// A boolean describes truth, not a slot. Resolve against displayed labels
+// even if the author put "false" first, then retain the original option id.
+function truthValue(raw) {
+  const text = normalizeQuestionDigits(raw).trim();
+  if (/^(?:true|1|t|yes|صواب|صح|صحيح|صحيحة|نعم|✓)$/i.test(text)) return true;
+  if (/^(?:false|0|f|no|خطأ|خطا|خاطئ|خاطئة|لا|✗)$/i.test(text)) return false;
+  return null;
+}
+export function optionKeyIndex(type, key, options) {
+  if (type !== 'true_false') return resolveQuestionOptionKey(key, options);
+  if (options.length !== 2) return -1;
+  const id = options.findIndex(o => o?.id != null && String(o.id) === key);
+  if (id >= 0) return id;
+  const value = truthValue(key);
+  if (value === null) return resolveQuestionOptionKey(key, options);
+  const labels = options.map(o => truthValue(o?.text ?? o?.label ?? o));
+  return labels.includes(!value) ? labels.indexOf(value) : -1;
+}
+
+function childKey(child, key) {
+  if (!OPTION_TYPES.includes(child.type || 'mcq')) return key;
+  const keys = child.type === 'multi_select' && Array.isArray(key) ? key : [key];
+  return keys.map(k => optionKeyIndex(child.type, k, child.options)).sort((a,b)=>a-b);
+}
+
+function structuralErrors(q, { nested = false, studentOnly = false } = {}) {
   const errors = [];
   const t = q.type;
   const opts = Array.isArray(q.options) ? q.options : [];
-  if (['mcq', 'true_false', 'multi_select'].includes(t) && opts.length < 2) errors.push('insufficient_options');
-  if (q.answerKey === undefined || q.answerKey === null || q.answerKey === '' || (typeof q.answerKey === 'string' && PLACEHOLDER_KEY_RE.test(q.answerKey))) {
-    if (![...MANUAL_RUBRIC_TYPES, ...TEACHER_CHECK_TYPES, ...PATH_TYPES].includes(t)) errors.push('missing_answer_key');
-    return errors;
+  if (OPTION_TYPES.includes(t)) {
+    if (opts.length < 2 || opts.length > 12) errors.push('invalid_options_count');
+    const ids = opts.map((o, i) => o && typeof o === 'object' ? String(o.id ?? `opt_${i + 1}`).trim() : `opt_${i + 1}`);
+    // Capitalization is assessed explicitly in genetics, nomenclature and spelling.
+    const caseMatters = /وراث|سائد|متنح|التسمية الثنائية|الاسم العلمي|capitaliz|capitalis|upper.?case|lower.?case|حالة الأحرف/i.test(q.stem || '');
+    const texts = opts.map(o => questionTextKey(o && typeof o === 'object' ? (o.text ?? o.label) : o,caseMatters));
+    const visual = o => o && typeof o === 'object' && typeof o.media === 'object' && String(o.media?.src || o.media?.svg || '').trim();
+    if (ids.some(id => !id) || new Set(ids).size !== ids.length) errors.push('duplicate_option_id');
+    if (texts.some((text,i) => (!text || PLACEHOLDER_KEY_RE.test(text)) && !visual(opts[i]))) errors.push('invalid_options');
+    if (new Set(texts.map((text,i) => JSON.stringify([text,visual(opts[i]) || '']))).size !== texts.length) errors.push('duplicate_options');
   }
-  if (t === 'mcq' && opts.length >= 2 && !matchOptKey(opts, q.answerKey)) errors.push('answer_key_not_in_options');
-  if (t === 'true_false' && typeof q.answerKey !== 'boolean' && !CE_TF_RE.test(String(q.answerKey).trim()) && !(opts.length >= 2 && matchOptKey(opts, q.answerKey))) errors.push('answer_key_not_in_options');
-  if (t === 'multi_select' && Array.isArray(q.answerKey) && opts.length >= 2 && (!q.answerKey.length || !q.answerKey.every(k => matchOptKey(opts, k)))) errors.push('answer_key_not_in_options');
-  if (TEXT_TYPES.includes(t) && Array.isArray(q.answerKey) && (!q.answerKey.length || q.answerKey.some(x => PLACEHOLDER_KEY_RE.test(String(x ?? ''))))) errors.push('missing_answer_key');
-  if (MAP_TYPES.includes(t) && (!isPlainObject(q.answerKey) || !Object.keys(q.answerKey).length)) errors.push('map_type_requires_object_answer_key');
-  if (SEQUENCE_TYPES.includes(t) && (!Array.isArray(q.answerKey) || q.answerKey.length < 2)) errors.push('sequence_type_requires_ordered_array_key');
-  if (NUMERIC_TYPES.includes(t) && !Number.isFinite(Number(String(q.answerKey).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))))) errors.push('numeric_type_requires_numeric_key');
-  if (t === 'multi_select' && !Array.isArray(q.answerKey)) errors.push('multi_select_requires_array_key');
+  if (!studentOnly && (q.answerKey === undefined || q.answerKey === null || q.answerKey === '' || (typeof q.answerKey === 'string' && PLACEHOLDER_KEY_RE.test(q.answerKey)))) {
+    if (![...MANUAL_RUBRIC_TYPES, ...TEACHER_CHECK_TYPES].includes(t)) errors.push('missing_answer_key');
+  }
+  if (!studentOnly) {
+    if (['mcq','missing_letter','harakat_practice'].includes(t) && opts.length >= 2 && resolveQuestionOptionKey(q.answerKey, opts) < 0) errors.push('answer_key_not_in_options');
+    if (t === 'true_false' && optionKeyIndex(t, q.answerKey, opts) < 0) errors.push('answer_key_not_in_options');
+    if (t === 'multi_select' && Array.isArray(q.answerKey) && opts.length >= 2 && (!q.answerKey.length || !q.answerKey.every(k => resolveQuestionOptionKey(k, opts) >= 0) || new Set(q.answerKey.map(k => resolveQuestionOptionKey(k, opts))).size !== q.answerKey.length)) errors.push('answer_key_not_in_options');
+    if (TEXT_TYPES.includes(t) && Array.isArray(q.answerKey) && (!q.answerKey.length || q.answerKey.some(x => PLACEHOLDER_KEY_RE.test(String(x ?? ''))))) errors.push('missing_answer_key');
+    if (MAP_TYPES.includes(t) && (!isPlainObject(q.answerKey) || !Object.keys(q.answerKey).length)) errors.push('map_type_requires_object_answer_key');
+    if (SEQUENCE_TYPES.includes(t) && (!Array.isArray(q.answerKey) || q.answerKey.length < 2)) errors.push('sequence_type_requires_ordered_array_key');
+    if (NUMERIC_TYPES.includes(t) && parseQuestionNumber(q.answerKey) === null) errors.push('numeric_type_requires_numeric_key');
+    if (t === 'multi_select' && !Array.isArray(q.answerKey)) errors.push('multi_select_requires_array_key');
+  }
+  const idsFor = list => (Array.isArray(list) ? list : []).map((item, i) => String(item && typeof item === 'object' ? item.id ?? item.text ?? item.label ?? i : item));
+  if (MAP_TYPES.includes(t)) {
+    const left = idsFor(t === 'image_labeling' ? q.targets : q.items || q.matchLeft);
+    const right = idsFor(t === 'image_labeling' ? q.labelBank : q.targets || q.categories || q.matchRight);
+    if (new Set(left).size !== left.length || new Set(right).size !== right.length) errors.push('duplicate_mapping_id');
+    if (!studentOnly && isPlainObject(q.answerKey)) {
+      if (left.length && (Object.keys(q.answerKey).length !== left.length || left.some(id => !Object.hasOwn(q.answerKey,id)))) errors.push('mapping_key_coverage_mismatch');
+      if (right.length && Object.values(q.answerKey).some(id => !right.includes(String(id)))) errors.push('mapping_target_missing');
+      if (t !== 'classification' && new Set(Object.values(q.answerKey).map(String)).size !== Object.keys(q.answerKey).length) errors.push('duplicate_mapping_target');
+    }
+  }
+  if (!studentOnly && SEQUENCE_TYPES.includes(t) && Array.isArray(q.answerKey) && Array.isArray(q.items)) {
+    const expected = idsFor(q.items).sort(), actual = q.answerKey.map(String).sort();
+    if (JSON.stringify(expected) !== JSON.stringify(actual)) errors.push('sequence_key_not_permutation');
+  }
   if (COMPOSITE_TYPES.includes(t)) {
     if (nested) errors.push('nested_composite_not_supported');
-    if (t === 'reading_comprehension' && !String(q.passage || '').trim()) errors.push('reading_comprehension_requires_passage');
+    if (t === 'reading_comprehension' && !String(typeof q.passage === 'string' ? q.passage : q.passage?.text || q.passage?.body || '').trim()) errors.push('reading_comprehension_requires_passage');
     if (t === 'listening' && !(q.audio && (q.audio.ttsText || q.audio.url))) errors.push('listening_requires_audio_tts_or_url');
     if (!Array.isArray(q.subQuestions) || !q.subQuestions.length) errors.push('composite_requires_sub_questions');
-    else q.subQuestions.forEach((sq, i) => {
-      const sub = validateQuestionRecord({ ...sq, type: sq.type || 'mcq' }, { nested: true });
-      if (!sub.valid) errors.push(`sub_question_${i + 1}:${sub.errors.join('|')}`);
-      if (!sq.id) errors.push(`sub_question_${i + 1}:missing_id`);
-    });
+    else if (q.subQuestions.length > 30) errors.push('too_many_sub_questions');
+    else {
+      // Responses and the parent key are objects: 1 and "1" address the same
+      // slot. Reject collisions before either can overwrite another child.
+      const childIds = new Set();
+      q.subQuestions.forEach((sq, i) => {
+        const sub = validateQuestionRecord({ ...sq, type: sq.type || 'mcq' }, { nested: true, studentOnly });
+        if (!sub.valid) errors.push(`sub_question_${i + 1}:${sub.errors.join('|')}`);
+        const childId = sq.id == null ? '' : String(sq.id);
+        if (!childId.trim()) errors.push(`sub_question_${i + 1}:missing_id`);
+        else if (childIds.has(childId)) errors.push(`sub_question_${i + 1}:duplicate_id`);
+        else childIds.add(childId);
+        if (!studentOnly && isPlainObject(q.answerKey) && Object.hasOwn(q.answerKey, childId)) {
+          const expected = sq.answerKey;
+          const unkeyedManual = [...MANUAL_RUBRIC_TYPES, ...TEACHER_CHECK_TYPES].includes(sq.type) && expected == null && q.answerKey[childId] == null;
+          const child = sub.normalized || sq;
+          const matching = unkeyedManual || (sub.valid && JSON.stringify(childKey(child, q.answerKey[childId])) === JSON.stringify(childKey(child, expected)));
+          if (!matching) errors.push(`sub_question_${i + 1}:parent_answer_key_conflict`);
+        }
+      });
+      if (!studentOnly && (!isPlainObject(q.answerKey) || Object.keys(q.answerKey).length !== childIds.size || [...childIds].some(id => !Object.hasOwn(q.answerKey, id)))) errors.push('composite_answer_key_mismatch');
+      const childPoints = q.subQuestions.map(sq => Number(normalizeQuestionDigits(sq.points ?? 1)));
+      if (childPoints.every(n => Number.isFinite(n) && n > 0) && q.points != null && Math.abs(childPoints.reduce((a,b) => a+b,0) - Number(normalizeQuestionDigits(q.points))) > 0.000001) errors.push('composite_points_mismatch');
+    }
   }
   if (PATH_TYPES.includes(t)) {
     if (!isPlainObject(q.nodes) || !q.nodes[q.startNode || 'start']) errors.push('branching_story_requires_nodes_and_start');
     else {
-      const keys = Array.isArray(q.answerKey) ? q.answerKey : [q.answerKey];
-      for (const k of keys) if (!q.nodes[k] || !q.nodes[k].terminal) errors.push(`answer_key_node_not_terminal:${k}`);
+      if (!studentOnly) {
+        const keys = Array.isArray(q.answerKey) ? q.answerKey : [q.answerKey];
+        for (const k of keys) if (!q.nodes[k] || !q.nodes[k].terminal) errors.push(`answer_key_node_not_terminal:${k}`);
+      }
+      for (const node of Object.values(q.nodes)) if (!node || typeof node !== 'object' || (!node.terminal && (!Array.isArray(node.choices) || !node.choices.length || node.choices.some(c => !c?.label || !q.nodes[c.next])))) errors.push('invalid_story_node');
     }
   }
   return errors;
@@ -241,27 +339,70 @@ function structuralErrors(q, { nested = false } = {}) {
 export function validateQuestionRecord(q, opts = {}) {
   const errors = [];
   const warnings = [];
-  if (!q || typeof q !== 'object') return { valid: false, errors: ['invalid_object'], warnings };
+  if (!q || typeof q !== 'object' || Array.isArray(q)) return { valid: false, errors: ['invalid_object'], errorsAr: [CONTENT_ERROR_AR.invalid_object], warnings };
+  const original = q;
+  const effectiveStudentOnly = opts.studentOnly === true || (opts.role === 'student' && isVerifiedPublicBankItem(original));
+  const effOpts = effectiveStudentOnly === Boolean(opts.studentOnly) ? opts : { ...opts, studentOnly: effectiveStudentOnly };
+  try { q = copyQuestionRecord(q); }
+  catch (e) { return {valid: false, errors: [e.message || 'question_data_not_json'], errorsAr: ['تعذّرت قراءة بيانات السؤال.'], warnings}; }
+  if (Array.isArray(q.reviewWarnings)) warnings.push(...new Set(q.reviewWarnings.filter(w => typeof w === 'string' && w.trim() && !(w === 'manual_type_without_rubric' && Array.isArray(q.rubric) && q.rubric.length))));
   const knownType = QUESTION_TYPES.find(t => t.id === q.type);
   if (!knownType) errors.push('unknown_question_type');
   if (!q.stem || String(q.stem).trim().length < 3) errors.push('missing_stem');
-  errors.push(...structuralErrors(q, opts));
-  if (MANUAL_RUBRIC_TYPES.includes(q.type) && !(Array.isArray(q.rubric) && q.rubric.length)) warnings.push('manual_type_without_rubric');
+  if (q.type === 'true_false' && (!Array.isArray(q.options) || !q.options.length)) q.options = [{id:'opt_1',text:'صواب'},{id:'opt_2',text:'خطأ'}];
+  if (['mcq','missing_letter','harakat_practice'].includes(q.type) && Array.isArray(q.options)) {
+    const hints = [];
+    if (q.answerKey != null && q.answerKey !== '') hints.push(resolveQuestionOptionKey(q.answerKey, q.options));
+    if (q.correctOptionId != null) hints.push(resolveQuestionOptionKey(q.correctOptionId, q.options));
+    for (const key of ['correctIndex','key','correct','c']) if (original[key] != null) hints.push(Number.isInteger(original[key]) && original[key] >= 0 && original[key] < q.options.length ? original[key] : -1);
+    if (hints.some(n => n < 0) || new Set(hints).size > 1) errors.push('answer_key_conflict');
+    else if (hints.length && !effectiveStudentOnly) {
+      q.correctIndex = hints[0];
+      q.correctOptionId = String(q.options[hints[0]]?.id ?? `opt_${hints[0] + 1}`);
+      if (q.answerKey == null || q.answerKey === '') q.answerKey = q.correctOptionId;
+    }
+  }
+  // Keep missing difficulty distinct from a declared medium level on re-import.
+  q.difficulty = normalizeQuestionDifficulty(q.difficulty, null);
+  if (q.difficulty !== null && !QUESTION_DIFFICULTIES.includes(q.difficulty)) errors.push('invalid_difficulty');
+  const rubric = inspectQuestionRubric(q);
+  if (rubric.error === 'manual_rubric_required') {
+    if (!effectiveStudentOnly && !warnings.includes('manual_type_without_rubric')) warnings.push('manual_type_without_rubric');
+  } else if (rubric.error) errors.push(rubric.error);
+  else if (rubric.rows) {
+    q.rubric = rubric.rows;
+    if (q.points == null) q.points = rubric.total;
+  }
+  if (COMPOSITE_TYPES.includes(q.type) && Array.isArray(q.subQuestions) && q.subQuestions.length && q.subQuestions.length <= 30 && !opts.nested) {
+    if (q.points == null) q.points = q.subQuestions.reduce((sum, child) => sum + Number(normalizeQuestionDigits(child.points ?? 1)), 0);
+    if (q.answerKey == null && !effectiveStudentOnly) q.answerKey = Object.fromEntries(q.subQuestions.filter(sq => sq?.id != null).map(sq => [String(sq.id), sq.answerKey]));
+  }
+  errors.push(...structuralErrors(q, effOpts));
   if (q.media && q.media.type === 'image' && !String(q.media.alt || '').trim()) warnings.push('image_without_alt_text');
+  if (COMPOSITE_TYPES.includes(q.type) && Array.isArray(q.subQuestions) && !opts.nested) q.subQuestions.forEach((sq, i) => {
+    for (const warning of validateQuestionRecord(sq, {nested: true, studentOnly: effectiveStudentOnly, role: opts.role}).warnings) warnings.push(`sub_question_${i + 1}:${warning}`);
+  });
   if ((q.sourceType === 'ai_generated_draft' || q.authorSource === 'ai_generated') && q.reviewStatus === 'official_exam') {
     errors.push('ai_draft_cannot_be_labeled_official_exam');
   }
+  const sourcePoints = q.points === undefined || q.points === null ? q.points : Number(normalizeQuestionDigits(q.points));
+  if (sourcePoints !== undefined && sourcePoints !== null && (!Number.isFinite(Number(sourcePoints)) || Number(sourcePoints) <= 0 || Number(sourcePoints) > 1000 || Math.abs(Number(sourcePoints) * 100 - Math.round(Number(sourcePoints) * 100)) > 1e-7)) errors.push('invalid_points');
+  if (q.answerLines != null && (!Number.isInteger(Number(q.answerLines)) || Number(q.answerLines) < 1 || Number(q.answerLines) > 24)) errors.push('invalid_answer_lines');
+  if (q.tolerance != null && (parseQuestionNumber(q.tolerance) === null || parseQuestionNumber(q.tolerance) < 0)) errors.push('invalid_numeric_tolerance');
+  const textAnswers = TEXT_TYPES.includes(q.type) ? [...new Set([...(Array.isArray(q.answerKey) ? q.answerKey : [q.answerKey]), ...(Array.isArray(q.acceptedAnswers) ? q.acceptedAnswers : [])].filter(v => typeof v === 'string' || typeof v === 'number').map(v => String(v).trim()).filter(v => v && !PLACEHOLDER_KEY_RE.test(v)))] : null;
   return {
     valid: errors.length === 0,
     errors,
+    errorsAr: errors.map(c => CONTENT_ERROR_AR[c] || c),
     warnings,
     normalized: {
-      id: q.id || `wq_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      ...q, // q has passed the authored-field allowlist and bounded JSON copy.
+      id: q.id === 0 ? 0 : q.id || `wq_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       type: q.type || 'mcq',
       stem: String(q.stem || '').trim(),
       media: q.media || null,
-      options: Array.isArray(q.options) ? q.options.map((opt, idx) => (typeof opt === 'string' ? { id: `opt_${idx + 1}`, text: opt } : { id: opt.id || `opt_${idx + 1}`, text: String(opt.text || '') })) : [],
-      answerKey: q.answerKey ?? null,
+      options: Array.isArray(q.options) ? q.options.map((opt, idx) => (opt && typeof opt === 'object' ? {id: String(opt.id ?? `opt_${idx + 1}`), text: String(opt.text ?? opt.label ?? ''), ...(opt.media ? {media:opt.media} : {})} : {id: `opt_${idx + 1}`, text: String(opt ?? '')})) : [],
+      answerKey: textAnswers?.length ? textAnswers[0] : q.answerKey ?? null,
       rubric: q.rubric || null,
       explanation: String(q.explanation || '').trim(),
       subject: q.subject || 'عام',
@@ -269,8 +410,11 @@ export function validateQuestionRecord(q, opts = {}) {
       trackId: q.trackId || 'general-ed',
       skillId: q.skillId || null,
       skills: Array.isArray(q.skills) ? q.skills : (q.skillId ? [q.skillId] : []),
-      difficulty: q.difficulty || 'medium',
-      points: Number.isFinite(Number(q.points)) && Number(q.points) > 0 ? Number(q.points) : 1,
+      difficulty: q.difficulty,
+      points: Number.isFinite(Number(sourcePoints)) && Number(sourcePoints) > 0 ? Number(sourcePoints) : 1,
+      // Keep the source distinction through re-normalization: an assigned
+      // default of 1 is not a teacher-supplied weight on the next parse.
+      pointsExplicit: typeof original.pointsExplicit === 'boolean' ? original.pointsExplicit : ['points','marks'].some(k => Object.hasOwn(original, k) && original[k] != null && original[k] !== ''),
       sourceType: SOURCE_TYPES.includes(q.sourceType) ? q.sourceType : 'teacher_authored',
       authorSource: WISAA_AUTHOR_SOURCES.includes(q.authorSource)
         ? q.authorSource
@@ -289,31 +433,43 @@ export function validateQuestionRecord(q, opts = {}) {
       // Type-specific structure (additive; null when not applicable)
       passage: q.passage ?? null,
       audio: q.audio ?? null,
-      subQuestions: Array.isArray(q.subQuestions) ? q.subQuestions : null,
+      subQuestions: Array.isArray(q.subQuestions) && !opts.nested && q.subQuestions.length <= 30 ? q.subQuestions.map(sq => validateQuestionRecord(sq, {nested: true, studentOnly: opts.studentOnly}).normalized || sq) : Array.isArray(q.subQuestions) ? q.subQuestions : null,
       nodes: q.nodes ?? null,
       startNode: q.startNode ?? (q.nodes ? 'start' : null),
       items: Array.isArray(q.items) ? q.items : null,
       targets: Array.isArray(q.targets) ? q.targets : null,
-      acceptedAnswers: Array.isArray(q.acceptedAnswers) ? q.acceptedAnswers : null,
+      acceptedAnswers: textAnswers?.length ? textAnswers : Array.isArray(q.acceptedAnswers) ? q.acceptedAnswers : null,
       tolerance: q.tolerance ?? null,
       unit: q.unit ?? null,
       letter: q.letter ?? null,
       strokeHint: q.strokeHint ?? null,
+      ...(q.answerLines != null ? {answerLines: Number(q.answerLines)} : {}),
+      reviewWarnings: [...new Set(warnings)],
+      needsHumanReview: warnings.length > 0 || q.needsHumanReview === true,
     },
   };
 }
 
-export function buildExternalAiPrompt({ trackId = 'general-ed', grade = 'ثالث متوسط', subject = 'الرياضيات', topic = '', count = 5, types = ['mcq'], difficulty = 'medium', includeExplanation = true, instructions = '' } = {}) {
-  const typeLabels = types.map(id => QUESTION_TYPES.find(t => t.id === id)?.nameAr || id).join('، ');
+export function buildExternalAiPrompt(input = {}) {
+  const {trackId = 'general-ed', grade = 'ثالث متوسط', subject = 'الرياضيات', topic = '', count = 5, difficulty = 'medium', includeExplanation = true, instructions = ''} = input;
+  const plan = buildQuestionPlan({...input, count, mode: input.questionPlanMode, preset: input.typePreset, supportedTypes: QUESTION_TYPES.map(t => t.id)});
+  if (!plan.ok) throw new WisaaError(422, 'question_plan_conflict', plan.errors.map(e => e.messageAr).join(' '));
+  const typeLabels = plan.types.map(id => `${QUESTION_TYPES.find(t => t.id === id)?.nameAr || id}: ${plan.typeQuotas[id]}`).join('، ');
   return [
     `أنت خبير تقويم تعليمي للمنهج السعودي.`,
     `أنشئ ${count} أسئلة أصلية (مسودة مراجعة للمعلم) وفق المواصفات التالية:`,
     `- المسار: ${trackId} | الصف: ${grade} | المادة: ${subject}${topic ? ` | الموضوع/الوحدة: ${topic}` : ''}`,
-    `- الأنواع المطلوبة: ${typeLabels}`,
+    `- حصص الأنواع المطلوبة بالضبط (لا تستبدلها كلها باختيارات): ${typeLabels}`,
+    plan.totalPoints ? `- المجموع ${plan.totalPoints} درجة؛ سيُوزع بدقة على ${plan.requestedCount} سؤالًا، ولا يساوي بالضرورة عددها.` : null,
     `- مستوى الصعوبة: ${difficulty} | تضمين الشرح والتعليل: ${includeExplanation ? 'نعم' : 'لا'}`,
+    input.difficultyMix ? `- توزيع الصعوبة المطلوب: سهل ${input.difficultyMix.easy}% / متوسط ${input.difficultyMix.medium}% / صعب ${input.difficultyMix.hard}%.` : null,
+    input.language === 'en' ? '- Language: write every question, option and answer in English.' : '- لغة الأسئلة والخيارات والإجابات: العربية الفصحى، بما فيها الرياضيات والعلوم.',
     instructions ? `- تعليمات إضافية: ${instructions}` : null,
+    Array.isArray(input.blueprint?.unitQuotas) && input.blueprint.unitQuotas.length
+      ? `- جدول الوحدات المطلوب: ${JSON.stringify(input.blueprint.unitQuotas.slice(0,60).map(row => ({unitId:String(row.unitId || '').slice(0,120),title:String(row.title || '').slice(0,200),learningOutcomeId:String(row.learningOutcomeId || '').slice(0,120),questions:Number(row.questions)||0,marks:Number(row.marks)||0,remember:Number(row.remember)||0,understand:Number(row.understand)||0,apply:Number(row.apply)||0,analyze:Number(row.analyze)||0})))}. أعد لكل سؤال unitId من الجدول وbloomLevel بإحدى قيم remember/understand/apply/analyze وlearningOutcomeId فقط حين حدده الجدول. التزم بحصص الوحدات وبلوم والأنواع معًا؛ لا تخترع معرّف ناتج تعلم أو تدّع اعتماد المطابقة.` : null,
     `أرجع الناتج بصيغة JSON Array فقط، كل عنصر يحوي: { "type", "stem", "options": ["..."], "answerKey", "explanation", "skillId", "difficulty" }.`,
-    `تنبيه: لا تصف الأسئلة بأنها اختبار رسمي سابق، وتأكد من فرادة الإجابة الصحيحة وسلامة الأرقام والوحدات.`,
+    `للإجابة القصيرة والفراغ مفتاح محدد وإجابات مقبولة؛ لا تضع جملة عامة مفتاحًا لسؤال يطلب شرحًا مفتوحًا. المقالي له rubric وanswerKey:null وتصحيح معلم؛ التوصيل له items/targets ومفتاح كائن، والترتيب عناصر ومفتاح مرتب؛ القراءة لها passage وsubQuestions بمفاتيحها.`,
+    `تنبيه: لا تصف الأسئلة بأنها اختبار رسمي سابق. المفتاح أو معيار التصحيح يجب أن يناسب نوع السؤال؛ لا تختلق مفتاحًا أو تحول نوعًا غير ممكن بصمت.`,
   ].filter(Boolean).join('\n');
 }
 
@@ -330,54 +486,94 @@ export function parseExternalAiResponse(rawText) {
       const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : [parsed]);
       const items = [];
       const issues = [];
+      const warnings = [];
       arr.forEach((raw, idx) => {
         const check = validateQuestionRecord({ ...raw, sourceType: 'ai_generated_draft', reviewStatus: 'draft' });
         if (check.valid) items.push(check.normalized);
         else issues.push({ index: idx + 1, errors: check.errors, raw, messageAr: `السؤال #${idx + 1} ناقص أو غير صالح (${check.errors.join(', ')}) ويحتاج تصحيحًا قبل الاعتماد.` });
+        if (check.valid && check.warnings.length) warnings.push({index: idx + 1, id: check.normalized.id, codes: check.warnings, messageAr: `السؤال #${idx + 1} أُضيف للمسودة ويحتاج مراجعة: ${check.warnings.includes('manual_type_without_rubric') ? 'أضف سلم تقدير قبل اعتماد السؤال المقالي.' : check.warnings.join(', ')}`});
       });
-      return { items, issues, parseMode: 'json' };
+      return { items, issues, warnings, parseMode: 'json', title: !Array.isArray(parsed) && typeof parsed.title === 'string' ? parsed.title.trim().slice(0,160) : '' };
     } catch {
-      // Fall through to structured line parser
+      return {items: [], issues: [{reason: 'invalid_json', messageAr: 'صيغة JSON غير مكتملة؛ أصلحها ثم أعد القراءة. لم تُحذف أجزاء أو تُفسّر مفاتيحها كنص عادي.'}], warnings: [], parseMode: 'json'};
     }
   }
 
   // Fallback structured Arabic/numbered text parser: "1) ... أ) ... ب) ... الإجابة: ..."
-  const blocks = text.split(/\n(?=\d+[\)\.\-]\s+)/).map(b => b.trim()).filter(Boolean);
+  // Match the numbering prefix itself; never rewrite the question's content.
+  const numbered = /^(?:(?:السؤال|سؤال|س|question|q)\s*)?[0-9٠-٩۰-۹]+(?:[)\-:：]\s*|\.\s+)/i;
+  const sectionType = value => {
+    const line = value.replace(/^[#*\s]+|[*\s]+$/g, '').replace(/^(?:السؤال|القسم)\s+(?:الأول|الاول|الثاني|الثالث|الرابع|الخامس|السادس|[0-9٠-٩۰-۹]+)\s*[:：-]?\s*/, '').replace(/[.:：]$/, '').trim();
+    if (/^(?:(?:ضع|حدد|اكتب)\s+)?(?:علامة\s+)?(?:صح|صواب)(?:\s+أو|\s+او|\s+و|\s*\/)\s*(?:خطأ|خطا)(?:\s+أمام\s+(?:العبارات|العبارة)(?:\s+(?:التالية|الآتية))?)?$|^true\s*(?:or|\/)\s*false$/i.test(line)) return 'true_false';
+    if (/^(?:الاختيار من متعدد|اختر (?:الإجابة|الاجابة) الصحيحة(?: مما يأتي| مما يلي)?|multiple choice)$/i.test(line)) return 'mcq';
+    if (/^(?:أكمل|اكمل)(?:\s+(?:الفراغات|العبارات)(?:\s+(?:التالية|الآتية))?)?$|^fill in the blanks$/i.test(line)) return 'fill_blank';
+    if (/^(?:الإجابة القصيرة|الاجابة القصيرة|الأسئلة القصيرة|short answers?)$/i.test(line)) return 'short_answer';
+    return null;
+  };
+  const blocks = [];
+  let current = [], currentSection = null;
+  const flush = () => { if (current.length) blocks.push({text:current.join('\n'), section:currentSection}); current = []; };
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim(); if (!line) continue;
+    const kind = sectionType(line);
+    if (kind) { flush(); currentSection = {type:kind, title:line}; continue; }
+    if (numbered.test(line) && current.length) flush();
+    current.push(line);
+  }
+  flush();
   const items = [];
   const issues = [];
-  blocks.forEach((block, idx) => {
+  const warnings = [];
+  blocks.forEach((entry, idx) => {
+    const block = entry.text;
     const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    const stem = (lines[0] || '').replace(/^\d+[\)\.\-]\s*/, '').trim();
+    let stem = (lines[0] || '').replace(/^(?:(?:السؤال|سؤال|س|question|q)\s*)?[0-9٠-٩۰-۹]+(?:[)\-:：]\s*|\.\s+)/i, '').trim();
     const options = [];
     let answerKey = null;
     let explanation = '';
+    const keys = [], blockErrors = [];
+    let part = 'stem';
     for (let i = 1; i < lines.length; i++) {
       const l = lines[i];
       if (/^(?:الإجابة|الاجابة|الجواب|answer)\s*[:：]/i.test(l)) {
-        answerKey = l.replace(/^(?:الإجابة|الاجابة|الجواب|answer)\s*[:：]\s*/i, '').trim();
+        keys.push(l.replace(/^(?:الإجابة|الاجابة|الجواب|answer)\s*[:：]\s*/i, '').trim());
+        part = 'answer';
       } else if (/^(?:الشرح|التعليل|explanation)\s*[:：]/i.test(l)) {
         explanation = l.replace(/^(?:الشرح|التعليل|explanation)\s*[:：]\s*/i, '').trim();
+        part = 'explanation';
       } else if (/^[أابجدهـa-dA-D][\)\.\-]\s+/.test(l)) {
+        if (part === 'answer' || part === 'explanation') blockErrors.push('options_after_answer');
         options.push(l.replace(/^[أابجدهـa-dA-D][\)\.\-]\s+/, '').trim());
+        part = 'options';
+      } else if (part === 'stem') {
+        stem += '\n' + l;
+      } else if (part === 'explanation') {
+        explanation += '\n' + l;
+      } else {
+        blockErrors.push('unrecognized_question_line');
       }
     }
-    const type = options.length === 2 && /صواب|خطأ|صح/.test(options.join(' ')) ? 'true_false' : (options.length >= 2 ? 'mcq' : 'short_answer');
-    if (options.length >= 2 && typeof answerKey === 'string') {
-      const exactMatch = options.some(o => String(o).trim() === answerKey.trim());
-      if (!exactMatch) {
-        const letterIdx = optionLetterToIndex(answerKey);
-        if (letterIdx >= 0 && letterIdx < options.length) answerKey = options[letterIdx];
-      }
-    }
-    const check = validateQuestionRecord({ type, stem, options, answerKey, explanation, sourceType: 'ai_generated_draft', reviewStatus: 'draft' });
-    if (check.valid) items.push(check.normalized);
-    else issues.push({ index: idx + 1, errors: check.errors, raw: block, messageAr: `العنصر #${idx + 1} يحتاج مراجعة: ${check.errors.join(', ')}` });
+    const inferredTf = !options.length && keys.length && keys.every(key => truthValue(key) !== null) && !/^(?:ما|ماذا|من|أين|اين|متى|كيف|لماذا|اكتب|اذكر|what|where|when|why|write)(?:\s|$)/i.test(stem);
+    const type = entry.section?.type || (options.length === 2 && /صواب|خطأ|صح|true|false/i.test(options.join(' ')) || inferredTf ? 'true_false' : options.length >= 2 ? 'mcq' : /_{2,}|\.{3,}|…/.test(stem) ? 'fill_blank' : 'short_answer');
+    const resolveKey = key => {
+      if (options.some(o => o === key)) return key;
+      const at = optionLetterToIndex(key);
+      return options.length >= 2 && at >= 0 && at < options.length ? options[at] : key;
+    };
+    const resolvedKeys = keys.map(resolveKey);
+    answerKey = resolvedKeys.length ? resolvedKeys[0] : null;
+    if (new Set(resolvedKeys.map(k => normalizeQuestionDigits(k).replace(/\s+/g, ' ').trim())).size > 1) blockErrors.push('conflicting_answer_keys');
+    const check = validateQuestionRecord({ type, stem, options, answerKey, explanation, ...(entry.section ? {sectionTitle:entry.section.title, sectionId:'import-'+entry.section.type} : {}), sourceType: 'ai_generated_draft', reviewStatus: 'draft' });
+    const errors = [...new Set([...blockErrors, ...check.errors])];
+    if (!errors.length) items.push(check.normalized);
+    else issues.push({ index: idx + 1, errors, raw: block, messageAr: `العنصر #${idx + 1} لم يُعتمد: ${errors.includes('conflicting_answer_keys') ? 'يتضمن مفاتيح إجابة متعارضة؛ افصل الأسئلة وصحح المفتاح.' : errors.includes('options_after_answer') || errors.includes('unrecognized_question_line') ? 'يتضمن سطرًا غير واضح أو خيارات بعد المفتاح؛ افصل الأسئلة بترقيم واضح.' : errors.join(', ')}` });
+    if (!errors.length && check.warnings.length) warnings.push({index: idx + 1, id: check.normalized.id, codes: check.warnings, messageAr: `السؤال #${idx + 1} أُضيف للمسودة ويحتاج مراجعة: ${check.warnings.join(', ')}`});
   });
 
   if (!items.length && !issues.length) {
     issues.push({ reason: 'unrecognized_format', messageAr: 'تعذر استخراج أسئلة منظمة؛ استخدم صيغة JSON أو ترقيمًا واضحًا (1. السؤال / أ) الخيار / الإجابة: ...).' });
   }
-  return { items, issues, parseMode: 'structured_text' };
+  return { items, issues, warnings, parseMode: 'structured_text' };
 }
 
 function seededRandom(seed) {
@@ -396,6 +592,20 @@ function seededShuffle(arr, seed) {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+// Match the paper's contiguous sections. Keep repeated groups and passage
+// boundaries in place before assigning slots, keys and bubble numbers.
+function shuffleWithinSections(items, seed) {
+  const out = [];
+  const group = q => q.pinned || q.locked ? q : JSON.stringify([q.type, q.sectionId || q.sectionTitle, q.passageId || q.passage]);
+  for (let i = 0, j; i < items.length; i = j) {
+    const key = group(items[i]);
+    j = i + 1;
+    while (j < items.length && group(items[j]) === key) j++;
+    out.push(...seededShuffle(items.slice(i, j), seed + i));
+  }
+  return out;
 }
 
 const OPTION_LETTERS_AR = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي'];
@@ -428,14 +638,11 @@ function resolveKeyOptionIds(q, normalizedOpts) {
   const keys = Array.isArray(q.answerKey) ? q.answerKey : (q.answerKey !== undefined && q.answerKey !== null ? [q.answerKey] : []);
   const ids = [];
   for (const k of keys) {
-    let hit = normalizedOpts.find(o => o.id === k) || normalizedOpts.find(o => o.text === String(k));
-    if (!hit && typeof k === 'string') {
-      const idx = optionLetterToIndex(k);
-      if (idx >= 0 && normalizedOpts[idx]) hit = normalizedOpts[idx];
-    }
+    const idx = optionKeyIndex(q.type, k, normalizedOpts);
+    const hit = idx >= 0 ? normalizedOpts[idx] : null;
     if (hit) ids.push(hit.id);
   }
-  if (!ids.length && Number.isInteger(q.correct) && normalizedOpts[q.correct]) ids.push(normalizedOpts[q.correct].id);
+  if (!ids.length) for (const field of ['correctIndex','correct','key','c']) if (Number.isInteger(q[field]) && normalizedOpts[q[field]]) { ids.push(normalizedOpts[q[field]].id); break; }
   return ids;
 }
 
@@ -450,8 +657,57 @@ function resolveKeyOptionIds(q, normalizedOpts) {
  *  - bubbleSheetSlots = number of option-based (bubble-able) items, capped by the sheet capacity (60);
  *    overflow and non-bubble items are reported, never hidden.
  */
+function selectPlannedPool(pool, specs, plan) {
+  // A bounded flow network satisfies skill slots and type quotas together.
+  // Greedy selection can consume the only item fitting a later skill.
+  const rows = specs.filter(s => Number(s.count) > 0);
+  if (rows.some(s => !Number.isInteger(Number(s.count))) || rows.reduce((n, s) => n + Number(s.count), 0) !== plan.requestedCount) throw new WisaaError(422, 'blueprint_count_conflict', 'حصص المهارات يجب أن تساوي عدد الخطة.');
+  const graph = [], node = () => (graph.push([]), graph.length - 1);
+  const source = node(), sink = node();
+  const edge = (a, b, capacity) => { const f = {to: b, capacity}, r = {to: a, capacity: 0, reverse: f}; f.reverse = r; graph[a].push(f); graph[b].push(r); return f; };
+  const typeNodes = Object.fromEntries(Object.entries(plan.typeQuotas).map(([t, n]) => { const id = node(); edge(source, id, n); return [t, id]; }));
+  const skillNodes = rows.map(s => { const id = node(); edge(id, sink, Number(s.count)); return id; });
+  const seen = new Set(), candidates = [], rejected = [];
+  for (const raw of pool) {
+    if (!raw?.id || seen.has(raw.id)) continue;
+    seen.add(raw.id);
+    if (!Object.hasOwn(typeNodes, raw.type)) continue;
+    const keyIds = resolveKeyOptionIds(raw, normalizeOptions(raw.options));
+    const q = raw.answerKey == null && OPTION_TYPES.includes(raw.type) && keyIds.length ? {...raw, answerKey: raw.type === 'multi_select' ? keyIds : keyIds[0]} : raw;
+    const check = validateQuestionRecord(q);
+    const incomplete = check.warnings.filter(w => w.endsWith('manual_type_without_rubric'));
+    if (!check.valid || incomplete.length) { rejected.push({id: q.id, errors: [...check.errors, ...incomplete]}); continue; }
+    const id = node(), picked = edge(typeNodes[q.type], id, 1), links = [];
+    rows.forEach((s, i) => {
+      if (s.skillId && s.skillId !== '*' && q.skillId !== s.skillId && !(q.skills || []).includes(s.skillId)) return;
+      if ((s.difficulty && q.difficulty !== s.difficulty) || (s.type && q.type !== s.type)) return;
+      links.push({skill: i, edge: edge(id, skillNodes[i], 1)});
+    });
+    candidates.push({q: {...q, ...check.normalized}, picked, links});
+  }
+  for (let flow = 0; flow < plan.requestedCount; flow++) {
+    const previous = new Map([[source, null]]), queue = [source];
+    for (let qi = 0; qi < queue.length && !previous.has(sink); qi++) for (const e of graph[queue[qi]]) if (e.capacity > 0 && !previous.has(e.to)) { previous.set(e.to, {from: queue[qi], edge: e}); queue.push(e.to); }
+    if (!previous.has(sink)) break;
+    for (let at = sink; at !== source;) { const p = previous.get(at); p.edge.capacity--; p.edge.reverse.capacity++; at = p.from; }
+  }
+  const chosen = candidates.filter(c => c.picked.capacity === 0), selected = chosen.map(c => c.q);
+  const actual = rows.map(() => 0);
+  for (const c of chosen) for (const l of c.links) if (l.edge.capacity === 0) actual[l.skill]++;
+  const gaps = rows.flatMap((s, i) => actual[i] < Number(s.count) ? [{skillId: s.skillId || '*', requested: Number(s.count), available: actual[i], shortfall: Number(s.count) - actual[i], messageAr: 'لا تكفي أسئلة فريدة مطابقة للمهارة والنوع؛ لم يُستبدل النوع أو يُكرر سؤال.'}] : []);
+  return {selected, gaps, rejected};
+}
+
 export function buildMultiFormAssessment(blueprint, questionPool, formCount = 4) {
-  const pool = Array.isArray(questionPool) ? questionPool : [];
+  const pool = [], invalidPool = [], identities = new Set();
+  for (const raw of Array.isArray(questionPool) ? questionPool : []) {
+    const check = validateQuestionRecord({...raw, type:raw?.type || 'mcq'});
+    const incomplete = check.warnings.filter(w => w.endsWith('manual_type_without_rubric'));
+    if (!check.valid || incomplete.length) { invalidPool.push({id:raw?.id || null, errors:[...check.errors,...incomplete]}); continue; }
+    const identity = JSON.stringify([check.normalized.type, questionTextKey(check.normalized.stem), (check.normalized.options || []).map(o => JSON.stringify([questionTextKey(o.text),o.media?.src || o.media?.svg || ''])).sort(), questionTextKey(typeof check.normalized.passage === 'string' ? check.normalized.passage : check.normalized.passage?.text || ''), check.normalized.media?.src || check.normalized.media?.svg || '']);
+    if (identities.has(identity)) { invalidPool.push({id:raw?.id || null, errors:['duplicate_question']}); continue; }
+    identities.add(identity); pool.push({...raw, ...check.normalized});
+  }
   const count = Math.max(1, Math.min(12, Number(formCount) || 4));
   const specs = Array.isArray(blueprint?.skills) && blueprint.skills.length
     ? blueprint.skills
@@ -460,8 +716,25 @@ export function buildMultiFormAssessment(blueprint, questionPool, formCount = 4)
   const selected = [];
   const usedIds = new Set();
   const gaps = [];
+  const planInput = blueprint?.questionPlan && typeof blueprint.questionPlan === 'object' ? blueprint.questionPlan : {};
+  const usePlan = Boolean(blueprint?.questionPlanMode || blueprint?.typeQuotas || blueprint?.types || blueprint?.questionPlan);
+  const plan = usePlan ? buildQuestionPlan({
+    ...planInput, mode: blueprint.questionPlanMode || planInput.mode,
+    preset: blueprint.typePreset || planInput.preset, examType: blueprint.examType,
+    count: blueprint.totalQuestions ?? planInput.requestedCount ?? specs.reduce((n, s) => n + Number(s.count), 0),
+    totalPoints: blueprint.totalPoints ?? planInput.totalPoints,
+    types: blueprint.types ?? planInput.types, typeQuotas: blueprint.typeQuotas ?? planInput.typeQuotas,
+    difficulty:blueprint.difficulty ?? planInput.difficulty, difficultyMix:blueprint.difficultyMix ?? planInput.difficultyMix,
+    supportedTypes: QUESTION_TYPES.map(t => t.id),
+  }) : null;
+  let rejectedPoolItems = invalidPool;
+  if (plan && !plan.ok) throw new WisaaError(422, 'question_plan_conflict', plan.errors.map(e => e.messageAr).join(' '));
+  if (plan) {
+    const pick = selectPlannedPool(pool, specs, plan);
+    selected.push(...pick.selected); gaps.push(...pick.gaps); rejectedPoolItems.push(...pick.rejected);
+  }
 
-  for (const spec of specs) {
+  for (const spec of plan ? [] : specs) {
     const needed = Math.max(0, Number(spec.count) || 0);
     const matches = pool.filter(q => {
       if (usedIds.has(q.id)) return false;
@@ -486,6 +759,12 @@ export function buildMultiFormAssessment(blueprint, questionPool, formCount = 4)
     }
   }
 
+  if (plan?.totalPoints && selected.length) selected.splice(0, selected.length, ...distributeQuestionPoints(selected, plan.totalPoints, {count: plan.requestedCount}));
+  const planCheck = plan ? checkQuestionPlan(selected, plan) : null;
+  if (planCheck) for (const missing of planCheck.missingTypes) gaps.push({...missing, shortfall: missing.missing, messageAr: `نقص نوع ${missing.type}: ${missing.missing}؛ لم يُستبدل بنوع آخر.`});
+  if (planCheck) for (const missing of planCheck.missingDifficulties) gaps.push({...missing, shortfall:missing.missing, messageAr:`لم يتحقق توزيع الصعوبة ${missing.difficulty}؛ لم تُعد تسمية الأسئلة لتحقيق النسبة.`});
+  if (planCheck?.excessDifficulties.length) gaps.push({code:'difficulty_quota_mismatch', messageAr:'الأسئلة المتاحة لا تحقق حصص الصعوبة المحددة.'});
+
   const formLabels = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي', 'ك', 'ل'];
   const baseSeed = Number(blueprint?.seed || 20261130);
   const assessmentId = blueprint?.id || `asm_${baseSeed}`;
@@ -495,7 +774,7 @@ export function buildMultiFormAssessment(blueprint, questionPool, formCount = 4)
   const forms = [];
   for (let f = 0; f < count; f++) {
     const formCode = `FORM-${formLabels[f] || (f + 1)}`;
-    const orderedQs = f === 0 ? [...selected] : seededShuffle(selected, baseSeed + (f * 7919));
+    const orderedQs = f === 0 ? [...selected] : shuffleWithinSections(selected, baseSeed + (f * 7919));
     let bubbleCounter = 0;
     const formItems = orderedQs.map((q, qIdx) => {
       const normalizedOpts = normalizeOptions(q.options);
@@ -508,39 +787,51 @@ export function buildMultiFormAssessment(blueprint, questionPool, formCount = 4)
         : normalizedOpts;
       const correctIdx = keyIds.map(id => shuffledOpts.findIndex(o => o.id === id)).filter(i => i >= 0).sort((a, b) => a - b);
       const single = correctIdx.length === 1 && q.type !== 'multi_select';
-      const bubbleEligible = optionBased && single && shuffledOpts.length <= OPTION_LETTERS_AR.length;
+      const bubbleEligible = optionBased && single && OMR_TYPES.has(q.type) && OMR_FORM_CODES.includes(formLabels[f]) && shuffledOpts.length <= OMR_OPTION_LETTERS.length;
       const bubbleSlot = bubbleEligible && bubbleCounter < capacity ? ++bubbleCounter : null;
+      const snapshot = JSON.parse(JSON.stringify(q));
+      if (COMPOSITE_TYPES.includes(q.type)) {
+        snapshot.subQuestions = snapshot.subQuestions.map(raw => {
+          const child = validateQuestionRecord({...raw, type: raw.type || 'mcq'}, {nested:true}).normalized;
+          if (OPTION_TYPES.includes(child.type)) {
+            const ids = resolveKeyOptionIds(child, child.options);
+            child.answerKey = child.type === 'multi_select' ? ids : ids[0];
+          }
+          return child;
+        });
+        snapshot.answerKey = Object.fromEntries(snapshot.subQuestions.map(sub => [sub.id, sub.answerKey]));
+      }
       return {
+        // Preserve type-specific structure (subquestions, numeric tolerance, audio,
+        // maps, paths, rubrics and provenance). Forms must be independent snapshots;
+        // only placement and option/key projections below are authoritative overrides.
+        ...snapshot,
         slot: qIdx + 1,
         bubbleSlot,
         questionId: q.id,
         questionVersion: q.version || '1.0',
         type: q.type,
         stem: q.stem,
-        points: Number(q.points || 1),
+        points: Number(q.points ?? 1),
         options: shuffledOpts,
         optionBased,
-        ...(q.media ? { media: q.media } : {}),
-        ...(q.passage ? { passage: q.passage } : {}),
-        ...(q.explanation ? { explanation: q.explanation } : {}),
-        ...(q.skillId ? { skillId: q.skillId } : {}),
-        ...(Array.isArray(q.skills) && q.skills.length ? { skills: q.skills.slice() } : {}),
-        ...(q.unit ? { unit: q.unit } : {}),
-        ...(Array.isArray(q.rubric) && q.rubric.length ? { rubric: q.rubric } : {}),
-        ...(Array.isArray(q.matchLeft) ? { matchLeft: q.matchLeft.slice() } : {}),
-        ...(Array.isArray(q.matchRight) ? { matchRight: q.matchRight.slice() } : {}),
         correctOptionId: single ? shuffledOpts[correctIdx[0]].id : null,
+        correctIndex: single ? correctIdx[0] : null,
+        correctIndices: optionBased ? correctIdx : null,
+        ...(Object.hasOwn(q, 'c') && optionBased ? {c: single ? correctIdx[0] : null} : {}),
+        ...(Object.hasOwn(q, 'correct') && optionBased ? {correct: single ? correctIdx[0] : null} : {}),
+        ...(Object.hasOwn(q, 'key') && optionBased ? {key: single ? correctIdx[0] : null} : {}),
         correctOptionIds: optionBased ? correctIdx.map(i => shuffledOpts[i].id) : null,
         correctOptionText: optionBased ? correctIdx.map(i => shuffledOpts[i].text) : null,
         correctSlotLetter: optionBased
           ? (single ? OPTION_LETTERS_AR[correctIdx[0]] ?? String(correctIdx[0] + 1) : correctIdx.map(i => OPTION_LETTERS_AR[i] ?? String(i + 1)))
-          : q.answerKey,
-        answerKey: optionBased ? (single ? shuffledOpts[correctIdx[0]].id : shuffledOpts.length && Array.isArray(q.answerKey) ? correctIdx.map(i => shuffledOpts[i].id) : q.answerKey) : q.answerKey,
+          : snapshot.answerKey,
+        answerKey: optionBased ? (single ? shuffledOpts[correctIdx[0]].id : shuffledOpts.length && Array.isArray(q.answerKey) ? correctIdx.map(i => shuffledOpts[i].id) : snapshot.answerKey) : snapshot.answerKey,
       };
     });
 
     const bubbleItems = formItems.filter(i => i.bubbleSlot !== null);
-    const bubbleEligibleCount = formItems.filter(i => i.optionBased && i.correctOptionId !== null && i.options.length <= OPTION_LETTERS_AR.length).length;
+    const bubbleEligibleCount = OMR_FORM_CODES.includes(formLabels[f]) ? formItems.filter(i => OMR_TYPES.has(i.type) && i.optionBased && i.correctOptionId !== null && i.options.length <= OMR_OPTION_LETTERS.length).length : 0;
     forms.push({
       formId: `${assessmentId}_${formCode}_v${version}`,
       formCode,
@@ -550,7 +841,7 @@ export function buildMultiFormAssessment(blueprint, questionPool, formCount = 4)
       fixedOrder: true,
       statisticalEquivalenceClaim: false,
       equivalenceNoteAr: 'النماذج ناتجة عن خلط مضبوط لمعرفات أسئلة وخيارات ثابتة؛ لا يُدّعى تكافؤ إحصائي دون معايرة ميدانية.',
-      totalPoints: formItems.reduce((s, item) => s + item.points, 0),
+      totalPoints: Math.round(formItems.reduce((s, item) => s + Math.round(item.points * 100), 0)) / 100,
       questionCount: formItems.length,
       items: formItems,
       answerKey: formItems.map(item => ({
@@ -572,7 +863,7 @@ export function buildMultiFormAssessment(blueprint, questionPool, formCount = 4)
       bubbleSheetOverflow: Math.max(0, bubbleEligibleCount - capacity),
       nonBubbleItemCount: formItems.length - bubbleItems.length,
       bubbleSheetNoteAr: formItems.length - bubbleItems.length > 0
-        ? `${formItems.length - bubbleItems.length} من الأسئلة ليست اختيارًا مفردًا قابلًا للتظليل وتُصحح رقميًا أو يدويًا خارج شريط التظليل.`
+        ? `${formItems.length - bubbleItems.length} من الأسئلة خارج سعة الشريط أو حدود النموذج والخيارات المتاحة، وتُصحّح رقميًا أو يدويًا.`
         : null,
     });
   }
@@ -584,6 +875,7 @@ export function buildMultiFormAssessment(blueprint, questionPool, formCount = 4)
     durationMinutes: Number(blueprint?.durationMinutes || 30),
     gaps,
     hasGaps: gaps.length > 0,
+    ...(plan ? {questionPlan: plan, planCheck, complete: planCheck.complete, rejectedPoolItems} : {}),
     formCount: forms.length,
     forms,
   };

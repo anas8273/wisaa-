@@ -1,6 +1,7 @@
 // Additions to the real published product. Google auth remains in the pinned
 // kernel. The native private-review adapter is deliberately a separate entry.
 import previous from './modules/growth-entry.js';
+import {REVIEW_STATIC_ASSETS,readReviewStaticAsset} from './wisaa/review-static-assets.mjs';
 import {nafsQuestionBank as questions,nafsActivityBank as units} from './modules/worker-v46.js';
 import {route as archiveRoute} from './archive-api.js';
 import {route as contentRoute,withdrawnQuestionIds,assertQuestionsAvailable} from './modules/content-review.js';
@@ -48,6 +49,7 @@ import {patchUntimedLearningAttempts} from './untimed-learning-attempts.mjs';
 import {additionalReviews,patchReviewedDistractors} from './reviewed-distractors.mjs';
 import {activePlanWhere,routePlans} from './plans-api.js';
 import {routeWisaa} from './wisaa/wisaa-api.js';
+import {runWisaaScheduledMaintenance} from './wisaa/wisaa-maintenance.mjs';
 import plansPage from './plans-page.html?raw';
 import plansClient from './plans-client.js?raw';
 import plansStyle from './plans.css?raw';
@@ -131,7 +133,7 @@ function weakEtag(body){
  return `W/"${len.toString(36)}-${h1.toString(36)}-${h2.toString(36)}"`;
 }
 function staticCachePolicy(url){
- return url.searchParams.has('v')?'public, max-age=86400':'public, max-age=3600';
+ return (url.searchParams.has('v')||url.pathname.startsWith('/fonts/'))?'public, max-age=31536000, immutable':'public, max-age=3600';
 }
 function etagMatch(request,etag){
  const header=request.headers.get('If-None-Match');
@@ -206,7 +208,7 @@ const files={
  '/review-mobile-layout.js':{body:mobileLayoutScript,type:'application/javascript; charset=utf-8'},
  '/review-mobile-layout.css':{body:mobileLayoutStyle,type:'text/css; charset=utf-8'},
  '/review-coach-search.css':{body:coachSearchCss,type:'text/css; charset=utf-8'},
- '/review-learning-followup.js':{body:patchSkillEnrichmentFollowup(followupScript),type:'application/javascript; charset=utf-8'},
+ '/review-learning-followup.js':{body:followupScript ? patchSkillEnrichmentFollowup(followupScript) : followupScript,type:'application/javascript; charset=utf-8'},
  '/review-learning-followup.css':{body:followupStyle,type:'text/css; charset=utf-8'},
  '/review-journey-search.js':{body:journeyScript,type:'application/javascript; charset=utf-8'},
  '/review-journey-search.css':{body:journeyStyle,type:'text/css; charset=utf-8'},
@@ -277,8 +279,22 @@ async function chosenIds(request){
  let value;try{value=JSON.parse(text+decoder.decode());}catch{return[];}
  return Array.isArray(value?.questionIds)?value.questionIds.filter(v=>typeof v==='string'):[];
 }
-export default {async fetch(request,env,ctx){
+import {isPrivateBankAssetPath} from './wisaa/private-bank-assets.mjs';
+import {routeOcrAsset} from './wisaa/ocr-asset-route.mjs';
+export default {async scheduled(controller,env,ctx){
+ const result=await runWisaaScheduledMaintenance(controller,env);
+ console.log(JSON.stringify({event:'wisaa-maintenance',state:result.state,compactedCount:result.compactedCount,hasMore:result.hasMore===true}));
+ return result;
+},async fetch(request,env,ctx){
  const url=new URL(request.url),path=url.pathname;
+ if(isPrivateBankAssetPath(path))return new Response(JSON.stringify({error:'not_found'}),{status:404,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'}});
+ const plexMatch=/^\/wisaa\/welcome\/plex-(400|600|700)\.woff2$/.exec(path);
+ if(plexMatch&&['GET','HEAD'].includes(request.method)&&env?.ASSETS){
+  const fontRes=await env.ASSETS.fetch(new Request(new URL(`/fonts/arabic-${plexMatch[1]}.woff2`,url),{method:request.method}));
+  if(fontRes.ok){const fh=new Headers(fontRes.headers);fh.set('Content-Type','font/woff2');fh.set('Cache-Control',env.NAFS_REVIEW81_PRIVATE==='1'?'private, max-age=3600':'public, max-age=86400');fh.set('X-Content-Type-Options','nosniff');return new Response(request.method==='HEAD'?null:fontRes.body,{status:200,headers:fh});}
+  await fontRes.body?.cancel?.();
+ }
+ const ocrAsset=await routeOcrAsset(request,env);if(ocrAsset)return ocrAsset;
  const isPrivatePreview=env.NAFS_REVIEW81_PRIVATE==='1';
  const adminPage=path==='/admin';
  const classroomPage=['/classroom','/classroom.html'].includes(path);
@@ -333,6 +349,11 @@ export default {async fetch(request,env,ctx){
   }
   if(files[path]){
    if(!['GET','HEAD'].includes(request.method))return json({error:'method_not_allowed'},405);
+   if(Object.hasOwn(REVIEW_STATIC_ASSETS,path)&&!files[path].body){
+    const body=await readReviewStaticAsset(env,url,path);
+    if(body===null)return json({error:'asset_unavailable'},404);
+    return asset(request,{body,type:files[path].type},{},url,isPrivatePreview);
+   }
    const extra=path==='/school-plan'
     ?{'Content-Security-Policy':schoolPlanPolicy,'X-Frame-Options':'DENY','X-Robots-Tag':'noindex, nofollow, noarchive'}
     :path==='/learning-sources'
@@ -370,15 +391,16 @@ export default {async fetch(request,env,ctx){
    }
    return new Response(request.method==='HEAD'?null:vendor.body,{headers:h});
   }
+  const lazyReviewAsset=async (p,fallback)=>fallback||(await readReviewStaticAsset(env,url,p))||'';
   const wisaa=await routeWisaa(request,env,ctx,{previous});if(wisaa)return wisaa;
   const plans=await routePlans(request,env,ctx,{previous,page:plansPage});if(plans)return plans;
-  const school=await routeSchoolReadiness(request,env,ctx,{previous,filterClient:schoolReportFiltersClient,schoolMatchedComparison,portfolioMockKey});if(school)return school;
+  const school=await routeSchoolReadiness(request,env,ctx,{previous,filterClient:path==='/school-report-filters.js'?await lazyReviewAsset(path,schoolReportFiltersClient):schoolReportFiltersClient,schoolMatchedComparison,portfolioMockKey});if(school)return school;
   const intervention=await routeSchoolIntervention(request,env,ctx,{previous});if(intervention)return intervention;
-  const family=await familyRoute(request,env,ctx,{previous,client:familyClient});if(family)return family;
-  const activation=await routeTeacherActivation(request,env,ctx,{previous,page:teacherActivationPage,client:teacherActivationClient,style:teacherBankStyle});if(activation)return activation;
-  const teacherBank=await routeTeacherBank(request,env,ctx,{previous,page:teacherBankPage,client:teacherBankClient,style:teacherBankStyle});if(teacherBank)return teacherBank;
+  const family=await familyRoute(request,env,ctx,{previous,client:path==='/family.js'?await lazyReviewAsset(path,familyClient):familyClient});if(family)return family;
+  const activation=await routeTeacherActivation(request,env,ctx,{previous,page:teacherActivationPage,client:path==='/activation.js'?await lazyReviewAsset(path,teacherActivationClient):teacherActivationClient,style:path==='/activation.css'?await lazyReviewAsset(path,teacherBankStyle):teacherBankStyle});if(activation)return activation;
+  const teacherBank=await routeTeacherBank(request,env,ctx,{previous,page:teacherBankPage,client:path==='/teacher-bank.js'?await lazyReviewAsset(path,teacherBankClient):teacherBankClient,style:path==='/teacher-bank.css'?await lazyReviewAsset(path,teacherBankStyle):teacherBankStyle});if(teacherBank)return teacherBank;
   const reportAssistant=await routeReportAssistant(request,env,ctx,{previous});if(reportAssistant)return reportAssistant;
-  const suggestions=await routeSuggestions(request,env,ctx,{previous,page:suggestionsPage,client:suggestionsClient,style:suggestionsStyle});if(suggestions)return suggestions;
+  const suggestions=await routeSuggestions(request,env,ctx,{previous,page:suggestionsPage,client:path==='/suggestions.js'?await lazyReviewAsset(path,suggestionsClient):suggestionsClient,style:path==='/suggestions.css'?await lazyReviewAsset(path,suggestionsStyle):suggestionsStyle});if(suggestions)return suggestions;
   const content=await contentRoute(request,env,ctx,{previous,questions,units});
   if(content){
    if(!['GET','HEAD'].includes(request.method)&&path.startsWith('/api/content-review')&&content.ok)invalidateCatalogCaches();
@@ -413,6 +435,19 @@ export default {async fetch(request,env,ctx){
   }
   const routedRequest=adminPage?new Request(new URL('/classroom',url),request):request;
   let response=await previous.fetch(routedRequest,env,ctx);
+  if(request.method==='GET'&&path==='/api/classroom/auth/callback'&&response.status===303){
+   const rawCk=request.headers.get('Cookie')||'';
+   const retPart=rawCk.split(';').map(s=>s.trim()).filter(s=>s.startsWith('__Host-wisaa_return='));
+   let rawNext='';try{rawNext=retPart.length===1?decodeURIComponent(retPart[0].slice(20)):'';}catch{}
+   if(rawNext&&rawNext.startsWith('/wisaa')&&!rawNext.startsWith('//')&&!/[\u0000-\u001f\\\s]/.test(rawNext)&&!/^\/wisaa\/login(?:\/|$)/.test(rawNext)){
+    const loc=response.headers.get('Location')||'';
+    const h=new Headers(response.headers);
+    const errMatch=/[?&](?:authError|error)=([a-z0-9_-]+)/i.exec(loc);
+    h.set('Location',errMatch?`${url.origin}/wisaa/login?authError=${encodeURIComponent(errMatch[1])}&next=${encodeURIComponent(rawNext)}`:`${url.origin}${rawNext}`);
+    h.append('Set-Cookie','__Host-wisaa_return=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax');
+    response=new Response(null,{status:303,headers:h});
+   }
+  }
   if(request.method==='POST'&&path==='/api/classroom/logout'&&response.ok){
    const rawCk=request.headers.get('Cookie')||'';
    const readCk=n=>{const p=rawCk.split(';').map(s=>s.trim()).filter(s=>s.startsWith(n+'='));return p.length===1?p[0].slice(n.length+1):'';};
@@ -742,6 +777,12 @@ export default {async fetch(request,env,ctx){
    return new Response(request.method==='HEAD'?null:notFoundHtml,{status:404,headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':defaultHtmlPolicy,'X-Frame-Options':'DENY','X-Robots-Tag':'noindex, nofollow, noarchive'}});
   }
   const contentType=response.headers.get('content-type')||'';
+  if(path.endsWith('/wisaa-archive-data.js')){
+   const h=new Headers(response.headers);
+   h.set('Cache-Control','private, no-store, max-age=0');
+   h.delete('ETag');
+   return new Response(response.body,{status:response.status,statusText:response.statusText,headers:h});
+  }
   const isStaticAsset=/^(?:text\/css|application\/javascript|text\/javascript|font\/|image\/)/i.test(contentType);
   const isStaticJson=/^application\/json\b/i.test(contentType)&&(url.searchParams.has('v')||path==='/learning-sources.json');
   if(!isPrivatePreview&&request.method==='GET'&&response.ok&&!path.startsWith('/api/')&&!path.startsWith('/__')&&(isStaticAsset||isStaticJson)){

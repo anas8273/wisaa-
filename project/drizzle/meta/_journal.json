@@ -71,6 +71,62 @@
       "when": 1795700000000,
       "tag": "0009_review81_wisaa_lifecycle",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798200000000,
+      "tag": "0010_review81_wisaa_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1798200001000,
+      "tag": "0011_review81_wisaa_v10",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798200002000,
+      "tag": "0012_review81_wisaa_v12",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798200003000,
+      "tag": "0013_review81_wisaa_audit_repair",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1798200004000,
+      "tag": "0014_review81_wisaa_forms_relay",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1798400000000,
+      "tag": "0015_review81_wisaa_assessment_media",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1798425600000,
+      "tag": "0016_review81_wisaa_auth_admin_rights",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798512000000,
+      "tag": "0017_review81_wisaa_forms_jobs_growth",
+      "breakpoints": true
     }
   ]
 }

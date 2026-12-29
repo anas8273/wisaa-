@@ -1,0 +1,13 @@
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {join} from 'node:path';
+const root=process.argv[2]||process.cwd(), a=readFileSync(join(root,'cloudflare/published81/private-review-adapter.js'),'utf8');
+const t=a.match(/export function privateOwner\(identity,env\)\{[\s\S]*?\n\}/)?.[0];
+if(!t)throw Error("Adapt verification to source layout");
+const legacy=a.match(/const OWNER_EMAIL='([^']+)'/)?.[1];
+const impl=runInNewContext('('+t.slice(7)+')',legacy?{OWNER_EMAIL:legacy}:{}, {timeout:500});
+const checks=[];
+const run=(label,identity,env,expected)=>{try{checks.push([label,impl(identity,env)===expected]);}catch{checks.push([label,false])}};
+const v={email:'reviewer@example.invalid'}, e={REVIEW81_OWNER_EMAIL:'reviewer@example.invalid'};
+run('explicit',v,e,true);run('anonymous',null,e,false);run('other account',{email:'a@example.invalid'},e,false);run('absent setting',legacy?{email:legacy}:v,{},false);run('blank setting',{email:''},{REVIEW81_OWNER_EMAIL:''},false);run('invalid config',v,{REVIEW81_OWNER_EMAIL:{}},false);
+console.log(JSON.stringify(checks)); if(checks.some(x=>!x[1]))process.exitCode=1;

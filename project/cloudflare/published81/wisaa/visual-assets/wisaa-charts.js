@@ -92,8 +92,8 @@
   }
 
   const PALETTE_LIGHT = {
-    mastery: '#1d4ed8',
-    practice: '#10b981',
+    mastery: '#059669',
+    practice: '#d97706',
     ochre: '#d97706',
     crimson: '#B91C1C',
     slate: '#64748B',
@@ -102,7 +102,7 @@
   };
   const PALETTE_DARK = {
     mastery: '#34D399',
-    practice: '#10B981',
+    practice: '#F59E0B',
     ochre: '#F59E0B',
     crimson: '#F87171',
     slate: '#9BA3AE',
@@ -148,9 +148,14 @@
     const practice = Math.max(0, Number(data.practice) || 0);
     const support = Math.max(0, Number(data.support) || 0);
     const absent = Math.max(0, Number(data.absent) || 0);
-    const gradedTotal = mastery + practice + support;
-    const allTotal = gradedTotal + absent;
-    const masteryPct = gradedTotal > 0 ? Math.round((mastery / gradedTotal) * 100) : 0;
+    const otherExcluded = Math.max(0, Number(data.otherExcluded) || 0);
+    const unclassified = Math.max(0, Number(data.unclassified) || 0);
+    const classifiedTotal = mastery + practice + support;
+    const gradedTotal = data.gradedTotal !== undefined ? Math.max(0, Number(data.gradedTotal) || 0) : classifiedTotal;
+    const allTotal = classifiedTotal + absent + otherExcluded + unclassified;
+    const canCompute = data.canComputeMastery !== false && gradedTotal > 0 && classifiedTotal === gradedTotal;
+    const masteryPct = canCompute ? Math.round((mastery / gradedTotal) * 10000) / 100 : null;
+    const supportCutoff = Number(data.supportCutoffPct) || 60, excellenceCutoff = Number(data.excellenceCutoffPct) || 85;
 
     const r = 64;
     const cx = 90;
@@ -158,10 +163,12 @@
     const circ = 2 * Math.PI * r;
 
     const segments = [
-      { key: 'mastery', role: 'mastery', label: 'إتقان وتفوق (٨٥٪+)', count: mastery, color: pal.mastery },
-      { key: 'practice', role: 'practice', label: 'ممارسة وتثبيت (٦٠–٨٤٪)', count: practice, color: pal.practice },
-      { key: 'support', role: 'crimson', label: 'دعم علاجي (أقل من ٦٠٪)', count: support, color: pal.crimson },
+      { key: 'mastery', role: 'mastery', label: 'إتقان وتفوق (' + arNum(excellenceCutoff) + '٪ فأعلى)', count: mastery, color: pal.mastery },
+      { key: 'practice', role: 'practice', label: 'ممارسة وتثبيت (' + arNum(supportCutoff) + '٪ إلى أقل من ' + arNum(excellenceCutoff) + '٪)', count: practice, color: pal.practice },
+      { key: 'support', role: 'crimson', label: 'دعم علاجي (أقل من ' + arNum(supportCutoff) + '٪)', count: support, color: pal.crimson },
       { key: 'absent', role: 'slate', label: 'غائب / لم يُرصد', count: absent, color: pal.slate },
+      ...(otherExcluded ? [{key: 'excluded', role: 'ochre', label: 'حالات أخرى مستبعدة أو مكررة', count: otherExcluded, color: pal.ochre}] : []),
+      ...(unclassified ? [{key: 'unclassified', role: 'slate', label: 'درجات بلا عظمى مؤكدة', count: unclassified, color: pal.slate}] : []),
     ];
 
     const svg = svgEl('svg', {
@@ -169,7 +176,9 @@
       width: '180',
       height: '180',
       role: 'img',
-      'aria-label': 'توزيع مستويات الإتقان: الإتقان ' + arNum(masteryPct) + '٪',
+      'aria-label': canCompute ? 'نسبة الإتقان ' + arNum(masteryPct) + '٪: ' + arNum(mastery) + ' من ' + arNum(gradedTotal) + ' درجات مرصودة' : 'نسبة الإتقان غير متاحة',
+      'data-mastery-percent': masteryPct === null ? 'unknown' : String(masteryPct),
+      'data-graded-count': String(gradedTotal),
       class: 'wchart-donut-svg',
     });
 
@@ -216,14 +225,14 @@
         fill: 'var(--wf-ink, ' + pal.ink + ')',
         'font-size': '26',
         'font-weight': '700',
-      }, gradedTotal > 0 ? arNum(masteryPct) + '٪' : '—'),
+      }, canCompute ? arNum(masteryPct) + '٪' : '—'),
       svgEl('text', {
         x: cx, y: cy + 18,
         'text-anchor': 'middle',
         fill: 'var(--wf-mute, ' + pal.mute + ')',
         'font-size': '11.5',
         'font-weight': '700',
-      }, gradedTotal > 0 ? 'نسبة الإتقان' : 'بلا درجات بعد')
+      }, canCompute ? 'نسبة الإتقان' : gradedTotal > 0 ? 'العظمى غير مؤكدة' : 'بلا درجات بعد')
     );
 
     if (!reduceMotion() && circlesToAnimate.length) {
@@ -251,9 +260,10 @@
     const card = el('section', { class: 'wchart-card wchart-donut', 'aria-label': data.title || 'توزيع مستويات الإتقان' },
       el('div', { class: 'wchart-head' },
         el('h3', {}, data.title || 'توزيع مستويات الإتقان'),
-        el('span', { class: 'wisaa-badge wisaa-badge--teal' }, data.badgeText || ('المصححون: ' + arNum(gradedTotal)))
+        el('span', { class: 'wisaa-badge wisaa-badge--teal' }, data.badgeText || ('الدرجات المرصودة: ' + arNum(gradedTotal)))
       ),
-      el('div', { class: 'wchart-donut-body' }, svg, legend)
+      el('div', { class: 'wchart-donut-body' }, svg, legend),
+      el('p', {class: 'wchart-denominator'}, 'الحلقة: جميع الصفوف (' + arNum(allTotal) + '). نسبة الإتقان: من الدرجات المرصودة فقط (' + arNum(gradedTotal) + ').')
     );
 
     host.replaceChildren(card);
@@ -269,8 +279,8 @@
 
     const pal = chartPalette();
     const nums = (Array.isArray(scores) ? scores : [])
-      .map(s => (typeof s === 'number' ? s : (s && typeof s === 'object' ? Number(s.percent) : NaN)))
-      .filter(v => Number.isFinite(v));
+      .map(s => (typeof s === 'number' ? s : (s && typeof s === 'object' && s.percent !== null && s.percent !== undefined && s.percent !== '' && typeof s.percent !== 'boolean' ? Number(s.percent) : NaN)))
+      .filter(v => Number.isFinite(v) && v >= 0 && v <= 100);
 
     const bands = [
       { key: 'b0', role: 'crimson', label: '٠–٤٩٪', full: 'أقل من ٥٠٪', count: 0, color: pal.crimson },
@@ -279,13 +289,16 @@
       { key: 'b3', role: 'practice', label: '٧٥–٨٤٪', full: '٧٥٪ إلى ٨٤٪', count: 0, color: pal.practice },
       { key: 'b4', role: 'mastery', label: '٨٥–١٠٠٪', full: '٨٥٪ إلى ١٠٠٪', count: 0, color: pal.mastery },
     ];
+    const supportCutoff = Number(opts.supportCutoffPct) || 60, excellenceCutoff = Number(opts.excellenceCutoffPct) || 85;
+    bands.forEach(b => { b.levels = new Set(); });
     for (const v of nums) {
-      if (v < 50) bands[0].count++;
-      else if (v < 60) bands[1].count++;
-      else if (v < 75) bands[2].count++;
-      else if (v < 85) bands[3].count++;
-      else bands[4].count++;
+      const band = bands[v < 50 ? 0 : v < 60 ? 1 : v < 75 ? 2 : v < 85 ? 3 : 4];
+      band.count++;
+      band.levels.add(v >= excellenceCutoff ? 'mastery' : v >= supportCutoff ? 'practice' : 'crimson');
     }
+    // Use the same mastery semantics as the donut and cohort list. With
+    // custom cutoffs, a percentage band can contain more than one level.
+    bands.forEach(b => { b.role = b.levels.size === 1 ? [...b.levels][0] : 'slate'; b.color = pal[b.role]; });
 
     const maxCount = Math.max(1, ...bands.map(b => b.count));
     const W = 400;
@@ -327,7 +340,7 @@
         fill: b.count > 0 ? b.color : 'var(--wf-line, rgba(148,163,184,0.28))',
         'data-wchart-fill': b.count > 0 ? b.role : null,
       });
-      rect.append(svgEl('title', {}, b.full + ': ' + arNum(b.count) + ' طالب'));
+      rect.append(svgEl('title', {}, b.full + ': ' + arNum(b.count) + ' طالب' + (b.levels.size > 1 ? ' — مستويات إتقان مختلطة' : '')));
       svg.append(rect);
       svg.append(svgEl('text', {
         x: cx.toFixed(1),
@@ -350,12 +363,13 @@
     const card = el('section', { class: 'wchart-card wchart-hist', 'aria-label': opts.title || 'توزيع الدرجات حسب الشرائح' },
       el('div', { class: 'wchart-head' },
         el('h3', {}, opts.title || 'توزيع الدرجات حسب الشرائح'),
-        el('span', { class: 'wisaa-badge' }, arNum(nums.length) + ' درجة')
+        el('span', { class: 'wisaa-badge', 'data-histogram-count': String(nums.length) }, !nums.length && opts.gradedCount > 0 ? 'النسب غير متاحة' : 'عدد الدرجات: ' + arNum(nums.length))
       ),
       nums.length
         ? svg
-        : el('p', { class: 'wisaa-muted' }, 'أدخل الدرجة العظمى لحساب النسب المئوية وعرض توزيع الشرائح.')
+        : el('p', { class: 'wisaa-muted' }, opts.emptyMessage || 'لا توجد نسب درجات صالحة لعرض توزيعها.')
     );
+    if (bands.some(b => b.levels.size > 1)) card.append(el('p', {class:'wisaa-muted'}, 'العمود الرمادي يجمع مستويات إتقان مختلفة داخل الشريحة؛ لا يشمل الغائبين.'));
 
     host.replaceChildren(card);
     return card;
@@ -457,6 +471,10 @@
     const practice = norm(groups.practice || groups.average);
     const support = norm(groups.support);
     const absent = norm(groups.absent);
+    const excluded = norm(groups.excluded), unclassified = norm(groups.unclassified);
+    const hasPercent = value => value !== null && value !== undefined && value !== '' && typeof value !== 'boolean' && Number.isFinite(Number(value));
+    const supportCutoff = hasPercent(opts.supportCutoffPct) ? Number(opts.supportCutoffPct) : 60;
+    const excellenceCutoff = hasPercent(opts.excellenceCutoffPct) ? Number(opts.excellenceCutoffPct) : 85;
 
     const makeGroup = (title, tone, list) => {
       if (!list.length) return null;
@@ -468,7 +486,8 @@
         el('div', { class: 'wsnap-chips' },
           list.slice(0, 60).map(item => el('span', { class: 'wsnap-chip wsnap-chip--' + tone },
             item.name,
-            Number.isFinite(Number(item.percent)) ? el('small', {}, ' ' + arNum(Math.round(Number(item.percent))) + '٪') : null
+            item.statusLabel ? el('small', {}, ' — ' + item.statusLabel) : null,
+            hasPercent(item.percent) ? el('small', {}, ' ' + arNum(Math.round(Number(item.percent))) + '٪') : null
           ))
         )
       );
@@ -479,9 +498,9 @@
       class: 'wisaa-btn wisaa-btn-secondary',
       disabled: !support.length,
       onclick: async () => {
-        const lines = support.map((s, i) => (i + 1) + '. ' + s.name + (Number.isFinite(Number(s.percent)) ? ' (' + Math.round(Number(s.percent)) + '%)' : ''));
+        if (typeof opts.onCopySupport === 'function' && opts.onCopySupport(support) === false) return;
+        const lines = support.map((s, i) => (i + 1) + '. ' + s.name + (hasPercent(s.percent) ? ' (' + Math.round(Number(s.percent)) + '%)' : ''));
         const text = 'قائمة مجموعة الدعم العلاجي (' + support.length + '):\n' + lines.join('\n');
-        if (typeof opts.onCopySupport === 'function') opts.onCopySupport(support);
         await copyLines(text, 'نُسخت قائمة الدعم العلاجي (' + arNum(support.length) + ') إلى الحافظة.');
       },
     }, 'نسخ قائمة الدعم العلاجي (' + arNum(support.length) + ')');
@@ -501,10 +520,12 @@
         el('span', { class: 'wisaa-muted' }, 'تصنيف فوري جاهز للتدخل والشهادات')
       ),
       el('div', { class: 'wsnap-groups' },
-        makeGroup('متفوقون (إتقان ٨٥٪+)', 'ok', excellence),
-        makeGroup('ممارسة وتثبيت (٦٠–٨٤٪)', 'mid', practice),
-        makeGroup('دعم علاجي (أقل من ٦٠٪)', 'low', support),
-        makeGroup('غائب / لم يُرصد (معزول عن المتوسط)', 'abs', absent)
+        makeGroup('متفوقون (إتقان ' + arNum(excellenceCutoff) + '٪ فأعلى)', 'ok', excellence),
+        makeGroup('ممارسة وتثبيت (' + arNum(supportCutoff) + '٪ إلى أقل من ' + arNum(excellenceCutoff) + '٪)', 'mid', practice),
+        makeGroup('دعم علاجي (أقل من ' + arNum(supportCutoff) + '٪)', 'low', support),
+        makeGroup('غائب / لم يُرصد (معزول عن المتوسط)', 'abs', absent),
+        makeGroup('حالات أخرى مستبعدة أو تحتاج مراجعة', 'abs', excluded),
+        makeGroup('درجات لم تُصنّف — العظمى غير مؤكدة', 'abs', unclassified)
       ),
       el('div', { class: 'wsnap-actions' }, copySupportBtn, certBtn)
     );
@@ -525,23 +546,18 @@
     const snapBox = el('div');
     const deltaBox = payload.delta ? el('div') : null;
 
-    renderMasteryDonut(donutBox, {
-      mastery: payload.mastery || 0,
-      practice: payload.practice || 0,
-      support: payload.support || 0,
-      absent: payload.absent || 0,
-    });
-    renderScoreHistogram(histBox, payload.scores || []);
+    renderMasteryDonut(donutBox, payload);
+    renderScoreHistogram(histBox, payload.scores || [], {emptyMessage: payload.histogramEmptyMessage, gradedCount: payload.gradedTotal, supportCutoffPct: payload.supportCutoffPct, excellenceCutoffPct: payload.excellenceCutoffPct});
     if (deltaBox && payload.delta) renderDeltaGauge(deltaBox, payload.delta);
 
     const hasGroups = payload.groups && (
       (payload.groups.excellence || []).length ||
       (payload.groups.practice || []).length ||
       (payload.groups.support || []).length ||
-      (payload.groups.absent || []).length
+      (payload.groups.absent || []).length || (payload.groups.excluded || []).length || (payload.groups.unclassified || []).length
     );
     if (hasGroups) {
-      renderClassSnapshot(snapBox, payload.groups, opts);
+      renderClassSnapshot(snapBox, payload.groups, {...opts, supportCutoffPct: payload.supportCutoffPct, excellenceCutoffPct: payload.excellenceCutoffPct});
     }
 
     const grid = el('div', { class: 'wchart-grid' },
