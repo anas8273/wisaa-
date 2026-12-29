@@ -1,0 +1,1058 @@
+{
+  "schemaVersion": "wisaa.v8.1447h.pack.v1",
+  "edition": "1447",
+  "rightsStatus": "original_authored_1447h",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "gradeId": "p3",
+  "gradeAr": "الثالث ابتدائي",
+  "stage": "primary",
+  "subject": "english",
+  "subjectAr": "اللغة الإنجليزية",
+  "reference": {
+    "id": "moe-1447-p3-english",
+    "titleAr": "Top Goal 1 / We Can 3 — Grade 3 English (فهرس الوحدات والدروس — نظام الفصلين ١٤٤٧هـ)",
+    "issuer": "دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)",
+    "edition": "1447",
+    "retrievedAt": "2026-12-23",
+    "rights": "authorised"
+  },
+  "semesters": {
+    "1": {
+      "unitId": "wsu-v8-p3-english-s1",
+      "unitAr": "Semester 1 (1447H): Routines, Present Simple, Possessives, Jobs & Places",
+      "models": [
+        {
+          "id": "ws-p3-english-final-s1-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثالث ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-p3-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Routines, Present Simple, Possessives, Jobs & Places",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثالث ابتدائي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p3-english-final-s1-a-q1",
+              "q": "Faisal always _____ breakfast at six o'clock in the morning before school.",
+              "o": [
+                "eats",
+                "eating",
+                "eat",
+                "eaten"
+              ],
+              "c": 0,
+              "e": "We use the third person singular verb form with he, she, and it in the present simple tense.",
+              "s": "Present Simple with He She It (-s/-es)",
+              "h": "Think about adding an s to the action word for he.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Present Simple Affirmative",
+              "outcomeAr": "Apply correct verb forms for third-person singular subjects",
+              "unitId": "wsu-v8-p3-english-s1-u1",
+              "unitAr": "الوحدة ١: الروتين اليومي وأوقات الفراغ",
+              "lessonId": "wsl-v8-p3-english-s1-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة المضارع البسيط باختيار الفعل المناسب للفاعل المفرد — مستوى سهل",
+              "revision": 2,
+              "previousKeyHash": "b99a2e0f7093d84edec88c56ba02e20db49c3f127c2d29b0df183c666d2ae98f",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-p3-english-final-s1-a-q2",
+              "q": "Noura _____ like drinking hot milk before going to bed at night.",
+              "o": [
+                "do not",
+                "are not",
+                "is not",
+                "does not"
+              ],
+              "c": 3,
+              "e": "Does not is the correct auxiliary verb for negative sentences with singular third-person subjects.",
+              "s": "Present Simple Negative with do not and does not",
+              "h": "Use does not with she or singular names.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Present Simple Negative",
+              "outcomeAr": "Construct negative sentences using does not",
+              "unitId": "wsu-v8-p3-english-s1-u1",
+              "unitAr": "الوحدة ١: الروتين اليومي وأوقات الفراغ",
+              "lessonId": "wsl-v8-p3-english-s1-u1-l2",
+              "bloomRationaleAr": "تطبيق صيغة النفي في المضارع البسيط للضمائر المفردة — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s1-a-q3",
+              "q": "Omar is cleaning that bright red vehicle in the garage with _____ brother.",
+              "o": [
+                "their",
+                "his",
+                "our",
+                "her"
+              ],
+              "c": 1,
+              "e": "We use the possessive adjective 'his' to match the male subject Omar.",
+              "s": "Possessive Adjectives my your his her our their",
+              "h": "Think about who owns the brother.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "صفات الملكية",
+              "outcomeAr": "تحديد صفة الملكية المناسبة للضمير",
+              "unitId": "wsu-v8-p3-english-s1-u3",
+              "unitAr": "الوحدة ٣: الملكية والوقت",
+              "lessonId": "wsl-v8-p3-english-s1-u3-l1",
+              "bloomRationaleAr": "اختيار صفة الملكية المطابقة للفاعل المذكر — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s1-a-q4",
+              "q": "A friendly _____ helps sick animals and works at the local pet clinic.",
+              "o": [
+                "teacher",
+                "driver",
+                "pilot",
+                "vet"
+              ],
+              "c": 3,
+              "e": "A vet is the professional who treats sick animals.",
+              "s": "Jobs and Occupations Vocabulary",
+              "h": "Look for the job title related to animals and clinics.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Jobs and Occupations",
+              "outcomeAr": "Recognize vocabulary related to common community jobs",
+              "unitId": "wsu-v8-p3-english-s1-u2",
+              "unitAr": "الوحدة ٢: الوظائف والأماكن",
+              "lessonId": "wsl-v8-p3-english-s1-u2-l1",
+              "bloomRationaleAr": "استرجاع مفردات الوظائف المرتبطة بعلاج الحيوانات — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s1-a-q5",
+              "q": "We borrow many interesting storybooks to read from the town _____.",
+              "o": [
+                "hospital",
+                "bakery",
+                "library",
+                "airport"
+              ],
+              "c": 2,
+              "e": "A library is a public building where people borrow and read books.",
+              "s": "Places in Town and Public Buildings",
+              "h": "Where do you go to read and borrow books?",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Places in Town",
+              "outcomeAr": "Identify public buildings and places in the community",
+              "unitId": "wsu-v8-p3-english-s1-u2",
+              "unitAr": "الوحدة ٢: الوظائف والأماكن",
+              "lessonId": "wsl-v8-p3-english-s1-u2-l2",
+              "bloomRationaleAr": "استرجاع مفردات الأماكن العامة المخصصة لقراءة الكتب — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s1-a-q6",
+              "q": "Our English class starts early _____ the morning every Sunday.",
+              "o": [
+                "in",
+                "at",
+                "on",
+                "by"
+              ],
+              "c": 0,
+              "e": "We use the preposition in with parts of the day like the morning.",
+              "s": "Prepositions of Time at in on",
+              "h": "Think of the correct time preposition for morning and afternoon.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Prepositions of Time",
+              "outcomeAr": "Use prepositions of time accurately in contexts",
+              "unitId": "wsu-v8-p3-english-s1-u3",
+              "unitAr": "الوحدة ٣: الملكية والوقت",
+              "lessonId": "wsl-v8-p3-english-s1-u3-l2",
+              "bloomRationaleAr": "تطبيق حرف الجر الصحيح مع أوقات اليوم — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s1-a-q7",
+              "q": "Look at the classroom! There _____ ten new desks and chairs.",
+              "o": [
+                "is",
+                "are",
+                "was",
+                "has"
+              ],
+              "c": 1,
+              "e": "There are is used with plural countable nouns like ten new desks.",
+              "s": "There is and There are with Countable Nouns",
+              "h": "The noun desks is plural, so choose the matching verb.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "There is and There are",
+              "outcomeAr": "Apply there is and there are with countable nouns",
+              "unitId": "wsu-v8-p3-english-s1-u3",
+              "unitAr": "الوحدة ٣: الملكية والوقت",
+              "lessonId": "wsl-v8-p3-english-s1-u3-l3",
+              "bloomRationaleAr": "استخدام الصيغة الصحيحة مع الأسماء المعدودة الجمع — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s1-a-q8",
+              "q": "Sara _____ got a red school bag with many colourful pencils inside.",
+              "o": [
+                "have",
+                "had",
+                "has",
+                "having"
+              ],
+              "c": 2,
+              "e": "Has got is used with singular subjects such as he, she, and it.",
+              "s": "Have got and Has got Possession",
+              "h": "Sara is one person, so use has got.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Have got and Has got",
+              "outcomeAr": "Express possession using have got and has got",
+              "unitId": "wsu-v8-p3-english-s1-u3",
+              "unitAr": "الوحدة ٣: الملكية والوقت",
+              "lessonId": "wsl-v8-p3-english-s1-u3-l4",
+              "bloomRationaleAr": "تطبيق صيغة الملكية الصحيحة مع الفاعل المفرد — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s1-a-q9",
+              "q": "The wall clock shows the long hand on six and the short hand between two and three. The time is _____.",
+              "o": [
+                "two o'clock",
+                "half past two",
+                "three o'clock",
+                "half past three"
+              ],
+              "c": 1,
+              "e": "When the long hand points to six, it is half past the hour that the short hand has passed.",
+              "s": "Telling the Time o clock and half past",
+              "h": "The short hand passed two, and the long hand is at the bottom.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Telling the Time",
+              "outcomeAr": "Read and interpret analogue clock times accurately",
+              "unitId": "wsu-v8-p3-english-s1-u3",
+              "unitAr": "الوحدة ٣: الملكية والوقت",
+              "lessonId": "wsl-v8-p3-english-s1-u3-l5",
+              "bloomRationaleAr": "قراءة وتفسير عقارب الساعة لمعرفة الوقت النصف ساعي — مستوى متوسط",
+              "revision": 2,
+              "previousKeyHash": "f6466f94ec5d689e905d5d5292b0eaed883a1a72755ec9b75d3ba08a9d7b2367",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-p3-english-final-s1-a-q10",
+              "q": "Teacher: May I borrow your blue eraser please? Student: _____.",
+              "o": [
+                "I want to eat an orange.",
+                "No, I am sleeping now.",
+                "It is sunny and hot today.",
+                "Yes, of course here you are."
+              ],
+              "c": 3,
+              "e": "This is a polite and appropriate school dialogue response when someone asks to borrow an item.",
+              "s": "Simple Functional Dialogues at School",
+              "h": "Choose the polite response agreeing to share a school tool.",
+              "bloom": "understand",
+              "difficulty": "easy",
+              "lessonAr": "School Dialogues",
+              "outcomeAr": "Demonstrate understanding of functional school conversations",
+              "unitId": "wsu-v8-p3-english-s1-u2",
+              "unitAr": "الوحدة ٢: الوظائف والأماكن",
+              "lessonId": "wsl-v8-p3-english-s1-u2-l3",
+              "bloomRationaleAr": "فهم الرد المناسب للحوار المدرسي اليومي — مستوى سهل"
+            }
+          ]
+        },
+        {
+          "id": "ws-p3-english-final-s1-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثالث ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-p3-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Routines, Present Simple, Possessives, Jobs & Places",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثالث ابتدائي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p3-english-final-s1-b-q1",
+              "q": "Khaled usually _____ football with his friends after finishing his homework.",
+              "o": [
+                "play",
+                "playing",
+                "plays",
+                "played"
+              ],
+              "c": 2,
+              "e": "Third person singular affirmative present simple verbs require an s at the end.",
+              "s": "Present Simple with He She It (-s/-es)",
+              "h": "Khaled is a singular male subject, so add s.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Present Simple Affirmative",
+              "outcomeAr": "Apply correct verb forms for third-person singular subjects",
+              "unitId": "wsu-v8-p3-english-s1-u1",
+              "unitAr": "الوحدة ١: الروتين اليومي وأوقات الفراغ",
+              "lessonId": "wsl-v8-p3-english-s1-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة المضارع البسيط مع الضمائر المفردة — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s1-b-q2",
+              "q": "Reem likes milk. She _____ like juice. Choose the present simple negative.",
+              "o": [
+                "does not",
+                "do not",
+                "not does",
+                "not do"
+              ],
+              "c": 0,
+              "e": "Use does not before the base verb like with she.",
+              "s": "Present Simple Negative with do not and does not",
+              "h": "Look at the subject of the second sentence.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Present Simple Negative",
+              "outcomeAr": "Construct negative sentences using does not",
+              "unitId": "wsu-v8-p3-english-s1-u1",
+              "unitAr": "الوحدة ١: الروتين اليومي وأوقات الفراغ",
+              "lessonId": "wsl-v8-p3-english-s1-u1-l2",
+              "bloomRationaleAr": "تطبيق نفي المضارع البسيط مع ضمير الغائبة.",
+              "revision": 2,
+              "previousKeyHash": "2b89c3947040649eca27173e6bf3e88abe73f70d14a4d9b790416bace448a495",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-p3-english-final-s1-b-q3",
+              "q": "Layla is painting a beautiful picture in _____ notebook during art class.",
+              "o": [
+                "his",
+                "their",
+                "our",
+                "her"
+              ],
+              "c": 3,
+              "e": "Her is the correct possessive adjective because the owner is female.",
+              "s": "Possessive Adjectives my your his her our their",
+              "h": "Match the possessive word to Layla.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Possessive Adjectives",
+              "outcomeAr": "Identify and use appropriate possessive adjectives",
+              "unitId": "wsu-v8-p3-english-s1-u3",
+              "unitAr": "الوحدة ٣: الملكية والوقت",
+              "lessonId": "wsl-v8-p3-english-s1-u3-l6",
+              "bloomRationaleAr": "اختيار صفة الملكية المناسبة للمتحدث الأنثى — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s1-b-q4",
+              "q": "A careful _____ flies large passenger airplanes safely to different countries.",
+              "o": [
+                "pilot",
+                "cook",
+                "farmer",
+                "doctor"
+              ],
+              "c": 0,
+              "e": "A pilot is the person who flies airplanes.",
+              "s": "Jobs and Occupations Vocabulary",
+              "h": "Find the occupation that travels in the sky.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Jobs and Occupations",
+              "outcomeAr": "Recognize vocabulary related to common community jobs",
+              "unitId": "wsu-v8-p3-english-s1-u2",
+              "unitAr": "الوحدة ٢: الوظائف والأماكن",
+              "lessonId": "wsl-v8-p3-english-s1-u2-l1",
+              "bloomRationaleAr": "استرجاع مفردات الوظائف المرتبطة بقيادة الطائرات — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s1-b-q5",
+              "q": "We buy fresh bread and sweet cakes every morning from the local _____.",
+              "o": [
+                "school",
+                "station",
+                "bakery",
+                "airport"
+              ],
+              "c": 2,
+              "e": "A bakery is the place where people buy bread and cakes.",
+              "s": "Places in Town and Public Buildings",
+              "h": "Where do you purchase bread and pastries?",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Places in Town",
+              "outcomeAr": "Identify public buildings and places in the community",
+              "unitId": "wsu-v8-p3-english-s1-u2",
+              "unitAr": "الوحدة ٢: الوظائف والأماكن",
+              "lessonId": "wsl-v8-p3-english-s1-u2-l2",
+              "bloomRationaleAr": "استرجاع الأماكن المرتبطة بشراء المخبوزات — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s1-b-q6",
+              "q": "Our school sports day always takes place _____ Monday morning.",
+              "o": [
+                "at",
+                "on",
+                "in",
+                "to"
+              ],
+              "c": 1,
+              "e": "We use the preposition on specifically for days of the week.",
+              "s": "Prepositions of Time at in on",
+              "h": "Think of the correct preposition for days like Monday.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Prepositions of Time",
+              "outcomeAr": "Use prepositions of time accurately in contexts",
+              "unitId": "wsu-v8-p3-english-s1-u3",
+              "unitAr": "الوحدة ٣: الملكية والوقت",
+              "lessonId": "wsl-v8-p3-english-s1-u3-l2",
+              "bloomRationaleAr": "تطبيق حرف الجر الصحيح مع أيام الأسبوع — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s1-b-q7",
+              "q": "There _____ one tree in our garden now.",
+              "o": [
+                "are",
+                "am",
+                "is",
+                "be"
+              ],
+              "c": 2,
+              "e": "One tree is singular. We say there is one tree.",
+              "s": "There is and There are with Countable Nouns",
+              "h": "Count the trees.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "There is and There are",
+              "outcomeAr": "Apply there is and there are with countable nouns",
+              "unitId": "wsu-v8-p3-english-s1-u3",
+              "unitAr": "الوحدة ٣: الملكية والوقت",
+              "lessonId": "wsl-v8-p3-english-s1-u3-l3",
+              "bloomRationaleAr": "اختيار الصيغة الدالة على وجود شيء واحد.",
+              "revision": 2,
+              "previousKeyHash": "9dfedc9b114619ea8335024bea86c10bd1d816818384ab85f6a1e3c46b4f4207",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-p3-english-final-s1-b-q8",
+              "q": "Hamza and Ali _____ got a new game.",
+              "o": [
+                "has",
+                "is",
+                "having",
+                "have"
+              ],
+              "c": 3,
+              "e": "Hamza and Ali are two people. We say they have got a new game.",
+              "s": "Have got and Has got Possession",
+              "h": "Choose the word that goes before got.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Have got and Has got",
+              "outcomeAr": "Express possession using have got and has got",
+              "unitId": "wsu-v8-p3-english-s1-u3",
+              "unitAr": "الوحدة ٣: الملكية والوقت",
+              "lessonId": "wsl-v8-p3-english-s1-u3-l4",
+              "bloomRationaleAr": "تطبيق تركيب الملكية مع فاعل جمع.",
+              "revision": 2,
+              "previousKeyHash": "6b31939ea4ec5520808e01c8c573a63794ea184bc0a9e2f9c55b2d3df9d545f6",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-p3-english-final-s1-b-q9",
+              "q": "The classroom clock points with the long hand to six and the short hand between four and five. The time is _____.",
+              "o": [
+                "four o'clock",
+                "half past four",
+                "five o'clock",
+                "half past five"
+              ],
+              "c": 1,
+              "e": "When the long hand is on six, it indicates half past the hour shown by the short hand.",
+              "s": "Telling the Time o clock and half past",
+              "h": "The hour hand has gone past four, and the minute hand is at six.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Telling the Time",
+              "outcomeAr": "Read and interpret analogue clock times accurately",
+              "unitId": "wsu-v8-p3-english-s1-u3",
+              "unitAr": "الوحدة ٣: الملكية والوقت",
+              "lessonId": "wsl-v8-p3-english-s1-u3-l5",
+              "bloomRationaleAr": "تفسير وضعية عقارب الساعة لمعرفة الوقت النصف ساعي — مستوى متوسط",
+              "revision": 2,
+              "previousKeyHash": "cbc665cfaf56c25568ebccf0673d328ba55699013eec43074f897d95e4a6c181",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-p3-english-final-s1-b-q10",
+              "q": "Student A: Thank you very much for helping me. Student B: _____.",
+              "o": [
+                "You are very welcome.",
+                "I am going home now.",
+                "It is raining heavily.",
+                "My name is Ahmed."
+              ],
+              "c": 0,
+              "e": "You are very welcome is the standard polite reply after someone expresses thanks.",
+              "s": "Simple Functional Dialogues at School",
+              "h": "Choose the polite response to a thank you.",
+              "bloom": "understand",
+              "difficulty": "easy",
+              "lessonAr": "School Dialogues",
+              "outcomeAr": "Demonstrate understanding of functional school conversations",
+              "unitId": "wsu-v8-p3-english-s1-u2",
+              "unitAr": "الوحدة ٢: الوظائف والأماكن",
+              "lessonId": "wsl-v8-p3-english-s1-u2-l3",
+              "bloomRationaleAr": "تحديد الرد المهذب المناسب لعبارة الشكر — مستوى سهل"
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-p3-english-s1-u1",
+          "unitAr": "الوحدة ١: الروتين اليومي وأوقات الفراغ",
+          "lessonIds": [
+            "wsl-v8-p3-english-s1-u1-l1",
+            "wsl-v8-p3-english-s1-u1-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p3-english-s1-u2",
+          "unitAr": "الوحدة ٢: الوظائف والأماكن",
+          "lessonIds": [
+            "wsl-v8-p3-english-s1-u2-l1",
+            "wsl-v8-p3-english-s1-u2-l2",
+            "wsl-v8-p3-english-s1-u2-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p3-english-s1-u3",
+          "unitAr": "الوحدة ٣: الملكية والوقت",
+          "lessonIds": [
+            "wsl-v8-p3-english-s1-u3-l1",
+            "wsl-v8-p3-english-s1-u3-l2",
+            "wsl-v8-p3-english-s1-u3-l3",
+            "wsl-v8-p3-english-s1-u3-l4",
+            "wsl-v8-p3-english-s1-u3-l5",
+            "wsl-v8-p3-english-s1-u3-l6"
+          ]
+        }
+      ]
+    },
+    "2": {
+      "unitId": "wsu-v8-p3-english-s2",
+      "unitAr": "Semester 2 (1447H): Present Continuous, Wild Animals, Food, Past To Be & Reading",
+      "models": [
+        {
+          "id": "ws-p3-english-final-s2-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثالث ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-p3-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Present Continuous, Wild Animals, Food, Past To Be & Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثالث ابتدائي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p3-english-final-s2-a-q1",
+              "q": "Faisal _____ playing football with his friends in the school yard right now.",
+              "o": [
+                "are",
+                "is",
+                "am",
+                "be"
+              ],
+              "c": 1,
+              "e": "The subject Faisal is singular, so it requires the auxiliary verb is for the present continuous tense.",
+              "s": "Present Continuous Affirmative and Negative",
+              "h": "Think about the singular subject pronoun for Faisal.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Present Continuous Affirmative",
+              "outcomeAr": "Identify correct singular auxiliary verb in present continuous",
+              "unitId": "wsu-v8-p3-english-s2-u1",
+              "unitAr": "الوحدة ١: المضارع المستمر",
+              "lessonId": "wsl-v8-p3-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة المضارع المستمر باختيار الفعل المساعد المناسب للفاعل المفرد — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s2-a-q2",
+              "q": "What _____ Noura and Sara doing with their English books?",
+              "o": [
+                "is",
+                "does",
+                "do",
+                "are"
+              ],
+              "c": 3,
+              "e": "We use are with the plural subject Noura and Sara in the present continuous tense.",
+              "s": "Present Continuous Questions with Is and Are",
+              "h": "Check the plural subject before choosing the verb.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "المضارع المستمر",
+              "outcomeAr": "تكوين أسئلة بالمضارع المستمر",
+              "unitId": "wsu-v8-p3-english-s2-u1",
+              "unitAr": "الوحدة ١: المضارع المستمر",
+              "lessonId": "wsl-v8-p3-english-s2-u1-l2",
+              "bloomRationaleAr": "تطبيق صيغة السؤال في المضارع المستمر مع فاعل جمع — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s2-a-q3",
+              "q": "The tall animal with a very long neck that eats leaves from high trees is the _____.",
+              "o": [
+                "giraffe",
+                "dolphin",
+                "penguin",
+                "shark"
+              ],
+              "c": 0,
+              "e": "A giraffe is well known for having a long neck and eating leaves from tall trees.",
+              "s": "Wild Animals and Sea Creatures Vocabulary",
+              "h": "Think of the tallest animal living in the savannah.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Wild Animals Vocabulary",
+              "outcomeAr": "Recognize and match wild animal characteristics",
+              "unitId": "wsu-v8-p3-english-s2-u2",
+              "unitAr": "الوحدة ٢: الحيوانات البرية والطعام",
+              "lessonId": "wsl-v8-p3-english-s2-u2-l1",
+              "bloomRationaleAr": "استرجاع مفردات الحيوانات البرية وخصائصها الظاهرية — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s2-a-q4",
+              "q": "We need to buy some rice and _____ for our lunch meal today.",
+              "o": [
+                "any meat",
+                "some meat",
+                "a orange",
+                "some egg"
+              ],
+              "c": 1,
+              "e": "Meat is an uncountable noun that pairs correctly with the quantifier some.",
+              "s": "Countable and Uncountable Food with some and any",
+              "h": "Determine which food option is uncountable and uses some properly.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Countable and Uncountable Food",
+              "outcomeAr": "Distinguish between countable and uncountable food items with quantifiers",
+              "unitId": "wsu-v8-p3-english-s2-u2",
+              "unitAr": "الوحدة ٢: الحيوانات البرية والطعام",
+              "lessonId": "wsl-v8-p3-english-s2-u2-l2",
+              "bloomRationaleAr": "تطبيق محددات الكمية مع الأسماء غير المعدودة — مستوى متوسط"
+            },
+            {
+              "id": "ws-p3-english-final-s2-a-q5",
+              "q": "_____ water do you drink every day during the hot summer season?",
+              "o": [
+                "How much",
+                "How many",
+                "How old",
+                "How tall"
+              ],
+              "c": 0,
+              "e": "Water is an uncountable noun, so it requires the question phrase How much.",
+              "s": "How many and How much Questions",
+              "h": "Water cannot be counted directly by numbers alone.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "How many and How much Questions",
+              "outcomeAr": "Select appropriate question phrase for quantity",
+              "unitId": "wsu-v8-p3-english-s2-u2",
+              "unitAr": "الوحدة ٢: الحيوانات البرية والطعام",
+              "lessonId": "wsl-v8-p3-english-s2-u2-l3",
+              "bloomRationaleAr": "استخدام أدوات الاستفهام المناسبة للكميات المعدودة وغير المعدودة — مستوى متوسط"
+            },
+            {
+              "id": "ws-p3-english-final-s2-a-q6",
+              "q": "Yesterday afternoon, my friends and I _____ at the old historical museum.",
+              "o": [
+                "are",
+                "was",
+                "were",
+                "did"
+              ],
+              "c": 2,
+              "e": "We use were with the plural subject my friends and I in the past simple tense.",
+              "s": "Past Simple of Verb To Be was and were",
+              "h": "Think about whether friends and I is singular or plural.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "الماضي البسيط لفعل الكون كان",
+              "outcomeAr": "تطبيق استخدام was و were بشكل صحيح",
+              "unitId": "wsu-v8-p3-english-s2-u3",
+              "unitAr": "الوحدة ٣: الماضي البسيط والأعداد والصفات",
+              "lessonId": "wsl-v8-p3-english-s2-u3-l1",
+              "bloomRationaleAr": "تطبيق صيغة الماضي البسيط لفعل الكينونة مع الفاعل الجمع — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s2-a-q7",
+              "q": "May is the _____ month of the year, coming right after April.",
+              "o": [
+                "fourth",
+                "fifth",
+                "sixth",
+                "seventh"
+              ],
+              "c": 1,
+              "e": "May is the fifth month in the Gregorian calendar sequence.",
+              "s": "Months of the Year and Ordinal Numbers",
+              "h": "Count the months starting from January to find May.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Months and Ordinal Numbers",
+              "outcomeAr": "Identify correct ordinal sequence for calendar months",
+              "unitId": "wsu-v8-p3-english-s2-u3",
+              "unitAr": "الوحدة ٣: الماضي البسيط والأعداد والصفات",
+              "lessonId": "wsl-v8-p3-english-s2-u3-l2",
+              "bloomRationaleAr": "استرجاع ترتيب الشهور الميلادية والأعداد الترتيبية — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s2-a-q8",
+              "q": "An elephant is much _____ than a small brown monkey.",
+              "o": [
+                "bigger",
+                "big",
+                "biggest",
+                "more big"
+              ],
+              "c": 0,
+              "e": "Comparative adjectives use the suffix -er plus than when comparing two distinct animals.",
+              "s": "Simple Comparative Adjectives taller bigger",
+              "h": "Look for the standard comparative form ending.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Simple Comparative Adjectives",
+              "outcomeAr": "Form and use comparative adjectives correctly",
+              "unitId": "wsu-v8-p3-english-s2-u3",
+              "unitAr": "الوحدة ٣: الماضي البسيط والأعداد والصفات",
+              "lessonId": "wsl-v8-p3-english-s2-u3-l3",
+              "bloomRationaleAr": "تطبيق قاعدة صفات المقارنة بإضافة اللاحقة المناسبة — مستوى متوسط"
+            },
+            {
+              "id": "ws-p3-english-final-s2-a-q9",
+              "q": "_____ run inside the crowded school hallways during break time.",
+              "o": [
+                "Do",
+                "Does",
+                "Don't",
+                "Doesn't"
+              ],
+              "c": 2,
+              "e": "Negative imperatives start with Don't to give a safety rule or instruction.",
+              "s": "Imperatives for Classroom and Safety Rules",
+              "h": "This is a negative command to keep students safe.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Imperatives for Rules",
+              "outcomeAr": "Analyze and apply negative imperative structures for safety",
+              "unitId": "wsu-v8-p3-english-s2-u4",
+              "unitAr": "الوحدة ٤: القواعد والقراءة الاستدلالية",
+              "lessonId": "wsl-v8-p3-english-s2-u4-l1",
+              "bloomRationaleAr": "تطبيق صيغة النهي أو الأمر المنفي لقواعد المدرسة — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s2-a-q10",
+              "q": "Read the sentence and choose the best inference: \"Reem put on her heavy wool coat, warm scarf, and gloves before stepping outside into the frosty morning breeze.\" Based on this, the weather outside is likely _____.",
+              "o": [
+                "sunny and dry",
+                "very hot",
+                "rainy and wet",
+                "very cold"
+              ],
+              "c": 3,
+              "e": "A heavy coat, scarf, and gloves are winter clothing items used when the temperature is very cold.",
+              "s": "Short Reading Sentence Inference",
+              "h": "Think about why someone wears winter gear.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Short Reading Sentence Inference",
+              "outcomeAr": "Draw logical inferences from contextual descriptive sentences",
+              "unitId": "wsu-v8-p3-english-s2-u4",
+              "unitAr": "الوحدة ٤: القواعد والقراءة الاستدلالية",
+              "lessonId": "wsl-v8-p3-english-s2-u4-l2",
+              "bloomRationaleAr": "استنتاج حالة الطقس من خلال قراءة وتفسير أدلة الملابس الثقيلة — مستوى متوسط"
+            }
+          ]
+        },
+        {
+          "id": "ws-p3-english-final-s2-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثالث ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-p3-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Present Continuous, Wild Animals, Food, Past To Be & Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثالث ابتدائي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-p3-english-final-s2-b-q1",
+              "q": "I _____ reading a book now.",
+              "o": [
+                "is",
+                "are",
+                "am",
+                "be"
+              ],
+              "c": 2,
+              "e": "Use am with I in the present continuous.",
+              "s": "Present Continuous Affirmative and Negative",
+              "h": "Check the word before the gap.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Present Continuous Affirmative",
+              "outcomeAr": "Identify correct singular auxiliary verb in present continuous",
+              "unitId": "wsu-v8-p3-english-s2-u1",
+              "unitAr": "الوحدة ١: المضارع المستمر",
+              "lessonId": "wsl-v8-p3-english-s2-u1-l1",
+              "bloomRationaleAr": "اختيار الفعل المساعد المناسب للمتكلم المفرد في المضارع المستمر.",
+              "revision": 2,
+              "previousKeyHash": "8723232bb2af8c9ecb87b48c3e10073748e65aae5f785cd69d2ba3d33426f612",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-p3-english-final-s2-b-q2",
+              "q": "_____ the boys playing football in the school playground?",
+              "o": [
+                "Are",
+                "Is",
+                "Am",
+                "Does"
+              ],
+              "c": 0,
+              "e": "The subject the boys is plural, so the correct auxiliary verb for the question is Are.",
+              "s": "Present Continuous Questions with Is and Are",
+              "h": "Check whether the subject noun phrase is singular or plural.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Present Continuous Questions",
+              "outcomeAr": "Form correct interrogative structures in present continuous",
+              "unitId": "wsu-v8-p3-english-s2-u1",
+              "unitAr": "الوحدة ١: المضارع المستمر",
+              "lessonId": "wsl-v8-p3-english-s2-u1-l3",
+              "bloomRationaleAr": "تطبيق تكوين السؤال في المضارع المستمر للجمع — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s2-b-q3",
+              "q": "The large grey sea animal that swims gracefully in the ocean waves is the _____.",
+              "o": [
+                "rabbit",
+                "dolphin",
+                "tiger",
+                "camel"
+              ],
+              "c": 1,
+              "e": "A dolphin is a well-known marine mammal that lives and swims in the ocean.",
+              "s": "Wild Animals and Sea Creatures Vocabulary",
+              "h": "Think of a smart sea creature that jumps out of the water.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Wild Animals Vocabulary",
+              "outcomeAr": "Recognize and match wild animal characteristics",
+              "unitId": "wsu-v8-p3-english-s2-u2",
+              "unitAr": "الوحدة ٢: الحيوانات البرية والطعام",
+              "lessonId": "wsl-v8-p3-english-s2-u2-l1",
+              "bloomRationaleAr": "استرجاع مفردات الكائنات البحرية — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s2-b-q4",
+              "q": "Please put some fresh milk and _____ on the kitchen table for breakfast.",
+              "o": [
+                "any bread",
+                "many bread",
+                "some bread",
+                "some apple"
+              ],
+              "c": 2,
+              "e": "Bread is an uncountable food item that pairs naturally with the quantifier some.",
+              "s": "Countable and Uncountable Food with some and any",
+              "h": "Find the uncountable noun option that fits with some.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Countable and Uncountable Food",
+              "outcomeAr": "Distinguish between countable and uncountable food items with quantifiers",
+              "unitId": "wsu-v8-p3-english-s2-u2",
+              "unitAr": "الوحدة ٢: الحيوانات البرية والطعام",
+              "lessonId": "wsl-v8-p3-english-s2-u2-l2",
+              "bloomRationaleAr": "تطبيق محددات الكمية مع الأطعمة غير المعدودة — مستوى متوسط"
+            },
+            {
+              "id": "ws-p3-english-final-s2-b-q5",
+              "q": "_____ books do you carry in your school backpack every morning?",
+              "o": [
+                "How many",
+                "How much",
+                "How long",
+                "How high"
+              ],
+              "c": 0,
+              "e": "Books are countable nouns, so the correct question phrase to use is How many.",
+              "s": "How many and How much Questions",
+              "h": "Books can be counted individually one by one.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "How many and How much Questions",
+              "outcomeAr": "Select appropriate question phrase for quantity",
+              "unitId": "wsu-v8-p3-english-s2-u2",
+              "unitAr": "الوحدة ٢: الحيوانات البرية والطعام",
+              "lessonId": "wsl-v8-p3-english-s2-u2-l3",
+              "bloomRationaleAr": "تطبيق صيغة السؤال للأسماء المعدودة — مستوى متوسط"
+            },
+            {
+              "id": "ws-p3-english-final-s2-b-q6",
+              "q": "Yesterday, I _____ at the library.",
+              "o": [
+                "am",
+                "were",
+                "are",
+                "was"
+              ],
+              "c": 3,
+              "e": "For I in the simple past, use was.",
+              "s": "Past Simple of Verb To Be was and were",
+              "h": "Look at the time word and the subject.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "الماضي البسيط لفعل الكون كان",
+              "outcomeAr": "تطبيق استخدام was و were بشكل صحيح",
+              "unitId": "wsu-v8-p3-english-s2-u3",
+              "unitAr": "الوحدة ٣: الماضي البسيط والأعداد والصفات",
+              "lessonId": "wsl-v8-p3-english-s2-u3-l1",
+              "bloomRationaleAr": "اختيار صيغة فعل الكينونة مع المتكلم المفرد في الماضي.",
+              "revision": 2,
+              "previousKeyHash": "490f8ca850949ac3f800b5052a1b30c7e032b7b391d972a9fb04edbead028611",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-p3-english-final-s2-b-q7",
+              "q": "October is the _____ month of the year, arriving in the autumn season.",
+              "o": [
+                "tenth",
+                "ninth",
+                "eighth",
+                "eleventh"
+              ],
+              "c": 0,
+              "e": "October is the tenth month of the calendar year.",
+              "s": "Months of the Year and Ordinal Numbers",
+              "h": "Count forward through the months until you reach October.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Months and Ordinal Numbers",
+              "outcomeAr": "Identify correct ordinal sequence for calendar months",
+              "unitId": "wsu-v8-p3-english-s2-u3",
+              "unitAr": "الوحدة ٣: الماضي البسيط والأعداد والصفات",
+              "lessonId": "wsl-v8-p3-english-s2-u3-l2",
+              "bloomRationaleAr": "استرجاع ترتيب الشهور العاشرة — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s2-b-q8",
+              "q": "A giraffe is much _____ than a small brown rabbit.",
+              "o": [
+                "tall",
+                "more tall",
+                "tallest",
+                "taller"
+              ],
+              "c": 3,
+              "e": "Comparative adjectives use the -er ending combined with than for contrasting two subjects.",
+              "s": "Simple Comparative Adjectives taller bigger",
+              "h": "Look for the comparative adjective ending.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Simple Comparative Adjectives",
+              "outcomeAr": "Form and use comparative adjectives correctly",
+              "unitId": "wsu-v8-p3-english-s2-u3",
+              "unitAr": "الوحدة ٣: الماضي البسيط والأعداد والصفات",
+              "lessonId": "wsl-v8-p3-english-s2-u3-l3",
+              "bloomRationaleAr": "تطبيق قاعدة المقارنة للصفات القصيرة — مستوى متوسط"
+            },
+            {
+              "id": "ws-p3-english-final-s2-b-q9",
+              "q": "_____ touch electrical sockets with wet hands to prevent any accidents.",
+              "o": [
+                "Do",
+                "Don't",
+                "Does",
+                "Didn't"
+              ],
+              "c": 1,
+              "e": "Don't is used to form a negative imperative rule for classroom and safety guidance.",
+              "s": "Imperatives for Classroom and Safety Rules",
+              "h": "This safety instruction tells you what you must avoid doing.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Imperatives for Rules",
+              "outcomeAr": "Analyze and apply negative imperative structures for safety",
+              "unitId": "wsu-v8-p3-english-s2-u4",
+              "unitAr": "الوحدة ٤: القواعد والقراءة الاستدلالية",
+              "lessonId": "wsl-v8-p3-english-s2-u4-l1",
+              "bloomRationaleAr": "تطبيق قواعد الأمن والسلامة بصيغة النهي — مستوى سهل"
+            },
+            {
+              "id": "ws-p3-english-final-s2-b-q10",
+              "q": "Read the sentence and choose the best inference: \"Faisal wiped drops of sweat from his forehead and drank three cold cups of water after playing football outside in the glaring midday sun.\" Based on this, the weather outside is likely _____.",
+              "o": [
+                "windy and dark",
+                "very cold",
+                "snowy and icy",
+                "very hot"
+              ],
+              "c": 3,
+              "e": "Sweating and drinking lots of water under the glaring sun indicate high temperatures and hot weather.",
+              "s": "Short Reading Sentence Inference",
+              "h": "Think about why someone sweats and drinks lots of water.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Short Reading Sentence Inference",
+              "outcomeAr": "Draw logical inferences from contextual descriptive sentences",
+              "unitId": "wsu-v8-p3-english-s2-u4",
+              "unitAr": "الوحدة ٤: القواعد والقراءة الاستدلالية",
+              "lessonId": "wsl-v8-p3-english-s2-u4-l2",
+              "bloomRationaleAr": "استنتاج حالة الطقس الحار من خلال أدلة العرق وشرب الماء — مستوى متوسط"
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-p3-english-s2-u1",
+          "unitAr": "الوحدة ١: المضارع المستمر",
+          "lessonIds": [
+            "wsl-v8-p3-english-s2-u1-l1",
+            "wsl-v8-p3-english-s2-u1-l2",
+            "wsl-v8-p3-english-s2-u1-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p3-english-s2-u2",
+          "unitAr": "الوحدة ٢: الحيوانات البرية والطعام",
+          "lessonIds": [
+            "wsl-v8-p3-english-s2-u2-l1",
+            "wsl-v8-p3-english-s2-u2-l2",
+            "wsl-v8-p3-english-s2-u2-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p3-english-s2-u3",
+          "unitAr": "الوحدة ٣: الماضي البسيط والأعداد والصفات",
+          "lessonIds": [
+            "wsl-v8-p3-english-s2-u3-l1",
+            "wsl-v8-p3-english-s2-u3-l2",
+            "wsl-v8-p3-english-s2-u3-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-p3-english-s2-u4",
+          "unitAr": "الوحدة ٤: القواعد والقراءة الاستدلالية",
+          "lessonIds": [
+            "wsl-v8-p3-english-s2-u4-l1",
+            "wsl-v8-p3-english-s2-u4-l2"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -25,8 +25,62 @@ export const SME_AUDIT_KIND = 'sme_item_review_audit';
 export const SME_PROVIDER = 'human_sme_v1';
 
 export const ALLOWED_DECISIONS = Object.freeze(['approved', 'needs_revision', 'rejected']);
-export const ALLOWED_STATUS_FILTERS = Object.freeze(['all', 'pending', 'approved', 'needs_revision', 'rejected']);
+export const ALLOWED_STATUS_FILTERS = Object.freeze(['all', 'pending', 'approved', 'needs_revision', 'rejected', 'invalidated_needs_rereview']);
+export const ALLOWED_REVIEWER_ROLES = Object.freeze([
+  'curriculum_specialist', 'subject_supervisor', 'senior_teacher', 'department_head',
+  'director', 'owner', 'teacher', 'sme_reviewer',
+]);
 export const MIN_REVISION_NOTE_LEN = 10;
+
+// Pure deterministic content fingerprint for automatic invalidation whenever an item changes after review.
+export function computeItemContentVersionId(it) {
+  if (!it || typeof it !== 'object') return 'cv_item_empty';
+  const canon = JSON.stringify({
+    q: String(it.q ?? it.stem ?? '').trim(),
+    o: Array.isArray(it.o) ? it.o.map(x => String(x ?? '').trim()) : (Array.isArray(it.options) ? it.options.map(x => String(typeof x === 'object' ? (x.text ?? '') : x).trim()) : []),
+    c: Number.isInteger(it.c) ? it.c : (it.answerKey ?? null),
+    e: String(it.e ?? it.explanation ?? '').trim(),
+    s: String(it.s ?? it.skillId ?? '').trim(),
+    h: String(it.h ?? it.hint ?? '').trim(),
+    p: String(it.p ?? it.passageId ?? '').trim(),
+    img: String(it.img ?? it.media?.src ?? '').trim(),
+  });
+  let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+  for (let i = 0; i < canon.length; i++) {
+    const ch = canon.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b) >>> 0;
+  }
+  return `cv_item_${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}_${canon.length.toString(36)}`;
+}
+
+export function evaluateSmeAccreditationState(item, reviewRec) {
+  const currentContentVersionId = computeItemContentVersionId(item);
+  if (!reviewRec) {
+    return {
+      status: 'pending',
+      accreditationValid: false,
+      invalidatedOnEdit: false,
+      currentContentVersionId,
+      accreditedContentVersionId: null,
+      reviewedAt: null,
+      reviewerRole: null,
+    };
+  }
+  const hasVer = Boolean(reviewRec.contentVersionId);
+  const invalidatedOnEdit = hasVer && reviewRec.contentVersionId !== currentContentVersionId;
+  const accreditationValid = reviewRec.decision === 'approved' && !invalidatedOnEdit;
+  return {
+    status: invalidatedOnEdit ? 'invalidated_needs_rereview' : reviewRec.decision,
+    accreditationValid,
+    invalidatedOnEdit,
+    currentContentVersionId,
+    accreditedContentVersionId: reviewRec.contentVersionId || null,
+    reviewedAt: reviewRec.reviewedAt || reviewRec.decidedAtIso || null,
+    reviewerRole: reviewRec.reviewerRole || null,
+    ...(invalidatedOnEdit ? {invalidationReason: 'content_modified_since_review', invalidationReasonAr: 'تغيّر محتوى السؤال بعد المراجعة؛ أُلغي الاعتماد البشري تلقائيًا حتى إعادة التحكيم.'} : {}),
+  };
+}
 
 export const SME_RUBRIC_CRITERIA = Object.freeze([
   {
@@ -311,13 +365,19 @@ export function buildReviewSummary(reviewsByItem = new Map(), {dbAvailable = tru
   let approved = 0;
   let needsRevision = 0;
   let rejected = 0;
+  let invalidated = 0;
   let latestDecisionAt = null;
 
   for (const [itemId, rec] of reviewsByItem.entries()) {
     const meta = idx.itemMeta.get(itemId);
     if (!meta || !rec) continue;
     const tk = trackStats.get(meta.track);
-    if (rec.decision === 'approved') {
+    const liveItem = fullItem(itemId);
+    const evState = evaluateSmeAccreditationState(liveItem, rec);
+    if (evState.invalidatedOnEdit) {
+      invalidated += 1;
+      if (tk) tk.invalidated = (tk.invalidated || 0) + 1;
+    } else if (rec.decision === 'approved') {
       approved += 1;
       if (tk) tk.approved += 1;
     } else if (rec.decision === 'needs_revision') {
@@ -340,6 +400,7 @@ export function buildReviewSummary(reviewsByItem = new Map(), {dbAvailable = tru
 
   const tracks = [];
   for (const tk of trackStats.values()) {
+    tk.invalidated = tk.invalidated || 0;
     tk.pending = Math.max(0, tk.totalItems - (tk.approved + tk.needsRevision + tk.rejected));
     tk.approvalPct = pct(tk.approved, tk.totalItems);
     tracks.push(tk);
@@ -353,6 +414,7 @@ export function buildReviewSummary(reviewsByItem = new Map(), {dbAvailable = tru
     approved,
     needsRevision,
     rejected,
+    invalidated,
     reviewedItems,
     pending,
     approvalPct: pct(approved, totalItems),
@@ -360,7 +422,8 @@ export function buildReviewSummary(reviewsByItem = new Map(), {dbAvailable = tru
     dbAvailable: Boolean(dbAvailable),
     latestDecisionAt,
     generatedAt: new Date(now).toISOString(),
-    honestNoticeAr: 'تُحسب هذه الأرقام مباشرة من سجل قرارات المحكّمين البشريين الموقّعة في قاعدة البيانات؛ يبدأ رصيد الاعتماد البشري من (٠) ولا توجد أي اعتمادات آلية أو مُسبقة.',
+    invalidatesOnEdit: true,
+    honestNoticeAr: 'تُحسب هذه الأرقام مباشرة من سجل قرارات المحكّمين البشريين الموقّعة في قاعدة البيانات؛ يبدأ رصيد الاعتماد البشري من (٠) ويُلغى الاعتماد تلقائيًا عند تعديل أي سؤال لحين إعادة التحكيم.',
     tracks,
   };
   if (includeFacets) {
@@ -439,6 +502,16 @@ export function validateReviewDecision(body, catalogIndex = getReviewCatalogInde
   }
 
   const reviewerSpecialty = clip(body.reviewerSpecialty || body.specialty, 120) || 'مختص / معلم محكّم';
+  const rawRole = clip(body.reviewerRole, 40).toLowerCase();
+  const reviewerRole = rawRole && ALLOWED_REVIEWER_ROLES.includes(rawRole) ? rawRole : null;
+  if (rawRole && !reviewerRole) {
+    return {
+      ok: false,
+      status: 422,
+      code: 'invalid_reviewer_role',
+      messageAr: 'دور المحكّم البشري غير معتمد؛ اختر دورًا صحيحًا (مختص مناهج، مشرف مادة، معلم خبير، رئيس قسم، أو قائد مدرسة).',
+    };
+  }
 
   return {
     ok: true,
@@ -449,6 +522,7 @@ export function validateReviewDecision(body, catalogIndex = getReviewCatalogInde
     checkedCount,
     note,
     reviewerSpecialty,
+    reviewerRole,
   };
 }
 
@@ -546,10 +620,10 @@ export async function handleApi(request, env, ctx, helpers) {
     for (const itemId of idx.orderedItemIds) {
       const meta = idx.itemMeta.get(itemId);
       const rev = state.reviewsByItem.get(itemId) || null;
-      const status = rev ? rev.decision : 'pending';
+      const it = fullItem(itemId);
+      const status = evaluateSmeAccreditationState(it, rev).status;
       if (!matchesFilters(meta, status, filters)) continue;
       if (normQuery) {
-        const it = fullItem(itemId);
         const hayCombined = `${itemId} ${meta.modelId} ${meta.modelTitle} ${meta.gradeAr || ''} ${meta.subjectAr || ''} ${meta.termAr || ''} ${meta.examTypeAr || ''} ${meta.unitAr} ${it?.q || ''} ${it?.s || ''}`;
         if (!matchesMultiTokenArabic(hayCombined, filters.q) && !hayCombined.toLowerCase().includes(rawQueryLower)) continue;
       }
@@ -563,6 +637,7 @@ export async function handleApi(request, env, ctx, helpers) {
       const it = fullItem(itemId);
       const ps = it?.p ? passageById(it.p) : null;
       const rev = state.reviewsByItem.get(itemId) || null;
+      const acc = evaluateSmeAccreditationState(it, rev);
       return {
         ...meta,
         kind: itemKind(it),
@@ -577,7 +652,10 @@ export async function handleApi(request, env, ctx, helpers) {
         img: it.img ? normImgUrl(it.img) : null,
         alt: it.alt || '',
         audioClipId: it.audioClipId || (it.p && /^step-listen-/i.test(it.p) ? it.p : null),
-        status: rev ? rev.decision : 'pending',
+        contentVersionId: acc.currentContentVersionId,
+        status: acc.status,
+        accreditationValid: acc.accreditationValid,
+        invalidatedOnEdit: acc.invalidatedOnEdit,
         review: rev,
         historyCount: state.historyCounts.get(itemId) || (rev ? (rev.revisionCount || 1) : 0),
       };
@@ -657,16 +735,22 @@ export async function handleApi(request, env, ctx, helpers) {
     const firstReviewedAt = Number(existingRow?.created_at) || now;
 
     const reviewerName = clip(actor.name, 100) || ('محكّم ' + clip(actor.teacherId, 16));
+    const reviewerRole = check.reviewerRole || actor.role || 'sme_reviewer';
+    const liveItem = fullItem(check.itemId);
+    const contentVersionId = computeItemContentVersionId(liveItem);
     const canonicalForHash = JSON.stringify({
-      v: 1,
+      v: 2,
       itemId: check.itemId,
       modelId: check.meta.modelId,
+      contentVersionId,
       decision: check.decision,
       checklist: check.checklist,
       note: check.note,
       reviewerId: actor.teacherId,
       reviewerName,
+      reviewerRole,
       reviewerSpecialty: check.reviewerSpecialty,
+      reviewedAt: decidedAtIso,
       decidedAt: now,
       revisionCount,
     });
@@ -676,6 +760,7 @@ export async function handleApi(request, env, ctx, helpers) {
       itemId: check.itemId,
       modelId: check.meta.modelId,
       modelTitle: check.meta.modelTitle,
+      contentVersionId,
       track: check.meta.track,
       trackAr: check.meta.trackAr,
       gradeId: check.meta.gradeId,
@@ -684,14 +769,16 @@ export async function handleApi(request, env, ctx, helpers) {
       subjectAr: check.meta.subjectAr,
       decision: check.decision,
       previousDecision,
+      accreditationValid: check.decision === 'approved',
       checklist: check.checklist,
       checkedCount: check.checkedCount,
       note: check.note,
       reviewerId: actor.teacherId,
       reviewerName,
       reviewerSpecialty: check.reviewerSpecialty,
-      reviewerRole: actor.role || 'owner',
+      reviewerRole,
       schoolId: actor.schoolId || null,
+      reviewedAt: decidedAtIso,
       decidedAt: now,
       decidedAtIso,
       firstReviewedAt,
@@ -705,6 +792,7 @@ export async function handleApi(request, env, ctx, helpers) {
       itemId: check.itemId,
       modelId: check.meta.modelId,
       modelTitle: check.meta.modelTitle,
+      contentVersionId,
       track: check.meta.track,
       trackAr: check.meta.trackAr,
       decision: check.decision,
@@ -714,7 +802,9 @@ export async function handleApi(request, env, ctx, helpers) {
       note: check.note,
       reviewerId: actor.teacherId,
       reviewerName,
+      reviewerRole,
       reviewerSpecialty: check.reviewerSpecialty,
+      reviewedAt: decidedAtIso,
       decidedAt: now,
       decidedAtIso,
       revisionCount,

@@ -57,7 +57,26 @@ export async function routeWisaaApp(request, env, ctx, helpers) {
         // renderPage may return an HTML string, a full Response (custom status/headers), or a Promise of either.
         const out = await f.renderPage?.(path, url, {request, env, ctx, helpers});
         if (out instanceof Response) return out;
-        if (out) return helpers.htmlRes(out);
+        if (out) {
+          let html = String(out);
+          const v = helpers.ASSET_VER || '20261229a';
+          if (path === '/wisaa/create' && !html.includes('wisaa-import-ui.js')) {
+            html = html.replace('</head>', `<link rel="modulepreload" href="/wisaa/question-plan.mjs?v=${v}"><link rel="modulepreload" href="/wisaa/google-draft.mjs?v=${v}"></head>`)
+              .replace('</body>', `<script src="/assets/wisaa-visuals/wisaa-import-ui.js?v=${v}" defer fetchpriority="low"></script><script src="/assets/wisaa-visuals/wisaa-forms-ui.js?v=${v}" defer fetchpriority="low"></script></body>`);
+          } else if (path === '/wisaa/login' && !html.includes('wisaa-admin.js')) {
+            html = html.replace('</head>', `<link rel="stylesheet" href="/assets/wisaa-visuals/wisaa-admin.css?v=${v}"></head>`)
+              .replace('</body>', `<script src="/assets/wisaa-visuals/wisaa-admin.js?v=${v}" defer></script></body>`);
+          } else if (path === '/wisaa' || path === '/wisaa/') {
+            html = html.replace(/<script src="\/wisaa\/wisaa-client\.js\?v=[^"]+" defer><\/script>\s*/, '');
+          } else if (path === '/wisaa/library') {
+            html = html
+              .replace('<span class="wc-guest" id="wc-guest"></span>', '<span class="wc-guest" id="wc-guest">حفظ محلي على هذا الجهاز</span>')
+              .replace('id="wc-lib-empty" hidden>', 'id="wc-lib-empty"><span class="wisaa-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8"/><path d="M8 14h5"/></svg></span>')
+              .replace(/wisaa-client\.js\?v=([^"&]+)"/, 'wisaa-client.js?v=$1&amp;surface=author"')
+              .replace('</head>', '<style>.wc-guest{min-block-size:28px;display:inline-flex;align-items:center}.wc-lib-note{content-visibility:auto;contain-intrinsic-block-size:auto 160px}</style></head>');
+          }
+          return helpers.htmlRes(html);
+        }
       }
     }
   }

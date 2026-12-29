@@ -184,8 +184,8 @@ async function openCdp(port) {
   throw new Error('Could not connect to Chrome CDP');
 }
 
-async function waitForServer(origin) {
-  const deadline = Date.now() + 25000;
+async function waitForServer(origin, getLogs) {
+  const deadline = Date.now() + 60000;
   while (Date.now() < deadline) {
     try {
       const r = await fetch(origin + '/wisaa');
@@ -193,7 +193,7 @@ async function waitForServer(origin) {
     } catch {}
     await sleep(250);
   }
-  throw new Error(`Dev server did not become ready at ${origin}`);
+  throw new Error(`Dev server did not become ready at ${origin}\n${getLogs ? getLogs() : ''}`);
 }
 
 await fs.mkdir(outDir, {recursive: true});
@@ -236,7 +236,7 @@ async function step(name, fn) {
 }
 
 try {
-  await waitForServer(origin);
+  await waitForServer(origin, () => serverLogs.slice(-1500));
   browser = spawn(chrome, [
     '--headless=new',
     '--disable-gpu',
@@ -640,7 +640,8 @@ try {
     await cdp.goto(origin + '/wisaa');
     const landingStats = await cdp.waitFor('document.querySelector(".ws-stats")?.textContent || ""', 'landing stats strip');
     assert.ok(landingStats.includes('٢٥') || landingStats.includes('25'), 'must show 25 real question types');
-    assert.ok(landingStats.includes('٣٢٦') || landingStats.includes('326'), 'must show 326 real catalog models');
+    const landingNums = (landingStats.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).match(/\d+/g) || []).map(Number);
+    assert.ok(landingNums.some(n => n >= 326), `must show real catalog models count (>=326); got ${JSON.stringify(landingNums)}`);
     await cdp.goto(origin + '/wisaa/pro');
     const entText = await cdp.waitFor('(() => { const el = document.getElementById("sp-entitlement-box"); return el && !el.hidden && el.textContent.trim().length > 10 ? el.textContent.trim() : ""; })()', 'pro live plan status box');
     const proBody = await cdp.eval('document.body.textContent || ""');

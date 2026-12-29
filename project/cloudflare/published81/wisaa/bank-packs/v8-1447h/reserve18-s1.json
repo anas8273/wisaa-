@@ -1,0 +1,1476 @@
+{
+  "schema": "wisaa.reserve.v18.1",
+  "gradeId": "s1",
+  "edition": "1447",
+  "examType": "final",
+  "source": "original_supplement",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "needsHumanSmeSignoff": true,
+  "difficultyCalibration": "editorial_estimate_only",
+  "items": [
+    {
+      "id": "ws-extra18-s1-biology-s1-01",
+      "subject": "biology",
+      "semester": 1,
+      "anchor": "ws-s1-biology-final-s1-a-q2",
+      "lessonAr": "طبيعة العلم وتجربته",
+      "q": "تتبّع باحث نمو نبتتين، غيّر لهما كمية الماء ونوع التربة معًا، ثم نسب الفرق للماء فقط. ما التصميم الأقوى لاختبار استنتاجه؟",
+      "o": [
+        "تثبيت الماء وتغيير التربة فقط",
+        "مجموعات مكرّرة بتربة موحّدة وكميات ماء مختلفة",
+        "زيادة الماء للنبتة الأطول فقط",
+        "تكرار تغيير الماء والتربة معًا"
+      ],
+      "c": 1,
+      "e": "عزل متغير الماء يتيح دراسة أثره، والتكرار يحدّ من أثر الفروق الفردية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-biology-s1-u1-l2",
+      "unitId": "wsu-v8-s1-biology-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-biology-s1-02",
+      "subject": "biology",
+      "semester": 1,
+      "anchor": "ws-s1-biology-final-s1-a-q3",
+      "lessonAr": "تاريخ علم التصنيف",
+      "q": "لكائنين الاسم العلمي نفسه في الكلمة الأولى ويختلفان في الثانية. أيّ علاقة تصنيفية يفيدها ذلك في التسمية الثنائية؟",
+      "o": [
+        "نوع واحد وجنسان مختلفان",
+        "جنس واحد ونوعان مختلفان",
+        "فصيلتان مختلفتان بالضرورة",
+        "مملكتان مختلفتان بالضرورة"
+      ],
+      "c": 1,
+      "e": "الكلمة الأولى اسم الجنس، ويحدّد اجتماعها بالنعت النوعي اسم النوع.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-biology-s1-u2-l1",
+      "unitId": "wsu-v8-s1-biology-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-biology-s2-01",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s1-biology-final-s2-a-q3",
+      "lessonAr": "الإسفنجيات واللاسعات",
+      "q": "حيوان مائي ثابت يحوي مسامًا كثيرة ويمرّر الماء عبر جسمه ولا يملك أنسجة حقيقية. أيّ تصنيف يفسّر الدليلين الأخيرين؟",
+      "o": [
+        "شوكيات الجلد",
+        "اللاسعات",
+        "الرخويات",
+        "الإسفنجيات"
+      ],
+      "c": 3,
+      "e": "يعمل نظام المسام في الإسفنج على ترشيح الغذاء، ولا تنتظم خلاياه في أنسجة حقيقية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-biology-s2-u2-l1",
+      "unitId": "wsu-v8-s1-biology-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s1-biology-s2-02",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s1-biology-final-s2-a-q6",
+      "lessonAr": "الديدان الحلقية",
+      "q": "قورنت دودة جسمها مقسّم إلى حلقات متكررة وأخرى جسمها أسطواني غير مقسّم. ما الصفة الفاصلة والاختيار الموافق للأولى؟",
+      "o": [
+        "الشكل العام، الرخويات",
+        "استطالة الجسم، الديدان الأسطوانية",
+        "التقسيم إلى حلقات، الديدان الحلقية",
+        "غياب التقسيم، الديدان المفلطحة"
+      ],
+      "c": 2,
+      "e": "الاستطالة مشتركة بين مجموعات، أما التقسيم المتكرر إلى حلقات فصفة مميزة للحلقيات.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-biology-s2-u3-l3",
+      "unitId": "wsu-v8-s1-biology-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s1-chemistry-s1-01",
+      "subject": "chemistry",
+      "semester": 1,
+      "anchor": "ws-s1-chemistry-final-s1-a-q3",
+      "lessonAr": "حفظ الكتلة",
+      "q": "تفاعل ١٥ جم من مادة مع ٨ جم من أخرى داخل وعاء مغلق. بلغت كتلة الناتج الصلب ١٩ جم ولم يبق متفاعل. إذا كان الناتج الآخر غازًا، فما كتلته؟",
+      "o": [
+        "٤ جم",
+        "٧ جم",
+        "١١ جم",
+        "٢٣ جم"
+      ],
+      "c": 0,
+      "e": "كتلة المتفاعلات ٢٣ جم وتساوي كتلة النواتج في النظام المغلق، فيتبقى للغاز ٤ جم.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-chemistry-s1-u2-l2",
+      "unitId": "wsu-v8-s1-chemistry-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-chemistry-s1-02",
+      "subject": "chemistry",
+      "semester": 1,
+      "anchor": "ws-s1-chemistry-final-s1-a-q4",
+      "lessonAr": "المخاليط وطرق فصلها",
+      "q": "يحتوي كأس على رمل غير ذائب وملح مذاب في ماء. كيف نستعيد الرمل أولًا ثم الملح الصلب؟",
+      "o": [
+        "الترشيح ثم تبخير الراشح",
+        "الترشيح مرتين فقط",
+        "تبخير الماء ثم ترشيح الراسب الجاف",
+        "استخدام مغناطيس ثم الترشيح"
+      ],
+      "c": 0,
+      "e": "يحجز المرشح الرمل ويمر محلول الملح. بتبخر الماء يتبقى الملح.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-chemistry-s1-u2-l3",
+      "unitId": "wsu-v8-s1-chemistry-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-chemistry-s2-01",
+      "subject": "chemistry",
+      "semester": 2,
+      "anchor": "ws-s1-chemistry-final-s2-a-q5",
+      "lessonAr": "قياس المادة",
+      "q": "عينة من غاز الأكسجين تحوي نصف مول من جزيئات الأكسجين الثنائية. كم مولًا من ذرات الأكسجين فيها؟",
+      "o": [
+        "مول واحد",
+        "نصف مول",
+        "مولان",
+        "ربع مول"
+      ],
+      "c": 0,
+      "e": "في كل جزيء ذرّتان، فنضرب نصف مول من الجزيئات في ٢.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-chemistry-s2-u2-l1",
+      "unitId": "wsu-v8-s1-chemistry-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s1-critical-s1-01",
+      "subject": "critical",
+      "semester": 1,
+      "anchor": "ws-s1-critical-final-s1-a-q1",
+      "lessonAr": "مدخل إلى التفكير الناقد",
+      "q": "يعرض إعلان عبارة «هذا أفضل منتج» دون معيار أو بيانات. ما السؤال الذي يختبر الوضوح والدليل معًا؟",
+      "o": [
+        "من اختار ألوان الإعلان؟",
+        "كم مرة تكرّر الإعلان؟",
+        "هل يحبّ أصدقائي الموسيقى المصاحبة؟",
+        "أفضل وفق أيّ مقياس، وما نتائج المقارنة؟"
+      ],
+      "c": 3,
+      "e": "يحدّد السؤال الأول معنى الأفضل ويطالب بالدليل على تحققه.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-critical-s1-u1-l1",
+      "unitId": "wsu-v8-s1-critical-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-critical-s2-01",
+      "subject": "critical",
+      "semester": 2,
+      "anchor": "ws-s1-critical-final-s2-a-q4",
+      "lessonAr": "الفرق بين الارتباط الإحصائي والعلاقة السببية الحقيقية",
+      "q": "يزداد بيع المثلجات واستخدام المراوح صيفًا. استنتج طالب أن شراء المثلجات يسبّب تشغيل المراوح. ما النقد الأقوى؟",
+      "o": [
+        "التزامن وحده يثبت السببية",
+        "ارتفاع متغيرين معًا مستحيل",
+        "قد تفسّر الحرارة كلا الزيادتين دون سببية بينهما",
+        "السببية عكسية بالضرورة"
+      ],
+      "c": 2,
+      "e": "قد يفسّر عامل ثالث الارتباط. إثبات السببية يحتاج أدلة إضافية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-critical-s2-u2-l1",
+      "unitId": "wsu-v8-s1-critical-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s1-01",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s1-digital-final-s1-a-q3",
+      "lessonAr": "البوابات المنطقية",
+      "q": "دخلت القيمتان ١ و٠ إلى بوابة «و»، ثم عُكست النتيجة ببوابة «ليس». ما المخرج قبل العكس وبعده؟",
+      "o": [
+        "١ ثم ١",
+        "١ ثم ٠",
+        "٠ ثم ٠",
+        "٠ ثم ١"
+      ],
+      "c": 3,
+      "e": "بوابة «و» تتطلب أن يكون المدخلان واحدًا. مخرجها صفر وعكسه واحد.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-digital-s1-u1-l3",
+      "unitId": "wsu-v8-s1-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s1-02",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s1-digital-final-s1-a-q1",
+      "lessonAr": "أنظمة العد",
+      "q": "ما التمثيل الثنائي لناتج جمع العدد العشري ٥ والعدد الثنائي ١١؟",
+      "o": [
+        "١١٠",
+        "١١١",
+        "١٠٠٠",
+        "١٠١٠"
+      ],
+      "c": 2,
+      "e": "العدد الثنائي ١١ قيمته ٣، والمجموع العشري ٨ يتمثّل ثنائيًا بالعدد ١٠٠٠.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-digital-s1-u1-l1",
+      "unitId": "wsu-v8-s1-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s2-01",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-s1-digital-final-s2-a-q5",
+      "lessonAr": "نموذج الصندوق والتخطيط المرن",
+      "q": "عرض محتوى صندوق في صفحة ويب ١٠٠ بكسل، وحشوه ١٠ من كل جانب وحدوده ٢ من كل جانب. ما عرضه مع الحشو والحدود دون الهوامش؟",
+      "o": [
+        "١٢٤ بكسل",
+        "١١٢ بكسل",
+        "١٠٤ بكسل",
+        "١٢٠ بكسل"
+      ],
+      "c": 0,
+      "e": "نضيف الحشو والحدّ من اليمين واليسار، فيكون العرض ١٠٠ + ٢٠ + ٤.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-digital-s2-u1-l5",
+      "unitId": "wsu-v8-s1-digital-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s1-english-s1-01",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-s1-english-final-s1-a-q5",
+      "lessonAr": "المبني للمجهول",
+      "q": "Which passive sentence preserves the meaning of “The volunteers will plant ten trees tomorrow”?",
+      "o": [
+        "The volunteers will be planted tomorrow.",
+        "Ten trees will be planted by the volunteers tomorrow.",
+        "Ten trees were planted by the volunteers yesterday.",
+        "Ten trees will plant the volunteers tomorrow."
+      ],
+      "c": 1,
+      "e": "The object becomes the subject. Future passive uses will be followed by a past participle.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-english-s1-u2-l2",
+      "unitId": "wsu-v8-s1-english-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-english-s1-02",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-s1-english-final-s1-a-q3",
+      "lessonAr": "Grammar: Present Perfect vs Simple Past",
+      "q": "Nadia started reading at three. It is five and she is still reading. Which statement stresses the continuing activity and its duration?",
+      "o": [
+        "She has been reading for two hours.",
+        "She has been reading since two hours.",
+        "She read for two hours and stopped.",
+        "She will start reading in two hours."
+      ],
+      "c": 0,
+      "e": "The action started two hours ago and is ongoing. Use the present perfect continuous with for.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-english-s1-u1-l3",
+      "unitId": "wsu-v8-s1-english-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-english-s2-01",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-s1-english-final-s2-a-q1",
+      "lessonAr": "First and Second Conditionals",
+      "q": "It is impossible for me to take this trip now. Which sentence correctly imagines a different present situation?",
+      "o": [
+        "If I had time, I would travel now.",
+        "If I would have time, I travel now.",
+        "If I had travelled, I will travel.",
+        "If I have time, I travelled yesterday."
+      ],
+      "c": 0,
+      "e": "The second conditional uses a past form in the condition and would with the base verb for an imagined present result.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-english-s2-u1-l1",
+      "unitId": "wsu-v8-s1-english-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s1-islamic-s1-01",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-s1-islamic-final-s1-a-q4",
+      "lessonAr": "معرفة المكي والمدني وضوابطه",
+      "q": "إذا نزلت آية بمكة بعد الهجرة، فما تصنيفها وفق المعيار الزمني، وما علته؟",
+      "o": [
+        "مدنية لأن نزولها بعد الهجرة",
+        "لا يمكن تصنيفها إلا بعد عدّ كلماتها",
+        "مكية لأن العبرة بمكان التلاوة",
+        "مكية لأن المكان مكة"
+      ],
+      "c": 0,
+      "e": "وفق المعيار الزمني يُسمّى ما نزل بعد الهجرة مدنيًا وإن كان نزوله في مكة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-islamic-s1-u2-l3",
+      "unitId": "wsu-v8-s1-islamic-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-islamic-s2-01",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-s1-islamic-final-s2-a-q6",
+      "lessonAr": "الشورى وحسن الخلق",
+      "q": "استمع قائد إلى أعضاء فريقه قبل القرار ثم اختار ما ظهر له أصلح. كيف يجمع هذا بين الشورى والعزم؟",
+      "o": [
+        "ألغى مسؤولية القرار",
+        "أخّر الحسم بلا نهاية",
+        "ترك التشاور واتبع أول رأي",
+        "بحث الآراء ثم اتخذ القرار"
+      ],
+      "c": 3,
+      "e": "المشاورة تسبق العزم، واتخاذ القرار بعد الاستماع لا ينافيها.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-islamic-s2-u2-l2",
+      "unitId": "wsu-v8-s1-islamic-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s1-math-s1-01",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-s1-math-final-s1-a-q2",
+      "lessonAr": "العبارات الشرطية",
+      "q": "إذا كانت العبارة «إذا كان الشكل مربعًا فهو مستطيل» صحيحة، فأيّ مثال ينقض عكسها؟",
+      "o": [
+        "مثلث قائم",
+        "مربع ضلعه ٥",
+        "دائرة نصف قطرها ٣",
+        "مستطيل طوله ٦ وعرضه ٤"
+      ],
+      "c": 3,
+      "e": "عكسها يجعل كل مستطيل مربعًا. المستطيل غير المتساوي الطول والعرض يحقق المقدمة دون النتيجة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-math-s1-u1-l2",
+      "unitId": "wsu-v8-s1-math-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-math-s1-02",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-s1-math-final-s1-a-q6",
+      "lessonAr": "ميل المستقيم",
+      "q": "مستقيم ميله ٣ يمر بالنقطة التي إحداثيها السيني ٢ والصادي ٥. ما إحداثي تقاطعه الصادي؟",
+      "o": [
+        "أحد عشر",
+        "واحد",
+        "سالب ستة",
+        "سالب واحد"
+      ],
+      "c": 3,
+      "e": "بالتعويض في الصيغة ص = ٣س + ب نحصل على ٥ = ٦ + ب، ومنه ب يساوي سالب واحد.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-math-s1-u2-l3",
+      "unitId": "wsu-v8-s1-math-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-math-s2-01",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-s1-math-final-s2-a-q1",
+      "lessonAr": "زوايا المضلع",
+      "q": "قياس الزاوية الداخلية في مضلع منتظم يساوي خمسة أمثال زاويته الخارجية المجاورة. كم ضلعًا له؟",
+      "o": [
+        "٦",
+        "١٠",
+        "١٢",
+        "١٥"
+      ],
+      "c": 2,
+      "e": "يشكّل مجموع الزاويتين ١٨٠ درجة موزعة على ست حصص. الخارجية ٣٠ درجة، وعدد الأضلاع ٣٦٠ ÷ ٣٠.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-math-s2-u1-l1",
+      "unitId": "wsu-v8-s1-math-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s1-physics-s1-01",
+      "subject": "physics",
+      "semester": 1,
+      "anchor": "ws-s1-physics-final-s1-a-q3",
+      "lessonAr": "الموقع والإزاحة",
+      "q": "مشى شخص ٤٠ مترًا شرقًا ثم ١٥ غربًا ثم ٥ شرقًا. ما المسافة الكلية ومقدار الإزاحة؟",
+      "o": [
+        "٦٠ م و٣٠ م",
+        "٥٠ م و٢٠ م",
+        "٦٠ م و٦٠ م",
+        "٣٠ م و٦٠ م"
+      ],
+      "c": 0,
+      "e": "نجمع أطوال المسار للمسافة، ونطرح الحركة غربًا عند حساب الإزاحة الشرقية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-physics-s1-u2-l1",
+      "unitId": "wsu-v8-s1-physics-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-physics-s2-01",
+      "subject": "physics",
+      "semester": 2,
+      "anchor": "ws-s1-physics-final-s2-a-q2",
+      "lessonAr": "الاحتكاك",
+      "q": "صندوق ينزلق أفقيًا كتلته ٥ كجم. أثرت قوة أفقية ٢٠ نيوتن في اتجاه الحركة واحتكاك ٥ نيوتن عكسها. ما التسارع؟",
+      "o": [
+        "١ م/ث²",
+        "٣ م/ث²",
+        "٥ م/ث²",
+        "٤ م/ث²"
+      ],
+      "c": 1,
+      "e": "القوة المحصلة ١٥ نيوتن، وبالقسمة على ٥ كجم يكون التسارع ٣ م/ث².",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-physics-s2-u1-l2",
+      "unitId": "wsu-v8-s1-physics-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s1-reading-s1-01",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-s1-reading-final-s1-a-q3",
+      "lessonAr": "الحروف الناسخة",
+      "q": "عند دخول «إنّ» على «الطالباتُ مجتهداتٌ»، ما علامتا إعراب الاسم والخبر بالترتيب؟",
+      "o": [
+        "الكسرة في الكلمتين",
+        "الكسرة ثم الضمة",
+        "الفتحة ثم الكسرة",
+        "الضمة في الكلمتين"
+      ],
+      "c": 1,
+      "e": "الطالبات جمع مؤنث سالم ينصب بالكسرة نيابة عن الفتحة، والخبر مرفوع بالضمة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-reading-s1-u1-l3",
+      "unitId": "wsu-v8-s1-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-reading-s1-02",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-s1-reading-final-s1-a-q5",
+      "lessonAr": "الفاعل ونائب الفاعل",
+      "q": "«سلّمَ المديرُ الفائزَ جائزةً». عند بناء الفعل للمجهول وإنابة المفعول الأول، ما إعراب الفائز والجائزة؟",
+      "o": [
+        "كلاهما نائب فاعل مرفوع",
+        "كلاهما مفعول به منصوب",
+        "الفائزُ نائب فاعل وجائزةً مفعول به ثانٍ",
+        "الفائزَ مفعول به وجائزةٌ نائب فاعل"
+      ],
+      "c": 2,
+      "e": "يصبح المفعول الأول نائب فاعل فيُرفع، ويبقى الثاني منصوبًا.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-reading-s1-u1-l5",
+      "unitId": "wsu-v8-s1-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-reading-s2-01",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-s1-reading-final-s2-a-q4",
+      "lessonAr": "رسوم تنظيم المعلومات",
+      "q": "نص يقارن وسيلتي نقل من حيث السرعة والكلفة والسعة. أيّ تنظيم يُظهر الفروق في كل معيار مباشرة؟",
+      "o": [
+        "قائمة للسرعات وحدها",
+        "جدول صفوفه المعايير وعموداه الوسيلتان",
+        "سرد كلّ عنوان دون بياناته",
+        "خط زمني لأسماء الوسائل"
+      ],
+      "c": 1,
+      "e": "يُجمع قياس الوسيلتين لكل معيار في صف واحد فتظهر المقارنة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-reading-s2-u1-l4",
+      "unitId": "wsu-v8-s1-reading-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s1-english-s2-02",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-s1-english-final-s2-a-q6",
+      "lessonAr": "Reported Speech Statements",
+      "q": "On Monday Dana said, “I will send you my notes tomorrow.” On Friday I reported her promise using past-tense backshift. Which version is accurate?",
+      "o": [
+        "Dana said she would send me her notes the next day.",
+        "Dana said she had sent me her notes the day before.",
+        "Dana said she sends us her notes every Friday.",
+        "Dana said I would send her my notes on Monday."
+      ],
+      "c": 0,
+      "e": "The speaker becomes she, the listener becomes me, will becomes would and tomorrow refers to the day after Monday.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-english-s2-u3-l1",
+      "unitId": "wsu-v8-s1-english-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s1-critical-s2-02",
+      "subject": "critical",
+      "semester": 2,
+      "anchor": "ws-s1-critical-final-s2-a-q3",
+      "lessonAr": "مغالطات التعميم المتسرع والمنحدر الزلق والسبب الزائف والمصادرة",
+      "q": "سأل باحث زملاء نادي القراءة دون غيرهم، ثم خلص إلى أن معظم طلاب المدرسة يقرأون يوميًا. ما التعديل الأقوى لعلاج الخلل؟",
+      "o": [
+        "سؤال رئيس النادي وحده",
+        "اختيار عينة من مختلف فئات الطلاب تشمل غير المنضمين للنادي",
+        "مضاعفة عدد المشاركين من النادي وحده",
+        "تكرار السؤال في اجتماع النادي نفسه"
+      ],
+      "c": 1,
+      "e": "العيب تحيز الاختيار، وزيادة أفراد الفئة نفسها لا تزيل انحيازها.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-critical-s2-u1-l3",
+      "unitId": "wsu-v8-s1-critical-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s1-math-s1-03",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-s1-math-final-s1-a-q10",
+      "lessonAr": "متباينة المثلث",
+      "q": "طولا ضلعين من مثلث ٥ و٨ سم، وطول الثالث عدد صحيح. كم قيمة ممكنة لطول الضلع الثالث؟",
+      "o": [
+        "٩",
+        "١٠",
+        "١١",
+        "١٢"
+      ],
+      "c": 0,
+      "e": "الطول أكبر من ٣ وأصغر من ١٣، فتتاح الأعداد من ٤ إلى ١٢ شاملة الطرفين الصحيحين.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-math-s1-u4-l2",
+      "unitId": "wsu-v8-s1-math-s1-u4"
+    },
+    {
+      "id": "ws-extra18-s1-math-s1-04",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-s1-math-final-s1-a-q7",
+      "lessonAr": "زوايا المثلث",
+      "q": "قياس زاوية خارجية لمثلث ١٢٠ درجة، وإحدى الزاويتين الداخليتين البعيدتين ضعف الأخرى. كم قياس أصغر زاوية في المثلث؟",
+      "o": [
+        "٣٠ درجة",
+        "٨٠ درجة",
+        "٤٠ درجة",
+        "٦٠ درجة"
+      ],
+      "c": 2,
+      "e": "مجموع الزاويتين البعيدتين يساوي ١٢٠ فتكونان ٤٠ و٨٠، والثالثة ٦٠ لأنها مكملة للخارجية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-math-s1-u3-l1",
+      "unitId": "wsu-v8-s1-math-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s1-math-s2-02",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-s1-math-final-s2-a-q10",
+      "lessonAr": "معادلة الدائرة في المستوى الإحداثي وتطبيقاتها",
+      "q": "دائرة طرفا أحد أقطارها النقطتان (٢، ١) و(٨، ٩). ما إحداثيا المركز وطول نصف القطر؟",
+      "o": [
+        "المركز (٣، ٤) ونصف القطر ٥",
+        "المركز (٥، ٥) ونصف القطر ١٠",
+        "المركز (٥، ٥) ونصف القطر ٥",
+        "المركز (٦، ٨) ونصف القطر ١٠"
+      ],
+      "c": 2,
+      "e": "منتصف القطر الكامل هو (٥، ٥). المسافة بين طرفيه ١٠، فنصف القطر ٥.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-math-s2-u4-l4",
+      "unitId": "wsu-v8-s1-math-s2-u4"
+    },
+    {
+      "id": "ws-extra18-s1-math-s2-03",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-s1-math-final-s2-a-q5",
+      "lessonAr": "المثلثات المتشابهة",
+      "q": "عمود ارتفاعه متران وظلّه ثلاثة أمتار. في اللحظة نفسها بلغ ظل شجرة مجاورة ١٢ مترًا على الأرض المستوية. بكم يزيد ارتفاع الشجرة على ارتفاع العمود إذا كانا رأسيين؟",
+      "o": [
+        "١٠ أمتار",
+        "٦ أمتار",
+        "٩ أمتار",
+        "٨ أمتار"
+      ],
+      "c": 1,
+      "e": "تشابه المثلثين يعطي ارتفاع الشجرة ١٢ × ٢ ÷ ٣ = ٨ أمتار. الفرق عن العمود ٦ أمتار.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-math-s2-u2-l2",
+      "unitId": "wsu-v8-s1-math-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s1-physics-s1-02",
+      "subject": "physics",
+      "semester": 1,
+      "anchor": "ws-s1-physics-final-s1-a-q5",
+      "lessonAr": "التسارع المنتظم",
+      "q": "تحركت سيارة على خط مستقيم بتسارع ثابت في اتجاه حركتها، فزادت سرعتها من ٤ إلى ١٦ مترًا في الثانية خلال ٦ ثوانٍ. كم تسارعها؟",
+      "o": [
+        "٦ م/ث²",
+        "٢ م/ث²",
+        "١٢ م/ث²",
+        "٣ م/ث²"
+      ],
+      "c": 1,
+      "e": "نقسم فرق السرعتين ١٢ على الزمن ٦ فيكون التسارع ٢.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-physics-s1-u3-l1",
+      "unitId": "wsu-v8-s1-physics-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s1-physics-s1-03",
+      "subject": "physics",
+      "semester": 1,
+      "anchor": "ws-s1-physics-final-s1-a-q8",
+      "lessonAr": "مخطط الجسم الحر والقوة المحصلة",
+      "q": "كتاب ساكن فوق طاولة أفقية ولا تلامسه أداة أخرى. ما القوتان اللتان ينبغي رسمهما على الكتاب في مخطط الجسم الحر مع إهمال الهواء؟",
+      "o": [
+        "قوة الكتاب على الطاولة ووزنه",
+        "قوة أفقية ووزن الطاولة",
+        "وزن الطاولة ووزن الكتاب",
+        "وزن الكتاب والقوة العمودية من الطاولة"
+      ],
+      "c": 3,
+      "e": "تجذب الأرض الكتاب إلى أسفل، وتؤثر الطاولة عليه بقوة عمودية إلى أعلى.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-physics-s1-u4-l1",
+      "unitId": "wsu-v8-s1-physics-s1-u4"
+    },
+    {
+      "id": "ws-extra18-s1-physics-s2-02",
+      "subject": "physics",
+      "semester": 2,
+      "anchor": "ws-s1-physics-final-s2-a-q7",
+      "lessonAr": "السرعة النسبية",
+      "q": "تحرك قطار بسرعة ٢٥ م/ث شرقًا. مشى شخص داخله بسرعة ٢ م/ث غربًا بالنسبة للقطار. كيف يصف راكب في قطار موازٍ بسرعة ٢٠ م/ث شرقًا حركة الشخص؟",
+      "o": [
+        "٤٣ م/ث شرقًا",
+        "٧ م/ث شرقًا",
+        "٣ م/ث غربًا",
+        "٣ م/ث شرقًا"
+      ],
+      "c": 3,
+      "e": "سرعة الشخص بالنسبة للأرض ٢٥ − ٢ = ٢٣ شرقًا. نطرح سرعة القطار الثاني فتبقى ٣ شرقًا.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-physics-s2-u2-l4",
+      "unitId": "wsu-v8-s1-physics-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s1-physics-s2-03",
+      "subject": "physics",
+      "semester": 2,
+      "anchor": "ws-s1-physics-final-s2-a-q6",
+      "lessonAr": "الحركة الدائرية المنتظمة",
+      "q": "يسير جسم في مسار دائري بسرعة ثابتة المقدار. في تجربة ثانية تضاعف مقدار السرعة وصار نصف القطر ثلاثة أمثاله. ما نسبة التسارع المركزي الجديد إلى القديم؟",
+      "o": [
+        "أربعة أثلاث",
+        "ستة أمثال",
+        "ثلاثة أرباع",
+        "ثلثان"
+      ],
+      "c": 0,
+      "e": "يتناسب التسارع المركزي طرديًا مع مربع السرعة وعكسيًا مع نصف القطر، فيكون العامل ٤ ÷ ٣.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-physics-s2-u2-l3",
+      "unitId": "wsu-v8-s1-physics-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s1-chemistry-s2-02",
+      "subject": "chemistry",
+      "semester": 2,
+      "anchor": "ws-s1-chemistry-final-s2-a-q7",
+      "lessonAr": "كتلة المول",
+      "q": "تبلغ الكتلة المولية لمركب ٤٤ جم لكل مول. ما كتلة نصف مول منه؟",
+      "o": [
+        "٤٤ جم",
+        "٢٢ جم",
+        "١١ جم",
+        "٨٨ جم"
+      ],
+      "c": 1,
+      "e": "نضرب عدد المولات في الكتلة المولية فنحصل على ٠٫٥ × ٤٤ = ٢٢ جم.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-chemistry-s2-u2-l3",
+      "unitId": "wsu-v8-s1-chemistry-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s1-chemistry-s2-03",
+      "subject": "chemistry",
+      "semester": 2,
+      "anchor": "ws-s1-chemistry-final-s2-a-q8",
+      "lessonAr": "التركيب النسبي المئوي",
+      "q": "يحوي مركب نقي كتلته ٥٠ جم منها ١٥ جم من عنصر معين. ما النسبة المئوية بالكتلة لذلك العنصر؟",
+      "o": [
+        "١٥٪",
+        "٣٠٪",
+        "٣٥٪",
+        "٧٠٪"
+      ],
+      "c": 1,
+      "e": "نقسم ١٥ على ٥٠ ونضرب النسبة في مئة فنحصل على ٣٠٪.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-chemistry-s2-u2-l4",
+      "unitId": "wsu-v8-s1-chemistry-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s1-reading-s1-03",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-s1-reading-final-s1-a-q4",
+      "lessonAr": "إعراب الفعل المضارع",
+      "q": "في «لم يتأخروا ولن يهملوا»، ما علامة إعراب الفعلين ولماذا اختلف الحكم؟",
+      "o": [
+        "حذف النون فيهما، الأول مجزوم والثاني منصوب",
+        "ثبوت النون في الفعلين",
+        "حذف النون فيهما، الأول منصوب والثاني مجزوم",
+        "السكون في الأول والفتحة في الثاني"
+      ],
+      "c": 0,
+      "e": "كلاهما من الأفعال الخمسة. تجزم لم وتنصب لن، وعلامة الحالتين حذف النون.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-reading-s1-u1-l4",
+      "unitId": "wsu-v8-s1-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-reading-s1-04",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-s1-reading-final-s1-a-q8",
+      "lessonAr": "همزتا الوصل والقطع",
+      "q": "أيّ مجموعة تجمع فعلًا ماضيًا سداسيًا بهمزة وصل ومصدرًا رباعيًا بهمزة قطع على الترتيب؟",
+      "o": [
+        "أكرمَ، استقبال",
+        "استقبال، أكرمَ",
+        "إكرام، استقبلَ",
+        "استقبلَ، إكرام"
+      ],
+      "c": 3,
+      "e": "استقبل ماض سداسي يبدأ بهمزة وصل، وإكرام مصدر أكرم الرباعي وهمزته قطع.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-reading-s1-u2-l3",
+      "unitId": "wsu-v8-s1-reading-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-english-s1-03",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-s1-english-final-s1-a-q7",
+      "lessonAr": "Grammar: Modals of Obligation and Prohibition",
+      "q": "Entry is free, but food is forbidden. Which statement distinguishes the absence of a requirement from a prohibition?",
+      "o": [
+        "You must not pay, but you have to bring food.",
+        "You must bring food, but you need not eat it.",
+        "You have to pay and you may bring food.",
+        "You do not have to pay, but you must not bring food."
+      ],
+      "c": 3,
+      "e": "Free entry removes the need to pay. A ban means bringing food is prohibited.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-english-s1-u3-l2",
+      "unitId": "wsu-v8-s1-english-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s1-english-s1-04",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-s1-english-final-s1-a-q10",
+      "lessonAr": "Reading: Academic Main Idea",
+      "q": "A school library extended its hours. More students came after school, yet the number of books borrowed stayed the same. Interviews showed that many newcomers needed a quiet place to study. Which sentence best states the main idea?",
+      "o": [
+        "Only students who borrowed books visited after school.",
+        "Longer hours met a need for study space without increasing book loans.",
+        "Students borrowed more books because the library stayed open late.",
+        "The library stopped lending books to provide study space."
+      ],
+      "c": 1,
+      "e": "The main idea must explain both the rise in visits and the unchanged borrowing figure. The interviews connect those facts.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-english-s1-u4-l2",
+      "unitId": "wsu-v8-s1-english-s1-u4"
+    },
+    {
+      "id": "ws-extra18-s1-islamic-s1-02",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-s1-islamic-final-s1-a-q3",
+      "lessonAr": "جمع القرآن الكريم في عهد النبي ﷺ وأبي بكر وعثمان",
+      "q": "نسب طالب جمع القرآن في صحف إلى عهد عثمان، ونسخ المصاحف وإرسالها إلى الأمصار إلى عهد أبي بكر. أيّ تصحيح يضبط النسبتين؟",
+      "o": [
+        "تبادل العهدين فالجمع في عهد أبي بكر والنسخ في عهد عثمان",
+        "نسبة العملين إلى عهد أبي بكر وحده",
+        "نسبة العملين إلى عهد عثمان وحده",
+        "إبقاء النسبتين كما هما"
+      ],
+      "c": 0,
+      "e": "جُمعت الصحف في عهد أبي بكر، ثم نُسخت المصاحف في عهد عثمان رضي الله عنهما.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-islamic-s1-u2-l2",
+      "unitId": "wsu-v8-s1-islamic-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-islamic-s1-03",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-s1-islamic-final-s1-a-q7",
+      "lessonAr": "مصادر التفسير المعتبرة",
+      "q": "وجد طالب بيانًا لمعنى آية في آية أخرى، ثم وجد حديثًا صحيحًا يوضّح كيف يُعمل بها. ما نوعا المصدر اللذين جمعهما بالترتيب؟",
+      "o": [
+        "تفسير القرآن بالقرآن ثم بالسنة",
+        "الرأي المجرد ثم أقوال الصحابة",
+        "تفسير القرآن بالسنة ثم بالقرآن",
+        "أقوال التابعين ثم الرأي المجرد"
+      ],
+      "c": 0,
+      "e": "الآية المبيّنة من القرآن، وبيان الحديث الصحيح من السنة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-islamic-s1-u3-l3",
+      "unitId": "wsu-v8-s1-islamic-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s1-biology-s1-03",
+      "subject": "biology",
+      "semester": 1,
+      "anchor": "ws-s1-biology-final-s1-a-q9",
+      "lessonAr": "مدخل إلى الفطريات",
+      "q": "كائن لا يحتوي على كلوروفيل، ويحصل على غذائه بامتصاص المواد العضوية، وفي جداره الخلوي كايتين. ما مملكته؟",
+      "o": [
+        "الحيوانات",
+        "النباتات",
+        "الفطريات",
+        "البدائيات"
+      ],
+      "c": 2,
+      "e": "الكايتين في الجدار والامتصاص الخارجي من خصائص الفطريات.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-biology-s1-u5-l1",
+      "unitId": "wsu-v8-s1-biology-s1-u5"
+    },
+    {
+      "id": "ws-extra18-s1-biology-s1-04",
+      "subject": "biology",
+      "semester": 1,
+      "anchor": "ws-s1-biology-final-s1-a-q3",
+      "lessonAr": "تاريخ علم التصنيف",
+      "q": "تنتمي ثلاثة حيوانات إلى الفصيلة نفسها. الأول والثاني من جنس واحد لكنهما نوعان مختلفان، والثالث من جنس آخر. أيّ حيوانين أكثر تقاربًا بحسب هذا التصنيف؟",
+      "o": [
+        "الأول والثالث لأن جنسيهما مختلفان",
+        "الحيوانات الثلاثة متساوية القرب لمجرد اشتراكها في فصيلة",
+        "الثاني والثالث لاختلاف الجنس",
+        "الأول والثاني لاشتراكهما في جنس واحد"
+      ],
+      "c": 3,
+      "e": "الجنس مستوى تصنيفي أضيق من الفصيلة، فيشترك الحيوانان الأولان في مستوى إضافي.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-biology-s1-u2-l1",
+      "unitId": "wsu-v8-s1-biology-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-biology-s1-05",
+      "subject": "biology",
+      "semester": 1,
+      "anchor": "ws-s1-biology-final-s1-a-q2",
+      "lessonAr": "طبيعة العلم وتجربته",
+      "q": "لاحظ طالب زيادة عدد الطيور حول الأشجار الكبيرة. افترض أن كثرة أماكن التعشيش تجذب الطيور. أيّ ملاحظة تضعف التفسير المحدد، مع ثبات بقية العوامل؟",
+      "o": [
+        "ارتفاع الأعداد في الأشجار الغنية بمواقع التعشيش",
+        "وجود أعشاش أكثر مع ازدياد أعداد الطيور",
+        "تساوي أعداد الطيور على أشجار متشابهة رغم اختلاف أماكن التعشيش كثيرًا",
+        "ندرة الطيور على الأشجار الخالية من مواقع التعشيش"
+      ],
+      "c": 2,
+      "e": "يفترض التفسير ارتباطًا بأماكن التعشيش، وثبات الأعداد رغم اختلافها يضعفه.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-biology-s1-u1-l2",
+      "unitId": "wsu-v8-s1-biology-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-biology-s2-03",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s1-biology-final-s2-a-q1",
+      "lessonAr": "خصائص الحيوانات",
+      "q": "قارن طالب خلية حيوانية بأخرى نباتية. أيّ تركيب غائب عن الخلية الحيوانية ويوجَد خارج غشاء الخلية النباتية؟",
+      "o": [
+        "السيتوبلازم",
+        "النواة",
+        "جدار من السليلوز",
+        "الغشاء البلازمي"
+      ],
+      "c": 2,
+      "e": "لا تحاط خلية الحيوان بجدار خلوي بينما يتميز جدار النبات باحتوائه على السليلوز.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-biology-s2-u1-l1",
+      "unitId": "wsu-v8-s1-biology-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s1-biology-s2-04",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s1-biology-final-s2-a-q10",
+      "lessonAr": "شوكيات الجلد واللافقاريات الحبلية",
+      "q": "لاحظ طالب أقدامًا أنبوبية في نجم بحر. بأي جهاز ترتبط حركة هذه الأقدام؟",
+      "o": [
+        "الهيكل الخارجي المفصلي",
+        "الجهاز القصبي",
+        "الجهاز الوعائي المائي",
+        "الخياشيم وحدها"
+      ],
+      "c": 2,
+      "e": "تتحرك الأقدام الأنبوبية بفعل تغير ضغط السائل في الجهاز الوعائي المائي.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-biology-s2-u4-l4",
+      "unitId": "wsu-v8-s1-biology-s2-u4"
+    },
+    {
+      "id": "ws-extra18-s1-biology-s2-05",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s1-biology-final-s2-a-q7",
+      "lessonAr": "خصائص المفصليات",
+      "q": "لاحظ طالب أن حيوانين لهما هيكل خارجي وزوائد مفصلية. للأول ثلاثة أزواج من الأرجل وللثاني أربعة أزواج. ما التصنيف الأدق؟",
+      "o": [
+        "الأول حلقي والثاني شوكي الجلد",
+        "ينتميان للحشرات لأن الزوائد مفصلية",
+        "ينتميان للرخويات لاشتراكهما في غطاء خارجي",
+        "ينتميان للمفصليات لكن الأول حشرة والثاني عنكبوتي"
+      ],
+      "c": 3,
+      "e": "يجمع الهيكل والزوائد الحيوانين ضمن المفصليات، ويميز عدد الأرجل بين طائفتيهما في المثال.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-biology-s2-u4-l1",
+      "unitId": "wsu-v8-s1-biology-s2-u4"
+    },
+    {
+      "id": "ws-extra18-s1-biology-s2-06",
+      "subject": "biology",
+      "semester": 2,
+      "anchor": "ws-s1-biology-final-s2-a-q2",
+      "lessonAr": "بدايات الحيوانات",
+      "q": "يمكن تقسيم حيوان بحري إلى نصفين متشابهين عبر عدة مستويات تمر بمحوره المركزي. حيوان آخر لا يطابق نصفاه إلا في مستوى واحد. ما نوعا التناظر بالترتيب؟",
+      "o": [
+        "جانبي ثم شعاعي",
+        "عديم التناظر ثم جانبي",
+        "شعاعي في الحالتين",
+        "شعاعي ثم جانبي"
+      ],
+      "c": 3,
+      "e": "تعدد المستويات حول محور يميز الشعاعي، والمستوى الوحيد يميز التناظر الجانبي.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-biology-s2-u1-l2",
+      "unitId": "wsu-v8-s1-biology-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s1-chemistry-s1-03",
+      "subject": "chemistry",
+      "semester": 1,
+      "anchor": "ws-s1-chemistry-final-s1-a-q2",
+      "lessonAr": "خواص المادة",
+      "q": "أيّ وصف يعبّر عن خاصية فيزيائية مكثّفة لا تعتمد على مقدار العينة من مادة متجانسة في الظروف نفسها؟",
+      "o": [
+        "الطول الكلي",
+        "الكثافة",
+        "الحجم",
+        "الكتلة"
+      ],
+      "c": 1,
+      "e": "لا تتغير كثافة المادة المتجانسة عند أخذ نصف العينة في الظروف نفسها.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-chemistry-s1-u2-l1",
+      "unitId": "wsu-v8-s1-chemistry-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-chemistry-s1-04",
+      "subject": "chemistry",
+      "semester": 1,
+      "anchor": "ws-s1-chemistry-final-s1-a-q5",
+      "lessonAr": "العناصر والمركبات",
+      "q": "في نموذج جسيمي تظهر أزواج متماثلة، في كل زوج ذرتان من عنصرين مختلفين مرتبطتان معًا. ما تصنيف العينة إذا لم توجد جسيمات أخرى؟",
+      "o": [
+        "مخلوط غير متجانس",
+        "مخلوط عنصرين غير مرتبطين",
+        "عنصر ذري",
+        "مركّب نقي"
+      ],
+      "c": 3,
+      "e": "تماثل الجسيمات يدل على النقاء وارتباط عنصرين مختلفين يدل على المركب.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-chemistry-s1-u2-l4",
+      "unitId": "wsu-v8-s1-chemistry-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-chemistry-s1-05",
+      "subject": "chemistry",
+      "semester": 1,
+      "anchor": "ws-s1-chemistry-final-s1-a-q7",
+      "lessonAr": "مكونات الذرة",
+      "q": "ذرة متعادلة عددها الذري ١٧ وعددها الكتلي ٣٥. كم نيوترونًا في نواتها؟",
+      "o": [
+        "١٧",
+        "١٨",
+        "٣٥",
+        "٥٢"
+      ],
+      "c": 1,
+      "e": "نطرح عدد البروتونات ١٧ من العدد الكتلي ٣٥.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-chemistry-s1-u3-l2",
+      "unitId": "wsu-v8-s1-chemistry-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s1-chemistry-s1-06",
+      "subject": "chemistry",
+      "semester": 1,
+      "anchor": "ws-s1-chemistry-final-s1-a-q8",
+      "lessonAr": "النظائر والكتلة الذرية",
+      "q": "عنصر افتراضي له نظيران كتلتهما ٢٠ و٢٢ وحدة كتلة ذرية. إذا بلغت وفرة الأخف ٧٥٪ فكم المتوسط الموزون؟",
+      "o": [
+        "٢١٫٥",
+        "٢٠٫٥",
+        "٢٠٫٧٥",
+        "٢١"
+      ],
+      "c": 1,
+      "e": "نضرب ٢٠ في ثلاثة أرباع و٢٢ في ربع ثم نجمع فنحصل على ٢٠٫٥.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-chemistry-s1-u3-l3",
+      "unitId": "wsu-v8-s1-chemistry-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s1-chemistry-s1-07",
+      "subject": "chemistry",
+      "semester": 1,
+      "anchor": "ws-s1-chemistry-final-s1-a-q4",
+      "lessonAr": "المخاليط وطرق فصلها",
+      "q": "أزيلت قطع الحديد من مخلوط جاف بالمغناطيس، ثم أُضيف الماء إلى الباقي فذاب الملح وبقي الرمل. ما العمليتان اللازمتان لاسترداد الرمل أولًا ثم الملح؟",
+      "o": [
+        "ترك الرمل مع الملح ثم تقليب الخليط",
+        "ترشيح المخلوط ثم تبخير ماء الراشح",
+        "تبخير كل الماء قبل فصل الرمل",
+        "استخدام المغناطيس مجددًا ثم الترشيح"
+      ],
+      "c": 1,
+      "e": "يحجز المرشح الرمل ويبقى الملح في الراشح ثم يسترد بعد تبخير الماء.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-chemistry-s1-u2-l3",
+      "unitId": "wsu-v8-s1-chemistry-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-critical-s1-02",
+      "subject": "critical",
+      "semester": 1,
+      "anchor": "ws-s1-critical-final-s1-a-q2",
+      "lessonAr": "معايير التفكير الناقد الأساسية",
+      "q": "قال كاتب «تحسّن الأداء كثيرًا». أيّ تعديل يرفع دقة العبارة ويجعلها قابلة للقياس؟",
+      "o": [
+        "قد يكون التحسن واضحًا",
+        "لاحظ الجميع الفرق",
+        "ارتفعت نسبة الإجابات الصحيحة من ٦٠٪ إلى ٧٥٪",
+        "أصبح الأداء رائعًا للغاية"
+      ],
+      "c": 2,
+      "e": "تحدد النسب مؤشر الأداء ومقدار التغير.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-critical-s1-u2-l1",
+      "unitId": "wsu-v8-s1-critical-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-critical-s1-03",
+      "subject": "critical",
+      "semester": 1,
+      "anchor": "ws-s1-critical-final-s1-a-q9",
+      "lessonAr": "موثوقية المصادر الرقمية",
+      "q": "وجد طالب خبرًا منقولًا في عدة مواقع ترجع جميعها إلى منشور مجهول. ما الخطوة الأقوى لتوثيقه؟",
+      "o": [
+        "اعتبار كل نسخة شاهدًا منفصلًا",
+        "اختيار أجمل عنوان",
+        "البحث عن مصدر أولي مستقل ومؤرخ",
+        "عدّ المشاركات فقط"
+      ],
+      "c": 2,
+      "e": "لا تمثل النسخ العائدة إلى أصل واحد شواهد مستقلة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-critical-s1-u2-l3",
+      "unitId": "wsu-v8-s1-critical-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-critical-s1-04",
+      "subject": "critical",
+      "semester": 1,
+      "anchor": "ws-s1-critical-final-s1-a-q6",
+      "lessonAr": "الاستنباط والقياس المنطقي",
+      "q": "كل عمل فاز بالمسابقة خضع للتحكيم. عُرض عمل هدى على المحكّمين. هل يكفي ذلك لإثبات فوزها؟",
+      "o": [
+        "نعم، فكل عمل مُحكّم فائز بالضرورة",
+        "لا، فقد تخضع أعمال غير فائزة للتحكيم",
+        "لا، لأن العمل الفائز لا يخضع للتحكيم",
+        "نعم، لأن اسم المتسابقة معلوم"
+      ],
+      "c": 1,
+      "e": "التحكيم شرط لازم في المعطى، لكنه لا يكفي وحده لإثبات الفوز.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-critical-s1-u3-l2",
+      "unitId": "wsu-v8-s1-critical-s1-u3"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s1-03",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s1-digital-final-s1-a-q2",
+      "lessonAr": "تمثيل البيانات",
+      "q": "يستخدم نظام لترميز أربع حالات مختلفة بطول ثابت. ما أقل عدد من البتات يكفي لتمثيلها؟",
+      "o": [
+        "١",
+        "٢",
+        "٣",
+        "٤"
+      ],
+      "c": 1,
+      "e": "للبت الواحد حالتان، ويمنح البتان أربع توليفات مختلفة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-digital-s1-u1-l2",
+      "unitId": "wsu-v8-s1-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s1-04",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s1-digital-final-s1-a-q4",
+      "lessonAr": "بنية الحاسب",
+      "q": "في دورة تنفيذ التعليمات، أيّ عملية تأتي مباشرة بعد جلب التعليمة من الذاكرة وقبل تنفيذها في النموذج المبسط؟",
+      "o": [
+        "أرشفة البرنامج",
+        "طباعة ناتج العملية",
+        "فك ترميز التعليمة",
+        "إيقاف المعالج"
+      ],
+      "c": 2,
+      "e": "يفك المعالج ترميز التعليمة لتحديد العملية اللازمة قبل التنفيذ.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-digital-s1-u1-l4",
+      "unitId": "wsu-v8-s1-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s1-05",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s1-digital-final-s1-a-q6",
+      "lessonAr": "أنظمة التشغيل",
+      "q": "يفتح مستخدم محرر نصوص ومتصفحًا معًا. ما الجهة التي توزّع وقت المعالج بين العمليات؟",
+      "o": [
+        "نظام التشغيل",
+        "ذاكرة القراءة فقط",
+        "الكابل الشبكي",
+        "لوحة المفاتيح"
+      ],
+      "c": 0,
+      "e": "يدير نظام التشغيل جدولة العمليات واستعمال موارد الحاسب.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-digital-s1-u1-l6",
+      "unitId": "wsu-v8-s1-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s1-06",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s1-digital-final-s1-a-q9",
+      "lessonAr": "الحوسبة السحابية",
+      "q": "حُفظ ملف في خدمة سحابية بصلاحية القراءة فقط لأحد الزملاء. ما الذي تتيحه له تلك الصلاحية بذاتها؟",
+      "o": [
+        "إدارة صلاحيات الجميع",
+        "حذف الملف الأصلي",
+        "تغيير ملكية الملف",
+        "الاطلاع على المحتوى دون تعديله في المصدر"
+      ],
+      "c": 3,
+      "e": "صلاحية القراءة تمنح الاطلاع دون إذن بالكتابة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-digital-s1-u2-l3",
+      "unitId": "wsu-v8-s1-digital-s1-u2"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s1-07",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s1-digital-final-s1-a-q5",
+      "lessonAr": "وحدات التخزين والذاكرة",
+      "q": "مساحة خالية ٢ جيبيبايت، ونريد حفظ ملفات حجم كل منها ٣٠٠ ميبيبايت. باعتبار الجيبيبايت ١٠٢٤ ميبيبايت، كم ملفًا كاملًا يتسع له المكان وكم يتبقى؟",
+      "o": [
+        "٥ ملفات و٥٤٨ ميبيبايت كحد أقصى",
+        "٧ ملفات و٥٢ ميبيبايت",
+        "٦ ملفات و٢٠٠ ميبيبايت",
+        "٦ ملفات و٢٤٨ ميبيبايت"
+      ],
+      "c": 3,
+      "e": "المتاح ٢٠٤٨ ميبيبايت. ستة ملفات تشغل ١٨٠٠، والباقي ٢٤٨ لا يكفي ملفًا آخر.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-digital-s1-u1-l5",
+      "unitId": "wsu-v8-s1-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s1-08",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-s1-digital-final-s1-a-q10",
+      "lessonAr": "تحليل البوابات المنطقية",
+      "q": "يمر مدخلان قيمتهما ١ و٠ عبر بوابة «و»، ثم يعكس العاكس الناتج. إذا غُيّر المدخل الثاني وحده إلى ١ فما الخرج النهائي قبل التغيير وبعده؟",
+      "o": [
+        "٠ ثم ١",
+        "١ ثم ٠",
+        "١ في الحالتين",
+        "٠ في الحالتين"
+      ],
+      "c": 1,
+      "e": "قبل التغيير نفي الصفر واحد، وبعده نفي الواحد صفر.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-digital-s1-u1-l7",
+      "unitId": "wsu-v8-s1-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s2-02",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-s1-digital-final-s2-a-q2",
+      "lessonAr": "الوسائط المتعددة والروابط",
+      "q": "يتضمن موقع تعليمي مقطعًا صوتيًا يشرح درسًا. كيف نجعل محتواه متاحًا لمن لا يسمعه؟",
+      "o": [
+        "تغيير لون زر التشغيل",
+        "إضافة تفريغ نصي كامل",
+        "رفع شدة الصوت فقط",
+        "تقليل سرعة المقطع فقط"
+      ],
+      "c": 1,
+      "e": "يوفر التفريغ محتوى الكلام بصورة يمكن قراءتها.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-digital-s2-u1-l2",
+      "unitId": "wsu-v8-s1-digital-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s2-03",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-s1-digital-final-s2-a-q3",
+      "lessonAr": "النماذج التفاعلية في HTML5",
+      "q": "ما فائدة ربط عنوان حقل الإدخال بالحقل نفسه برمجيًا؟",
+      "o": [
+        "منع كل قيمة خاطئة",
+        "تمكين التقنيات المساعدة من التعرف إلى غرض الحقل",
+        "تغيير نوع البيانات المخزنة",
+        "تشفير محتوى الحقل تلقائيًا"
+      ],
+      "c": 1,
+      "e": "ينسب الربط الاسم الوصفي إلى التحكم المناسب في النموذج.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-digital-s2-u1-l3",
+      "unitId": "wsu-v8-s1-digital-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s2-04",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-s1-digital-final-s2-a-q7",
+      "lessonAr": "العمل التعاوني والأدوات السحابية",
+      "q": "عدّل زميلان فقرة مشتركة واختفت صياغة مهمة قبل قليل. ما الخيار الأنسب لاسترجاعها دون فقد بقية التعديلات؟",
+      "o": [
+        "إغلاق حساب الزميل",
+        "حذف الملف وإنشاؤه فارغًا",
+        "مراجعة سجل الإصدارات ونسخ الفقرة المطلوبة",
+        "استبدال المستند كله بنسخة مجهولة"
+      ],
+      "c": 2,
+      "e": "يوفر السجل نسخًا سابقة يمكن الرجوع إليها واستخراج الجزء الناقص.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-digital-s2-u2-l1",
+      "unitId": "wsu-v8-s1-digital-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s2-05",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-s1-digital-final-s2-a-q8",
+      "lessonAr": "حماية البيانات والنسخ الاحتياطي",
+      "q": "يطلب نموذج تسجيل الاسم والبريد فقط لإرسال نشرة. أيّ إضافة لا تتناسب مع غرض الإرسال المعتاد؟",
+      "o": [
+        "رقم هوية المشترك دون مبرر",
+        "توضيح وتيرة الرسائل",
+        "اختيار لغة النشرة",
+        "خيار إلغاء الاشتراك"
+      ],
+      "c": 0,
+      "e": "إرسال نشرة لا يتطلب جمع رقم الهوية بمجرد الاشتراك فيها.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-digital-s2-u2-l2",
+      "unitId": "wsu-v8-s1-digital-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s1-digital-s2-06",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-s1-digital-final-s2-a-q6",
+      "lessonAr": "مقدمة إلى JavaScript",
+      "q": "بدأ رصيد نقاط في برنامج بالقيمة ٥. يضيف النقر نقطتين، ثم يخصم البرنامج ٣ نقاط إذا تجاوز الرصيد ٨. ما الرصيد بعد نقرتين؟",
+      "o": [
+        "٤",
+        "٦",
+        "٧",
+        "٩"
+      ],
+      "c": 1,
+      "e": "بعد النقرة الأولى يصبح الرصيد ٧ ولا يتجاوز الحد. الثانية تجعله ٩ ثم ينقص ٣.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-digital-s2-u1-l6",
+      "unitId": "wsu-v8-s1-digital-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s1-islamic-s2-02",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-s1-islamic-final-s2-a-q1",
+      "lessonAr": "تفسير سورة الفاتحة ومقاصدها",
+      "q": "أيّ مقصد في الفاتحة يعبّر عنه طلب سلوك الصراط المستقيم؟",
+      "o": [
+        "بيان أنصبة الميراث",
+        "طلب الهداية",
+        "سرد قصة تاريخية",
+        "تحديد أوقات التجارة"
+      ],
+      "c": 1,
+      "e": "السؤال عن الطريق المستقيم دعاء لله بالهداية إلى الحق.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-islamic-s2-u1-l1",
+      "unitId": "wsu-v8-s1-islamic-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s1-islamic-s2-03",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-s1-islamic-final-s2-a-q5",
+      "lessonAr": "الاعتصام بحبل الله",
+      "q": "وقع خلاف بين فريقين فاتفقا على الرجوع إلى مرجع الحق ونبذ التفرق. أيّ توجيه يطبّقانه؟",
+      "o": [
+        "تغليب العصبية",
+        "الاعتصام بحبل الله",
+        "التفاخر بالأنساب",
+        "تتبّع العثرات"
+      ],
+      "c": 1,
+      "e": "الاعتصام بحبل الله يقتضي التمسك بالحق واجتماع الكلمة عليه.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-islamic-s2-u2-l1",
+      "unitId": "wsu-v8-s1-islamic-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s1-islamic-s2-04",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-s1-islamic-final-s2-a-q7",
+      "lessonAr": "أداء الأمانات والحكم بالعدل",
+      "q": "أُوكلت لطالب مهمة تقييم الأعمال وشارك أخوه. كيف يراعي العدل في التقييم؟",
+      "o": [
+        "يستبدل التقييم بالقرعة دون موافقة",
+        "يطبّق المعايير نفسها ويكشف صلة القرابة للمشرف",
+        "يُنقص أخاه بسبب القرابة",
+        "يضيف درجات لأخيه"
+      ],
+      "c": 1,
+      "e": "العدل لا يجيز المحاباة ولا الظلم، وبيان الصلة يساعد على حفظ الحياد.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-islamic-s2-u3-l1",
+      "unitId": "wsu-v8-s1-islamic-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s1-islamic-s2-05",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-s1-islamic-final-s2-a-q8",
+      "lessonAr": "بر الوالدين وحقوق ذوي القربى",
+      "q": "خصّص طالب وقتًا لمرافقة والده في حاجته ووقتًا لزيارة خالته. ما العمل الذي يختص بصلة الخالة في هذه الخطة؟",
+      "o": [
+        "زيارتها تفقدًا لأحوالها",
+        "اختيار وسيلة السفر",
+        "أداء الواجب المدرسي",
+        "وضع الجدول في حقيبته"
+      ],
+      "c": 0,
+      "e": "تفقد الخالة وزيارتها من صلة الرحم، ومرافقة الوالد في حاجته من البر.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-islamic-s2-u3-l2",
+      "unitId": "wsu-v8-s1-islamic-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s1-reading-s2-02",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-s1-reading-final-s2-a-q2",
+      "lessonAr": "الخطوات الخمس للقراءة المركزة",
+      "q": "حوّل قارئ عنوان «أسباب الهجرة» إلى «لماذا يهاجر الناس؟». ما الخطوة التي يمارسها في القراءة المتعمقة؟",
+      "o": [
+        "المراجعة النهائية",
+        "رصد الأخطاء الإملائية",
+        "التسميع",
+        "السؤال"
+      ],
+      "c": 3,
+      "e": "تحويل العناوين إلى أسئلة يحدد ما يبحث عنه في أثناء القراءة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-reading-s2-u1-l2",
+      "unitId": "wsu-v8-s1-reading-s2-u1"
+    },
+    {
+      "id": "ws-extra18-s1-reading-s2-03",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-s1-reading-final-s2-a-q6",
+      "lessonAr": "الوصف الأدبي",
+      "q": "أيّ جملة تبني الوصف على حاسّة السمع؟",
+      "o": [
+        "تردّد خرير الماء بين الصخور",
+        "خشنت حواف الحجر",
+        "فاحت رائحة النعناع",
+        "تلوّنت السماء بالبرتقالي"
+      ],
+      "c": 0,
+      "e": "الخرير صوت يصوّر حركة الماء.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-reading-s2-u2-l1",
+      "unitId": "wsu-v8-s1-reading-s2-u2"
+    },
+    {
+      "id": "ws-extra18-s1-reading-s2-04",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-s1-reading-final-s2-a-q8",
+      "lessonAr": "عناصر الاتصال اللغوي",
+      "q": "عُرضت تعليمات عبر مكبر صوت مشوّش فلم يفهمها الحضور. أين يقع الخلل المباشر في عملية الاتصال؟",
+      "o": [
+        "في هدف اللقاء",
+        "في مدة التحضير حتمًا",
+        "في قناة نقل الرسالة",
+        "في عدد الحضور بالضرورة"
+      ],
+      "c": 2,
+      "e": "تشويش الصوت أصاب الوسيط الذي يحمل الرسالة إلى المستمعين.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-s1-reading-s2-u3-l1",
+      "unitId": "wsu-v8-s1-reading-s2-u3"
+    },
+    {
+      "id": "ws-extra18-s1-reading-s2-05",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-s1-reading-final-s2-a-q10",
+      "lessonAr": "تحليل النص الأدبي",
+      "q": "«حمل حقيبته إلى الباب، نظر إلى المطر، ثم أعادها وفتح حاسوبه ليتصل بزملائه». ما القراءة التي تستند إلى تسلسل الأفعال دون تجاوز الدليل؟",
+      "o": [
+        "ربما استبدل لقاءً عن بعد بالخروج بسبب المطر",
+        "أتلف المطر حاسوبه",
+        "لم يحضر أي لقاء طوال العام",
+        "كان يكره زملاءه قبل ذلك اليوم"
+      ],
+      "c": 0,
+      "e": "تغيّر الخطة بعد رؤية المطر والاتصال بالزملاء يدعمان الاحتمال، ولا يثبتان أحكامًا عن العام كله.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-s1-reading-s2-u2-l3",
+      "unitId": "wsu-v8-s1-reading-s2-u2"
+    }
+  ]
+}

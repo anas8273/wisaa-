@@ -1,0 +1,1533 @@
+{
+  "schema": "wisaa.reserve.v18.1",
+  "gradeId": "p1",
+  "edition": "1447",
+  "examType": "final",
+  "source": "original_supplement",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "needsHumanSmeSignoff": true,
+  "difficultyCalibration": "editorial_estimate_only",
+  "items": [
+    {
+      "id": "ws-extra18-p1-english-s1-01",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p1-english-final-s1-a-q10",
+      "lessonAr": "Reading Matching",
+      "q": "Sam has a pet. It has four legs. It says meow. Which animal is it?",
+      "o": [
+        "A dog",
+        "A cat",
+        "A bird",
+        "A fish"
+      ],
+      "c": 1,
+      "e": "A cat has four legs and says meow. A dog has four legs but barks.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-english-s1-u5-l3",
+      "unitId": "wsu-v8-p1-english-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p1-english-s1-02",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p1-english-final-s1-a-q5",
+      "lessonAr": "Numbers",
+      "q": "Ali has two pens. He gets two more. How many pens does he have now?",
+      "o": [
+        "four",
+        "five",
+        "two",
+        "three"
+      ],
+      "c": 0,
+      "e": "Start at two and count two more. Three, four.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-english-s1-u4-l1",
+      "unitId": "wsu-v8-p1-english-s1-u4"
+    },
+    {
+      "id": "ws-extra18-p1-english-s1-03",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p1-english-final-s1-a-q1",
+      "lessonAr": "Greetings",
+      "q": "Mona says “Hello!” What can you say back?",
+      "o": [
+        "Goodbye!",
+        "Good night!",
+        "See you later!",
+        "Hi, Mona!"
+      ],
+      "c": 3,
+      "e": "Hi is a greeting like hello.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-english-s1-u1-l1",
+      "unitId": "wsu-v8-p1-english-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p1-english-s1-04",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p1-english-final-s1-a-q6",
+      "lessonAr": "Classroom Objects",
+      "q": "Which thing can hold your books and pens on the way to school?",
+      "o": [
+        "a page",
+        "a ruler",
+        "a pencil",
+        "a bag"
+      ],
+      "c": 3,
+      "e": "You carry school things in a bag.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-english-s1-u5-l2",
+      "unitId": "wsu-v8-p1-english-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p1-english-s2-01",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p1-english-final-s2-a-q9",
+      "lessonAr": "الأشكال البسيطة",
+      "q": "I have four sides. All are equal. I have four corners like the corner of a book. What am I?",
+      "o": [
+        "a circle",
+        "a square",
+        "a star",
+        "a triangle"
+      ],
+      "c": 1,
+      "e": "A square has four equal sides and four right angles.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-english-s2-u4-l2",
+      "unitId": "wsu-v8-p1-english-s2-u4"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s1-01",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p1-islamic-final-s1-a-q10",
+      "lessonAr": "الصدق والأمانة",
+      "q": "وجدت قلم صديقي، وسألني عنه. كيف أصدق وأحفظ الأمانة معًا؟",
+      "o": [
+        "أقول لم أجده وأخبّئه",
+        "أقول وجدته وأحتفظ به",
+        "أقول لم أجده وأردّه سرًّا",
+        "أقول وجدته وأردّه إليه"
+      ],
+      "c": 3,
+      "e": "الصدق أن أخبره بما حصل، والأمانة أن أعيد إليه قلمه.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-islamic-s1-u5-l5",
+      "unitId": "wsu-v8-p1-islamic-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s1-02",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p1-islamic-final-s1-a-q8",
+      "lessonAr": "آداب الأكل والشرب",
+      "q": "ذكرتُ الله قبل الأكل. أيّ عملين يكملان أدبي أثناء الطعام وبعده؟",
+      "o": [
+        "آكل بيميني ثم أحمد الله",
+        "أحمد الله ثم آكل بشمالي",
+        "آكل بشمالي ثم أحمد الله",
+        "آكل بيميني ثم أرمي الباقي"
+      ],
+      "c": 0,
+      "e": "من الأدب الأكل باليمين وحمد الله بعد الطعام.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-islamic-s1-u5-l3",
+      "unitId": "wsu-v8-p1-islamic-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s1-03",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p1-islamic-final-s1-a-q6",
+      "lessonAr": "النظافة",
+      "q": "عدت من اللعب ويداي متّسختان. ماذا أفعل قبل أن آكل؟",
+      "o": [
+        "أؤجّل غسلهما إلى المساء",
+        "أغسل وجهي فقط",
+        "أغسلهما بالماء والصابون",
+        "أمسحهما بثوبي فقط"
+      ],
+      "c": 2,
+      "e": "غسل اليدين يزيل الأوساخ قبل تناول الطعام.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s1-u5-l1",
+      "unitId": "wsu-v8-p1-islamic-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s2-01",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p1-islamic-final-s2-a-q8",
+      "lessonAr": "آداب الاستئذان",
+      "q": "طرقت الباب فسمعتُ «من؟». كيف أعرّف بنفسي وأحترم الاستئذان؟",
+      "o": [
+        "أصمت وأفتح الباب",
+        "أذكر اسمي وأدخل فورًا",
+        "أقول أنا وأدخل فورًا",
+        "أذكر اسمي وأنتظر الإذن"
+      ],
+      "c": 3,
+      "e": "أبيّن من أنا وأنتظر السماح بالدخول.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-islamic-s2-u4-l2",
+      "unitId": "wsu-v8-p1-islamic-s2-u4"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s2-02",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p1-islamic-final-s2-a-q5",
+      "lessonAr": "الصلوات الخمس",
+      "q": "أيّ صلاة من الصلوات الخمس تأتي بعد العصر وقبل العشاء؟",
+      "o": [
+        "الظهر",
+        "الفجر",
+        "العصر",
+        "المغرب"
+      ],
+      "c": 3,
+      "e": "تُصلّى المغرب بعد غروب الشمس وقبل العشاء.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s2-u3-l1",
+      "unitId": "wsu-v8-p1-islamic-s2-u3"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s2-03",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p1-islamic-final-s2-a-q7",
+      "lessonAr": "آداب المسجد",
+      "q": "دخلت المسجد وأخي يقرأ القرآن. كيف أحافظ على الهدوء؟",
+      "o": [
+        "أركض بين الصفوف",
+        "أمشي بهدوء",
+        "أرفع صوت اللعبة",
+        "أناديه بصوت عالٍ"
+      ],
+      "c": 1,
+      "e": "المشي بهدوء لا يزعج المصلين والقرّاء.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s2-u4-l1",
+      "unitId": "wsu-v8-p1-islamic-s2-u4"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s2-04",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p1-islamic-final-s2-a-q10",
+      "lessonAr": "حفظ النعمة",
+      "q": "بقي طعام نظيف بعد الغداء. كيف أحفظ النعمة؟",
+      "o": [
+        "أحفظه لوجبة أخرى",
+        "أخلطه ببقايا فاسدة",
+        "أتركه مكشوفًا طويلًا",
+        "أضعه مع النفايات"
+      ],
+      "c": 0,
+      "e": "حفظ الطعام الصالح بطريقة مناسبة يتيح الاستفادة منه.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s2-u5-l2",
+      "unitId": "wsu-v8-p1-islamic-s2-u5"
+    },
+    {
+      "id": "ws-extra18-p1-math-s1-01",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-p1-math-final-s1-a-q10",
+      "lessonAr": "حل المسألة: أرسم صورة",
+      "q": "كان معي ٥ خرزات. أعطتني أمي خرزتين ثم أعطيت أختي ٣. كم خرزة بقيت معي؟",
+      "o": [
+        "٤",
+        "٦",
+        "٧",
+        "١٠"
+      ],
+      "c": 0,
+      "e": "زاد العدد إلى ٧، ثم نقص ٣ فبقيت ٤ خرزات.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-math-s1-u6-l3",
+      "unitId": "wsu-v8-p1-math-s1-u6"
+    },
+    {
+      "id": "ws-extra18-p1-math-s2-01",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-p1-math-final-s2-a-q1",
+      "lessonAr": "الآحاد والعشرات",
+      "q": "عددي فيه ٤ عشرات، ورقم آحاده أقل من رقم عشراته بواحد. ما عددي؟",
+      "o": [
+        "٣٤",
+        "٤٣",
+        "٤٥",
+        "٥٤"
+      ],
+      "c": 1,
+      "e": "رقم العشرات ٤ والآحاد ٣، فالعدد ٤٣.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-math-s2-u3-l1",
+      "unitId": "wsu-v8-p1-math-s2-u3"
+    },
+    {
+      "id": "ws-extra18-p1-math-s2-02",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-p1-math-final-s2-a-q9",
+      "lessonAr": "العد بالقفز (٢، ٥، ١٠)",
+      "q": "بدأت هند من ١٠ وعدّت بالخمسات خطوتين إلى الأمام ثم خطوة إلى الخلف. أين وقفت؟",
+      "o": [
+        "٥",
+        "١٥",
+        "٢٠",
+        "٢٥"
+      ],
+      "c": 1,
+      "e": "وصلت إلى ١٥ ثم ٢٠، وعادت ٥ فصارت عند ١٥.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-math-s2-u6-l1",
+      "unitId": "wsu-v8-p1-math-s2-u6"
+    },
+    {
+      "id": "ws-extra18-p1-reading-s1-01",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-p1-reading-final-s1-a-q10",
+      "lessonAr": "الفهم القرائي",
+      "q": "وَضَعَ سَعْدٌ قَلَمَهُ في حَقيبَتِهِ، ثُمَّ وَضَعَ الحَقيبَةَ عَلى الكُرْسِيِّ. أَيْنَ القَلَمُ؟",
+      "o": [
+        "تحت الكرسي",
+        "فوق الطاولة",
+        "في الحقيبة على الأرض",
+        "في الحقيبة على الكرسي"
+      ],
+      "c": 3,
+      "e": "بقي القلم في الحقيبة حين نقلها سعد إلى الكرسي.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-reading-s1-u1-l5",
+      "unitId": "wsu-v8-p1-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p1-reading-s1-02",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-p1-reading-final-s1-a-q3",
+      "lessonAr": "الصوت الطويل (المد)",
+      "q": "أَيُّ كَلِمَةٍ فِي أَوَّلِهَا مَدٌّ بِالأَلِفِ وَتَنْتَهي بِحَرْفِ الباءِ؟",
+      "o": [
+        "بَلَدٌ",
+        "تُوتٌ",
+        "حَبٌّ",
+        "بابٌ"
+      ],
+      "c": 3,
+      "e": "نمدّ الفتحة بالألف في أول «باب» ونختم بالباء.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-reading-s1-u1-l3",
+      "unitId": "wsu-v8-p1-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p1-reading-s2-01",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-p1-reading-final-s2-a-q4",
+      "lessonAr": "أسماء الإشارة",
+      "q": "هنا وردة وهنا قمر في صورة. ما الكلمتان المناسبتان بالترتيب؟ «… وردة، و… قمر».",
+      "o": [
+        "هذه، هذه",
+        "هذا، هذا",
+        "هذه، هذا",
+        "هذا، هذه"
+      ],
+      "c": 2,
+      "e": "وردة مؤنثة فنقول هذه، وقمر مذكّر فنقول هذا.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-reading-s2-u1-l4",
+      "unitId": "wsu-v8-p1-reading-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p1-science-s1-01",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p1-science-final-s1-a-q7",
+      "lessonAr": "السلاسل الغذائية",
+      "q": "الجرادة تأكل العشب، والعصفور يأكل الجرادة. أيّ مخلوق يأكل نباتًا ويكون طعامًا للعصفور؟",
+      "o": [
+        "العشب",
+        "الجرادة",
+        "الشجرة",
+        "العصفور"
+      ],
+      "c": 1,
+      "e": "الجرادة تأكل العشب ويأكلها العصفور، فهي حلقة بينهما.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-science-s1-u2-l4",
+      "unitId": "wsu-v8-p1-science-s1-u2"
+    },
+    {
+      "id": "ws-extra18-p1-science-s2-01",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p1-science-final-s2-a-q10",
+      "lessonAr": "المغناطيس",
+      "q": "في طبق دبابيس حديد وخرز خشب. مرّرت مغناطيسًا فرفعت كل ما انجذب. ماذا بقي؟",
+      "o": [
+        "الخشب والحديد",
+        "دبابيس الحديد فقط",
+        "خرز الخشب فقط",
+        "لم يبق شيء"
+      ],
+      "c": 2,
+      "e": "انجذبت دبابيس الحديد إلى المغناطيس وبقي الخشب.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-science-s2-u3-l4",
+      "unitId": "wsu-v8-p1-science-s2-u3"
+    },
+    {
+      "id": "ws-extra18-p1-science-s2-02",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p1-science-final-s2-a-q5",
+      "lessonAr": "المادة تتغير",
+      "q": "وضعت ثلجًا في طبق دافئ فصار ماءً، ثم وضعته في المجمّد حتى تجمّد. ماذا صار في النهاية؟",
+      "o": [
+        "هواءً",
+        "ماءً سائلًا",
+        "بخار ماء",
+        "ثلجًا"
+      ],
+      "c": 3,
+      "e": "انصهر الثلج أولًا ثم عاد إلى الحالة الصلبة بالتجمّد.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-science-s2-u2-l2",
+      "unitId": "wsu-v8-p1-science-s2-u2"
+    },
+    {
+      "id": "ws-extra18-p1-english-s1-05",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p1-english-final-s1-a-q3",
+      "lessonAr": "Alphabet",
+      "q": "Which name starts with the same letter as “boy”?",
+      "o": [
+        "Ali",
+        "Badr",
+        "Hana",
+        "Nora"
+      ],
+      "c": 1,
+      "e": "Boy and Badr both begin with B.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-english-s1-u1-l3",
+      "unitId": "wsu-v8-p1-english-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p1-english-s1-06",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p1-english-final-s1-a-q4",
+      "lessonAr": "Colors",
+      "q": "My crayon is the color of a ripe banana. What color is it?",
+      "o": [
+        "Black",
+        "Blue",
+        "Yellow",
+        "Pink"
+      ],
+      "c": 2,
+      "e": "A ripe banana is usually yellow.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-english-s1-u5-l1",
+      "unitId": "wsu-v8-p1-english-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p1-english-s1-07",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p1-english-final-s1-a-q7",
+      "lessonAr": "Classroom Commands",
+      "q": "You hear “Stand up.” What do you do?",
+      "o": [
+        "Draw a line",
+        "Close my book",
+        "Sit down",
+        "Get on my feet"
+      ],
+      "c": 3,
+      "e": "Stand up means get on your feet.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-english-s1-u1-l4",
+      "unitId": "wsu-v8-p1-english-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p1-english-s1-08",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p1-english-final-s1-a-q8",
+      "lessonAr": "Family",
+      "q": "Huda is my mother's mother. Who is Huda to me?",
+      "o": [
+        "My sister",
+        "My aunt",
+        "My grandma",
+        "My baby"
+      ],
+      "c": 2,
+      "e": "Your mother's mother is your grandmother.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-english-s1-u3-l1",
+      "unitId": "wsu-v8-p1-english-s1-u3"
+    },
+    {
+      "id": "ws-extra18-p1-english-s1-09",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p1-english-final-s1-a-q9",
+      "lessonAr": "Polite Words",
+      "q": "I bump into Ali by mistake. What do I say to him?",
+      "o": [
+        "Good morning.",
+        "Well done!",
+        "I am sorry.",
+        "I am six."
+      ],
+      "c": 2,
+      "e": "Sorry is a way to apologize.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-english-s1-u1-l5",
+      "unitId": "wsu-v8-p1-english-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p1-english-s1-10",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p1-english-final-s1-a-q6",
+      "lessonAr": "Classroom Objects",
+      "q": "I use one thing to write. I use the next to rub out my work. Which pair do I need, in order?",
+      "o": [
+        "An eraser and a pencil",
+        "A book and a bag",
+        "A pen and a ruler",
+        "A pencil and an eraser"
+      ],
+      "c": 3,
+      "e": "First write in pencil. Then use an eraser to remove the marks.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-english-s1-u5-l2",
+      "unitId": "wsu-v8-p1-english-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p1-english-s1-11",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p1-english-final-s1-a-q10",
+      "lessonAr": "Reading Matching",
+      "q": "Two bags, one red and one blue, are on a chair. The big bag is red. Mine is the small bag. Which bag is mine?",
+      "o": [
+        "The big blue one",
+        "The little red one",
+        "The big red one",
+        "The little blue one"
+      ],
+      "c": 3,
+      "e": "Little means small. Only the little blue bag fits both clues.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-english-s1-u5-l3",
+      "unitId": "wsu-v8-p1-english-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p1-english-s2-02",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p1-english-final-s2-a-q1",
+      "lessonAr": "أجزاء الجسم",
+      "q": "I hear a bird sing. What do I use to hear it?",
+      "o": [
+        "My ears",
+        "My hands",
+        "My eyes",
+        "My nose"
+      ],
+      "c": 0,
+      "e": "Our ears help us hear sounds.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-english-s2-u1-l1",
+      "unitId": "wsu-v8-p1-english-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p1-english-s2-03",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p1-english-final-s2-a-q3",
+      "lessonAr": "الأطعمة والمشروبات الأساسية",
+      "q": "Which one can I drink from a cup?",
+      "o": [
+        "An apple",
+        "Bread",
+        "Milk",
+        "Rice"
+      ],
+      "c": 2,
+      "e": "Milk is a drink. The others are foods.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-english-s2-u3-l1",
+      "unitId": "wsu-v8-p1-english-s2-u3"
+    },
+    {
+      "id": "ws-extra18-p1-english-s2-04",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p1-english-final-s2-a-q6",
+      "lessonAr": "فعل الكينونة (Verb To Be)",
+      "q": "Choose the missing word. “The two cats _____ small.”",
+      "o": [
+        "am",
+        "are",
+        "be",
+        "is"
+      ],
+      "c": 1,
+      "e": "Two cats means more than one, so we use are.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-english-s2-u5-l2",
+      "unitId": "wsu-v8-p1-english-s2-u5"
+    },
+    {
+      "id": "ws-extra18-p1-english-s2-05",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p1-english-final-s2-a-q10",
+      "lessonAr": "قراءة الجمل البسيطة",
+      "q": "My toy can roll. It is round. It is not a car. I kick it. What is it?",
+      "o": [
+        "A doll",
+        "A kite",
+        "A ball",
+        "A toy bus"
+      ],
+      "c": 2,
+      "e": "A ball is round and rolls when we kick it.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-english-s2-u5-l5",
+      "unitId": "wsu-v8-p1-english-s2-u5"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s1-04",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p1-islamic-final-s1-a-q2",
+      "lessonAr": "أركان الإسلام",
+      "q": "يصوم أبي شهرًا كاملًا كل عام أداءً لركن من أركان الإسلام. أيّ شهر هو؟",
+      "o": [
+        "محرّم",
+        "شوّال",
+        "صفر",
+        "رمضان"
+      ],
+      "c": 3,
+      "e": "الصيام المفروض في شهر رمضان.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s1-u2-l1",
+      "unitId": "wsu-v8-p1-islamic-s1-u2"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s1-05",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p1-islamic-final-s1-a-q4",
+      "lessonAr": "تعظيم القرآن الكريم",
+      "q": "أردت أن أضع المصحف بعد القراءة. أيّ مكان أختار؟",
+      "o": [
+        "رفًّا نظيفًا مرتفعًا",
+        "أرض الممر",
+        "تحت حذائي",
+        "قرب ماء مسكوب"
+      ],
+      "c": 0,
+      "e": "من تعظيم المصحف حفظه في مكان نظيف يصونه.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s1-u4-l1",
+      "unitId": "wsu-v8-p1-islamic-s1-u4"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s1-06",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p1-islamic-final-s1-a-q7",
+      "lessonAr": "بر الوالدين",
+      "q": "تحمل أمّي أكياسًا وتريد فتح الباب. ماذا أفعل لأعينها؟",
+      "o": [
+        "أغلق الباب عليها",
+        "أفتح لها الباب",
+        "أبتعد وألعب",
+        "أزيد ما تحمل"
+      ],
+      "c": 1,
+      "e": "فتح الباب يسهّل على الأم الدخول.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s1-u5-l2",
+      "unitId": "wsu-v8-p1-islamic-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s1-07",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p1-islamic-final-s1-a-q9",
+      "lessonAr": "السلام",
+      "q": "قال لي صديقي «السلام عليكم». ما الردّ المناسب؟",
+      "o": [
+        "شكرًا على الهدية",
+        "تصبح على خير",
+        "وعليكم السلام",
+        "ما اسمك؟"
+      ],
+      "c": 2,
+      "e": "نرد السلام بقولنا وعليكم السلام.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s1-u5-l4",
+      "unitId": "wsu-v8-p1-islamic-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s1-08",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p1-islamic-final-s1-a-q3",
+      "lessonAr": "معنى الشهادتين",
+      "q": "أسمع اسم محمد ﷺ في الشهادة الثانية. بماذا أشهد له؟",
+      "o": [
+        "أنه من أصحاب موسى",
+        "أنه من ملائكة الله",
+        "أنه رسول الله",
+        "أنه أول البشر"
+      ],
+      "c": 2,
+      "e": "نقول أشهد أن محمدًا رسول الله.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s1-u2-l2",
+      "unitId": "wsu-v8-p1-islamic-s1-u2"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s1-09",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p1-islamic-final-s1-a-q10",
+      "lessonAr": "الصدق والأمانة",
+      "q": "كسرتُ قلمًا استعرته. ما القول الذي يبيّن الحقيقة ويقترح إصلاح ما حدث؟",
+      "o": [
+        "وجدته مكسورًا وسأشتري بدله",
+        "كسرته ولن أخبر صاحبه",
+        "كسرته وسأعطيك قلمًا بدله",
+        "لم آخذه وسأبحث عنه"
+      ],
+      "c": 2,
+      "e": "أعترف بما فعلت وأعرض على صاحبه تعويضه.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-islamic-s1-u5-l5",
+      "unitId": "wsu-v8-p1-islamic-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s1-10",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p1-islamic-final-s1-a-q7",
+      "lessonAr": "بر الوالدين",
+      "q": "طلب أبي ماءً وكنت ألعب، ثم وجدت الكأس فارغة. كيف أستجيب لطلبه كاملًا؟",
+      "o": [
+        "أملأ الكأس وأبقيها عندي",
+        "أتوقف وأملأ الكأس وأعطيه إيّاها",
+        "أقول حاضر وأكمل لعبي",
+        "أضع الكأس الفارغة بجواره"
+      ],
+      "c": 1,
+      "e": "أملأ الكأس أولًا ثم أوصل الماء إلى أبي.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-islamic-s1-u5-l2",
+      "unitId": "wsu-v8-p1-islamic-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s2-05",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p1-islamic-final-s2-a-q1",
+      "lessonAr": "أركان الإيمان",
+      "q": "في أي مجموعة أضع بطاقة «الإيمان بالكتب»؟",
+      "o": [
+        "أركان الإيمان",
+        "أعمال الوضوء",
+        "أوقات الصلاة",
+        "أسماء الشهور"
+      ],
+      "c": 0,
+      "e": "التصديق بكتب الله من أركان الإيمان الستة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s2-u1-l1",
+      "unitId": "wsu-v8-p1-islamic-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s2-06",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p1-islamic-final-s2-a-q3",
+      "lessonAr": "الإيمان بالرسل",
+      "q": "من النبي الذي أُنزل عليه القرآن الكريم؟",
+      "o": [
+        "آدم عليه السلام",
+        "موسى عليه السلام",
+        "نوح عليه السلام",
+        "محمد ﷺ"
+      ],
+      "c": 3,
+      "e": "أنزل الله القرآن على نبيّنا محمد ﷺ.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s2-u1-l3",
+      "unitId": "wsu-v8-p1-islamic-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s2-07",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p1-islamic-final-s2-a-q4",
+      "lessonAr": "الوضوء",
+      "q": "عند الوضوء، أيّ عضو أمسح بيدي المبلّلتين بدل غسله؟",
+      "o": [
+        "الرأس",
+        "اليدان",
+        "الوجه",
+        "القدمان المكشوفتان"
+      ],
+      "c": 0,
+      "e": "نمسح الرأس ونغسل الوجه واليدين والقدمين المكشوفتين.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s2-u2-l1",
+      "unitId": "wsu-v8-p1-islamic-s2-u2"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s2-08",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p1-islamic-final-s2-a-q6",
+      "lessonAr": "أوقات الصلوات",
+      "q": "استيقظتُ بعد انتهاء الليل وقبل شروق الشمس وقد أذّن المؤذن. ما الصلاة التي أستعد لها؟",
+      "o": [
+        "الظهر",
+        "الفجر",
+        "العشاء",
+        "المغرب"
+      ],
+      "c": 1,
+      "e": "يبدأ وقت الفجر بطلوع الفجر الصادق وينتهي بشروق الشمس.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s2-u3-l2",
+      "unitId": "wsu-v8-p1-islamic-s2-u3"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s2-09",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p1-islamic-final-s2-a-q9",
+      "lessonAr": "احترام المعلم والزملاء",
+      "q": "المعلّمة تشرح وأريد أن أسألها. ماذا أفعل؟",
+      "o": [
+        "أقاطعها بصوت عالٍ",
+        "أخرج مسرعًا",
+        "أصرخ في آخر الصف",
+        "أرفع يدي وأنتظر دوري"
+      ],
+      "c": 3,
+      "e": "الانتظار حتى يؤذن لي يحفظ حق المعلمة والطلاب.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-islamic-s2-u5-l1",
+      "unitId": "wsu-v8-p1-islamic-s2-u5"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s2-10",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p1-islamic-final-s2-a-q5",
+      "lessonAr": "الصلوات الخمس",
+      "q": "صلّى أحمد الظهر ثم العصر، وبقيت صلاتان مفروضتان من صلوات اليوم. ما هما بالترتيب؟",
+      "o": [
+        "الظهر ثم الفجر",
+        "العصر ثم المغرب",
+        "المغرب ثم العشاء",
+        "العشاء ثم المغرب"
+      ],
+      "c": 2,
+      "e": "بعد العصر يأتي المغرب ثم العشاء.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-islamic-s2-u3-l1",
+      "unitId": "wsu-v8-p1-islamic-s2-u3"
+    },
+    {
+      "id": "ws-extra18-p1-islamic-s2-11",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p1-islamic-final-s2-a-q10",
+      "lessonAr": "حفظ النعمة",
+      "q": "أحتاج قليلًا من الماء للوضوء ووجدت الصنبور مفتوحًا بقوّة. كيف أتوضّأ وأحفظ النعمة؟",
+      "o": [
+        "أخفّف الماء وأغلقه عند الانتهاء",
+        "أتركه يجري بعد الوضوء",
+        "أغلقه قبل أن أتوضّأ وأغادر",
+        "أملأ أكوابًا وأسكبها عبثًا"
+      ],
+      "c": 0,
+      "e": "أستخدم ما يكفيني للوضوء وأمنع ضياع الماء بعده.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-islamic-s2-u5-l2",
+      "unitId": "wsu-v8-p1-islamic-s2-u5"
+    },
+    {
+      "id": "ws-extra18-p1-math-s1-02",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-p1-math-final-s1-a-q2",
+      "lessonAr": "الأعداد قبل وبعد حتى ٢٠",
+      "q": "صففت بطاقات الأعداد ٨ ثم فراغًا ثم ١٠. أيّ بطاقة في الوسط عند العدّ واحدًا واحدًا؟",
+      "o": [
+        "٦",
+        "٧",
+        "٩",
+        "١١"
+      ],
+      "c": 2,
+      "e": "العدد الذي يلي الثمانية ويسبق العشرة هو تسعة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-math-s1-u4-l2",
+      "unitId": "wsu-v8-p1-math-s1-u4"
+    },
+    {
+      "id": "ws-extra18-p1-math-s1-03",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-p1-math-final-s1-a-q3",
+      "lessonAr": "مقارنة الأعداد حتى ٢٠",
+      "q": "لدى هدى ٧ مكعبات ولدى فهد ٥. كم مكعبًا يحتاج فهد ليساوي هدى؟",
+      "o": [
+        "١",
+        "٢",
+        "٥",
+        "٧"
+      ],
+      "c": 1,
+      "e": "نعدّ من خمسة إلى سبعة خطوتين.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-math-s1-u4-l3",
+      "unitId": "wsu-v8-p1-math-s1-u4"
+    },
+    {
+      "id": "ws-extra18-p1-math-s1-04",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-p1-math-final-s1-a-q4",
+      "lessonAr": "طرح الكل وطرح الصفر",
+      "q": "في الكيس ٤ أحجار، ولم آخذ منه أيّ حجر. كم بقي؟",
+      "o": [
+        "٠",
+        "٣",
+        "٤",
+        "٨"
+      ],
+      "c": 2,
+      "e": "طرح الصفر يبقي العدد كما هو.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-math-s1-u6-l1",
+      "unitId": "wsu-v8-p1-math-s1-u6"
+    },
+    {
+      "id": "ws-extra18-p1-math-s1-05",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-p1-math-final-s1-a-q6",
+      "lessonAr": "تكوين الأعداد: ١٠، ١١، ١٢",
+      "q": "اختر بطاقتين مجموعهما ٨ وفي إحداهما العدد ٣.",
+      "o": [
+        "٣ و٦",
+        "٣ و٥",
+        "٣ و٤",
+        "٢ و٦"
+      ],
+      "c": 1,
+      "e": "نحتاج إلى خمسة مع ثلاثة لتكوين ثمانية.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-math-s1-u5-l1",
+      "unitId": "wsu-v8-p1-math-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p1-math-s1-06",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-p1-math-final-s1-a-q8",
+      "lessonAr": "قصص الطرح",
+      "q": "كان في سلّة عدد من الكرات. أخرجت كرتين فبقيت ٣. أعدت كرة واحدة. كم كان في البداية وكم فيها الآن؟",
+      "o": [
+        "٥ ثم ٣",
+        "٤ ثم ٥",
+        "٣ ثم ٤",
+        "٥ ثم ٤"
+      ],
+      "c": 3,
+      "e": "قبل الإخراج كان فيها ٣ و٢، وبعد ردّ كرة إلى الثلاث صارت أربعًا.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-math-s1-u6-l2",
+      "unitId": "wsu-v8-p1-math-s1-u6"
+    },
+    {
+      "id": "ws-extra18-p1-math-s2-03",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-p1-math-final-s2-a-q2",
+      "lessonAr": "الأعداد حتى ١٠٠",
+      "q": "كتبت الأعداد ٦٨، ٦٩، …، ٧١. ما العدد الناقص؟",
+      "o": [
+        "٦٠",
+        "٦٧",
+        "٧٠",
+        "٧٢"
+      ],
+      "c": 2,
+      "e": "بعد تسعة وستين ننتقل إلى سبعين.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-math-s2-u3-l2",
+      "unitId": "wsu-v8-p1-math-s2-u3"
+    },
+    {
+      "id": "ws-extra18-p1-math-s2-04",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-p1-math-final-s2-a-q3",
+      "lessonAr": "تكوين العشرة",
+      "q": "وضعت ٧ أزرار في إطار يتسع لعشرة. كم مكانًا بقي فارغًا؟",
+      "o": [
+        "٢",
+        "٣",
+        "٤",
+        "٧"
+      ],
+      "c": 1,
+      "e": "سبعة مع ثلاثة تكمل عشرة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-math-s2-u2-l1",
+      "unitId": "wsu-v8-p1-math-s2-u2"
+    },
+    {
+      "id": "ws-extra18-p1-math-s2-05",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-p1-math-final-s2-a-q6",
+      "lessonAr": "الأشكال المستوية",
+      "q": "رسمت مستطيلًا طويلًا، وأريد تقسيمه بخط مستقيم من زاوية إلى الزاوية المقابلة. ما الشكلان الناتجان؟",
+      "o": [
+        "مثلثان",
+        "مستطيلان",
+        "مربعان",
+        "دائرتان"
+      ],
+      "c": 0,
+      "e": "يكون لكل جزء ثلاثة أضلاع بعد رسم الخط بين الزاويتين المتقابلتين.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-math-s2-u5-l1",
+      "unitId": "wsu-v8-p1-math-s2-u5"
+    },
+    {
+      "id": "ws-extra18-p1-math-s2-06",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-p1-math-final-s2-a-q7",
+      "lessonAr": "المجسمات",
+      "q": "في درس الهندسة، أيّ مجسّم يتدحرج في كل اتجاه وليس له وجه مستوٍ؟",
+      "o": [
+        "المخروط",
+        "المكعّب",
+        "الكرة",
+        "متوازي المستطيلات"
+      ],
+      "c": 2,
+      "e": "سطح الكرة منحنٍ من جميع الجهات.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-math-s2-u5-l2",
+      "unitId": "wsu-v8-p1-math-s2-u5"
+    },
+    {
+      "id": "ws-extra18-p1-math-s2-07",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-p1-math-final-s2-a-q10",
+      "lessonAr": "النصف والربع",
+      "q": "قُسّمت ورقة إلى جزأين متساويين، ولوّنت جزءًا واحدًا. أيّ كسر يصف ما لوّنت؟",
+      "o": [
+        "نصف الورقة",
+        "الورقة كلها",
+        "لا شيء",
+        "ربع الورقة"
+      ],
+      "c": 0,
+      "e": "الجزء الواحد من جزأين متساويين نصف.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-math-s2-u5-l3",
+      "unitId": "wsu-v8-p1-math-s2-u5"
+    },
+    {
+      "id": "ws-extra18-p1-math-s2-08",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-p1-math-final-s2-a-q5",
+      "lessonAr": "جمع العشرات",
+      "q": "مع مها ٣ حزم من الأعواد، في كل حزمة عشرة. أعطت أختها حزمة ثم حصلت على حزمتين. كم عودًا معها؟",
+      "o": [
+        "٢٠",
+        "٣٠",
+        "٤٠",
+        "٥٠"
+      ],
+      "c": 2,
+      "e": "بقيت حزمتان، ومع حزمتين جديدتين صار لديها أربع عشرات.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-math-s2-u7-l1",
+      "unitId": "wsu-v8-p1-math-s2-u7"
+    },
+    {
+      "id": "ws-extra18-p1-math-s2-09",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-p1-math-final-s2-a-q8",
+      "lessonAr": "الوقت بالساعات الكاملة",
+      "q": "بدأ اللعب عند الساعة الثالثة تمامًا. انتهى بعد ساعتين، ثم حان وقت القراءة بعد ساعة أخرى. متى بدأت القراءة؟",
+      "o": [
+        "الساعة السادسة",
+        "الساعة السابعة",
+        "الساعة الرابعة",
+        "الساعة الخامسة"
+      ],
+      "c": 0,
+      "e": "ينتهي اللعب في الخامسة ثم تمر ساعة فتصير السادسة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-math-s2-u4-l1",
+      "unitId": "wsu-v8-p1-math-s2-u4"
+    },
+    {
+      "id": "ws-extra18-p1-reading-s1-03",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-p1-reading-final-s1-a-q7",
+      "lessonAr": "تركيب الكلمات",
+      "q": "أُرَتِّبُ الْحُرُوفَ «ق، ل، م» كَمَا هِيَ. مَا الْكَلِمَةُ؟",
+      "o": [
+        "قَلَم",
+        "قَمَر",
+        "عَلَم",
+        "لَقَم"
+      ],
+      "c": 0,
+      "e": "نصل القاف باللام ثم بالميم فنقرأ قَلَم.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-reading-s1-u3-l1",
+      "unitId": "wsu-v8-p1-reading-s1-u3"
+    },
+    {
+      "id": "ws-extra18-p1-reading-s1-04",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-p1-reading-final-s1-a-q8",
+      "lessonAr": "التاء المفتوحة والتاء المربوطة",
+      "q": "أَيُّ زَوْجٍ فِيهِ تَاءٌ مَفْتُوحَةٌ أَوَّلًا ثُمَّ تَاءٌ مَرْبُوطَةٌ؟",
+      "o": [
+        "حُوت، تُوت",
+        "بَيْت، شَجَرَة",
+        "كُرَة، قِطَّة",
+        "وَرْدَة، بِنْت"
+      ],
+      "c": 1,
+      "e": "تنتهي بيت بتاء مفتوحة وتنتهي شجرة بتاء مربوطة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-reading-s1-u4-l2",
+      "unitId": "wsu-v8-p1-reading-s1-u4"
+    },
+    {
+      "id": "ws-extra18-p1-reading-s1-05",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-p1-reading-final-s1-a-q10",
+      "lessonAr": "الفهم القرائي",
+      "q": "خَرَجَتْ نُورَةُ بِمِظَلَّةٍ. لَمَّا عَادَتْ كَانَتِ الْمِظَلَّةُ مُبْتَلَّةً وَثَوْبُهَا جَافًّا. مَا الَّذِي حَمَاهَا مِنَ الْمَطَرِ؟",
+      "o": [
+        "مَا لَبِسَتْهُ فِي قَدَمَيْهَا",
+        "مَا قَرَأَتْهُ فِي غُرْفَتِهَا",
+        "مَا جَلَسَتْ عَلَيْهِ فِي الْبَيْتِ",
+        "مَا حَمَلَتْهُ فَوْقَ رَأْسِهَا"
+      ],
+      "c": 3,
+      "e": "وقع المطر على المظلة التي كانت تحملها فبقي ثوبها جافًا.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-reading-s1-u1-l5",
+      "unitId": "wsu-v8-p1-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p1-reading-s2-02",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-p1-reading-final-s2-a-q1",
+      "lessonAr": "اللام الشمسية واللام القمرية",
+      "q": "في أيّ كلمة نَنطق اللام بعد الألف في أوّلها؟",
+      "o": [
+        "الشَّمْسُ",
+        "السَّمَاءُ",
+        "النَّجْمُ",
+        "الْقَمَرُ"
+      ],
+      "c": 3,
+      "e": "القاف من حروف اللام القمرية فننطق اللام.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-reading-s2-u1-l1",
+      "unitId": "wsu-v8-p1-reading-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p1-reading-s2-03",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-p1-reading-final-s2-a-q3",
+      "lessonAr": "التنوين",
+      "q": "أين أسمع صوت النون في آخر الكلمة دون أن أكتب حرف النون؟",
+      "o": [
+        "عَيْن",
+        "لَوْن",
+        "قَلَمٌ",
+        "حِصَان"
+      ],
+      "c": 2,
+      "e": "نقرأ تنوين الضم نونًا ساكنة عند الوصل.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-reading-s2-u1-l3",
+      "unitId": "wsu-v8-p1-reading-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p1-reading-s2-04",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-p1-reading-final-s2-a-q5",
+      "lessonAr": "ضمائر المتكلم",
+      "q": "أتحدث عن نفسي وعن أختي معًا. أكمل «… نرسمُ».",
+      "o": [
+        "هي",
+        "أنا",
+        "هو",
+        "نحن"
+      ],
+      "c": 3,
+      "e": "نستخدم نحن حين نتحدث عن أنفسنا مع غيرنا.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-reading-s2-u1-l5",
+      "unitId": "wsu-v8-p1-reading-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p1-reading-s2-05",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-p1-reading-final-s2-a-q6",
+      "lessonAr": "المفرد والجمع",
+      "q": "أيّ كلمة تدلّ على أكثر من كتابين؟",
+      "o": [
+        "كِتابان",
+        "كِتاب",
+        "كاتِب",
+        "كُتُب"
+      ],
+      "c": 3,
+      "e": "كتب جمع يدل على أكثر من اثنين.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-reading-s2-u2-l1",
+      "unitId": "wsu-v8-p1-reading-s2-u2"
+    },
+    {
+      "id": "ws-extra18-p1-reading-s2-06",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-p1-reading-final-s2-a-q8",
+      "lessonAr": "أدوات الاستفهام",
+      "q": "قال أخي «وصلتُ مساءً». ما السؤال الذي يطلب هذا الجواب؟",
+      "o": [
+        "أين بيتك؟",
+        "كيف وصلتَ؟",
+        "متى وصلتَ؟",
+        "من وصل؟"
+      ],
+      "c": 2,
+      "e": "مساءً يدل على الوقت، ونسأل عن الوقت بمتى.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-reading-s2-u2-l3",
+      "unitId": "wsu-v8-p1-reading-s2-u2"
+    },
+    {
+      "id": "ws-extra18-p1-reading-s2-07",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-p1-reading-final-s2-a-q9",
+      "lessonAr": "المرادفات والمضادات",
+      "q": "كَبُرَتِ الشَّجَرَةُ فَصَارَتْ عَالِيَةً. مَا الْكَلِمَةُ الَّتِي تَعْنِي عَالِيَةً ثُمَّ ضِدُّهَا؟",
+      "o": [
+        "بعيدة، قريبة",
+        "قصيرة، طويلة",
+        "طويلة، قصيرة",
+        "سريعة، بطيئة"
+      ],
+      "c": 2,
+      "e": "الطول هنا ارتفاع الشجرة، وضده القصر.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-reading-s2-u2-l4",
+      "unitId": "wsu-v8-p1-reading-s2-u2"
+    },
+    {
+      "id": "ws-extra18-p1-reading-s2-08",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-p1-reading-final-s2-a-q10",
+      "lessonAr": "استنتاج الأفكار",
+      "q": "فَتَحَتْ سَلْمَى الْقَفَصَ وَوَضَعَتِ الْحَبَّ. خَرَجَ الْعُصْفُورُ وَأَكَلَ. لِمَاذَا خَرَجَ؟",
+      "o": [
+        "لِيَجْمَعَ الْأَقْلَامَ",
+        "لِيَغْسِلَ الْقَفَصَ",
+        "لِيَقْرَأَ الْكِتَابَ",
+        "لِيَصِلَ إِلَى طَعَامِهِ"
+      ],
+      "c": 3,
+      "e": "الحب طعام العصفور، وقد خرج فأكله.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-reading-s2-u2-l5",
+      "unitId": "wsu-v8-p1-reading-s2-u2"
+    },
+    {
+      "id": "ws-extra18-p1-science-s1-02",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p1-science-final-s1-a-q1",
+      "lessonAr": "المخلوقات الحية والأشياء غير الحية",
+      "q": "لعبة على شكل أرنب وأرنب حقيقي. أيّ أمر يفعله الحقيقي وحده؟",
+      "o": [
+        "يشغل مكانًا",
+        "له لون",
+        "ينمو مع الأيام",
+        "يمكن رؤيته"
+      ],
+      "c": 2,
+      "e": "النمو من صفات المخلوقات الحية.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-science-s1-u1-l1",
+      "unitId": "wsu-v8-p1-science-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p1-science-s1-03",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p1-science-final-s1-a-q3",
+      "lessonAr": "أجزاء النباتات",
+      "q": "أيّ جزء أفتحه في ثَمَرة التفاح لأجد ما أزرعه لتنمو شجرة أخرى؟",
+      "o": [
+        "آخذ ورقة من الشجرة",
+        "آخذ القشرة فقط",
+        "آخذ البذور من داخلها",
+        "آخذ العصير وحده"
+      ],
+      "c": 2,
+      "e": "توجد بذور التفاح داخل الثمرة ويمكن أن تنمو منها أشجار.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-science-s1-u1-l3",
+      "unitId": "wsu-v8-p1-science-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p1-science-s1-04",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p1-science-final-s1-a-q6",
+      "lessonAr": "مواطن المخلوقات الحية",
+      "q": "في أيّ موطن تتوقع رؤية جمل بين كثبان الرمل وقليل من النباتات؟",
+      "o": [
+        "البحر",
+        "الصحراء",
+        "البحيرة",
+        "الجليد القطبي"
+      ],
+      "c": 1,
+      "e": "الرمال وقلة النباتات من صفات هذا الموطن الصحراوي.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-science-s1-u2-l3",
+      "unitId": "wsu-v8-p1-science-s1-u2"
+    },
+    {
+      "id": "ws-extra18-p1-science-s1-05",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p1-science-final-s1-a-q9",
+      "lessonAr": "المحافظة على البيئة",
+      "q": "ماذا أفعل بورقة رُسم على وجه واحد منها لأقلل استعمال الورق؟",
+      "o": [
+        "أمزّقها فورًا",
+        "أرسم على وجهها الفارغ",
+        "أطلب ورقتين جديدتين",
+        "أغطي وجهها الفارغ بالغراء"
+      ],
+      "c": 1,
+      "e": "الاستفادة من الوجهين توفّر ورقة جديدة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-science-s1-u3-l2",
+      "unitId": "wsu-v8-p1-science-s1-u3"
+    },
+    {
+      "id": "ws-extra18-p1-science-s1-06",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p1-science-final-s1-a-q2",
+      "lessonAr": "حاجات النباتات",
+      "q": "نبتتان متشابهتان قرب النافذة. سقيت الأولى وتركت الثانية حتى جفّت تربتها وذبلت. ماذا ينقصها مع أنها ترى الضوء؟",
+      "o": [
+        "نافذة ثانية",
+        "الشمس",
+        "الماء",
+        "وعاء أثقل"
+      ],
+      "c": 2,
+      "e": "أخذت النبتتان الضوء، لكن تربة الثانية جفت لأنها لم تُسق.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-science-s1-u1-l2",
+      "unitId": "wsu-v8-p1-science-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p1-science-s1-07",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p1-science-final-s1-a-q10",
+      "lessonAr": "نمو النباتات",
+      "q": "بطاقات صور لنبتة فاصولياء. في الأولى أوراق، وفي الثانية بذرة، وفي الثالثة جذر صغير خرج من البذرة. كيف أرتب البطاقات وفق النمو؟",
+      "o": [
+        "الثانية ثم الأولى ثم الثالثة",
+        "الثانية ثم الثالثة ثم الأولى",
+        "الثالثة ثم الأولى ثم الثانية",
+        "الأولى ثم الثانية ثم الثالثة"
+      ],
+      "c": 1,
+      "e": "نبدأ بالبذرة ثم يظهر الجذر ثم تنمو الأوراق.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-science-s1-u1-l4",
+      "unitId": "wsu-v8-p1-science-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p1-science-s2-03",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p1-science-final-s2-a-q1",
+      "lessonAr": "الطقس من حولنا",
+      "q": "تحرّكت أغصان الشجرة وطار غبار خفيف. أيّ وصف يناسب الطقس؟",
+      "o": [
+        "يهطل مطر غزير",
+        "يتساقط ثلج",
+        "تهبّ رياح",
+        "الهواء ساكن تمامًا"
+      ],
+      "c": 2,
+      "e": "حركة الأغصان والغبار تدل على حركة الهواء.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-science-s2-u1-l1",
+      "unitId": "wsu-v8-p1-science-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p1-science-s2-04",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p1-science-final-s2-a-q3",
+      "lessonAr": "السماء",
+      "q": "ماذا أرى في السماء ليلًا وقد يبدو هلالًا ثم بدرًا؟",
+      "o": [
+        "القمر",
+        "الطائرة",
+        "السحابة",
+        "الشمس"
+      ],
+      "c": 0,
+      "e": "يتغيّر شكل الجزء المضيء من القمر الذي نراه.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-science-s2-u1-l3",
+      "unitId": "wsu-v8-p1-science-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p1-science-s2-05",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p1-science-final-s2-a-q4",
+      "lessonAr": "خصائص المواد",
+      "q": "أبحث عن مادّة شفّافة لأرى من خلالها. ماذا أختار؟",
+      "o": [
+        "زجاجًا صافيًا",
+        "خشبًا سميكًا",
+        "حديدًا صلبًا",
+        "حجرًا أسودَ"
+      ],
+      "c": 0,
+      "e": "يمر الضوء عبر الزجاج الصافي فنرى خلفه.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-science-s2-u2-l1",
+      "unitId": "wsu-v8-p1-science-s2-u2"
+    },
+    {
+      "id": "ws-extra18-p1-science-s2-06",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p1-science-final-s2-a-q7",
+      "lessonAr": "القوى",
+      "q": "أمسكتُ مقبض درج مغلق وحرّكته نحوي لأفتحه. ما الحركة التي استعملتها؟",
+      "o": [
+        "الدوران حول نفسي",
+        "الدفع بعيدًا",
+        "السحب",
+        "القفز"
+      ],
+      "c": 2,
+      "e": "تحريك الدرج باتجاهي سحب.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p1-science-s2-u3-l1",
+      "unitId": "wsu-v8-p1-science-s2-u3"
+    },
+    {
+      "id": "ws-extra18-p1-science-s2-07",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p1-science-final-s2-a-q6",
+      "lessonAr": "المخاليط",
+      "q": "خلطتُ أزرارًا حمراء وزرقاء ثم أردتُ أن أفصل المخلوط بحسب اللون. أيّ وعاءين أحتاج في النهاية؟",
+      "o": [
+        "وعاء فارغ وآخر لكل الأزرار",
+        "واحد للكبير وآخر للصغير",
+        "واحد للأحمر وآخر للأزرق",
+        "اثنان فيهما اللونان معًا"
+      ],
+      "c": 2,
+      "e": "الفصل باللون يعني جمع كل لون وحده ولو اختلف حجم الأزرار.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-science-s2-u2-l3",
+      "unitId": "wsu-v8-p1-science-s2-u2"
+    },
+    {
+      "id": "ws-extra18-p1-science-s2-08",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p1-science-final-s2-a-q9",
+      "lessonAr": "الصوت",
+      "q": "نقرت جرسًا فاهتزّ ورنّ، ثم أمسكت الجزء المهتزّ بيدي فتوقف. ماذا يحدث للرنين، ولماذا؟",
+      "o": [
+        "يسكت لأن الاهتزاز توقف",
+        "يستمر بالقوة نفسها دون اهتزاز",
+        "يعلو لأنني أمسكت الجرس",
+        "يعود وحده بعد إبعاد يدي دون نقرة جديدة"
+      ],
+      "c": 0,
+      "e": "ينتج الرنين عن الاهتزاز، فإذا توقف الاهتزاز توقف الصوت.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p1-science-s2-u3-l3",
+      "unitId": "wsu-v8-p1-science-s2-u3"
+    }
+  ]
+}

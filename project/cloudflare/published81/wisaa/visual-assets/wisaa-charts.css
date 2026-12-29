@@ -1,0 +1,52 @@
+/* Analytics-specific layout. Existing chart/theme tokens remain authoritative. */
+#noor-card .noor-source-panel > summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+  padding-block: .8rem;
+}
+#noor-source-title { overflow-wrap: anywhere; }
+#noor-source-meta { flex: 1 1 15rem; font-weight: 400; }
+#noor-source-action { color: var(--wf-primary, #1d4ed8); font-size: .9rem; }
+#noor-card #noor-output:empty { display: none; }
+#noor-card #noor-output[data-state="ready"] {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+#noor-card .noor-key-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+  margin-block: 1rem;
+}
+#noor-card .noor-metric {
+  display: grid;
+  align-content: start;
+  gap: .45rem;
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--wf-line, #dbe2eb);
+  border-radius: 12px;
+  background: var(--wf-surface, #fff);
+}
+#noor-card .noor-metric strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+#noor-card .noor-metric small { color: var(--wf-mute, #475569); }
+#noor-card .noor-results-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+#noor-card .noor-results-head h3 { margin: 0; }
+#noor-card .noor-roster-table { min-inline-size: 42rem; }
+#noor-card .noor-roster-table th, #noor-card .noor-roster-table td { vertical-align: top; }
+#noor-card .wchart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#noor-card .wchart-denominator { margin: 0; font-size: .85rem; color: var(--wf-mute, #475569); }
+#analytics-next-actions[hidden] { display: none; }
+#analytics-next-actions h2 { margin-block-start: 0; }
+@media (max-width: 760px) {
+  #noor-card .noor-key-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #noor-card .wchart-grid { grid-template-columns: minmax(0, 1fr); }
+  #noor-card .noor-metric { padding: .8rem; }
+  #noor-card .noor-metric strong { font-size: 1.35rem; }
+}
+@media (max-width: 380px) {
+  #noor-card .noor-key-metrics { grid-template-columns: minmax(0, 1fr); }
+}

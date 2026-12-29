@@ -9,6 +9,8 @@ const SESSION_ROUTE='/__local_teacher_qa/session';
 const hosts=new Set(['localhost','127.0.0.1','[::1]','terminal.local']);
 const duration=2*60*60*1000;
 const cookieNames={'__Host-nafs_teacher':'nafs_local_qa_teacher','__Host-nafs_student':'nafs_local_qa_student','__Host-wisaa_learner':'nafs_local_qa_wisaa_learner','__Host-wisaa_live':'nafs_local_qa_wisaa_live','__Host-wisaa_guardian':'nafs_local_qa_wisaa_guardian'};
+const examCookiePattern=/^__Secure-wisaa_exam_([A-Z0-9]{1,32})$/;
+const localExamCookiePattern=/^wisaa_local_qa_exam_([A-Z0-9]{1,32})$/;
 const teachers=Object.freeze([
  {id:'0000000000000000000000000000a101',email:'teacher-a@nafes-local.example.test',name:'معلم الفحص المحلي أ'},
  {id:'0000000000000000000000000000b202',email:'teacher-b@nafes-local.example.test',name:'معلم الفحص المحلي ب'},
@@ -89,7 +91,7 @@ export async function createLocalTeacherQa({enabled=false,origin,port,db,dispatc
  function page(state){
   const form=(action,label,sub='')=>`<form method="post" action="${SESSION_ROUTE}"><input type="hidden" name="nonce" value="${nonce}"><button name="action" value="${action}"><strong>${label}</strong>${sub?`<small>${sub}</small>`:''}</button></form>`;
   const ownerForm=planQa?form('plan-owner','فتح حساب الإدارة والمالك التجريبي','معاينة لوحة الإدارة (/admin) ورموز المعلمين (/admin/activation) واستحقاقات المدارس (/plans)'):'';
-  return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نافس — بوابة تبديل الدور في المعاينة المحلية</title><style>*{box-sizing:border-box}body{font:16px/1.8 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;margin:0;background:#f2f8fa;color:#132b35}main{max-width:780px;margin:32px auto;padding:28px;background:#fff;border:1px solid #d5e6eb;border-radius:22px;box-shadow:0 14px 36px -16px rgba(19,43,53,.12)}h1{font-size:26px;margin:0 0 10px;color:#132b35}.warning{border:1px solid #e7b97a;padding:14px 18px;background:#fff7ea;color:#5c3705;border-radius:14px;font-size:14.5px}form{margin:12px 0}button,a{font:inherit}button{width:100%;min-height:56px;padding:12px 18px;background:#156674;color:#fff;border:0;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:right}button:hover{background:#0f4f5b}button small{font-size:13px;opacity:.9;font-weight:400}button[value="guest"]{background:#eef6f8;color:#132b35;border:1px solid #cde1e8}button:focus-visible,a:focus-visible{outline:3px solid #9e4b08;outline-offset:3px}.links{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:18px;padding-top:16px;border-top:1px solid #dfedf1}a{color:#156674;font-weight:600;overflow-wrap:anywhere}</style><main><h1>بوابة الدخول السريع — المعاينة المحلية لمنصة نافس</h1><p class="warning"><strong>هذه محاكاة للهوية فقط.</strong> الواجهة والخادم وقاعدة البيانات المحلية حقيقية، لكن جميع الأسماء والتكليفات تجريبية. لا تثبت هذه التجربة دخول Google أو حساب أنس أو الهوية المستضافة. لا بيانات إنتاج ولا نشر ولا مزوّد ذكاء اصطناعي حقيقي.</p><p>اختر الدور المطلوب لتجربة المنصة فورًا بضغطة واحدة (تنتهي الجلسة المحلية خلال ساعتين، وتغيير الدور لا يحذف النتائج):</p>${form('teacher-a','فتح حساب معلم الفحص أ (مفعّل بالكامل)','تجربة لوحة المعلم، إنشاء تكليف وQR، المساعد الذكي، بنك المعلم، وملف المدرسة')}${form('teacher-b','فتح حساب معلم الفحص ب — اختبار عزل البيانات','التحقق من عدم ظهور تكليفات أو نتائج المعلم الأول لدى معلم آخر')}${ownerForm}${form('student','فتح تجربة الطالب في التكليف الصفي','تجربة شاشة حل الاختبار المرسل من المعلم ورؤية النتيجة')}${form('guest','الخروج إلى وضع الزائر (بدون تسجيل دخول)','معاينة الرئيسية والتدريب المجاني ووضع عدم الاتصال')}<div class="links"><a href="/wisaa">منصة وِساع الشاملة</a><a href="/">العودة للرئيسية (مسار نافس)</a><a href="/classroom">لوحة المعلم</a><a href="/school-readiness#school-portfolio">ملف نافس المدرسي (١٤ قسمًا)</a><a href="${safe(state.assignments[0].url)}">رابط التكليف التجريبي</a><a href="/qa-mobile.html">فحص شاشات الجوال</a></div></main></html>`;
+  return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>وِساع — حسابات المعاينة المحلية</title><style>*{box-sizing:border-box}body{font:16px/1.8 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;margin:0;background:#f2f8fa;color:#132b35}main{max-width:780px;margin:32px auto;padding:28px;background:#fff;border:1px solid #d5e6eb;border-radius:22px;box-shadow:0 14px 36px -16px rgba(19,43,53,.12)}h1{font-size:26px;margin:0 0 10px;color:#132b35}.warning{border:1px solid #e7b97a;padding:14px 18px;background:#fff7ea;color:#5c3705;border-radius:14px;font-size:14.5px}form{margin:12px 0}button,a{font:inherit}button{width:100%;min-height:56px;padding:12px 18px;background:#156674;color:#fff;border:0;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:right}button:hover{background:#0f4f5b}button small{font-size:13px;opacity:.9;font-weight:400}button[value="guest"]{background:#eef6f8;color:#132b35;border:1px solid #cde1e8}button:focus-visible,a:focus-visible{outline:3px solid #9e4b08;outline-offset:3px}.links{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:18px;padding-top:16px;border-top:1px solid #dfedf1}a{color:#156674;font-weight:600;overflow-wrap:anywhere}</style><main><h1>حسابات الفحص — معاينة وِساع المحلية</h1><p class="warning"><strong>هذه محاكاة للهوية فقط.</strong> الواجهة والخادم وقاعدة البيانات المحلية حقيقية، لكن جميع الأسماء والتكليفات تجريبية. لا تثبت هذه التجربة دخول Google أو حساب أنس أو الهوية المستضافة. لا بيانات إنتاج ولا نشر ولا مزوّد ذكاء اصطناعي حقيقي.</p><p>اختر الدور المطلوب لتجربة المنصة فورًا بضغطة واحدة (تنتهي الجلسة المحلية خلال ساعتين، وتغيير الدور لا يحذف النتائج):</p>${form('teacher-a','فتح حساب معلم الفحص أ (مفعّل بالكامل)','تجربة لوحة المعلم، إنشاء تكليف وQR، المساعد الذكي، بنك المعلم، وملف المدرسة')}${form('teacher-b','فتح حساب معلم الفحص ب — اختبار عزل البيانات','التحقق من عدم ظهور تكليفات أو نتائج المعلم الأول لدى معلم آخر')}${ownerForm}${form('student','فتح تجربة الطالب في التكليف الصفي','تجربة شاشة حل الاختبار المرسل من المعلم ورؤية النتيجة')}${form('guest','الخروج إلى وضع الزائر (بدون تسجيل دخول)','معاينة الرئيسية والتدريب المجاني ووضع عدم الاتصال')}<div class="links"><a href="/wisaa/home">الرئيسية في وِساع</a><a href="/wisaa/create">إنشاء اختبار</a><a href="/wisaa/library">مكتبتي</a><a href="/">العودة للرئيسية (مسار نافس)</a><a href="/classroom">لوحة المعلم</a><a href="/school-readiness#school-portfolio">ملف نافس المدرسي (١٤ قسمًا)</a><a href="${safe(state.assignments[0].url)}">رابط التكليف التجريبي</a><a href="/qa-mobile.html">فحص شاشات الجوال</a></div></main></html>`;
  }
  async function handle(request){
   const url=new URL(request.url),isQaRoute=[LOCAL_TEACHER_QA_PAGE,SESSION_ROUTE].includes(url.pathname);
@@ -109,7 +111,10 @@ export async function createLocalTeacherQa({enabled=false,origin,port,db,dispatc
   const fields=new URLSearchParams(new TextDecoder().decode(bytes));
   if([...fields.keys()].sort().join(',')!=='action,nonce'||!sameToken(fields.get('nonce'),nonce))return error(403,'local_qa_csrf_rejected');
   const action=fields.get('action');if(!['teacher-a','teacher-b','student','guest'].includes(action)&&!(planQa&&action==='plan-owner'))return error(400,'local_qa_unknown_fixture_role');
-  const state=await seed(),out=headers({Location:action==='guest'?'/':action==='student'?'/classroom#student':action==='plan-owner'?'/plans':'/classroom'});
+  const state=await seed(),out=headers({Location:action==='guest'?'/wisaa/home':action==='student'?'/classroom#student':action==='plan-owner'?'/plans':'/wisaa/home'});
+  for(const pair of String(request.headers.get('Cookie')||'').split(';')) {
+   const name=pair.trim().split('=')[0];if(localExamCookiePattern.test(name))out.append('Set-Cookie',cookie(name,'',expectedOrigin,0));
+  }
   for(const[canonical,name]of Object.entries(cookieNames))if(action==='guest'||canonical==='__Host-wisaa_learner'||canonical==='__Host-wisaa_live'||canonical==='__Host-wisaa_guardian'||(action==='student'?canonical==='__Host-nafs_teacher':canonical==='__Host-nafs_student'))out.append('Set-Cookie',cookie(name,'',expectedOrigin,0));
   if(action.startsWith('teacher-')||action==='plan-owner'){const session=await sessionFor(action==='plan-owner'?planOwner:teachers[action==='teacher-a'?0:1]);out.append('Set-Cookie',cookie(cookieNames['__Host-nafs_teacher'],session.access,expectedOrigin));}
   if(action==='student'){
@@ -121,15 +126,21 @@ export async function createLocalTeacherQa({enabled=false,origin,port,db,dispatc
  function requestHeaders(input,{url}={}){
   const result=new Headers(input);if(!local(url))return result;
   const original=result.get('Cookie')||'',reserved=new Set([...Object.keys(cookieNames),...Object.values(cookieNames)]);
-  const values=original.split(';').map(value=>value.trim()).filter(value=>value&&!reserved.has(value.split('=')[0]));
+  const values=original.split(';').map(value=>value.trim()).filter(value=>value&&!reserved.has(value.split('=')[0])&&!examCookiePattern.test(value.split('=')[0])&&!localExamCookiePattern.test(value.split('=')[0]));
   for(const[canonical,qa]of Object.entries(cookieNames)){const value=parseCookie(original,qa);if(/^[a-f0-9]{64}$/.test(value))values.push(canonical+'='+value);}
+  for(const pair of original.split(';')) {
+   const name=pair.trim().split('=')[0],match=localExamCookiePattern.exec(name);if(!match)continue;
+   const value=parseCookie(original,name);if(/^[a-f0-9]{64}$/.test(value))values.push('__Secure-wisaa_exam_'+match[1]+'='+value);
+  }
   if(values.length)result.set('Cookie',values.join('; '));else result.delete('Cookie');
   return result;
  }
  function responseHeaders(input,{url}={}){
   const result=new Headers(input);if(!local(url))return result;
   const values=result.getSetCookie();result.delete('Set-Cookie');
-  for(const value of values){const name=value.split('=')[0];if(!cookieNames[name]){result.append('Set-Cookie',value);continue;}
+  for(const value of values){const name=value.split('=')[0],exam=examCookiePattern.exec(name);
+   if(exam){const content=value.split(';')[0].slice(name.length+1),seconds=/;\s*Max-Age=(\d+)/i.exec(value)?.[1];result.append('Set-Cookie',cookie('wisaa_local_qa_exam_'+exam[1],content,expectedOrigin,seconds==='0'?0:duration/1000));continue;}
+   if(!cookieNames[name]){result.append('Set-Cookie',value);continue;}
    const content=value.split(';')[0].slice(name.length+1),seconds=/;\s*Max-Age=(\d+)/i.exec(value)?.[1];
    result.append('Set-Cookie',cookie(cookieNames[name],content,expectedOrigin,seconds==='0'?0:duration/1000));
   }

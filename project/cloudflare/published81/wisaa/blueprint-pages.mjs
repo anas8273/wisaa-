@@ -123,6 +123,17 @@ export function renderBlueprintPage(url) {
         </div>
       </div>
 
+      <div class="bp-card">
+        <div class="bp-card-head"><h2>${svg('layers', 20)}<span>تنوع الأسئلة</span></h2></div>
+        <label class="wisaa-label" for="bp-type-plan">توزيع الأنواع</label>
+        <select id="bp-type-plan" class="wisaa-input"><option value="balanced">متوازن: اختيار وصواب وفراغ وإجابة قصيرة</option><option value="diagnostic">تشخيصي: مساحة أكبر للإجابة القصيرة</option><option value="worksheet">تدريبي: فراغات وإجابات قصيرة أكثر</option><option value="custom">أحدد عدد كل نوع</option><option value="mcq">اختيار من متعدد فقط</option></select>
+        <div id="bp-type-quotas" class="bp-grid-2" hidden>
+          ${[['mcq','اختيار من متعدد',8],['true_false','صواب وخطأ',4],['fill_blank','أكمل الفراغ',4],['short_answer','إجابة قصيرة',4]].map(([id,label,count])=>`<div class="bp-field"><label class="wisaa-label" for="bp-quota-${id}">${label}</label><input id="bp-quota-${id}" type="number" class="wisaa-input" min="0" max="60" step="1" value="${count}"></div>`).join('')}
+        </div>
+        <p id="bp-type-summary" class="bp-hint" role="status"></p>
+        <p class="bp-hint">هذه توزيعات قابلة للتعديل، وليست مواصفة وزارية. راجع ملاءمة نوع السؤال للمادة والهدف.</p>
+      </div>
+
       <!-- Bloom Cognitive Weights -->
       <div class="bp-card">
         <div class="bp-card-head">
@@ -197,7 +208,7 @@ export function renderBlueprintPage(url) {
           <h2>${svg('spark', 18)}<span>موجّه الذكاء الاصطناعي وفق جدول المواصفات</span></h2>
           <button type="button" class="wisaa-btn wisaa-btn--ghost bp-btn-sm" id="bp-ai-close-btn">إخفاء</button>
         </div>
-        <p class="bp-hint">انسخ هذا الموجّه المنظّم واستخدمه مع نموذج الذكاء المفضل لديك لإعداد مسودة أسئلة مطابقة تمامًا لتوزيع جدولك، ثم راجعها وانقلها لمعالج الإنشاء.</p>
+        <p class="bp-hint">انسخ هذا الموجّه لإعداد مسودة تستهدف جدولك. تُقارن الأعداد والوسوم بعد التوليد، وتبقى صحة التصنيف والمحتوى بحاجة إلى مراجعة المعلم.</p>
         <label class="wisaa-sr-only" for="bp-ai-textarea">نص موجه الذكاء الاصطناعي</label>
         <textarea id="bp-ai-textarea" class="wisaa-textarea bp-ai-textarea" rows="8" readonly></textarea>
         <div class="bp-action-row">

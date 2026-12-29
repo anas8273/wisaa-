@@ -1,0 +1,77 @@
+{
+  "title": "اختبار مساحة الإجابة الطويلة — حالة حدية",
+  "modelId": "visual-audit-Current-Writing-24-Lines",
+  "forms": [
+    {
+      "label": "أ",
+      "questions": [
+        {
+          "id": "long-writing",
+          "type": "essay",
+          "stem": "فسّر كيف يمكن للطلاب تنظيم مشروع علمي صغير في المدرسة. اكتب خطة واضحة تشمل اختيار المشكلة وجمع الملاحظات وتوزيع الأدوار ومراجعة النتائج. استخدم مثالًا من حياتك الدراسية، ثم وضّح كيف ستعرف أن خطتك نجحت.",
+          "modelAnswer": "تقبل خطة مترابطة تستوفي عناصر السؤال.",
+          "rubric": [
+            {
+              "criterion": "خطة مترابطة",
+              "max": 4
+            },
+            {
+              "criterion": "دليل نجاح واضح",
+              "max": 2
+            }
+          ],
+          "answerLines": 24,
+          "points": 6
+        }
+      ]
+    }
+  ],
+  "opts": {
+    "hdr": "saudi",
+    "tpl": "exam",
+    "school": "مدرسة الاختبار المحلي",
+    "teacher": "",
+    "ministry": false,
+    "headerLayout": "school",
+    "scoreTableMode": "total",
+    "coverMode": "inline",
+    "headerLanguage": "ar",
+    "closingSignatures": false,
+    "border": true,
+    "sigTable": true,
+    "basmala": true,
+    "mirror": "compact",
+    "clicheTemplate": "compact",
+    "studentGender": "boys",
+    "staffGender": "neutral",
+    "teacherRole": "",
+    "principalRole": "",
+    "includeKey": true,
+    "inPlaceKey": false,
+    "gov1": "",
+    "gov2": "",
+    "eduDir": "",
+    "eduOffice": "",
+    "principal": "",
+    "term": "الفصل الدراسي الأول",
+    "curriculumEdition": "1447",
+    "year": "1448",
+    "round": "",
+    "day": "",
+    "period": "",
+    "duration": "60 دقيقة",
+    "date": "",
+    "subject": "الرياضيات",
+    "grade": "الصف السادس الابتدائي",
+    "logoDataUrl": "",
+    "font": "default",
+    "digits": "ar",
+    "color": "bw",
+    "inkSaver": false,
+    "grades": true,
+    "explain": false,
+    "student": true,
+    "omr": false,
+    "total": 6
+  }
+}

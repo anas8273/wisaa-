@@ -191,7 +191,7 @@
           h('div', {class: 'wi-ev-kpi'}, h('strong', {}, AR(c.inProgressCount || 0)), h('span', {}, 'قيد التنفيذ')),
           h('div', {class: 'wi-ev-kpi'}, h('strong', {}, masteryText), h('span', {}, 'إتقان النقل المستقل')),
         ),
-        h('p', {class: 'wisaa-muted', style: 'margin:0'}, d.denominatorNoteAr || ''),
+        h('p', {class: 'wisaa-muted', style: 'margin:0'}, 'عدد المحاولات ' + AR(c.attemptCount ?? c.startedCount ?? 0) + ' • ' + (d.denominatorNoteAr || '')),
         rows.length
           ? h('div', {class: 'wi-ev-table-wrap'},
               h('table', {class: 'wi-ev-table'},
@@ -249,41 +249,20 @@
     if (location.hash === '#wi-evidence-sec') activateHubTab('evidence');
     else if (location.hash === '#wi-generator-sec') activateHubTab('create');
 
-    $('wi-create-assign-btn')?.addEventListener('click', () => {
-      activateHubTab('evidence');
-      const id = $('wi-ev-select')?.value || 'init-reading-mystery';
-      createAssignLink(id);
-    });
-    $('wi-load-ev-btn')?.addEventListener('click', () => {
-      activateHubTab('evidence');
-      const id = $('wi-ev-select')?.value || 'init-reading-mystery';
-      loadEvidence(id);
-    });
-    $('wi-gen-report-btn')?.addEventListener('click', () => {
-      activateHubTab('evidence');
-      const id = $('wi-ev-select')?.value || 'init-reading-mystery';
-      generateTeacherReport(id);
-    });
+    const bindEvBtn = (id, fn) => $(id)?.addEventListener('click', () => { activateHubTab('evidence'); fn($('wi-ev-select')?.value || 'init-reading-mystery'); });
+    bindEvBtn('wi-create-assign-btn', createAssignLink);
+    bindEvBtn('wi-load-ev-btn', loadEvidence);
+    bindEvBtn('wi-gen-report-btn', generateTeacherReport);
 
-    hubRoot.querySelectorAll('[data-wi-share-init]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.wiShareInit;
-        if ($('wi-ev-select')) $('wi-ev-select').value = id;
-        activateHubTab('evidence');
-        createAssignLink(id);
-        $('wi-evidence-sec')?.scrollIntoView({behavior: 'smooth', block: 'start'});
-      });
-    });
-
-    hubRoot.querySelectorAll('[data-wi-evidence-init]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.wiEvidenceInit;
-        if ($('wi-ev-select')) $('wi-ev-select').value = id;
-        activateHubTab('evidence');
-        loadEvidence(id);
-        $('wi-evidence-sec')?.scrollIntoView({behavior: 'smooth', block: 'start'});
-      });
-    });
+    const bindCardAction = (attr, key, fn) => hubRoot.querySelectorAll(`[${attr}]`).forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.dataset[key];
+      if ($('wi-ev-select')) $('wi-ev-select').value = id;
+      activateHubTab('evidence');
+      fn(id);
+      $('wi-evidence-sec')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }));
+    bindCardAction('data-wi-share-init', 'wiShareInit', createAssignLink);
+    bindCardAction('data-wi-evidence-init', 'wiEvidenceInit', loadEvidence);
 
     $('wi-generator-form')?.addEventListener('submit', async e => {
       e.preventDefault();
@@ -672,136 +651,57 @@
     syncAudioBarUi();
   }
 
-  /**
-   * Starts or toggles narration STRICTLY after a direct learner interaction.
-   */
+  async function playMediaTrack(src, {tier, clipId, spec, blobUrl = null, dur = 18, expose = false, fallbackOnFail = false}) {
+    const audio = new Audio(src);
+    if (expose) { audio.preload = 'auto'; root._wisaaActiveAudioEl = audio; }
+    audio.muted = prefs.muted;
+    audio.playbackRate = prefs.slow ? 0.85 : 1.0;
+    Object.assign(activeAudio, {el: audio, blobUrl, kind: 'media', state: 'playing', clipId, audioUrl: blobUrl ? null : src, tier, duration: dur, currentTime: 0, statusMsg: ''});
+    const guard = fn => () => { if (activeAudio.el === audio) fn(); };
+    audio.addEventListener('loadedmetadata', guard(() => { if (Number.isFinite(audio.duration) && audio.duration > 0) activeAudio.duration = audio.duration; syncAudioBarUi(); }));
+    audio.addEventListener('timeupdate', guard(() => { activeAudio.currentTime = audio.currentTime; syncAudioBarUi(); }));
+    audio.addEventListener('ended', guard(() => { activeAudio.state = 'idle'; activeAudio.currentTime = activeAudio.duration; syncAudioBarUi(); }));
+    audio.addEventListener('error', guard(() => { stopNarration(); startDeviceFallbackTts(spec); }));
+    syncAudioBarUi();
+    try {
+      await audio.play();
+      recordAudioPlayedCheckpoint(clipId, tier);
+      syncAudioBarUi();
+      return true;
+    } catch {
+      stopNarration();
+      if (fallbackOnFail) startDeviceFallbackTts(spec);
+      return false;
+    }
+  }
+
   async function playCurrentNarration({forceRestart = false} = {}) {
     const spec = currentSceneAudioSpec();
     if (!spec) return;
-
     if (!forceRestart && activeAudio.state === 'playing' && activeAudio.clipId === spec.clipId) {
-      if (activeAudio.kind === 'media' && activeAudio.el) {
-        activeAudio.el.pause();
-        activeAudio.state = 'paused';
-      } else {
-        stopNarration();
-      }
-      syncAudioBarUi();
-      return;
+      if (activeAudio.kind === 'media' && activeAudio.el) { activeAudio.el.pause(); activeAudio.state = 'paused'; }
+      else stopNarration();
+      return syncAudioBarUi();
     }
-
     if (!forceRestart && activeAudio.state === 'paused' && activeAudio.kind === 'media' && activeAudio.el) {
       activeAudio.el.muted = prefs.muted;
       activeAudio.el.playbackRate = prefs.slow ? 0.85 : 1.0;
       activeAudio.state = 'playing';
       activeAudio.el.play().catch(() => { activeAudio.state = 'paused'; syncAudioBarUi(); });
-      syncAudioBarUi();
-      return;
+      return syncAudioBarUi();
     }
-
     stopNarration();
-
-    // Priority 1: Local human recording in IndexedDB (honestly `recorded_human`)
     if (spec.clipId) {
       const localRec = await findLocalHumanBlob(spec.clipId);
-      if (localRec && localRec.blob) {
+      if (localRec?.blob) {
         const blobUrl = URL.createObjectURL(localRec.blob);
-        const audio = new Audio(blobUrl);
-        audio.muted = prefs.muted;
-        audio.playbackRate = prefs.slow ? 0.85 : 1.0;
-        activeAudio.el = audio;
-        activeAudio.blobUrl = blobUrl;
-        activeAudio.kind = 'media';
-        activeAudio.state = 'playing';
-        activeAudio.clipId = spec.clipId;
-        activeAudio.tier = 'recorded_human';
-        activeAudio.duration = Number(localRec.durationSec) || 15;
-        audio.addEventListener('loadedmetadata', () => {
-          if (Number.isFinite(audio.duration) && audio.duration > 0) activeAudio.duration = audio.duration;
-          syncAudioBarUi();
-        });
-        audio.addEventListener('timeupdate', () => {
-          if (activeAudio.el !== audio) return;
-          activeAudio.currentTime = audio.currentTime;
-          syncAudioBarUi();
-        });
-        audio.addEventListener('ended', () => {
-          if (activeAudio.el !== audio) return;
-          activeAudio.state = 'idle';
-          activeAudio.currentTime = activeAudio.duration;
-          syncAudioBarUi();
-        });
-        audio.addEventListener('error', () => {
-          if (activeAudio.el !== audio) return;
-          stopNarration();
-          startDeviceFallbackTts(spec);
-        });
-        try {
-          await audio.play();
-          recordAudioPlayedCheckpoint(spec.clipId, 'recorded_human');
-          syncAudioBarUi();
-          return;
-        } catch {
-          stopNarration();
-        }
+        if (await playMediaTrack(blobUrl, {tier: 'recorded_human', clipId: spec.clipId, spec, blobUrl, dur: Number(localRec.durationSec) || 15})) return;
       }
     }
-
-    // Priority 2: Studio-generated static MP3 via /api/wisaa/audio/clip/<id>.mp3 (`studio_generated`)
     if (spec.audioUrl) {
-      const audio = new Audio(spec.audioUrl);
-      audio.preload = 'auto';
-      audio.muted = prefs.muted;
-      audio.playbackRate = prefs.slow ? 0.85 : 1.0;
-      activeAudio.el = audio;
-      activeAudio.kind = 'media';
-      activeAudio.state = 'playing';
-      activeAudio.clipId = spec.clipId;
-      activeAudio.audioUrl = spec.audioUrl;
-      activeAudio.tier = spec.tier === 'recorded_human' ? 'recorded_human' : 'studio_generated';
-      activeAudio.duration = 18;
-      activeAudio.currentTime = 0;
-      activeAudio.statusMsg = '';
-
-      // Expose reference safely on root for audible verification telemetry (zero secrets)
-      root._wisaaActiveAudioEl = audio;
-
-      audio.addEventListener('loadedmetadata', () => {
-        if (activeAudio.el !== audio) return;
-        if (Number.isFinite(audio.duration) && audio.duration > 0) activeAudio.duration = audio.duration;
-        syncAudioBarUi();
-      });
-      audio.addEventListener('timeupdate', () => {
-        if (activeAudio.el !== audio) return;
-        activeAudio.currentTime = audio.currentTime;
-        syncAudioBarUi();
-      });
-      audio.addEventListener('ended', () => {
-        if (activeAudio.el !== audio) return;
-        activeAudio.state = 'idle';
-        activeAudio.currentTime = activeAudio.duration;
-        syncAudioBarUi();
-      });
-      audio.addEventListener('error', () => {
-        if (activeAudio.el !== audio) return;
-        stopNarration();
-        startDeviceFallbackTts(spec);
-      });
-
-      syncAudioBarUi();
-      try {
-        await audio.play();
-        recordAudioPlayedCheckpoint(spec.clipId, activeAudio.tier);
-        syncAudioBarUi();
-        return;
-      } catch {
-        stopNarration();
-        startDeviceFallbackTts(spec);
-        return;
-      }
+      await playMediaTrack(spec.audioUrl, {tier: spec.tier === 'recorded_human' ? 'recorded_human' : 'studio_generated', clipId: spec.clipId, spec, expose: true, fallbackOnFail: true});
+      return;
     }
-
-    // Priority 3: Honest device Web Speech fallback
     startDeviceFallbackTts(spec);
   }
 
@@ -850,15 +750,15 @@
     return el;
   }
 
+  const makeSa = (svgNode, attr) => (key, attrs, txt) => {
+    const n = svgNode.querySelector(`[${attr}="${key}"]`);
+    if (!n) return;
+    for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+    if (txt !== undefined) n.textContent = txt;
+  };
+
   function patchManuscriptSvg(svgNode, state) {
-    const m = computeManuscriptVisuals(state);
-    const q = key => svgNode.querySelector(`[data-ms="${key}"]`);
-    const sa = (key, attrs, txt) => {
-      const n = q(key);
-      if (!n) return;
-      for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
-      if (txt !== undefined) n.textContent = txt;
-    };
+    const m = computeManuscriptVisuals(state), sa = makeSa(svgNode, 'data-ms');
     svgNode.setAttribute('aria-label', `لوحة أرشيف المخطوطة: ${m.statusLabel} — قوة الاستدلال ${m.strength}%`);
     sa('vault', {fill: m.isLinked ? 'var(--wi-sok)' : 'var(--wi-s1)', stroke: m.isLinked ? '#047857' : 'var(--wi-sb)', 'stroke-width': m.isLinked ? 2.5 : 1.5});
     sa('vault-lbl', {fill: m.isLinked ? '#047857' : 'var(--wi-sm)'}, m.isLinked ? '✓ الموقع المثبّت بالدليل' : 'غرفة الأرشيف');
@@ -870,7 +770,7 @@
       sa(`clue-c-${idx}`, {fill: idx < m.clues ? '#1D4ED8' : 'var(--wi-s1)'});
       sa(`clue-t-${idx}`, {fill: idx < m.clues ? '#FFFFFF' : 'var(--wi-sm)'});
     }
-    const seal = q('seal');
+    const seal = svgNode.querySelector('[data-ms="seal"]');
     if (seal) { seal.setAttribute('fill', m.sealColor); seal.classList.toggle('wi-anim-seal', m.isRestored); }
     sa('strength', null, `${AR(m.strength)}٪`);
     sa('status', null, m.statusLabel);
@@ -923,13 +823,7 @@
   }
 
   function patchWaterTankSvg(svgNode, state) {
-    const w = computeWaterVisuals(state);
-    const sa = (key, attrs, txt) => {
-      const n = svgNode.querySelector(`[data-wt="${key}"]`);
-      if (!n) return;
-      for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
-      if (txt !== undefined) n.textContent = txt;
-    };
+    const w = computeWaterVisuals(state), sa = makeSa(svgNode, 'data-wt');
     svgNode.setAttribute('aria-label', `محاكاة خزان مياه المدرسة: مستوى الخزان ${w.tankPct}%، الوفر اليومي ${w.savedL} لتر، المتبقي من الميزانية ${w.budget} ريال، ${w.leakActive ? 'يوجد تسرب نشط' : 'التسرب مغلق'}`);
     sa('sun', {fill: w.sunFill, opacity: w.sunOpacity});
     sa('evap-lbl', null, w.evapLabel);

@@ -1,0 +1,10 @@
+import {esc} from './wisaa-shell.mjs';
+export function renderCollectionBundlePage(path,assetVersion){
+ if(!/^\/wisaa\/collections\/(?:[A-Za-z0-9_-]{43}|key\/[A-Za-z0-9_]{1,120})\/?$/.test(path))return null;
+ return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>حزمة موارد — وِساع</title>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/arabic-400.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/fonts/arabic-700.woff2" crossorigin>
+<link rel="stylesheet" href="/wisaa/create-print.css?v=${esc(assetVersion)}"><link rel="stylesheet" href="/assets/wisaa-visuals/wisaa-create-pdf.css?v=${esc(assetVersion)}"><link rel="stylesheet" href="/assets/wisaa-visuals/collection-bundle.css?v=${esc(assetVersion)}"></head>
+<body class="cp-body cb-body"><header class="cp-toolbar"><div class="cp-toolbar-info"><h1 class="cp-title" id="cb-title">حزمة الموارد</h1><span class="cp-hint" id="cb-summary">جارٍ تحميل الإصدار…</span></div><nav class="cp-toolbar-actions" aria-label="تنزيل الحزمة"><button id="cp-pdf" type="button" class="cp-btn" disabled>تنزيل PDF</button><a id="cb-word" class="cp-btn cp-btn-ghost" hidden>تنزيل Word</a><button id="cp-native-text" type="button" class="cp-btn cp-btn-ghost" disabled>PDF نصي / طباعة</button><a href="/wisaa/home" class="cp-btn cp-btn-ghost">وِساع</a></nav><p id="cp-pdf-status" class="cp-pdf-status" role="status" aria-live="polite"></p></header>
+<main id="cp-root" class="cp-root" aria-busy="true"><p class="cp-empty" id="cb-loading" role="status">نتحقق من صلاحية الحزمة ومواردها…</p></main>
+<script src="/vendor/qrcode.js?v=2.0.4" defer></script><script src="/wisaa/create-paper.js?v=${esc(assetVersion)}" defer></script><script src="/assets/wisaa-visuals/wisaa-create-pdf.js?v=${esc(assetVersion)}" defer></script><script src="/assets/wisaa-visuals/collection-bundle.js?v=${esc(assetVersion)}" defer></script></body></html>`;
+}

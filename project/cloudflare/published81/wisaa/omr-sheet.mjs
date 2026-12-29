@@ -62,15 +62,40 @@ function normalizeWrittenItems(writtenItems) {
 function normalizeQuestionCount(questionCount) {
   const n = questionCount === undefined ? OMR_MAX_QUESTIONS : Number(questionCount);
   if (!Number.isInteger(n) || n < 1 || n > OMR_MAX_QUESTIONS) {
-    throw Object.assign(new Error('omr_question_count_out_of_range'), { code: 'omr_question_count_out_of_range' });
+    throw Object.assign(new Error('omr_question_count_out_of_range'), {
+      code: 'omr_question_count_out_of_range',
+      status: 422,
+      messageAr: 'ورقة التظليل (OMR) تدعم من ١ إلى ٦٠ سؤالًا كحد أقصى؛ قسّم الاختبار أو اطبعه دون OMR.',
+    });
   }
   return n;
 }
 
+function normalizeOptionCount(optionCount) {
+  if (optionCount === undefined || optionCount === null || optionCount === '') return OMR_OPTION_LETTERS.length;
+  const n = Number(optionCount);
+  if (!Number.isInteger(n) || n < 2 || n > OMR_OPTION_LETTERS.length) {
+    throw Object.assign(new Error('omr_option_count_unsupported'), {
+      code: 'omr_option_count_unsupported',
+      status: 422,
+      messageAr: 'ورقة التظليل (OMR) تدعم من خيارين إلى أربعة خيارات فقط (أ–د)؛ قلّل البدائل أو اطبع الورقة العادية دون OMR.',
+    });
+  }
+  return n;
+}
+
+export function validateOmrSheetRequest({ questionCount, optionCount, options } = {}) {
+  return {
+    questionCount: normalizeQuestionCount(questionCount),
+    optionCount: normalizeOptionCount(optionCount !== undefined ? optionCount : options),
+  };
+}
+
 /** Bubble positions in millimetres (internal, also used by the renderer). */
-export function layoutPositionsMm({ questionCount, writtenItems, layout = OMR_LAYOUT_V1 } = {}) {
+export function layoutPositionsMm({ questionCount, optionCount, options, writtenItems, layout = OMR_LAYOUT_V1 } = {}) {
   if (!layout || layout.version !== 'OMR_LAYOUT_V1') throw Object.assign(new Error('omr_unknown_layout'), { code: 'omr_unknown_layout' });
   const qn = normalizeQuestionCount(questionCount);
+  normalizeOptionCount(optionCount !== undefined ? optionCount : options);
   const items = normalizeWrittenItems(writtenItems);
   const L = layout;
 
@@ -165,8 +190,8 @@ export const toArabicDigits = n => String(n).replace(/[0-9]/g, d => AR_DIGITS[Nu
  * identifying its role so the printed geometry can be verified against
  * layoutPositions().
  */
-export function renderOmrSheetSvg({ title = 'ورقة إجابة', formCode = 'أ', formId = '', questionCount = 60, writtenItems = [], schoolName = '', layout = OMR_LAYOUT_V1 } = {}) {
-  const P = layoutPositionsMm({ questionCount, writtenItems, layout });
+export function renderOmrSheetSvg({ title = 'ورقة إجابة', formCode = 'أ', formId = '', questionCount = 60, optionCount, options, writtenItems = [], schoolName = '', layout = OMR_LAYOUT_V1 } = {}) {
+  const P = layoutPositionsMm({ questionCount, optionCount, options, writtenItems, layout });
   const L = layout;
   const r = P.bubbleRadiusMm;
   const sw = L.bubbleStrokeMm;
@@ -283,7 +308,7 @@ export function renderOmrPrintHtml(opts = {}) {
     + `.omr-half svg{width:148mm;height:209.3mm}`
     + `.omr-cut{height:100%;border-inline-start:1px dashed #94a3b8}`
     + `@media print{html,body{background:#fff${perPage === 2 ? ';height:210mm;overflow:hidden' : ';height:297mm;overflow:hidden'}}.omr-bar{display:none!important}.omr-stage{padding:0;display:block}.omr-wrap{margin:0;box-shadow:none}}`
-    + `</style><script src="/wisaa/catalog-sheet.js?v=20261218a" defer></script></head>`
+    + `</style><script src="/wisaa/catalog-sheet.js?v=20261228d" defer></script></head>`
     + `<body data-auto-print="0"><header class="omr-bar"><div class="omr-scale-note"><span class="omr-scale-badge">مقياس ١٠٠٪</span><span>${escapeXml(scaleBanner)}</span></div>`
     + `<div class="omr-bar-actions"><button type="button" id="sh-print" class="omr-btn omr-btn--primary">طباعة / حفظ PDF</button><a href="/wisaa/grading" class="omr-btn">العودة للتصحيح</a></div></header>`
     + `<main class="omr-stage">${bodySheets}</main></body></html>`;

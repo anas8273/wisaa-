@@ -1,0 +1,99 @@
+{
+  "runtime": "tesseract.js",
+  "version": "7.0.0",
+  "engineMode": "LSTM_ONLY",
+  "modelRepository": "https://github.com/tesseract-ocr/tessdata_fast",
+  "modelCommit": "87416418657359cb625c412a48b6e1d6d41c29bd",
+  "license": "Apache-2.0",
+  "coreAliases": "Installed core7 provides .js wrappers; byte-identical aliases named .wasm.js are used by the browser loader. All three LSTM execution variants are present.",
+  "files": [
+    {
+      "name": "tesseract.esm.min.js",
+      "bytes": 63167,
+      "sha256": "05f7e5131dfba5783928322c58016f781e46bc5f51c51a48911f4abbfa16be84",
+      "source": "node_modules/tesseract.js/dist/tesseract.esm.min.js",
+      "upstreamSha256": "64871d76c75609fd5413b88a8171e2ef40deedd77d5875ba23df104b2d05eb29",
+      "localPatch": "Add optional onWorkerCreated callback immediately after native Worker creation. It permits immediate cancellation during model initialization; OCR algorithms, language data and job protocol are unchanged. Remove the unused pre-globalThis regenerator Function-constructor fallback and set globalThis.regeneratorRuntime directly for supported ES2022 browsers."
+    },
+    {
+      "name": "worker.min.js",
+      "bytes": 111045,
+      "sha256": "1ad9dfea0e7d8c6ac821f8c6ff9abc23975f9391c3ac3aa69bf158b612feb0d6",
+      "source": "node_modules/tesseract.js/dist/worker.min.js",
+      "upstreamSha256": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d",
+      "localPatch": "Remove the unused webpack pre-globalThis dynamic Function fallback. Current worker targets ES2022 and uses globalThis directly; no eval/new Function remain. Remove the unused pre-globalThis regenerator Function-constructor fallback and set globalThis.regeneratorRuntime directly for supported ES2022 browsers."
+    },
+    {
+      "name": "worker.min.js.LICENSE.txt",
+      "bytes": 466,
+      "sha256": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac",
+      "source": "node_modules/tesseract.js/dist/worker.min.js.LICENSE.txt"
+    },
+    {
+      "name": "LICENSE-TESSERACT-JS.md",
+      "bytes": 11357,
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+      "source": "node_modules/tesseract.js/LICENSE.md"
+    },
+    {
+      "name": "LICENSE-TESSERACT-CORE.txt",
+      "bytes": 11358,
+      "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+      "source": "node_modules/tesseract.js-core/LICENSE"
+    },
+    {
+      "name": "tesseract-core-lstm.wasm.js",
+      "bytes": 89261,
+      "sha256": "6510efc4e8b45c5465df30679b9911ffe0071cd2ee982fa064e6f5136ef2de85",
+      "source": "node_modules/tesseract.js-core/tesseract-core-lstm.js"
+    },
+    {
+      "name": "tesseract-core-lstm.wasm",
+      "bytes": 2855361,
+      "sha256": "66b17df6e20c5329a17ffa9c202a47eaa3e32500b253d4c7f38e7f2bc01457c3",
+      "source": "node_modules/tesseract.js-core/tesseract-core-lstm.wasm"
+    },
+    {
+      "name": "tesseract-core-simd-lstm.wasm.js",
+      "bytes": 89271,
+      "sha256": "e48e2f02ddae3716c8dd24bf41cd290d4efa96892d689cdc4013c2545d63f469",
+      "source": "node_modules/tesseract.js-core/tesseract-core-simd-lstm.js"
+    },
+    {
+      "name": "tesseract-core-simd-lstm.wasm",
+      "bytes": 2857601,
+      "sha256": "34e8d50cac216427d86bf397d610fdd9f49492539bbcdfbfccc4eda20c810bea",
+      "source": "node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm"
+    },
+    {
+      "name": "tesseract-core-relaxedsimd-lstm.wasm.js",
+      "bytes": 89360,
+      "sha256": "a37ac78b707e8d5d3d2e532cc3c4e69b04d127ea44a608f1e7de17640402aa5c",
+      "source": "node_modules/tesseract.js-core/tesseract-core-relaxedsimd-lstm.js"
+    },
+    {
+      "name": "tesseract-core-relaxedsimd-lstm.wasm",
+      "bytes": 2862266,
+      "sha256": "7985c92d4c64e7267d24cadffe1b2a1da6bf8aa55fdcaf953fe94fe122a24545",
+      "source": "node_modules/tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm"
+    },
+    {
+      "name": "lang/ara.traineddata",
+      "bytes": 1432056,
+      "sha256": "e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729",
+      "source": "https://github.com/tesseract-ocr/tessdata_fast/blob/87416418657359cb625c412a48b6e1d6d41c29bd/ara.traineddata"
+    },
+    {
+      "name": "lang/eng.traineddata",
+      "bytes": 4113088,
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "source": "https://github.com/tesseract-ocr/tessdata_fast/blob/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata"
+    },
+    {
+      "name": "LICENSE-TESSDATA.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "source": "https://github.com/tesseract-ocr/tessdata_fast/blob/87416418657359cb625c412a48b6e1d6d41c29bd/LICENSE"
+    }
+  ]
+}

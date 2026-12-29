@@ -36,9 +36,36 @@ export async function wisaaCompleteStatements(){
 export async function wisaaLifecycleStatements(){
  return splitMigration(await readFile(resolve(root,'cloudflare/published81/wisaa/wisaa-schema-v3.sql'),'utf8'));
 }
+export async function wisaaGuardStatements(){
+ return splitMigration(await readFile(resolve(root,'cloudflare/migrations/0016_wisaa_session_generation_guards.sql'),'utf8'));
+}
+export async function wisaaV10Statements(){
+ const files=['0017_wisaa_library_versions_shares.sql','0018_wisaa_learning_sources.sql','0019_wisaa_operation_session_recovery.sql'];
+ return (await Promise.all(files.map(file=>readFile(resolve(root,'cloudflare/migrations',file),'utf8')))).flatMap(splitMigration);
+}
+export async function wisaaV12Statements(){
+ const files=['0020_wisaa_collection_bundles.sql','0021_wisaa_source_registry.sql'];
+ return (await Promise.all(files.map(file=>readFile(resolve(root,'cloudflare/migrations',file),'utf8')))).flatMap(splitMigration);
+}
+export async function wisaaAuditRepairStatements(){
+ return splitMigration(await readFile(resolve(root,'cloudflare/migrations/0022_wisaa_academic_terms.sql'),'utf8'));
+}
+export async function wisaaFormsRelayStatements(){
+ return splitMigration(await readFile(resolve(root,'cloudflare/migrations/0023_wisaa_forms_relay.sql'),'utf8'));
+}
+// A shared current schema tail keeps local dev and Worker fixtures at the same migration level.
+export async function wisaaMediaStatements(){
+ return splitMigration(await readFile(resolve(root,'cloudflare/migrations/0024_wisaa_assessment_media.sql'),'utf8'));
+}
+export async function wisaaAuthAdminRightsStatements(){
+ return splitMigration(await readFile(resolve(root,'cloudflare/migrations/0025_wisaa_auth_admin_rights.sql'),'utf8'));
+}
+export async function wisaaCurrentStatements(){
+ return [...await wisaaGuardStatements(),...await wisaaV10Statements(),...await wisaaV12Statements(),...await wisaaAuditRepairStatements(),...await wisaaFormsRelayStatements(),...await wisaaMediaStatements(),...await wisaaAuthAdminRightsStatements()];
+}
 async function generateSupplementalMigration(tag,description,statements){
  const additions=statements.map(prefixReviewSql);
- if(additions.some(sql=>!/^(?:--[^\n]*\n\s*)*CREATE (TABLE|(?:UNIQUE )?INDEX) IF NOT EXISTS\b/i.test(sql)))throw Error('Supplemental migration must contain additive schema only');
+ if(additions.some(sql=>!/^(?:--[^\n]*\n\s*)*CREATE (TABLE|(?:UNIQUE )?INDEX|TRIGGER) IF NOT EXISTS\b/i.test(sql)))throw Error('Supplemental migration must contain additive schema only');
  const file=resolve(root,'drizzle',tag+'.sql');
  const sql='-- '+description+'\n'+additions.join('\n--> statement-breakpoint\n')+'\n';
  try{if(await readFile(file,'utf8')!==sql)throw Error('Existing migration changed: '+tag);}
@@ -76,7 +103,7 @@ export async function generateReview81Schema(){
  const migrationPath=resolve(root,'drizzle/0000_public81_review_schema.sql');
  try{const existing=await readFile(migrationPath,'utf8');if(existing!==sql)throw Error('Existing migration changed; append a new migration instead');}catch(error){if(error.code!=='ENOENT')throw error;await writeFile(migrationPath,sql);}
  const planTag='0001_review81_plan_scopes',bankTag='0002_review81_teacher_bank';
- const activationTag='0003_review81_teacher_activation',suggestionsTag='0004_review81_suggestions',stimuliTag='0005_review81_teacher_stimuli',portfolioTag='0006_review81_school_portfolio',wisaaTag='0007_review81_wisaa_platform',wisaaCompleteTag='0008_review81_wisaa_complete',wisaaLifecycleTag='0009_review81_wisaa_lifecycle';
+ const activationTag='0003_review81_teacher_activation',suggestionsTag='0004_review81_suggestions',stimuliTag='0005_review81_teacher_stimuli',portfolioTag='0006_review81_school_portfolio',wisaaTag='0007_review81_wisaa_platform',wisaaCompleteTag='0008_review81_wisaa_complete',wisaaLifecycleTag='0009_review81_wisaa_lifecycle',wisaaGuardTag='0010_review81_wisaa_guards',wisaaV10Tag='0011_review81_wisaa_v10';
  await generateSupplementalMigration(planTag,'Add plan, school and family tables to the private review namespace.',await planSchoolFamilyStatements());
  await generateSupplementalMigration(bankTag,'Add the teacher-owned question bank to the private review namespace.',await teacherBankStatements());
  await generateSupplementalMigration(activationTag,'Add single-use teacher activation codes to the private review namespace.',await teacherActivationStatements());
@@ -86,6 +113,18 @@ export async function generateReview81Schema(){
  await generateSupplementalMigration(wisaaTag,'Add Wisa platform reports, evidence, entities and AI workflow tables to the private review namespace.',await wisaaPlatformStatements());
  await generateSupplementalMigration(wisaaCompleteTag,'Add Wisa phase-2 library, teacher tools, assessments, Forms, language, writing and offline sync tables to the private review namespace.',await wisaaCompleteStatements());
  await generateSupplementalMigration(wisaaLifecycleTag,'Add Wisa phase-4 family links and school institutional lifecycle events tables to the private review namespace.',await wisaaLifecycleStatements());
+ await generateSupplementalMigration(wisaaGuardTag,'Add scoped exam credentials and durable generation operations.',await wisaaGuardStatements());
+ await generateSupplementalMigration(wisaaV10Tag,'Add library versions and shares, permitted learning snapshots, and student session recovery.',await wisaaV10Statements());
+ const wisaaV12Tag='0012_review81_wisaa_v12';
+ await generateSupplementalMigration(wisaaV12Tag,'Add version-pinned student resource bundles and teacher-reviewed source references.',await wisaaV12Statements());
+ const wisaaAuditRepairTag='0013_review81_wisaa_audit_repair';
+ await generateSupplementalMigration(wisaaAuditRepairTag,'Add explicit academic terms, reviewed assignments and source revision guards.',await wisaaAuditRepairStatements());
+ const formsRelayTag='0014_review81_wisaa_forms_relay';
+ await generateSupplementalMigration(formsRelayTag,'Add temporary encrypted teacher relay storage.',await wisaaFormsRelayStatements());
+ const mediaTag='0015_review81_wisaa_assessment_media';
+ await generateSupplementalMigration(mediaTag,'Scoped immutable images of an assessment.',await wisaaMediaStatements());
+ const authAdminRightsTag='0016_review81_wisaa_auth_admin_rights';
+ await generateSupplementalMigration(authAdminRightsTag,'Add multi-channel auth, reviewer delegations, admin governance, archive rights, and library media tables.',await wisaaAuthAdminRightsStatements());
  await writeFile(resolve(root,'drizzle/meta/_journal.json'),JSON.stringify({version:'7',dialect:'sqlite',entries:[
   {idx:0,version:'6',when:1794013200000,tag:'0000_public81_review_schema',breakpoints:true},
   {idx:1,version:'6',when:1794355200000,tag:planTag,breakpoints:true},
@@ -97,6 +136,13 @@ export async function generateReview81Schema(){
   {idx:7,version:'6',when:1795500000000,tag:wisaaTag,breakpoints:true},
   {idx:8,version:'6',when:1795600000000,tag:wisaaCompleteTag,breakpoints:true},
   {idx:9,version:'6',when:1795700000000,tag:wisaaLifecycleTag,breakpoints:true},
+  {idx:10,version:'6',when:1798200000000,tag:wisaaGuardTag,breakpoints:true},
+  {idx:11,version:'6',when:1798200001000,tag:wisaaV10Tag,breakpoints:true},
+  {idx:12,version:'6',when:1798200002000,tag:wisaaV12Tag,breakpoints:true},
+  {idx:13,version:'6',when:1798200003000,tag:wisaaAuditRepairTag,breakpoints:true},
+  {idx:14,version:'6',when:1798200004000,tag:formsRelayTag,breakpoints:true},
+  {idx:15,version:'6',when:1798400000000,tag:mediaTag,breakpoints:true},
+  {idx:16,version:'6',when:1798425600000,tag:authAdminRightsTag,breakpoints:true},
  ]},null,2)+'\n');
  return {sourceHash,counts,statements:statements.length,schemaOnly:true};
 }

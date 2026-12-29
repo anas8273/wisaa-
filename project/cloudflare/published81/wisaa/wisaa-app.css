@@ -4,6 +4,7 @@
 html[data-theme="light"],
 :root[data-theme="light"] {
   --w-bg: var(--wisaa-bg);
+  --w-bg-warm: var(--wisaa-bg-warm, #fffdf9);
   --w-card: var(--wisaa-surface);
   --w-elevated: var(--wisaa-surface-elevated);
   --w-soft: var(--wisaa-surface-subtle);
@@ -19,8 +20,10 @@ html[data-theme="light"],
   --w-sky: var(--wisaa-teal);
   --w-deep: var(--wisaa-deep);
   --w-forest: var(--wisaa-forest);
+  --w-forest-deep: var(--wisaa-emerald-deep, #065f46);
   --w-forest-soft: var(--wisaa-forest-soft);
   --w-gold: var(--wisaa-ochre);
+  --w-amber-ink: var(--wisaa-amber-ink, #78350f);
   --w-r: 14px;
   --w-shadow: var(--wisaa-shadow-md);
   --w-shadow-sm: var(--wisaa-shadow-sm);
@@ -143,8 +146,8 @@ html[data-theme="dark"] .wisaa-account-btn:hover { background: #ffffff; color: #
 }
 html[data-theme="dark"] .wisaa-kbd { background: #0e172a; color: #94a3b8; }
 
-/* ---------- Inline Primary Nav (>= 1024px) & 34px Account Strip ---------- */
-@media (min-width: 1024px) {
+/* ---------- Inline Primary Nav (>= 1120px) & 34px Account Strip ---------- */
+@media (min-width: 1120px) {
   .wisaa-drawer-toggle { display: none !important; }
   .wisaa-top-spacer { display: none; }
 }
@@ -265,9 +268,9 @@ html[data-theme="dark"] .wisaa-search-dialog { background: rgba(0, 0, 0, 0.74); 
 .wisaa-gsearch-item small { display: block; color: var(--w-mute); font-size: 0.8rem; font-weight: 500; }
 .wisaa-gsearch-group { margin: 8px 4px 0; font-size: 0.78rem; font-weight: 700; color: var(--w-mute); }
 
-/* ---------- Bottom Nav & Mobile Ergonomics (<= 1023px) ---------- */
+/* ---------- Bottom Nav & Mobile Ergonomics (<= 1119px) ---------- */
 .wisaa-bnav { display: none; }
-@media (max-width: 1023px) {
+@media (max-width: 1119px) {
   .wisaa-app .wisaa-cmd-nav { display: none; }
   .wisaa-drawer-toggle { display: inline-flex; }
   .wisaa-top-spacer { display: block; }
@@ -498,6 +501,30 @@ html[data-theme="dark"] .wisaa-mbadge--tag { background: #16223a; color: #f8fafc
 @media (max-width: 1020px) { .wisaa-card-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .wisaa-card-grid-3 { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
+  .wisaa-app-top .wisaa-container { padding-inline: 12px; }
+  .wisaa-app-top .wisaa-header-inner {
+    min-block-size: 56px;
+    max-block-size: 64px;
+    block-size: 56px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .wisaa-app .wisaa-brand-link .wisaa-brand-sub,
+  .wisaa-top-ctx,
+  .wisaa-cmd-search-lbl,
+  .wisaa-kbd,
+  .wisaa-ai-fab.wisaa-ai-docked span { display: none; }
+  .wisaa-app .wisaa-icon-btn,
+  .wisaa-app .wisaa-cmd-search,
+  .wisaa-app .wisaa-ai-fab.wisaa-ai-docked {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    justify-content: center;
+  }
   .wisaa-card-grid-2, .wisaa-card-grid-4 { grid-template-columns: minmax(0, 1fr); }
   .wisaa-banner { padding: 18px; }
   .wisaa-banner-ico { inline-size: 48px; block-size: 48px; }
@@ -505,6 +532,135 @@ html[data-theme="dark"] .wisaa-mbadge--tag { background: #16223a; color: #f8fafc
 @media (max-width: 768px), (pointer: coarse) {
   .wisaa-chips button, .wisaa-chips a, .wisaa-seg button { min-block-size: 44px; min-inline-size: 44px; }
 }
+@media (max-width: 380px) {
+  .wisaa-app-top .wisaa-container { padding-inline: 6px; }
+  .wisaa-app-top .wisaa-header-inner { gap: 3px; }
+  .wisaa-app .wisaa-brand-badge { inline-size: 26px; block-size: 26px; }
+  .wisaa-app .wisaa-brand-link .wisaa-brand-name { font-size: 0.96rem; }
+  .wisaa-app .wisaa-header-tools { gap: 2px; min-inline-size: 0; flex-shrink: 0; }
+  .wisaa-app .wisaa-icon-btn,
+  .wisaa-app .wisaa-cmd-search,
+  .wisaa-app .wisaa-ai-fab.wisaa-ai-docked {
+    min-inline-size: 44px;
+    inline-size: 44px;
+    min-block-size: 44px;
+    block-size: 44px;
+  }
+}
+@media (max-width: 340px) {
+  .wisaa-app .wisaa-brand-link .wisaa-brand-name { font-size: 0.88rem; }
+}
+/* Analytics mobile density: keep Noor upload dropzone visible above the 390x844 fold */
+@media (max-width: 760px) {
+  body[data-wisaa-page="analytics"] .wisaa-banner { padding: 14px 16px; margin-block-end: 10px; gap: 12px; }
+  body[data-wisaa-page="analytics"] .wisaa-banner h1 { font-size: 1.28rem !important; line-height: 1.4; }
+  body[data-wisaa-page="analytics"] .wisaa-banner p { font-size: 0.82rem; line-height: 1.5; }
+  body[data-wisaa-page="analytics"] .wisaa-banner-ico { inline-size: 42px; block-size: 42px; }
+  body[data-wisaa-page="analytics"] .wc-mastery-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    padding: 7px 8px;
+    margin-block-end: 10px;
+  }
+  body[data-wisaa-page="analytics"] .wc-mleg-pill {
+    font-size: 0.72rem;
+    padding: 3px 7px;
+    line-height: 1.35;
+  }
+  body[data-wisaa-page="analytics"] .ws-tabs-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-block-end: 10px;
+  }
+  body[data-wisaa-page="analytics"] .ws-tabs-bar::-webkit-scrollbar { display: none; }
+  body[data-wisaa-page="analytics"] .ws-tab-btn { flex: 0 0 auto; scroll-snap-align: start; padding: 6px 12px; font-size: 0.84rem; }
+  body[data-wisaa-page="student"] .wstu-cockpit,
+  body[data-wisaa-page="student"] .wstu-hero { margin-block-start: 0.35rem; scroll-margin-block-start: 76px; }
+  body[data-wisaa-page="student"] .wstu-due-badge { margin-block-start: 0.35rem; }
+}
+@media (max-width: 420px) {
+  .wisaa-app .wisaa-header-inner { flex-wrap: wrap !important; block-size: auto !important; row-gap: 4px; padding-block: 4px; }
+  .wisaa-app .wisaa-header-tools { flex-wrap: wrap; max-inline-size: 100%; flex-shrink: 1 !important; }
+}
+.wisaa-app bdi[dir="ltr"],
+.wisaa-app [dir="ltr"] { direction: ltr; unicode-bidi: isolate; }
 @media print {
   .wisaa-app-top, .wisaa-bnav, .wisaa-drawer, .wisaa-search-dialog, .wisaa-app-foot { display: none !important; }
+}
+
+/* Studio · signed-in and guest workspaces. Uses preloaded WisaaArabic (zero 404 fonts).
+   Keep print, focus mode and custom marketing layouts independent of the app palette. */
+@keyframes wisaa-studio-arrive {
+  from {transform:translateY(5px);opacity:.78}
+  to {transform:translateY(0);opacity:1}
+}
+@media screen and (forced-colors: none) {
+  html:not([data-theme="dark"]) body.wisaa-app:is([data-wisaa-context="learner"],[data-wisaa-context="teacher"]):not(.wisaa-focus,.wisaa-bare-viewport,[data-wisaa-page="landing"],[data-wisaa-page="hub"],[data-wisaa-page="create-wizard"],[data-wisaa-page^="site-"]) {
+    --wisaa-font-sans: 'WisaaArabic', 'IBM Plex Sans Arabic', 'SF Arabic', 'Segoe UI', Tahoma, sans-serif;
+    --wisaa-teal: #1d4ed8;
+    --wisaa-teal-hover: #1e40af;
+    --wisaa-teal-soft: #eff6ff;
+    --wisaa-bg: #f8fafc;
+    --wisaa-surface-subtle: #f1f5f9;
+    --wisaa-text: #0a1628;
+    --wisaa-text-secondary: #1e293b;
+    --wisaa-text-muted: #475569;
+    --wisaa-border: rgba(10, 22, 40, 0.10);
+    --wisaa-border-strong: rgba(10, 22, 40, 0.18);
+    --w-bg: var(--wisaa-bg);
+    --w-ink: var(--wisaa-text);
+    --w-ink2: var(--wisaa-text-secondary);
+    --w-mute: var(--wisaa-text-muted);
+    --w-line: var(--wisaa-border);
+    --w-line-strong: var(--wisaa-border-strong);
+    --w-teal: var(--wisaa-teal);
+    --w-soft: var(--wisaa-surface-subtle);
+    --w-forest: #047857;
+    --w-r: 16px;
+    --w-shadow-sm: 0 2px 6px rgba(10, 22, 40, 0.045), 0 8px 20px rgba(10, 22, 40, 0.035);
+    --w-shadow: 0 10px 28px -14px rgba(10, 22, 40, 0.12);
+    background: var(--w-bg);
+    & .wisaa-app-top {background:rgba(255, 255, 255, 0.94);border-color:var(--w-line)}
+    & :is(.wisaa-icon-btn,.wisaa-cmd-search,.wisaa-btn,.wisaa-btn-secondary,.wisaa-btn-primary,.wisaa-input) {border-radius:11px}
+    & :is(.wisaa-btn-primary,.wisaa-btn--primary,.wisaa-account-btn):not(:disabled,[aria-disabled=true]) {
+      color:#ffffff;
+      background:#1d4ed8;
+      border-color:#1d4ed8;
+      box-shadow:0 4px 12px -4px rgba(29, 78, 216, 0.32);
+    }
+    & :is(.wisaa-btn-primary,.wisaa-btn--primary,.wisaa-account-btn):not(:disabled,[aria-disabled=true]):hover {
+      background:#1e40af;
+      border-color:#1e40af;
+      box-shadow:0 8px 18px -6px rgba(29, 78, 216, 0.40);
+    }
+    & :is(a,button,input,select,textarea):focus-visible {outline:3px solid #1d4ed8;outline-offset:2px}
+    & .wisaa-main .wisaa-banner {
+      color:var(--w-ink);
+      background:linear-gradient(120deg,#eff6ff 0%,#ffffff 65%,#ecfdf5 130%);
+      border:1px solid var(--w-line-strong);
+      border-radius:18px;
+      box-shadow:var(--w-shadow-sm);
+    }
+    & .wisaa-banner::after {display:none}
+    & .wisaa-banner > * {position:relative;z-index:1}
+    & .wisaa-banner h1 {color:var(--w-ink);line-height:1.42;letter-spacing:0}
+    & .wisaa-banner p {color:var(--w-ink2)}
+    & .wisaa-banner-count {background:#ecfdf5;color:#047857;font-weight:700}
+    & .wisaa-banner-ico {color:var(--w-teal);background:#eff6ff;border-color:#bfdbfe;border-radius:14px}
+    & :is(.wisaa-card,.wisaa-mcard) {border-radius:var(--w-r);box-shadow:var(--w-shadow-sm)}
+    & :is(.wisaa-card--interactive,.wisaa-mcard):is(:hover,:focus-visible) {box-shadow:var(--w-shadow)}
+    & .wisaa-mthumb-paper {transition:transform .2s cubic-bezier(.22,.68,.28,1)}
+    & .wisaa-mcard:is(:hover,:focus-visible) .wisaa-mthumb-paper {transform:translateY(-3px)}
+    @media (prefers-reduced-motion:no-preference) {
+      & .wisaa-banner {animation:wisaa-studio-arrive .22s ease-out}
+      & :is(.wisaa-btn,.wisaa-btn-primary,.wisaa-icon-btn,.wisaa-mcard):not(:disabled):active {transform:scale(.985)}
+    }
+    @media (prefers-reduced-motion:reduce) {
+      & .wisaa-mcard:is(:hover,:focus-visible) .wisaa-mthumb-paper {transform:none;transition:none}
+    }
+  }
 }

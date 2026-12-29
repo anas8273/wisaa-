@@ -33,11 +33,11 @@ export const INITIATIVE_THEMES = Object.freeze({
 });
 
 const clip = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-
-function slugifyId(raw) {
-  const s = String(raw || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
-  return s || 'custom';
-}
+const slugifyId = raw => String(raw || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'custom';
+const studioClip = (id, transcriptAr) => ({audioClipId: id, audioUrl: `/api/wisaa/audio/clip/${id}.mp3`, audioTier: 'studio_generated', transcriptAr});
+const devClip = transcriptAr => ({audioClipId: null, audioUrl: null, audioTier: 'device_fallback', transcriptAr});
+const RM_RETRY_TR = 'توقف قليلًا وراجع الأدلة. الملاحظة التي اخترتها لا تفسّر سبب نقل المخطوطة القديمة. قارن بين مذكرة الخطّاط وسجل المكتبة للوصول إلى الدليل الحاسم.';
+const WC_CONS_TR = 'راقب لوحة القياس! كل قرار يترك أثرًا ملموسًا في الخزان والميزانية ومؤشر الاستدامة. الآن ننتقل إلى تحدي الأسبوع الحار لاختيار طريقة الري التي تقلّل التبخر وتحافظ على استمرارية الترشيد.';
 
 // ---------- Two Distinct Flagship Initiatives ----------
 export const FLAGSHIP_INITIATIVES = Object.freeze([
@@ -64,10 +64,7 @@ export const FLAGSHIP_INITIATIVES = Object.freeze([
       headlineAr: 'اختفت الصفحة الأخيرة من مخطوطة تاريخ المدرسة قبيل المعرض الثقافي!',
       sceneCaptionAr: 'استمع إلى رسالة أمين المكتبة، افحص البطاقات الثلاث على طاولة الأرشيف، واختر الدليل النصي الدقيق.',
       visualKey: 'manuscript_opening',
-      audioClipId: 'init-rm-open',
-      audioUrl: '/api/wisaa/audio/clip/init-rm-open.mp3',
-      audioTier: 'studio_generated',
-      transcriptAr: 'مرحبًا بك في أرشيف مكتبة المدرسة. اختفت الصفحة الأخيرة من مخطوطة تاريخ المدرسة قبيل المعرض الثقافي. مهمتك أن تستمع إلى الدليل الصوتي، وتفحص البطاقات النصية بعناية، ثم تستدل بالجملة الصحيحة لكشف مكان المخطوطة.',
+      ...studioClip('init-rm-open', 'مرحبًا بك في أرشيف مكتبة المدرسة. اختفت الصفحة الأخيرة من مخطوطة تاريخ المدرسة قبيل المعرض الثقافي. مهمتك أن تستمع إلى الدليل الصوتي، وتفحص البطاقات النصية بعناية، ثم تستدل بالجملة الصحيحة لكشف مكان المخطوطة.'),
       ctaLabelAr: 'ابدأ التحقيق بالصوت',
       skipLabelAr: 'تخطّي المقدمة والبدء فورًا',
     },
@@ -89,10 +86,7 @@ export const FLAGSHIP_INITIATIVES = Object.freeze([
         stepLabelAr: 'المرحلة ١ · فحص الدليل الصوتي والبطاقات',
         titleAr: 'طاولة أرشيف المكتبة: أين نُقلت المخطوطة؟',
         narrationAr: 'استمع إلى شهادة أمين المكتبة ثم افتح البطاقات النصية الثلاث أدناه قبل اختيار استنتاجك.',
-        audioClipId: 'init-rm-clue',
-        audioUrl: '/api/wisaa/audio/clip/init-rm-clue.mp3',
-        audioTier: 'studio_generated',
-        transcriptAr: 'يقول أمين المكتبة: قبل إغلاق القاعة مساء الثلاثاء، لاحظت رطوبة خفيفة قرب الرف الشرقي، فطلبت نقل كل السجلات الورقية القديمة إلى مكان جاف ومرتفع، وبقيت الكتب الحديثة في القاعة الرئيسة. افحص البطاقات الثلاث وحدّد أي جملة تثبت المكان الذي نُقلت إليه المخطوطة.',
+        ...studioClip('init-rm-clue', 'يقول أمين المكتبة: قبل إغلاق القاعة مساء الثلاثاء، لاحظت رطوبة خفيفة قرب الرف الشرقي، فطلبت نقل كل السجلات الورقية القديمة إلى مكان جاف ومرتفع، وبقيت الكتب الحديثة في القاعة الرئيسة. افحص البطاقات الثلاث وحدّد أي جملة تثبت المكان الذي نُقلت إليه المخطوطة.'),
         visualScene: 'manuscript_desk',
         evidenceCards: [
           {
@@ -153,10 +147,7 @@ export const FLAGSHIP_INITIATIVES = Object.freeze([
         stepLabelAr: 'المرحلة ٢ · مراجعة التناقض النصي',
         titleAr: 'عدسة الأرشيف تكشف تعارضًا في التوقيت ونوع الكتاب!',
         narrationAr: 'لاحظ في لوحة الأرشيف أن تاريخ الاستعارة سبق واقعة الرطوبة بيوم كامل. أعد الربط بين سجل الثلاثاء ومذكرة الخطّاط.',
-        audioClipId: 'init-rm-branch-retry',
-        audioUrl: '/api/wisaa/audio/clip/init-rm-branch-retry.mp3',
-        audioTier: 'studio_generated',
-        transcriptAr: 'توقف قليلًا وراجع الأدلة. الملاحظة التي اخترتها لا تفسّر سبب نقل المخطوطة القديمة. قارن بين مذكرة الخطّاط وسجل المكتبة للوصول إلى الدليل الحاسم.',
+        ...studioClip('init-rm-branch-retry', RM_RETRY_TR),
         visualScene: 'manuscript_mismatch',
         evidenceCards: [],
         choices: [
@@ -177,10 +168,7 @@ export const FLAGSHIP_INITIATIVES = Object.freeze([
         stepLabelAr: 'المرحلة ٢ · التحقق من حدود النص',
         titleAr: 'الاستدلال القرائي يمنع إضافة أحداث لم يذكرها النص',
         narrationAr: 'قارن بين عبارتَي «داخل غرفة الأرشيف» في بطاقة ٢ و«الخزانة العلوية الجافة» في بطاقة ١.',
-        audioClipId: 'init-rm-branch-retry',
-        audioUrl: '/api/wisaa/audio/clip/init-rm-branch-retry.mp3',
-        audioTier: 'studio_generated',
-        transcriptAr: 'توقف قليلًا وراجع الأدلة. الملاحظة التي اخترتها لا تفسّر سبب نقل المخطوطة القديمة. قارن بين مذكرة الخطّاط وسجل المكتبة للوصول إلى الدليل الحاسم.',
+        ...studioClip('init-rm-branch-retry', RM_RETRY_TR),
         visualScene: 'manuscript_mismatch',
         evidenceCards: [],
         choices: [
@@ -201,10 +189,7 @@ export const FLAGSHIP_INITIATIVES = Object.freeze([
         stepLabelAr: 'المرحلة ٢ · تثبيت الدليل القاطع',
         titleAr: 'تطابقت الشواهد! افتح الخزانة العلوية لتأكيد المخطوطة',
         narrationAr: 'انظر كيف ارتفع مؤشر الاستدلال النصي وأُضيئت خزانة الأرشيف العلوية. حدّد الآن الجملة التي تجمع السبب بالمكان.',
-        audioClipId: 'init-rm-branch-opt',
-        audioUrl: '/api/wisaa/audio/clip/init-rm-branch-opt.mp3',
-        audioTier: 'studio_generated',
-        transcriptAr: 'استنتاج دقيق! لقد ربطتَ بين وجود الرطوبة قرب الرف الشرقي ومذكرة النقل إلى الخزانة العلوية الجافة. هذا هو الاستدلال القائم على دليل نصي مباشر وليس على التخمين.',
+        ...studioClip('init-rm-branch-opt', 'استنتاج دقيق! لقد ربطتَ بين وجود الرطوبة قرب الرف الشرقي ومذكرة النقل إلى الخزانة العلوية الجافة. هذا هو الاستدلال القائم على دليل نصي مباشر وليس على التخمين.'),
         visualScene: 'manuscript_linked',
         evidenceCards: [],
         choices: [
@@ -225,10 +210,7 @@ export const FLAGSHIP_INITIATIVES = Object.freeze([
         stepLabelAr: 'المرحلة ٣ · الاستعداد لمهمة النقل المستقلة',
         titleAr: 'اكتمل كشف المخطوطة! الآن أثبت مهارتك على نص جديد تمامًا',
         narrationAr: 'استمع لتعليمات المهمة المستقلة ثم انتقل لحل «لغز بئر الواحة القديمة» بمفردك دون تلميحات.',
-        audioClipId: 'init-rm-transfer',
-        audioUrl: '/api/wisaa/audio/clip/init-rm-transfer.mp3',
-        audioTier: 'studio_generated',
-        transcriptAr: 'أحسنت في كشف لغز المخطوطة! الآن حان وقت اختبار مهارة الاستدلال بشكل مستقل تمامًا على نص جديد كليًا: لغز بئر الواحة القديمة. اقرأ النص وحدّد الدليل النصي الدقيق دون تلميحات.',
+        ...studioClip('init-rm-transfer', 'أحسنت في كشف لغز المخطوطة! الآن حان وقت اختبار مهارة الاستدلال بشكل مستقل تمامًا على نص جديد كليًا: لغز بئر الواحة القديمة. اقرأ النص وحدّد الدليل النصي الدقيق دون تلميحات.'),
         visualScene: 'manuscript_restored',
         evidenceCards: [],
         choices: [
@@ -284,10 +266,7 @@ export const FLAGSHIP_INITIATIVES = Object.freeze([
       headlineAr: 'خزان المدرسة عند ٣٨٪ والاستهلاك اليومي بلغ ٢,٤٠٠ لتر!',
       sceneCaptionAr: 'لديك ميزانية ١,٢٠٠ ريال لخطة الترشيد. اختر تدخلك، وراقب تغير مستوى الخزان والتسرب والوفورات فورًا.',
       visualKey: 'water_opening',
-      audioClipId: 'init-wc-open',
-      audioUrl: '/api/wisaa/audio/clip/init-wc-open.mp3',
-      audioTier: 'studio_generated',
-      transcriptAr: 'مرحبًا يا بطل الاستدامة! يستهلك مبنى مدرستنا ألفين وأربعمئة لتر من المياه يوميًا، وقد انخفض مستوى الخزان العلوي إلى ثمانية وثلاثين بالمئة، ولدينا ميزانية قدرها ألف ومئتا ريال فقط. قرارك اليوم سيغيّر قراءات الخزان والوفورات مباشرة.',
+      ...studioClip('init-wc-open', 'مرحبًا يا بطل الاستدامة! يستهلك مبنى مدرستنا ألفين وأربعمئة لتر من المياه يوميًا، وقد انخفض مستوى الخزان العلوي إلى ثمانية وثلاثين بالمئة، ولدينا ميزانية قدرها ألف ومئتا ريال فقط. قرارك اليوم سيغيّر قراءات الخزان والوفورات مباشرة.'),
       ctaLabelAr: 'ابدأ المحاكاة بالصوت',
       skipLabelAr: 'تخطّي المقدمة إلى لوحة الخزان',
     },
@@ -313,10 +292,7 @@ export const FLAGSHIP_INITIATIVES = Object.freeze([
         stepLabelAr: 'المرحلة ١ · اختيار التدخل المائي للأسبوع الأول',
         titleAr: 'أي تدخل مدرسي تبدأ به ضمن ميزانية ١,٢٠٠ ريال؟',
         narrationAr: 'قارن بين الأثر اليومي باللترات والتكلفة بالريال، ثم اختر التدخل وراقب لوحة الخزان والأنابيب فورًا.',
-        audioClipId: 'init-wc-step1',
-        audioUrl: '/api/wisaa/audio/clip/init-wc-step1.mp3',
-        audioTier: 'studio_generated',
-        transcriptAr: 'أمامك ثلاثة تدخلات ممكنة للأسبوع الأول: إصلاح التسرب مع تركيب مهويات ترشيد، أو الاكتفاء بحملة ملصقات توعوية، أو استبدال شبكة الحديقة بالكامل. قارن الأثر المائي بالتكلفة قبل اختيارك، وراقب تغير الخزان فورًا.',
+        ...studioClip('init-wc-step1', 'أمامك ثلاثة تدخلات ممكنة للأسبوع الأول: إصلاح التسرب مع تركيب مهويات ترشيد، أو الاكتفاء بحملة ملصقات توعوية، أو استبدال شبكة الحديقة بالكامل. قارن الأثر المائي بالتكلفة قبل اختيارك، وراقب تغير الخزان فورًا.'),
         visualScene: 'water_tank_alert',
         evidenceCards: [
           {
@@ -388,10 +364,7 @@ export const FLAGSHIP_INITIATIVES = Object.freeze([
         stepLabelAr: 'المرحلة ٢ · استجابة لاستمرار التسرب',
         titleAr: 'التنبيه الميداني: أنبوب المغاسل ما زال يقطر ٥٤٠ لترًا يوميًا!',
         narrationAr: 'لديك ١,٠٥٠ ريالًا متبقية. يمكنك الآن معالجة السبب الجذري بتركيب الصمامات والمهويات قبل موجة الحر.',
-        audioClipId: 'init-wc-consequence',
-        audioUrl: '/api/wisaa/audio/clip/init-wc-consequence.mp3',
-        audioTier: 'studio_generated',
-        transcriptAr: 'راقب لوحة القياس! كل قرار يترك أثرًا ملموسًا في الخزان والميزانية ومؤشر الاستدامة. الآن ننتقل إلى تحدي الأسبوع الحار لاختيار طريقة الري التي تقلّل التبخر وتحافظ على استمرارية الترشيد.',
+        ...studioClip('init-wc-consequence', WC_CONS_TR),
         visualScene: 'water_leak_warning',
         evidenceCards: [],
         choices: [
@@ -418,10 +391,7 @@ export const FLAGSHIP_INITIATIVES = Object.freeze([
         stepLabelAr: 'المرحلة ٢ · إدارة الميزانية المحدودة (١٠٠ ريال فقط)',
         titleAr: 'الميزانية شارفت على النفاد — كيف تعوّض الأثر بأقل تكلفة؟',
         narrationAr: 'لم يتبقَّ سوى ١٠٠ ريال، لذا نحتاج إلى حل صيانة سريع منخفض التكلفة لإغلاق الصمام الأكثر تسربًا.',
-        audioClipId: 'init-wc-consequence',
-        audioUrl: '/api/wisaa/audio/clip/init-wc-consequence.mp3',
-        audioTier: 'studio_generated',
-        transcriptAr: 'راقب لوحة القياس! كل قرار يترك أثرًا ملموسًا في الخزان والميزانية ومؤشر الاستدامة. الآن ننتقل إلى تحدي الأسبوع الحار لاختيار طريقة الري التي تقلّل التبخر وتحافظ على استمرارية الترشيد.',
+        ...studioClip('init-wc-consequence', WC_CONS_TR),
         visualScene: 'water_budget_alert',
         evidenceCards: [],
         choices: [
@@ -448,10 +418,7 @@ export const FLAGSHIP_INITIATIVES = Object.freeze([
         stepLabelAr: 'المرحلة ٣ · تحدي الأسبوع الحار وتقليل التبخر',
         titleAr: 'ارتفعت الحرارة إلى ٤٢°م — كيف تدير ريّ حديقة المدرسة؟',
         narrationAr: 'اختر استراتيجية الري المناسبة ولاحظ كيف ينعكس فاقد التبخر مباشرة على مستوى الخزان ومؤشر الاستدامة.',
-        audioClipId: 'init-wc-consequence',
-        audioUrl: '/api/wisaa/audio/clip/init-wc-consequence.mp3',
-        audioTier: 'studio_generated',
-        transcriptAr: 'راقب لوحة القياس! كل قرار يترك أثرًا ملموسًا في الخزان والميزانية ومؤشر الاستدامة. الآن ننتقل إلى تحدي الأسبوع الحار لاختيار طريقة الري التي تقلّل التبخر وتحافظ على استمرارية الترشيد.',
+        ...studioClip('init-wc-consequence', WC_CONS_TR),
         visualScene: 'water_irrigation',
         evidenceCards: [],
         choices: [
@@ -505,10 +472,7 @@ export const FLAGSHIP_INITIATIVES = Object.freeze([
         stepLabelAr: 'المرحلة ٤ · الاستعداد لمهمة النقل المستقلة',
         titleAr: 'اكتملت خطة المدرسة! طبّق المبدأ الآن في موقف منزلي جديد',
         narrationAr: 'استمع لتعليمات المهمة المستقلة ثم حلّل حالة الخزان المنزلي الجديد بمفردك دون تلميحات.',
-        audioClipId: 'init-wc-transfer',
-        audioUrl: '/api/wisaa/audio/clip/init-wc-transfer.mp3',
-        audioTier: 'studio_generated',
-        transcriptAr: 'عمل رائع في إدارة موارد المدرسة! الآن طبّق المبدأ العلمي نفسه بمفردك في موقف منزلي جديد: خزان سعته ألف وخمسمئة لتر وميزانية أربعمئة ريال، فما التدخل الأعلى أثرًا لكل ريال ولماذا؟',
+        ...studioClip('init-wc-transfer', 'عمل رائع في إدارة موارد المدرسة! الآن طبّق المبدأ العلمي نفسه بمفردك في موقف منزلي جديد: خزان سعته ألف وخمسمئة لتر وميزانية أربعمئة ريال، فما التدخل الأعلى أثرًا لكل ريال ولماذا؟'),
         visualScene: 'water_balanced',
         evidenceCards: [],
         choices: [
@@ -717,10 +681,7 @@ export function buildCustomInitiative(input, {id, scopeId, ownerId, now = Date.n
       headlineAr: titleAr,
       sceneCaptionAr: openingText,
       visualKey: theme === 'water' ? 'water_opening' : 'manuscript_opening',
-      audioClipId: null,
-      audioUrl: null,
-      audioTier: 'device_fallback',
-      transcriptAr: openingText,
+      ...devClip(openingText),
       ctaLabelAr: 'ابدأ المبادرة بالصوت',
       skipLabelAr: 'تخطّي المقدمة',
     },
@@ -741,10 +702,7 @@ export function buildCustomInitiative(input, {id, scopeId, ownerId, now = Date.n
         stepLabelAr: 'المرحلة ١ · اتخاذ القرار التفاعلي',
         titleAr: titleAr,
         narrationAr: decisionPrompt,
-        audioClipId: null,
-        audioUrl: null,
-        audioTier: 'device_fallback',
-        transcriptAr: decisionPrompt,
+        ...devClip(decisionPrompt),
         visualScene: theme === 'water' ? 'water_tank_alert' : 'manuscript_desk',
         evidenceCards: input?.evidenceCardText
           ? [{
@@ -782,10 +740,7 @@ export function buildCustomInitiative(input, {id, scopeId, ownerId, now = Date.n
         stepLabelAr: 'المرحلة ٢ · مراجعة الأثر والتصحيح',
         titleAr: 'لاحظ مؤشر الأثر ثم عدّل قرارك',
         narrationAr: altExplain || 'قارن بين أثر الخيارين ثم انتقل للحل الأكثر فاعلية.',
-        audioClipId: null,
-        audioUrl: null,
-        audioTier: 'device_fallback',
-        transcriptAr: altExplain || 'قارن بين أثر الخيارين ثم انتقل للحل الأكثر فاعلية.',
+        ...devClip(altExplain || 'قارن بين أثر الخيارين ثم انتقل للحل الأكثر فاعلية.'),
         visualScene: theme === 'water' ? 'water_leak_warning' : 'manuscript_mismatch',
         evidenceCards: [],
         choices: [
@@ -806,10 +761,7 @@ export function buildCustomInitiative(input, {id, scopeId, ownerId, now = Date.n
         stepLabelAr: 'المرحلة ٣ · التهيئة لمهمة النقل المستقلة',
         titleAr: 'ارتفع مؤشر الأثر! الآن طبّق المهارة في موقف جديد بمفردك',
         narrationAr: 'انتقل الآن إلى مهمة النقل المستقلة لإثبات إتقانك للمفهوم في سياق جديد دون تلميحات.',
-        audioClipId: null,
-        audioUrl: null,
-        audioTier: 'device_fallback',
-        transcriptAr: 'انتقل الآن إلى مهمة النقل المستقلة لإثبات إتقانك للمفهوم في سياق جديد دون تلميحات.',
+        ...devClip('انتقل الآن إلى مهمة النقل المستقلة لإثبات إتقانك للمفهوم في سياق جديد دون تلميحات.'),
         visualScene: theme === 'water' ? 'water_balanced' : 'manuscript_restored',
         evidenceCards: [],
         choices: [

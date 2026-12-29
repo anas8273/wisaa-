@@ -26,6 +26,150 @@
     return AR(s).replace('.', '٫');
   }
 
+  function round2(n) {
+    return Math.round(Number(n) * 100) / 100;
+  }
+
+  function toLatinDigits(s) {
+    return String(s == null ? '' : s)
+      .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+      .replace(/٫/g, '.');
+  }
+
+  function parseDurationMinutes(raw, fallback = 45) {
+    const def = Number.isFinite(Number(fallback)) && Number(fallback) > 0 ? Math.round(Number(fallback)) : 45;
+    let s = toLatinDigits(raw).trim().toLowerCase();
+    if (!s) return def;
+    s = s.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
+    let totalMin = 0;
+    let matched = false;
+    const clk = /^(\d{1,2})\s*:\s*(\d{2})$/.exec(s);
+    if (clk) {
+      totalMin = Number(clk[1]) * 60 + Number(clk[2]);
+      matched = true;
+    }
+    if (!matched) {
+      let hours = 0;
+      let mins = 0;
+      if (/^(?:نصف|نص)\s*ساعه$/.test(s)) {
+        mins += 30;
+        matched = true;
+      } else if (/^ربع\s*ساعه$/.test(s)) {
+        mins += 15;
+        matched = true;
+      } else if (/^ثلث\s*ساعه$/.test(s)) {
+        mins += 20;
+        matched = true;
+      } else if (/(?:ساعتان|ساعتين)/.test(s)) {
+        hours += 2;
+        matched = true;
+      } else {
+        const hNum = /(\d+(?:\.\d+)?)\s*(?:ساعات|ساعه|hr|hrs|hour|hours|h\b)/.exec(s);
+        if (hNum) {
+          hours += Number(hNum[1]);
+          matched = true;
+        } else if (/ثلاث\s*ساعات/.test(s)) {
+          hours += 3;
+          matched = true;
+        } else if (/اربع\s*ساعات/.test(s)) {
+          hours += 4;
+          matched = true;
+        } else if (/(?:^|\s)ساعه(?:\s|$|و)/.test(s)) {
+          hours += 1;
+          matched = true;
+        }
+      }
+      if (hours > 0) {
+        if (/و\s*(?:نصف|نص)/.test(s)) mins += 30;
+        else if (/الا\s*ربع/.test(s)) mins -= 15;
+        else if (/و\s*ربع/.test(s)) mins += 15;
+        else if (/و\s*ثلث/.test(s)) mins += 20;
+      }
+      const mNum = /(\d+(?:\.\d+)?)\s*(?:دقائق|دقيقه|د|min|mins|minute|minutes|m\b)/.exec(s);
+      if (mNum) {
+        mins += Number(mNum[1]);
+        matched = true;
+      }
+      if (hours > 0 && !mNum) {
+        const trailMin = /و\s*(\d+(?:\.\d+)?)\b/.exec(s);
+        if (trailMin) mins += Number(trailMin[1]);
+      }
+      if (matched) {
+        totalMin = Math.round(hours * 60 + mins);
+      } else {
+        const bare = /(\d+(?:\.\d+)?)/.exec(s);
+        if (bare) {
+          totalMin = Math.round(Number(bare[1]));
+          matched = true;
+        }
+      }
+    }
+    if (!matched || !Number.isFinite(totalMin) || totalMin <= 0) return def;
+    return Math.max(5, Math.min(300, totalMin));
+  }
+
+  function distributeItemPoints(items, totalMarks) {
+    const list = Array.isArray(items) ? items : [];
+    const n = list.length;
+    if (!n) return {list: [], byId: {}};
+    const hasExplicit = list.some(it => it && it.points != null && it.points !== '' && Number.isFinite(Number(it.points)) && Number(it.points) > 0);
+    const out = [];
+    if (hasExplicit) {
+      for (const it of list) {
+        const p = it && it.points != null && Number.isFinite(Number(it.points)) && Number(it.points) > 0 ? round2(it.points) : 1;
+        out.push(p);
+      }
+    } else if (Array.isArray(handoffQuotas) && handoffQuotas.some(q => Number(q?.marks) > 0)) {
+      const byUnit = new Map();
+      list.forEach((it, idx) => {
+        const k = it.unitId || it.unitAr || '';
+        if (!byUnit.has(k)) byUnit.set(k, []);
+        byUnit.get(k).push({it, idx});
+      });
+      const assigned = new Array(n).fill(0);
+      let anyAssigned = false;
+      for (const [, group] of byUnit.entries()) {
+        const q = quotaForUnit({id: group[0].it.unitId, title: group[0].it.unitAr});
+        const unitMarks = Number(q?.marks);
+        if (Number.isFinite(unitMarks) && unitMarks > 0) {
+          anyAssigned = true;
+          const base = round2(unitMarks / group.length);
+          let run = 0;
+          group.forEach((g, gi) => {
+            const p = gi === group.length - 1 ? Math.max(0.25, round2(unitMarks - run)) : Math.max(0.25, base);
+            assigned[g.idx] = p;
+            run = round2(run + p);
+          });
+        }
+      }
+      if (anyAssigned) {
+        for (let i = 0; i < n; i++) out.push(assigned[i] || 1);
+      }
+    }
+    if (!out.length) {
+      const raw = Number(totalMarks);
+      const tgt = Number.isFinite(raw) && raw > 0 ? round2(raw) : n;
+      const base = round2(tgt / n);
+      let running = 0;
+      for (let i = 0; i < n; i++) {
+        if (i === n - 1) {
+          const rem = round2(tgt - running);
+          out.push(rem > 0 ? rem : Math.max(0.25, base));
+        } else {
+          const p = base > 0 ? base : 0.25;
+          out.push(p);
+          running = round2(running + p);
+        }
+      }
+    }
+    const byId = {};
+    list.forEach((it, idx) => {
+      if (it && it.id) byId[it.id] = out[idx];
+    });
+    return {list: out, byId};
+  }
+
   function safeLocalImg(src) {
     const s = String(src || '');
     return /^\/(?!\/)[A-Za-z0-9/_.\-]{1,200}\.(?:svg|png|jpe?g|webp|gif)$/i.test(s) ? s : '';
@@ -111,6 +255,27 @@
   const hdrEl = $('bld-hdr');
   const termEl = $('bld-term');
   const printBtn = $('bld-print-btn');
+
+  function ensureDurationInput() {
+    let inp = $('bld-duration');
+    if (inp) return inp;
+    const field = el('div', 'bp-field');
+    const lbl = el('label', 'wisaa-label', 'زمن الاختبار');
+    lbl.setAttribute('for', 'bld-duration');
+    inp = el('input', 'wisaa-input');
+    inp.id = 'bld-duration';
+    inp.type = 'text';
+    inp.maxLength = 40;
+    inp.value = '٤٥ دقيقة';
+    inp.placeholder = 'مثال: ٤٥ دقيقة أو ساعة ونصف';
+    field.append(lbl, inp);
+    const titleField = titleEl && titleEl.closest('.bp-field');
+    if (titleField && titleField.parentElement) {
+      titleField.insertAdjacentElement('afterend', field);
+    }
+    return inp;
+  }
+  const durationEl = ensureDurationInput();
 
   const unitsListEl = $('bld-units-list');
   const quickWrapEl = $('bld-quick-wrap');
@@ -393,6 +558,20 @@
       }
     }
     const pillNodes = [];
+    if (fCount > 1) {
+      const rel = el('span', 'bld-skill-pill');
+      rel.append(el('span', '', 'علاقة النماذج'), el('b', '', 'تبديل ترتيب (shuffled_copy) — ليس تكافؤًا مقاسًا'));
+      pillNodes.push(rel);
+    }
+    if (Array.isArray(assembled.unitsSummary)) {
+      for (const u of assembled.unitsSummary) {
+        if (u.assignedMarks > 0) {
+          const up = el('span', 'bld-skill-pill');
+          up.append(el('span', '', u.unitAr), el('b', '', fmtNum(u.assignedMarks) + ' درجة'));
+          pillNodes.push(up);
+        }
+      }
+    }
     if (hasBloom && handoffBloom) {
       for (const [bk, bl] of bloomLabels) {
         if (bloomCounts[bk] > 0) {
@@ -549,6 +728,10 @@
       const headers = {'Content-Type': 'application/json'};
       const hdrMode = (hdrEl && hdrEl.value) || 'saudi';
       const isSaudi = hdrMode === 'saudi';
+      const totalMarks = Math.max(1, Math.min(200, round2(Number(marksEl.value) || assembled.selectedIds.length)));
+      const ptsInfo = distributeItemPoints(assembled.items || [], totalMarks);
+      const durationText = String(durationEl?.value || '').trim() || '٤٥ دقيقة';
+      const durationMinutes = parseDurationMinutes(durationText, 45);
       const body = {
         title: currentTitle(),
         subtitle: currentSubtitle(),
@@ -556,14 +739,18 @@
         teacher: String(teacherEl.value || '').trim(),
         hdr: hdrMode,
         header: hdrMode,
-        term: (termEl && termEl.value) || 'الفصل الدراسي الأول',
-        year: '١٤٤٨ هـ',
-        ministry: isSaudi,
+        term: (termEl && termEl.value) || '',
+        year: '',
+        duration: durationText,
+        durationMinutes,
+        ministry: false,
         border: isSaudi,
         sigTable: isSaudi,
         basmala: isSaudi,
         forms: Math.max(1, Math.min(4, Number(formsEl.value) || 1)),
-        totalMarks: Math.max(1, Math.min(200, Number(marksEl.value) || assembled.selectedIds.length)),
+        totalMarks,
+        itemPoints: ptsInfo.byId,
+        perItemPoints: ptsInfo.list,
         seed: assembled.seed || currentSeed,
         itemIds: assembled.selectedIds,
       };
@@ -619,13 +806,19 @@
       const sel = selectedSchool();
       if (sel) headers['X-Wisaa-School'] = sel;
 
+      const totalMarks = Math.max(1, Math.min(200, round2(Number(marksEl.value) || assembled.selectedIds.length)));
+      const ptsInfo = distributeItemPoints(assembled.items || [], totalMarks);
+      const durationMinutes = parseDurationMinutes(durationEl ? durationEl.value : '', 45);
+
       const payload = {
         title: currentTitle(),
         gradeId: gradeEl.value,
         subject: subjectEl.value,
         forms: Math.max(1, Math.min(4, Number(formsEl.value) || 1)),
-        totalMarks: Math.max(1, Math.min(200, Number(marksEl.value) || assembled.selectedIds.length)),
-        durationMinutes: 30,
+        totalMarks,
+        durationMinutes,
+        itemPoints: ptsInfo.byId,
+        perItemPoints: ptsInfo.list,
         seed: assembled.seed || currentSeed,
         itemIds: assembled.selectedIds,
       };
@@ -806,6 +999,9 @@
       const hdrMode = (hdrEl && hdrEl.value) || 'saudi';
       const isSaudi = hdrMode === 'saudi';
       const fCount = Math.max(1, Math.min(4, Number(formsEl.value) || 1));
+      const totalMarks = Math.max(1, Math.min(200, round2(Number(marksEl.value) || assembled.items.length)));
+      const ptsInfo = distributeItemPoints(assembled.items, totalMarks);
+      const durationText = String(durationEl?.value || '').trim() || '٤٥ دقيقة';
       const sheets = [];
       for (let fi = 0; fi < fCount; fi++) {
         const formItems = buildPrintFormItems(assembled.items, fi, assembled.seed || currentSeed);
@@ -820,6 +1016,7 @@
             type: 'mcq',
             stem: it.q,
             options: (it.o || []).map((t, oi) => ({id: 'opt_' + (oi + 1), text: t})),
+            ...(ptsInfo.byId[it.id] != null ? {points: ptsInfo.byId[it.id]} : {}),
             ...(it.p && assembled.passages && assembled.passages[it.p] ? {passage: (assembled.passages[it.p].title ? assembled.passages[it.p].title + '\n' : '') + (assembled.passages[it.p].text || '')} : {}),
             ...(it.img ? {media: {type: 'image', src: it.img, alt: it.alt || ''}} : {}),
           })),
@@ -835,9 +1032,10 @@
           school: String(schoolEl.value || '').trim(),
           schoolName: String(schoolEl.value || '').trim(),
           teacher: String(teacherEl.value || '').trim(),
-          term: (termEl && termEl.value) || 'الفصل الدراسي الأول',
-          year: '١٤٤٨ هـ',
-          ministry: isSaudi,
+          term: (termEl && termEl.value) || '',
+          year: '',
+          duration: durationText,
+          ministry: false,
           border: isSaudi,
           sigTable: isSaudi,
           basmala: isSaudi,
@@ -845,7 +1043,7 @@
           studentInfo: true,
           grades: true,
           gradeTable: true,
-          total: Math.max(1, Math.min(200, Number(marksEl.value) || assembled.items.length)),
+          total: totalMarks,
           forms: fCount,
           showFormBadge: fCount > 1,
           digits: 'ar',
@@ -856,11 +1054,27 @@
         at: Date.now(),
       };
       const w = window.open('about:blank', '_blank');
-      const json = JSON.stringify(payload);
-      try { sessionStorage.setItem('wisaa_create_print_v1', json); } catch { /* ignore */ }
-      try { if (w && w.sessionStorage) w.sessionStorage.setItem('wisaa_create_print_v1', json); } catch { /* ignore */ }
-      if (w) w.location.href = '/wisaa/create/print';
-      else location.href = '/wisaa/create/print';
+      // The print tab consumes exactly one student job, never an inherited key.
+      const key = 'wisaa_create_print_v1';
+      try { localStorage.removeItem(key); } catch {}
+      try { sessionStorage.removeItem(key); } catch {}
+      let storage;
+      try {
+        if (w && (w.closed || w.location.href !== 'about:blank')) throw new Error();
+        const jobId = crypto.randomUUID();
+        const json = JSON.stringify({...payload, jobId, version: jobId, role: 'student'});
+        storage = w ? w.sessionStorage : sessionStorage;
+        storage.removeItem(key);
+        storage.setItem(key, json);
+        if (storage.getItem(key) !== json) throw new Error();
+        const url = '/wisaa/create/print#handoff=' + jobId;
+        if (w) w.location.href = url;
+        else location.href = url;
+      } catch {
+        try { if (storage) storage.removeItem(key); } catch {}
+        if (w) w.close();
+        setStatus(actionStatusEl, 'warn', 'تعذّر نقل ورقة الأسئلة الحالية. أبقِ الصفحة مفتوحة وتحقق من مساحة المتصفح ثم أعد المحاولة.');
+      }
     });
   }
 
@@ -889,14 +1103,20 @@
         if (Array.isArray(parsed)) handoffQuotas = parsed.slice(0, 30);
       } catch { /* ignore */ }
     }
+    const durRaw = sp.get('duration');
+    if (durRaw && durationEl) durationEl.value = durRaw.slice(0, 40);
+    const formsRaw = Number(sp.get('forms'));
+    if (formsEl && Number.isInteger(formsRaw) && formsRaw >= 1 && formsRaw <= 4) formsEl.value = String(formsRaw);
     if (fromBlueprint) {
       try {
         const st = JSON.parse(sessionStorage.getItem('wisaa_blueprint_handoff_v1') || 'null');
         if (st && Date.now() - Number(st.at) < 30 * 60 * 1000 && st.grade === gradeEl.value && st.subject === subjectEl.value) {
           if (!handoffQuotas.length && Array.isArray(st.quotas)) handoffQuotas = st.quotas.slice(0, 30);
           if (!handoffBloom && st.bloom) handoffBloom = st.bloom;
+          if (!formsRaw && st.forms && formsEl && Number(st.forms) >= 1 && Number(st.forms) <= 4) formsEl.value = String(Math.round(Number(st.forms)));
           if (st.school && schoolEl && !schoolEl.value) schoolEl.value = st.school;
           if (st.teacher && teacherEl && !teacherEl.value) teacherEl.value = st.teacher;
+          if (st.duration && durationEl && !durRaw) durationEl.value = String(st.duration).slice(0, 40);
         }
       } catch { /* ignore */ }
     }

@@ -1,0 +1,1053 @@
+{
+  "schemaVersion": "wisaa.v8.1447h.pack.v1",
+  "edition": "1447",
+  "rightsStatus": "original_authored_1447h",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "gradeId": "s3",
+  "gradeAr": "الثالث ثانوي",
+  "stage": "secondary",
+  "subject": "english",
+  "subjectAr": "اللغة الإنجليزية",
+  "reference": {
+    "id": "moe-1447-s3-english",
+    "titleAr": "Mega Goal 3 — Grade 12 (S3) English (فهرس الوحدات والدروس — نظام الفصلين ١٤٤٧هـ)",
+    "issuer": "دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)",
+    "edition": "1447",
+    "retrievedAt": "2026-12-23",
+    "rights": "authorised"
+  },
+  "semesters": {
+    "1": {
+      "unitId": "wsu-v8-s3-english-s1",
+      "unitAr": "Semester 1 (1447H): Inversion, Mixed Conditionals, Subjunctive & Academic Style",
+      "models": [
+        {
+          "id": "ws-s3-english-final-s1-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثالث ثانوي — الفصل الأول ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-s3-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Inversion, Mixed Conditionals, Subjunctive & Academic Style",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثالث ثانوي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-s3-english-final-s1-a-q1",
+              "q": "Choose the correct negative inversion structure: _____ experienced such a wonderful technological breakthrough in our research center.",
+              "o": [
+                "Have we never",
+                "Never we have",
+                "Never have we",
+                "We have never"
+              ],
+              "c": 2,
+              "e": "Negative inversion requires the auxiliary verb before the subject when starting with a negative adverbial like Never.",
+              "s": "Negative Inversion (Never have I, Not only did, Seldom does)",
+              "h": "Start with the auxiliary verb before the subject pronoun after Never.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Negative Inversion",
+              "outcomeAr": "Identify and apply negative inversion structures correctly.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l1",
+              "bloomRationaleAr": "تطبيق قاعدة التقديم والتأخير (Inversion) بعد الظروف السالبة في جملة إنجليزية متقدمة."
+            },
+            {
+              "id": "ws-s3-english-final-s1-a-q2",
+              "q": "Complete the mixed conditional sentence correctly: If Faisal had studied computer science last year, he _____ a software engineer today.",
+              "o": [
+                "would be",
+                "will be",
+                "would have been",
+                "is"
+              ],
+              "c": 0,
+              "e": "This mixed conditional connects a past condition (had studied) to a present result using would plus base verb.",
+              "s": "Mixed Conditionals Connecting Past Conditions to Present Results",
+              "h": "Look for the structure connecting past hypothesis to present consequence.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Mixed Conditionals",
+              "outcomeAr": "Construct mixed conditional sentences linking past conditions to present results.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l2",
+              "bloomRationaleAr": "تطبيق صيغة الجمل الشرطية المختلطة التي تربط ماضي بحاضر."
+            },
+            {
+              "id": "ws-s3-english-final-s1-a-q3",
+              "q": "Identify the correct cleft sentence for emphasis: _____ that Noura discovered the primary source for her history project.",
+              "o": [
+                "There was in the library",
+                "What was in the library",
+                "Where was it in the library",
+                "It was in the library"
+              ],
+              "c": 3,
+              "e": "The cleft structure It was X that is used to emphasize a specific adverbial element in the sentence.",
+              "s": "Cleft Sentences with It is...that and What...is for Emphasis",
+              "h": "Use It was followed by the focused phrase and the word that.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Cleft Sentences",
+              "outcomeAr": "Recognize and form cleft sentences with It is that for emphasis.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l1",
+              "bloomRationaleAr": "التعرف على تركيب الجمل الانشقاقية (Cleft sentences) لغرض التأكيد."
+            },
+            {
+              "id": "ws-s3-english-final-s1-a-q4",
+              "q": "Choose the correct subjunctive form for the official guideline: The committee insisted that every candidate _____ all documents before submission.",
+              "o": [
+                "submits",
+                "submit",
+                "submitted",
+                "submitting"
+              ],
+              "c": 1,
+              "e": "After verbs of demand or recommendation like insist, the subjunctive mood uses the base form of the verb.",
+              "s": "Subjunctive Mood and Formal Recommendations",
+              "h": "Use the bare infinitive or base form of the verb after demand verbs.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Subjunctive Mood",
+              "outcomeAr": "Apply the subjunctive mood in formal recommendations and demands.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l3",
+              "bloomRationaleAr": "تطبيق صيغة المضارع الشكي (Subjunctive) بعد أفعال الطلب والإلزام."
+            },
+            {
+              "id": "ws-s3-english-final-s1-a-q5",
+              "q": "Select the correct advanced passive structure: The ancient manuscript _____ written during the early Islamic golden age.",
+              "o": [
+                "has believed to be",
+                "is believing to be",
+                "believes to have been",
+                "is believed to have been"
+              ],
+              "c": 3,
+              "e": "Advanced passive constructions with reporting verbs use is believed to have been for past actions.",
+              "s": "Advanced Passive Structures (is believed to have been)",
+              "h": "Choose the passive infinitive phrase indicating past completion.",
+              "bloom": "apply",
+              "difficulty": "hard",
+              "lessonAr": "Advanced Passive Structures",
+              "outcomeAr": "Master advanced passive structures involving reporting verbs.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l4",
+              "bloomRationaleAr": "اختيار الهيكل المبني للمجهول المتقدم المناسب للسياق الزمني."
+            },
+            {
+              "id": "ws-s3-english-final-s1-a-q6",
+              "q": "Transform the clause into a nominalized academic phrase: 'Because engineers analyze data carefully' becomes _____.",
+              "o": [
+                "careful data analysis by engineers",
+                "carefully analyzing the data",
+                "engineering data carefully now",
+                "engineered data by specialists"
+              ],
+              "c": 0,
+              "e": "Nominalization converts verbs and adverbs into noun phrases to achieve a formal academic register.",
+              "s": "Nominalization and Formal Academic Register",
+              "h": "Change the verb analyze and adverb carefully into a noun and adjective combination.",
+              "bloom": "apply",
+              "difficulty": "hard",
+              "lessonAr": "Nominalization",
+              "outcomeAr": "Convert clausal expressions into nominalized academic phrases.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l2",
+              "bloomRationaleAr": "تحويل جملة فعلية إلى تعبير اسمي أكاديمي رسمي بدقة."
+            },
+            {
+              "id": "ws-s3-english-final-s1-a-q7",
+              "q": "Which word replaces the action “submit a report”? Omar had to submit a report, and he did _____ before noon.",
+              "o": [
+                "such",
+                "so",
+                "ones",
+                "either"
+              ],
+              "c": 1,
+              "e": "Did so stands for submitted a report. Ones is used for plural nouns, not actions.",
+              "s": "Ellipsis and Substitution to Avoid Repetition",
+              "h": "Choose a word that stands for a verb phrase.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Ellipsis and Substitution",
+              "outcomeAr": "Apply ellipsis and substitution correctly to avoid redundancy.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l3",
+              "bloomRationaleAr": "فهم وتطبيق أدوات الاستبدال لتجنب التكرار في الجمل الإنجليزية.",
+              "revision": 2,
+              "previousKeyHash": "270871ae14539b82e43f06366c4abcf48b5f32ac402170f71a22eb6921e629b8",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-s3-english-final-s1-a-q8",
+              "q": "Select the best cohesive device for the blank: Reem gathered extensive field data; _____, she wrote a comprehensive report.",
+              "o": [
+                "conversely",
+                "nevertheless",
+                "meanwhile",
+                "consequently"
+              ],
+              "c": 3,
+              "e": "Consequently indicates a logical result or transition from gathering data to writing a report.",
+              "s": "Cohesive Devices and Logical Paragraph Transitions",
+              "h": "Choose the transition word that shows a cause-and-effect relationship.",
+              "bloom": "understand",
+              "difficulty": "easy",
+              "lessonAr": "Cohesive Devices",
+              "outcomeAr": "Use cohesive devices and logical transitions between ideas.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l4",
+              "bloomRationaleAr": "اختيار اداة الربط المنطقية المناسبة للسياق النصي."
+            },
+            {
+              "id": "ws-s3-english-final-s1-a-q9",
+              "q": "Choose the vocabulary word that best fits the context: The university launched an ambitious _____ to foster cutting-edge scientific discoveries.",
+              "o": [
+                "distraction",
+                "obstacle",
+                "initiative",
+                "hindrance"
+              ],
+              "c": 2,
+              "e": "An initiative refers to a new plan or program designed to promote research and innovation.",
+              "s": "Academic Research Innovation and Leadership Vocabulary",
+              "h": "Look for a positive term denoting a new leadership program or project.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Academic Research Vocabulary",
+              "outcomeAr": "Demonstrate understanding of academic research and leadership terminology.",
+              "unitId": "wsu-v8-s3-english-s1-u1",
+              "unitAr": "Unit 1: Innovation and Research",
+              "lessonId": "wsl-v8-s3-english-s1-u1-l1",
+              "bloomRationaleAr": "استرجاع ومعرفة مفردات البحث العلمي والأكاديمي المناسبة للسياق."
+            },
+            {
+              "id": "ws-s3-english-final-s1-a-q10",
+              "q": "Read the statement: 'Although the initial prototype showed minor flaws, the research team remained optimistic about the final outcome.' What is the author's attitude?",
+              "o": [
+                "Hopeful and resilient",
+                "Pessimistic and doubtful",
+                "Indifferent and cold",
+                "Dismissive and critical"
+              ],
+              "c": 0,
+              "e": "Despite minor flaws, remaining optimistic reveals a hopeful and resilient attitude toward the project.",
+              "s": "Critical Reading Inference and Author Attitude",
+              "h": "Note the contrast between minor flaws and remaining optimistic.",
+              "bloom": "analyze",
+              "difficulty": "medium",
+              "lessonAr": "Critical Reading Inference",
+              "outcomeAr": "Infer author attitude and tone from complex academic statements.",
+              "unitId": "wsu-v8-s3-english-s1-u4",
+              "unitAr": "Unit 4: Critical Reading and Inference",
+              "lessonId": "wsl-v8-s3-english-s1-u4-l1",
+              "bloomRationaleAr": "تحليل النص واستنتاج موقف واتجاه الكاتب بدقة."
+            }
+          ]
+        },
+        {
+          "id": "ws-s3-english-final-s1-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثالث ثانوي — الفصل الأول ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-s3-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Inversion, Mixed Conditionals, Subjunctive & Academic Style",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثالث ثانوي (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-s3-english-final-s1-b-q1",
+              "q": "Choose the correct negative inversion structure: _____ witnessed such an extraordinary display of scientific innovation in our laboratory.",
+              "o": [
+                "Seldom have we",
+                "Seldom we have",
+                "Have we seldom",
+                "We have seldom"
+              ],
+              "c": 0,
+              "e": "Negative inversion places the auxiliary verb before the subject after negative frequency adverbs like Seldom.",
+              "s": "Negative Inversion (Never have I, Not only did, Seldom does)",
+              "h": "Invert the subject and auxiliary verb after the initial negative adverb Seldom.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Negative Inversion",
+              "outcomeAr": "Identify and apply negative inversion structures correctly.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l1",
+              "bloomRationaleAr": "تطبيق قاعدة التقديم والتأخير بعد ظرف نفي."
+            },
+            {
+              "id": "ws-s3-english-final-s1-b-q2",
+              "q": "Choose the mixed conditional with a present result. If Sara had accepted the scholarship last year, she _____ abroad now.",
+              "o": [
+                "studied",
+                "will study",
+                "would have studied",
+                "would be studying"
+              ],
+              "c": 3,
+              "e": "Had accepted describes an unreal past condition. Would be studying describes its imagined result in progress now.",
+              "s": "Mixed Conditionals Connecting Past Conditions to Present Results",
+              "h": "Which words mark the two different times?",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Mixed Conditionals",
+              "outcomeAr": "Construct mixed conditional sentences linking past conditions to present results.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l2",
+              "bloomRationaleAr": "اختيار نتيجة مستمرة في الحاضر لشرط مخالف للواقع في الماضي.",
+              "revision": 2,
+              "previousKeyHash": "e3385f7396383d505068603a9cb1f2f430b464974b9b2c1e5eec03495c02a8a3",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-s3-english-final-s1-b-q3",
+              "q": "Identify the correct cleft sentence for emphasis: _____ that Khalid found the missing laboratory equipment.",
+              "o": [
+                "What was in the drawer",
+                "It was in the drawer",
+                "Where was it in the drawer",
+                "There was in the drawer"
+              ],
+              "c": 1,
+              "e": "The cleft structure It was X that emphasizes the specific location where the object was found.",
+              "s": "Cleft Sentences with It is...that and What...is for Emphasis",
+              "h": "Use It was followed by the focused prepositional phrase and that.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Cleft Sentences",
+              "outcomeAr": "Recognize and form cleft sentences with It is that for emphasis.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l1",
+              "bloomRationaleAr": "تحديد صيغة الجملة الانشقاقية المناسبة لتأكيد المكان."
+            },
+            {
+              "id": "ws-s3-english-final-s1-b-q4",
+              "q": "Choose the formal subjunctive. The school recommends that each applicant _____ a reference.",
+              "o": [
+                "provides",
+                "providing",
+                "provided",
+                "provide"
+              ],
+              "c": 3,
+              "e": "In the mandative subjunctive, provide stays in its base form even after each applicant.",
+              "s": "Subjunctive Mood and Formal Recommendations",
+              "h": "Identify the base form of the main verb.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "Subjunctive Mood",
+              "outcomeAr": "Apply the subjunctive mood in formal recommendations and demands.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l3",
+              "bloomRationaleAr": "تطبيق صيغة الفعل المجرد في توصية رسمية.",
+              "revision": 2,
+              "previousKeyHash": "603dc2f42db81b8c8e9057a353bffd2e86e60a63da09808816e8b620b8067598",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-s3-english-final-s1-b-q5",
+              "q": "Select the correct advanced passive structure: The historical documents _____ discovered during the recent excavation.",
+              "o": [
+                "report to have been",
+                "are reporting to be",
+                "are reported to have been",
+                "have reported to be"
+              ],
+              "c": 2,
+              "e": "Advanced passive constructions utilize are reported to have been to describe past historical events.",
+              "s": "Advanced Passive Structures (is believed to have been)",
+              "h": "Choose the correct passive reporting construction for past events.",
+              "bloom": "apply",
+              "difficulty": "hard",
+              "lessonAr": "Advanced Passive Structures",
+              "outcomeAr": "Master advanced passive structures involving reporting verbs.",
+              "unitId": "wsu-v8-s3-english-s1-u2",
+              "unitAr": "Unit 2: Advanced Grammar and Style",
+              "lessonId": "wsl-v8-s3-english-s1-u2-l4",
+              "bloomRationaleAr": "اختيار صيغة المبني للمجهول المتقدم للأحداث التاريخية."
+            },
+            {
+              "id": "ws-s3-english-final-s1-b-q6",
+              "q": "Convert the verbal sentence into a formal nominalized structure: 'Researchers assessed the variable rigorously'",
+              "o": [
+                "Rigorous assessment of the variable by researchers",
+                "Researchers are rigorously assessing the variable now",
+                "To assess the variable rigorously by researchers",
+                "Assessing rigorously the variable by researchers"
+              ],
+              "c": 0,
+              "e": "Rigorous assessment of the variable by researchers correctly nominalizes the verb 'assessed' into 'assessment' and maintains academic tone.",
+              "s": "Nominalization and Formal Academic Register",
+              "h": "Nominalization turns action verbs into abstract nouns for formal registers.",
+              "bloom": "apply",
+              "difficulty": "hard",
+              "lessonAr": "Nominalization",
+              "outcomeAr": "تحويل الجمل الفعلية إلى عبارات اسمية أكاديمية رسمية",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l2",
+              "bloomRationaleAr": "تحويل جملة فعلية إلى تركيب اسمي أكاديمي رسمي."
+            },
+            {
+              "id": "ws-s3-english-final-s1-b-q7",
+              "q": "Choose the substitute for the repeated plural noun. I prefer the blue notebooks to the red _____.",
+              "o": [
+                "one",
+                "ones",
+                "it",
+                "them"
+              ],
+              "c": 1,
+              "e": "Ones replaces the plural countable noun notebooks after the adjective red.",
+              "s": "Ellipsis and Substitution to Avoid Repetition",
+              "h": "Check the number of the noun being replaced.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "Ellipsis and Substitution",
+              "outcomeAr": "Apply ellipsis and substitution correctly to avoid redundancy.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l3",
+              "bloomRationaleAr": "تمييز أداة التعويض المناسبة لاسم جمع بعد صفة.",
+              "revision": 2,
+              "previousKeyHash": "d40d286c2fc6ac430385279c5ae2daac92c08e161f4966488f5950b1014fd074",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-s3-english-final-s1-b-q8",
+              "q": "Select the best cohesive device for the blank: Omar analyzed the sample thoroughly; _____, he published his findings in a journal.",
+              "o": [
+                "meanwhile",
+                "nevertheless",
+                "subsequently",
+                "conversely"
+              ],
+              "c": 2,
+              "e": "Subsequently acts as a temporal and logical transition showing what happened next in sequence.",
+              "s": "Cohesive Devices and Logical Paragraph Transitions",
+              "h": "Choose the transition word indicating subsequent chronological action.",
+              "bloom": "understand",
+              "difficulty": "easy",
+              "lessonAr": "Cohesive Devices",
+              "outcomeAr": "Use cohesive devices and logical transitions between ideas.",
+              "unitId": "wsu-v8-s3-english-s1-u3",
+              "unitAr": "Unit 3: Academic Register and Cohesion",
+              "lessonId": "wsl-v8-s3-english-s1-u3-l4",
+              "bloomRationaleAr": "تحديد أداة الربط الزمنية والمنطقية المناسبة لتسلسل الأفكار."
+            },
+            {
+              "id": "ws-s3-english-final-s1-b-q9",
+              "q": "Choose the vocabulary word that best fits the context: The academy established a new _____ to support aspiring student researchers in STEM fields.",
+              "o": [
+                "fellowship",
+                "deterrent",
+                "obstacle",
+                "barrier"
+              ],
+              "c": 0,
+              "e": "A fellowship is an academic award or program designed to support researchers and scholars.",
+              "s": "Academic Research Innovation and Leadership Vocabulary",
+              "h": "Look for a term representing academic support and grant funding.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Academic Research Vocabulary",
+              "outcomeAr": "Demonstrate understanding of academic research and leadership terminology.",
+              "unitId": "wsu-v8-s3-english-s1-u1",
+              "unitAr": "Unit 1: Innovation and Research",
+              "lessonId": "wsl-v8-s3-english-s1-u1-l1",
+              "bloomRationaleAr": "استرجاع مفردات تخصصية أكاديمية لدعم الباحثين."
+            },
+            {
+              "id": "ws-s3-english-final-s1-b-q10",
+              "q": "Read the statement: 'Although the data collection process encountered unexpected delays, the lead investigator remained confident in the ultimate success.' What is the author's attitude?",
+              "o": [
+                "Indifferent and neutral",
+                "Frustrated and defeated",
+                "Determined and optimistic",
+                "Skeptical and critical"
+              ],
+              "c": 2,
+              "e": "Remaining confident despite unexpected delays demonstrates a determined and optimistic mindset.",
+              "s": "Critical Reading Inference and Author Attitude",
+              "h": "Focus on the reaction to unexpected delays in the statement.",
+              "bloom": "analyze",
+              "difficulty": "medium",
+              "lessonAr": "Critical Reading Inference",
+              "outcomeAr": "Infer author attitude and tone from complex academic statements.",
+              "unitId": "wsu-v8-s3-english-s1-u4",
+              "unitAr": "Unit 4: Critical Reading and Inference",
+              "lessonId": "wsl-v8-s3-english-s1-u4-l1",
+              "bloomRationaleAr": "تحليل استنتاجي لموقف الكاتب واتجاهه من خلال سياق النص."
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-s3-english-s1-u1",
+          "unitAr": "Unit 1: Innovation and Research",
+          "lessonIds": [
+            "wsl-v8-s3-english-s1-u1-l1"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s3-english-s1-u2",
+          "unitAr": "Unit 2: Advanced Grammar and Style",
+          "lessonIds": [
+            "wsl-v8-s3-english-s1-u2-l1",
+            "wsl-v8-s3-english-s1-u2-l2",
+            "wsl-v8-s3-english-s1-u2-l3",
+            "wsl-v8-s3-english-s1-u2-l4"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s3-english-s1-u3",
+          "unitAr": "Unit 3: Academic Register and Cohesion",
+          "lessonIds": [
+            "wsl-v8-s3-english-s1-u3-l1",
+            "wsl-v8-s3-english-s1-u3-l2",
+            "wsl-v8-s3-english-s1-u3-l3",
+            "wsl-v8-s3-english-s1-u3-l4"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s3-english-s1-u4",
+          "unitAr": "Unit 4: Critical Reading and Inference",
+          "lessonIds": [
+            "wsl-v8-s3-english-s1-u4-l1"
+          ]
+        }
+      ]
+    },
+    "2": {
+      "unitId": "wsu-v8-s3-english-s2",
+      "unitAr": "Semester 2 (1447H): Discourse Cohesion, Hedging, Rhetoric & Critical Reading",
+      "models": [
+        {
+          "id": "ws-s3-english-final-s2-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثالث ثانوي — الفصل الثاني ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-s3-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Discourse Cohesion, Hedging, Rhetoric & Critical Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثالث ثانوي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-s3-english-final-s2-a-q1",
+              "q": "Faisal _____ submit his research paper by Thursday, but his laptop battery died unexpectedly.",
+              "o": [
+                "has gone to",
+                "was going to",
+                "will go to",
+                "is going to"
+              ],
+              "c": 1,
+              "e": "The past intention or unfulfilled plan in the past is correctly expressed using the phrase was going to.",
+              "s": "Future in the Past (was going to, would have)",
+              "h": "Think about an intention in the past that was interrupted.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Future in the Past",
+              "outcomeAr": "Identify future in the past structures accurately.",
+              "unitId": "wsu-v8-s3-english-s2-u1",
+              "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+              "lessonId": "wsl-v8-s3-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة الأزمنة في الماضي للتعبير عن خطط غير مكتملة — مستوى متوسط"
+            },
+            {
+              "id": "ws-s3-english-final-s2-a-q2",
+              "q": "_____ the laboratory procedures carefully, the students finished the experiment ahead of schedule.",
+              "o": [
+                "Having followed",
+                "Have followed",
+                "Followed by",
+                "To following"
+              ],
+              "c": 0,
+              "e": "A complex participle clause using the perfect participle Having followed correctly shows an action completed before the main clause.",
+              "s": "Complex Participle and Prepositional Clauses",
+              "h": "Use a past participle form showing prior completion.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Complex Participle and Prepositional Clauses",
+              "outcomeAr": "Recognize complex participle clauses in sentences.",
+              "unitId": "wsu-v8-s3-english-s2-u1",
+              "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+              "lessonId": "wsl-v8-s3-english-s2-u1-l2",
+              "bloomRationaleAr": "تطبيق بناء جملة اسم المفعول أو اسم الفاعل المتقدم — مستوى متوسط"
+            },
+            {
+              "id": "ws-s3-english-final-s2-a-q3",
+              "q": "Early laboratory tests _____ demonstrate a measurable reduction in friction when this specific alloy is applied.",
+              "o": [
+                "never",
+                "always",
+                "tend to",
+                "shall"
+              ],
+              "c": 2,
+              "e": "Tend to is the correct hedging phrase for cautious academic claims.",
+              "s": "Hedging and Modality in Academic Claims (tend to, arguably)",
+              "h": "Choose the expression that avoids making an absolute claim.",
+              "bloom": "understand",
+              "difficulty": "easy",
+              "lessonAr": "Hedging and Modality",
+              "outcomeAr": "تحديد لغة التحفظ",
+              "unitId": "wsu-v8-s3-english-s2-u2",
+              "unitAr": "الوحدة الثانية: Hedging, Rhetoric, and Academic Claims",
+              "lessonId": "wsl-v8-s3-english-s2-u2-l1",
+              "bloomRationaleAr": "فهم واستخدام أدوات التحوط الأكاديمي المناسبة — مستوى سهل"
+            },
+            {
+              "id": "ws-s3-english-final-s2-a-q4",
+              "q": "_____ challenging the project specifications were, the engineering team delivered exceptional results.",
+              "o": [
+                "However",
+                "Whatever",
+                "Albeit",
+                "Whereas"
+              ],
+              "c": 0,
+              "e": "However is followed directly by an adjective or adverb to form a concessive clause meaning no matter how.",
+              "s": "Concessive Clauses with Whatever, However, Albeit",
+              "h": "Look for the concessive word that precedes an adjective directly.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Concessive Clauses with Whatever, However, Albeit",
+              "outcomeAr": "Distinguish among concessive clause markers.",
+              "unitId": "wsu-v8-s3-english-s2-u2",
+              "unitAr": "الوحدة الثانية: Hedging, Rhetoric, and Academic Claims",
+              "lessonId": "wsl-v8-s3-english-s2-u2-l2",
+              "bloomRationaleAr": "تطبيق أداة الربط المناسبة للظروف المعارضة مع الصفات — مستوى متوسط"
+            },
+            {
+              "id": "ws-s3-english-final-s2-a-q5",
+              "q": "To maintain strong writing, a researcher must ensure parallel structure and avoid _____ modifiers.",
+              "o": [
+                "dangle",
+                "danglingly",
+                "dangling",
+                "dangled"
+              ],
+              "c": 2,
+              "e": "The adjective dangling correctly modifies the noun modifiers to describe a common grammatical error.",
+              "s": "Parallel Structure and Avoiding Dangling Modifiers",
+              "h": "Choose the participial adjective that describes improperly attached modifiers.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Parallel Structure and Avoiding Dangling Modifiers",
+              "outcomeAr": "Identify parallel structure and dangling modifiers.",
+              "unitId": "wsu-v8-s3-english-s2-u1",
+              "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+              "lessonId": "wsl-v8-s3-english-s2-u1-l3",
+              "bloomRationaleAr": "تطبيق القواعد النحوية لتجنب التعديلات المعلقة — مستوى متوسط"
+            },
+            {
+              "id": "ws-s3-english-final-s2-a-q6",
+              "q": "During the conference, Noura had to _____ with several unexpected technical difficulties.",
+              "o": [
+                "meet",
+                "deal",
+                "face",
+                "cope"
+              ],
+              "c": 3,
+              "e": "The phrasal collocation cope with means to handle or manage a difficult situation successfully.",
+              "s": "Idiomatic Collocations and Phrasal Verbs in Context",
+              "h": "Choose the verb that collocates with the preposition with.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Idiomatic Collocations and Phrasal Verbs in Context",
+              "outcomeAr": "Apply appropriate idiomatic collocations in context.",
+              "unitId": "wsu-v8-s3-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: Corporate Sustainability and Vocabulary",
+              "lessonId": "wsl-v8-s3-english-s2-u4-l1",
+              "bloomRationaleAr": "استرجاع المصطلحات الإنجليزية المترافقة في السياق — مستوى سهل"
+            },
+            {
+              "id": "ws-s3-english-final-s2-a-q7",
+              "q": "Read the statement: 'Solar energy adoption grew by forty percent in Riyadh this year.' This is best classified as _____.",
+              "o": [
+                "a personal opinion",
+                "a verifiable fact",
+                "an emotional bias",
+                "a weak assumption"
+              ],
+              "c": 1,
+              "e": "Stating statistical growth percentages that can be checked corresponds directly to a verifiable fact.",
+              "s": "Distinguishing Fact, Assumption, and Bias in Short Texts",
+              "h": "Determine if the statement contains measurable statistical data.",
+              "bloom": "analyze",
+              "difficulty": "medium",
+              "lessonAr": "Distinguishing Fact, Assumption, and Bias in Short Texts",
+              "outcomeAr": "Differentiate between facts, assumptions, and bias.",
+              "unitId": "wsu-v8-s3-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+              "lessonId": "wsl-v8-s3-english-s2-u3-l1",
+              "bloomRationaleAr": "تحليل النص للتمييز بين الحقائق والافتراضات — مستوى متوسط"
+            },
+            {
+              "id": "ws-s3-english-final-s2-a-q8",
+              "q": "When condensing a lengthy research paper on economic policy, an author must _____.",
+              "o": [
+                "capture core ideas clearly",
+                "copy every phrase precisely",
+                "include minor background notes",
+                "list all original data points"
+              ],
+              "c": 0,
+              "e": "Effective summarization requires capturing the main ideas concisely rather than copying text.",
+              "s": "Summarizing and Paraphrasing Key Arguments Accurately",
+              "h": "Focus on the primary goal of summary writing.",
+              "bloom": "understand",
+              "difficulty": "easy",
+              "lessonAr": "تلخيص وإعادة صياغة الحجج الرئيسية",
+              "outcomeAr": "مهارات التلخيص الأكاديمي",
+              "unitId": "wsu-v8-s3-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+              "lessonId": "wsl-v8-s3-english-s2-u3-l2",
+              "bloomRationaleAr": "فهم معايير التلخيص الأكاديمي السليم — مستوى سهل"
+            },
+            {
+              "id": "ws-s3-english-final-s2-a-q9",
+              "q": "Corporate sustainability reports often emphasize ethical supply chain practices and _____ responsibility.",
+              "o": [
+                "environmentally",
+                "environment",
+                "environmental",
+                "environmentalism"
+              ],
+              "c": 2,
+              "e": "The adjective environmental correctly modifies the noun responsibility in this corporate governance context.",
+              "s": "Global Economy Sustainability and Ethics Vocabulary",
+              "h": "Select the adjective form that modifies responsibility.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Global Economy Sustainability and Ethics Vocabulary",
+              "outcomeAr": "Analyze vocabulary related to sustainability and ethics.",
+              "unitId": "wsu-v8-s3-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: Corporate Sustainability and Vocabulary",
+              "lessonId": "wsl-v8-s3-english-s2-u4-l2",
+              "bloomRationaleAr": "استرجاع المفردات المرتبطة بالاستدامة والاقتصاد — مستوى سهل"
+            },
+            {
+              "id": "ws-s3-english-final-s2-a-q10",
+              "q": "Analyze this claim: 'Three out of five office employees prefer remote work; therefore, the entire workforce desires remote setups.' This reasoning is flawed because it relies on _____.",
+              "o": [
+                "a proven certainty",
+                "an irrelevant distraction",
+                "a false moral dilemma",
+                "a hasty generalization"
+              ],
+              "c": 3,
+              "e": "Extrapolating total workforce preferences from a partial sample constitutes a hasty generalization.",
+              "s": "Evaluating Evidence Strength in a Short Argument",
+              "h": "Consider whether the sample size supports the sweeping conclusion.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "تقييم قوة الأدلة في الحجج القصيرة",
+              "outcomeAr": "تحليل المغالطات والأدلة",
+              "unitId": "wsu-v8-s3-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+              "lessonId": "wsl-v8-s3-english-s2-u3-l3",
+              "bloomRationaleAr": "تحليل المغالطات المنطقية وتقييم قوة الاستدلال — مستوى صعب"
+            }
+          ]
+        },
+        {
+          "id": "ws-s3-english-final-s2-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثالث ثانوي — الفصل الثاني ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-s3-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Discourse Cohesion, Hedging, Rhetoric & Critical Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثالث ثانوي (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-s3-english-final-s2-b-q1",
+              "q": "Omar _____ traveled to Dammam for the seminar, but his flight was canceled due to weather.",
+              "o": [
+                "is having to",
+                "will have",
+                "has had to",
+                "would have"
+              ],
+              "c": 3,
+              "e": "The unfulfilled past plan is communicated using \"would have\" followed by the past participle \"traveled\".",
+              "s": "Future in the Past (was going to, would have)",
+              "h": "Select the modal structure indicating an unrealized action in the past.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Future in the Past",
+              "outcomeAr": "Identify future in the past structures accurately.",
+              "revision": 2,
+              "previousKeyHash": "ff78786287d2eb786a311cec8b75fb508c6be2f376943b9d5d273819fb41f4d4",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true,
+              "unitId": "wsu-v8-s3-english-s2-u1",
+              "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+              "lessonId": "wsl-v8-s3-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق الأزمنة المستقبلية في الماضي بدقة — مستوى متوسط"
+            },
+            {
+              "id": "ws-s3-english-final-s2-b-q2",
+              "q": "_____ the financial report thoroughly, the director approved the new budget allocation.",
+              "o": [
+                "Have reviewed",
+                "Having reviewed",
+                "Reviewing by",
+                "To review"
+              ],
+              "c": 1,
+              "e": "The participial clause beginning with Having reviewed denotes prior completed action before the main clause.",
+              "s": "Complex Participle and Prepositional Clauses",
+              "h": "Choose the perfect participle indicating completed prior action.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Complex Participle and Prepositional Clauses",
+              "outcomeAr": "Recognize complex participle clauses in sentences.",
+              "unitId": "wsu-v8-s3-english-s2-u1",
+              "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+              "lessonId": "wsl-v8-s3-english-s2-u1-l2",
+              "bloomRationaleAr": "تطبيق الجمل الموصولة واسم الفاعل المتقدم — مستوى متوسط"
+            },
+            {
+              "id": "ws-s3-english-final-s2-b-q3",
+              "q": "Global climate patterns _____ shift unexpectedly due to complex atmospheric interactions.",
+              "o": [
+                "arguably",
+                "definitely",
+                "certainly",
+                "will"
+              ],
+              "c": 0,
+              "e": "The term 'arguably' introduces a measured epistemic stance suitable for academic claims.",
+              "s": "Hedging and Modality in Academic Claims (tend to, arguably)",
+              "h": "Identify the adverb used for cautious academic hedging.",
+              "bloom": "understand",
+              "difficulty": "easy",
+              "lessonAr": "التحوط والنمطية في الادعاءات الأكاديمية",
+              "outcomeAr": "تطبيق أدوات التحوط بفاعلية",
+              "unitId": "wsu-v8-s3-english-s2-u2",
+              "unitAr": "الوحدة الثانية: Hedging, Rhetoric, and Academic Claims",
+              "lessonId": "wsl-v8-s3-english-s2-u2-l3",
+              "bloomRationaleAr": "فهم استخدام ظروف التحوط الأكاديمي — مستوى سهل"
+            },
+            {
+              "id": "ws-s3-english-final-s2-b-q4",
+              "q": "_____ difficult the market conditions became, the entrepreneurs kept their business expanding.",
+              "o": [
+                "Although",
+                "Whatever",
+                "However",
+                "Albeit"
+              ],
+              "c": 2,
+              "e": "However modifies the adjective difficult to construct a valid concessive clause.",
+              "s": "Concessive Clauses with Whatever, However, Albeit",
+              "h": "Identify the word that pairs with an adjective to show concession.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Concessive Clauses with Whatever, However, Albeit",
+              "outcomeAr": "Distinguish among concessive clause markers.",
+              "unitId": "wsu-v8-s3-english-s2-u2",
+              "unitAr": "الوحدة الثانية: Hedging, Rhetoric, and Academic Claims",
+              "lessonId": "wsl-v8-s3-english-s2-u2-l2",
+              "bloomRationaleAr": "تطبيق أدوات التباين والاعتراض بشكل صحيح — مستوى متوسط"
+            },
+            {
+              "id": "ws-s3-english-final-s2-b-q5",
+              "q": "Careless writers often create confusion by placing phrases where they act as _____ modifiers.",
+              "o": [
+                "misplacing",
+                "misplacement",
+                "misplace",
+                "misplaced"
+              ],
+              "c": 3,
+              "e": "The participial adjective misplaced correctly describes poorly positioned modifiers in sentence construction.",
+              "s": "Parallel Structure and Avoiding Dangling Modifiers",
+              "h": "Choose the adjective describing wrongly positioned modifiers.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "Parallel Structure and Avoiding Dangling Modifiers",
+              "outcomeAr": "Identify parallel structure and dangling modifiers.",
+              "unitId": "wsu-v8-s3-english-s2-u1",
+              "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+              "lessonId": "wsl-v8-s3-english-s2-u1-l3",
+              "bloomRationaleAr": "تطبيق قواعد النحو لتجنب التعديلات الخاطئة — مستوى متوسط"
+            },
+            {
+              "id": "ws-s3-english-final-s2-b-q6",
+              "q": "During the negotiation, Sara managed to _____ off a major misunderstanding with the partners.",
+              "o": [
+                "hold",
+                "keep",
+                "ward",
+                "take"
+              ],
+              "c": 2,
+              "e": "The phrasal verb ward off means to successfully prevent or avert an undesirable event.",
+              "s": "Idiomatic Collocations and Phrasal Verbs in Context",
+              "h": "Select the verb that pairs with off to mean deflect danger.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Idiomatic Collocations and Phrasal Verbs in Context",
+              "outcomeAr": "Apply appropriate idiomatic collocations in context.",
+              "unitId": "wsu-v8-s3-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: Corporate Sustainability and Vocabulary",
+              "lessonId": "wsl-v8-s3-english-s2-u4-l1",
+              "bloomRationaleAr": "استرجاع معاني الأفعال المركبة والمصطلحات — مستوى سهل"
+            },
+            {
+              "id": "ws-s3-english-final-s2-b-q7",
+              "q": "Read the statement: 'Electric cars are definitely the most enjoyable vehicles anyone could ever purchase.' This is best classified as _____.",
+              "o": [
+                "an objective fact",
+                "a subjective opinion",
+                "a verified statistic",
+                "a documented measurement"
+              ],
+              "c": 1,
+              "e": "Words like enjoyable and definitely reflect personal preference rather than verifiable measurements, making it an opinion.",
+              "s": "Distinguishing Fact, Assumption, and Bias in Short Texts",
+              "h": "Check if the statement expresses personal feelings rather than hard data.",
+              "bloom": "analyze",
+              "difficulty": "medium",
+              "lessonAr": "Distinguishing Fact, Assumption, and Bias in Short Texts",
+              "outcomeAr": "Differentiate between facts, assumptions, and bias.",
+              "unitId": "wsu-v8-s3-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+              "lessonId": "wsl-v8-s3-english-s2-u3-l1",
+              "bloomRationaleAr": "تحليل النصوص للتمييز بين الآراء والحقائق — مستوى متوسط"
+            },
+            {
+              "id": "ws-s3-english-final-s2-b-q8",
+              "q": "When summarizing a complex research paper on global trade, the student should _____.",
+              "o": [
+                "rewrite the article by inserting fictional examples and personal stories",
+                "include every single detailed paragraph from the introduction to conclusion",
+                "extract the main findings concisely without adding personal commentary",
+                "focus only on minor footnotes while ignoring the primary thesis"
+              ],
+              "c": 2,
+              "e": "A proper academic summary captures core findings concisely without introducing outside personal biases.",
+              "s": "Summarizing and Paraphrasing Key Arguments Accurately",
+              "h": "Select the option focusing on core findings without extra fluff.",
+              "bloom": "understand",
+              "difficulty": "easy",
+              "lessonAr": "Summarizing and Paraphrasing Key Arguments Accurately",
+              "outcomeAr": "Summarize and paraphrase key arguments accurately.",
+              "unitId": "wsu-v8-s3-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+              "lessonId": "wsl-v8-s3-english-s2-u3-l4",
+              "bloomRationaleAr": "فهم استراتيجيات التلخيص الأكاديمي الموضوعي — مستوى سهل"
+            },
+            {
+              "id": "ws-s3-english-final-s2-b-q9",
+              "q": "Modern corporate governance requires strict adherence to transparency, accountability, and _____ standards.",
+              "o": [
+                "ethical",
+                "ethics",
+                "ethically",
+                "ethic"
+              ],
+              "c": 0,
+              "e": "The adjective ethical correctly modifies the noun standards within a business ethics context.",
+              "s": "Global Economy Sustainability and Ethics Vocabulary",
+              "h": "Choose the adjective form that modifies standards.",
+              "bloom": "remember",
+              "difficulty": "easy",
+              "lessonAr": "Global Economy Sustainability and Ethics Vocabulary",
+              "outcomeAr": "Analyze vocabulary related to sustainability and ethics.",
+              "unitId": "wsu-v8-s3-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: Corporate Sustainability and Vocabulary",
+              "lessonId": "wsl-v8-s3-english-s2-u4-l2",
+              "bloomRationaleAr": "استرجاع مفردات الحوكمة والأخلاقيات المهنية — مستوى سهل"
+            },
+            {
+              "id": "ws-s3-english-final-s2-b-q10",
+              "q": "Analyze this argument: 'Our local factory reduced paper waste by ten percent; therefore, our corporation is completely eco-friendly across all global operations.' The evidence is weak because _____.",
+              "o": [
+                "the ten percent figure is mathematically impossible to verify in any industry",
+                "a minor localized reduction does not support a sweeping claim about global operations",
+                "paper waste is entirely unrelated to modern corporate environmental standards",
+                "the argument relies on historical data from fifty years ago"
+              ],
+              "c": 1,
+              "e": "The claim overgeneralizes from a small localized paper reduction to broad global operations.",
+              "s": "Evaluating Evidence Strength in a Short Argument",
+              "h": "Look at the discrepancy between a small local action and a massive global claim.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "Evaluating Evidence Strength in a Short Argument",
+              "outcomeAr": "Evaluate the strength of evidence in short arguments.",
+              "unitId": "wsu-v8-s3-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+              "lessonId": "wsl-v8-s3-english-s2-u3-l5",
+              "bloomRationaleAr": "تحليل قوة الأدلة النقدية واكتشاف التعميمات المتسرعة — مستوى صعب"
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-s3-english-s2-u1",
+          "unitAr": "الوحدة الأولى: Discourse Cohesion and Future Forms",
+          "lessonIds": [
+            "wsl-v8-s3-english-s2-u1-l1",
+            "wsl-v8-s3-english-s2-u1-l2",
+            "wsl-v8-s3-english-s2-u1-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s3-english-s2-u2",
+          "unitAr": "الوحدة الثانية: Hedging, Rhetoric, and Academic Claims",
+          "lessonIds": [
+            "wsl-v8-s3-english-s2-u2-l1",
+            "wsl-v8-s3-english-s2-u2-l2",
+            "wsl-v8-s3-english-s2-u2-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s3-english-s2-u3",
+          "unitAr": "الوحدة الثالثة: Critical Reading, Fact, and Argumentation",
+          "lessonIds": [
+            "wsl-v8-s3-english-s2-u3-l1",
+            "wsl-v8-s3-english-s2-u3-l2",
+            "wsl-v8-s3-english-s2-u3-l3",
+            "wsl-v8-s3-english-s2-u3-l4",
+            "wsl-v8-s3-english-s2-u3-l5"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-s3-english-s2-u4",
+          "unitAr": "الوحدة الرابعة: Corporate Sustainability and Vocabulary",
+          "lessonIds": [
+            "wsl-v8-s3-english-s2-u4-l1",
+            "wsl-v8-s3-english-s2-u4-l2"
+          ]
+        }
+      ]
+    }
+  }
+}

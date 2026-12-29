@@ -1,0 +1,1066 @@
+{
+  "schemaVersion": "wisaa.v8.1447h.pack.v1",
+  "edition": "1447",
+  "rightsStatus": "original_authored_1447h",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "gradeId": "m2",
+  "gradeAr": "الثاني متوسط",
+  "stage": "middle",
+  "subject": "english",
+  "subjectAr": "اللغة الإنجليزية",
+  "reference": {
+    "id": "moe-1447-m2-english",
+    "titleAr": "Super Goal 2 — Grade 8 (M2) English (فهرس الوحدات والدروس — نظام الفصلين ١٤٤٧هـ)",
+    "issuer": "دليل الخطط الدراسية المطورة — المنهج السعودي (١٤٤٧هـ)",
+    "edition": "1447",
+    "retrievedAt": "2026-12-23",
+    "rights": "authorised"
+  },
+  "semesters": {
+    "1": {
+      "unitId": "wsu-v8-m2-english-s1",
+      "unitAr": "Semester 1 (1447H): Past Simple, Used to, Comparatives, Modals & Future",
+      "models": [
+        {
+          "id": "ws-m2-english-final-s1-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني متوسط — الفصل الأول ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-m2-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Past Simple, Used to, Comparatives, Modals & Future",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني متوسط (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-m2-english-final-s1-a-q1",
+              "q": "While Faisal _____ his homework, the telephone suddenly rang loudly.",
+              "o": [
+                "did do",
+                "was doing",
+                "is doing",
+                "has done"
+              ],
+              "c": 1,
+              "e": "We use the past continuous (was/were + verb-ing) for an action in progress interrupted by a past simple action.",
+              "s": "Past Simple vs Past Continuous Narratives",
+              "h": "Think about an ongoing action interrupted in the past.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "الماضي المستمر مقابل الماضي البسيط",
+              "outcomeAr": "Identify correct past continuous structures in narrative contexts.",
+              "unitId": "wsu-v8-m2-english-s1-u2",
+              "unitAr": "الوحدة الثانية: كيف كان الأمر؟",
+              "lessonId": "wsl-v8-m2-english-s1-u2-l1",
+              "bloomRationaleAr": "تطبيق قاعدة الربط بين زمنين (الماضي المستمر والبسيط) باستخدام While — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q2",
+              "q": "Noura _____ live in a small village, but now she lives in a modern apartment in Riyadh.",
+              "o": [
+                "uses to",
+                "use to",
+                "is used",
+                "used to"
+              ],
+              "c": 3,
+              "e": "Affirmative past habits require the auxiliary phrase used to followed by the base verb.",
+              "s": "Used to and Did not use to for Past Habits",
+              "h": "Recall the structure for describing past habits that no longer happen.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "الاعتياد على فعل شيء في الماضي",
+              "outcomeAr": "Recognize the correct affirmative form of used to.",
+              "unitId": "wsu-v8-m2-english-s1-u2",
+              "unitAr": "الوحدة الثانية: كيف كان الأمر؟",
+              "lessonId": "wsl-v8-m2-english-s1-u2-l2",
+              "bloomRationaleAr": "تطبيق صيغة used to للتعبير عن عادات ماضية منتهية — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q3",
+              "q": "Mount Al-Lawz is _____ mountain peak in the northern region of Saudi Arabia.",
+              "o": [
+                "higher than",
+                "the highest",
+                "as high as",
+                "high enough"
+              ],
+              "c": 1,
+              "e": "When comparing one item to a whole group, we use the superlative adjective form with the definite article the.",
+              "s": "Comparative and Superlative Adjectives and as...as",
+              "h": "Look for the superlative form indicating the extreme degree among all peaks.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "صيغ التفضيل",
+              "outcomeAr": "Compare items using superlative adjectives correctly.",
+              "unitId": "wsu-v8-m2-english-s1-u5",
+              "unitAr": "الوحدة الخامسة: ما هو شكله؟",
+              "lessonId": "wsl-v8-m2-english-s1-u5-l1",
+              "bloomRationaleAr": "استخدام صيغة التفضيل العليا (the highest) للمقارنة بين واحد ومجموعة — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q4",
+              "q": "They _____ the new business contract with the international partners this Thursday afternoon.",
+              "o": [
+                "are signing",
+                "was signing",
+                "have signed",
+                "were signed"
+              ],
+              "c": 0,
+              "e": "We use the present continuous \"are signing\" with a plural subject to express a fixed future arrangement.",
+              "s": "Future with going to and Present Continuous for Arrangements",
+              "h": "Look for the present continuous form that matches the plural subject and fits the contract action.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "المضارع المستمر للمستقبل",
+              "outcomeAr": "تحديد واستخدام المضارع المستمر للتعبير عن الترتيبات المستقبلية بدقة",
+              "revision": 2,
+              "previousKeyHash": "f9326d3e6de63af91cbc89a77f323dca5b399fd30d97410d9e45db7209982966",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true,
+              "unitId": "wsu-v8-m2-english-s1-u1",
+              "unitAr": "الوحدة الأولى: هل تتذكر؟",
+              "lessonId": "wsl-v8-m2-english-s1-u1-l1",
+              "bloomRationaleAr": "اختيار الفعل المناسب سياقياً للتعبير عن ترتيبات مستقبلية مؤكدة — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q5",
+              "q": "A library rule requires a card for every loan. Which word states this requirement? Readers _____ show a card to borrow a book.",
+              "o": [
+                "could",
+                "might",
+                "must",
+                "would"
+              ],
+              "c": 2,
+              "e": "Must makes showing a card a requirement.",
+              "s": "Modal Verbs must have to should ought to",
+              "h": "Which modal conveys obligation?",
+              "bloom": "understand",
+              "difficulty": "easy",
+              "lessonAr": "أفعال الإلزام (Must)",
+              "outcomeAr": "Select appropriate modal verbs for rules and laws.",
+              "unitId": "wsu-v8-m2-english-s1-u4",
+              "unitAr": "الوحدة الرابعة: ماذا عليك أن تفعل؟",
+              "lessonId": "wsl-v8-m2-english-s1-u4-l1",
+              "bloomRationaleAr": "تحديد الفعل الملائم لتعليمات استعارة الكتب.",
+              "revision": 2,
+              "previousKeyHash": "77a78a22b5d87a64beb11602146613dbb6f5777b1ceefababe23e86ed6d2f893",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q6",
+              "q": "There are _____ visitors in the national museum today because of the holiday weekend.",
+              "o": [
+                "many",
+                "much",
+                "little",
+                "any"
+              ],
+              "c": 0,
+              "e": "Visitors is a plural countable noun, so we use many instead of much.",
+              "s": "Countable Uncountable with much many a few a little",
+              "h": "Check if the noun is countable and takes many or much.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "الأسماء المعدودة وغير المعدودة",
+              "outcomeAr": "Apply quantifiers correctly to plural countable nouns.",
+              "unitId": "wsu-v8-m2-english-s1-u5",
+              "unitAr": "الوحدة الخامسة: ما هو شكله؟",
+              "lessonId": "wsl-v8-m2-english-s1-u5-l2",
+              "bloomRationaleAr": "تطبيق قاعدة محددات الكمية مع الأسماء المعدودة الجمع — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q7",
+              "q": "Reem designed the entire science project banner all by _____ without any outside help.",
+              "o": [
+                "himself",
+                "herself",
+                "itself",
+                "yourself"
+              ],
+              "c": 1,
+              "e": "The subject Reem is feminine singular, so the corresponding reflexive pronoun is herself.",
+              "s": "Reflexive Pronouns myself himself themselves",
+              "h": "Match the reflexive pronoun to the female subject Reem.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "الضمائر الانعكاسية",
+              "outcomeAr": "Use reflexive pronouns matching the subject correctly.",
+              "unitId": "wsu-v8-m2-english-s1-u3",
+              "unitAr": "الوحدة الثالثة: ماذا فعلت؟",
+              "lessonId": "wsl-v8-m2-english-s1-u3-l1",
+              "bloomRationaleAr": "اختيار الضمير الانعكاسي المناسب للفاعل المؤنث المفرد — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q8",
+              "q": "Everyone in the classroom _____ ready for the final English grammar examination.",
+              "o": [
+                "is",
+                "are",
+                "were",
+                "have"
+              ],
+              "c": 0,
+              "e": "Indefinite pronouns like everyone, someone, and no one take a singular verb form.",
+              "s": "Pronouns everyone someone no one anything",
+              "h": "Remember that everyone is grammatically singular.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "الضمائر غير المحددة",
+              "outcomeAr": "Determine correct verb agreement with indefinite pronouns.",
+              "unitId": "wsu-v8-m2-english-s1-u4",
+              "unitAr": "الوحدة الرابعة: ماذا عليك أن تفعل؟",
+              "lessonId": "wsl-v8-m2-english-s1-u4-l2",
+              "bloomRationaleAr": "فهم أن الضمائر غير المحددة تعامل معاملة المفرد في توافق الفعل — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q9",
+              "q": "A skilled computer engineer must constantly update their knowledge to keep pace with rapid digital _____.",
+              "o": [
+                "navigation",
+                "agriculture",
+                "innovation",
+                "architecture"
+              ],
+              "c": 2,
+              "e": "Innovation refers to new methods, ideas, or products, which fits the context of technology updates.",
+              "s": "Jobs Travel Technology and Lifestyle Vocabulary",
+              "h": "Analyze the technical context involving computers and modern digital advancements.",
+              "bloom": "remember",
+              "difficulty": "medium",
+              "lessonAr": "مفردات التقنية ونمط الحياة",
+              "outcomeAr": "Analyze advanced vocabulary in technological contexts.",
+              "unitId": "wsu-v8-m2-english-s1-u1",
+              "unitAr": "الوحدة الأولى: هل تتذكر؟",
+              "lessonId": "wsl-v8-m2-english-s1-u1-l2",
+              "bloomRationaleAr": "استرجاع المفردة الصحيحة (innovation) التي تناسب سياق التحديث التقني — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s1-a-q10",
+              "q": "Read the short statement: 'Tariq bought a new laptop online last night to help him complete his research paper.' What can we conclude about Tariq?",
+              "o": [
+                "He borrowed a dictionary from the public library.",
+                "He traveled to a local store early this morning.",
+                "He sold his old smartphone to a bookstore owner.",
+                "He purchased a computer tool for academic work."
+              ],
+              "c": 3,
+              "e": "The text states he bought a new laptop online to help with his research paper, which means he acquired a computer tool for academic tasks.",
+              "s": "Short Functional Reading Comprehension",
+              "h": "Analyze the text details about Tariq buying a laptop for his research.",
+              "bloom": "analyze",
+              "difficulty": "medium",
+              "lessonAr": "فهم المقروء الوظيفي",
+              "outcomeAr": "Extract logical conclusions from short informative texts.",
+              "unitId": "wsu-v8-m2-english-s1-u3",
+              "unitAr": "الوحدة الثالثة: ماذا فعلت؟",
+              "lessonId": "wsl-v8-m2-english-s1-u3-l2",
+              "bloomRationaleAr": "تحليل النص القصير لاستنتاج المعنى المرادف للعملية المذكورة — مستوى متوسط"
+            }
+          ]
+        },
+        {
+          "id": "ws-m2-english-final-s1-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني متوسط — الفصل الأول ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-m2-english-final-s1",
+          "durationMin": 45,
+          "lessonAr": "Semester 1 (1447H): Past Simple, Used to, Comparatives, Modals & Future",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني متوسط (الفصل الأول ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-m2-english-final-s1-b-q1",
+              "q": "While Khalid _____ dinner with his family, the lights went out across the neighborhood.",
+              "o": [
+                "is eating",
+                "ate food",
+                "was eating",
+                "has eaten"
+              ],
+              "c": 2,
+              "e": "We use the past continuous tense to describe an ongoing action interrupted by a past simple event.",
+              "s": "Past Simple vs Past Continuous Narratives",
+              "h": "Look for the past continuous structure for an action interrupted in the past.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "الماضي المستمر مقابل الماضي البسيط",
+              "outcomeAr": "Identify correct past continuous structures in narrative contexts.",
+              "unitId": "wsu-v8-m2-english-s1-u2",
+              "unitAr": "الوحدة الثانية: كيف كان الأمر؟",
+              "lessonId": "wsl-v8-m2-english-s1-u2-l1",
+              "bloomRationaleAr": "تطبيق صيغة الماضي المستمر لوصف حدث طويل قاطعه حدث مفاجئ — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q2",
+              "q": "Sara _____ walk to school every day. Now she takes the bus.",
+              "o": [
+                "used to",
+                "is used to",
+                "was used to",
+                "using to"
+              ],
+              "c": 0,
+              "e": "Used to followed by the base verb describes a past habit that has changed.",
+              "s": "Used to and Did not use to for Past Habits",
+              "h": "Which expression for a former habit takes a base verb?",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "الاعتياد على فعل شيء في الماضي",
+              "outcomeAr": "Recognize the correct affirmative form of used to.",
+              "unitId": "wsu-v8-m2-english-s1-u2",
+              "unitAr": "الوحدة الثانية: كيف كان الأمر؟",
+              "lessonId": "wsl-v8-m2-english-s1-u2-l2",
+              "bloomRationaleAr": "اختيار تركيب العادة الماضية قبل الفعل المجرّد.",
+              "revision": 2,
+              "previousKeyHash": "7fab39bab8a748f49119ceaf09277c9381fe8eaa47eb3c47a5f0e60cf11f3d44",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q3",
+              "q": "The Red Sea coast is _____ than the central desert region during the summer months.",
+              "o": [
+                "coolest",
+                "cooler",
+                "as cool",
+                "cooling"
+              ],
+              "c": 1,
+              "e": "Comparative adjectives with -er followed by than are used to compare two places or objects.",
+              "s": "Comparative and Superlative Adjectives and as...as",
+              "h": "Identify the comparative adjective form used with than.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "صيغ المقارنة",
+              "outcomeAr": "Compare items using comparative adjectives correctly.",
+              "unitId": "wsu-v8-m2-english-s1-u5",
+              "unitAr": "الوحدة الخامسة: ما هو شكله؟",
+              "lessonId": "wsl-v8-m2-english-s1-u5-l3",
+              "bloomRationaleAr": "تطبيق صيغة المقارنة بين مكانين باستخدام الصفة القصيرة المنتهية بـ er — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q4",
+              "q": "The director _____ the updated software application at tomorrow evening's corporate event.",
+              "o": [
+                "were launching",
+                "has launched",
+                "had launched",
+                "is launching"
+              ],
+              "c": 3,
+              "e": "The present continuous \"is launching\" expresses a definite planned future arrangement with a singular subject.",
+              "s": "Future with going to and Present Continuous for Arrangements",
+              "h": "Choose the correct present continuous auxiliary and verb pairing that corresponds to a scheduled launch.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "المضارع المستمر للمستقبل",
+              "outcomeAr": "تحديد واستخدام المضارع المستمر للتعبير عن الترتيبات المستقبلية بدقة",
+              "revision": 2,
+              "previousKeyHash": "811cbf7bf1bfe9aef45c1c7af17a5127f6955b823748e183e3b41b169be7092b",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true,
+              "unitId": "wsu-v8-m2-english-s1-u1",
+              "unitAr": "الوحدة الأولى: هل تتذكر؟",
+              "lessonId": "wsl-v8-m2-english-s1-u1-l1",
+              "bloomRationaleAr": "اختيار الفعل الأنسب للسياق المهني (إطلاق برنامج) في صيغة المستقبل — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q5",
+              "q": "School rules make safety glasses compulsory in the lab. Which word expresses that rule? Students _____ wear safety glasses.",
+              "o": [
+                "must",
+                "can",
+                "may",
+                "should"
+              ],
+              "c": 0,
+              "e": "Must expresses a compulsory requirement. Can and may allow a choice, and should gives advice.",
+              "s": "Modal Verbs must have to should ought to",
+              "h": "Find the modal for a binding rule.",
+              "bloom": "understand",
+              "difficulty": "easy",
+              "lessonAr": "أفعال الإلزام (Must)",
+              "outcomeAr": "Select appropriate modal verbs for rules and laws.",
+              "unitId": "wsu-v8-m2-english-s1-u4",
+              "unitAr": "الوحدة الرابعة: ماذا عليك أن تفعل؟",
+              "lessonId": "wsl-v8-m2-english-s1-u4-l1",
+              "bloomRationaleAr": "تمييز الإلزام من النصيحة والإذن في قاعدة مدرسية.",
+              "revision": 2,
+              "previousKeyHash": "1205494b8060c1b81941bff5aa00565138458fbb3ccaa5ec45404b878a0d1164",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q6",
+              "q": "There is not _____ sugar left in the kitchen jar for making evening tea.",
+              "o": [
+                "these",
+                "many",
+                "few",
+                "much"
+              ],
+              "c": 3,
+              "e": "Sugar is an uncountable noun, so we use much in negative sentences and questions.",
+              "s": "Countable Uncountable with much many a few a little",
+              "h": "Determine if sugar is countable or uncountable when choosing the quantifier.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "الأسماء المعدودة وغير المعدودة",
+              "outcomeAr": "Apply quantifiers correctly to uncountable nouns.",
+              "unitId": "wsu-v8-m2-english-s1-u5",
+              "unitAr": "الوحدة الخامسة: ما هو شكله؟",
+              "lessonId": "wsl-v8-m2-english-s1-u5-l2",
+              "bloomRationaleAr": "استخدام much مع الاسم غير المعدود في الجملة المنفية — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q7",
+              "q": "The young boy tied his shoes all by _____ before walking out the front door.",
+              "o": [
+                "herself",
+                "himself",
+                "itself",
+                "yourself"
+              ],
+              "c": 1,
+              "e": "The subject is the young boy, which requires the masculine singular reflexive pronoun himself.",
+              "s": "Reflexive Pronouns myself himself themselves",
+              "h": "Match the reflexive pronoun to the male subject.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "الضمائر الانعكاسية",
+              "outcomeAr": "Use reflexive pronouns matching the subject correctly.",
+              "unitId": "wsu-v8-m2-english-s1-u3",
+              "unitAr": "الوحدة الثالثة: ماذا فعلت؟",
+              "lessonId": "wsl-v8-m2-english-s1-u3-l1",
+              "bloomRationaleAr": "ربط الضمير الانعكاسي بالفاعل المذكر المفرد (The young boy) — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q8",
+              "q": "Somebody _____ left their notebook on the wooden desk in the back row.",
+              "o": [
+                "are",
+                "have",
+                "were",
+                "has"
+              ],
+              "c": 3,
+              "e": "Indefinite pronouns such as somebody and someone take a singular verb form.",
+              "s": "Pronouns everyone someone no one anything",
+              "h": "Remember that indefinite pronouns like somebody take singular verbs.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "الضمائر غير المحددة",
+              "outcomeAr": "Determine correct verb agreement with indefinite pronouns.",
+              "unitId": "wsu-v8-m2-english-s1-u4",
+              "unitAr": "الوحدة الرابعة: ماذا عليك أن تفعل؟",
+              "lessonId": "wsl-v8-m2-english-s1-u4-l2",
+              "bloomRationaleAr": "تطبيق قاعدة توافق الفعل مع الضمير غير المحدد (Somebody) كفاعل مفرد — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q9",
+              "q": "A professional graphic designer uses advanced software to create striking visual _____ for companies.",
+              "o": [
+                "harvesting",
+                "branding",
+                "plumbing",
+                "sculpting"
+              ],
+              "c": 1,
+              "e": "Branding relates to creating visual identities and marketing materials for businesses.",
+              "s": "Jobs Travel Technology and Lifestyle Vocabulary",
+              "h": "Analyze the career context involving design and corporate visual identity.",
+              "bloom": "remember",
+              "difficulty": "medium",
+              "lessonAr": "الوظائف والتقنية",
+              "outcomeAr": "Analyze advanced vocabulary in professional contexts.",
+              "unitId": "wsu-v8-m2-english-s1-u1",
+              "unitAr": "الوحدة الأولى: هل تتذكر؟",
+              "lessonId": "wsl-v8-m2-english-s1-u1-l3",
+              "bloomRationaleAr": "استرجاع المصطلح المهني (branding) المرتبط بعمل المصمم الجرافيكي — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s1-b-q10",
+              "q": "Read the short statement: 'Mona finished reading her library book early and returned it before the weekend deadline.' What can we deduce about Mona?",
+              "o": [
+                "She bought a new storybook from the local market.",
+                "She forgot to take her textbook to the school yard.",
+                "She completed her reading task ahead of schedule.",
+                "She missed the final exam because of a late arrival."
+              ],
+              "c": 2,
+              "e": "The text explains she finished early and returned the book before the deadline, showing she completed her task ahead of schedule.",
+              "s": "Short Functional Reading Comprehension",
+              "h": "Analyze the text details regarding Mona returning her library book early.",
+              "bloom": "analyze",
+              "difficulty": "medium",
+              "lessonAr": "فهم المقروء الوظيفي",
+              "outcomeAr": "Extract logical conclusions from short informative texts.",
+              "unitId": "wsu-v8-m2-english-s1-u3",
+              "unitAr": "الوحدة الثالثة: ماذا فعلت؟",
+              "lessonId": "wsl-v8-m2-english-s1-u3-l2",
+              "bloomRationaleAr": "استنتاج الالتزام بالوقت من خلال تحليل عبارة (returned it before the deadline) — مستوى متوسط"
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-m2-english-s1-u1",
+          "unitAr": "الوحدة الأولى: هل تتذكر؟",
+          "lessonIds": [
+            "wsl-v8-m2-english-s1-u1-l1",
+            "wsl-v8-m2-english-s1-u1-l2",
+            "wsl-v8-m2-english-s1-u1-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-m2-english-s1-u2",
+          "unitAr": "الوحدة الثانية: كيف كان الأمر؟",
+          "lessonIds": [
+            "wsl-v8-m2-english-s1-u2-l1",
+            "wsl-v8-m2-english-s1-u2-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-m2-english-s1-u3",
+          "unitAr": "الوحدة الثالثة: ماذا فعلت؟",
+          "lessonIds": [
+            "wsl-v8-m2-english-s1-u3-l1",
+            "wsl-v8-m2-english-s1-u3-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-m2-english-s1-u4",
+          "unitAr": "الوحدة الرابعة: ماذا عليك أن تفعل؟",
+          "lessonIds": [
+            "wsl-v8-m2-english-s1-u4-l1",
+            "wsl-v8-m2-english-s1-u4-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-m2-english-s1-u5",
+          "unitAr": "الوحدة الخامسة: ما هو شكله؟",
+          "lessonIds": [
+            "wsl-v8-m2-english-s1-u5-l1",
+            "wsl-v8-m2-english-s1-u5-l2",
+            "wsl-v8-m2-english-s1-u5-l3"
+          ]
+        }
+      ]
+    },
+    "2": {
+      "unitId": "wsu-v8-m2-english-s2",
+      "unitAr": "Semester 2 (1447H): Present Perfect, Conditional Type 1, Clauses & Academic Reading",
+      "models": [
+        {
+          "id": "ws-m2-english-final-s2-a",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني متوسط — الفصل الثاني ١٤٤٧هـ · نموذج أ)",
+          "variantCode": "A",
+          "verifiedVariantPairId": "pair-m2-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Present Perfect, Conditional Type 1, Clauses & Academic Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني متوسط (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-m2-english-final-s2-a-q1",
+              "q": "Faisal has lived in Dammam _____ ten years.",
+              "o": [
+                "since",
+                "already",
+                "yet",
+                "for"
+              ],
+              "c": 3,
+              "e": "We use for with a period of time such as ten years, while since is used for a specific starting point.",
+              "s": "Present Perfect with for since already yet just",
+              "h": "Think about whether ten years is a duration or a starting point.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "المضارع التام مع for و since",
+              "outcomeAr": "Use for and since correctly with time expressions in the present perfect.",
+              "unitId": "wsu-v8-m2-english-s2-u1",
+              "unitAr": "الوحدة الأولى: ?What Happened",
+              "lessonId": "wsl-v8-m2-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة اختيار حرف الجر المناسب للمدة الزمنية المحددة (عشر سنوات) — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q2",
+              "q": "Noura _____ a new laptop last week.",
+              "o": [
+                "has bought",
+                "bought",
+                "buys",
+                "is buying"
+              ],
+              "c": 1,
+              "e": "The past simple tense bought is required because of the specific past time marker last week.",
+              "s": "Present Perfect vs Past Simple Contrast",
+              "h": "Look at the time expression last week which indicates a completed action in the past.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "المقارنة بين الماضي البسيط والمضارع التام",
+              "outcomeAr": "Contrast past simple and present perfect using time markers.",
+              "unitId": "wsu-v8-m2-english-s2-u1",
+              "unitAr": "الوحدة الأولى: ?What Happened",
+              "lessonId": "wsl-v8-m2-english-s2-u1-l2",
+              "bloomRationaleAr": "اختيار صيغة الفعل الماضي البسيط لوجود دلالة زمنية محددة (last week) — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q3",
+              "q": "If Naser practices daily, he _____ the table tennis tournament.",
+              "o": [
+                "has won",
+                "would win",
+                "will win",
+                "wins"
+              ],
+              "c": 2,
+              "e": "First conditional sentences require present simple in the if-clause and will plus base verb in the main clause.",
+              "s": "First Conditional If + Present Simple, will + base",
+              "h": "First Conditional",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "الجمل الشرطية (الحالة الأولى)",
+              "outcomeAr": "تطبيق الحالة الشرطية الأولى للتعبير عن الأحداث المستقبلية المحتملة",
+              "unitId": "wsu-v8-m2-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: !You Need to Go",
+              "lessonId": "wsl-v8-m2-english-s2-u3-l1",
+              "bloomRationaleAr": "تطبيق قاعدة الحالة الشرطية الأولى بربط فعل الشرط بالمستقبل البسيط — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q4",
+              "q": "Reem _____ visit her grandparents in Abha this weekend, but she is not sure yet.",
+              "o": [
+                "might",
+                "will",
+                "must",
+                "does"
+              ],
+              "c": 0,
+              "e": "Might expresses weak possibility when someone is not sure about future plans.",
+              "s": "Modal Verbs of Possibility may might could",
+              "h": "The phrase not sure yet indicates uncertainty and weak possibility.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "أفعال الاحتمالية (might/may)",
+              "outcomeAr": "Express possibility using modal verbs such as might and could.",
+              "unitId": "wsu-v8-m2-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: !You Need to Go",
+              "lessonId": "wsl-v8-m2-english-s2-u3-l2",
+              "bloomRationaleAr": "فهم سياق عدم التأكد (not sure) واختيار الفعل المساعد المعبر عن الاحتمالية — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q5",
+              "q": "The technician _____ fixed the network router is outside.",
+              "o": [
+                "which",
+                "where",
+                "who",
+                "whose"
+              ],
+              "c": 2,
+              "e": "Who is the correct relative pronoun to refer to a person functioning as the subject.",
+              "s": "Relative Clauses with who which that",
+              "h": "The antecedent is a person, the technician.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "ضمائر الوصل (Relative Clauses)",
+              "outcomeAr": "Use relative pronouns who and that to identify people.",
+              "unitId": "wsu-v8-m2-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: ?Who's Who",
+              "lessonId": "wsl-v8-m2-english-s2-u4-l1",
+              "bloomRationaleAr": "استخدام ضمير الوصل المناسب للعاقل (technician) في جملة الوصل — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q6",
+              "q": "The winter coat is warm _____ for the snowy mountain trip.",
+              "o": [
+                "enough",
+                "too much",
+                "very",
+                "so"
+              ],
+              "c": 0,
+              "e": "Enough is placed after adjectives to indicate the necessary degree.",
+              "s": "Too + adjective and adjective + enough",
+              "h": "Too and Enough",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "استخدام enough و too",
+              "outcomeAr": "تطبيق صفات الوصف مع أدوات التوكيد المناسبة بدقة",
+              "unitId": "wsu-v8-m2-english-s2-u2",
+              "unitAr": "الوحدة الثانية: ?What's the Matter",
+              "lessonId": "wsl-v8-m2-english-s2-u2-l1",
+              "bloomRationaleAr": "تطبيق القاعدة النحوية لموقع enough بعد الصفة للتعبير عن الكفاية — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q7",
+              "q": "Khalid loves playing football, and _____ do I.",
+              "o": [
+                "either",
+                "neither",
+                "too",
+                "so"
+              ],
+              "c": 3,
+              "e": "So is used to express agreement with affirmative statements.",
+              "s": "So and Neither for Agreement in Conversations",
+              "h": "The first clause is positive, so use the matching affirmative agreement word.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "الموافقة باستخدام so و neither",
+              "outcomeAr": "Agree with positive statements using so.",
+              "unitId": "wsu-v8-m2-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: ?Who's Who",
+              "lessonId": "wsl-v8-m2-english-s2-u4-l2",
+              "bloomRationaleAr": "استخدام so للموافقة على جملة مثبتة في سياق المحادثة — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q8",
+              "q": "Sara is interested in _____ graphic design at university.",
+              "o": [
+                "study",
+                "studying",
+                "studied",
+                "studies"
+              ],
+              "c": 1,
+              "e": "Gerunds with ing must follow prepositions like in.",
+              "s": "Gerunds as Subjects and After Prepositions",
+              "h": "The word in is a preposition, which requires a gerund form afterwards.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "صيغة المصدر (Gerunds) بعد حروف الجر",
+              "outcomeAr": "Use gerunds correctly after common prepositions.",
+              "unitId": "wsu-v8-m2-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: ?Who's Who",
+              "lessonId": "wsl-v8-m2-english-s2-u4-l3",
+              "bloomRationaleAr": "تطبيق قاعدة إضافة ing للفعل بعد حرف الجر (in) — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q9",
+              "q": "Reducing plastic waste in local parks helps protect the natural _____ of our city.",
+              "o": [
+                "factory",
+                "economy",
+                "habitat",
+                "airport"
+              ],
+              "c": 2,
+              "e": "Habitat refers to the natural home or environment of animals and plants.",
+              "s": "Health Environment Culture and Media Vocabulary",
+              "h": "Context relates to protecting nature and wildlife areas.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "مفردات البيئة والصحة",
+              "outcomeAr": "Use environment and conservation vocabulary in context.",
+              "unitId": "wsu-v8-m2-english-s2-u2",
+              "unitAr": "الوحدة الثانية: ?What's the Matter",
+              "lessonId": "wsl-v8-m2-english-s2-u2-l2",
+              "bloomRationaleAr": "اختيار المفردة الصحيحة (habitat) بناءً على فهم سياق حماية الطبيعة — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s2-a-q10",
+              "q": "Read the short statement: \"Many teenagers spend hours scrolling through social media feeds before sleeping.\" What can you infer about their evening routine?",
+              "o": [
+                "They use digital screens",
+                "They study math books",
+                "They wake up earlier",
+                "They exercise outdoors"
+              ],
+              "c": 0,
+              "e": "Scrolling through social media feeds directly implies the use of digital screens.",
+              "s": "Inference and Author Purpose in a Short Paragraph",
+              "h": "Look for the activity directly related to social media and phones.",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "القراءة الأكاديمية والاستنتاج",
+              "outcomeAr": "Draw logical inferences from short informational texts.",
+              "unitId": "wsu-v8-m2-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: ?Who's Who",
+              "lessonId": "wsl-v8-m2-english-s2-u4-l4",
+              "bloomRationaleAr": "تحليل النص واستنتاج النتيجة المترتبة على استخدام وسائل التواصل الاجتماعي — مستوى مرتفع"
+            }
+          ]
+        },
+        {
+          "id": "ws-m2-english-final-s2-b",
+          "title": "الاختبار النهائي — اللغة الإنجليزية (الثاني متوسط — الفصل الثاني ١٤٤٧هـ · نموذج ب)",
+          "variantCode": "B",
+          "verifiedVariantPairId": "pair-m2-english-final-s2",
+          "durationMin": 45,
+          "lessonAr": "Semester 2 (1447H): Present Perfect, Conditional Type 1, Clauses & Academic Reading",
+          "outcomeAr": "إتقان نواتج تعلم مقرر اللغة الإنجليزية للصف الثاني متوسط (الفصل الثاني ١٤٤٧هـ)",
+          "items": [
+            {
+              "id": "ws-m2-english-final-s2-b-q1",
+              "q": "Tariq has visited three different countries _____ last summer.",
+              "o": [
+                "already",
+                "for",
+                "since",
+                "yet"
+              ],
+              "c": 2,
+              "e": "Since is used with present perfect to specify a starting point in time.",
+              "s": "Present Perfect with for since already yet just",
+              "h": "Present Perfect",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "المضارع التام مع for و since",
+              "outcomeAr": "استخدام زمن المضارع التام للتعبير عن الأحداث المرتبطة بالماضي والحاضر",
+              "unitId": "wsu-v8-m2-english-s2-u1",
+              "unitAr": "الوحدة الأولى: ?What Happened",
+              "lessonId": "wsl-v8-m2-english-s2-u1-l1",
+              "bloomRationaleAr": "تطبيق قاعدة since مع نقطة زمنية محددة في الماضي — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q2",
+              "q": "Tariq _____ to Dubai for a business trip last month.",
+              "o": [
+                "has flown",
+                "flew",
+                "flys",
+                "is flying"
+              ],
+              "c": 1,
+              "e": "The past simple form flew is correct because of the past time marker last month.",
+              "s": "Present Perfect vs Past Simple Contrast",
+              "h": "Last month requires the past simple tense.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "المقارنة بين الماضي البسيط والمضارع التام",
+              "outcomeAr": "Contrast past simple and present perfect using time markers.",
+              "unitId": "wsu-v8-m2-english-s2-u1",
+              "unitAr": "الوحدة الأولى: ?What Happened",
+              "lessonId": "wsl-v8-m2-english-s2-u1-l2",
+              "bloomRationaleAr": "اختيار التصريف الثاني للفعل لوجود دلالة زمنية ماضية محددة — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q3",
+              "q": "If Layla completes her artwork, she _____ her teacher.",
+              "o": [
+                "might impress",
+                "shall impress",
+                "would impress",
+                "will impress"
+              ],
+              "c": 3,
+              "e": "First conditional sentences require 'will' with the base verb in the main clause for probable future results.",
+              "s": "First Conditional If + Present Simple, will + base",
+              "h": "Look for the modal verb that expresses a direct and certain future result.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "الجمل الشرطية (الحالة الأولى)",
+              "outcomeAr": "تطبيق قاعدة الحالة الأولى من الجمل الشرطية بشكل صحيح",
+              "unitId": "wsu-v8-m2-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: !You Need to Go",
+              "lessonId": "wsl-v8-m2-english-s2-u3-l1",
+              "bloomRationaleAr": "تطبيق هيكل الحالة الشرطية الأولى (مضارع بسيط + will) — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q4",
+              "q": "Maha _____ join the art club next term, but she needs to check her schedule.",
+              "o": [
+                "must",
+                "could",
+                "will",
+                "does"
+              ],
+              "c": 1,
+              "e": "Could expresses possibility when someone is considering options.",
+              "s": "Modal Verbs of Possibility may might could",
+              "h": "Checking her schedule implies a tentative possibility.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "أفعال الاحتمالية (might/could)",
+              "outcomeAr": "Express possibility using modal verbs such as might and could.",
+              "unitId": "wsu-v8-m2-english-s2-u3",
+              "unitAr": "الوحدة الثالثة: !You Need to Go",
+              "lessonId": "wsl-v8-m2-english-s2-u3-l3",
+              "bloomRationaleAr": "فهم سياق الاحتمالية والخيارات المتاحة (could) في الجملة — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q5",
+              "q": "The smartphone _____ I bought yesterday has a great camera.",
+              "o": [
+                "which",
+                "who",
+                "where",
+                "whose"
+              ],
+              "c": 0,
+              "e": "Which is the correct relative pronoun to refer to things or objects.",
+              "s": "Relative Clauses with who which that",
+              "h": "The antecedent is a smartphone, which is an object.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "ضمائر الوصل (Relative Clauses)",
+              "outcomeAr": "Use relative pronouns which and that to identify things.",
+              "unitId": "wsu-v8-m2-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: ?Who's Who",
+              "lessonId": "wsl-v8-m2-english-s2-u4-l1",
+              "bloomRationaleAr": "استخدام ضمير الوصل (which) للإشارة إلى غير العاقل (smartphone) — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q6",
+              "q": "The box is too heavy for Mona to lift it by _____.",
+              "o": [
+                "himself",
+                "myself",
+                "herself",
+                "itself"
+              ],
+              "c": 2,
+              "e": "Herself matches the female subject Mona.",
+              "s": "Too + adjective and adjective + enough",
+              "h": "Look at the subject Mona to choose the correct reflexive pronoun.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "الضمائر المنعكسة",
+              "outcomeAr": "Use too and enough with adjectives to express degree.",
+              "unitId": "wsu-v8-m2-english-s2-u2",
+              "unitAr": "الوحدة الثانية: ?What's the Matter",
+              "lessonId": "wsl-v8-m2-english-s2-u2-l3",
+              "bloomRationaleAr": "اختيار الضمير المنعكس المناسب للفاعل المؤنث (Mona) — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q7",
+              "q": "“I enjoy reading history.” Which reply agrees with the speaker? “_____.”",
+              "o": [
+                "Neither do I",
+                "So do I",
+                "So am I",
+                "Neither am I"
+              ],
+              "c": 1,
+              "e": "Use so to agree with a positive statement and do for the present simple verb enjoy.",
+              "s": "So and Neither for Agreement in Conversations",
+              "h": "Find the tense of enjoy and decide whether the statement is positive.",
+              "bloom": "apply",
+              "difficulty": "medium",
+              "lessonAr": "الموافقة باستخدام so و neither",
+              "outcomeAr": "Agree with positive statements using so.",
+              "unitId": "wsu-v8-m2-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: ?Who's Who",
+              "lessonId": "wsl-v8-m2-english-s2-u4-l2",
+              "bloomRationaleAr": "بناء رد موافق لجملة مثبتة في المضارع البسيط.",
+              "revision": 2,
+              "previousKeyHash": "ed1c6db3ecf49fe4f1b177ac91f4e1d7802ffbe9131d1839daadf9a0392775fa",
+              "humanExpertVerified": false,
+              "needsHumanSmeSignoff": true
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q8",
+              "q": "Ziyad succeeded in _____ his driving test on the first try.",
+              "o": [
+                "pass",
+                "passed",
+                "passing",
+                "passes"
+              ],
+              "c": 2,
+              "e": "Gerunds are required after prepositions like in.",
+              "s": "Gerunds as Subjects and After Prepositions",
+              "h": "The preposition in must be followed by a gerund verb form.",
+              "bloom": "apply",
+              "difficulty": "easy",
+              "lessonAr": "صيغة المصدر (Gerunds) بعد حروف الجر",
+              "outcomeAr": "Use gerunds correctly after common prepositions.",
+              "unitId": "wsu-v8-m2-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: ?Who's Who",
+              "lessonId": "wsl-v8-m2-english-s2-u4-l3",
+              "bloomRationaleAr": "استخدام صيغة الفعل المضاف له ing بعد حرف الجر in — مستوى سهل"
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q9",
+              "q": "Using reusable shopping bags helps reduce plastic pollution in our local _____.",
+              "o": [
+                "suitcase",
+                "computer",
+                "highway",
+                "community"
+              ],
+              "c": 3,
+              "e": "Community refers to the people living in the same local area.",
+              "s": "Health Environment Culture and Media Vocabulary",
+              "h": "Context relates to local neighborhood and environmental care.",
+              "bloom": "understand",
+              "difficulty": "medium",
+              "lessonAr": "مفردات البيئة والمجتمع",
+              "outcomeAr": "Use environment and conservation vocabulary in context.",
+              "unitId": "wsu-v8-m2-english-s2-u2",
+              "unitAr": "الوحدة الثانية: ?What's the Matter",
+              "lessonId": "wsl-v8-m2-english-s2-u2-l4",
+              "bloomRationaleAr": "فهم المعنى السياقي لاختيار كلمة (community) في سياق التلوث المحلي — مستوى متوسط"
+            },
+            {
+              "id": "ws-m2-english-final-s2-b-q10",
+              "q": "Read the short statement: 'The new community garden provides fresh vegetables for local families every single week.' What is the primary purpose of this text?",
+              "o": [
+                "To inform readers about a local food source",
+                "To warn people regarding gardening dangers",
+                "To persuade citizens to stop planting crops",
+                "To describe an ancient farming tradition"
+              ],
+              "c": 0,
+              "e": "The text states factual information about a garden providing vegetables, which informs the reader.",
+              "s": "Inference and Author Purpose in a Short Paragraph",
+              "h": "Author Purpose",
+              "bloom": "analyze",
+              "difficulty": "hard",
+              "lessonAr": "استنتاج الغرض من النص",
+              "outcomeAr": "تحليل النصوص القصيرة لتحديد الغرض الأساسي للكاتب",
+              "unitId": "wsu-v8-m2-english-s2-u4",
+              "unitAr": "الوحدة الرابعة: ?Who's Who",
+              "lessonId": "wsl-v8-m2-english-s2-u4-l5",
+              "bloomRationaleAr": "تحليل النص لتحديد الغرض الرئيسي للكاتب (الإخبار بمصدر غذاء) — مستوى مرتفع"
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "unitId": "wsu-v8-m2-english-s2-u1",
+          "unitAr": "الوحدة الأولى: ?What Happened",
+          "lessonIds": [
+            "wsl-v8-m2-english-s2-u1-l1",
+            "wsl-v8-m2-english-s2-u1-l2"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-m2-english-s2-u2",
+          "unitAr": "الوحدة الثانية: ?What's the Matter",
+          "lessonIds": [
+            "wsl-v8-m2-english-s2-u2-l1",
+            "wsl-v8-m2-english-s2-u2-l2",
+            "wsl-v8-m2-english-s2-u2-l3",
+            "wsl-v8-m2-english-s2-u2-l4"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-m2-english-s2-u3",
+          "unitAr": "الوحدة الثالثة: !You Need to Go",
+          "lessonIds": [
+            "wsl-v8-m2-english-s2-u3-l1",
+            "wsl-v8-m2-english-s2-u3-l2",
+            "wsl-v8-m2-english-s2-u3-l3"
+          ]
+        },
+        {
+          "unitId": "wsu-v8-m2-english-s2-u4",
+          "unitAr": "الوحدة الرابعة: ?Who's Who",
+          "lessonIds": [
+            "wsl-v8-m2-english-s2-u4-l1",
+            "wsl-v8-m2-english-s2-u4-l2",
+            "wsl-v8-m2-english-s2-u4-l3",
+            "wsl-v8-m2-english-s2-u4-l4",
+            "wsl-v8-m2-english-s2-u4-l5"
+          ]
+        }
+      ]
+    }
+  }
+}

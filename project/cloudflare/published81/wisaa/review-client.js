@@ -11,8 +11,23 @@
   const LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
   const SCOPE_KEY = 'wisaa_scope';
   const SPECIALTY_KEY = 'wisaa_sme_specialty_v1';
+  const SIGNER_NAME_KEY = 'wisaa_sme_signer_name_v1';
+  const SIGNER_ROLE_KEY = 'wisaa_sme_signer_role_v1';
   const RUBRIC_KEYS = ['scientificAccuracy', 'curriculumAlignment', 'languageIntegrity', 'distractorQuality'];
   const MIN_NOTE_LEN = 10;
+  const SIGNER_ROLES = [
+    'معلم مادة',
+    'مشرف تربوي',
+    'مختص مناهج وقياس',
+    'محكّم أكاديمي',
+  ];
+  const RATING_LABELS = {
+    1: '١ — ضعيف',
+    2: '٢ — مقبول',
+    3: '٣ — جيد',
+    4: '٤ — جيد جدًا',
+    5: '٥ — ممتاز',
+  };
 
   const STATUS_META = {
     pending: {label: 'بانتظار التحكيم', tone: 'pending'},
@@ -77,6 +92,30 @@
       const clean = String(val || '').trim().slice(0, 120);
       if (clean) localStorage.setItem(SPECIALTY_KEY, clean);
       else localStorage.removeItem(SPECIALTY_KEY);
+    } catch {}
+  }
+
+  function readSavedSignerName() {
+    try { return String(localStorage.getItem(SIGNER_NAME_KEY) || '').trim().slice(0, 100); } catch { return ''; }
+  }
+
+  function writeSavedSignerName(val) {
+    try {
+      const clean = String(val || '').trim().slice(0, 100);
+      if (clean) localStorage.setItem(SIGNER_NAME_KEY, clean);
+      else localStorage.removeItem(SIGNER_NAME_KEY);
+    } catch {}
+  }
+
+  function readSavedSignerRole() {
+    try { return String(localStorage.getItem(SIGNER_ROLE_KEY) || '').trim().slice(0, 80); } catch { return ''; }
+  }
+
+  function writeSavedSignerRole(val) {
+    try {
+      const clean = String(val || '').trim().slice(0, 80);
+      if (clean) localStorage.setItem(SIGNER_ROLE_KEY, clean);
+      else localStorage.removeItem(SIGNER_ROLE_KEY);
     } catch {}
   }
 
@@ -193,6 +232,221 @@
   let activeIndex = -1;
   let isSaving = false;
   let searchTimer = null;
+  let activeQualityRating = 0;
+
+  // Dynamic V7-Final DOM enhancements (pure DOM, zero innerHTML, no bulk auto-approve)
+  let honestProgressEls = null;
+  let semesterSelect = null;
+  let signerNameInput = null;
+  let signerRoleSelect = null;
+  let ratingButtons = [];
+  let ratingHintEl = null;
+
+  function ensureHonestProgressBar() {
+    if (honestProgressEls) return honestProgressEls;
+    const summarySection = document.querySelector('.rv-summary-section');
+    const tracksPanel = summarySection?.querySelector('.rv-tracks-panel');
+    if (!summarySection) return null;
+
+    let card = $('rv-honest-progress-card');
+    if (!card) {
+      card = el('div', 'rv-card rv-honest-progress-card');
+      card.id = 'rv-honest-progress-card';
+      card.setAttribute('aria-label', 'مؤشر التقدم الفعلي للاعتماد البشري');
+
+      const head = el('div', 'rv-hp-head');
+      const titleWrap = el('div', 'rv-hp-title-wrap');
+      const headline = el('strong', 'rv-hp-headline', 'معتمد من مختص بشري: ٠ من ٠');
+      headline.id = 'rv-hp-headline';
+      const badge = el('span', 'rv-hp-badge', 'EXT-03 · اعتماد بشري فعلي (بلا اعتماد آلي)');
+      titleWrap.append(headline, badge);
+
+      const pct = el('strong', 'rv-hp-pct', '٠٪');
+      pct.id = 'rv-hp-pct';
+      head.append(titleWrap, pct);
+
+      const bar = el('div', 'rv-hp-bar');
+      bar.id = 'rv-hp-bar';
+      bar.setAttribute('role', 'progressbar');
+      bar.setAttribute('aria-label', 'نسبة الأسئلة المعتمدة بشريًا');
+      bar.setAttribute('aria-valuemin', '0');
+      bar.setAttribute('aria-valuemax', '100');
+      bar.setAttribute('aria-valuenow', '0');
+      const fillOk = el('span', 'rv-bar-seg rv-bar-seg--ok');
+      fillOk.id = 'rv-hp-fill-ok';
+      const fillRev = el('span', 'rv-bar-seg rv-bar-seg--rev');
+      fillRev.id = 'rv-hp-fill-rev';
+      const fillRej = el('span', 'rv-bar-seg rv-bar-seg--rej');
+      fillRej.id = 'rv-hp-fill-rej';
+      bar.append(fillOk, fillRev, fillRej);
+
+      const meta = el('div', 'rv-hp-meta');
+      meta.id = 'rv-hp-meta';
+      card.append(head, bar, meta);
+
+      if (tracksPanel) summarySection.insertBefore(card, tracksPanel);
+      else summarySection.append(card);
+    }
+
+    honestProgressEls = {
+      card,
+      headline: $('rv-hp-headline'),
+      pct: $('rv-hp-pct'),
+      bar: $('rv-hp-bar'),
+      fillOk: $('rv-hp-fill-ok'),
+      fillRev: $('rv-hp-fill-rev'),
+      fillRej: $('rv-hp-fill-rej'),
+      meta: $('rv-hp-meta'),
+    };
+    return honestProgressEls;
+  }
+
+  function ensureWorkbenchEnhancements() {
+    // 1. 1447H Curriculum Semester Filter (inside .rv-filters-grid)
+    const filtersGrid = document.querySelector('.rv-filters-grid');
+    if (filtersGrid && !$('rv-f-semester')) {
+      const field = el('div', 'rv-field');
+      const lbl = el('label', 'wisaa-label', 'الفصل الدراسي الموثّق (طبعة ١٤٤٧هـ)');
+      lbl.htmlFor = 'rv-f-semester';
+      const sel = el('select', 'wisaa-select');
+      sel.id = 'rv-f-semester';
+      [
+        ['', 'جميع الفصول الدراسية'],
+        ['1', 'الفصل الدراسي الأول (موثّق ١٤٤٧هـ)'],
+        ['2', 'الفصل الدراسي الثاني (موثّق ١٤٤٧هـ)'],
+        ['unknown', 'غير موثّق الفصل (بحاجة توثيق ١٤٤٧هـ)'],
+      ].forEach(([val, txt]) => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = txt;
+        sel.append(opt);
+      });
+      field.append(lbl, sel);
+      filtersGrid.append(field);
+      semesterSelect = sel;
+    } else {
+      semesterSelect = $('rv-f-semester');
+    }
+
+    // 2. Specialist Signer Identity fields (name + role, persisted locally)
+    const specRow = document.querySelector('.rv-specialty-row');
+    if (specRow && !$('rv-signer-grid')) {
+      const grid = el('div', 'rv-signer-grid');
+      grid.id = 'rv-signer-grid';
+
+      const nameField = el('div', 'rv-field');
+      const nameLbl = el('label', 'wisaa-label', 'اسم المحكّم في شهادة الاعتماد (اختياري)');
+      nameLbl.htmlFor = 'rv-signer-name-input';
+      const nameIn = el('input', 'wisaa-input');
+      nameIn.type = 'text';
+      nameIn.id = 'rv-signer-name-input';
+      nameIn.maxLength = 100;
+      nameIn.placeholder = 'مثال: أ. عبدالله السالم';
+      nameIn.value = readSavedSignerName();
+      nameField.append(nameLbl, nameIn);
+
+      const roleField = el('div', 'rv-field');
+      const roleLbl = el('label', 'wisaa-label', 'صفة المحكّم التخصصية');
+      roleLbl.htmlFor = 'rv-signer-role-select';
+      const roleSel = el('select', 'wisaa-select');
+      roleSel.id = 'rv-signer-role-select';
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = 'اختر الصفة (اختياري)';
+      roleSel.append(defOpt);
+      SIGNER_ROLES.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r;
+        opt.textContent = r;
+        roleSel.append(opt);
+      });
+      const savedRole = readSavedSignerRole();
+      if (savedRole) roleSel.value = savedRole;
+      roleField.append(roleLbl, roleSel);
+
+      grid.append(nameField, roleField);
+      specRow.insertBefore(grid, specRow.firstChild);
+      signerNameInput = nameIn;
+      signerRoleSelect = roleSel;
+
+      nameIn.addEventListener('change', () => writeSavedSignerName(nameIn.value));
+      roleSel.addEventListener('change', () => {
+        writeSavedSignerRole(roleSel.value);
+        if (specialtyInputEl && !specialtyInputEl.value.trim() && roleSel.value) {
+          specialtyInputEl.value = roleSel.value;
+          writeSavedSpecialty(roleSel.value);
+        }
+      });
+    }
+
+    // 3. Per-item 1-5 quality rating inside rubric form (NO bulk batch-approve)
+    const rubricForm = $('rv-rubric-form');
+    const noteField = noteInputEl?.closest('.rv-field');
+    if (rubricForm && !$('rv-rating-wrap')) {
+      const wrap = el('div', 'rv-rating-wrap');
+      wrap.id = 'rv-rating-wrap';
+      const head = el('div', 'rv-note-label-row');
+      head.append(
+        el('span', 'wisaa-label', 'تقييم جودة السؤال (١ إلى ٥ — تحكيم فردي لكل سؤال)'),
+        ratingHintEl = el('span', 'rv-note-count', 'اختياري · لم يُحدّد بعد')
+      );
+      const grp = el('div', 'rv-rating-group');
+      grp.id = 'rv-rating-group';
+      grp.setAttribute('role', 'group');
+      grp.setAttribute('aria-label', 'تقييم جودة السؤال من ١ إلى ٥');
+      ratingButtons = [];
+      for (let score = 1; score <= 5; score++) {
+        const b = el('button', 'rv-rating-btn', AR(score));
+        b.type = 'button';
+        b.dataset.score = String(score);
+        b.setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-label', RATING_LABELS[score]);
+        b.addEventListener('click', () => {
+          setQualityRating(activeQualityRating === score ? 0 : score);
+        });
+        grp.append(b);
+        ratingButtons.push(b);
+      }
+      wrap.append(head, grp);
+      if (noteField) rubricForm.insertBefore(wrap, noteField);
+      else rubricForm.append(wrap);
+    }
+  }
+
+  function setQualityRating(score) {
+    const num = Number(score);
+    activeQualityRating = (num >= 1 && num <= 5) ? num : 0;
+    ratingButtons.forEach(b => {
+      const isOn = Number(b.dataset.score) === activeQualityRating;
+      b.classList.toggle('is-active', isOn);
+      b.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    });
+    if (ratingHintEl) {
+      ratingHintEl.textContent = activeQualityRating ? RATING_LABELS[activeQualityRating] : 'اختياري · لم يُحدّد بعد';
+      ratingHintEl.className = 'rv-note-count' + (activeQualityRating ? ' is-ready' : '');
+    }
+  }
+
+  function provenItemSemester(it) {
+    if (!it || typeof it !== 'object') return null;
+    const status = String(it.semesterStatus || it.curriculumMeta?.semesterStatus || '').trim().toLowerCase();
+    const isProven = status === 'proven' || status === 'verified' || it.semesterVerified === true || it.curriculumMeta?.semesterVerified === true;
+    // Strictly require explicit proven/verified 1447H semester metadata; NEVER infer from legacy term/period, unverified semester, or title text.
+    if (!isProven) return null;
+    const rawSem = it.semester ?? it.curriculumMeta?.semester ?? null;
+    if (rawSem === 1 || rawSem === '1') return '1';
+    if (rawSem === 2 || rawSem === '2') return '2';
+    return null;
+  }
+
+  function itemMatchesSemester(it, sem) {
+    const want = String(sem || '').trim();
+    if (!want) return true;
+    const proven = provenItemSemester(it);
+    if (want === 'unknown') return proven === null;
+    if (want === '1' || want === '2') return proven === want;
+    return false;
+  }
 
   // ---------- Session & CSRF Helpers (Zero guest 401s) ----------
   async function checkSession() {
@@ -268,6 +522,28 @@
     }
     if (honestNoticeEl && data.honestNoticeAr) {
       honestNoticeEl.textContent = data.honestNoticeAr;
+    }
+
+    const hp = ensureHonestProgressBar();
+    if (hp) {
+      const pctOk = totalItems > 0 ? Math.min(100, Math.round((approved / totalItems) * 1000) / 10) : 0;
+      const pctRev = totalItems > 0 ? Math.min(100 - pctOk, Math.round((needsRevision / totalItems) * 1000) / 10) : 0;
+      const pctRej = totalItems > 0 ? Math.min(100 - pctOk - pctRev, Math.round((rejected / totalItems) * 1000) / 10) : 0;
+      if (hp.headline) {
+        hp.headline.textContent = 'معتمد من مختص بشري: ' + fmtInt(approved) + ' من ' + fmtInt(totalItems);
+      }
+      if (hp.pct) hp.pct.textContent = fmtPct(data.approvalPct ?? pctOk);
+      if (hp.bar) hp.bar.setAttribute('aria-valuenow', String(Math.round(pctOk)));
+      if (hp.fillOk) hp.fillOk.style.inlineSize = pctOk + '%';
+      if (hp.fillRev) hp.fillRev.style.inlineSize = pctRev + '%';
+      if (hp.fillRej) hp.fillRej.style.inlineSize = pctRej + '%';
+      if (hp.meta) {
+        hp.meta.replaceChildren(
+          el('span', '', 'بانتظار التحكيم البشري: ' + fmtInt(pending)),
+          el('span', '', 'يحتاج تعديل: ' + fmtInt(needsRevision) + ' · مرفوض: ' + fmtInt(rejected)),
+          el('span', '', 'كل اعتماد يتطلب فحصًا فرديًا للـ ٤ معايير وتوقيع محكّم بشري')
+        );
+      }
     }
 
     if (data.facets && Array.isArray(data.facets.models)) {
@@ -407,6 +683,7 @@
     if (gradeSelect?.value) qs.set('grade', gradeSelect.value);
     if (subjectSelect?.value) qs.set('subject', subjectSelect.value);
     if (modelSelect?.value) qs.set('modelId', modelSelect.value);
+    if (semesterSelect?.value) qs.set('semester', semesterSelect.value);
     if (statusSelect?.value && statusSelect.value !== 'all') qs.set('status', statusSelect.value);
     const q = String(searchInput?.value || '').trim();
     if (q) qs.set('q', q);
@@ -459,7 +736,9 @@
     updateReviewerHeader();
     if (data.summary) renderSummary(data.summary);
 
-    queueItems = Array.isArray(data.items) ? data.items : [];
+    const rawItems = Array.isArray(data.items) ? data.items : [];
+    const activeSem = String(semesterSelect?.value || '').trim();
+    queueItems = activeSem ? rawItems.filter(it => itemMatchesSemester(it, activeSem)) : rawItems;
     auditTrail = Array.isArray(data.auditTrail) ? data.auditTrail : [];
     pagination = data.pagination || {totalMatched: queueItems.length, limit: 25, offset: 0, hasMore: false};
 
@@ -737,6 +1016,7 @@
       if (cb) cb.checked = Boolean(it.review?.checklist?.[k] === true);
     });
     syncCheckCardsVisual();
+    setQualityRating(it.review?.qualityRating || 0);
     if (noteInputEl) noteInputEl.value = it.review?.note || '';
     syncNoteCounter();
   }
@@ -813,7 +1093,12 @@
       if (v) checkedCount += 1;
     });
     const note = String(noteInputEl?.value || '').trim();
-    const specialty = String(specialtyInputEl?.value || '').trim() || readSavedSpecialty() || 'مختص / معلم محكّم';
+    const baseSpec = String(specialtyInputEl?.value || '').trim() || readSavedSpecialty();
+    const signerRole = String(signerRoleSelect?.value || '').trim() || readSavedSignerRole();
+    const signerName = String(signerNameInput?.value || '').trim() || readSavedSignerName();
+    const specialty = (baseSpec && signerRole && !baseSpec.includes(signerRole))
+      ? (signerRole + ' — ' + baseSpec)
+      : (baseSpec || signerRole || 'مختص / معلم محكّم');
 
     if (decision === 'approved' && checkedCount !== RUBRIC_KEYS.length) {
       setStatus(decisionStatusEl, 'warn', 'يلزم التحقق من جميع معايير الجودة الأربعة (٤ من ٤) وتحديدها قبل منح الاعتماد البشري.');
@@ -827,7 +1112,9 @@
       return;
     }
 
-    writeSavedSpecialty(specialty);
+    writeSavedSpecialty(baseSpec || specialty);
+    if (signerName) writeSavedSignerName(signerName);
+    if (signerRole) writeSavedSignerRole(signerRole);
     isSaving = true;
     [approveBtn, revisionBtn, rejectBtn].forEach(b => { if (b) b.disabled = true; });
     setStatus(decisionStatusEl, '', 'جارٍ توقيع القرار وحفظه في سجل التدقيق…');
@@ -839,6 +1126,12 @@
       note,
       reviewerSpecialty: specialty,
     };
+    if (activeQualityRating >= 1 && activeQualityRating <= 5) {
+      payload.qualityRating = activeQualityRating;
+    }
+    if (signerName) {
+      payload.reviewerDisplayName = signerName;
+    }
 
     const sendPost = async (forceCsrf = false) => {
       const tok = await fetchCsrf(forceCsrf);
@@ -1035,8 +1328,16 @@
           printTbodyEl.replaceChildren(frag);
         }
       }
-      if (printSignerEl) printSignerEl.textContent = reviewer?.name || reviewer?.email || '—';
-      if (printSignerSpecEl) printSignerSpecEl.textContent = String(specialtyInputEl?.value || '').trim() || readSavedSpecialty() || 'مختص / معلم محكّم';
+      if (printSignerEl) {
+        printSignerEl.textContent = String(signerNameInput?.value || '').trim() || readSavedSignerName() || reviewer?.name || reviewer?.email || '—';
+      }
+      if (printSignerSpecEl) {
+        const sSpec = String(specialtyInputEl?.value || '').trim() || readSavedSpecialty();
+        const sRole = String(signerRoleSelect?.value || '').trim() || readSavedSignerRole();
+        printSignerSpecEl.textContent = (sRole && sSpec && !sSpec.includes(sRole))
+          ? (sRole + ' — ' + sSpec)
+          : (sSpec || sRole || 'مختص / معلم محكّم');
+      }
 
       setStatus(exportStatusEl, 'ok', 'تم تجهيز شهادة الاعتماد A4 — افتح نافذة الطباعة لحفظها بصيغة PDF.');
       window.print();
@@ -1073,6 +1374,7 @@
       });
     });
     modelSelect?.addEventListener('change', () => loadQueue(0));
+    semesterSelect?.addEventListener('change', () => loadQueue(0));
     statusSelect?.addEventListener('change', () => loadQueue(0));
 
     searchInput?.addEventListener('input', () => {
@@ -1085,6 +1387,7 @@
       if (gradeSelect) gradeSelect.value = '';
       if (subjectSelect) subjectSelect.value = '';
       if (modelSelect) modelSelect.value = '';
+      if (semesterSelect) semesterSelect.value = '';
       if (statusSelect) statusSelect.value = 'all';
       if (searchInput) searchInput.value = '';
       syncModelSelectOptions();
@@ -1139,6 +1442,8 @@
 
   // ---------- Bootstrap ----------
   async function init() {
+    ensureHonestProgressBar();
+    ensureWorkbenchEnhancements();
     bindEvents();
     const savedSpec = readSavedSpecialty();
     if (specialtyInputEl && savedSpec) specialtyInputEl.value = savedSpec;

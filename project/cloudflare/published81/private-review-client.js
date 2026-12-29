@@ -63,7 +63,25 @@ export const privateReviewClient = String.raw`(()=>{'use strict';
    throw Error('private_identity_unverified');
   }
  }
- window.fetch=async function(input,options){const url=new URL(typeof input==='string'?input:input.url,location.href);if(url.origin!==location.origin)return original(input,options);const epoch=identityEpoch;if(state!=='verified')await current(epoch);const r=await original(input,options);const next=r.headers.get('X-Nafs-Review-Scope');if(next&&next!==scope){changed();throw Error('private_identity_changed');}if(modeChanged(r.headers.get('X-Nafs-Review-Mode')))throw Error('private_identity_changed');for(;;){await current(epoch);if(epoch===identityEpoch&&state==='verified')return r;}};
+ window.fetch=async function(input,options){
+  const url=new URL(typeof input==='string'||input instanceof URL?input:input.url,location.href);
+  if(url.origin!==location.origin)return original(input,options);
+  const epoch=identityEpoch;
+  if(state!=='verified')await current(epoch);
+  if(epoch!==identityEpoch||state!=='verified')throw Error('private_identity_changed');
+  const r=await original(input,options);
+  const next=r.headers.get('X-Nafs-Review-Scope');
+  if(next&&next!==scope){changed();throw Error('private_identity_changed');}
+  if(modeChanged(r.headers.get('X-Nafs-Review-Mode')))throw Error('private_identity_changed');
+  // The private gateway can reject a session between focus events. Mask
+  // immediately, then distinguish this from a revoked learner token by
+  // checking the native identity. Never replay the original operation.
+  if(r.status===401&&!next&&epoch===identityEpoch&&state==='verified'){
+   await verify();
+   if(state!=='verified')throw Error('private_identity_unverified');
+  }
+  for(;;){await current(epoch);if(epoch===identityEpoch&&state==='verified')return r;}
+ };
  addEventListener('focus',verify);addEventListener('pageshow',e=>{if(e.persisted)verify();});document.addEventListener('visibilitychange',()=>{if(state==='signing-out'||state==='changed')return;if(document.hidden){state='unknown';verificationSequence++;lock('جارٍ التحقق من حساب الدخول…');}else verify();});
  document.addEventListener('click',async e=>{
   const button=e.target.closest?.('#logout,#google');if(!button)return;e.stopImmediatePropagation();

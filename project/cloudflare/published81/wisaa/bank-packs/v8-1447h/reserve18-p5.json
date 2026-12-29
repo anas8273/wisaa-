@@ -1,0 +1,2323 @@
+{
+  "schema": "wisaa.reserve.v18.1",
+  "gradeId": "p5",
+  "edition": "1447",
+  "examType": "final",
+  "source": "original_supplement",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "needsHumanSmeSignoff": true,
+  "difficultyCalibration": "editorial_estimate_only",
+  "items": [
+    {
+      "id": "ws-extra18-p5-digital-s1-01",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-p5-digital-final-s1-a-q2",
+      "lessonAr": "إدارة الملفات",
+      "q": "نسخ طالب ملفًا من مجلد أ إلى ب، ثم أعاد تسمية النسخة في ب وحذف الملف من أ. أين بقي ملف قابل للاستخدام خارج سلّة المحذوفات؟",
+      "o": [
+        "في المجلدين بالاسم الجديد",
+        "في أ بالاسم القديم",
+        "في ب بالاسم القديم",
+        "في ب بالاسم الجديد"
+      ],
+      "c": 3,
+      "e": "إنشاء نسخة مستقلة يسمح بإعادة تسميتها وبقائها بعد حذف الأصل.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-digital-s1-u1-l2",
+      "unitId": "wsu-v8-p5-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s1-02",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-p5-digital-final-s1-a-q5",
+      "lessonAr": "الدوال الرياضية البسيطة",
+      "q": "تحوي الخلايا من الأولى إلى الرابعة القيم ٦ و٩ و٥ و٢٠. الرابعة تعرض مجموع الثلاث الأولى. ما ناتج جمع الخلايا الأربع بدالة المجموع؟",
+      "o": [
+        "١٤",
+        "٢٠",
+        "٣٤",
+        "٤٠"
+      ],
+      "c": 3,
+      "e": "الدالة تجمع ٦ و٩ و٥ و٢٠. هنا احتُسب مجموع القيم مرتين، فالناتج ٤٠.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-digital-s1-u2-l3",
+      "unitId": "wsu-v8-p5-digital-s1-u2"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s1-03",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-p5-digital-final-s1-a-q3",
+      "lessonAr": "مقدمة الجداول الحسابية",
+      "q": "أراد طالب تسجيل مبيعات أربعة أيام في جدول مع إظهار اسم اليوم ومبيعاته في عمودين. كم صفًا يحتاج مع صف العناوين؟",
+      "o": [
+        "٢",
+        "٤",
+        "٥",
+        "٨"
+      ],
+      "c": 2,
+      "e": "أربعة صفوف للأيام وصف إضافي للعناوين.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-digital-s1-u2-l1",
+      "unitId": "wsu-v8-p5-digital-s1-u2"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s2-01",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-p5-digital-final-s2-a-q4",
+      "lessonAr": "حلقات التكرار",
+      "q": "وضع مبرمج أمر التحرك ٨ خطوات مرتين داخل حلقة تتكرر ٣ مرات. إذا لم يتغير الاتجاه، فكم خطوة يتحرك الكائن؟",
+      "o": [
+        "١١",
+        "١٦",
+        "٢٤",
+        "٤٨"
+      ],
+      "c": 3,
+      "e": "في كل دورة ١٦ خطوة، وتُكرّر الدورة ثلاث مرات فيكون المجموع ٤٨.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-digital-s2-u1-l4",
+      "unitId": "wsu-v8-p5-digital-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s1-01",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p5-islamic-final-s1-a-q8",
+      "lessonAr": "آداب المشي إلى الصلاة",
+      "q": "سمع طالب الإقامة وهو في طريقه إلى المسجد. كيف يحرص على الصلاة ويحافظ على أدب المشي إليها؟",
+      "o": [
+        "يمشي بسكينة ويدخل مع الإمام",
+        "ينتظر خروج الجماعة ليصلي منفردًا",
+        "يعود لأنه فاته أول النداء",
+        "يركض ليدرك التكبيرة بأيّ حال"
+      ],
+      "c": 0,
+      "e": "الحرص على الجماعة يجتمع مع السكينة، فيدخل مع الإمام فيما أدرك.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-islamic-s1-u4-l1",
+      "unitId": "wsu-v8-p5-islamic-s1-u4"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s1-02",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p5-islamic-final-s1-a-q3",
+      "lessonAr": "مراتب الدين",
+      "q": "أيّ ترتيب يضع الأمثلة في مراتب الإسلام ثم الإيمان ثم الإحسان؟",
+      "o": [
+        "الصلاة، الإيمان بالملائكة، مراقبة الله",
+        "الصلاة، مراقبة الله، الإيمان بالملائكة",
+        "مراقبة الله، الصلاة، الإيمان بالملائكة",
+        "الإيمان بالملائكة، مراقبة الله، الصلاة"
+      ],
+      "c": 0,
+      "e": "الصلاة من أركان الإسلام، والملائكة من أركان الإيمان، واستحضار مراقبة الله من الإحسان.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-islamic-s1-u1-l3",
+      "unitId": "wsu-v8-p5-islamic-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s2-01",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p5-islamic-final-s2-a-q5",
+      "lessonAr": "هدي النبي صلى الله عليه وسلم في الإحسان للجار",
+      "q": "طلب جار مريض الراحة، وأراد طالب مساعدته. ما التصرف الذي يحفظ راحته ويحقّق الإحسان؟",
+      "o": [
+        "يطرق بابه كل ساعة للاطمئنان",
+        "يرفع صوت التلفاز ليسمعه الجار",
+        "ينسّق مع أسرته لإيصال حاجاته بهدوء",
+        "يدعوه إلى لقاء طويل"
+      ],
+      "c": 2,
+      "e": "تلبية حاجاته بالتنسيق مع أسرته تجمع بين النفع واحترام حاجته للراحة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-islamic-s2-u2-l2",
+      "unitId": "wsu-v8-p5-islamic-s2-u2"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s2-02",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p5-islamic-final-s2-a-q6",
+      "lessonAr": "السنن الرواتب",
+      "q": "حافظ مصلٍّ على ركعتين قبل الفجر وركعتين بعد المغرب وركعتين بعد العشاء. كم ركعة رواتب صلّى، وكم منها قبل الفريضة؟",
+      "o": [
+        "٦ منها ٢ قبل الفريضة",
+        "٨ منها ٦ قبل الفريضة",
+        "٤ منها ٢ قبل الفريضة",
+        "٦ منها ٤ قبل الفريضة"
+      ],
+      "c": 0,
+      "e": "المجموع ٢ + ٢ + ٢ = ٦. المذكور قبل الفريضة ركعتا الفجر فقط.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-islamic-s2-u3-l1",
+      "unitId": "wsu-v8-p5-islamic-s2-u3"
+    },
+    {
+      "id": "ws-extra18-p5-math-s1-01",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-p5-math-final-s1-a-q7",
+      "lessonAr": "تفسير باقي القسمة",
+      "q": "يُنقل ١٢٧ طالبًا بحافلات سعة الواحدة ٢٤ طالبًا. ما أقل عدد من الحافلات وكم مقعدًا يبقى خاليًا؟",
+      "o": [
+        "٦ حافلات و١٧ مقعدًا",
+        "٦ حافلات و٧ مقاعد",
+        "٥ حافلات و١٧ مقعدًا",
+        "٥ حافلات و٧ مقاعد"
+      ],
+      "c": 0,
+      "e": "خمس حافلات تحمل ١٢٠ فقط. سعة ستّ حافلات ١٤٤، فيتبقى ١٧ مقعدًا.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-math-s1-u4-l2",
+      "unitId": "wsu-v8-p5-math-s1-u4"
+    },
+    {
+      "id": "ws-extra18-p5-math-s2-01",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-p5-math-final-s2-a-q1",
+      "lessonAr": "المتوسط الحسابي والوسيط والمنوال",
+      "q": "متوسط درجات أربعة طلاب ١٦. إذا كانت ثلاث منها ١٤ و١٦ و١٧، فما الدرجة الرابعة؟",
+      "o": [
+        "١٥",
+        "١٦",
+        "١٧",
+        "١٨"
+      ],
+      "c": 2,
+      "e": "المجموع المطلوب ٤ × ١٦ = ٦٤. مجموع الثلاث ٤٧، فالدرجة الباقية ١٧.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-math-s2-u1-l1",
+      "unitId": "wsu-v8-p5-math-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p5-reading-s1-01",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-p5-reading-final-s1-a-q4",
+      "lessonAr": "الأفعال الخمسة",
+      "q": "حوّل «أنتما تكتبان» إلى النفي بلن ثم النهي بلا. ما الفعلان بالترتيب؟",
+      "o": [
+        "لن تكتبا، لا تكتبا",
+        "لن تكتبا، لا تكتبان",
+        "لن تكتبان، لا تكتبا",
+        "لن تكتبان، لا تكتبان"
+      ],
+      "c": 0,
+      "e": "لن تنصب ولا الناهية تجزم، وعلامة النصب والجزم في الأفعال الخمسة حذف النون.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-reading-s1-u1-l4",
+      "unitId": "wsu-v8-p5-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p5-reading-s1-02",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-p5-reading-final-s1-a-q1",
+      "lessonAr": "المبتدأ والخبر",
+      "q": "أُريد تثنية «الباحثُ دقيقٌ» مع بقاء الجملة اسمية مرفوعة. أيّ صياغة صحيحة؟",
+      "o": [
+        "الباحثان دقيقان",
+        "الباحثان دقيقين",
+        "الباحثين دقيقين",
+        "الباحثين دقيقان"
+      ],
+      "c": 0,
+      "e": "المبتدأ والخبر كلاهما مرفوع بالألف عند التثنية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-reading-s1-u1-l1",
+      "unitId": "wsu-v8-p5-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p5-reading-s2-01",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-p5-reading-final-s2-a-q2",
+      "lessonAr": "حروف العطف: الواو، الفاء، ثم",
+      "q": "«أنهيت واجبي ثم خرجت». أيّ معنى أفادته «ثم» ويزول إذا وُضعت الواو مكانها؟",
+      "o": [
+        "نفي وقوع الخروج",
+        "وقوع الفعلين فقط",
+        "الترتيب مع التراخي",
+        "التخيير بين الفعلين"
+      ],
+      "c": 2,
+      "e": "تدلّ ثم على وقوع الخروج بعد الإنجاز مع مهلة، والواو تفيد مطلق الجمع.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-reading-s2-u1-l2",
+      "unitId": "wsu-v8-p5-reading-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p5-social-s1-01",
+      "subject": "social",
+      "semester": 1,
+      "anchor": "ws-p5-social-final-s1-a-q10",
+      "lessonAr": "توزيع السكان في المملكة",
+      "q": "مدينتان متقاربتان في المساحة. زاد سكان الأولى بعد إنشاء مصانع وطرق جديدة. أيّ تفسير تدعمه المعلومات دون مبالغة؟",
+      "o": [
+        "الطرق تمنع انتقال السكان",
+        "كل مدينة صناعية أكبر مساحة",
+        "المساحة وحدها تفسّر الزيادة",
+        "قد تجذب فرص العمل وسهولة النقل السكان"
+      ],
+      "c": 3,
+      "e": "تقارب المساحة يحدّ من تفسيرها للفرق، بينما العمل وسهولة التنقل سببان محتملان.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-social-s1-u2-l6",
+      "unitId": "wsu-v8-p5-social-s1-u2"
+    },
+    {
+      "id": "ws-extra18-p5-social-s2-01",
+      "subject": "social",
+      "semester": 2,
+      "anchor": "ws-p5-social-final-s2-a-q1",
+      "lessonAr": "الموارد المائية",
+      "q": "بلدة ساحلية قليلة الأمطار تحتاج إلى ماء للشرب ولا تريد زيادة سحب المياه الجوفية. أيّ حل يوافق الشرطين؟",
+      "o": [
+        "سحب ماء البحر وشربه مباشرة",
+        "تحلية مياه البحر",
+        "حفر آبار جوفية إضافية",
+        "توسيع الري بالغمر"
+      ],
+      "c": 1,
+      "e": "التحلية توفر ماءً عذبًا من البحر دون استنزاف إضافي للمياه الجوفية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-social-s2-u1-l1",
+      "unitId": "wsu-v8-p5-social-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-01",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q10",
+      "lessonAr": "Units 1–4 Integrated Reading",
+      "q": "Nora likes drawing. Her brother Sami designs houses. She wants to do his job one day. What does Nora want to be?",
+      "o": [
+        "An architect",
+        "A pilot",
+        "A farmer",
+        "A cook"
+      ],
+      "c": 0,
+      "e": "Sami designs houses, so he is an architect. Nora wants the same job.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-01",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q10",
+      "lessonAr": "Units 5–8 Integrated Reading",
+      "q": "We packed boots for a walk. Then it began to rain, so we stayed at the hotel and played cards. What did we plan to do but never did?",
+      "o": [
+        "Play cards",
+        "Stay inside",
+        "Go for a walk",
+        "Pack our boots"
+      ],
+      "c": 2,
+      "e": "The walk was the plan, but the rain changed it. The other activities took place.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-01",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q9",
+      "lessonAr": "الدرس ٥-٢: العمليات المؤثرة في سطح الأرض",
+      "q": "تفتّت صخر عند تجمّد ماء في شقوقه، ثم حمل السيل فتاته إلى الوادي. أيّ عمليتين تصفان التفتت والنقل بالترتيب؟",
+      "o": [
+        "تعرية ثم تجوية",
+        "انصهار ثم ترسيب",
+        "ترسيب ثم تجوية",
+        "تجوية ثم تعرية"
+      ],
+      "c": 3,
+      "e": "تفتت الصخر في موضعه تجوية، ونقل الفتات بفعل الماء تعرية.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-01",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q4",
+      "lessonAr": "الدرس ٨-٢: المناخ",
+      "q": "قال سامي إنّ يومًا باردًا في مدينة حارّة يكفي لإثبات تغيّر مناخها. ما البيانات التي يحتاجها ليفحص رأيه؟",
+      "o": [
+        "مقارنة درجات الحرارة في أحياء مختلفة من المدينة في ذلك اليوم",
+        "مقارنة حرارة المدينة ظهر ذلك اليوم بحرارتها في الصباح",
+        "مقارنة متوسطات درجات الحرارة على فترات طويلة تمتد لعقود في المدينة",
+        "مقارنة درجات الحرارة في المدينة ومدينة مجاورة خلال ذلك الأسبوع"
+      ],
+      "c": 2,
+      "e": "يصف اليوم الواحد الطقس، ويتطلب الحكم على اتجاه المناخ مقارنة بيانات متراكمة على فترات طويلة.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-math-s1-02",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-p5-math-final-s1-a-q9",
+      "lessonAr": "ترتيب العمليات",
+      "q": "في عبارة «٢٤ − ٦ ÷ ٣» نريد تغيير الناتج باستعمال قوسين حول عملية واحدة. أين نضعهما وما الناتج الجديد؟",
+      "o": [
+        "حول القسمة، والناتج ٦",
+        "حول الطرح، والناتج ٦",
+        "حول القسمة، والناتج ١٨",
+        "حول الطرح، والناتج ٢٢"
+      ],
+      "c": 1,
+      "e": "قبل الأقواس تسبق القسمة الطرح فنحصل على ٢٢. إذا بدأنا بالطرح نقسم ١٨ على ٣ فنحصل على ٦.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-math-s1-u5-l2",
+      "unitId": "wsu-v8-p5-math-s1-u5"
+    },
+    {
+      "id": "ws-extra18-p5-math-s2-02",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-p5-math-final-s2-a-q4",
+      "lessonAr": "المضاعف المشترك الأصغر",
+      "q": "انطلق باصان معًا الساعة السابعة صباحًا. يعود الأول كل ١٢ دقيقة والثاني كل ١٨ دقيقة. متى يعودان معًا للمرة الثانية بعد الانطلاق؟",
+      "o": [
+        "٧ و٥٤ دقيقة صباحًا",
+        "٨ و١٢ دقيقة صباحًا",
+        "٨ و٦ دقائق صباحًا",
+        "٧ و٣٦ دقيقة صباحًا"
+      ],
+      "c": 1,
+      "e": "المضاعف المشترك الأصغر ٣٦ دقيقة، والعودة المشتركة الثانية بعد ٧٢ دقيقة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-math-s2-u2-l2",
+      "unitId": "wsu-v8-p5-math-s2-u2"
+    },
+    {
+      "id": "ws-extra18-p5-social-s1-02",
+      "subject": "social",
+      "semester": 1,
+      "anchor": "ws-p5-social-final-s1-a-q5",
+      "lessonAr": "موقع المملكة العربية السعودية",
+      "q": "أبحرت سفينة من الساحل الغربي للمملكة، وأخرى من ساحلها الشرقي. أيّ بطاقة تذكر المسطحين المائيين بالترتيب؟",
+      "o": [
+        "البحر الأحمر ثم الخليج العربي",
+        "الخليج العربي ثم البحر الأحمر",
+        "البحر الأحمر ثم بحر العرب",
+        "البحر المتوسط ثم الخليج العربي"
+      ],
+      "c": 0,
+      "e": "تقع سواحل المملكة الغربية على البحر الأحمر، والشرقية على الخليج العربي.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-social-s1-u2-l1",
+      "unitId": "wsu-v8-p5-social-s1-u2"
+    },
+    {
+      "id": "ws-extra18-p5-social-s1-03",
+      "subject": "social",
+      "semester": 1,
+      "anchor": "ws-p5-social-final-s1-a-q2",
+      "lessonAr": "الخليفة عمر بن الخطاب رضي الله عنه",
+      "q": "وُضع اسم عمر بن الخطاب رضي الله عنه بعد عثمان بن عفان رضي الله عنه مباشرة في لوحة الخلفاء الراشدين. كيف نضعه بين الخليفتين السابق واللاحق له؟",
+      "o": [
+        "بعد أبي بكر وقبل عثمان",
+        "بعد عثمان وقبل علي",
+        "بعد علي وقبل أبي بكر",
+        "قبل أبي بكر وبعد عثمان"
+      ],
+      "c": 0,
+      "e": "عمر ثاني الخلفاء الراشدين، يسبقه أبو بكر ويليه عثمان رضي الله عنهم.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-social-s1-u1-l2",
+      "unitId": "wsu-v8-p5-social-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-02",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q2",
+      "lessonAr": "الدرس ١-٢: النباتات",
+      "q": "ما الجزء من النبات الذي يثبّته في التربة ويمتص منها الماء؟",
+      "o": [
+        "الثمار",
+        "الأزهار",
+        "الجذور",
+        "البذور"
+      ],
+      "c": 2,
+      "e": "تمتد الجذور داخل التربة لتثبيت النبات وامتصاص الماء.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-03",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q4",
+      "lessonAr": "الدرس ٢-٢: دورات الحياة",
+      "q": "ما المرحلة التي تسبق الفراشة البالغة مباشرة في التحوّل الكامل؟",
+      "o": [
+        "البيضة",
+        "الحورية",
+        "اليرقة",
+        "العذراء"
+      ],
+      "c": 3,
+      "e": "تمر الفراشة ببيضة ثم يرقة ثم عذراء قبل بلوغها.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-04",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q7",
+      "lessonAr": "الدرس ٤-١: الدورات في الأنظمة البيئية",
+      "q": "ما مصدر الطاقة الرئيس لتبخّر الماء في الطبيعة؟",
+      "o": [
+        "الصخور",
+        "الأملاح",
+        "الشمس",
+        "الرمال"
+      ],
+      "c": 2,
+      "e": "تزوّد أشعة الشمس الماء بالطاقة اللازمة للتبخر.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-05",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q1",
+      "lessonAr": "الدرس ١-١: تصنيف المخلوقات الحية",
+      "q": "خفاش يطير ويرضع صغاره، وطائر يطير ويكسو جسمه ريش. أيّ صفة تساعد على وضع الخفاش مع الثدييات؟",
+      "o": [
+        "القدرة على الطيران",
+        "الحركة",
+        "وجود عينين",
+        "إرضاع الصغار"
+      ],
+      "c": 3,
+      "e": "إرضاع الصغار صفة تميّز الثدييات، أما الطيران فمشترك بين المثالين.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-06",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q5",
+      "lessonAr": "الدرس ٣-١: العلاقات في الأنظمة البيئية",
+      "q": "يجمع النحل الرحيق، وينقل حبوب اللقاح بين أزهار النبات. ما نمط العلاقة وفق المنفعة الموضّحة؟",
+      "o": [
+        "تطفل",
+        "تبادل منفعة",
+        "افتراس",
+        "تنافس"
+      ],
+      "c": 1,
+      "e": "يحصل النحل على الغذاء ويساعد على تلقيح الأزهار، فيستفيد الطرفان.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-07",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q6",
+      "lessonAr": "الدرس ٣-٢: التكيف والبقاء",
+      "q": "تعيش نبتة في بيئة جافة. كيف يفيدها وجود طبقة شمعية على سطح أوراقها؟",
+      "o": [
+        "يحدّ من فقد الماء",
+        "يمنع حاجتها للضوء",
+        "يزيد تبخّر الماء دائمًا",
+        "يغنيها عن الجذور"
+      ],
+      "c": 0,
+      "e": "تقلل الطبقة الشمعية مقدار الماء المفقود عبر سطح الورقة.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-08",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q10",
+      "lessonAr": "الدرس ٦-٢: الهواء والماء",
+      "q": "زار طلاب جدولًا مائيًا بعد يوم ممطر، فوجدوا بقايا أغلفة جرفها المطر من الطريق. ما الإجراء الذي يحد من وصولها في المرة المقبلة؟",
+      "o": [
+        "جمع الأغلفة في كومة على حافة الطريق",
+        "توفير حاويات مغلقة وجمع النفايات بانتظام",
+        "توسيع مجرى الجدول لاستيعاب مياه أكثر",
+        "غسل الأرصفة بالماء باتجاه مصارف الأمطار"
+      ],
+      "c": 1,
+      "e": "منع وصول النفايات إلى مسار مياه المطر يحد من انتقالها إلى الجدول.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-09",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q8",
+      "lessonAr": "الدرس ٤-٢: التغيرات في الأنظمة البيئية",
+      "q": "بعد حريق اختفت الأشجار لكن التربة بقيت، ثم نمت أعشاب جديدة. أيّ نوع من التعاقب بدأ؟",
+      "o": [
+        "تعاقب ثانوي",
+        "تجمد للتربة",
+        "اندثار تام للحياة",
+        "تعاقب أولي على صخر عارٍ"
+      ],
+      "c": 0,
+      "e": "وجود التربة السابقة هو ما يميّز بداية التعاقب الثانوي.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-10",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q7",
+      "lessonAr": "الدرس ٤-١: الدورات في الأنظمة البيئية",
+      "q": "وضع طالب كأس ماء تحت غطاء شفاف جاف في مكان دافئ، ثم لاحظ قطرات على السطح الداخلي للغطاء البارد. ما التفسير الذي يربط نقص الماء في الكأس وظهور القطرات؟",
+      "o": [
+        "امتصّ الغطاء الضوء فصار ماءً",
+        "تكاثف الماء السائل ثم تبخّر على الغطاء",
+        "تبخّر بعض الماء ثم تكاثف بخاره على السطح الأبرد",
+        "تجمّد الماء ثم انصهر على الغطاء"
+      ],
+      "c": 2,
+      "e": "انتقل جزء من ماء الكأس إلى بخار، ثم برد عند الغطاء وعاد إلى قطرات سائلة.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-02",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q1",
+      "lessonAr": "الدرس ٧-١: الغلاف الجوي والطقس",
+      "q": "ما اسم الأداة التي تقيس درجة حرارة الهواء؟",
+      "o": [
+        "مقياس الحرارة",
+        "البارومتر",
+        "دوّارة الرياح",
+        "مقياس المطر"
+      ],
+      "c": 0,
+      "e": "يُستخدم مقياس الحرارة لقراءة درجة حرارة الهواء.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-03",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q7",
+      "lessonAr": "الدرس ١٠-١: تغيرات حالة المادة",
+      "q": "ما الاسم العلمي لتحول الماء السائل إلى جليد؟",
+      "o": [
+        "التبخّر",
+        "الانصهار",
+        "التكاثف",
+        "التجمّد"
+      ],
+      "c": 3,
+      "e": "انتقال الماء من الحالة السائلة إلى الصلبة يسمى التجمد.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-04",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q10",
+      "lessonAr": "الدرس ١٢-١: الصوت",
+      "q": "ما الذي يُحدث الصوت عند نقر وتر مشدود؟",
+      "o": [
+        "انعكاس الضوء عنه",
+        "اهتزاز الوتر",
+        "استقامة الوتر وحدها",
+        "لون الوتر"
+      ],
+      "c": 1,
+      "e": "يتسبب النقر في اهتزاز الوتر وانتقال موجات صوتية في الهواء.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-05",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q2",
+      "lessonAr": "الدرس ٧-٢: الغيوم والهطول",
+      "q": "صعد هواء رطب فبرد في طبقات الجو الأعلى. ما العملية التي تكوّن قطرات صغيرة من بخار الماء؟",
+      "o": [
+        "التكاثف",
+        "الذوبان في الملح",
+        "الانصهار",
+        "الاحتراق"
+      ],
+      "c": 0,
+      "e": "يعود بخار الماء عند تبريده الكافي إلى قطرات سائلة دقيقة.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-06",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q5",
+      "lessonAr": "الدرس ٩-١: العناصر",
+      "q": "عند فرز بطاقات لمواد مختلفة، أيّ بطاقة توضع تحت عنوان «عنصر»؟",
+      "o": [
+        "الحديد النقي",
+        "الهواء",
+        "ماء البحر",
+        "ملح الطعام"
+      ],
+      "c": 0,
+      "e": "الحديد عنصر، أما الماء المالح والهواء فمخاليط وملح الطعام مركب.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-07",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q6",
+      "lessonAr": "الدرس ٩-٢: الفلزات واللافلزات وأشباه الفلزات",
+      "q": "صُنعت أسلاك توصيل من النحاس وغُلّفت بالبلاستيك. ما صفة النحاس المفيدة هنا؟",
+      "o": [
+        "هشاشته الشديدة",
+        "توصيله الجيد للكهرباء",
+        "شفافيته للضوء",
+        "عزله التام للتيار"
+      ],
+      "c": 1,
+      "e": "يسمح النحاس بمرور التيار الكهربائي بينما يساعد الغلاف على عزله.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-08",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q8",
+      "lessonAr": "الدرس ١٠-٢: المركبات والتغيرات الكيميائية",
+      "q": "قُطعت ورقة إلى نصفين واحترقت ورقة أخرى. أيهما يشهد تحوّلًا كيميائيًا؟",
+      "o": [
+        "القطع وحده",
+        "لا واحد منهما",
+        "الاحتراق وحده",
+        "التغيّران معًا"
+      ],
+      "c": 2,
+      "e": "ينتج الاحتراق مواد جديدة، بينما يُغيّر القطع شكل الورقة دون تغيير مادتها.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-09",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q9",
+      "lessonAr": "الدرس ١١-٢: الآلات البسيطة",
+      "q": "وضعت المدرسة لوحًا مائلًا لرفع صندوق إلى منصة. ما المقايضة التي يتيحها اللوح عند إهمال الاحتكاك؟",
+      "o": [
+        "قوة أصغر عبر مسافة أقصر",
+        "اختفاء وزن الصندوق",
+        "إلغاء الشغل تمامًا",
+        "قوة أصغر عبر مسافة أطول"
+      ],
+      "c": 3,
+      "e": "يقلل السطح المائل القوة اللازمة مقابل زيادة المسافة المقطوعة.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-10",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q10",
+      "lessonAr": "الدرس ١٢-١: الصوت",
+      "q": "شاهد شخص من بعيد تصفيقًا ثم سمع صوته بعد لحظة. إذا ابتعد أكثر مع بقاء الهواء على حاله، فما المتوقع ولماذا؟",
+      "o": [
+        "يقل الفاصل لأن الصوت يتسارع مع البعد",
+        "يختفي الفاصل لأن الضوء والصوت بالسرعة نفسها",
+        "يزداد الفاصل لأن الصوت يقطع مسافة أطول بسرعة أقل بكثير من الضوء",
+        "يبقى الفاصل ثابتًا مهما تغيرت المسافة"
+      ],
+      "c": 2,
+      "e": "يصل الضوء أولًا، وكلما زادت المسافة طال وقت انتقال الصوت أكثر بكثير من وقت انتقال الضوء.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-02",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q1",
+      "lessonAr": "Welcome Unit: Greetings",
+      "q": "Your friend says “Thank you.” What is a polite reply?",
+      "o": [
+        "I am ten.",
+        "You are welcome.",
+        "Good night.",
+        "Next week."
+      ],
+      "c": 1,
+      "e": "You are welcome is a polite response to thanks.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-03",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q4",
+      "lessonAr": "Unit 2: House Designs",
+      "q": "Which part of a house covers it from above and keeps rain out?",
+      "o": [
+        "The floor",
+        "The roof",
+        "The stairs",
+        "The hall"
+      ],
+      "c": 1,
+      "e": "The roof covers the top of a house.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-04",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q6",
+      "lessonAr": "Unit 3: Job Paths",
+      "q": "Who usually flies an airplane as a job?",
+      "o": [
+        "A cook",
+        "A farmer",
+        "A pilot",
+        "A tailor"
+      ],
+      "c": 2,
+      "e": "A pilot operates an airplane.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-05",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q2",
+      "lessonAr": "Unit 1: Personal Interests",
+      "q": "Every Friday I take my camera to the park and take pictures of birds. What is my hobby?",
+      "o": [
+        "Photography",
+        "Baking",
+        "Swimming",
+        "Running"
+      ],
+      "c": 0,
+      "e": "Taking pictures with a camera is photography.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-06",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q3",
+      "lessonAr": "Unit 1: Personal Interests",
+      "q": "Layla plays tennis on every school day without exception. Choose the word that fits. “On school days she _____ plays tennis.”",
+      "o": [
+        "always",
+        "rarely",
+        "sometimes",
+        "never"
+      ],
+      "c": 0,
+      "e": "Every school day without exception means always on those days.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-07",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q5",
+      "lessonAr": "Unit 2: House Designs",
+      "q": "Choose the correct description. “There _____ two chairs and a table in the dining room.”",
+      "o": [
+        "be",
+        "am",
+        "is",
+        "are"
+      ],
+      "c": 3,
+      "e": "Use are with the plural noun phrase two chairs and a table.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-08",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q7",
+      "lessonAr": "Unit 3: Job Paths",
+      "q": "“I fix cars at a garage.” Which question asks about the workplace, rather than the type of job?",
+      "o": [
+        "Where do you work?",
+        "When do you start?",
+        "How do you get there?",
+        "What do you repair?"
+      ],
+      "c": 0,
+      "e": "Where asks for a place. The phrase at a garage names the workplace.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-09",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q9",
+      "lessonAr": "Unit 4: Glorious Food",
+      "q": "Which shopping note gives a quantity of a liquid in a suitable container?",
+      "o": [
+        "A bottle of water",
+        "A piece of coffee",
+        "A slice of milk",
+        "A loaf of juice"
+      ],
+      "c": 0,
+      "e": "A bottle can hold water. Slice, loaf and piece do not describe these liquids.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-10",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q10",
+      "lessonAr": "Units 1–4 Integrated Reading",
+      "q": "Two children want to help at a café. Lina can cook but cannot work on Fridays. Faisal can work on Fridays but cannot cook. Who can prepare food on Thursday and who can serve on Friday if both are free on Thursday?",
+      "o": [
+        "Lina can do both jobs on Friday.",
+        "Lina can cook and Faisal can serve.",
+        "Faisal can cook and serve on Friday.",
+        "Faisal can cook and Lina can serve."
+      ],
+      "c": 1,
+      "e": "Only Lina can cook. She is free on Thursday, while Faisal is available for service on Friday.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-02",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q1",
+      "lessonAr": "Unit 5: Storylines",
+      "q": "In which part of a story do we usually learn how the main problem is solved?",
+      "o": [
+        "The ending",
+        "The title",
+        "The cover",
+        "The list of chapters"
+      ],
+      "c": 0,
+      "e": "The ending usually tells us how the problem is solved.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-03",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q4",
+      "lessonAr": "Unit 6: Outdoor Activities",
+      "q": "Which outdoor activity involves moving a boat with a paddle?",
+      "o": [
+        "Canoeing",
+        "Climbing",
+        "Cycling",
+        "Skating"
+      ],
+      "c": 0,
+      "e": "A canoe is moved through the water with a paddle.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-04",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q8",
+      "lessonAr": "Unit 8: Outfits",
+      "q": "Which item do you normally wear on your hands in cold weather?",
+      "o": [
+        "Boots",
+        "Gloves",
+        "A scarf",
+        "Socks"
+      ],
+      "c": 1,
+      "e": "Gloves cover your hands and keep them warm.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-05",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q2",
+      "lessonAr": "Unit 5: Storylines",
+      "q": "Complete the story. “Yesterday we _____ a small key beside the door.”",
+      "o": [
+        "finds",
+        "found",
+        "finding",
+        "find"
+      ],
+      "c": 1,
+      "e": "Yesterday sets the event in the past. Found is the past of find.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-06",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q3",
+      "lessonAr": "Unit 5: Storylines",
+      "q": "Make the sentence negative. “The children saw a bear.”",
+      "o": [
+        "The children not see a bear.",
+        "The children do not saw a bear.",
+        "The children did not saw a bear.",
+        "The children did not see a bear."
+      ],
+      "c": 3,
+      "e": "Use did not with the base verb see for a negative past sentence.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-07",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q5",
+      "lessonAr": "Unit 6: Outdoor Activities",
+      "q": "Which question asks about a past outdoor activity?",
+      "o": [
+        "Does Ali climb the hill?",
+        "Is Ali climbing the hill now?",
+        "Will Ali climb the hill?",
+        "Did Ali climb the hill?"
+      ],
+      "c": 3,
+      "e": "Did followed by the base verb asks about a completed past action.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-08",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q7",
+      "lessonAr": "Unit 7: Trips",
+      "q": "Choose the missing word in this plan. “We are going _____ visit the museum tomorrow.”",
+      "o": [
+        "at",
+        "from",
+        "for",
+        "to"
+      ],
+      "c": 3,
+      "e": "The expression going to takes a base verb to describe a plan.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-09",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q9",
+      "lessonAr": "Unit 8: Outfits",
+      "q": "The blue coat costs 60 riyals. The green one costs 45. Which sentence is true?",
+      "o": [
+        "The blue coat is more expensive than the green coat.",
+        "The green coat is more expensive than the blue coat.",
+        "The two coats cost the same.",
+        "The blue coat costs twenty riyals more."
+      ],
+      "c": 0,
+      "e": "Sixty is greater than forty-five, so the blue coat costs more.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-10",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q10",
+      "lessonAr": "Units 5–8 Integrated Reading",
+      "q": "Our train leaves at nine. The bus arrives at the station at 8:50. We need fifteen minutes to walk from the bus stop to the train. What happens if we take that bus?",
+      "o": [
+        "We have half an hour to wait.",
+        "We reach the train five minutes early.",
+        "We reach the train five minutes too late.",
+        "We are there exactly on time."
+      ],
+      "c": 2,
+      "e": "Fifteen minutes after 8:50 is 9:05, which is five minutes after departure.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s1-04",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-p5-digital-final-s1-a-q1",
+      "lessonAr": "مكونات الحاسب",
+      "q": "احتاج طالب إلى حفظ ملفات كبيرة بعد إغلاق الحاسب. ما المكوّن المناسب للحفظ الدائم؟",
+      "o": [
+        "المعالج",
+        "وحدة التخزين",
+        "ذاكرة الوصول العشوائي",
+        "الشاشة"
+      ],
+      "c": 1,
+      "e": "تبقى البيانات في وسيط التخزين بعد قطع الطاقة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-digital-s1-u1-l1",
+      "unitId": "wsu-v8-p5-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s1-05",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-p5-digital-final-s1-a-q4",
+      "lessonAr": "تنسيق البيانات",
+      "q": "أرقام الهواتف في جدول تبدأ بصفر يختفي عند كتابتها كأعداد. ما التنسيق المناسب قبل الإدخال؟",
+      "o": [
+        "عملة",
+        "تاريخ",
+        "نص",
+        "نسبة مئوية"
+      ],
+      "c": 2,
+      "e": "يحفظ النص الأرقام كما كُتبت ومنها الصفر الأول.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-digital-s1-u2-l2",
+      "unitId": "wsu-v8-p5-digital-s1-u2"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s1-06",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-p5-digital-final-s1-a-q6",
+      "lessonAr": "تمثيل البيانات بالمخططات",
+      "q": "ما الرسم المناسب لمقارنة أعداد الكتب بين أربعة فصول مستقلة في يوم واحد؟",
+      "o": [
+        "خريطة للقارات",
+        "دائرة لكل طالب",
+        "أعمدة لكل فصل",
+        "مخطط زمني لشهور العام"
+      ],
+      "c": 2,
+      "e": "تتيح أطوال الأعمدة مقارنة أعداد الفصول مباشرة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-digital-s1-u2-l4",
+      "unitId": "wsu-v8-p5-digital-s1-u2"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s1-07",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-p5-digital-final-s1-a-q7",
+      "lessonAr": "تصميم العروض التقديمية",
+      "q": "لدي فقرة طويلة تضم ثلاث أفكار لعرض قصير. كيف أسهّل قراءتها على الشاشة؟",
+      "o": [
+        "أصغّر الخط وأزيد التفاصيل",
+        "أختصرها في ثلاث نقاط واضحة",
+        "أوزع كلماتها عشوائيًا",
+        "أجمعها في سطر طويل"
+      ],
+      "c": 1,
+      "e": "تلخيص كل فكرة في نقطة يخفف كثافة النص.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-digital-s1-u3-l1",
+      "unitId": "wsu-v8-p5-digital-s1-u3"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s1-08",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-p5-digital-final-s1-a-q10",
+      "lessonAr": "الأمان الرقمي وكلمات المرور",
+      "q": "أعطتني زميلتي جهازها لتجربة تطبيق. بقي حسابها مفتوحًا. ما التصرف الذي يحترم خصوصيتها؟",
+      "o": [
+        "أرسل رسالة باسمها",
+        "أنسخ كلمات مرورها",
+        "أطلب منها تسجيل الخروج قبل التجربة",
+        "أقرأ رسائلها للتأكد من الحساب"
+      ],
+      "c": 2,
+      "e": "الإذن بتجربة تطبيق لا يشمل تصفح بيانات الحساب.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-digital-s1-u3-l4",
+      "unitId": "wsu-v8-p5-digital-s1-u3"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s1-09",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-p5-digital-final-s1-a-q8",
+      "lessonAr": "الحركات والانتقالات",
+      "q": "ظهرت الصورة مع عنوان الشريحة رغم أن المطلوب إظهارها عند نقرة بعد قراءة العنوان. أيّ تعديل يحقق المطلوب دون تغيير طريقة الدخول إلى الشريحة؟",
+      "o": [
+        "جعل الصورة خلفية ثابتة",
+        "زيادة زمن انتقال الشريحة كلها",
+        "بدء حركة الصورة تلقائيًا مع العنوان",
+        "تعيين حركة دخول للصورة تبدأ عند النقر"
+      ],
+      "c": 3,
+      "e": "الحركة تخص العنصر، وشرط البدء عند النقر يفصل ظهور الصورة عن العنوان.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-digital-s1-u3-l2",
+      "unitId": "wsu-v8-p5-digital-s1-u3"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s1-10",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-p5-digital-final-s1-a-q9",
+      "lessonAr": "البحث الفعال في الإنترنت",
+      "q": "أظهر البحث عن «عين» نتائج عن عضو البصر وموقع جغرافي. أحتاج مادة مدرسية عن عيون الماء. أيّ عبارة ومصدر أرجحهما؟",
+      "o": [
+        "عيون المياه الطبيعية في موقع تعليمي عن المياه",
+        "أجزاء العين في أطلس تشريح",
+        "كلمة عين وحدها في أول إعلان",
+        "عيون الماء في تعليق مجهول بلا وصف"
+      ],
+      "c": 0,
+      "e": "تحدد العبارة معنى الكلمة، ويلائم الموقع المتخصص موضوع البحث.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-digital-s1-u3-l3",
+      "unitId": "wsu-v8-p5-digital-s1-u3"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s2-02",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-p5-digital-final-s2-a-q2",
+      "lessonAr": "بيئة سكراتش",
+      "q": "في مشروع سكراتش أردت تغيير خلفية المشهد دون تعديل مظهر القطة. أين أختار الخلفية؟",
+      "o": [
+        "أصوات القطة",
+        "اسم المتغير",
+        "أزياء القطة",
+        "المنصة"
+      ],
+      "c": 3,
+      "e": "الخلفية تخص المنصة، أما الأزياء فتخص الكائن.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-digital-s2-u1-l2",
+      "unitId": "wsu-v8-p5-digital-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s2-03",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-p5-digital-final-s2-a-q6",
+      "lessonAr": "المتغيرات في الألعاب",
+      "q": "أحتاج إلى قيمة تتغير كلما أحرز اللاعب نقطة. ماذا أستخدم لحفظ المجموع؟",
+      "o": [
+        "اسم الملف",
+        "متغيرًا للنتيجة",
+        "أمر انتظار",
+        "لونًا للخلفية"
+      ],
+      "c": 1,
+      "e": "يحتفظ المتغير بالقيمة الحالية ويسمح بتحديثها.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-digital-s2-u1-l6",
+      "unitId": "wsu-v8-p5-digital-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s2-04",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-p5-digital-final-s2-a-q9",
+      "lessonAr": "الروبوت ومستشعراته",
+      "q": "أيّ مستشعر يساعد روبوتًا على قياس بُعده عن حاجز قبل ملامسته؟",
+      "o": [
+        "شدة الصوت وحدها",
+        "المسافة",
+        "درجة الحرارة",
+        "اللمس بعد الاصطدام"
+      ],
+      "c": 1,
+      "e": "يعطي مستشعر المسافة قراءة عن مدى قرب الحاجز.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-digital-s2-u2-l2",
+      "unitId": "wsu-v8-p5-digital-s2-u2"
+    },
+    {
+      "id": "ws-extra18-p5-digital-s2-05",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-p5-digital-final-s2-a-q5",
+      "lessonAr": "الجمل الشرطية",
+      "q": "شرط الفوز بلوغ ١٠ نقاط على الأقل والسماح بالحركة ما دام اللاعب دونها. بدأ عند ٨ وربح ٣ دفعة واحدة. لماذا يفشل اختبار المساواة بعشرة وحده؟",
+      "o": [
+        "القيمة تصبح ١١ وتتجاوز العدد المطلوب دون مساواته",
+        "يتحقق شرط المساواة لأي قيمة أكبر",
+        "القيمة تصبح ١٠ بالضبط",
+        "القيمة الجديدة أقل من ٨"
+      ],
+      "c": 0,
+      "e": "ينتقل المجموع مباشرة إلى ١١، فيجب فحص المساواة أو الزيادة معًا.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-digital-s2-u1-l5",
+      "unitId": "wsu-v8-p5-digital-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-11",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q1",
+      "lessonAr": "Welcome Unit: Greetings",
+      "q": "What is a usual greeting at the start of the school day before noon?",
+      "o": [
+        "Good night.",
+        "See you tomorrow.",
+        "Good morning.",
+        "Good evening."
+      ],
+      "c": 2,
+      "e": "Morning is the part of the day before noon.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-12",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q4",
+      "lessonAr": "Unit 2: House Designs",
+      "q": "What usually connects the first and second floors so people can walk up?",
+      "o": [
+        "A ceiling fan",
+        "Curtains",
+        "A carpet",
+        "Stairs"
+      ],
+      "c": 3,
+      "e": "Stairs let people walk from one floor to another.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-13",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q8",
+      "lessonAr": "Unit 4: Glorious Food",
+      "q": "Which food is a fruit?",
+      "o": [
+        "Cheese",
+        "A pear",
+        "Rice",
+        "Bread"
+      ],
+      "c": 1,
+      "e": "A pear is a type of fruit.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-14",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q2",
+      "lessonAr": "Unit 1: Personal Interests",
+      "q": "“I collect old stamps.” Which item would be useful for this hobby?",
+      "o": [
+        "A timetable for train journeys",
+        "A notebook for music lessons",
+        "A case for tennis rackets",
+        "An album with spaces for stamps"
+      ],
+      "c": 3,
+      "e": "An album keeps the collection organized and protects the stamps.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-15",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q3",
+      "lessonAr": "Unit 1: Personal Interests",
+      "q": "Sam never misses his weekly chess club. How often does he go to the club?",
+      "o": [
+        "Once a week",
+        "Once a month",
+        "Every hour",
+        "Never"
+      ],
+      "c": 0,
+      "e": "A weekly event happens once a week and Sam attends each meeting.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-16",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q5",
+      "lessonAr": "Unit 2: House Designs",
+      "q": "Look at the meaning. “My desk is next to the window.” Where is the desk?",
+      "o": [
+        "Inside a cupboard",
+        "Beside the window",
+        "Far from the window",
+        "Outside the house"
+      ],
+      "c": 1,
+      "e": "Next to means beside.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-17",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q6",
+      "lessonAr": "Unit 3: Job Paths",
+      "q": "A person examines teeth and helps keep them healthy. Which job is this?",
+      "o": [
+        "Farmer",
+        "Pilot",
+        "Dentist",
+        "Reporter"
+      ],
+      "c": 2,
+      "e": "A dentist looks after teeth.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-18",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q8",
+      "lessonAr": "Unit 4: Glorious Food",
+      "q": "Which pair belongs on a shopping list for a simple cheese sandwich?",
+      "o": [
+        "Tea and water",
+        "Rice and beans",
+        "Apples and oranges",
+        "Bread and cheese"
+      ],
+      "c": 3,
+      "e": "Bread holds the cheese filling in a cheese sandwich.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-19",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q7",
+      "lessonAr": "Unit 3: Job Paths",
+      "q": "A visitor asks about Sara’s job and then her workplace. Which reply gives both answers in that order?",
+      "o": [
+        "She is a nurse. She likes swimming.",
+        "She is a nurse. She works in a hospital.",
+        "She works in a hospital. She is a nurse.",
+        "She enjoys reading. She works at night."
+      ],
+      "c": 1,
+      "e": "The first question asks for an occupation and the second asks where Sara works.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-english-s1-20",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-p5-english-final-s1-a-q10",
+      "lessonAr": "Units 1–4 Integrated Reading",
+      "q": "Fahad keeps a guitar upstairs and an art box in the kitchen. He is downstairs where meals are made. Which hobby can he start there using the nearby box?",
+      "o": [
+        "Swimming",
+        "Painting",
+        "Playing guitar",
+        "Playing football"
+      ],
+      "c": 1,
+      "e": "The room where meals are made is the kitchen. The art box there can be used for painting.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-11",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q1",
+      "lessonAr": "Unit 5: Storylines",
+      "q": "What do we call the person who writes a story?",
+      "o": [
+        "The player",
+        "The author",
+        "The visitor",
+        "The reader"
+      ],
+      "c": 1,
+      "e": "An author writes a story or a book.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-12",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q4",
+      "lessonAr": "Unit 6: Outdoor Activities",
+      "q": "Which item helps you pedal along a trail?",
+      "o": [
+        "A fishing rod",
+        "A canoe",
+        "A tent",
+        "A bicycle"
+      ],
+      "c": 3,
+      "e": "A bicycle has pedals that make the wheels turn.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-13",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q8",
+      "lessonAr": "Unit 8: Outfits",
+      "q": "What do you put on your head to shade your face from the sun?",
+      "o": [
+        "A glove",
+        "A shoe",
+        "A belt",
+        "A hat"
+      ],
+      "c": 3,
+      "e": "A hat with a brim provides shade for your face.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-14",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q2",
+      "lessonAr": "Unit 5: Storylines",
+      "q": "Choose the correct verb. “Last night my little brother _____ a funny story.”",
+      "o": [
+        "told",
+        "tell",
+        "tells",
+        "telling"
+      ],
+      "c": 0,
+      "e": "The past form of tell is told.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-15",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q3",
+      "lessonAr": "Unit 5: Storylines",
+      "q": "Which question correctly asks about a finished trip?",
+      "o": [
+        "Did you visited the castle yesterday?",
+        "Do you visited the castle yesterday?",
+        "Did you visit the castle yesterday?",
+        "Were you visit the castle yesterday?"
+      ],
+      "c": 2,
+      "e": "Past questions with did use the base form visit.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-16",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q6",
+      "lessonAr": "Unit 7: Trips",
+      "q": "I want to check when my train departs and where it stops. What should I read?",
+      "o": [
+        "The train timetable",
+        "A weather map",
+        "A shopping list",
+        "A restaurant menu"
+      ],
+      "c": 0,
+      "e": "A timetable gives travel times and stops.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-17",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q7",
+      "lessonAr": "Unit 7: Trips",
+      "q": "“They _____ going to travel next week.” Which word agrees with the subject?",
+      "o": [
+        "am",
+        "are",
+        "is",
+        "has"
+      ],
+      "c": 1,
+      "e": "The subject they takes are before going to.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-18",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q9",
+      "lessonAr": "Unit 8: Outfits",
+      "q": "Only one jacket costs less than all the others. Complete “It is the _____ jacket here.”",
+      "o": [
+        "cheapest",
+        "cheap",
+        "cheaper",
+        "most cheap"
+      ],
+      "c": 0,
+      "e": "Use the superlative cheapest when comparing one jacket with all the others.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-19",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q10",
+      "lessonAr": "Units 5–8 Integrated Reading",
+      "q": "Ali left his boots on the bus but took his hat and coat into the hotel. Later his sister brought him the item he had forgotten. Which item arrived last and where had it been?",
+      "o": [
+        "His boots, on the bus",
+        "His hat, on the bus",
+        "His coat, in the hotel",
+        "His boots, in the hotel"
+      ],
+      "c": 0,
+      "e": "Ali already had his hat and coat. His sister fetched the boots left behind on the bus.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-english-s2-20",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-p5-english-final-s2-a-q5",
+      "lessonAr": "Unit 6: Outdoor Activities",
+      "q": "Monday was too windy for a picnic. On Tuesday the family went hiking instead of having a picnic. Which sentence describes what actually happened?",
+      "o": [
+        "They had a picnic on Monday and hiked on Tuesday.",
+        "They went hiking on Monday and had a picnic on Tuesday.",
+        "They had a picnic on both days.",
+        "They hiked on Tuesday and missed the picnic."
+      ],
+      "c": 3,
+      "e": "The wind prevented the Monday picnic, and hiking replaced the picnic on Tuesday.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s1-03",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p5-islamic-final-s1-a-q1",
+      "lessonAr": "الأصول الثلاثة التي يجب على المسلم معرفتها",
+      "q": "يريد طالب أن يشرح الأصول الثلاثة بتحديد ما يتعلمه عن ربه ودينه. ما المعرفة الثالثة المكملة لها؟",
+      "o": [
+        "معرفة عدد الأيام",
+        "معرفة نبيه ﷺ",
+        "معرفة مواقيت الدراسة",
+        "معرفة أسماء البلدان"
+      ],
+      "c": 1,
+      "e": "الأصول تشمل معرفة العبد ربه ودينه ونبيه.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-islamic-s1-u1-l1",
+      "unitId": "wsu-v8-p5-islamic-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s1-04",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p5-islamic-final-s1-a-q4",
+      "lessonAr": "معرفة النبي محمد صلى الله عليه وسلم",
+      "q": "ورد في درس السيرة اسم عبدالله بن عبدالمطلب. ما صلته بالنبي محمد ﷺ؟",
+      "o": [
+        "عمّه",
+        "أخوه",
+        "جدّه",
+        "والده"
+      ],
+      "c": 3,
+      "e": "محمد ﷺ هو ابن عبدالله بن عبدالمطلب.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-islamic-s1-u1-l4",
+      "unitId": "wsu-v8-p5-islamic-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s1-05",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p5-islamic-final-s1-a-q5",
+      "lessonAr": "الهجرة إلى المدينة المنورة وأثرها في بناء الدولة",
+      "q": "إلى أيّ مدينة اتجه النبي ﷺ في الهجرة التي يبدأ بها التأريخ الهجري؟",
+      "o": [
+        "المدينة المنورة",
+        "مدينة الطائف",
+        "مدينة جدة",
+        "مدينة القدس"
+      ],
+      "c": 0,
+      "e": "كانت الهجرة النبوية من مكة إلى المدينة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-islamic-s1-u2-l1",
+      "unitId": "wsu-v8-p5-islamic-s1-u2"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s1-06",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p5-islamic-final-s1-a-q6",
+      "lessonAr": "أخلاق النبي صلى الله عليه وسلم",
+      "q": "وعد يوسف زميله بإرجاع قلم ثم أعاده في الموعد. أيّ خلق نبوي طبّق؟",
+      "o": [
+        "الحِلم عند الغضب",
+        "الصبر على المرض",
+        "الوفاء بالعهد",
+        "إكرام الضيف"
+      ],
+      "c": 2,
+      "e": "إتمام ما وعد به في موعده وفاء.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-islamic-s1-u2-l2",
+      "unitId": "wsu-v8-p5-islamic-s1-u2"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s1-07",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p5-islamic-final-s1-a-q9",
+      "lessonAr": "صفة الصلاة",
+      "q": "ما الذي يفتتح به المصلّي صلاته قائمًا إذا قدر على القيام؟",
+      "o": [
+        "الرفع من الركوع",
+        "تكبيرة الإحرام",
+        "التسليم",
+        "التشهد الأخير"
+      ],
+      "c": 1,
+      "e": "يدخل المصلي في الصلاة بتكبيرة الإحرام.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-islamic-s1-u4-l2",
+      "unitId": "wsu-v8-p5-islamic-s1-u4"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s1-08",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p5-islamic-final-s1-a-q7",
+      "lessonAr": "الأذان والإقامة",
+      "q": "دخل صالح المسجد فسمع نداءً يتضمن «قد قامت الصلاة». ما هذا النداء وما الذي يستعد له المصلون؟",
+      "o": [
+        "الأذان وانتهاء الصلاة",
+        "الإقامة ومغادرة المسجد",
+        "الأذان والإفطار حتمًا",
+        "الإقامة والبدء بالصلاة"
+      ],
+      "c": 3,
+      "e": "تختص الإقامة بهذه العبارة وتعلن قرب بدء الصلاة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-islamic-s1-u3-l1",
+      "unitId": "wsu-v8-p5-islamic-s1-u3"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s1-09",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-p5-islamic-final-s1-a-q8",
+      "lessonAr": "آداب المشي إلى الصلاة",
+      "q": "وصل خالد إلى المسجد ساعيًا بسرعة ليدرك الجماعة، ودخل صديقه بهدوء فأدرك جزءًا منها. أيّ نصيحة تجمع الحرص على الجماعة وآداب المشي؟",
+      "o": [
+        "الجري عند سماع الإقامة ولو أزعج المصلين",
+        "الانتظار خارج المسجد حتى ينتهي الإمام",
+        "التبكير والمشي بسكينة وإتمام ما فات",
+        "ترك الصلاة إن فاتت التكبيرة الأولى"
+      ],
+      "c": 2,
+      "e": "التبكير يعين على إدراك الجماعة، ومن تأخر يمشي بسكينة ويتم ما فاته.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-islamic-s1-u4-l1",
+      "unitId": "wsu-v8-p5-islamic-s1-u4"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s2-03",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p5-islamic-final-s2-a-q10",
+      "lessonAr": "صلاة الكسوف",
+      "q": "احتجب ضوء الشمس في النهار بسبب مرور القمر بينها وبين الأرض. ما الصلاة المرتبطة بهذه الظاهرة؟",
+      "o": [
+        "صلاة الجنازة",
+        "صلاة الكسوف",
+        "صلاة الاستسقاء",
+        "صلاة العيد"
+      ],
+      "c": 1,
+      "e": "كسوف الشمس سبب لمشروعية صلاة الكسوف.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-islamic-s2-u4-l3",
+      "unitId": "wsu-v8-p5-islamic-s2-u4"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s2-04",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p5-islamic-final-s2-a-q8",
+      "lessonAr": "صلاة المسافر والجمع والقصر",
+      "q": "سافر خالد مسافة تبيح القصر وأراد قصر الظهر والمغرب. أيّ تصحيح يراعي عدد ركعات كلٍّ منهما؟",
+      "o": [
+        "يقصر الظهر إلى ركعتين ويبقي المغرب ثلاثًا",
+        "يقصر الصلاتين إلى ركعتين",
+        "يقصر الظهر إلى ركعة والمغرب إلى ركعتين",
+        "يبقي الظهر أربعًا ويقصر المغرب إلى ركعتين"
+      ],
+      "c": 0,
+      "e": "تُقصر الصلاة الرباعية في السفر المشروع، والمغرب ليست رباعية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-islamic-s2-u4-l1",
+      "unitId": "wsu-v8-p5-islamic-s2-u4"
+    },
+    {
+      "id": "ws-extra18-p5-islamic-s2-05",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-p5-islamic-final-s2-a-q7",
+      "lessonAr": "صلاة التطوع وصلاة الضحى",
+      "q": "أراد مصلٍّ أن يختم صلاة ليله بوتر بعد أن صلّى ركعتين ثم ركعتين. كم ركعة يضيف ليصبح المجموع خمسًا، وما اسم صلاته الأخيرة؟",
+      "o": [
+        "ركعة واحدة للوتر",
+        "ركعة واحدة للظهر",
+        "ركعتان للوتر",
+        "ثلاث ركعات للوتر"
+      ],
+      "c": 0,
+      "e": "صلّى أربعًا فبقيت ركعة واحدة يوتر بها ليبلغ خمسًا.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-islamic-s2-u3-l2",
+      "unitId": "wsu-v8-p5-islamic-s2-u3"
+    },
+    {
+      "id": "ws-extra18-p5-reading-s1-03",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-p5-reading-final-s1-a-q2",
+      "lessonAr": "رفع الفاعل",
+      "q": "أكمل «شارك … في المسابقة» بفاعل مثنى مرفوع.",
+      "o": [
+        "الطالبان",
+        "الطالب",
+        "الطلاب",
+        "الطالبين"
+      ],
+      "c": 0,
+      "e": "يُرفع الفاعل المثنى بالألف.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-reading-s1-u1-l2",
+      "unitId": "wsu-v8-p5-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p5-reading-s1-04",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-p5-reading-final-s1-a-q8",
+      "lessonAr": "أسلوب التوكيد",
+      "q": "في «جاء المدير نفسه»، ما وظيفة كلمة «نفسه»؟",
+      "o": [
+        "تحديد زمان المجيء",
+        "وصف وسيلة النقل",
+        "تأكيد حضوره شخصيًا",
+        "بيان مكان المجيء"
+      ],
+      "c": 2,
+      "e": "نفسه توكيد معنوي يزيل احتمال مجيء من ينوب عنه.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-reading-s1-u1-l8",
+      "unitId": "wsu-v8-p5-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p5-reading-s1-05",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-p5-reading-final-s1-a-q3",
+      "lessonAr": "نصب المفعول به",
+      "q": "«كرّم المعلّمُ طالبًا». إذا جعلنا الفاعل جمع مذكر سالمًا والمفعول به مثنّى، فكيف تصبح الجملة مع بقاء الفعل أولًا؟",
+      "o": [
+        "كرّم المعلّمون طالبان",
+        "كرّم المعلّمين طالبان",
+        "كرّم المعلّمان طلابًا",
+        "كرّم المعلّمون طالبين"
+      ],
+      "c": 3,
+      "e": "يُرفع الفاعل الجمع بالواو وينصب المفعول به المثنى بالياء.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-reading-s1-u1-l3",
+      "unitId": "wsu-v8-p5-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-p5-reading-s1-06",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-p5-reading-final-s1-a-q10",
+      "lessonAr": "الفهم القرائي",
+      "q": "كتب طالب «أطفأنا الأنوار وغادرنا. في اليوم التالي شكرنا الحارس لأن مقارنة قراءات العداد أظهرت انخفاض استهلاك الكهرباء عن الليلة السابقة». ما العلاقة المرجحة بين الجملتين؟",
+      "o": [
+        "المغادرة أدت حتمًا إلى زيادة الاستهلاك",
+        "السلوك في الأولى أسهم في النتيجة المذكورة في الثانية",
+        "العداد قاس عدد الطلاب المغادرين",
+        "الحارس طلب إبقاء الأنوار مشتعلة"
+      ],
+      "c": 1,
+      "e": "إطفاء الأنوار يقلل الاستهلاك، وهذا يفسر سبب الشكر.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-reading-s1-u2-l2",
+      "unitId": "wsu-v8-p5-reading-s1-u2"
+    },
+    {
+      "id": "ws-extra18-p5-reading-s2-02",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-p5-reading-final-s2-a-q1",
+      "lessonAr": "الجر بالياء (المثنى وجمع المذكر السالم)",
+      "q": "ما علامة جر «المتسابقين» في «صفّق الجمهور للمتسابقين» إذا كان المقصود جمعًا مذكرًا سالمًا؟",
+      "o": [
+        "الواو",
+        "الألف",
+        "الياء",
+        "الكسرة"
+      ],
+      "c": 2,
+      "e": "يجر جمع المذكر السالم بالياء بعد اللام.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-reading-s2-u1-l1",
+      "unitId": "wsu-v8-p5-reading-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p5-reading-s2-03",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-p5-reading-final-s2-a-q5",
+      "lessonAr": "المفعول لأجله",
+      "q": "أيّ كلمة تبيّن سبب الفعل في «تطوّع فهد رغبةً في الخير»؟",
+      "o": [
+        "فهد",
+        "تطوّع",
+        "رغبةً",
+        "الخير"
+      ],
+      "c": 2,
+      "e": "رغبةً مفعول لأجله يوضح سبب التطوع.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-reading-s2-u1-l5",
+      "unitId": "wsu-v8-p5-reading-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p5-reading-s2-04",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-p5-reading-final-s2-a-q9",
+      "lessonAr": "تحديد السبب والنتيجة",
+      "q": "ورد في النص «لم ينطلق السباق حتى جف المسار، فقد أخره المطر». ما السبب المباشر للتأخير وما الشرط الذي أنهى التأخير؟",
+      "o": [
+        "بدء السباق ثم نزول المطر",
+        "فوز المتسابق ثم بلل المسار",
+        "جفاف المسار ثم إغلاقه",
+        "بلل المسار ثم جفافه"
+      ],
+      "c": 3,
+      "e": "المطر بلّل الطريق فتأجل السباق إلى أن جف.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-p5-reading-s2-u1-l6",
+      "unitId": "wsu-v8-p5-reading-s2-u1"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-11",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q1",
+      "lessonAr": "الدرس ١-١: تصنيف المخلوقات الحية",
+      "q": "إلى أيّ مملكة ينتمي عيش الغراب؟",
+      "o": [
+        "النباتات",
+        "الفطريات",
+        "البكتيريا",
+        "الحيوانات"
+      ],
+      "c": 1,
+      "e": "عيش الغراب مثال على الفطريات.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-12",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q2",
+      "lessonAr": "الدرس ١-٢: النباتات",
+      "q": "أيّ جزء في النبات يحتوي غالبًا على الجنين وغذاء مخزون له؟",
+      "o": [
+        "الساق",
+        "البذرة",
+        "الورقة",
+        "الجذر"
+      ],
+      "c": 1,
+      "e": "تحمي البذرة الجنين وتزوده بغذاء إلى أن يبدأ النمو.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-13",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q6",
+      "lessonAr": "الدرس ٣-٢: التكيف والبقاء",
+      "q": "ماذا تسمّى صفات المخلوق التي تساعده على البقاء في بيئته؟",
+      "o": [
+        "سلاسل غذائية",
+        "تكيّفات",
+        "مراحل نمو",
+        "دورات حياة"
+      ],
+      "c": 1,
+      "e": "التكيف صفة تساعد المخلوق على البقاء والتكاثر في بيئته.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-14",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q2",
+      "lessonAr": "الدرس ١-٢: النباتات",
+      "q": "لماذا قد تذبل أوراق غصن قُطع وترك دون ماء؟",
+      "o": [
+        "انقطع إمداده بالماء من الجذور",
+        "تحوّلت أوراقه إلى بذور",
+        "توقف احتياج أوراقه للماء",
+        "ازدادت كمية الماء التي تصله"
+      ],
+      "c": 0,
+      "e": "لم يعد الغصن متصلًا بالأوعية التي تمده بالماء من الجذور.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-15",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q3",
+      "lessonAr": "الدرس ٢-١: التكاثر",
+      "q": "نمت شتلة بطاطس من جزء درنة فيه برعم. ما نوع التكاثر في هذا المثال؟",
+      "o": [
+        "جنسي بالبذور",
+        "باتحاد خليتين من أبوين",
+        "بانقسام حيوان",
+        "خضري دون بذور"
+      ],
+      "c": 3,
+      "e": "تنشأ الشتلة من جزء نباتي دون تكوين بذرة.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-16",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q5",
+      "lessonAr": "الدرس ٣-١: العلاقات في الأنظمة البيئية",
+      "q": "قرادة تتغذى على دم حيوان فتؤذيه. بماذا تصف العلاقة؟",
+      "o": [
+        "تطفّل",
+        "تبادل منفعة",
+        "تنافس على الضوء",
+        "تعايش دون ضرر"
+      ],
+      "c": 0,
+      "e": "تستفيد القرادة بينما يتضرر العائل.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-17",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q7",
+      "lessonAr": "الدرس ٤-١: الدورات في الأنظمة البيئية",
+      "q": "انتقل الماء من جذور نبات إلى أوراقه وخرج على هيئة بخار. ما اسم عملية فقد الماء من الأوراق؟",
+      "o": [
+        "التجوية",
+        "النتح",
+        "الانصهار",
+        "الترسيب"
+      ],
+      "c": 1,
+      "e": "يُسمّى خروج بخار الماء من أجزاء النبات، وخاصة الأوراق، نتحًا.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-18",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q9",
+      "lessonAr": "الدرس ٥-٢: العمليات المؤثرة في سطح الأرض",
+      "q": "عندما يبطؤ جريان نهر فيسقط الرمل الذي كان يحمله إلى القاع، ما العملية التي حدثت؟",
+      "o": [
+        "التكاثف",
+        "التبخّر",
+        "الترسيب",
+        "التجوية"
+      ],
+      "c": 2,
+      "e": "تهبط الحبيبات المحمولة حين لا يعود الماء قادرًا على نقلها بالمقدار نفسه.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-19",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q4",
+      "lessonAr": "الدرس ٢-٢: دورات الحياة",
+      "q": "تابع طالب حشرتين. خرجت الأولى من البيضة حورية تشبه البالغة، والثانية خرجت يرقة ثم صارت عذراء. أيّ استنتاج صحيح؟",
+      "o": [
+        "لا تتغيّر الأولى بعد الفقس",
+        "تحوّل الأولى ناقص والثانية كامل",
+        "تحوّل الأولى كامل والثانية ناقص",
+        "لهما طور عذراء معًا"
+      ],
+      "c": 1,
+      "e": "الحورية من أطوار التحوّل الناقص، ووجود العذراء يميز التحوّل الكامل.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-science-s1-20",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-p5-science-final-s1-a-q8",
+      "lessonAr": "الدرس ٤-٢: التغيرات في الأنظمة البيئية",
+      "q": "في منطقتين عاد الغطاء النباتي. الأولى صخر عارٍ لم تتكوّن عليه تربة، والثانية مزرعة مهجورة ما زالت تربتها موجودة. أين يُتوقع أن يستقر العشب أسرع ولماذا؟",
+      "o": [
+        "في المزرعة لوجود تربة سابقة",
+        "فيهما بالسرعة نفسها حتمًا",
+        "على الصخر لأن جذور العشب لا تحتاج تربة",
+        "على الصخر لعدم وجود تربة"
+      ],
+      "c": 0,
+      "e": "تحتاج البيئة الصخرية أولًا إلى تكوّن التربة، بينما تستفيد المزرعة من تربتها الموجودة.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-11",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q2",
+      "lessonAr": "الدرس ٧-٢: الغيوم والهطول",
+      "q": "أيّ صورة من الهطول تكون قطرات ماء سائلة؟",
+      "o": [
+        "الصقيع",
+        "المطر",
+        "البَرَد",
+        "الثلج"
+      ],
+      "c": 1,
+      "e": "ينزل المطر قطرات سائلة بخلاف صور الماء المتجمد.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-12",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q3",
+      "lessonAr": "الدرس ٨-١: العواصف",
+      "q": "ما اسم الضوء اللامع الذي نراه في العاصفة الرعدية؟",
+      "o": [
+        "الرعد",
+        "الصدى",
+        "البرق",
+        "الضباب"
+      ],
+      "c": 2,
+      "e": "البرق وميض ضوئي، أما الرعد فهو صوت.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-13",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q5",
+      "lessonAr": "الدرس ٩-١: العناصر",
+      "q": "ما اسم الجزء المركزي من الذرة الذي يحتوي على البروتونات؟",
+      "o": [
+        "النواة",
+        "الإلكترون",
+        "الغلاف الخارجي",
+        "الجزيء"
+      ],
+      "c": 0,
+      "e": "توجد البروتونات في نواة الذرة.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-14",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q1",
+      "lessonAr": "الدرس ٧-١: الغلاف الجوي والطقس",
+      "q": "سجّل طالب ارتفاعًا في قراءة البارومتر. أيّ عنصر من عناصر الطقس ازداد؟",
+      "o": [
+        "سرعة الرياح",
+        "الرطوبة",
+        "الهطول",
+        "الضغط الجوي"
+      ],
+      "c": 3,
+      "e": "يقيس البارومتر ضغط الهواء.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-15",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q6",
+      "lessonAr": "الدرس ٩-٢: الفلزات واللافلزات وأشباه الفلزات",
+      "q": "أيّ عيّنة يُرجّح أنها فلز إذا عرفت أنها لامعة وتُطرق إلى صفائح؟",
+      "o": [
+        "الفحم",
+        "الألومنيوم",
+        "الكبريت",
+        "الخشب"
+      ],
+      "c": 1,
+      "e": "الألومنيوم فلز لامع يقبل التشكيل بالطرق.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-16",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q7",
+      "lessonAr": "الدرس ١٠-١: تغيرات حالة المادة",
+      "q": "تكوّنت قطرات ماء على الجدار الخارجي لكوب بارد محكم الغلق. من أين جاءت؟",
+      "o": [
+        "خرجت من الغطاء المحكم",
+        "تكوّنت من مادة الزجاج",
+        "بخار الماء في الهواء المحيط",
+        "تسرّبت عبر الزجاج السليم"
+      ],
+      "c": 2,
+      "e": "برد بخار الماء الملامس للسطح فتكاثف عليه.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-17",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q9",
+      "lessonAr": "الدرس ١١-٢: الآلات البسيطة",
+      "q": "أيّ جزء في الأرجوحة اللوحية يمثل نقطة الارتكاز؟",
+      "o": [
+        "مقعد الطفل الأيمن",
+        "الدعامة التي يدور اللوح حولها",
+        "مقعد الطفل الأيسر",
+        "يد الطفل الدافعة"
+      ],
+      "c": 1,
+      "e": "تدور الرافعة حول الدعامة الثابتة.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-18",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q10",
+      "lessonAr": "الدرس ١٢-١: الصوت",
+      "q": "شُدّ وتران متماثلان وأحدث أحدهما اهتزازات أكثر في الثانية. ما الفرق المتوقع في الصوت؟",
+      "o": [
+        "لا تصدر عنه موجات",
+        "صوت الوتر الأسرع اهتزازًا أحدّ",
+        "تتساوى الحدتان مع اختلاف التردّد",
+        "صوته أخفض حدة حتمًا"
+      ],
+      "c": 1,
+      "e": "تزداد حدة الصوت بزيادة تردده.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-19",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q8",
+      "lessonAr": "الدرس ١٠-٢: المركبات والتغيرات الكيميائية",
+      "q": "قطع طالب لوح خشب، ثم أحرق جزءًا منه. أيّ دليل يفرّق بين التغيّر الثاني والأول؟",
+      "o": [
+        "تعدّد الأجزاء بعد القطع",
+        "تكوّن رماد ومواد جديدة بعد الاحتراق",
+        "صغر حجم القطعة في الحالتين",
+        "تغيّر أبعاد اللوح عند القطع"
+      ],
+      "c": 1,
+      "e": "يمكن تغيير الشكل فيزيائيًا، أما ظهور مواد جديدة فهو دليل على تغير كيميائي.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-science-s2-20",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-p5-science-final-s2-a-q4",
+      "lessonAr": "الدرس ٨-٢: المناخ",
+      "q": "سجّل مرصد أمطار مدينتين ثلاثين عامًا. بلغ متوسط المطر في الأولى ضعف الثانية، لكن الثانية كانت أغزر مطرًا هذا الأسبوع. أيّ استنتاج تدعمه البيانات؟",
+      "o": [
+        "تساوت المدينتان لأن البيانات مختلفة المدة",
+        "الثانية أغزر في كل سنة من السنوات الماضية",
+        "الأسبوع يكفي لتبديل المتوسطين بين المدينتين",
+        "الأولى أغزر عادةً والثانية أغزر في الأسبوع المرصود"
+      ],
+      "c": 3,
+      "e": "يصف المتوسط الطويل المناخ، ولا يلغيه اختلاف الطقس في أسبوع واحد.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-p5-social-s2-02",
+      "subject": "social",
+      "semester": 2,
+      "anchor": "ws-p5-social-final-s2-a-q2",
+      "lessonAr": "النشاط الاقتصادي",
+      "q": "تبيع مزرعة القمح لمخبز. إلى أيّ نشاط ينتمي عمل المزرعة قبل البيع؟",
+      "o": [
+        "الزراعة",
+        "البناء",
+        "صناعة الخبز",
+        "النقل البحري"
+      ],
+      "c": 0,
+      "e": "إنتاج القمح بزراعته نشاط زراعي.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-social-s2-u2-l1",
+      "unitId": "wsu-v8-p5-social-s2-u2"
+    },
+    {
+      "id": "ws-extra18-p5-social-s2-03",
+      "subject": "social",
+      "semester": 2,
+      "anchor": "ws-p5-social-final-s2-a-q8",
+      "lessonAr": "مسؤولية المواطن",
+      "q": "رأى طالب تسرّب ماء عند عدّاد حديقة عامة. كيف يشارك في حماية الموارد؟",
+      "o": [
+        "يبلغ الجهة المسؤولة بالموقع",
+        "يترك الماء ليغسل الطريق",
+        "يكسر غطاء العداد",
+        "يكتفي بتصويره لنفسه"
+      ],
+      "c": 0,
+      "e": "يتيح التبليغ تحديد مكان الخلل وإصلاحه.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-social-s2-u4-l3",
+      "unitId": "wsu-v8-p5-social-s2-u4"
+    },
+    {
+      "id": "ws-extra18-p5-social-s2-04",
+      "subject": "social",
+      "semester": 2,
+      "anchor": "ws-p5-social-final-s2-a-q9",
+      "lessonAr": "حماية البيئة",
+      "q": "ما أثر تخصيص حاويات مختلفة للورق والبلاستيك والزجاج في المدرسة؟",
+      "o": [
+        "يلغي الحاجة إلى جمع النفايات",
+        "يجعل جميع المواد من النوع نفسه",
+        "يسهّل فرز المواد لإعادة التدوير",
+        "يزيد استخراج المواد الخام بالضرورة"
+      ],
+      "c": 2,
+      "e": "الفرز من المصدر يسهل معالجة كل مادة على حدة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-p5-social-s2-u1-l3",
+      "unitId": "wsu-v8-p5-social-s2-u1"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
-// Section 6 Staging, Upgrade, Rollback, Backup/Restore Recovery, Export-Failure,
-// Performance & Entitlement Lifecycle Rehearsal for Wisaa RC (وِساع — من Upgrade).
+// Local V12 upgrade, schema compatibility, SQLite recovery, export-failure,
+// performance and entitlement rehearsal. This is not hosted release acceptance.
 // Runs entirely locally on isolated SQLite + Miniflare D1 against the real built Worker
 // (dist/public-draft/worker.js) and real packaged assets (dist/public-draft/assets/).
-// Saves machine receipt: docs/wisaa/evidence/rc-20261204/release-recovery-rehearsal.json
+// Saves machine receipt: docs/wisaa/evidence/v8-review/release-recovery-rehearsal.json
 import assert from 'node:assert/strict';
 import {createHash, randomBytes} from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -14,14 +14,27 @@ import {Miniflare} from 'miniflare';
 import {runWorkflow} from '../cloudflare/published81/wisaa/wisaa-workflow.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
-const outDir = path.join(root, 'docs/wisaa/evidence/rc-20261204');
+const outDir = path.join(root, 'docs/wisaa/evidence/v8-review');
 const receiptPath = path.join(outDir, 'release-recovery-rehearsal.json');
 const workerPath = path.join(root, 'dist/public-draft/worker.js');
 const assetsRoot = path.join(root, 'dist/public-draft/assets');
 const migrationsDir = path.join(root, 'cloudflare/migrations');
 const drizzleDir = path.join(root, 'drizzle');
+const workerGzip9Budget = 2.75 * 1024 * 1024;
+const expectedLatestMigration = '0025_wisaa_auth_admin_rights.sql';
+const v10Tables = ['wisaa_library_versions', 'wisaa_library_shares', 'wisaa_learning_sources', 'wisaa_exam_recovery', 'wisaa_exam_recovery_attempts'];
+const v12Tables = ['wisaa_library_bundles','wisaa_sources','wisaa_source_versions','wisaa_source_reviews'];
+const populatedDurableTables=[...v10Tables,...v12Tables];
+const durableTables = [...populatedDurableTables, 'wisaa_exam_access', 'wisaa_content_operations'];
+const activeRuntimes = new Set();
 
 const sha256 = buf => createHash('sha256').update(buf).digest('hex');
+function durableStateSnapshot(db) {
+  return Object.fromEntries(durableTables.map(table => {
+    const rows = db.prepare(`SELECT * FROM ${table} ORDER BY 1, 2`).all();
+    return [table, {rows: rows.length, sha256: sha256(JSON.stringify(rows))}];
+  }));
+}
 const ORIGIN = 'https://wisaa-rc-rehearsal.test';
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
@@ -54,14 +67,14 @@ async function createAssetBinding(baseDir) {
 async function createWorkerHarness({d1PersistDir, extraBindings = {}} = {}) {
   const assetHandler = await createAssetBinding(assetsRoot);
   const mf = new Miniflare({
-    modules: true,
-    scriptPath: workerPath,
+    modules: [{type:'ESModule',path:workerPath}],
     compatibilityDate: '2026-05-22',
     compatibilityFlags: ['nodejs_compat'],
     host: '127.0.0.1',
     port: 0,
     cf: false,
     telemetry: {enabled: false},
+    outboundService: async () => new Response('Local rehearsal does not access external services', {status: 503}),
     d1Databases: {DB: 'wisaa-rc-rehearsal-db'},
     d1Persist: d1PersistDir || false,
     bindings: {
@@ -84,6 +97,7 @@ async function createWorkerHarness({d1PersistDir, extraBindings = {}} = {}) {
       ASSETS: assetHandler,
     },
   });
+  activeRuntimes.add(mf);
   const db = await mf.getD1Database('DB');
   return {mf, db};
 }
@@ -149,6 +163,7 @@ try {
   const workerGzDef = zlib.gzipSync(workerBuf);
   const workerGzMax = zlib.gzipSync(workerBuf, {level: 9});
   const modManifest = JSON.parse(await fs.readFile(path.join(root, 'cloudflare/published81/module-manifest.json'), 'utf8'));
+  assert.equal(modManifest.length, 14, 'Expected exactly 14 frozen baseline modules');
   let frozenOk = 0;
   for (const row of modManifest) {
     const act = sha256(await fs.readFile(path.join(root, 'cloudflare/published81/modules', row.name)));
@@ -157,25 +172,30 @@ try {
   }
   const mp3Files = (await fs.readdir(path.join(assetsRoot, 'wisaa-audio'))).filter(x => x.endsWith('.mp3')).sort();
   assert.equal(mp3Files.length, 12, 'Expected 12 static MP3 files in dist/public-draft/assets/wisaa-audio');
-  assert.ok(workerGzDef.length < 3 * 1024 * 1024, `Worker gzip exceeds 3.00 MiB cap: ${workerGzDef.length}`);
+  assert.ok(workerGzMax.length <= workerGzip9Budget, `Worker gzip-9 exceeds 2.75 MiB budget: ${workerGzMax.length}`);
   const buildIdentity = {
     workerRawBytes: workerBuf.length,
     workerRawMiB: +(workerBuf.length / 1048576).toFixed(4),
     workerGzipDefaultBytes: workerGzDef.length,
     workerGzipDefaultMiB: +(workerGzDef.length / 1048576).toFixed(4),
     workerGzipMaxMiB: +(workerGzMax.length / 1048576).toFixed(4),
+    workerGzip9Bytes: workerGzMax.length,
+    workerGzip9BudgetBytes: workerGzip9Budget,
+    workerGzip9RemainingBytes: workerGzip9Budget - workerGzMax.length,
     workerSha256: sha256(workerBuf),
     frozenModulesPreserved: frozenOk,
     staticAudioMp3Count: mp3Files.length,
   };
-  record('REL-00', 'Build identity, gzip budget (<3.00 MiB), 14 frozen modules & 12 static MP3s', buildIdentity);
+  record('REL-00', 'Build identity, gzip-9 budget (<=2.75 MiB), 14 frozen modules & 12 static MP3s', buildIdentity);
 
   // =========================================================================
-  // 1. Fresh Install Rehearsal (Production 0001..0014 + Review81 0000..0009)
+  // 1. Fresh Install Rehearsal (Production 0001..0025 + Review81 0000..0016)
   // =========================================================================
   const tFresh0 = Date.now();
   const baseSchema = JSON.parse(await fs.readFile(path.join(root, 'cloudflare/published81/schema-metadata.json'), 'utf8'));
   const prodFiles = (await fs.readdir(migrationsDir)).filter(f => /^\d{4}_.*\.sql$/.test(f)).sort();
+  assert.deepEqual(prodFiles.map(file => Number(file.slice(0, 4))), Array.from({length: 25}, (_, i) => i + 1), 'Production migration sequence must be complete through 0025');
+  assert.equal(prodFiles.at(-1), expectedLatestMigration);
   const prodSql = new Map(await Promise.all(prodFiles.map(async f => [f, await fs.readFile(path.join(migrationsDir, f), 'utf8')])));
   const freshDb = new DatabaseSync(':memory:');
   freshDb.exec('PRAGMA foreign_keys=ON');
@@ -190,18 +210,21 @@ try {
   assert.deepEqual(freshDb.prepare('PRAGMA foreign_key_check').all(), []);
   assert.equal(freshDb.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
   const prodTables = freshDb.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(r => r.name);
+  for (const table of durableTables) assert.ok(prodTables.includes(table), `Fresh production schema missing ${table}`);
   freshDb.close();
 
   const revFiles = (await fs.readdir(drizzleDir)).filter(f => /^\d{4}_.*\.sql$/.test(f)).sort();
+  assert.deepEqual(revFiles.map(file => Number(file.slice(0, 4))), Array.from({length: 17}, (_, i) => i), 'Review schema must include additive migrations through 0016');
   const revDb = new DatabaseSync(':memory:');
   revDb.exec('PRAGMA foreign_keys=ON');
   for (const f of revFiles) revDb.exec(await fs.readFile(path.join(drizzleDir, f), 'utf8'));
   assert.deepEqual(revDb.prepare('PRAGMA foreign_key_check').all(), []);
   assert.equal(revDb.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
   const revTables = revDb.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(r => r.name);
+  for (const table of durableTables) assert.ok(revTables.includes('review81_' + table), `Fresh review schema missing ${table}`);
   revDb.close();
 
-  record('REL-01', 'Fresh install of all 14 production + 10 review81 migrations (idempotent)', {
+  record('REL-01', `Fresh install of ${prodFiles.length} production + ${revFiles.length} review81 migrations; production replay is idempotent`, {
     durationMs: Date.now() - tFresh0,
     productionMigrations: prodFiles.length,
     productionTableCount: prodTables.length,
@@ -209,6 +232,10 @@ try {
     review81TableCount: revTables.length,
     latestProdMigration: prodFiles.at(-1),
     latestReview81Migration: revFiles.at(-1),
+    productionMigrationFiles: prodFiles,
+    productionReplayChecked: true,
+    review81ReplayChecked: false,
+    currentDurableTablesChecked: durableTables,
   });
 
   // =========================================================================
@@ -262,7 +289,7 @@ try {
   const preUpgradeBackup = path.join(tempRoot, 'pre-upgrade.sqlite');
   preDb.prepare('VACUUM INTO ?').run(preUpgradeBackup);
 
-  // Apply Wisaa forward migrations (0012..0014) on populated legacy DB
+  // The deliberate legacy baseline ends at 0011. Upgrade it through current migrations (0012..0024).
   for (const f of prodFiles.filter(name => name >= '0012_')) preDb.exec(prodSql.get(f));
   assert.deepEqual(preDb.prepare('PRAGMA foreign_key_check').all(), []);
   assert.equal(preDb.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
@@ -303,9 +330,18 @@ try {
   });
   assert.equal(createAsmtRes.status, 201, 'Assessment creation failed: ' + await createAsmtRes.clone().text());
   const asmt = (await createAsmtRes.json()).assessment;
+  const student = {studentName: 'نورة القحطاني', studentRef: 'STU-UPG-1'};
+  const startRes = await apiCall(harness.mf, `/api/wisaa/assessments/join/${asmt.shareCode}/start`, {
+    method: 'POST', body: student,
+  });
+  assert.equal(startRes.status, 200, 'Student session start failed: ' + await startRes.clone().text());
+  const studentCookie = startRes.headers.get('Set-Cookie')?.split(';')[0];
+  assert.ok(studentCookie, 'Session start must issue an ownership cookie');
+  const started = await startRes.json();
   const subRes = await apiCall(harness.mf, `/api/wisaa/assessments/join/${asmt.shareCode}/submit`, {
     method: 'POST',
-    body: {studentName: 'نورة القحطاني', studentRef: 'STU-UPG-1', answers: {qu1: 0, qu2: 1}},
+    headers: {Cookie: studentCookie},
+    body: {...student, studentKey: started.studentKey, answers: {qu1: 0, qu2: 1}},
   });
   assert.equal(subRes.status, 201, 'Student submission failed: ' + await subRes.clone().text());
   const subData = await subRes.json();
@@ -355,8 +391,12 @@ try {
     durationMs: Date.now() - tUpg0,
     legacyCountsBefore: preCounts,
     legacyCountsAfter: postUpgradeLegacyCounts,
+    sourceMigration: '0011_school_portfolio.sql',
+    targetMigration: prodFiles.at(-1),
+    forwardMigrationCount: prodFiles.filter(name => name >= '0012_').length,
     assessmentId: asmt.id,
-    submissionScore: subData.submission?.earned ?? subData.earned ?? 4,
+    submissionScore: subData.submission?.earned ?? subData.earned ?? null,
+    studentOwnershipCookieUsed: true,
     approvedReportId: repId,
     approvedDocxBytes: docxBytes.length,
     approvedDocxSha256: sha256(docxBytes),
@@ -373,6 +413,19 @@ try {
   const tAppRb0 = Date.now();
   const rcBackupPath = path.join(tempRoot, 'rc-populated-backup.sqlite');
   const liveSnapDb = new DatabaseSync(sqliteFile);
+  // Schema-only sentinels exercise byte-exact persistence for every newly added table.
+  // They are synthetic storage fixtures, not publication, learning, or recovery API acceptance.
+  liveSnapDb.prepare('INSERT INTO wisaa_library_versions (item_id,version,scope_id,owner_id,snapshot_json,change_reason,created_at) VALUES (?,?,?,?,?,?,?)').run('storage-fixture-item',1,'t:'+T1_ID,T1_ID,JSON.stringify({fixture:true,questions:[{type:'short_answer',stem:'سؤال تخزين اصطناعي',answerKey:'اختبار'}]}),'synthetic storage recovery fixture',nowSeed);
+  liveSnapDb.prepare('INSERT INTO wisaa_library_shares (id,item_id,item_version,scope_id,owner_id,token_hash,expires_at,revoked_at,created_at) VALUES (?,?,?,?,?,?,?,?,?)').run('storage-fixture-share','storage-fixture-item',1,'t:'+T1_ID,T1_ID,sha256('synthetic-storage-share'),nowSeed+86400000,null,nowSeed);
+  liveSnapDb.prepare('INSERT INTO wisaa_learning_sources (id,learner_id,source_kind,source_id,source_item_id,source_version,question_json,created_at) VALUES (?,?,?,?,?,?,?,?)').run('storage-fixture-question','storage-fixture-learner','community','storage-fixture-item','synthetic-addition','1',JSON.stringify({fixture:true,stem:'سؤال تعلم اصطناعي',answerKey:'اختبار'}),nowSeed);
+  liveSnapDb.prepare('INSERT INTO wisaa_exam_recovery (assessment_id,student_key,code_hash,issued_by,reason,created_at,expires_at,consumed_at,redeemed_token_hash) VALUES (?,?,?,?,?,?,?,?,?)').run(asmt.id,started.studentKey,sha256('synthetic-consumed-recovery'),T1_ID,'synthetic consumed storage fixture',nowSeed,nowSeed+600000,nowSeed+1,sha256('synthetic-redeemed-token'));
+  liveSnapDb.prepare('INSERT INTO wisaa_exam_recovery_attempts (assessment_id,requester_hash,window_start,attempts) VALUES (?,?,?,?)').run(asmt.id,sha256('synthetic-requester'),nowSeed,2);
+  liveSnapDb.prepare('INSERT INTO wisaa_library_bundles VALUES (?,?,?,?,?,?,?,?,?,?)').run('storage-fixture-bundle','storage-fixture-item',1,'t:'+T1_ID,T1_ID,sha256('synthetic-bundle-token'),JSON.stringify({fixture:true,version:1,resources:[{id:'r1',title:'مورد اصطناعي'}]}),nowSeed+86400000,null,nowSeed);
+  liveSnapDb.prepare('INSERT INTO wisaa_sources VALUES (?,?,?,?,?,?,?,?,?)').run('storage-fixture-source','t:'+T1_ID,T1_ID,1,'approved',null,null,nowSeed,nowSeed);
+  liveSnapDb.prepare('INSERT INTO wisaa_source_versions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run('storage-fixture-source',1,'مرجع تخزين اصطناعي','original','','2026-12-25','original','تأليف تجريبي أصلي',null,'نص تعليمي اصطناعي لفحص الاستعادة فقط',sha256('source-text-fixture'),sha256('source-snapshot-fixture'),JSON.stringify([{id:'c1',start:0,end:40}]),nowSeed);
+  liveSnapDb.prepare('INSERT INTO wisaa_source_reviews VALUES (?,?,?,?,?)').run('storage-fixture-source',1,T1_ID,'اعتماد اصطناعي لفحص التخزين فقط',nowSeed);
+  const preDurableState = durableStateSnapshot(liveSnapDb);
+  for (const table of populatedDurableTables) assert.equal(preDurableState[table].rows, 1, `Missing populated ${table} storage fixture`);
   liveSnapDb.prepare('VACUUM INTO ?').run(rcBackupPath);
   const preCorruptionCounts = {
     classroom_teachers: liveSnapDb.prepare('SELECT COUNT(*) c FROM classroom_teachers').get().c,
@@ -398,12 +451,16 @@ try {
   assert.deepEqual(rbDb.prepare('PRAGMA foreign_key_check').all(), []);
   // Wisaa tables remain intact & dormant if app rolls back to pre-Wisaa Worker
   assert.equal(rbDb.prepare('SELECT COUNT(*) c FROM wisaa_reports').get().c, preCorruptionCounts.wisaa_reports);
+  assert.deepEqual(durableStateSnapshot(rbDb), preDurableState, 'Rollback SQL must preserve current durable state exactly');
   rbDb.close();
-  record('REL-03A', 'Application rollback rehearsal (additive schema stays dormant; legacy Nafes intact)', {
+  record('REL-03A', 'Local legacy-query compatibility after rollback SQL on a disposable copy', {
     rtoMs: Date.now() - tAppRb0,
     legacyAssignmentsReadable: legacyCheck.length,
     wisaaReportsDormantPreserved: preCorruptionCounts.wisaa_reports,
+    durableStatePreserved: preDurableState,
     dataLoss: 0,
+    previousWorkerBinaryExecuted: false,
+    hostedRollbackChecked: false,
   });
 
   // =========================================================================
@@ -412,6 +469,7 @@ try {
   // Inject catastrophic corruption into live sqliteFile
   const corruptDb = new DatabaseSync(sqliteFile);
   corruptDb.exec('DELETE FROM wisaa_reports; DELETE FROM wisaa_assessment_submissions;');
+  for (const table of populatedDurableTables) corruptDb.exec(`DELETE FROM ${table}`);
   assert.equal(corruptDb.prepare('SELECT COUNT(*) c FROM wisaa_reports').get().c, 0);
   assert.equal(corruptDb.prepare('SELECT COUNT(*) c FROM wisaa_assessment_submissions').get().c, 0);
   corruptDb.close();
@@ -431,10 +489,12 @@ try {
     wisaa_report_versions: restoredCheckDb.prepare('SELECT COUNT(*) c FROM wisaa_report_versions').get().c,
   };
   const postReportRowHash = sha256(JSON.stringify(restoredCheckDb.prepare('SELECT id, title, approval_status, approved_version FROM wisaa_reports ORDER BY id').all()));
+  const postDurableState = durableStateSnapshot(restoredCheckDb);
   assert.equal(restoredCheckDb.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
   restoredCheckDb.close();
   assert.deepEqual(postRestoreCounts, preCorruptionCounts, 'Restored row counts must match pre-corruption snapshot');
   assert.equal(postReportRowHash, preReportRowHash, 'Restored report rows hash mismatch');
+  assert.deepEqual(postDurableState, preDurableState, 'Restored library versions/shares, learning sources, credentials, operations and recovery rows must match exactly');
 
   harness = await createWorkerHarness({d1PersistDir: d1Dir});
   const restoredDocxRes = await apiCall(harness.mf, `/api/wisaa/reports/${repId}/export.docx?school=sch-upg-1`, {session: teacher1, schoolId: 'sch-upg-1'});
@@ -444,6 +504,7 @@ try {
   assert.equal(restoredDocxBytes[1], 0x4b);
   const rtoMs = Date.now() - tRestore0;
   record('REL-03B', 'D1 backup/restore recovery from simulated corruption (0 data loss, exact RTO)', {
+    durableStatePreserved: postDurableState,
     rtoMs,
     dataLoss: 0,
     countsBeforeCorruption: preCorruptionCounts,
@@ -540,14 +601,16 @@ try {
 
   // Prove controlled storage outage returns honest 503 storage_unavailable
   const noDbMf = new Miniflare({
-    modules: true, scriptPath: workerPath, compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'],
+    modules: [{type:'ESModule',path:workerPath}], compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'],
     host: '127.0.0.1', port: 0, cf: false, telemetry: {enabled: false},
+    outboundService: async () => new Response('Local rehearsal does not access external services', {status: 503}),
     bindings: {
       CLASSROOM_ENABLED: '1', CLASSROOM_ORIGIN: ORIGIN,
       GOOGLE_CLIENT_ID: 'fixture-only', GOOGLE_CLIENT_SECRET: 'fixture-only',
       CLASSROOM_ADMIN_EMAIL: 'admin@rehearsal.test',
     },
   });
+  activeRuntimes.add(noDbMf);
   const outageRes = await noDbMf.dispatchFetch(ORIGIN + '/api/wisaa/reports', {headers: {Origin: ORIGIN}});
   assert.equal(outageRes.status, 503);
   assert.equal((await outageRes.json()).error, 'storage_unavailable');
@@ -697,23 +760,31 @@ try {
   await harness.mf.dispose();
 
   const receipt = {
-    schemaVersion: 'wisaa-release-recovery-rehearsal-v1',
+    schemaVersion: 'wisaa-release-recovery-rehearsal-v10',
     generatedAtUtc: new Date().toISOString(),
     environment: 'Isolated local Miniflare + SQLite D1 against real built dist/public-draft/worker.js',
+    targetMigration: expectedLatestMigration,
+    reviewBranch: 'preview/wisaa-v8-review',
+    releaseAuthorization: 'NOT AUTHORIZED',
+    hostedActionsPerformed: false,
+    browserChecked: false,
     passed: true,
     totalChecks: checks.length,
     passedChecks: checks.filter(c => c.ok).length,
     buildIdentity,
     checks,
-    externalHostedActionsRequired: [
-      'Run `npx wrangler d1 time-travel info <DB>` to capture pre-migration bookmark on hosted Cloudflare D1.',
-      'Run `npx wrangler d1 migrations apply <DB>` followed by `npx wrangler versions upload` & gradual `versions deploy` canary.',
-      'Verify live Cloudflare Workers rollback (`npx wrangler rollback <VERSION_ID>`) and `wrangler d1 time-travel restore` in staging.',
-      'Wire live Google OAuth, hosted Workers AI binding, production error monitoring, and authorized live payment gateway before public commercial billing.',
+    acceptanceNotProvenByThisSuite: [
+      'User review and explicit release authorization remain required; this receipt grants neither.',
+      'Live Google OAuth and Google Forms create/import/result synchronization remain separate acceptance gates.',
+      'Live AI generation, latency, curriculum fit, source quality, and provider quotas remain separate acceptance gates.',
+      'Opening DOCX in Microsoft Word, visual print/PDF review, and browser/physical-device acceptance remain separate gates.',
+      'Hosted D1 backup/Time Travel, migration0024 rollout, Worker version rollback and monitoring require an approved hosted rehearsal.',
+      'Payment integration is outside this local entitlement fixture and remains required before commercial billing.',
     ],
   };
   await fs.writeFile(receiptPath, JSON.stringify(receipt, null, 2) + '\n', 'utf8');
   console.log(JSON.stringify({suite: 'rehearse-wisaa-release-recovery', passed: true, total: checks.length, receiptPath}));
 } finally {
+  await Promise.allSettled([...activeRuntimes].map(runtime => runtime.dispose()));
   await fs.rm(tempRoot, {recursive: true, force: true}).catch(() => {});
 }

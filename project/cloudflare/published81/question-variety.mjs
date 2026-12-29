@@ -1,3 +1,4 @@
+import {depthQuestions,depthUnits} from './nafes-depth-v37.mjs';
 import {applyContentQualityCorrections} from './content-quality-corrections.mjs';
 import {applyReadingFinalCorrections} from './reading-final-corrections.mjs';
 import {applyScienceEditorialCorrections} from './science-editorial-final.mjs';
@@ -101,6 +102,7 @@ export function additionalQuestionCatalog(){
  questions.push(...mathReassessmentRepairQuestions);
  questions.push(...round3Catalog.questions);activityUnits.push(...round3Catalog.activityUnits);
  questions.push(...reassessmentGapQuestions);
+ questions.push(...depthQuestions);activityUnits.push(...depthUnits);
  for(let i=0;i<questions.length;i++){const ng=normalizeDomainGroup(questions[i].grade,questions[i].subject,questions[i].group);if(ng!==questions[i].group)questions[i]={...questions[i],group:ng};}
  applyReadingFinalCorrections(questions);
  applyScienceEditorialCorrections(questions);

@@ -1,17 +1,18 @@
-// Wisa'a public marketing landing (/wisaa). Swiss-Saudi Couture × Brilliant × Stripe Flagship.
-// Pure Swiss White (#FFFFFF) × Royal Sapphire (#1D4ED8) × Radiant Emerald (#10B981) × Obsidian Navy (#060B18).
-// Real verified facts only. Pure ESM, safe for Cloudflare Worker SSR. Every dynamic value escaped via esc().
-import {esc, svg, AR_DIGITS, WISAA_CONTACT} from './wisaa-shell.mjs';
+// Wisa'a public landing (/wisaa). Pure ESM, Cloudflare Worker SSR.
+import {esc, svg, AR_DIGITS, WISAA_CONTACT, ASSET_VER} from './wisaa-shell.mjs';
 import {WISAA_BRAND, WISAA_FAVICON_DATA_URI, renderWisaaBrandSvg} from './brand-assets.mjs';
 import {QUESTION_TYPES} from './content-engine.mjs';
+import {DIRECT_GENERATION_TYPES, AUTHORING_EDITOR_TYPES} from './question-plan.mjs';
 import {OMR_MAX_QUESTIONS} from './omr-sheet.mjs';
 import {MODELS as CATALOG_MODELS} from './catalog-lib.mjs';
+import {renderStartExperience} from './start-experience.mjs';
 
 const VISUALS_BASE = '/assets/wisaa-visuals';
-const ASSET_VER = '20261218a';
 
 export const SITE_FACTS = Object.freeze({
   questionTypes: QUESTION_TYPES.length,
+  directGenerationTypes: DIRECT_GENERATION_TYPES.length,
+  authoringEditorTypes: AUTHORING_EDITOR_TYPES.length,
   omrMax: OMR_MAX_QUESTIONS,
   formsDefault: 4,
   catalogModels: CATALOG_MODELS.length,
@@ -52,24 +53,28 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}
 <link rel="manifest" href="${VISUALS_BASE}/wisaa-manifest.webmanifest">
 <link rel="apple-touch-icon" href="${VISUALS_BASE}/wisaa-icon-192.png?v=${ASSET_VER}">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/arabic-400.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="/fonts/arabic-600.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/arabic-700.woff2" crossorigin>
+<link rel="preload" as="image" type="image/webp" href="${VISUALS_BASE}/daylight-ribbon.webp?v=${ASSET_VER}" media="(min-width: 761px)" fetchpriority="high">
 <script src="${VISUALS_BASE}/wisaa-theme-boot.js?v=${ASSET_VER}"></script>
 <link rel="icon" type="image/svg+xml" href="${WISAA_FAVICON_DATA_URI}">
 <link rel="stylesheet" href="/wisaa/wisaa-ui.css?v=${ASSET_VER}">
 <link rel="stylesheet" href="/wisaa/wisaa-app.css?v=${ASSET_VER}">
-<link rel="stylesheet" href="${VISUALS_BASE}/wisaa-motion.css?v=${ASSET_VER}">
 <link rel="stylesheet" href="/wisaa/site-landing.css?v=${ASSET_VER}">
+<link rel="stylesheet" href="${VISUALS_BASE}/wisaa-v51-island.css?v=${ASSET_VER}">
 </head>
 <body class="wisaa-body wisaa-app ws-site" data-wisaa-page="${esc(page)}" data-wisaa-context="${esc(context)}" itemscope itemtype="https://schema.org/WebApplication">
 <meta itemprop="name" content="${esc(WISAA_BRAND.nameAr)}">
 <meta itemprop="applicationCategory" content="EducationalApplication">
 <meta itemprop="operatingSystem" content="Web">
 <meta itemprop="inLanguage" content="ar">
-<a class="wisaa-skip-link" href="#ws-main">انتقل إلى المحتوى</a>
-${siteHeader()}
-<main id="ws-main">${body}</main>
-${siteFooter()}
+<div data-wisaa-v51-island data-asset-ver="${ASSET_VER}">
+ <div class="wisaa-v51-root ws-v51-ssr-shell" dir="rtl">
+  <a class="ws-skip-link" href="#ws-main">انتقل إلى المحتوى</a>
+  ${ssrV51Hero()}
+  <main id="ws-main" class="ws-v51-ssr-below">${body}</main>
+  ${siteFooter()}
+ </div>
+</div>
 <script src="${VISUALS_BASE}/wisaa-ui-kit.js?v=${ASSET_VER}" defer></script>
 <script src="/wisaa/wisaa-client.js?v=${ASSET_VER}" defer></script>
 <script src="/wisaa/site-client.js?v=${ASSET_VER}" defer></script>
@@ -77,15 +82,68 @@ ${siteFooter()}
 </body></html>`;
 }
 
+function ssrV51Hero() {
+  return `<section id="ws-hero" class="ws-v51-ssr-hero" aria-labelledby="ws-v51-h1">
+ <div aria-hidden="true" class="ws-v51-ssr-art">
+  <picture>
+   <source media="(min-width: 761px)" srcset="${VISUALS_BASE}/daylight-ribbon.webp?v=${ASSET_VER}" type="image/webp">
+   <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" decoding="async" fetchpriority="high" class="ws-v51-ssr-ribbon">
+  </picture>
+ </div>
+ <header class="ws-v51-ssr-header">
+  <div class="ws-v51-ssr-bar">
+   ${brandLink('lph')}
+   <nav aria-label="أقسام منصة وِساع" class="ws-v51-ssr-nav">
+    <a href="/wisaa/create">الاختبارات</a>
+    <a href="/wisaa/analytics">تحليل النتائج</a>
+    <a href="/wisaa/archive">التجميعات</a>
+    <a href="/wisaa/learn">ملخصات الطلاب</a>
+    <a href="/wisaa/reports">التقارير</a>
+   </nav>
+   <div class="ws-v51-ssr-tools">
+    <button type="button" class="ws-icon-btn" id="wisaa-theme-toggle" aria-label="تبديل المظهر">${svg('moon', 17)}</button>
+    <a class="ws-v51-ssr-login" href="/wisaa/login">دخول</a>
+    <a class="ws-v51-ssr-cta" href="/wisaa/create">أنشئ اختبارًا</a>
+   </div>
+  </div>
+ </header>
+ <div class="ws-v51-ssr-center">
+  <div class="ws-v51-ssr-eyebrow">${svg('spark', 15)}<span>منهج سعودي · بنك ١٤٤٧ وتدريب ١٤٤٨ وبناء من مرجعك</span></div>
+  <h1 id="ws-v51-h1">صمّم اختبارك السعودي<br><span>بذكاء وإخراج عالمي</span></h1>
+  <p class="ws-v51-ssr-lead">من صورة ورقة أو وصف قصير إلى أوراق <bdi dir="ltr">A4</bdi> و<bdi dir="ltr">Word</bdi> بأربع صور مرتّبة ومفتاح معلم مستقل، تصحيح <bdi dir="ltr">OMR</bdi> بالكاميرا، وتحليل نتائج نور وإصدار الشهادات.</p>
+  <form class="ws-v51-ssr-jewel" action="/wisaa/create">
+   <div class="ws-v51-ssr-jtabs" aria-hidden="true">
+    <span class="is-on">توليد اختبار</span><span>تحليل كشف نور</span><span>تجميعات QR</span><span>ملخصات الطلاب</span>
+   </div>
+   <div class="ws-v51-ssr-jbox">
+    <label class="wisaa-sr-only" for="ws-v51-ssr-brief">وصف الاختبار المطلوب</label>
+    <input id="ws-v51-ssr-brief" data-wisaa-v51-brief name="brief" type="text" placeholder="مثال: اختبار رياضيات للصف السادس الابتدائي — الفصل الثاني، ١٠ أسئلة في الكسور">
+    <div class="ws-v51-ssr-jfoot">
+     <div class="ws-v51-ssr-jlinks">
+      <a href="/wisaa/create#upload">${svg('camera', 16)}<span>رفع صورة أو ملف</span></a>
+      <a class="is-student" href="/wisaa/exam">${svg('target', 16)}<span>رمز الطالب</span></a>
+     </div>
+     <button type="submit">${svg('spark', 16)}<span>أنشئ الآن</span></button>
+    </div>
+   </div>
+   <div class="ws-v51-ssr-jtrust">
+    <span>بلا إعلانات للمعلم والطالب · تراجع الأسئلة والدرجات قبل التصدير دائمًا</span>
+    <a href="/wisaa/family">ولي أمر؟ تابع ابنك برمز</a>
+   </div>
+  </form>
+ </div>
+</section>`;
+}
+
 function brandLink(uid = 'lph') {
   return `<a class="wisaa-brand-link ws-brand" href="/wisaa" aria-label="وِساع — الصفحة الرئيسية"><span class="ws-brand-mark" aria-hidden="true">${renderWisaaBrandSvg('mark-32', uid)}</span><span class="ws-brand-wordmark">وِساع</span></a>`;
 }
 
 const ANCHORS = [
-  ['playground', 'جرّب المنصة'],
-  ['showcase', 'الدورة التعليمية'],
-  ['explore', 'المناهج ونافس'],
-  ['roles', 'للمدارس'],
+  ['roles', 'أدوات وِساع'],
+  ['ws-header-demo', 'جرّب الترويسة'],
+  ['explore', 'المكتبة'],
+  ['contact', 'تواصل معنا'],
 ];
 
 function siteHeader() {
@@ -93,11 +151,11 @@ function siteHeader() {
  <div class="ws-wrap wisaa-header-inner ws-header-in">
   <div class="ws-pill-bar">
    ${brandLink('lph')}
-   <nav class="wisaa-nav ws-nav" id="ws-menu" aria-label="أقسام الصفحة">${ANCHORS.map(([id, label]) => `<a href="#${id}">${esc(label)}</a>`).join('')}</nav>
+   <nav class="wisaa-nav ws-nav" id="ws-menu" aria-label="أقسام الصفحة">${ANCHORS.map(([id, label]) => `<a href="#${id}">${esc(label)}</a>`).join('')}<a class="ws-nav-login" href="/wisaa/login">حسابي / دخول</a></nav>
    <div class="wisaa-header-tools ws-header-tools">
     <button type="button" class="ws-icon-btn" id="wisaa-theme-toggle" aria-label="تبديل المظهر">${svg('moon', 17)}</button>
     <a class="ws-login-link" href="/wisaa/login">دخول</a>
-    <a class="wisaa-btn-primary ws-cta-pill" href="/wisaa/create">ابدأ مجانًا</a>
+    <a class="wisaa-btn-primary ws-cta-pill" href="/wisaa/create">أنشئ اختبارًا</a>
     <button type="button" class="ws-icon-btn ws-menu-btn" id="ws-menu-btn" aria-label="القائمة" aria-expanded="false" aria-controls="ws-menu">${svg('menu', 18)}</button>
    </div>
   </div>
@@ -143,8 +201,8 @@ function heroAndPlayground() {
  <div class="ws-wrap">
   <div class="ws-hero-head">
    <p class="ws-hero-eyebrow"><span class="ws-eyebrow-dot" aria-hidden="true"></span>منصة التقويم المدرسي السعودي · ١٤٤٨ هـ</p>
-   <h1 class="ws-hero-h1" id="ws-hero-title">اختباراتك السعودية،<br><span class="ws-hero-accent">بذكاء وإتقان فوري</span></h1>
-   <p class="ws-hero-lead">صمّم أوراق A4 و Word بـ ٤ نماذج، صحّح OMR بالكاميرا، وارفع إتقان طلابك وأصدر تقارير الشواهد في منصة واحدة.</p>
+   <h1 class="ws-hero-h1" id="ws-hero-title">اختباراتك السعودية،<br><span class="ws-hero-accent">من الإعداد إلى المتابعة</span></h1>
+   <p class="ws-hero-lead">صمّم أوراق A4 و Word بـ ٤ ترتيبات للأسئلة، راجع تصحيح OMR بالكاميرا، وحلّل النتائج لإعداد خطط الدعم وتقارير الشواهد.</p>
    <div class="ws-hero-ctas">
     <a class="wisaa-btn-primary ws-btn-primary" href="/wisaa/create">${svg('plus', 17)}<span>للمعلم والمدرسة</span></a>
     <a class="ws-btn-secondary" href="/wisaa/student"><span class="ws-cta-live-dot" aria-hidden="true"></span><span>للطالب وولي الأمر</span></a>
@@ -152,7 +210,8 @@ function heroAndPlayground() {
   </div>
 
   <!-- SIGNATURE SHOWSTOPPER: Sweeping 5-Card Interactive 3D Perspective Fan (Brilliant × Stripe) -->
-  <div class="ws-fan-stage" data-hero-fan aria-label="بطاقات التجربة التفاعلية الخمس لمنصة وِساع">
+  <p class="ws-demo-note">عرض تفاعلي ببيانات افتراضية للتجربة؛ تظهر بيانات فصلك بعد إدخالها في مساحة العمل.</p>
+  <div class="ws-fan-stage" data-hero-fan data-demo="true" aria-label="بطاقات محاكاة للتجربة التفاعلية الخمس لمنصة وِساع">
    <div class="ws-fan-aura" aria-hidden="true"></div>
    <div class="ws-fan-arc">
     <!-- Card 1: Saudi A4 Exam Sheet -->
@@ -175,7 +234,7 @@ function heroAndPlayground() {
     <button type="button" class="ws-fan-card ws-fan-card--2" data-fan-card="omr" aria-label="جرّب تصحيح OMR بالكاميرا">
      <div class="ws-fan-hd">
       <strong>تصحيح OMR</strong>
-      <span class="ws-fan-pill ws-fan-pill--emerald">٩٩٪</span>
+      <span class="ws-fan-pill ws-fan-pill--emerald">قرار المعلم</span>
      </div>
      <div class="ws-fan-omr" aria-hidden="true">
       <div class="ws-fo-laser"></div>
@@ -191,9 +250,9 @@ function heroAndPlayground() {
     <button type="button" class="ws-fan-card ws-fan-card--3 ws-fan-card--center" data-fan-card="analytics" aria-label="جرّب تحليل الإتقان الفوري">
      <div class="ws-fan-hd">
       <strong>تحليل الإتقان</strong>
-      <span class="ws-fan-pill ws-fan-pill--emerald">+١٢٪</span>
+      <span class="ws-fan-pill ws-fan-pill--emerald">عينة افتراضية</span>
      </div>
-     <div class="ws-fan-kpi"><b>٩٤٪</b><small>متوسط الفصل</small></div>
+     <div class="ws-fan-kpi"><b>٨٢٪</b><small>متوسط درجات العينة</small></div>
      <svg class="ws-fan-chart" viewBox="0 0 180 62" fill="none" aria-hidden="true">
       <defs>
        <linearGradient id="wsFanLine" x1="0" y1="32" x2="180" y2="12" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1D4ED8"/><stop offset="1" stop-color="#10B981"/></linearGradient>
@@ -390,11 +449,11 @@ function heroAndPlayground() {
     </div>
 
     <!-- TAB 3 (NEW): Live Class Mastery Threshold & Dynamic SVG Spline Curve -->
-    <div class="ws-play-panel" id="ws-panel-analytics" role="tabpanel" data-play-panel="analytics" hidden>
+    <div class="ws-play-panel" id="ws-panel-analytics" role="tabpanel" data-play-panel="analytics" data-demo="true" data-an-scores="[98,96,94,93,92,91,90,89,88,87,86,86,85,85,85,82,80,78,75,72,68,58,54,48,null,null]" hidden>
      <div class="ws-play-toolbar">
       <div class="ws-bp-head-copy">
-       <strong>تحليل الإتقان المباشر وعزل الغائبين تلقائيًا</strong>
-       <small data-an-sub>حرّك حد الإتقان أدناه لترى كيف تتوزّع مجموعات الدعم العلاجي والتكريم لحظيًا</small>
+       <strong>محاكاة حساب الإتقان من درجات افتراضية</strong>
+       <small data-an-sub>٢٤ درجة افتراضية وغائبان. تغيير الحد يغيّر التصنيف فقط، ولا يغيّر الدرجات أو يدل على نمو التعلّم.</small>
       </div>
       <label class="ws-an-slider-wrap" for="ws-an-threshold">
        <span>حد الإتقان: <strong data-an-thresh-lbl>٨٥٪</strong></span>
@@ -404,27 +463,27 @@ function heroAndPlayground() {
      <div class="ws-an-grid">
       <div class="ws-an-chart-card">
        <div class="ws-an-kpis">
-        <div><small>نسبة إتقان الفصل</small><strong data-an-pct>٨٤٪</strong></div>
-        <div><small>الأثر البعدي Δ</small><strong class="is-em">+١٢٪</strong></div>
-        <div><small>الغائبون (معزولون)</small><strong>٢</strong></div>
+        <div><small>المتقنون من الحاضرين</small><strong data-an-pct>٦٣٪</strong><small data-an-denominator>١٥ من ٢٤</small></div>
+        <div><small>متوسط الدرجات</small><strong class="is-em" data-an-average>٨٢٪</strong></div>
+        <div><small>الغائبون خارج المقام</small><strong data-an-absent>٢</strong></div>
        </div>
-       <svg class="ws-an-svg" viewBox="0 0 420 130" fill="none" aria-label="منحنى تطوّر الإتقان">
+       <svg class="ws-an-svg" viewBox="0 0 420 130" fill="none" aria-label="توزيع درجات العينة الافتراضية بترتيب تصاعدي، وليس تطورًا زمنيًا">
         <defs>
          <linearGradient id="wsAnStroke" x1="0" y1="60" x2="420" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1D4ED8"/><stop offset="1" stop-color="#10B981"/></linearGradient>
          <linearGradient id="wsAnFill" x1="210" y1="10" x2="210" y2="128" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#10B981" stop-opacity="0.22"/><stop offset="1" stop-color="#1D4ED8" stop-opacity="0"/></linearGradient>
         </defs>
-        <line x1="12" y1="36" x2="408" y2="36" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="4 4" data-an-thresh-line/>
-        <path d="M16 106 C 84 94, 130 82, 196 64 C 260 46, 320 42, 404 22 L 404 124 L 16 124 Z" fill="url(#wsAnFill)" data-an-area/>
-        <path d="M16 106 C 84 94, 130 82, 196 64 C 260 46, 320 42, 404 22" stroke="url(#wsAnStroke)" stroke-width="3.5" stroke-linecap="round" data-an-path/>
-        <circle cx="404" cy="22" r="6" fill="#10B981" data-an-dot/>
+        <line x1="12" y1="35.6" x2="408" y2="35.6" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="4 4" data-an-thresh-line/>
+        <path d="M16.00 74.08 L32.87 67.84 L49.74 63.68 L66.61 53.28 L83.48 49.12 L100.35 46.00 L117.22 42.88 L134.09 40.80 L150.96 38.72 L167.83 35.60 L184.70 35.60 L201.57 35.60 L218.43 34.56 L235.30 34.56 L252.17 33.52 L269.04 32.48 L285.91 31.44 L302.78 30.40 L319.65 29.36 L336.52 28.32 L353.39 27.28 L370.26 26.24 L387.13 24.16 L404.00 22.08 L 404 124 L 16 124 Z" fill="url(#wsAnFill)" data-an-area/>
+        <path d="M16.00 74.08 L32.87 67.84 L49.74 63.68 L66.61 53.28 L83.48 49.12 L100.35 46.00 L117.22 42.88 L134.09 40.80 L150.96 38.72 L167.83 35.60 L184.70 35.60 L201.57 35.60 L218.43 34.56 L235.30 34.56 L252.17 33.52 L269.04 32.48 L285.91 31.44 L302.78 30.40 L319.65 29.36 L336.52 28.32 L353.39 27.28 L370.26 26.24 L387.13 24.16 L404.00 22.08" stroke="url(#wsAnStroke)" stroke-width="3.5" stroke-linecap="round" data-an-path/>
+        <circle cx="404" cy="22.08" r="6" fill="#10B981" data-an-dot/>
        </svg>
       </div>
       <div class="ws-an-groups">
-       <div class="ws-an-bar-row"><div><span>إتقان وتفوّق (شهادة فورية)</span><strong data-an-g1>١٥ طالبًا</strong></div><div class="ws-an-track"><span class="ws-an-fill is-em" data-an-b1 style="inline-size:63%"></span></div></div>
-       <div class="ws-an-bar-row"><div><span>ممارسة وتثبيت (كراسة إثراء)</span><strong data-an-g2>٦ طلاب</strong></div><div class="ws-an-track"><span class="ws-an-fill is-bl" data-an-b2 style="inline-size:25%"></span></div></div>
-       <div class="ws-an-bar-row"><div><span>دعم علاجي موجّه (قياس بعدي)</span><strong data-an-g3>٣ طلاب</strong></div><div class="ws-an-track"><span class="ws-an-fill is-gd" data-an-b3 style="inline-size:12%"></span></div></div>
+       <div class="ws-an-bar-row"><div><span>عند حد الإتقان أو أعلى</span><strong data-an-g1>١٥ طالبًا</strong></div><div class="ws-an-track"><span class="ws-an-fill is-em" data-an-b1 style="inline-size:63%"></span></div></div>
+       <div class="ws-an-bar-row"><div><span>من ٦٠٪ إلى ما دون حد الإتقان</span><strong data-an-g2>٦ طلاب</strong></div><div class="ws-an-track"><span class="ws-an-fill is-bl" data-an-b2 style="inline-size:25%"></span></div></div>
+       <div class="ws-an-bar-row"><div><span>أقل من ٦٠٪</span><strong data-an-g3>٣ طلاب</strong></div><div class="ws-an-track"><span class="ws-an-fill is-gd" data-an-b3 style="inline-size:12%"></span></div></div>
        <div class="ws-panel-foot-inline">
-        <span>يقرأ ملف «نور» Excel مباشرة دون تحويل الغائب إلى صفر.</span>
+        <span>الدرجات مرتبة تصاعديًا؛ لا قياس قبلي أو بعدي في هذه العينة. استورد كشفك لحساب نتائج فعلية.</span>
         <a href="/wisaa/analytics">افتح استوديو التحليل الكامل ←</a>
        </div>
       </div>
@@ -532,13 +591,14 @@ function heroAndPlayground() {
    </div>
   </div>
 
-  <!-- BAND 1: Borderless Architectural Metric Rail (E2E-09b: MUST contain ٢٥ & ٣٢٦) -->
+  <!-- BAND 1: Borderless Architectural Metric Rail (E2E-09b: dynamic ٢٥ & TOTAL_MODELS) -->
   <div class="ws-stats" aria-label="أرقام فعلية من المنصة">
-   <div class="ws-stat-col"><b>${N(f.questionTypes)}</b><span>نوع سؤال مدعوم في الإنشاء والمعاينة</span></div>
-   <div class="ws-stat-col"><b>${N(f.catalogModels)}</b><span>نموذجًا جاهزًا عبر المنهج ومسارات قياس</span></div>
+   <div class="ws-stat-col"><b>${N(f.directGenerationTypes)}</b><span>أنواع في التوليد المباشر · ${N(f.authoringEditorTypes)} في المحرر المنظّم</span></div>
+   <div class="ws-stat-col"><b>${N(f.catalogModels)}</b><span>نموذجًا في الفهرس؛ التوفر يختلف بحسب الفصل والطبعة</span></div>
    <div class="ws-stat-col"><b>${N(f.omrMax)}</b><span>خانة في ورقة التظليل OMR بالكاميرا</span></div>
    <div class="ws-stat-col"><b>${N(f.formsDefault)}</b><span>نماذج مرتّبة للاختبار الواحد (أ، ب، ج، د)</span></div>
   </div>
+  <p class="ws-capability-note">يتضمن تعريف المحتوى ${N(f.questionTypes)} نوعًا؛ تختلف إمكانات التحرير والتصحيح والتصدير لكل نوع. <a href="/wisaa/studio#question-capabilities">اطّلع على دعم الأنواع والقنوات</a> · <a href="/wisaa/browse#catalog-coverage">راجع تغطية الفصل والطبعة وحالة المراجعة</a>.</p>
  </div>
 </section>`;
 }
@@ -555,8 +615,8 @@ function obsidianShowcaseBand() {
  <div class="ws-wrap">
   <header class="ws-obs-head">
    <p class="ws-obs-kicker">دورة التقويم المغلقة</p>
-   <h2 class="ws-obs-h2" id="ws-obs-h">أربع محطات متصلة — كل مرحلة تُسلّم التالية تلقائيًا</h2>
-   <p class="ws-obs-sub">بلا نسخ متكرر ولا تشتت بين ملفات متفرقة: من جدول المواصفات حتى التقرير المعتمد في مسار واحد منضبط.</p>
+   <h2 class="ws-obs-h2" id="ws-obs-h">أربع محطات للعمل: إعداد، تصحيح، تحليل، وتوثيق</h2>
+   <p class="ws-obs-sub">ابدأ بالورقة، ثم اربط النتائج أو استوردها للتحليل. راجع الأسئلة والتصحيح وخطة الدعم قبل اعتماد التقرير في المدرسة.</p>
   </header>
 
   <div class="ws-obs-grid">
@@ -614,9 +674,9 @@ function obsidianShowcaseBand() {
 
     <!-- Scene 2: Pre/Post Growth Δ & Remedial Plan -->
     <div class="ws-obs-scene" id="ws-obs-scene-2" role="tabpanel" data-obs-scene="2" hidden>
-     <div class="ws-scene-bar"><span>٠٣ · تحليل الفجوات وأثر الخطة Δ</span><span class="ws-scene-chip">+٢٦ نقطة مئوية</span></div>
+     <div class="ws-scene-bar"><span>٠٣ · مثال توضيحي لمقارنة قياسين</span><span class="ws-scene-chip">بيانات افتراضية · فرق +٢٦ نقطة</span></div>
      <div class="ws-scene-delta-art">
-      <svg class="ws-delta-svg" viewBox="0 0 360 156" fill="none" role="img" aria-label="رسم بياني لتحسن الإتقان من ٥٨٪ إلى ٨٤٪">
+      <svg class="ws-delta-svg" viewBox="0 0 360 156" fill="none" role="img" aria-label="مثال افتراضي لقياسين: ٥٨٪ و٨٤٪؛ فرق حسابي وليس أثرًا مثبتًا للمنصة">
        <line x1="24" y1="132" x2="336" y2="132" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
        <line x1="24" y1="84" x2="336" y2="84" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
        <line x1="24" y1="36" x2="336" y2="36" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
@@ -627,8 +687,8 @@ function obsidianShowcaseBand() {
       </svg>
       <div class="ws-delta-kpis">
        <div><span>القياس القبلي</span><b>٥٨٪</b></div>
-       <div><span>بعدي مستقل</span><b class="is-jade">٨٤٪</b></div>
-       <div><span>مقدار الأثر</span><b class="is-brass">+٢٦ Δ</b></div>
+       <div><span>قياس بعدي افتراضي</span><b class="is-jade">٨٤٪</b></div>
+       <div><span>الفرق الحسابي</span><b class="is-brass">+٢٦ نقطة</b></div>
       </div>
       <div class="ws-delta-tiers">
        <span>مجموعة الدعم: ٥ طلاب</span>
@@ -644,10 +704,10 @@ function obsidianShowcaseBand() {
      <div class="ws-scene-bar"><span>٠٤ · التقرير المقفل والاعتماد الداخلي</span><span class="ws-scene-chip">سجل نسخ ثابت</span></div>
      <div class="ws-scene-report-art">
       <div class="ws-mock-report">
-       <div class="ws-mock-rep-hd"><strong>تقرير شواهد الأداء والأثر</strong><span>معتمد داخليًا ✓</span></div>
+       <div class="ws-mock-rep-hd"><strong>مثال لتقرير الشواهد</strong><span>محاكاة غير معتمدة</span></div>
        <div class="ws-mock-rep-lock">
         <span class="ws-lock-pill">قسم رقمي مقفل</span>
-        <span>متوسط الإتقان ٨٤٪ · تحسّن +٢٦ نقطة · ٢٤ حاضرًا · ١ غائب</span>
+        <span>مثال افتراضي: ٨٤٪ في القياس الثاني · فرق +٢٦ نقطة · ٢٤ حاضرًا · ١ غائب</span>
        </div>
        <div class="ws-mock-rep-row"><span>ملف الشواهد (خطة · تنفيذ · أثر)</span><b>٣ / ٣ مكتمل</b></div>
        <div class="ws-mock-rep-row"><span>شهادات التميز المرفقة</span><b>١٤ شهادة · ٤ ثيمات</b></div>
@@ -810,7 +870,7 @@ function bentoAndNafesBand() {
 
 function rolesAndClosingBand() {
   const roles = [
-    ['٠١', 'للمعلم والمعلمة', 'إعداد، تصحيح، وتوثيق في مساحة واحدة', ['إنشاء اختبارات بـ ٢٥ نوع سؤال و٤ نماذج مرتّبة', 'تصحيح OMR بالكاميرا وجلسات صفية حيّة برمز QR', 'تحليل «نور» وForms، خطط علاجية، وشهادات جماعية'], '/wisaa/home', 'افتح لوحة المعلم'],
+    ['٠١', 'للمعلم والمعلمة', 'إعداد، تصحيح، وتوثيق في مساحة واحدة', ['٤ أنواع للتوليد المباشر ومحرر منظّم و٤ ترتيبات للورقة', 'تصحيح OMR بالكاميرا وجلسات صفية حيّة برمز QR', 'تحليل «نور» وForms، خطط علاجية، وشهادات جماعية'], '/wisaa/home', 'افتح لوحة المعلم'],
     ['٠٢', 'للطالب والطالبة', 'تدريب فوري ومختبر نطق بلا تعقيد', ['تدرّب مباشرة دون تسجيل في المنهج وقياس ونافس', 'مختبر الكلمات الإنجليزي والمبادرات التفاعلية بالصوت', 'دخول الاختبارات بالرمز مع دفتر أخطاء ذكي وتقدّم يومي'], '/wisaa/student', 'ادخل مساحة الطالب'],
     ['٠٣', 'لقائد المدرسة', 'حوكمة مدرسية واعتماد تقارير الأثر', ['مساحة مدرسة معزولة لعضويات المعلمين والأدوار', 'مراجعة تقارير الشواهد واعتمادها داخليًا بسجل نسخ ثابت', 'متابعة مؤشرات الإتقان والخطط العلاجية وروابط الأسرة'], '/wisaa/school', 'بوابة إدارة المدرسة'],
   ];
@@ -860,7 +920,7 @@ function siteFooter() {
   <div class="ws-footer-grid">
    <div class="ws-footer-brand">
     ${brandLink('lpf')}
-    <p>منظومة تقويم تربوي عربية للمعلم والطالب والمدرسة: من جدول المواصفات والورقة السعودية إلى التصحيح والخطة العلاجية والتقرير الموثّق.</p>
+    <p>مساحة عربية لإنشاء الاختبارات ومراجعة أسئلتها وتنسيق أوراقها، مع نماذج للتدريب وأدوات للمعلم والطالب.</p>
     <p class="ws-footer-note">منصة تقويم تعليمية مستقلة — لا تمثل الهوية أو القوالب اعتمادًا رسميًا من جهة حكومية.</p>
    </div>
    <div><h3>المنصة</h3><ul>
@@ -888,11 +948,11 @@ let cached = null;
 export function renderLanding() {
   if (cached) return cached;
   cached = siteLayout({
-    title: `${WISAA_BRAND.nameAr} — منظومة التقويم والاختبارات المدرسية السعودية`,
+    title: `${WISAA_BRAND.nameAr} — اختبارات تبدأ بفكرتك`,
     page: 'landing',
     context: 'bare',
-    description: 'وِساع منصة تقويم تربوي سعودية متكاملة: أعدّ اختبارك السعودي بـ ٤ نماذج Word و A4، صحّحه بالكاميرا OMR، وأصدر خطتك العلاجية وتقرير الشواهد في ٣ دقائق.',
-    body: heroAndPlayground() + obsidianShowcaseBand() + samplesAndAlignmentBand() + bentoAndNafesBand() + rolesAndClosingBand(),
+    description: 'أنشئ اختبارك، راجع أسئلته، واختر ترويسته وتنسيقه. ابدأ من طلبك أو موادك، أو تصفح نماذج المكتبة والتدريب في وِساع.',
+    body: renderStartExperience(),
   });
   return cached;
 }

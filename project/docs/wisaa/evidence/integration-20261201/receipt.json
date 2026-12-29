@@ -1,155 +1,180 @@
 {
   "check": "wisaa-integration",
-  "generatedAt": "2026-12-18T00:32:39.532Z",
+  "target": "canonical",
+  "generatedAt": "2026-12-29T23:09:49.422Z",
   "evidenceClass": "isolated-server (Miniflare D1, built canonical worker, synthetic identities)",
   "passed": true,
-  "total": 28,
-  "passedCount": 28,
+  "total": 32,
+  "executedCount": 31,
+  "skippedCount": 1,
+  "passedCount": 31,
   "checks": [
+    {
+      "name": "METRIC-01 membership alone does not manufacture a measured school readiness percentage",
+      "passed": true,
+      "ms": 125
+    },
+    {
+      "name": "MS-28 encrypted mobile relay, private accounts, large part and cleanup",
+      "passed": true,
+      "ms": 634
+    },
     {
       "name": "ID-01 unauthenticated and spoofed identity headers are rejected",
       "passed": true,
-      "ms": 156
+      "ms": 58
     },
     {
       "name": "ID-02 school selection must match an active membership; cross-school access denied",
       "passed": true,
-      "ms": 221
+      "ms": 206
     },
     {
       "name": "RPT-01 role-checked review/approval, stale & concurrent approvals, immutable snapshot export",
       "passed": true,
-      "ms": 613
+      "ms": 876
     },
     {
       "name": "RPT-02 concurrent edits: one wins, the other gets stale_version (no silent overwrite)",
       "passed": true,
-      "ms": 80
+      "ms": 228
     },
     {
       "name": "RPT-03 self-approval blocked, incomplete content blocked, personal scope finalizes without school approval",
       "passed": true,
-      "ms": 397
+      "ms": 411
     },
     {
       "name": "RPT-04 evidence: https-only links, proof types, linked to report",
       "passed": true,
-      "ms": 118
+      "ms": 478
     },
     {
       "name": "ID-03 revoked membership loses access immediately; school keeps the work",
       "passed": true,
-      "ms": 158
+      "ms": 297
     },
     {
       "name": "OPS-01 assistant workflow (no provider configured): honest template drafts, idempotent replay, conflict, intended copy, per-school id",
       "passed": true,
-      "ms": 714
+      "ms": 660
     },
     {
       "name": "OPS-02 two concurrent identical requests produce one effect",
       "passed": true,
-      "ms": 241
+      "ms": 221
     },
     {
       "name": "OPS-03 per-school daily quota: exhaustion in A does not block B, saved work intact",
       "passed": true,
-      "ms": 844
+      "ms": 717
     },
     {
       "name": "ID-04 test clock header is only honored under the test binding (documented seam)",
       "passed": true,
-      "ms": 3
+      "ms": 2
     },
     {
       "name": "LIVE-01 teacher/display/student separation, late join, duplicates, closed questions, end",
       "passed": true,
-      "ms": 653
+      "ms": 662
     },
     {
       "name": "LRN-01 guest learner: keys hidden, idempotent attempts, notebook, spaced review, independent after delay, history kept",
       "passed": true,
-      "ms": 399
+      "ms": 418
     },
     {
       "name": "LRN-02 restricted session hides key, locks hints, blocks practice path; claim does not merge identities",
       "passed": true,
-      "ms": 196
+      "ms": 250
     },
     {
       "name": "IMP-01 Noor XLSX: two classes, Arabic digits, absent/blank not zero, max-score confirmation, re-import without duplication",
       "passed": true,
-      "ms": 203
+      "ms": 275
     },
     {
       "name": "IMP-02 Forms results XLSX matched to roster: duplicates, unmatched, ambiguous, not submitted",
       "passed": true,
-      "ms": 16
+      "ms": 15
     },
     {
       "name": "IMP-03 roster refresh: transfer is an update, partial file never deletes, re-import is idempotent",
       "passed": true,
-      "ms": 245
+      "ms": 198
+    },
+    {
+      "name": "IMP-04 saved Noor text retains absences and connects once from verified server records",
+      "passed": true,
+      "ms": 298
+    },
+    {
+      "name": "IMP-05 Forms re-import upgrades an incomplete legacy snapshot and preserves all roster cases",
+      "passed": true,
+      "ms": 395
     },
     {
       "name": "OMR-01 image upload read + grade + persisted idempotently; rescan of same student needs explicit supersede",
       "passed": true,
-      "ms": 1790
+      "ms": 984
     },
     {
       "name": "CERT-01 200-name batch via API: bundle with 200 individual docx + combined + manifest",
       "passed": true,
-      "ms": 923
+      "ms": 534
     },
     {
       "name": "UI-01 all Wisaa pages: 200, strict script CSP, no inline scripts or inline handlers",
       "passed": true,
-      "ms": 159
+      "ms": 79
     },
     {
       "name": "R2-FIX-01 DoS caps: 500x500 DOCX table, >500 certs, and invalid .xls return 413/422 (never 200/500)",
       "passed": true,
-      "ms": 79
+      "ms": 38
     },
     {
       "name": "R2-FIX-02 OMR SVG valid XML (no duplicate fill attrs) + strict SVG sandbox CSP",
       "passed": true,
-      "ms": 12
+      "ms": 6
     },
     {
       "name": "R2-FIX-03 Restricted-exam replay oracle closed, publicItem clean, server-side hint persisted",
       "passed": true,
-      "ms": 189
+      "ms": 194
     },
     {
       "name": "R2-FIX-04 Report evidence RBAC/freeze, ad-hoc DOCX provenance lock, OMR blocked-sheet non-poisoning",
       "passed": true,
-      "ms": 624
+      "ms": 369
     },
     {
-      "name": "R2-FIX-05 Private-review adapter preserves partitioned __Host-review81_wisaa_learner cookie end-to-end",
-      "passed": true,
-      "ms": 10505
+      "name": "R2-FIX-05 Private-review adapter cookie",
+      "passed": null,
+      "skipped": true,
+      "reason": "Canonical target build excludes the private Sites adapter. Run with --include-private-adapter after building that separate target."
     },
     {
       "name": "DUR-01 records survive a full runtime restart (new isolate, new request context)",
       "passed": true,
-      "ms": 10842
+      "ms": 2151
     },
     {
       "name": "AI-01 provider connected: partial failure resumes without duplicates; injected instructions stay data",
       "passed": true,
-      "ms": 9788
+      "ms": 2080
     },
     {
       "name": "DUR-02 storage failure is reported honestly (503), nothing claimed as saved",
       "passed": true,
-      "ms": 11029
+      "ms": 4265
     }
   ],
   "limits": [
     "Synthetic sessions inserted into an isolated D1; no live Google sign-in or hosted Cloudflare environment.",
     "Fake AI binding injected by the test wrapper; no real model quality is measured.",
-    "OMR images are synthetic; no phone camera capture."
+    "OMR images are synthetic; no phone camera capture.",
+    "The separate private Sites adapter was not built or tested; its check is explicitly skipped, not counted as passed."
   ]
 }

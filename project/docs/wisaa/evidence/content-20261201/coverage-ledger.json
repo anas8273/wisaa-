@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T00:31:13.397Z",
+  "generatedAt": "2026-12-29T23:09:02.349Z",
   "honestyPolicy": "Counts reflect verified local repository content only. Human SME sign-off is 0 across all tracks.",
   "questionTypesSupported": 25,
   "tracks": [
@@ -7,11 +7,11 @@
       "id": "nafes",
       "nameAr": "نافس (الاختبارات الوطنية)",
       "status": "reviewed_local_bank",
-      "reportedItemCount": 2562,
+      "reportedItemCount": 2850,
       "localSampleItems": 0,
       "humanSmeApprovedCount": 0,
       "publishableAsOfficial": false,
-      "coverageNote": "8 نطاقات (ثالث: رياضيات وقراءة؛ سادس وثالث متوسط: رياضيات وقراءة وعلوم): 2562 سؤالًا في البنك الاعتيادي (1954 تدريب + 608 إعادة قياس) على 481 مهارة. 79 بديل إعادة قياس إضافيًا موجودة فقط في بنك المعاينة (2641) وتنتظر تحكيم المختص. لا يوجد أي اعتماد بشري من مختص حتى الآن."
+      "coverageNote": "8 نطاقات تشمل القراءة والرياضيات في ثالث ابتدائي، وتضاف العلوم في سادس ابتدائي وثالث متوسط. يضم المخزون 2850 سؤالًا، منها 2242 للتدريب و608 لإعادة القياس. يتكوّن من 2562 سؤالًا أساسيًا و288 تمرين توسّع. عدد المهارات عند تمييز الصف والمادة والمهارة معًا هو 310. لا يُعدّ ذلك اعتمادًا رسميًا أو عدد أسئلة اختبار جاهز."
     },
     {
       "id": "qudrat",
@@ -57,21 +57,21 @@
       "id": "general-ed",
       "nameAr": "التعليم العام (تشخيصي، قصير، وحدة، فترة، نهائي)",
       "status": "reviewed_local_bank",
-      "reportedItemCount": 901,
+      "reportedItemCount": 4342,
       "localSampleItems": 18,
       "humanSmeApprovedCount": 0,
       "publishableAsOfficial": false,
-      "coverageNote": "102 نموذج أصلي (901 سؤال) تغطي جميع الصفوف الـ12 (ابتدائي، متوسط، ثانوي مسارات) وأنواع الاختبارات (تشخيصي، قصير، وحدة، فتري، نهائي) مع جدول المواصفات."
+      "coverageNote": "447 نموذجًا و4342 سؤالًا عبر الصفوف الاثني عشر. تتضمن الإضافة 3240 سؤال اختيار متعدد مرتبطة ببيانات إصدار 1447 المعلنة في المصدر؛ هذه الأعداد لا تثبت اكتمال المنهج أو اعتماد نواتج التعلم."
     },
     {
       "id": "central-exams",
       "nameAr": "الاختبارات المركزية",
       "status": "reviewed_local_bank",
-      "reportedItemCount": 133,
+      "reportedItemCount": 160,
       "localSampleItems": 0,
       "humanSmeApprovedCount": 0,
       "publishableAsOfficial": false,
-      "coverageNote": "14 نموذجًا تدريبيًا أصليًا (133 سؤالًا في الابتدائي والمتوسط والثانوي) للتدريب على نمط الاختبارات المركزية بوقت محدّد، وليست تعميمًا رسميًا."
+      "coverageNote": "17 نموذجًا تدريبيًا أصليًا (160 سؤالًا في الابتدائي والمتوسط والثانوي) للتدريب على نمط الاختبارات المركزية بوقت محدّد، وليست تعميمًا رسميًا."
     },
     {
       "id": "mawhiba",

@@ -1,0 +1,300 @@
+{
+  "schemaVersion": "wisaa-release-recovery-rehearsal-v10",
+  "generatedAtUtc": "2026-12-29T23:10:05.675Z",
+  "environment": "Isolated local Miniflare + SQLite D1 against real built dist/public-draft/worker.js",
+  "targetMigration": "0025_wisaa_auth_admin_rights.sql",
+  "reviewBranch": "preview/wisaa-v8-review",
+  "releaseAuthorization": "NOT AUTHORIZED",
+  "hostedActionsPerformed": false,
+  "browserChecked": false,
+  "passed": true,
+  "totalChecks": 7,
+  "passedChecks": 7,
+  "buildIdentity": {
+    "workerRawBytes": 10810409,
+    "workerRawMiB": 10.3096,
+    "workerGzipDefaultBytes": 2835171,
+    "workerGzipDefaultMiB": 2.7038,
+    "workerGzipMaxMiB": 2.6882,
+    "workerGzip9Bytes": 2818819,
+    "workerGzip9BudgetBytes": 2883584,
+    "workerGzip9RemainingBytes": 64765,
+    "workerSha256": "be4c63592d6bbe34f21698b7a8fa71a757707e53282a985de170b10330222c8a",
+    "frozenModulesPreserved": 14,
+    "staticAudioMp3Count": 12
+  },
+  "checks": [
+    {
+      "id": "REL-00",
+      "title": "Build identity, gzip-9 budget (<=2.75 MiB), 14 frozen modules & 12 static MP3s",
+      "ok": true,
+      "workerRawBytes": 10810409,
+      "workerRawMiB": 10.3096,
+      "workerGzipDefaultBytes": 2835171,
+      "workerGzipDefaultMiB": 2.7038,
+      "workerGzipMaxMiB": 2.6882,
+      "workerGzip9Bytes": 2818819,
+      "workerGzip9BudgetBytes": 2883584,
+      "workerGzip9RemainingBytes": 64765,
+      "workerSha256": "be4c63592d6bbe34f21698b7a8fa71a757707e53282a985de170b10330222c8a",
+      "frozenModulesPreserved": 14,
+      "staticAudioMp3Count": 12
+    },
+    {
+      "id": "REL-01",
+      "title": "Fresh install of 25 production + 17 review81 migrations; production replay is idempotent",
+      "ok": true,
+      "durationMs": 62,
+      "productionMigrations": 25,
+      "productionTableCount": 102,
+      "review81Migrations": 17,
+      "review81TableCount": 101,
+      "latestProdMigration": "0025_wisaa_auth_admin_rights.sql",
+      "latestReview81Migration": "0016_review81_wisaa_auth_admin_rights.sql",
+      "productionMigrationFiles": [
+        "0001_content_review.sql",
+        "0002_plans.sql",
+        "0003_school_readiness.sql",
+        "0004_family.sql",
+        "0005_teacher_bank.sql",
+        "0006_teacher_activation.sql",
+        "0007_suggestions.sql",
+        "0008_performance_indexes.sql",
+        "0009_teacher_activation_account_binding.sql",
+        "0010_teacher_stimuli.sql",
+        "0011_school_portfolio.sql",
+        "0012_wisaa_platform.sql",
+        "0013_wisaa_complete.sql",
+        "0014_wisaa_lifecycle.sql",
+        "0015_wisaa_exam_sessions.sql",
+        "0016_wisaa_session_generation_guards.sql",
+        "0017_wisaa_library_versions_shares.sql",
+        "0018_wisaa_learning_sources.sql",
+        "0019_wisaa_operation_session_recovery.sql",
+        "0020_wisaa_collection_bundles.sql",
+        "0021_wisaa_source_registry.sql",
+        "0022_wisaa_academic_terms.sql",
+        "0023_wisaa_forms_relay.sql",
+        "0024_wisaa_assessment_media.sql",
+        "0025_wisaa_auth_admin_rights.sql"
+      ],
+      "productionReplayChecked": true,
+      "review81ReplayChecked": false,
+      "currentDurableTablesChecked": [
+        "wisaa_library_versions",
+        "wisaa_library_shares",
+        "wisaa_learning_sources",
+        "wisaa_exam_recovery",
+        "wisaa_exam_recovery_attempts",
+        "wisaa_library_bundles",
+        "wisaa_sources",
+        "wisaa_source_versions",
+        "wisaa_source_reviews",
+        "wisaa_exam_access",
+        "wisaa_content_operations"
+      ]
+    },
+    {
+      "id": "REL-02",
+      "title": "Populated upgrade preserves legacy data, reopens attempt/approved report/DOCX & 200 audio/mpeg",
+      "ok": true,
+      "durationMs": 5460,
+      "legacyCountsBefore": {
+        "teachers": 2,
+        "schools": 1,
+        "members": 2,
+        "assignments": 1
+      },
+      "legacyCountsAfter": {
+        "teachers": 2,
+        "schools": 1,
+        "members": 2,
+        "assignments": 1
+      },
+      "sourceMigration": "0011_school_portfolio.sql",
+      "targetMigration": "0025_wisaa_auth_admin_rights.sql",
+      "forwardMigrationCount": 14,
+      "assessmentId": "asm_d50dbd2c87d14eb10f078dc601e126a4",
+      "submissionScore": 0,
+      "studentOwnershipCookieUsed": true,
+      "approvedReportId": "rep_3fe14f2b3574373d88b2f6a39747a6d9",
+      "approvedDocxBytes": 29900,
+      "approvedDocxSha256": "b5966793d6ba796a2663772c5a519e323f334d1aeca60bcea90aff661e760aab",
+      "audioClipInitRmOpenBytes": 85101,
+      "audioClipStepListen1Status": 200
+    },
+    {
+      "id": "REL-03A",
+      "title": "Local legacy-query compatibility after rollback SQL on a disposable copy",
+      "ok": true,
+      "rtoMs": 118,
+      "legacyAssignmentsReadable": 1,
+      "wisaaReportsDormantPreserved": 1,
+      "durableStatePreserved": {
+        "wisaa_library_versions": {
+          "rows": 1,
+          "sha256": "71d54066400863a70885d63fc03311c3cf36ac4c1bcb09ddc7e4efba34bc68bf"
+        },
+        "wisaa_library_shares": {
+          "rows": 1,
+          "sha256": "0edad4173f1d5513cac2f61a5bca72995d8b55c2cab3c4ce3e6d750d0471d959"
+        },
+        "wisaa_learning_sources": {
+          "rows": 1,
+          "sha256": "b5819da0f82e79b7188be6bd5b71a17b75b4c68e58194a42960b9929969acafb"
+        },
+        "wisaa_exam_recovery": {
+          "rows": 1,
+          "sha256": "1cd3c8ecb40d72b536be8364a4dc70ee48571eb63201bad2ba2235fcb77c27f5"
+        },
+        "wisaa_exam_recovery_attempts": {
+          "rows": 1,
+          "sha256": "b24993d051e476ef270d9134adcbdbd2a47e9705c9de673cff9736605c1faf68"
+        },
+        "wisaa_library_bundles": {
+          "rows": 1,
+          "sha256": "805c3afdf0acce1679e18889d4d99b36ac6d4f10a6fcf2fb24b38de622f71852"
+        },
+        "wisaa_sources": {
+          "rows": 1,
+          "sha256": "af374c877c39aa65a126e6a8540611a5bea7324bbe80f307a8f2b761f43d9f7a"
+        },
+        "wisaa_source_versions": {
+          "rows": 1,
+          "sha256": "adc37e7299881de78c34c53530d0de552606a487b7c38a565d4cefe692096146"
+        },
+        "wisaa_source_reviews": {
+          "rows": 1,
+          "sha256": "cb457728498feacf9cca472a2adb311b8d4cf0d50c28e75a57853128707caac4"
+        },
+        "wisaa_exam_access": {
+          "rows": 1,
+          "sha256": "e2e8102f3c9e0ebd2bb05e6f58f524cd1bb59957bddaf4e0eaeff276b542e81a"
+        },
+        "wisaa_content_operations": {
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "dataLoss": 0,
+      "previousWorkerBinaryExecuted": false,
+      "hostedRollbackChecked": false
+    },
+    {
+      "id": "REL-03B",
+      "title": "D1 backup/restore recovery from simulated corruption (0 data loss, exact RTO)",
+      "ok": true,
+      "durableStatePreserved": {
+        "wisaa_library_versions": {
+          "rows": 1,
+          "sha256": "71d54066400863a70885d63fc03311c3cf36ac4c1bcb09ddc7e4efba34bc68bf"
+        },
+        "wisaa_library_shares": {
+          "rows": 1,
+          "sha256": "0edad4173f1d5513cac2f61a5bca72995d8b55c2cab3c4ce3e6d750d0471d959"
+        },
+        "wisaa_learning_sources": {
+          "rows": 1,
+          "sha256": "b5819da0f82e79b7188be6bd5b71a17b75b4c68e58194a42960b9929969acafb"
+        },
+        "wisaa_exam_recovery": {
+          "rows": 1,
+          "sha256": "1cd3c8ecb40d72b536be8364a4dc70ee48571eb63201bad2ba2235fcb77c27f5"
+        },
+        "wisaa_exam_recovery_attempts": {
+          "rows": 1,
+          "sha256": "b24993d051e476ef270d9134adcbdbd2a47e9705c9de673cff9736605c1faf68"
+        },
+        "wisaa_library_bundles": {
+          "rows": 1,
+          "sha256": "805c3afdf0acce1679e18889d4d99b36ac6d4f10a6fcf2fb24b38de622f71852"
+        },
+        "wisaa_sources": {
+          "rows": 1,
+          "sha256": "af374c877c39aa65a126e6a8540611a5bea7324bbe80f307a8f2b761f43d9f7a"
+        },
+        "wisaa_source_versions": {
+          "rows": 1,
+          "sha256": "adc37e7299881de78c34c53530d0de552606a487b7c38a565d4cefe692096146"
+        },
+        "wisaa_source_reviews": {
+          "rows": 1,
+          "sha256": "cb457728498feacf9cca472a2adb311b8d4cf0d50c28e75a57853128707caac4"
+        },
+        "wisaa_exam_access": {
+          "rows": 1,
+          "sha256": "e2e8102f3c9e0ebd2bb05e6f58f524cd1bb59957bddaf4e0eaeff276b542e81a"
+        },
+        "wisaa_content_operations": {
+          "rows": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "rtoMs": 1639,
+      "dataLoss": 0,
+      "countsBeforeCorruption": {
+        "classroom_teachers": 2,
+        "classroom_assignments": 1,
+        "wisaa_reports": 1,
+        "wisaa_assessment_submissions": 1,
+        "wisaa_report_versions": 1
+      },
+      "countsAfterRestore": {
+        "classroom_teachers": 2,
+        "classroom_assignments": 1,
+        "wisaa_reports": 1,
+        "wisaa_assessment_submissions": 1,
+        "wisaa_report_versions": 1
+      },
+      "reopenedApprovedDocxBytes": 29900,
+      "hostedNote": "Local SQLite binary VACUUM/restore verified; hosted Cloudflare D1 Time Travel (--bookmark/--timestamp) remains external hosted verification."
+    },
+    {
+      "id": "REL-04",
+      "title": "Controlled failure visible in ops log -> recovery retry -> exactly 1 valid output + honest 503 outage",
+      "ok": true,
+      "durationMs": 3539,
+      "firstAttemptStatus": "partial",
+      "loggedSupportError": "simulated_provider_timeout_504",
+      "retryStatus": "completed",
+      "linkedEntitiesCount": 4,
+      "entitiesAfterIdempotentReplay": 4,
+      "recoveredDocxBytes": 29102,
+      "storageOutageStatus": 503
+    },
+    {
+      "id": "REL-05",
+      "title": "Performance (SSR + 200-cert DOCX/ZIP), quota 429, provider-down fallback & full entitlement lifecycle",
+      "ok": true,
+      "durationMs": 1549,
+      "ssrLatencyMs": {
+        "/wisaa": 22,
+        "/wisaa/home": 8,
+        "/wisaa/initiatives": 8,
+        "/wisaa/review": 61
+      },
+      "certs200DocxMs": 119,
+      "certs200DocxBytes": 697634,
+      "certs200ZipMs": 357,
+      "certs200ZipBytes": 565392,
+      "providerDownFallback": "template",
+      "quotaExhaustedStatus": 429,
+      "entitlementTransitions": [
+        "free(2)",
+        "teacher(5)",
+        "renewed(90d)",
+        "school_overlap(10)",
+        "expired(0, read=200, docx=200)"
+      ],
+      "livePaymentGatewayStatus": "external_not_implemented_honestly_disclosed"
+    }
+  ],
+  "acceptanceNotProvenByThisSuite": [
+    "User review and explicit release authorization remain required; this receipt grants neither.",
+    "Live Google OAuth and Google Forms create/import/result synchronization remain separate acceptance gates.",
+    "Live AI generation, latency, curriculum fit, source quality, and provider quotas remain separate acceptance gates.",
+    "Opening DOCX in Microsoft Word, visual print/PDF review, and browser/physical-device acceptance remain separate gates.",
+    "Hosted D1 backup/Time Travel, migration0024 rollout, Worker version rollback and monitoring require an approved hosted rehearsal.",
+    "Payment integration is outside this local entitlement fixture and remains required before commercial billing."
+  ]
+}

@@ -1,3 +1,4 @@
+import {usableEvidenceLink} from './wisaa-reports.mjs';
 // Wisa'a School Institutional Lifecycle & Role Governance (R45 + R39).
 // Pure ESM (Cloudflare Workers + Node 22+, zero node: imports).
 // Supports:
@@ -6,6 +7,8 @@
 //  - Immediate Member Revocation (sets active=0 in nafs_school_members, blocking stale school access immediately across all endpoints)
 
 import { WisaaError, newId } from './wisaa-http.mjs';
+import {performTermRollover as performScopedTermRollover} from './wisaa-academic-terms.mjs';
+export {listAcademicTerms, createAcademicTerm, listTermAssignableEntities, assignEntitiesToAcademicTerm, previewTermRollover, previewTermRolloverRestore, performTermRolloverRestore} from './wisaa-academic-terms.mjs';
 import { WISAA_LOGO_MONO_PRINT_SVG } from './brand-assets.mjs';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
@@ -95,9 +98,11 @@ async function computeSchoolExecutiveMetrics(db, schoolId, scopeId, fallbackScho
     schoolRow,
     membersRows,
     reportsRows,
+    reportsCountRow,
     assessmentsCountRow,
     submissionsCountRow,
-    plansRows,
+    plansCountRow,
+    membersCountRow,
     evidenceCountRow,
     eventsRows,
   ] = await Promise.all([
@@ -116,25 +121,44 @@ async function computeSchoolExecutiveMetrics(db, schoolId, scopeId, fallbackScho
       : Promise.resolve([]),
     safeAll(
       db,
-      `SELECT id, title, family, approval_status AS approvalStatus, version, updated_at AS updatedAt
+      `SELECT id, family, approval_status AS approvalStatus, version, updated_at AS updatedAt
        FROM wisaa_reports
        WHERE scope_id=?
        ORDER BY updated_at DESC
-       LIMIT 60`,
+       LIMIT 25`,
       [scopeId],
     ),
-    safeFirst(db, 'SELECT COUNT(*) AS n FROM wisaa_saved_assessments WHERE scope_id=?', [scopeId]),
-    safeFirst(db, 'SELECT COUNT(*) AS n FROM wisaa_assessment_submissions WHERE scope_id=?', [scopeId]),
-    safeAll(
-      db,
-      `SELECT id, title, status, payload_json AS payloadJson, updated_at AS updatedAt
-       FROM wisaa_entities
-       WHERE scope_id=? AND entity_type='plan'
-       ORDER BY updated_at DESC
-       LIMIT 100`,
-      [scopeId],
-    ),
-    safeFirst(db, 'SELECT COUNT(*) AS n FROM wisaa_evidence WHERE scope_id=?', [scopeId]),
+    db.prepare(`SELECT COUNT(*) AS total,
+      COALESCE(SUM(approval_status='approved_internal'),0) AS approved,
+      COALESCE(SUM(approval_status='in_review'),0) AS inReview
+      FROM wisaa_reports WHERE scope_id=?`).bind(scopeId).first(),
+    db.prepare('SELECT COUNT(*) AS n FROM wisaa_saved_assessments WHERE scope_id=?').bind(scopeId).first(),
+    db.prepare('SELECT COUNT(*) AS n FROM wisaa_assessment_submissions WHERE scope_id=?').bind(scopeId).first(),
+    db.prepare(`SELECT COUNT(*) AS total,
+      COALESCE(SUM(COALESCE(json_extract(p,'$.planStatus'),status) IN ('completed','archived','remeasured')),0) AS closed,
+      COUNT(CASE WHEN json_type(p,'$.remeasurementResult.deltaPercentagePoints') IN ('integer','real')
+        AND json_extract(p,'$.remeasurementResult.deltaPercentagePoints') BETWEEN -100 AND 100 THEN 1 END) AS remeasured,
+      MIN(CASE WHEN json_type(p,'$.remeasurementResult.deltaPercentagePoints') IN ('integer','real')
+        AND json_extract(p,'$.remeasurementResult.deltaPercentagePoints') BETWEEN -100 AND 100
+        THEN CASE WHEN json_type(p,'$.remeasurementResult.matchedCount')='integer'
+          THEN json_extract(p,'$.remeasurementResult.matchedCount') ELSE 0 END END) AS minMatched,
+      AVG(CASE WHEN json_type(p,'$.remeasurementResult.deltaPercentagePoints') IN ('integer','real')
+        AND json_extract(p,'$.remeasurementResult.deltaPercentagePoints') BETWEEN -100 AND 100
+        THEN json_extract(p,'$.remeasurementResult.deltaPercentagePoints') END) AS avgDelta
+      FROM (SELECT status,CASE WHEN json_valid(payload_json) THEN payload_json ELSE '{}' END AS p
+        FROM wisaa_entities WHERE scope_id=? AND entity_type='plan')`).bind(scopeId).first(),
+    hasSchool ? db.prepare(`SELECT COALESCE(SUM(active=1),0) AS active,
+      COALESCE(SUM(active=1 AND role='teacher'),0) AS teachers,
+      COALESCE(SUM(active=1 AND role IN ('principal','director')),0) AS directors
+      FROM nafs_school_members WHERE school_id=?`).bind(schoolId).first() : Promise.resolve(null),
+    db.prepare(`SELECT DISTINCT e.id,e.source_url FROM wisaa_evidence e
+      JOIN wisaa_reports r ON r.scope_id=e.scope_id AND r.id=e.report_id AND r.version=r.approved_version
+      JOIN wisaa_report_versions v ON v.scope_id=r.scope_id AND v.report_id=r.id AND v.version=r.version
+      JOIN json_each(v.snapshot_json,'$.evidence') x ON json_extract(x.value,'$.id')=e.id
+      WHERE e.scope_id=? AND e.proof_type='execution' AND r.approval_status='approved_internal'
+        AND r.impact_flagged=0 AND v.approved_by<>r.owner_id
+        AND json_extract(x.value,'$.decision.version')=r.version
+        AND json_extract(x.value,'$.decision.reviewedBy')=v.approved_by`).bind(scopeId).all(),
     hasSchool
       ? safeAll(
           db,
@@ -156,42 +180,31 @@ async function computeSchoolExecutiveMetrics(db, schoolId, scopeId, fallbackScho
     active: m.active === 1,
     joinedAt: m.joinedAt,
   }));
-  const activeMembers = members.filter(m => m.active);
-  const activeTeachers = activeMembers.filter(m => m.role === 'teacher').length;
-  const activeDirectors = activeMembers.filter(m => m.role === 'director').length;
+  const activeMembersCount = Number(membersCountRow?.active || 0);
+  const activeTeachers = Number(membersCountRow?.teachers || 0);
+  const activeDirectors = Number(membersCountRow?.directors || 0);
 
-  const totalReports = reportsRows.length;
-  const approvedReports = reportsRows.filter(r => r.approvalStatus === 'approved_internal').length;
-  const inReviewReports = reportsRows.filter(r => r.approvalStatus === 'in_review').length;
+  const totalReports = Number(reportsCountRow.total);
+  const approvedReports = Number(reportsCountRow.approved);
+  const inReviewReports = Number(reportsCountRow.inReview);
   const assessments = Number(assessmentsCountRow?.n || 0);
   const submissions = Number(submissionsCountRow?.n || 0);
-  const evidenceItems = Number(evidenceCountRow?.n || 0);
+  const evidenceItems = evidenceCountRow.results.filter(e=>usableEvidenceLink(e.source_url,Date.now())).length;
 
-  let remeasuredPlans = 0;
-  let closedPlans = 0;
-  const deltas = [];
-  for (const p of plansRows) {
-    const pl = safeJson(p.payloadJson, {});
-    const st = pl.planStatus || p.status;
-    if (st === 'completed' || st === 'archived' || st === 'remeasured') closedPlans++;
-    const rem = pl.remeasurementResult;
-    if (rem && typeof rem.deltaPercentagePoints === 'number' && Number.isFinite(rem.deltaPercentagePoints)) {
-      remeasuredPlans++;
-      deltas.push(rem.deltaPercentagePoints);
-    }
-  }
-  const avgDeltaPp = deltas.length
-    ? Math.round((deltas.reduce((a, b) => a + b, 0) / deltas.length) * 10) / 10
-    : null;
-  const planClosurePercent = plansRows.length ? Math.round((closedPlans / plansRows.length) * 100) : null;
+  // Aggregate the full scope in SQL. Recent display limits never define totals.
+  const totalPlans = Number(plansCountRow.total);
+  const remeasuredPlans = Number(plansCountRow.remeasured);
+  const closedPlans = Number(plansCountRow.closed);
+  const avgDeltaPp = !(Number(plansCountRow.minMatched)>=5) || plansCountRow.avgDelta === null ? null : Math.round(Number(plansCountRow.avgDelta) * 10) / 10;
+  const planClosurePercent = totalPlans ? Math.round((closedPlans / totalPlans) * 100) : null;
 
   // Transparent 4-domain ETEC «تميز» institutional evidence readiness index
-  const dOutcomes = Math.min(100, (assessments > 0 ? 45 : 0) + (submissions > 0 ? 25 : 0) + (remeasuredPlans > 0 ? 30 : plansRows.length > 0 ? 15 : 0));
-  const dTeaching = Math.min(100, (activeMembers.length > 0 ? 40 : 0) + (plansRows.length > 0 ? 35 : 0) + (totalReports > 0 ? 25 : 0));
+  const dOutcomes = Math.min(100, (assessments > 0 ? 45 : 0) + (submissions > 0 ? 25 : 0) + (remeasuredPlans > 0 ? 30 : totalPlans > 0 ? 15 : 0));
+  const dTeaching = Math.min(100, (activeMembersCount > 0 ? 40 : 0) + (totalPlans > 0 ? 35 : 0) + (totalReports > 0 ? 25 : 0));
   const dLeadership = Math.min(100, (activeDirectors > 0 ? 35 : 0) + (approvedReports > 0 ? 40 : totalReports > 0 ? 20 : 0) + (eventsRows.length > 0 ? 25 : 10));
   const dEvidence = Math.min(100, (evidenceItems > 0 ? 45 : 0) + (approvedReports > 0 ? 35 : 0) + (assessments > 0 ? 20 : 0));
-  const hasLiveMetrics = totalReports > 0 || assessments > 0 || plansRows.length > 0 || evidenceItems > 0;
-  const readinessScorePercent = Math.round((dOutcomes + dTeaching + dLeadership + dEvidence) / 4);
+  const hasLiveMetrics = totalReports > 0 || assessments > 0 || totalPlans > 0 || evidenceItems > 0;
+  const readinessScorePercent = hasLiveMetrics ? Math.round((dOutcomes + dTeaching + dLeadership + dEvidence) / 4) : null;
 
   return {
     schoolName,
@@ -199,22 +212,24 @@ async function computeSchoolExecutiveMetrics(db, schoolId, scopeId, fallbackScho
     counts: {
       reports: totalReports,
       assessments,
-      plans: plansRows.length,
+      plans: totalPlans,
     },
     events: eventsRows.map(e => ({
       id: e.id,
       actorId: e.actorId,
-      eventType: e.eventType,
+      eventType: e.eventType === 'term_rollover' && safeJson(e.payloadJson, {}).action === 'restore' ? 'term_rollover_restore' : e.eventType,
       termLabel: e.termLabel,
       payload: safeJson(e.payloadJson, {}),
       createdAt: e.createdAt,
     })),
-    recentReports: reportsRows.slice(0, 25),
+    recentReports: reportsRows.slice(0, 25).map((r,i)=>({...r,title:'تقرير مدرسي '+arNum(i+1)})),
+    displayLimits: {recentReports: 25, members: 200, totalsIncludeAllRecords: true},
     tamayoz: {
       schoolName,
       hasLiveMetrics,
       readinessScorePercent,
-      activeMembersCount: activeMembers.length,
+      metricDefinitionAr: 'مؤشر داخلي لتوفر السجلات داخل وِساع، بمتوسط أربعة مجالات متساوية الوزن (25٪ لكل مجال). الأوزان أدناه تخص وجود السجل؛ لا تمثل نتيجة تقويم رسمي أو قياس جودة التدريس أو إتقان الطلاب.',
+      activeMembersCount,
       activeTeachersCount: activeTeachers,
       activeDirectorsCount: activeDirectors,
       approvedReports,
@@ -222,17 +237,17 @@ async function computeSchoolExecutiveMetrics(db, schoolId, scopeId, fallbackScho
       totalReports,
       assessmentsCount: assessments,
       submissionsCount: submissions,
-      totalPlans: plansRows.length,
+      totalPlans,
       closedPlans,
       remeasuredPlans,
       planClosurePercent,
       avgDeltaPp,
       evidenceItems,
       domains: [
-        { key: 'outcomes', titleAr: 'نواتج التعلّم وجاهزية «نافس»', percent: dOutcomes, noteAr: assessments > 0 ? `${arNum(assessments)} اختبارًا محفوظًا و${arNum(submissions)} تسليمًا` : 'أضف اختبارات وتدريبات نافس لتوثيق النواتج' },
-        { key: 'teaching', titleAr: 'التعليم والتعلّم والخطط العلاجية', percent: dTeaching, noteAr: plansRows.length > 0 ? `${arNum(plansRows.length)} خطة علاجية (${arNum(remeasuredPlans)} بقياس بعدي)` : 'أنشئ خططًا علاجية متصلة من نتائج التحليل' },
-        { key: 'leadership', titleAr: 'الإدارة المدرسية والحوكمة', percent: dLeadership, noteAr: `${arNum(activeMembers.length)} عضوًا نشطًا و${arNum(approvedReports)} تقريرًا معتمدًا` },
-        { key: 'environment', titleAr: 'التوثيق والشواهد والبيئة المدرسية', percent: dEvidence, noteAr: `${arNum(evidenceItems)} شاهدًا موثّقًا مرتبطًا بالتقارير` },
+        { key: 'outcomes', titleAr: 'سجلات الاختبارات وقياس الخطط', percent: hasLiveMetrics ? dOutcomes : null, calculationAr: 'وجود اختبار:45، وتسليمات:25، وخطة بقياس بعدي:30 (أو خطة دون قياس:15).', noteAr: assessments > 0 ? `${arNum(assessments)} اختبارًا محفوظًا و${arNum(submissions)} تسليمًا` : 'أضف اختبارات لتوثيق النواتج' },
+        { key: 'teaching', titleAr: 'سجلات التعليم والخطط', percent: hasLiveMetrics ? dTeaching : null, calculationAr: 'وجود أعضاء:40، وخطط:35، وتقارير:25.', noteAr: totalPlans > 0 ? `${arNum(totalPlans)} خطة علاجية (${arNum(remeasuredPlans)} بقياس بعدي)` : 'أنشئ خططًا علاجية متصلة من نتائج التحليل' },
+        { key: 'leadership', titleAr: 'سجلات الإدارة والحوكمة', percent: hasLiveMetrics ? dLeadership : null, calculationAr: 'وجود مدير:35، وتقارير معتمدة:40 (أو غير معتمدة:20)، وأحداث حوكمة:25 (أو بداية السجل:10).', noteAr: `${arNum(activeMembersCount)} عضوًا نشطًا و${arNum(approvedReports)} تقريرًا معتمدًا` },
+        { key: 'environment', titleAr: 'التوثيق والشواهد', percent: hasLiveMetrics ? dEvidence : null, calculationAr: 'وجود شواهد:45، وتقارير معتمدة:35، واختبارات:20.', noteAr: `${arNum(evidenceItems)} شاهدًا موثّقًا مرتبطًا بالتقارير` },
       ],
     },
   };
@@ -328,14 +343,15 @@ export async function exportSchoolTamayozDocx(env, actor, buildArabicDocx, {scho
 
   const deltaLine = t.avgDeltaPp !== null
     ? `${t.avgDeltaPp >= 0 ? '+' : ''}${arNum(t.avgDeltaPp)} نقطة مئوية عبر ${arNum(t.remeasuredPlans)} خطة معاد قياسها`
-    : 'لم تُسجّل قياسات بعدية مكتملة بعد';
+    : t.remeasuredPlans?'حُجب متوسط التغير لحماية خصوصية المجموعات الصغيرة أو لغياب عدد المشتركين.':'لم تُسجّل قياسات بعدية مكتملة بعد';
 
   const sections = [
     {
       heading: '١. الملخص التنفيذي للجاهزية المؤسسية («تميز» و«نافس»)',
       body: [
         `المدرسة: ${metrics.schoolName}`,
-        `مؤشر اكتمال شواهد «تميز» الموثّقة داخل وِساع: ${arNum(t.readinessScorePercent)}٪`,
+        t.hasLiveMetrics ? `مؤشر توفر سجلات الحزمة داخل وِساع: ${arNum(t.readinessScorePercent)}٪` : 'مؤشر توفر سجلات الحزمة: لم يُقيّم لعدم وجود مقاييس محفوظة.',
+        t.metricDefinitionAr,
         `الفريق التربوي النشط: ${arNum(t.activeMembersCount)} عضوًا (${arNum(t.activeDirectorsCount)} قيادة مدرسية · ${arNum(t.activeTeachersCount)} معلمًا نشطًا).`,
         `إجمالي الاختبارات المحفوظة: ${arNum(t.assessmentsCount)} · إجمالي التسليمات الإحصائية: ${arNum(t.submissionsCount)} (مجمّعة دون بيانات شخصية للطلاب).`,
       ].join('\n'),
@@ -354,7 +370,7 @@ export async function exportSchoolTamayozDocx(env, actor, buildArabicDocx, {scho
       heading: '٣. الحوكمة واعتماد التقارير والشواهد المدرسية',
       body: [
         `إجمالي التقارير المدرسية: ${arNum(t.totalReports)} (المعتمدة داخليًا بلقطة ثابتة: ${arNum(t.approvedReports)} · قيد المراجعة: ${arNum(t.inReviewReports)}).`,
-        `إجمالي الشواهد المرفقة والمربوطة بالتقارير: ${arNum(t.evidenceItems)} شاهدًا.`,
+        `شواهد التنفيذ التي راجعها المسؤول في الإصدار المعتمد: ${arNum(t.evidenceItems)} شاهدًا.`,
         `أحداث الحوكمة المسجّلة في سجل التدقيق (الترحيل الفصلي، تسليم الإدارة، إدارة العضويات): ${arNum(metrics.events.length)} حدثًا.`,
       ].join('\n'),
       sourceRef: 'wisaa:governance-audit',
@@ -411,48 +427,7 @@ export async function exportSchoolTamayozDocx(env, actor, buildArabicDocx, {scho
  * without deleting a single report, approved snapshot, evidence item, or student submission.
  */
 export async function performTermRollover(db, actor, body, now = Date.now()) {
-  requireSchoolDirector(actor);
-  const termLabel = clip(body?.termLabel, 80);
-  if (termLabel.length < 3) {
-    throw new WisaaError(400, 'term_label_required', 'حدّد اسم الفصل أو العام الدراسي المراد أرشفته (3 أحرف على الأقل).');
-  }
-  const reason = clip(body?.reason, 300) || `أرشفة نهاية ${termLabel}`;
-
-  const [asmRes, planRes, liveRes] = await db.batch([
-    db.prepare(
-      "UPDATE wisaa_saved_assessments SET status='closed', updated_at=? WHERE scope_id=? AND status IN ('draft','assigned')"
-    ).bind(now, actor.scopeId),
-    db.prepare(
-      "UPDATE wisaa_entities SET status='archived', updated_at=? WHERE scope_id=? AND entity_type='plan' AND status!='archived'"
-    ).bind(now, actor.scopeId),
-    db.prepare(
-      "UPDATE wisaa_live_sessions SET state='ended', updated_at=? WHERE scope_id=? AND state IN ('lobby','live')"
-    ).bind(now, actor.scopeId),
-  ]);
-
-  const preservedReports = Number((await db.prepare('SELECT COUNT(*) AS n FROM wisaa_reports WHERE scope_id=?').bind(actor.scopeId).first())?.n || 0);
-  const preservedSubmissions = Number((await db.prepare('SELECT COUNT(*) AS n FROM wisaa_assessment_submissions WHERE scope_id=?').bind(actor.scopeId).first())?.n || 0);
-
-  const eventId = newId('sev');
-  const payload = {
-    termLabel,
-    reason,
-    archivedAssessments: Number(asmRes.meta?.changes || 0),
-    archivedPlans: Number(planRes.meta?.changes || 0),
-    closedLiveSessions: Number(liveRes.meta?.changes || 0),
-    preservedReports,
-    preservedSubmissions,
-  };
-  await db.prepare(
-    `INSERT INTO wisaa_school_events (id, scope_id, school_id, actor_id, event_type, term_label, payload_json, created_at)
-     VALUES (?,?,?,?,'term_rollover',?,?,?)`
-  ).bind(eventId, actor.scopeId, actor.schoolId, actor.teacherId, termLabel, JSON.stringify(payload), now).run();
-
-  return {
-    eventId,
-    ...payload,
-    noteAr: `اكتملت أرشفة «${termLabel}»: أُغلقت الاختبارات والخطط والجلسات المفتوحة مع حفظ جميع التقارير (${preservedReports}) والتسليمات (${preservedSubmissions}) التاريخية سليمة للقراءة.`,
-  };
+  return performScopedTermRollover(db, actor, body, now);
 }
 
 /**

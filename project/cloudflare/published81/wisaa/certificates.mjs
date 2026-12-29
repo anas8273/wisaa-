@@ -366,7 +366,7 @@ export function renderCertificatesHtml(items, template = {}, opts = {}) {
     const serial = certificateSerial(it, t);
     const sigs = t.signatories.map(sg => `<div class="sig"><div class="sig-role">${esc(sg.role)}</div><div class="sig-line"></div><div class="sig-name">${esc(sg.name)}</div></div>`).join('');
     const crestHtml = showCrest ? `<div class="crest" aria-hidden="true">${WISAA_MONO_PRINT_SVG}</div>` : '';
-    const qrHtml = (showCrest && verifyUrl) ? `<div class="verify-qr" aria-label="رمز التحقق">${renderQrSvg(verifyUrl + (verifyUrl.includes('?') ? '&' : '?') + 'serial=' + encodeURIComponent(serial), { px: 54, quiet: 2, alt: 'رمز QR للتحقق' })}</div>` : '';
+    const qrHtml = (showCrest && verifyUrl) ? `<div class="verify-qr" aria-label="رمز التحقق">${renderQrSvg(verifyUrl + (verifyUrl.includes('?') ? '&' : '?') + 'serial=' + encodeURIComponent(serial), { px: 54, quiet: 4, alt: 'رمز QR للتحقق' })}</div>` : '';
     return `<section class="cert cert--${esc(th.id)}${it.longName ? ' long' : ''}${i === list.length - 1 ? ' last' : ''}" data-index="${it.index}" data-serial="${esc(serial)}" data-cert-theme="${esc(th.id)}">
 <div class="frame">
 <span class="corner corner-tl" aria-hidden="true"></span><span class="corner corner-tr" aria-hidden="true"></span><span class="corner corner-bl" aria-hidden="true"></span><span class="corner corner-br" aria-hidden="true"></span>

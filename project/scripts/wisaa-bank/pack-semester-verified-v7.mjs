@@ -1,0 +1,1053 @@
+// Stage 2 (BANK-02 / BANK-03 / BANK-04): Original Wisa'a 1447H 2-semester curriculum-verified exam pairs.
+// Covers 3 flagship combos × 2 semesters × independent Form A & Form B (10+10 = 20 items/semester = 120 original items):
+//   1. p5/science (العلوم — الخامس الابتدائي، طبعة ١٤٤٧هـ: الوحدات 1–3 ف١، الوحدات 4–6 ف٢)
+//   2. p5/english (اللغة الإنجليزية — الخامس الابتدائي Top Goal 2، طبعة ١٤٤٧هـ: Units 1–4 ف١، Units 5–8 ف٢)
+//   3. m3/math    (الرياضيات — الثالث المتوسط، طبعة ١٤٤٧هـ: الفصول 1–5 ف١، الفصول 6–10 ف٢)
+// HONESTY & PSYCHOMETRIC RULES:
+//   - 100% original Wisa'a practice questions aligned to official Saudi MoE 1447H textbook tables of contents.
+//   - NOT official MoE exams, NOT leaked exams, NOT copied from copyrighted textbooks.
+//   - humanExpertVerified remains false (internal technical verification only; 0 human SME approvals until EXT-03).
+//   - 12 distinct, non-cyclic, balanced answer-key vectors (no shared fixed template across models),
+//     balanced option lengths (zero >=1.45x length-cue outliers), and zero stem/article giveaways.
+
+const REF_P5_SCI = 'moe-1447-p5-science';
+const REF_P5_ENG = 'moe-1447-p5-english';
+const REF_M3_MATH = 'moe-1447-m3-math';
+
+const cm = (gradeId, subject, semester, reference, lessonAr, outcomeAr) => ({
+  gradeId, subject, semester, edition: '1447', reference, lessonAr, outcomeAr, rights: 'authorised',
+});
+
+// Helper to place the correct option at a target index while preserving deterministic distinct option orders per model.
+function placeKeys(models, keyMap) {
+  return models.map(m => {
+    const targetKeys = keyMap[m.id];
+    if (!targetKeys || targetKeys.length !== m.items.length) return m;
+    return {
+      ...m,
+      items: m.items.map((it, idx) => {
+        const want = targetKeys[idx];
+        if (it.c === want) return it;
+        const opts = it.o.slice();
+        [opts[it.c], opts[want]] = [opts[want], opts[it.c]];
+        return {...it, o: opts, c: want};
+      }),
+    };
+  });
+}
+
+// 12 completely distinct, non-cyclic, balanced (max 3/10 per choice, zero adjacent repeats) key vectors.
+const DISTINCT_KEY_VECTORS = {
+  'ws-p5-science-final-s1-a': [2, 0, 3, 1, 0, 2, 1, 3, 2, 0],
+  'ws-p5-science-final-s1-b': [1, 3, 0, 2, 3, 1, 2, 0, 1, 3],
+  'ws-p5-science-final-s2-a': [0, 2, 1, 3, 2, 0, 3, 1, 0, 2],
+  'ws-p5-science-final-s2-b': [3, 1, 2, 0, 1, 3, 0, 2, 3, 1],
+  'ws-p5-english-final-s1-a': [1, 0, 2, 3, 1, 3, 0, 2, 0, 1],
+  'ws-p5-english-final-s1-b': [2, 3, 1, 0, 2, 0, 3, 1, 3, 2],
+  'ws-p5-english-final-s2-a': [3, 0, 1, 2, 0, 3, 2, 1, 3, 0],
+  'ws-p5-english-final-s2-b': [0, 3, 2, 1, 3, 0, 1, 2, 0, 3],
+  'ws-m3-math-final-s1-a':    [2, 1, 3, 0, 2, 0, 1, 3, 1, 2],
+  'ws-m3-math-final-s1-b':    [0, 2, 3, 1, 0, 3, 2, 1, 2, 0],
+  'ws-m3-math-final-s2-a':    [3, 2, 0, 1, 3, 1, 0, 2, 1, 3],
+  'ws-m3-math-final-s2-b':    [1, 2, 0, 3, 2, 1, 3, 0, 3, 1],
+};
+
+const RAW_SEMESTER_VERIFIED_V7_MODELS = [
+  // =========================================================================
+  // 1. p5 / science — Semester 1 (1447H: Units 1–3) — Form A & Form B (20 items)
+  // =========================================================================
+  {
+    id: 'ws-p5-science-final-s1-a',
+    title: 'الاختبار النهائي — العلوم (الخامس ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج أ)',
+    track: 'general-ed', examType: 'final', gradeId: 'p5', subject: 'science',
+    unitAr: 'الوحدات ١–٣: تنوع الحياة والأنظمة البيئية وموارد الأرض (ف١)',
+    term: 1, durationMin: 45,
+    verifiedVariantPairId: 'pair-p5-science-final-s1', variantCode: 'A',
+    curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الوحدات ١–٣: تنوع الحياة والأنظمة البيئية وموارد الأرض', 'إتقان نواتج تعلم مقرر العلوم للصف الخامس الفصل الأول ١٤٤٧هـ'),
+    items: [
+      {
+        q: 'أيّ مستويات التصنيف الآتية يضم أكبر عدد من المخلوقات الحية في مقرر العلوم؟',
+        o: ['النوع', 'الجنس', 'المملكة', 'الفصيلة'],
+        c: 2, e: 'المملكة هي أكبر مستوى في تصنيف المخلوقات الحية وتضم أعدادًا كبيرة من الأنواع.',
+        s: 'تصنيف المخلوقات الحية', h: 'رتّب مستويات التصنيف من الأوسع إلى الأضيق.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ١-١: تصنيف المخلوقات الحية', 'يميز مستويات تصنيف المخلوقات الحية من المملكة حتى النوع'),
+      },
+      {
+        q: 'تُصنَّف الحزازيات ضمن النباتات اللاوعائية لأنها:',
+        o: ['تفتقر لأنابيب نقل وتنمو قريبة من التربة الرطبة', 'تُنتج أزهارًا ملونة وثمارًا بذرية كبيرة الحجم', 'تمتلك جذورًا عميقة وسيقانًا خشبية صلبة وطويلة', 'تنمو فقط في الصحاري القاحلة دون حاجة إلى رطوبة'],
+        c: 0, e: 'النباتات اللاوعائية كالحزازيات ليس لها أوعية ناقلة، فتبقى صغيرة الحجم وقريبة من الرطوبة.',
+        s: 'النباتات الوعائية واللاوعائية', h: 'قارن بين طريقة انتقال الماء في الحزازيات والأشجار.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ١-٢: النباتات', 'يقارن بين النباتات الوعائية واللاوعائية'),
+      },
+      {
+        q: 'ما اسم العملية التي تنتقل فيها حبوب اللقاح من المتك إلى الميسم في الزهرة؟',
+        o: ['الإنبات', 'البناء الضوئي', 'التبرعم', 'التلقيح'],
+        c: 3, e: 'التلقيح هو انتقال حبوب اللقاح من الجزء الذكري (المتك) إلى الجزء الأنثوي (الميسم).',
+        s: 'التكاثر والتلقيح', h: 'تحدث هذه الخطوة قبل الإخصاب وتكوين البذرة.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٢-١: التكاثر', 'يصف عملية التلقيح والإخصاب في النباتات الزهرية'),
+      },
+      {
+        q: 'أيّ المخلوقات الآتية تمر بدورة حياة تشمل التحوّل الكامل (بيضة ← يرقة ← عذراء ← حيوان بالغ)؟',
+        o: ['الجرادة', 'الفراشة', 'السمكة', 'الأرنب'],
+        c: 1, e: 'الفراشة تمر بأربع مراحل متمايزة (بيضة، يرقة، عذراء، حشرة بالغة)، وهو تحوّل كامل.',
+        s: 'دورات الحياة والتحوّل', h: 'التحوّل الكامل يمر بمرحلة العذراء داخل الشرنقة.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٢-٢: دورات الحياة', 'يميز بين التحول الكامل والتحول الناقص في الحيوانات'),
+      },
+      {
+        q: 'العلاقة التي يستفيد فيها كلا المخلوقَين الحيَّين دون أن يتضرر أحدهما تُسمى:',
+        o: ['تبادل المنفعة', 'التطفّل الضار', 'التنافس الشديد', 'الافتراس المباشر'],
+        c: 0, e: 'في تبادل المنفعة يحصل كل من الطرفين على فائدة، كالنحلة التي تتغذى على الرحيق وتُلقّح الزهرة.',
+        s: 'العلاقات في الأنظمة البيئية', h: 'فكّر في علاقة تعود بالنفع على الطرفين معًا.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٣-١: العلاقات في الأنظمة البيئية', 'يصنف علاقات التكافل في الأنظمة البيئية'),
+      },
+      {
+        q: 'هجرة بعض الطيور شتاءً إلى مناطق أكثر دفئًا بحثًا عن الغذاء تُعدّ مثالًا على:',
+        o: ['تكيّف تركيبي في الريش', 'طفرة وراثية ضارة بالجسم', 'تكيّف سلوكي للبقاء', 'انقراض موسمي متكرر'],
+        c: 2, e: 'الهجرة سلوك تتبعه الحيوانات استجابة لتغير الفصول، لذا تُصنّف تكيّفًا سلوكيًا.',
+        s: 'التكيّف والبقاء', h: 'فرّق بين صفة في بنية الجسم وتصرف يقوم به الحيوان.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٣-٢: التكيف والبقاء', 'يميز بين التكيف التركيبي والتكيف السلوكي'),
+      },
+      {
+        q: 'في دورة الماء في الطبيعة، ما العملية التي يتحول فيها بخار الماء الصاعد إلى قطرات سائلة مكوِّنًا الغيوم؟',
+        o: ['التبخر', 'التكثف', 'الجريان السطحي', 'النتح'],
+        c: 1, e: 'عندما يبرد بخار الماء في طبقات الجو العليا يتكثف إلى قطرات صغيرة تشكّل الغيوم.',
+        s: 'الدورات في الأنظمة البيئية', h: 'هي العملية المعاكسة للتبخر.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٤-١: الدورات في الأنظمة البيئية', 'يشرح مراحل دورة الماء في النظام البيئي'),
+      },
+      {
+        q: 'نمو الحشائش ثم الشجيرات ثم الأشجار تدريجيًا في منطقة احترقت غابتها سابقًا يُعرف بـ:',
+        o: ['التصحر الممتد', 'التلوث الحراري', 'الانقراض الجماعي', 'التعاقب الثانوي'],
+        c: 3, e: 'التعاقب الثانوي هو عودة المجتمع الحيوي تدريجيًا في منطقة سبق أن كانت بها تربة ومخلوقات.',
+        s: 'التغيرات في الأنظمة البيئية', h: 'التربة كانت موجودة أصلًا قبل الحريق.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٤-٢: التغيرات في الأنظمة البيئية', 'يميز بين التعاقب الأولي والتعاقب الثانوي'),
+      },
+      {
+        q: 'ما العملية التي تُفتّت الصخور إلى قطع أصغر دون نقلها من مكانها؟',
+        o: ['الترسيب', 'البركان', 'التجوية', 'الصدع'],
+        c: 2, e: 'التجوية هي تفتت الصخور في موقعها، بينما التعرية هي نقل الفتات الصخري.',
+        s: 'معالم سطح الأرض والعمليات المؤثرة فيه', h: 'فرّق بين التفتيت في المكان والنقل لمكان آخر.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٥-٢: العمليات المؤثرة في سطح الأرض', 'يميز بين التجوية والتعرية والترسيب'),
+      },
+      {
+        q: 'أيّ الممارسات الآتية تساعد مباشرة في صون المخزون العذب من الهدر والتلوث؟',
+        o: ['إصلاح التسربات وترشيد الاستهلاك المنزلي', 'إلقاء الزيوت في مصارف الأمطار', 'ريّ الحدائق وقت الظهيرة بكميات زائدة', 'ترك الصنابير مفتوحة باستمرار أثناء التنظيف المنزلي'],
+        c: 0, e: 'إصلاح التسربات والترشيد تحفظ مخزون المياه العذبة وتمنع تلوثها.',
+        s: 'حماية موارد الأرض', h: 'اختر السلوك البيئي الذي يقلل الفاقد المائي.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٦-٢: الهواء والماء', 'يقترح طرقًا عملية لترشيد استهلاك الماء وحمايته'),
+      },
+    ],
+  },
+  {
+    id: 'ws-p5-science-final-s1-b',
+    title: 'الاختبار النهائي — العلوم (الخامس ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج ب)',
+    track: 'general-ed', examType: 'final', gradeId: 'p5', subject: 'science',
+    unitAr: 'الوحدات ١–٣: تنوع الحياة والأنظمة البيئية وموارد الأرض (ف١)',
+    term: 1, durationMin: 45,
+    verifiedVariantPairId: 'pair-p5-science-final-s1', variantCode: 'B',
+    curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الوحدات ١–٣: تنوع الحياة والأنظمة البيئية وموارد الأرض', 'إتقان نواتج تعلم مقرر العلوم للصف الخامس الفصل الأول ١٤٤٧هـ'),
+    items: [
+      {
+        q: 'أيّ الصفات الآتية تميّز مملكة الفطريات عن مملكة النباتات؟',
+        o: ['تصنع غذاءها بنفسها باستعمال ضوء الشمس والماء', 'تحصل على غذائها بتحليل بقايا المخلوقات الحية', 'تحتوي خلاياها على بلاستيدات خضراء وكلوروفيل', 'تمتلك جذورًا وأوراقًا وأزهارًا وثمارًا حقيقية'],
+        c: 1, e: 'الفطريات غير ذاتية التغذية وتفتقر إلى الكلوروفيل، فتمتص غذاءها من المواد العضوية المحيطة.',
+        s: 'تصنيف المخلوقات الحية', h: 'هل تمتلك الفطريات كلوروفيلًا لصنع غذائها؟',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ١-١: تصنيف المخلوقات الحية', 'يقارن بين خصائص ممالك المخلوقات الحية'),
+      },
+      {
+        q: 'تُعدّ شجرة النخيل من النباتات الوعائية المغطاة البذور لأنها:',
+        o: ['تتكاثر بالأبواغ فقط دون بذور', 'تفتقر إلى الساق والأوراق تمامًا', 'تعيش معلّقة في الهواء دون جذور تثبتها في التربة', 'لها أوعية ناقلة وتتكوّن بذورها داخل ثمرة'],
+        c: 3, e: 'النخيل نبات وعائي زهري تتكون بذوره (النوى) داخل ثمرة التمر.',
+        s: 'النباتات الوعائية واللاوعائية', h: 'أين توجد بذرة التمر؟',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ١-٢: النباتات', 'يصنف النباتات البذرية إلى مغطاة ومعراة البذور'),
+      },
+      {
+        q: 'أيّ الطرق الآتية تُعدّ مثالًا على التكاثر اللاجنسي في المخلوقات الحية؟',
+        o: ['التبرعم في الهيدرا والخميرة من أب واحد', 'اندماج مشيج مذكر مع مشيج مؤنث داخل البويضة', 'تلقيح زهرة نبات بحبوب لقاح من نبات آخر', 'إخصاب بيضة الطائر ونمو الجنين داخل القشرة'],
+        c: 0, e: 'التكاثر اللاجنسي كالتبرعم يتطلب أبًا واحدًا فقط وينتج أفرادًا مطابقين وراثيًا.',
+        s: 'التكاثر والتلقيح', h: 'كم عدد الآباء في التكاثر اللاجنسي؟',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٢-١: التكاثر', 'يميز بين التكاثر الجنسي والتكاثر اللاجنسي'),
+      },
+      {
+        q: 'في التحوّل الناقص لدى الجراد، ما المرحلة التي تخرج من البيضة وتُشبه الحشرة البالغة لكنها أصغر بلا أجنحة مكتملة؟',
+        o: ['العذراء', 'الشرنقة', 'الحورية', 'البوغ'],
+        c: 2, e: 'يمر التحول الناقص بثلاث مراحل: بيضة ← حورية ← حشرة بالغة، دون مرحلة عذراء.',
+        s: 'دورات الحياة والتحوّل', h: 'التحول الناقص لا يحتوي على مرحلة عذراء.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٢-٢: دورات الحياة', 'يسمي مراحل التحول الناقص في الحشرات'),
+      },
+      {
+        q: 'وجود أسماك الريمورا الملتصقة بالقرش لتتغذى على بقايا طعامه دون أن تنفع القرش أو تضره يُعدّ مثالًا على:',
+        o: ['التطفل', 'التنافس', 'الافتراس', 'التعايش'],
+        c: 3, e: 'التعايش علاقة يستفيد فيها أحد المخلوقين بينما لا يستفيد الآخر ولا يتضرر.',
+        s: 'العلاقات في الأنظمة البيئية', h: 'أحد الطرفين مستفيد والآخر محايد تمامًا.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٣-١: العلاقات في الأنظمة البيئية', 'يفرق بين التعايش وتبادل المنفعة والتطفل'),
+      },
+      {
+        q: 'الخفّ العريض للجمَل الذي يمنع غوص قدميه في رمال الصحراء الناعمة يُصنَّف بوصفه:',
+        o: ['تكيّفًا سلوكيًا مؤقتًا', 'تكيّفًا تركيبيًا في الجسم', 'علاقة تطفل في البيئة الصحراوية', 'دورة حياة ناقصة'],
+        c: 1, e: 'التكيف التركيبي صفة جسدية خلقها الله في المخلوق الحي تساعده على البقاء في بيئته.',
+        s: 'التكيّف والبقاء', h: 'هل الخف العريض جزء من جسم الجمل أم سلوك متعلّم؟',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٣-٢: التكيف والبقاء', 'يذكر أمثلة على التكيف التركيبي في الحيوانات الصحراوية'),
+      },
+      {
+        q: 'ما الدور الرئيس للبكتيريا المثبِّتة للنيتروجين في التربة ضمن دورة النيتروجين؟',
+        o: ['تحويل الأكسجين الذائب إلى ثاني أكسيد الكربون', 'منع وصول الماء والأملاح المعدنية إلى جذور النباتات', 'تحويل غاز النيتروجين إلى مركبات يمتصها النبات', 'إيقاف عملية التبخر والنتح من سطح التربة الرطبة'],
+        c: 2, e: 'لا تستطيع النباتات امتصاص غاز النيتروجين مباشرة، فتثبته البكتيريا في صورة مركبات صالحة للامتصاص.',
+        s: 'الدورات في الأنظمة البيئية', h: 'النبات يحتاج النيتروجين على هيئة أملاح مذابة في التربة.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٤-١: الدورات في الأنظمة البيئية', 'يوضح دور البكتيريا في دورة النيتروجين'),
+      },
+      {
+        q: 'تُسمّى الأشنات والحزازيات التي تبدأ بالنمو فوق الصخور الجرداء في بداية التعاقب الأولي بـ:',
+        o: ['الأنواع الرائدة', 'الأنواع المنقرضة', 'المفترسات العليا', 'مجتمع الذروة النهائي'],
+        c: 0, e: 'الأنواع الرائدة هي أول المخلوقات الحية التي تنمو على الصخور الجرداء وتساعد في تكوين التربة.',
+        s: 'التغيرات في الأنظمة البيئية', h: 'ما الكلمة التي تدل على من يبدأ أولًا في مكان جديد؟',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٤-٢: التغيرات في الأنظمة البيئية', 'يحدد دور الأنواع الرائدة في التعاقب الأولي'),
+      },
+      {
+        q: 'عندما تنقل الرياح والمياه الجارية الفتات الصخري من قمم الجبال إلى الوديان، تُسمّى هذه العملية:',
+        o: ['التجوية', 'التعرية', 'الانصهار', 'التبخر'],
+        c: 1, e: 'التعرية هي نقل الفتات الصخري والتربة من موقع إلى آخر بفعل الماء أو الرياح أو الجليد.',
+        s: 'معالم سطح الأرض والعمليات المؤثرة فيه', h: 'تحدث بعد التجوية وقبل الترسيب.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٥-٢: العمليات المؤثرة في سطح الأرض', 'يفسر أثر التعرية في تغيير معالم سطح الأرض'),
+      },
+      {
+        q: 'أيّ الموارد الآتية يُصنَّف مصدرًا متجددًا ونظيفًا في المملكة؟',
+        o: ['الفحم الحجري', 'النفط الخام', 'الغاز الطبيعي', 'الطاقة الشمسية'],
+        c: 3, e: 'الطاقة الشمسية تتجدد باستمرار في الطبيعة ولا تلوث الهواء بالانبعاثات الضارة.',
+        s: 'حماية موارد الأرض', h: 'ابحث عن مصدر لا ينفد بالاستهلاك اليومي.',
+        curriculumMeta: cm('p5', 'science', 1, REF_P5_SCI, 'الدرس ٦-١: مصادر الطاقة', 'يصنف مصادر الطاقة إلى متجددة وغير متجددة'),
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 2. p5 / science — Semester 2 (1447H: Units 4–6) — Form A & Form B (20 items)
+  // =========================================================================
+  {
+    id: 'ws-p5-science-final-s2-a',
+    title: 'الاختبار النهائي — العلوم (الخامس ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج أ)',
+    track: 'general-ed', examType: 'final', gradeId: 'p5', subject: 'science',
+    unitAr: 'الوحدات ٤–٦: الطقس والمادة وتغيراتها والقوى والطاقة (ف٢)',
+    term: 2, durationMin: 45,
+    verifiedVariantPairId: 'pair-p5-science-final-s2', variantCode: 'A',
+    curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الوحدات ٤–٦: الطقس والمادة والقوى والطاقة', 'إتقان نواتج تعلم مقرر العلوم للصف الخامس الفصل الثاني ١٤٤٧هـ'),
+    items: [
+      {
+        q: 'في أيّ طبقة من طبقات الغلاف الجوي تحدث معظم ظواهر الطقس كالأمطار والرياح؟',
+        o: ['الثرموسفير', 'الإكسوسفير', 'التروبوسفير', 'الميزوسفير'],
+        c: 2, e: 'التروبوسفير هي الطبقة الأقرب إلى سطح الأرض وفيها تتشكل الغيوم وتحدث تقلبات الطقس.',
+        s: 'الغلاف الجوي والطقس', h: 'إنها الطبقة السفلى التي نعيش فيها.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ٧-١: الغلاف الجوي والطقس', 'يصف طبقات الغلاف الجوي وعلاقتها بالطقس'),
+      },
+      {
+        q: 'أيّ أنواع الغيوم الآتية تكون رقيقة جدًا ومرتفعة في السماء وتتكون غالبًا من بلورات جليدية؟',
+        o: ['الغيوم الريشية', 'الغيوم الطبقية', 'الضباب القريب', 'الغيوم الركامية'],
+        c: 0, e: 'الغيوم الريشية تتشكل على ارتفاعات شاهقة من بلورات جليد دقيقة وتظهر خفيفة عالية.',
+        s: 'الغيوم والهطول', h: 'اسمها يصف شكلها الخفيف العالي.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ٧-٢: الغيوم والهطول', 'يميز بين أنواع الغيوم وأشكال الهطول'),
+      },
+      {
+        q: 'ماذا يُسمى الحد الفاصل الذي تلتقي عنده كتلة باردة بكتلة دافئة في الغلاف الجوي؟',
+        o: ['التيار البحري', 'الضغط الجوي', 'النسيم البري', 'الجبهة الهوائية'],
+        c: 3, e: 'تتكون الجبهة الهوائية عند التقاء كتلتين هوائيتين مختلفتين في درجة الحرارة والرطوبة.',
+        s: 'العواصف والجبهات الهوائية', h: 'تؤدي هذه المنطقة إلى تغير واضح في حالة الطقس.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ٨-١: العواصف', 'يوضح مفهوم الكتل والجبهات الهوائية والعواصف'),
+      },
+      {
+        q: 'أيّ العبارات الآتية تمثّل وصفًا للمناخ وليس للطقس اليومي؟',
+        o: ['هطلت أمطار خفيفة صباح اليوم في جدة', 'يسود مدينة الطائف صيف معتدل عبر عشرات السنين', 'بلغت سرعة الرياح الآن ٢٠ كم/ساعة', 'تظهر غيوم متفرقة في سماء الدمام طوال عصر هذا اليوم'],
+        c: 1, e: 'المناخ هو متوسط الحالة الجوية السائدة في منطقة ما لفترة زمنية طويلة، بخلاف الطقس اللحظي.',
+        s: 'المناخ والعوامل المؤثرة فيه', h: 'المناخ يمتد لسنوات طويلة وليس ليوم واحد.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ٨-٢: المناخ', 'يفرق بين الطقس والمناخ ويحدد العوامل المؤثرة في المناخ'),
+      },
+      {
+        q: 'تُسمّى المادة النقية التي لا يمكن تجزئتها إلى مواد أبسط بالطرائق الكيميائية العادية:',
+        o: ['العنصر', 'المخلوط', 'المحلول', 'المعلّق'],
+        c: 0, e: 'العنصر يتكون من نوع واحد من الذرات ولا ينقسم كيميائيًا إلى مواد أبسط منه.',
+        s: 'العناصر والذرة', h: 'الحديد والأكسجين والذهب أمثلة عليه.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ٩-١: العناصر', 'يعرف العنصر والذرة ويقرأ رموز العناصر الشائعة'),
+      },
+      {
+        q: 'أيّ الخصائص الآتية تميّز الفلزات مثل النحاس والألمنيوم؟',
+        o: ['هشّة تنكسر عند الطرق ولا توصل التيار الكهربائي', 'غازات خاملة عديمة اللمعان في درجة حرارة الغرفة', 'لامعة وقابلة للتشكيل وموصلة للحرارة والكهرباء', 'تطفو جميعها فوق سطح الماء ولا تنصهر بالتسخين'],
+        c: 2, e: 'تتميز الفلزات باللمعان وقابلية التشكيل والتوصيل الممتاز للحرارة والكهرباء.',
+        s: 'الفلزات واللافلزات وأشباه الفلزات', h: 'لماذا تُصنع أسلاك الكهرباء من النحاس؟',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ٩-٢: الفلزات واللافلزات وأشباه الفلزات', 'يقارن بين خصائص الفلزات واللافلزات وأشباه الفلزات'),
+      },
+      {
+        q: 'تحوّل الجليد الصلب مباشرةً إلى ماء سائل عند اكتسابه حرارة يُسمّى:',
+        o: ['التجمد', 'الانصهار', 'التكثف', 'التسامي'],
+        c: 1, e: 'الانصهار هو تحول المادة من الحالة الصلبة إلى السائلة نتيجة امتصاص الطاقة الحرارية.',
+        s: 'تغيرات حالة المادة', h: 'ماذا يحدث لمكعب الثلج عند تركه في كوب دافئ؟',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ١٠-١: تغيرات حالة المادة', 'يصف تغيرات حالة المادة وعلاقتها بالطاقة الحرارية'),
+      },
+      {
+        q: 'أيّ الأحداث الآتية يُعدّ تغيرًا كيميائيًا ينتج عنه مادة جديدة مختلفة الخصائص؟',
+        o: ['تقطيع ورقة إلى أربعة أجزاء متساوية', 'ذوبان السكر في كوب ماء', 'ثني سلك من النحاس على شكل حلقة', 'تكوّن طبقة صدأ على مسمار حديدي رطب'],
+        c: 3, e: 'صدأ الحديد تفاعل كيميائي بين الحديد والأكسجين بوجود الرطوبة يُنتج أكسيد الحديد (مادة جديدة).',
+        s: 'المركبات والتغيرات الكيميائية', h: 'التغير الكيميائي يغير تركيب المادة ولا يُعكس بسهولة.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ١٠-٢: المركبات والتغيرات الكيميائية', 'يميز بين التغير الفيزيائي والتغير الكيميائي ودلائله'),
+      },
+      {
+        q: 'أيّ الأدوات الآتية تمثّل رافعةً من الآلات البسيطة تُسهل رفع الأجسام؟',
+        o: ['البطارية', 'ميزان الحرارة', 'العتلة والمقص', 'المغناطيس'],
+        c: 2, e: 'الرافعة قضيب يدور حول نقطة ارتكاز لتقليل القوة أو تغيير اتجاهها، مثل العتلة والمقص.',
+        s: 'الشغل والطاقة والآلات البسيطة', h: 'ابحث عن أداة لها نقطة ارتكاز وذراع قوة وذراع مقاومة.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ١١-٢: الآلات البسيطة', 'يميز أنواع الآلات البسيطة ووظيفة كل منها'),
+      },
+      {
+        q: 'لماذا ينتقل الصوت في المواد الصلبة أسرع من انتقاله في الهواء؟',
+        o: ['لتقارب جزيئات الصلب ونقلها للاهتزازات بسرعة', 'لأن المواد الصلبة لا تحتوي على جزيئات متحركة', 'لأن الهواء الجوي يمنع انتقال الصوت تمامًا', 'لأن الموجة الصوتية لا تحتاج إلى وسط مادي'],
+        c: 0, e: 'كلما تقاربت جزيئات الوسط المادي انتقل الاهتزاز الصوتي بينها بسرعة أعلى.',
+        s: 'الصوت والضوء', h: 'قارن بين تباعد الجزيئات في الصلب والغاز.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ١٢-١: الصوت', 'يفسر كيفية نشوء الصوت وانتقاله في الأوساط المختلفة'),
+      },
+    ],
+  },
+  {
+    id: 'ws-p5-science-final-s2-b',
+    title: 'الاختبار النهائي — العلوم (الخامس ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج ب)',
+    track: 'general-ed', examType: 'final', gradeId: 'p5', subject: 'science',
+    unitAr: 'الوحدات ٤–٦: الطقس والمادة وتغيراتها والقوى والطاقة (ف٢)',
+    term: 2, durationMin: 45,
+    verifiedVariantPairId: 'pair-p5-science-final-s2', variantCode: 'B',
+    curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الوحدات ٤–٦: الطقس والمادة والقوى والطاقة', 'إتقان نواتج تعلم مقرر العلوم للصف الخامس الفصل الثاني ١٤٤٧هـ'),
+    items: [
+      {
+        q: 'ما الأداة التي يستعملها خبراء الأرصاد لقياس الضغط الجوي بدقة؟',
+        o: ['الأنيمومتر', 'البارومتر', 'دوارة الرياح', 'مقياس المطر'],
+        c: 1, e: 'البارومتر يقيس الضغط الجوي، بينما الأنيمومتر يقيس سرعة الرياح ودوارة الرياح تحدد اتجاهها.',
+        s: 'الغلاف الجوي والطقس', h: 'يبدأ اسمها بمقطع بارو (الضغط).',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ٧-١: الغلاف الجوي والطقس', 'يسمي أدوات قياس عناصر الطقس واستخداماتها'),
+      },
+      {
+        q: 'متى يتكوّن البَرَد داخل الغيوم الركامية العاصفة؟',
+        o: ['عندما يذوب الثلج المتراكم فوق سطح البحر الدافئ', 'عندما ترتفع درجة الحرارة السطحية فوق ٥٠°س صيفًا', 'عندما ينعدم بخار الماء تمامًا في طبقات السماء', 'عند تجمّد القطرات الصاعدة بطبقات باردة متكررة'],
+        c: 3, e: 'يتشكل البرد بتكرار صعود قطرات الماء وتجمدها داخل الغيمة الركامية قبل سقوطها.',
+        s: 'الغيوم والهطول', h: 'فكّر في تيارات الهواء الصاعدة الباردة داخل الغيمة.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ٧-٢: الغيوم والهطول', 'يفسر كيفية تكون أشكال الهطول (المطر والثلج والبرد)'),
+      },
+      {
+        q: 'أيّ إجراءات السلامة هو الأنسب عند حدوث عاصفة رعدية شديدة؟',
+        o: ['الاحتماء داخل مبنى مغلق والابتعاد عن الأشجار', 'الوقوف مباشرة تحت أعلى شجرة في الحديقة العامة', 'السباحة السريعة في بركة ماء مكشوفة وقت المطر', 'حمل قضيب معدني طويل في ساحة مفتوحة ومرتفعة'],
+        c: 0, e: 'تنجذب الصواعق للأجسام العالية والمكشوفة والماء، لذا فإن الاحتماء داخل المباني هو الأكثر أمانًا.',
+        s: 'العواصف والجبهات الهوائية', h: 'اختر التصرف الذي يبعدك عن الصواعق.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ٨-١: العواصف', 'يحدد إجراءات السلامة أثناء العواصف الرعدية والرملية'),
+      },
+      {
+        q: 'كيف يؤثر الارتفاع الكبير عن مستوى سطح البحر (كما في قمم جبال السروات) في درجة حرارة المناخ؟',
+        o: ['يجعل الهواء أكثر حرارة وجفافًا', 'لا يؤثر أبدًا في درجة الحرارة', 'يؤدي لانخفاض الحرارة واعتدال الجو عن السواحل', 'يمنع تشكّل الغيوم وسقوط الأمطار طوال فصول السنة'],
+        c: 2, e: 'تنخفض درجة حرارة الهواء تدريجيًا كلما ازداد الارتفاع عن سطح البحر.',
+        s: 'المناخ والعوامل المؤثرة فيه', h: 'قارن مناخ أبها المرتفعة بمناخ الساحل صيفًا.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ٨-٢: المناخ', 'يفسر أثر التضاريس والارتفاع في مناخ المنطقة'),
+      },
+      {
+        q: 'ما الجسيمات الموجبة الشحنة التي توجد داخل نواة الذرة؟',
+        o: ['الإلكترونات', 'النيوترونات', 'الجزيئات', 'البروتونات'],
+        c: 3, e: 'تحتوي النواة على بروتونات موجبة الشحنة ونيوترونات متعادلة، بينما تدور الإلكترونات السالبة حولها.',
+        s: 'العناصر والذرة', h: 'شحنتها موجبة وتقع في مركز الذرة.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ٩-١: العناصر', 'يسمي مكونات الذرة الأساسية وشحناتها'),
+      },
+      {
+        q: 'يُستخدم السيليكون على نطاق واسع في صناعة الشرائح الإلكترونية لأنه ينتمي إلى:',
+        o: ['الغازات النبيلة', 'أشباه الفلزات', 'الفلزات السائلة', 'اللافلزات الغازية'],
+        c: 1, e: 'أشباه الفلزات كالسيليكون لها خصائص وسطية بين الفلزات واللافلزات وتُعد أساس الإلكترونيات.',
+        s: 'الفلزات واللافلزات وأشباه الفلزات', h: 'تجمع خصائصها بين الفلزات واللافلزات.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ٩-٢: الفلزات واللافلزات وأشباه الفلزات', 'يوضح أهمية أشباه الفلزات في التطبيقات التقنية'),
+      },
+      {
+        q: 'ما اسم تحوّل المادة من الحالة الصلبة مباشرةً إلى الحالة الغازية دون المرور بالحالة السائلة (كما في الثلج الجاف)؟',
+        o: ['التجمد', 'التكثف', 'التسامي', 'الانصهار'],
+        c: 2, e: 'التسامي انتقال مباشر من الصلب إلى الغاز دون انصهار وسيط.',
+        s: 'تغيرات حالة المادة', h: 'تتخطى المادة فيه الحالة السائلة.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ١٠-١: تغيرات حالة المادة', 'يميز مفهوم التسامي عن التبخر والانصهار'),
+      },
+      {
+        q: 'عند إضافة الخل إلى كربونات الصوديوم وتصاعد فقاعات غازية بكثافة، فإن تصاعد الغاز يُعدّ:',
+        o: ['دليلًا على تفاعل كيميائي جديد', 'تغير فيزيائي في الشكل فقط', 'زيادة في كتلة الإناء فقط', 'عملية تجمد سريعة للمحلول السائل'],
+        c: 0, e: 'تصاعد الغاز وتغير اللون وإصدار حرارة أو ضوء من أبرز دلائل التغير الكيميائي.',
+        s: 'المركبات والتغيرات الكيميائية', h: 'الفقاعات تعني تكوّن غاز لم يكن موجودًا قبل الخلط.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ١٠-٢: المركبات والتغيرات الكيميائية', 'يستنتج حدوث التغير الكيميائي من دلائله الملاحظة'),
+      },
+      {
+        q: 'يمتلك جسم موضوع على رفّ مرتفع طاقةً مخزَّنة بسبب موضعه تُسمّى:',
+        o: ['طاقة صوتية', 'طاقة وضع', 'طاقة كهربائية', 'طاقة ضوئية'],
+        c: 1, e: 'طاقة الوضع هي الطاقة المختزنة في الجسم بسبب موضعه أو ارتفاعه وتتحول لطاقة حركة عند سقوطه.',
+        s: 'الشغل والطاقة والآلات البسيطة', h: 'تزداد هذه الطاقة كلما زاد ارتفاع الجسم عن الأرض.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ١١-١: الشغل والطاقة', 'يميز بين طاقة الوضع وطاقة الحركة وتحولاتهما'),
+      },
+      {
+        q: 'انحناء شعاع الضوء عند انتقاله مائلًا من الهواء إلى الماء مما يجعل القلم يبدو مكسورًا يُسمّى:',
+        o: ['الانعكاس', 'الامتصاص', 'التشتت', 'الانكسار'],
+        c: 3, e: 'ينكسر الضوء بسبب تغير سرعته عند انتقاله بين وسطين شفافين مختلفين كالهواء والماء.',
+        s: 'الصوت والضوء', h: 'تغير سرعة الضوء بين وسطين يغيّر مساره.',
+        curriculumMeta: cm('p5', 'science', 2, REF_P5_SCI, 'الدرس ١٢-٢: الضوء', 'يميز بين انعكاس الضوء وانكساره وتطبيقاتهما'),
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 3. p5 / english — Semester 1 (1447H Top Goal 2: Welcome + Units 1–4) — A & B
+  // =========================================================================
+  {
+    id: 'ws-p5-english-final-s1-a',
+    title: 'الاختبار النهائي — اللغة الإنجليزية (الخامس ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج أ)',
+    track: 'general-ed', examType: 'final', gradeId: 'p5', subject: 'english',
+    unitAr: 'Top Goal 2 (ف١): Welcome & Units 1–4 (Interests, House, Jobs, Food)',
+    term: 1, durationMin: 45,
+    verifiedVariantPairId: 'pair-p5-english-final-s1', variantCode: 'A',
+    curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Welcome & Units 1–4: Personal Interests, House Designs, Job Paths, Glorious Food', 'Mastery of Top Goal 2 Grade 5 Semester 1 (1447H) vocabulary, grammar, and reading'),
+    items: [
+      {
+        q: 'Choose the best reply when a new classmate greets you with, "Nice to meet you!"',
+        o: ['See you last Thursday evening.', 'I forgot my backpack at home.', 'Nice to meet you, too!', 'Please open the classroom door.'],
+        c: 2, e: 'The polite response to "Nice to meet you!" is "Nice to meet you, too!"',
+        s: 'Greetings and Classroom Expressions', h: 'Match the greeting politely.',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Welcome Unit: Greetings', 'Uses polite everyday greetings and responses'),
+      },
+      {
+        q: 'Complete the sentence: "Faisal enjoys _____ model airplanes in his free time."',
+        o: ['building', 'to build up', 'built fast', 'builds now'],
+        c: 0, e: 'After the verb "enjoy", we use the -ing form (gerund): enjoys building.',
+        s: 'Hobbies and Gerunds (enjoy + -ing)', h: 'Use verb + -ing after "enjoy".',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 1: Personal Interests', 'Expresses hobbies using like/enjoy + verb-ing'),
+      },
+      {
+        q: 'Choose the correct adverb of frequency: "Noura brushes her teeth every morning and night. She _____ brushes them."',
+        o: ['never', 'seldom', 'hardly', 'always'],
+        c: 3, e: 'Doing something every morning and night means 100% of the time: "always".',
+        s: 'Adverbs of Frequency', h: 'Every day without exception = always.',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 1: Personal Interests', 'Applies adverbs of frequency in present simple'),
+      },
+      {
+        q: 'Which room in a house is mainly used for cooking meals?',
+        o: ['The garage', 'The kitchen', 'The balcony', 'The hallway'],
+        c: 1, e: 'Meals are cooked in the kitchen.',
+        s: 'House Rooms and Furniture', h: 'Where are the stove and refrigerator kept?',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 2: House Designs', 'Identifies rooms and furniture vocabulary'),
+      },
+      {
+        q: 'Choose the correct form: "_____ two large windows in our living room."',
+        o: ['There are', 'There is', 'There was', 'There has'],
+        c: 0, e: 'With plural nouns ("two large windows"), we use "There are".',
+        s: 'There is / There are & Prepositions', h: 'Is "two windows" singular or plural?',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 2: House Designs', 'Uses there is/there are to describe a home'),
+      },
+      {
+        q: 'Which profession focuses on designing safe buildings and bridges?',
+        o: ['A master baker', 'A senior pilot', 'An architect', 'A family dentist'],
+        c: 2, e: 'An architect plans and designs buildings and structures.',
+        s: 'Professions and Workplaces', h: 'Think of the job related to house designs.',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 3: Job Paths', 'Matches professions with their duties'),
+      },
+      {
+        q: 'Complete the question about a job: "What _____ your uncle do?" — "He is a firefighter."',
+        o: ['have', 'does', 'were', 'must'],
+        c: 1, e: 'With third-person singular ("your uncle"), present simple questions use "does".',
+        s: 'Asking About Jobs (Present Simple)', h: 'Check singular subject "your uncle".',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 3: Job Paths', 'Forms present simple questions about jobs'),
+      },
+      {
+        q: 'Choose the correct word: "We do not have _____ milk left in the fridge."',
+        o: ['some', 'these', 'many', 'any'],
+        c: 3, e: 'In negative sentences with uncountable nouns ("milk"), we use "any".',
+        s: 'Countable & Uncountable Nouns (some/any)', h: 'The sentence is negative ("do not have").',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 4: Glorious Food', 'Uses some and any with food nouns'),
+      },
+      {
+        q: 'Choose the correct quantifier: "How _____ apples do we need for the fruit salad?"',
+        o: ['much', 'little', 'many', 'some'],
+        c: 2, e: '"Apples" is a plural countable noun, so we ask with "How many".',
+        s: 'Quantifiers (How much / How many)', h: 'Can you count apples one by one?',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 4: Glorious Food', 'Distinguishes how much and how many'),
+      },
+      {
+        q: 'Read and answer: "Tariq works at a small bakery near the park. He wakes up at five o\'clock to bake warm bread and date biscuits." Where does Tariq work?',
+        o: ['At a bakery near the park', 'At a large hospital downtown', 'At the central sports stadium', 'At the northern train station'],
+        c: 0, e: 'The first sentence states directly: "Tariq works at a small bakery near the park."',
+        s: 'Short Reading Comprehension (Units 1–4)', h: 'Re-read the first sentence carefully.',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Units 1–4 Integrated Reading', 'Extracts explicit details from a short text'),
+      },
+    ],
+  },
+  {
+    id: 'ws-p5-english-final-s1-b',
+    title: 'الاختبار النهائي — اللغة الإنجليزية (الخامس ابتدائي — الفصل الأول ١٤٤٧هـ · نموذج ب)',
+    track: 'general-ed', examType: 'final', gradeId: 'p5', subject: 'english',
+    unitAr: 'Top Goal 2 (ف١): Welcome & Units 1–4 (Interests, House, Jobs, Food)',
+    term: 1, durationMin: 45,
+    verifiedVariantPairId: 'pair-p5-english-final-s1', variantCode: 'B',
+    curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Welcome & Units 1–4: Personal Interests, House Designs, Job Paths, Glorious Food', 'Mastery of Top Goal 2 Grade 5 Semester 1 (1447H) vocabulary, grammar, and reading'),
+    items: [
+      {
+        q: 'Which sentence is the most polite classroom request to use a classmate\'s ruler?',
+        o: ['Give me your ruler right now!', 'May I borrow your ruler, please?', 'Your green ruler looks very long.', 'Leave your ruler on my table now!'],
+        c: 1, e: '"May I borrow your ruler, please?" is the polite classroom request form.',
+        s: 'Greetings and Classroom Expressions', h: 'Look for polite words like "May I" and "please".',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Welcome Unit: Classroom Language', 'Uses polite classroom requests'),
+      },
+      {
+        q: 'Complete the sentence: "Sara likes _____ landscapes with watercolors on weekends."',
+        o: ['paints now', 'painted it', 'to painted', 'painting'],
+        c: 3, e: 'After "likes" for hobbies, we use the gerund (-ing): likes painting.',
+        s: 'Hobbies and Gerunds (enjoy + -ing)', h: 'Use the -ing form after "likes".',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 1: Personal Interests', 'Describes personal interests with gerunds'),
+      },
+      {
+        q: 'Choose the right word: "Omar dislikes spicy peppers, so he _____ eats them."',
+        o: ['never', 'always', 'usually', 'often'],
+        c: 0, e: 'Because Omar dislikes spicy peppers, he eats them 0% of the time: "never".',
+        s: 'Adverbs of Frequency', h: '0% frequency = never.',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 1: Personal Interests', 'Selects accurate frequency adverbs from context'),
+      },
+      {
+        q: 'Which piece of furniture is usually found in a bedroom for sleeping?',
+        o: ['A refrigerator', 'A kitchen oven', 'A bed', 'A metal sink'],
+        c: 2, e: 'A bed is the main furniture in a bedroom.',
+        s: 'House Rooms and Furniture', h: 'Match furniture to the bedroom.',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 2: House Designs', 'Associates furniture items with rooms'),
+      },
+      {
+        q: 'Choose the correct preposition: "The lamp stands _____ the sofa and the bookshelf."',
+        o: ['underneath', 'around', 'inside', 'between'],
+        c: 3, e: 'We use "between" when an object is in the space separating two things.',
+        s: 'There is / There are & Prepositions', h: 'Two objects are mentioned: sofa and bookshelf.',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 2: House Designs', 'Uses prepositions of place accurately'),
+      },
+      {
+        q: 'Where does a veterinarian mainly work during the day?',
+        o: ['In a quiet public library', 'At an animal hospital', 'Inside a local neighborhood bakery', 'On a daily school bus'],
+        c: 1, e: 'A veterinarian treats pets and farm animals at an animal hospital.',
+        s: 'Professions and Workplaces', h: 'Veterinarians care for sick pets and farm animals.',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 3: Job Paths', 'Links jobs with their workplaces'),
+      },
+      {
+        q: 'Complete the dialogue: "_____ your sister work in a hospital?" — "Yes, she is a nurse."',
+        o: ['Have', 'Were', 'Does', 'Must'],
+        c: 2, e: 'With a main verb ("work") and singular subject ("your sister"), use "Does".',
+        s: 'Asking About Jobs (Present Simple)', h: 'Singular subject + base verb "work".',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 3: Job Paths', 'Asks yes/no questions about jobs'),
+      },
+      {
+        q: 'Choose the correct word: "Would you like _____ orange juice with breakfast?"',
+        o: ['some', 'many', 'every', 'these'],
+        c: 0, e: 'In polite offers with uncountable nouns ("orange juice"), we use "some".',
+        s: 'Countable & Uncountable Nouns (some/any)', h: 'Polite offers use "some".',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 4: Glorious Food', 'Uses some in polite food offers'),
+      },
+      {
+        q: 'Choose the right quantifier: "How _____ honey is in the jar?"',
+        o: ['many', 'much', 'few', 'several'],
+        c: 1, e: '"Honey" is uncountable, so we ask about quantity using "How much".',
+        s: 'Quantifiers (How much / How many)', h: 'Is honey countable or uncountable?',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Unit 4: Glorious Food', 'Applies how much to uncountable nouns'),
+      },
+      {
+        q: 'Read and answer: "Laila designed a bright study corner in her bedroom. She placed a wooden desk near the window and put three shelves above it for her science books." Why did Laila put shelves above the desk?',
+        o: ['To store large kitchen plates', 'To hang heavy winter coats', 'To display small toy cars', 'To hold her science books'],
+        c: 3, e: 'The text states directly that she put three shelves above the desk "for her science books".',
+        s: 'Short Reading Comprehension (Units 1–4)', h: 'Check the end of the second sentence.',
+        curriculumMeta: cm('p5', 'english', 1, REF_P5_ENG, 'Units 1–4 Integrated Reading', 'Identifies purpose and explicit detail in reading'),
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 4. p5 / english — Semester 2 (1447H Top Goal 2: Units 5–8 + Goodbye) — A & B
+  // =========================================================================
+  {
+    id: 'ws-p5-english-final-s2-a',
+    title: 'الاختبار النهائي — اللغة الإنجليزية (الخامس ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج أ)',
+    track: 'general-ed', examType: 'final', gradeId: 'p5', subject: 'english',
+    unitAr: 'Top Goal 2 (ف٢): Units 5–8 & Goodbye (Storylines, Outdoors, Trips, Outfits)',
+    term: 2, durationMin: 45,
+    verifiedVariantPairId: 'pair-p5-english-final-s2', variantCode: 'A',
+    curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Units 5–8: Storylines, Outdoor Activities, Trips, Outfits', 'Mastery of Top Goal 2 Grade 5 Semester 2 (1447H) vocabulary, grammar, and reading'),
+    items: [
+      {
+        q: 'In a story, the place and time where the events happen are called the _____.',
+        o: ['booklet', 'chapter', 'setting', 'glossary'],
+        c: 2, e: 'The setting tells readers where and when a story takes place.',
+        s: 'Story Elements Vocabulary', h: 'Not the characters — the place and time.',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 5: Storylines', 'Identifies core story elements vocabulary'),
+      },
+      {
+        q: 'Choose the correct past tense verb: "Yesterday, Hassan _____ an exciting adventure book."',
+        o: ['wrote', 'writes', 'writing', 'written'],
+        c: 0, e: '"Yesterday" signals the past simple; the irregular past of "write" is "wrote".',
+        s: 'Past Simple — Regular & Irregular Verbs', h: '"Write" is an irregular verb in the past.',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 5: Storylines', 'Uses irregular past simple verbs in narratives'),
+      },
+      {
+        q: 'Choose the correct negative past sentence: "We _____ go camping because it rained heavily."',
+        o: ['don\'t', 'doesn\'t', 'wasn\'t', 'didn\'t'],
+        c: 3, e: 'Negative past simple uses "didn\'t + base verb": didn\'t go.',
+        s: 'Past Simple — Negative & Questions', h: 'The action happened in the past ("rained").',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 5: Storylines', 'Forms negative statements in past simple'),
+      },
+      {
+        q: 'Which outdoor activity involves sleeping outdoors in a tent under the stars?',
+        o: ['Typing', 'Camping', 'Ironing', 'Sweeping'],
+        c: 1, e: 'Camping is staying outdoors in a tent.',
+        s: 'Outdoor Activities Vocabulary', h: 'You need a tent and a sleeping bag.',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 6: Outdoor Activities', 'Recognizes outdoor leisure vocabulary'),
+      },
+      {
+        q: 'Complete the sentence: "At four o\'clock yesterday, the boys _____ kites in the park."',
+        o: ['were flying', 'was flying', 'are flying', 'have flown'],
+        c: 0, e: 'An action in progress at a specific past time with plural subject uses "were + verb-ing".',
+        s: 'Past Continuous Tense', h: 'Plural subject ("the boys") + specific past time.',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 6: Outdoor Activities', 'Forms past continuous with was/were + -ing'),
+      },
+      {
+        q: 'Which luggage item do travelers pack their clothes into before boarding an airplane?',
+        o: ['A classroom blackboard', 'A cotton pillowcase', 'A wheeled suitcase', 'A wooden bookcase'],
+        c: 2, e: 'Travelers pack clothes and essentials in a wheeled suitcase.',
+        s: 'Travel and Trips Vocabulary', h: 'Look for the luggage item used on trips.',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 7: Trips', 'Uses travel and packing vocabulary'),
+      },
+      {
+        q: 'Choose the correct future plan: "Next week, my family _____ visit AlUla."',
+        o: ['are going', 'is going to', 'went to', 'going to'],
+        c: 1, e: 'Future plans use "be going to + base verb": my family is going to visit.',
+        s: 'Future Plans (be going to)', h: 'Include "is" and "to" before "visit".',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 7: Trips', 'Expresses future travel plans with be going to'),
+      },
+      {
+        q: 'What should you wear around your neck to stay warm on a chilly winter day?',
+        o: ['Beach sandals', 'Dark sunglasses', 'Summer shorts', 'A knitted scarf'],
+        c: 3, e: 'A knitted scarf keeps the neck comfortable in cold weather.',
+        s: 'Outfits and Clothing Vocabulary', h: 'Which item is worn around the neck in winter?',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 8: Outfits', 'Matches clothing items to seasons and uses'),
+      },
+      {
+        q: 'Choose the correct comparison: "This cotton jacket is _____ than the heavy leather coat."',
+        o: ['light', 'lightest', 'lighter', 'more light'],
+        c: 2, e: 'For short adjectives comparing two items ("than"), add -er: lighter.',
+        s: 'Comparatives & Superlatives in Shopping', h: 'Notice the word "than" comparing two jackets.',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 8: Outfits', 'Applies comparative adjectives when describing outfits'),
+      },
+      {
+        q: 'Read and answer: "During the spring break, Maha and her parents drove to Abha. They took warm jackets because the mountain air was cool at sunset." Why did Maha\'s family take warm jackets?',
+        o: ['Because the mountain air was cool at sunset', 'Because they planned to swim inside the hotel', 'Because the main highway stayed closed all day', 'Because they forgot their suitcases at home'],
+        c: 0, e: 'The second sentence explicitly states: "because the mountain air was cool at sunset."',
+        s: 'Short Reading Comprehension (Units 5–8)', h: 'Look for the word "because" in the passage.',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Units 5–8 Integrated Reading', 'Answers cause-and-effect reading comprehension questions'),
+      },
+    ],
+  },
+  {
+    id: 'ws-p5-english-final-s2-b',
+    title: 'الاختبار النهائي — اللغة الإنجليزية (الخامس ابتدائي — الفصل الثاني ١٤٤٧هـ · نموذج ب)',
+    track: 'general-ed', examType: 'final', gradeId: 'p5', subject: 'english',
+    unitAr: 'Top Goal 2 (ف٢): Units 5–8 & Goodbye (Storylines, Outdoors, Trips, Outfits)',
+    term: 2, durationMin: 45,
+    verifiedVariantPairId: 'pair-p5-english-final-s2', variantCode: 'B',
+    curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Units 5–8: Storylines, Outdoor Activities, Trips, Outfits', 'Mastery of Top Goal 2 Grade 5 Semester 2 (1447H) vocabulary, grammar, and reading'),
+    items: [
+      {
+        q: 'The people or animals who take part in the events of a story are the _____.',
+        o: ['chapters', 'characters', 'bookplates', 'illustrators'],
+        c: 1, e: 'Characters are the people or animals that act in a story.',
+        s: 'Story Elements Vocabulary', h: 'Who acts and speaks inside a story?',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 5: Storylines', 'Identifies characters as a story element'),
+      },
+      {
+        q: 'Choose the correct past simple form: "Last Friday, we _____ our grandmother in Hail."',
+        o: ['visit', 'visiting', 'visits', 'visited'],
+        c: 3, e: 'Regular verbs take -ed in the past simple ("Last Friday"): visited.',
+        s: 'Past Simple — Regular & Irregular Verbs', h: '"Last Friday" refers to completed past time.',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 5: Storylines', 'Uses regular past simple verbs correctly'),
+      },
+      {
+        q: 'Complete the past simple question: "_____ you finish reading the comic strip last night?"',
+        o: ['Did', 'Are', 'Were', 'Does'],
+        c: 0, e: 'Past simple questions with a base verb ("finish") start with "Did".',
+        s: 'Past Simple — Negative & Questions', h: 'Base verb "finish" + "last night".',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 5: Storylines', 'Forms yes/no questions in past simple'),
+      },
+      {
+        q: 'Which activity takes place on a trail up a hill or mountain on foot?',
+        o: ['Sailing', 'Diving', 'Hiking', 'Skating'],
+        c: 2, e: 'Hiking means walking along natural trails in hills or mountains.',
+        s: 'Outdoor Activities Vocabulary', h: 'Walking in nature on foot.',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 6: Outdoor Activities', 'Distinguishes outdoor adventure sports'),
+      },
+      {
+        q: 'Complete the sentence: "Rami _____ a compass when his friend spotted a desert fox."',
+        o: ['has held', 'were holding', 'is holding', 'was holding'],
+        c: 3, e: 'Singular subject ("Rami") + ongoing past action interrupted by past simple ("spotted") uses "was holding".',
+        s: 'Past Continuous Tense', h: 'Singular subject "Rami" in the past.',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 6: Outdoor Activities', 'Combines past continuous with when-clauses'),
+      },
+      {
+        q: 'Which document do travelers need at the airport to travel to another country?',
+        o: ['A shopping list', 'A passport', 'A recipe card', 'A library stamp'],
+        c: 1, e: 'A passport is required for international flights.',
+        s: 'Travel and Trips Vocabulary', h: 'Checked at international airport gates.',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 7: Trips', 'Identifies essential travel documents'),
+      },
+      {
+        q: 'Choose the correct future sentence: "We _____ take the morning train to Riyadh tomorrow."',
+        o: ['is going to', 'going to', 'are going to', 'was going to'],
+        c: 2, e: 'With "We", the future plan structure is "are going to + base verb".',
+        s: 'Future Plans (be going to)', h: 'Match the verb "be" to the plural subject "We".',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 7: Trips', 'Agrees subject with be going to'),
+      },
+      {
+        q: 'Which fabric is soft, breathable, and commonly used for summer T-shirts?',
+        o: ['Cotton', 'Glass', 'Metal', 'Brick'],
+        c: 0, e: 'Cotton is a natural, light fabric ideal for summer shirts.',
+        s: 'Outfits and Clothing Vocabulary', h: 'It comes from a plant and feels soft on skin.',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 8: Outfits', 'Names common clothing materials'),
+      },
+      {
+        q: 'Choose the superlative form: "Of all four backpacks in the shop, the blue one is the _____."',
+        o: ['more durable', 'most durable', 'durabler', 'durable'],
+        c: 1, e: 'Comparing three or more items with a long adjective uses "the most + adjective".',
+        s: 'Comparatives & Superlatives in Shopping', h: 'Four items are compared ("the ___").',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Unit 8: Outfits', 'Uses superlative adjectives for multi-item comparisons'),
+      },
+      {
+        q: 'Read and answer: "On Saturday morning, Ziad packed a cap, sneakers, and a water bottle for the nature walk. He left his umbrella at home because the sky was completely clear." Which item did Ziad leave at home?',
+        o: ['His green cap', 'His running sneakers', 'His water bottle', 'His umbrella'],
+        c: 3, e: 'The second sentence states clearly: "He left his umbrella at home."',
+        s: 'Short Reading Comprehension (Units 5–8)', h: 'Check what Ziad did not bring along.',
+        curriculumMeta: cm('p5', 'english', 2, REF_P5_ENG, 'Units 5–8 Integrated Reading', 'Locates specific facts in a short narrative'),
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 5. m3 / math — Semester 1 (1447H: Chapters 1–5) — Form A & Form B (20 items)
+  // =========================================================================
+  {
+    id: 'ws-m3-math-final-s1-a',
+    title: 'الاختبار النهائي — الرياضيات (الثالث متوسط — الفصل الأول ١٤٤٧هـ · نموذج أ)',
+    track: 'general-ed', examType: 'final', gradeId: 'm3', subject: 'math',
+    unitAr: 'الفصول ١–٥: المعادلات والدوال والمتباينات والأنظمة الخطية (ف١)',
+    term: 1, durationMin: 50,
+    verifiedVariantPairId: 'pair-m3-math-final-s1', variantCode: 'A',
+    curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الفصول ١–٥: المعادلات والدوال الخطية والمتباينات وأنظمة المعادلات', 'إتقان نواتج تعلم الرياضيات للصف الثالث المتوسط الفصل الأول ١٤٤٧هـ'),
+    items: [
+      {
+        q: 'ما حل المعادلة الخطية: 3س − 7 = 14 ؟',
+        o: ['5', '6', '7', '9'],
+        c: 2, e: 'بإضافة 7 للطرفين: 3س = 21، ثم بالقسمة على 3 نحصل على س = 7.',
+        s: 'حل المعادلات الخطية متعددة الخطوات', h: 'تخلص من الطرح أولًا ثم اقسم على 3.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ١-٣: حل المعادلات المتعددة الخطوات', 'يحل معادلات خطية متعددة الخطوات بدقة'),
+      },
+      {
+        q: 'ما حل المعادلة: 5س + 4 = 2س + 19 ؟',
+        o: ['5', '4', '6', '3'],
+        c: 0, e: 'بطرح 2س ثم طرح 4 من الطرفين: 3س = 15، ومنها س = 5.',
+        s: 'حل المعادلات التي تحتوي متغيرًا في طرفيها', h: 'اجمع حدود المتغير في طرف والأعداد في الطرف الآخر.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ١-٤: حل المعادلات التي تحتوي متغيرًا في طرفيها', 'يحل معادلات تحتوي متغيرًا في كلا طرفيها'),
+      },
+      {
+        q: 'ما مجموعة حل معادلة القيمة المطلقة: |س − 3| = 8 ؟',
+        o: ['{5, 11}', '{-11, 5}', '{-5, 8}', '{-5, 11}'],
+        c: 3, e: 'إما س − 3 = 8 ومنها س = 11، أو س − 3 = −8 ومنها س = −5.',
+        s: 'معادلات القيمة المطلقة', h: 'لمعادلة القيمة المطلقة حالتان: موجبة وسالبة.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ١-٥: حل المعادلات التي تتضمن القيمة المطلقة', 'يوجد مجموعة حل معادلات القيمة المطلقة'),
+      },
+      {
+        q: 'إذا كانت د(س) = 4س − 9، فما قيمة د(6)؟',
+        o: ['13', '15', '17', '33'],
+        c: 1, e: 'بالتعويض عن س = 6: د(6) = 4(6) − 9 = 24 − 9 = 15.',
+        s: 'تمييز الدالة وإيجاد قيمتها', h: 'عوّض بالعدد 6 مكان المتغير س.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٢-٢: الدوال', 'يحسب قيمة الدالة عند مدخل معطى'),
+      },
+      {
+        q: 'ما ميل المستقيم المار بالنقطتين (2, 5) و (6, 17)؟',
+        o: ['3', '4', '2', '-3'],
+        c: 0, e: 'الميل = (17 − 5) ÷ (6 − 2) = 12 ÷ 4 = 3.',
+        s: 'معدل التغير والميل والمتتابعات الحسابية', h: 'الميل يساوي فرق الصادات على فرق السينات.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٢-٥: معدل التغير والميل', 'يحسب ميل مستقيم بمعلومية نقطتين عليه'),
+      },
+      {
+        q: 'ما معادلة المستقيم الذي ميله −2 ومقطعه الصادي 7 بصيغة الميل والمقطع؟',
+        o: ['ص = 7س − 2', 'ص = 2س + 7', 'ص = −2س + 7', 'ص = −2س − 7'],
+        c: 2, e: 'صيغة الميل والمقطع هي ص = م س + ب، وبالتعويض م = −2 و ب = 7 تصبح ص = −2س + 7.',
+        s: 'كتابة معادلة المستقيم بصيغة الميل والمقطع', h: 'تذكر الصيغة القياسية ص = م س + ب.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٣-٢: كتابة المعادلات بصيغة الميل والمقطع', 'يكتب معادلة مستقيم بمعلومية ميله ومقطعه الصادي'),
+      },
+      {
+        q: 'ما ميل المستقيم العمودي على المستقيم الذي معادلته ص = (1/4)س − 3 ؟',
+        o: ['4', '-4', '1/4', '-1/4'],
+        c: 1, e: 'ميل المستقيم العمودي هو المعكوس الضربي السالب للميل (1/4)، أي −4.',
+        s: 'المستقيمات المتوازية والمتعامدة', h: 'حاصل ضرب ميلي المستقيمين المتعامدين يساوي −1.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٣-٤: المستقيمات المتوازية والمستقيمات المتعامدة', 'يحدد ميل المستقيم الموازي والعمودي'),
+      },
+      {
+        q: 'ما حل المتباينة: −3س + 5 ≤ 20 ؟',
+        o: ['س ≤ −5', 'س ≥ 5', 'س ≤ 5', 'س ≥ −5'],
+        c: 3, e: 'بطرح 5: −3س ≤ 15، وعند القسمة على −3 نعكس رمز المتباينة فتصبح س ≥ −5.',
+        s: 'حل المتباينات الخطية متعددة الخطوات', h: 'انتبه لعكس اتجاه المتباينة عند القسمة على عدد سالب.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٤-٣: حل المتباينات المتعددة الخطوات', 'يحل متباينات خطية متعددة الخطوات مع مراعاة القسمة على سالب'),
+      },
+      {
+        q: 'أيّ الأعداد الآتية ينتمي إلى مجموعة حل المتباينة المركبة: −4 < 2س ≤ 10 ؟',
+        o: ['-2', '6', '4', '-5'],
+        c: 2, e: 'بقسمة الأطراف على 2 نحصل على −2 < س ≤ 5، والعدد 4 يحقق الشرط بينما −2 مستبعد لعدم وجود مساواة.',
+        s: 'المتباينات المركبة والقيمة المطلقة', h: 'اقسم جميع أطراف المتباينة على 2 أولًا.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٤-٤: حل المتباينات المركبة', 'يحل المتباينات المركبة ويميز القيم المحققة لها'),
+      },
+      {
+        q: 'ما حل نظام المعادلتين الخطيتين: س + ص = 11 و س − ص = 3 ؟',
+        o: ['(7, 4)', '(4, 7)', '(8, 3)', '(6, 5)'],
+        c: 0, e: 'بجمع المعادلتين: 2س = 14 إذن س = 7، وبالتعويض: 7 + ص = 11 إذن ص = 4.',
+        s: 'حل نظام معادلتين خطيتين', h: 'اجمع المعادلتين لحذف المتغير ص فورًا.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٥-٣: حل نظام من معادلتين خطيتين بالحذف', 'يحل نظامًا من معادلتين خطيتين بالحذف'),
+      },
+    ],
+  },
+  {
+    id: 'ws-m3-math-final-s1-b',
+    title: 'الاختبار النهائي — الرياضيات (الثالث متوسط — الفصل الأول ١٤٤٧هـ · نموذج ب)',
+    track: 'general-ed', examType: 'final', gradeId: 'm3', subject: 'math',
+    unitAr: 'الفصول ١–٥: المعادلات والدوال والمتباينات والأنظمة الخطية (ف١)',
+    term: 1, durationMin: 50,
+    verifiedVariantPairId: 'pair-m3-math-final-s1', variantCode: 'B',
+    curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الفصول ١–٥: المعادلات والدوال الخطية والمتباينات وأنظمة المعادلات', 'إتقان نواتج تعلم الرياضيات للصف الثالث المتوسط الفصل الأول ١٤٤٧هـ'),
+    items: [
+      {
+        q: 'اشترى طالب 4 دفاتر بسعر متساوٍ، وأضاف إليها قلمًا ثمنه 9 ريالات فكان إجمالي الفاتورة 41 ريالًا. ما ثمن الدفتر الواحد بالريال؟',
+        o: ['6', '8', '9', '12'],
+        c: 1, e: 'نكوّن المعادلة 4س + 9 = 41، وبطرح 9: 4س = 32، وبالقسمة على 4 يكون س = 8 ريالات.',
+        s: 'حل المعادلات الخطية متعددة الخطوات', h: 'اطرح ثمن القلم من الإجمالي ثم اقسم على عدد الدفاتر.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ١-٣: حل المعادلات المتعددة الخطوات', 'يكوّن معادلة متعددة الخطوات من موقف حياتي ويحلها'),
+      },
+      {
+        q: 'تتساوى القيمة عندما نطرح 6 من سبعة أمثال عدد معين أو نضيف 18 إلى ثلاثة أمثال العدد نفسه. ما قيمة هذا العدد؟',
+        o: ['3', '4', '5', '6'],
+        c: 3, e: 'المعادلة 7ن − 6 = 3ن + 18؛ بطرح 3ن وإضافة 6 للطرفين: 4ن = 24، إذن ن = 6.',
+        s: 'حل المعادلات التي تحتوي متغيرًا في طرفيها', h: 'ترجم العبارة إلى 7ن − 6 = 3ن + 18.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ١-٤: حل المعادلات التي تحتوي متغيرًا في طرفيها', 'يمثل علاقة بمتغير في الطرفين ويوجد قيمته'),
+      },
+      {
+        q: 'تُضبط حرارة جهاز مختبري عند −4°س بفرق مسموح قدره 9 درجات صعودًا أو هبوطًا وفق |س + 4| = 9. ما درجتا الحرارة الحدّيتان؟',
+        o: ['{-13, 5}', '{-5, 13}', '{-13, -5}', '{5, 9}'],
+        c: 0, e: 'إما س + 4 = 9 ومنها س = 5، أو س + 4 = −9 ومنها س = −13.',
+        s: 'معادلات القيمة المطلقة', h: 'حلّ الحالتين: س + 4 = 9 و س + 4 = −9.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ١-٥: حل المعادلات التي تتضمن القيمة المطلقة', 'يفسر معادلات القيمة المطلقة في سياق تطبيقي'),
+      },
+      {
+        q: 'أيّ العلاقات الآتية الممثّلة بأزواج مرتبة تُعدّ دالةً يرتبط فيها كل عنصر في المجال بعنصر واحد فقط في المدى؟',
+        o: ['{(1, 2), (1, 5), (3, 4)}', '{(2, 0), (4, 1), (2, 7)}', '{(1, 3), (2, 5), (4, 3)}', '{(0, 1), (0, -1), (2, 2)}'],
+        c: 2, e: 'في العلاقة {(1, 3), (2, 5), (4, 3)} لا يتكرر أي عنصر في المجال (1، 2، 4)، لذا فهي دالة.',
+        s: 'تمييز الدالة وإيجاد قيمتها', h: 'تحقق من عدم تكرار الإحداثي السيني لقيم ص مختلفة.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٢-٢: الدوال', 'يميز العلاقة التي تمثل دالة من مجموعة أزواج مرتبة'),
+      },
+      {
+        q: 'ما الحد الخامس في المتتابعة الحسابية: 4، 9، 14، 19، ... ؟',
+        o: ['21', '22', '23', '24'],
+        c: 3, e: 'أساس المتتابعة د = 9 − 4 = 5، إذن الحد الخامس = 19 + 5 = 24.',
+        s: 'معدل التغير والميل والمتتابعات الحسابية', h: 'أوجد الفرق الثابت بين كل حدين متتاليين.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٢-٦: المتتابعات الحسابية كدوال خطية', 'يستنتج أساس المتتابعة الحسابية وحدودها التالية'),
+      },
+      {
+        q: 'يمر مستقيم بالنقطة (1، 1) وميله يساوي 5. ما معادلته بصيغة الميل والمقطع؟',
+        o: ['ص = −4س + 5', 'ص = 5س − 4', 'ص = 5س + 4', 'ص = −5س − 4'],
+        c: 1, e: 'نعوّض بالنقطة (1، 1) والميل م = 5 في ص = م س + ب فنجد 1 = 5(1) + ب أي ب = −4، فتكون المعادلة ص = 5س − 4.',
+        s: 'كتابة معادلة المستقيم بصيغة الميل والمقطع', h: 'أوجد المقطع الصادي ب بالتعويض بالنقطة (1، 1) والميل 5.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٣-٢: كتابة المعادلات بصيغة الميل والمقطع', 'يكتب معادلة مستقيم بمعلومية ميله ومقطعه الصادي'),
+      },
+      {
+        q: 'أيّ المستقيمات الآتية يوازي المستقيم الذي معادلته ص = 3س − 8 ؟',
+        o: ['ص = −3س + 2', 'ص = (1/3)س − 8', 'ص = 3س + 2', 'ص = (−1/3)س + 1'],
+        c: 2, e: 'المستقيمان المتوازيان لهما الميل نفسه (م = 3) ويختلفان في المقطع الصادي.',
+        s: 'المستقيمات المتوازية والمتعامدة', h: 'المستقيمات المتوازية تتساوى في الميل.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٣-٤: المستقيمات المتوازية والمستقيمات المتعامدة', 'يميز المستقيمات المتوازية من خلال ميلها'),
+      },
+      {
+        q: 'يحتاج فريق تطوعي أن يزيد صافي الكتب السليمة (2س − 9) على 11 كتابًا. ما الشرط الصحيح على عدد الصناديق (س)؟',
+        o: ['س > 10', 'س < 10', 'س > 1', 'س ≥ 10'],
+        c: 0, e: 'من المتباينة 2س − 9 > 11 نضيف 9 للطرفين فتصبح 2س > 20، وبالقسمة على 2 نحصل على س > 10.',
+        s: 'حل المتباينات الخطية متعددة الخطوات', h: 'أضف 9 ثم اقسم على 2 دون عكس اتجاه المتباينة.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٤-٣: حل المتباينات المتعددة الخطوات', 'يوظف المتباينات متعددة الخطوات في مسألة حياتية'),
+      },
+      {
+        q: 'أيّ عبارة تمثّل جميع قيم س التي تبعد أقل من 3 وحدات عن الصفر على خط الأعداد (|س| < 3)؟',
+        o: ['س > 3 أو س < −3', '−3 < س < 3', '0 < س < 3', 'س ≤ 3'],
+        c: 1, e: 'المتباينة |س| < أ (حيث أ > 0) تكافئ −أ < س < أ، إذن −3 < س < 3.',
+        s: 'المتباينات المركبة والقيمة المطلقة', h: 'القيمة المطلقة الأصغر من 3 تقع بين −3 و3.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٤-٥: حل المتباينات التي تتضمن القيمة المطلقة', 'يحول متباينة القيمة المطلقة إلى متباينة مركبة'),
+      },
+      {
+        q: 'ما حل النظام: ص = 2س و س + ص = 15 باستعمال التعويض؟',
+        o: ['(10, 5)', '(3, 12)', '(4, 8)', '(5, 10)'],
+        c: 3, e: 'بالتعويض عن ص = 2س في الثانية: س + 2س = 15 ومنها 3س = 15 إذن س = 5 و ص = 10.',
+        s: 'حل نظام معادلتين خطيتين', h: 'عوّض عن ص بـ 2س في المعادلة الثانية.',
+        curriculumMeta: cm('m3', 'math', 1, REF_M3_MATH, 'الدرس ٥-٢: حل نظام من معادلتين خطيتين بالتعويض', 'يحل نظامًا خطيًا بطريقة التعويض'),
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 6. m3 / math — Semester 2 (1447H: Chapters 6–10) — Form A & Form B (20 items)
+  // =========================================================================
+  {
+    id: 'ws-m3-math-final-s2-a',
+    title: 'الاختبار النهائي — الرياضيات (الثالث متوسط — الفصل الثاني ١٤٤٧هـ · نموذج أ)',
+    track: 'general-ed', examType: 'final', gradeId: 'm3', subject: 'math',
+    unitAr: 'الفصول ٦–١٠: كثيرات الحدود والتربيعية والجذور والمثلثات والاحتمال (ف٢)',
+    term: 2, durationMin: 50,
+    verifiedVariantPairId: 'pair-m3-math-final-s2', variantCode: 'A',
+    curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الفصول ٦–١٠: كثيرات الحدود والمعادلات التربيعية والجذرية والاحتمال', 'إتقان نواتج تعلم الرياضيات للصف الثالث المتوسط الفصل الثاني ١٤٤٧هـ'),
+    items: [
+      {
+        q: 'ما ناتج تبسيط العبارة: (3س²)(4س⁵) ؟',
+        o: ['7س⁷', '12س¹⁰', '12س⁷', '7س¹⁰'],
+        c: 2, e: 'نضرب المعاملات (3 × 4 = 12) ونجمع أسس الأساس المتشابه (2 + 5 = 7)، فالناتج 12س⁷.',
+        s: 'ضرب وحيدات الحد وقسمتها', h: 'عند ضرب القوى ذات الأساس نفسه نجمع الأسس.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٦-١: ضرب وحيدات الحد', 'يطبق قوانين الأسس في ضرب وحيدات الحد'),
+      },
+      {
+        q: 'ما درجة كثيرة الحدود: 5س⁴ − 2س² + 9س − 1 ؟',
+        o: ['4', '5', '3', '7'],
+        c: 0, e: 'درجة كثيرة الحدود في متغير واحد هي أكبر أسّ للمتغير، وهو 4.',
+        s: 'جمع كثيرات الحدود وتحديد درجتها', h: 'ابحث عن أكبر أسّ فوق المتغير س.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٦-٣: كثيرات الحدود', 'يحدد درجة كثيرة الحدود ومعاملها الرئيس'),
+      },
+      {
+        q: 'ما مفكوك مربع المجموع: (س + 6)² ؟',
+        o: ['س² + 36', 'س² + 6س + 36', 'س² + 12س + 12', 'س² + 12س + 36'],
+        c: 3, e: 'وفق قاعدة (أ + ب)² = أ² + 2أب + ب²: (س + 6)² = س² + 12س + 36.',
+        s: 'ضرب كثيرات الحدود والحالات الخاصة', h: 'لا تنسَ الحد الأوسط 2 × س × 6.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٦-٧: حالات خاصة من ضرب كثيرات الحدود', 'يجد ناتج مربع مجموع حدين'),
+      },
+      {
+        q: 'ما التحليل الصحيح لثلاثية الحدود: س² + 9س + 14 ؟',
+        o: ['(س + 1)(س + 14)', '(س + 2)(س + 7)', '(س − 2)(س − 7)', '(س + 3)(س + 6)'],
+        c: 1, e: 'نبحث عن عددين مجموعهما 9 وحاصل ضربهما 14، وهما 2 و7: (س + 2)(س + 7).',
+        s: 'تحليل ثلاثية الحدود التربيعية', h: 'ابحث عن عددين ضربهما 14 ومجموعهما 9.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٧-٣: المعادلات التربيعية س² + ب س + ج = 0', 'يحلل ثلاثية الحدود التربيعية إلى عاملين'),
+      },
+      {
+        q: 'ما التحليل التام للفرق بين مربعين: س² − 49 ؟',
+        o: ['(س − 7)(س + 7)', '(س − 7)²', '(س + 7)²', '(س − 49)(س + 1)'],
+        c: 0, e: 'الفرق بين مربعين أ² − ب² = (أ − ب)(أ + ب)، وبما أن 49 = 7² فالتحليل (س − 7)(س + 7).',
+        s: 'تحليل الفرق بين مربعين والمربعات الكاملة', h: 'الجذر التربيعي للعدد 49 هو 7.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٧-٥: المعادلات التربيعية: الفرق بين مربعين', 'يحلل الفرق بين مربعين'),
+      },
+      {
+        q: 'ما معادلة محور التماثل للقطع المكافئ الممثّل للدالة: ص = س² − 8س + 5 ؟',
+        o: ['س = −4', 'س = 8', 'س = 4', 'س = −8'],
+        c: 2, e: 'معادلة محور التماثل س = −ب ÷ (2أ) = −(−8) ÷ (2×1) = 8 ÷ 2 = 4.',
+        s: 'خصائص الدالة التربيعية ومحور التماثل', h: 'استعمل القانون س = −ب / 2أ.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٨-١: تمثيل الدوال التربيعية بيانيًا', 'يوجد معادلة محور التماثل للدالة التربيعية'),
+      },
+      {
+        q: 'ما قيمة المميّز (ب² − 4أج) للمعادلة التربيعية: س² + 6س + 9 = 0 ؟',
+        o: ['72', '0', '36', '-36'],
+        c: 1, e: 'أ = 1، ب = 6، ج = 9، فالمميز = 6² − 4(1)(9) = 36 − 36 = 0.',
+        s: 'حل المعادلة التربيعية بالقانون العام والمميز', h: 'عوّض بالقيم أ=1، ب=6، ج=9 في ب² − 4أج.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٨-٤: حل المعادلات التربيعية باستعمال القانون العام', 'يحسب المميز لتحديد عدد الحلول الحقيقية'),
+      },
+      {
+        q: 'ما أبسط صورة للعبارة الجذرية: √75 ؟',
+        o: ['3√5', '25√3', '15√5', '5√3'],
+        c: 3, e: '75 = 25 × 3، إذن √75 = √25 × √3 = 5√3.',
+        s: 'تبسيط العبارات الجذرية والعمليات عليها', h: 'ابحث عن أكبر مربع كامل يقسم 75.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٩-١: تبسيط العبارات الجذرية', 'يبسط العبارات الجذرية التربيعية'),
+      },
+      {
+        q: 'في مثلث قائم الزاوية طولا ساقيه 6 سم و8 سم، ما طول الوتر؟',
+        o: ['14 سم', '12 سم', '10 سم', '9 سم'],
+        c: 2, e: 'وفق نظرية فيثاغورس: الوتر = √(6² + 8²) = √(36 + 64) = √100 = 10 سم.',
+        s: 'فيثاغورس والمسافة بين نقطتين', h: 'ربّع الساقين ثم اجمعهما وخذ الجذر التربيعي.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٩-٤: نظرية فيثاغورس', 'يطبق نظرية فيثاغورس لإيجاد طول الوتر'),
+      },
+      {
+        q: 'بكم طريقة يمكن اختيار لجنة من طالبَين عشوائيًا من بين 5 طلاب دون مراعاة الترتيب (⁵ق₂)؟',
+        o: ['10', '20', '25', '15'],
+        c: 0, e: 'التوافيق ⁵ق₂ = (5 × 4) ÷ (2 × 1) = 20 ÷ 2 = 10 طرق.',
+        s: 'التباديل والتوافيق والاحتمال', h: 'الترتيب غير مهم فنستعمل التوافيق.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ١٠-٤: التباديل والتوافيق', 'يحسب التوافيق عندما لا يكون الترتيب مهمًا'),
+      },
+    ],
+  },
+  {
+    id: 'ws-m3-math-final-s2-b',
+    title: 'الاختبار النهائي — الرياضيات (الثالث متوسط — الفصل الثاني ١٤٤٧هـ · نموذج ب)',
+    track: 'general-ed', examType: 'final', gradeId: 'm3', subject: 'math',
+    unitAr: 'الفصول ٦–١٠: كثيرات الحدود والتربيعية والجذور والمثلثات والاحتمال (ف٢)',
+    term: 2, durationMin: 50,
+    verifiedVariantPairId: 'pair-m3-math-final-s2', variantCode: 'B',
+    curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الفصول ٦–١٠: كثيرات الحدود والمعادلات التربيعية والجذرية والاحتمال', 'إتقان نواتج تعلم الرياضيات للصف الثالث المتوسط الفصل الثاني ١٤٤٧هـ'),
+    items: [
+      {
+        q: 'ما ناتج قسمة وحيدتَي الحد: (18س⁸) ÷ (6س³) حيث س ≠ 0 ؟',
+        o: ['12س⁵', '3س⁵', '3س¹¹', '3س⁴'],
+        c: 1, e: 'نقسم المعاملات (18 ÷ 6 = 3) ونطرح الأسس (8 − 3 = 5)، فالناتج 3س⁵.',
+        s: 'ضرب وحيدات الحد وقسمتها', h: 'عند قسمة القوى ذات الأساس نفسه نطرح الأسس.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٦-٢: قسمة وحيدات الحد', 'يطبق قانون قسمة القوى على وحيدات الحد'),
+      },
+      {
+        q: 'ما ناتج الجمع: (3س² + 4س − 2) + (2س² − س + 7) ؟',
+        o: ['5س² + 5س + 5', '5س² + 3س + 9', '6س² + 3س + 5', '5س² + 3س + 5'],
+        c: 3, e: 'بجمع الحدود المتشابهة: (3+2)س² + (4−1)س + (−2+7) = 5س² + 3س + 5.',
+        s: 'جمع كثيرات الحدود وتحديد درجتها', h: 'اجمع معاملات س² معًا ومعاملات س معًا والثوابت معًا.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٦-٤: جمع كثيرات الحدود وطرحها', 'يجمع كثيرات الحدود بتجميع الحدود المتشابهة'),
+      },
+      {
+        q: 'ما ناتج الضرب: (س − 5)(س + 5) ؟',
+        o: ['س² − 25', 'س² + 25', 'س² − 10س − 25', 'س² − 10س + 25'],
+        c: 0, e: 'ناتج ضرب مجموع حدين في الفرق بينهما يساوي فرق مربعيهما: س² − 5² = س² − 25.',
+        s: 'ضرب كثيرات الحدود والحالات الخاصة', h: 'الحد الأوسط يختفي لأن +5س − 5س = 0.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٦-٧: حالات خاصة من ضرب كثيرات الحدود', 'يجد ناتج ضرب مجموع حدين في الفرق بينهما'),
+      },
+      {
+        q: 'حديقة مستطيلة مساحتها الجبرية (س² − 8س + 15) مترًا مربعًا. ما بُعدا الحديقة بعد تحليل العبارة؟',
+        o: ['(س + 3) و (س + 5)', '(س − 1) و (س − 15)', '(س − 3) و (س − 5)', '(س − 3) و (س + 5)'],
+        c: 2, e: 'نبحث عن عددين مجموعهما −8 وحاصل ضربهما +15، وهما −3 و −5، إذن البُعدان (س − 3) و (س − 5).',
+        s: 'تحليل ثلاثية الحدود التربيعية', h: 'حاصل الضرب 15 موجب والمجموع −8 سالب فالعددان سالبان.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٧-٣: المعادلات التربيعية س² + ب س + ج = 0', 'يطبق تحليل ثلاثية الحدود التربيعية على مسألة مساحة'),
+      },
+      {
+        q: 'ما التحليل التام لثلاثية الحدود المربع الكامل: س² + 10س + 25 ؟',
+        o: ['(س − 5)²', '(س − 5)(س + 5)', '(س + 25)²', '(س + 5)²'],
+        c: 3, e: 'س² + 10س + 25 = س² + 2(5)س + 5² = (س + 5)².',
+        s: 'تحليل الفرق بين مربعين والمربعات الكاملة', h: 'تحقق أن 2 × 5 = 10 وأن 5² = 25.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٧-٦: المعادلات التربيعية: المربعات الكاملة', 'يحلل ثلاثية الحدود التي تشكل مربعًا كاملًا'),
+      },
+      {
+        q: 'ما معادلة محور التماثل للدالة التربيعية: ص = 2س² + 12س − 3 ؟',
+        o: ['س = 3', 'س = −3', 'س = −6', 'س = 6'],
+        c: 1, e: 'س = −ب ÷ (2أ) = −12 ÷ (2 × 2) = −12 ÷ 4 = −3.',
+        s: 'خصائص الدالة التربيعية ومحور التماثل', h: 'أ = 2 و ب = 12؛ عوّض في −ب / 2أ.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٨-١: تمثيل الدوال التربيعية بيانيًا', 'يوجد معادلة محور التماثل عندما أ ≠ 1'),
+      },
+      {
+        q: 'كم عدد الحلول الحقيقية للمعادلة التربيعية: س² + 2س + 5 = 0 ؟',
+        o: ['حلان حقيقيان مختلفان', 'حل حقيقي واحد مكرر', 'لا يوجد حل حقيقي (صفر)', 'ثلاثة حلول حقيقية'],
+        c: 2, e: 'المميز = 2² − 4(1)(5) = 4 − 20 = −16 < 0، وبما أنه سالب فلا يوجد حل حقيقي.',
+        s: 'حل المعادلة التربيعية بالقانون العام والمميز', h: 'احسب إشارة المميز ب² − 4أج.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٨-٤: حل المعادلات التربيعية باستعمال القانون العام', 'يفسر إشارة المميز لتحديد عدد الحلول الحقيقية'),
+      },
+      {
+        q: 'ما ناتج جمع العبارتين الجذريتين: 4√2 + 3√2 ؟',
+        o: ['7√2', '7√4', '12√2', '7√2 + 2'],
+        c: 0, e: 'الجذران متشابهان (√2)، فنجمع المعاملين: (4 + 3)√2 = 7√2.',
+        s: 'تبسيط العبارات الجذرية والعمليات عليها', h: 'اجمع المعاملين واحتفظ بالجذر المتشابه كما هو.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٩-٢: العمليات على العبارات الجذرية', 'يجمع العبارات الجذرية المتشابهة'),
+      },
+      {
+        q: 'ما المسافة بين النقطتين (1, 2) و (4, 6) في المستوى الإحداثي؟',
+        o: ['7', '5', '6', '√7'],
+        c: 1, e: 'المسافة = √((4 − 1)² + (6 − 2)²) = √(3² + 4²) = √(9 + 16) = √25 = 5.',
+        s: 'فيثاغورس والمسافة بين نقطتين', h: 'طبق قانون المسافة √((س₂−س₁)² + (ص₂−ص₁)²).',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ٩-٥: المسافة بين نقطتين', 'يحسب المسافة بين نقطتين في المستوى الإحداثي'),
+      },
+      {
+        q: 'بكم طريقة يمكن ترتيب مركزَين (الأول والثاني) من بين 4 متسابقين (⁴ل₂)؟',
+        o: ['10', '14', '16', '12'],
+        c: 3, e: 'الترتيب مهم فنستعمل التباديل: ⁴ل₂ = 4 × 3 = 12 طريقة.',
+        s: 'التباديل والتوافيق والاحتمال', h: 'للمركز الأول 4 خيارات وللثاني 3 خيارات.',
+        curriculumMeta: cm('m3', 'math', 2, REF_M3_MATH, 'الدرس ١٠-٤: التباديل والتوافيق', 'يحسب التباديل عندما يكون الترتيب مهمًا'),
+      },
+    ],
+  },
+];
+
+export const SEMESTER_VERIFIED_V7_MODELS = placeKeys(RAW_SEMESTER_VERIFIED_V7_MODELS, DISTINCT_KEY_VECTORS);

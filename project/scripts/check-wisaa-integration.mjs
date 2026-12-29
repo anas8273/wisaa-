@@ -1,3 +1,4 @@
+import {wisaaCurrentStatements} from './generate-review81-schema.mjs';
 // End-to-end integration checks for Wisa'a on the BUILT canonical worker with real kernel sessions.
 // Synthetic D1 data only. Covers identity/isolation, durable storage across restart, storage failure,
 // report lifecycle & concurrency, assistant operations (template + fake AI provider), live sessions,
@@ -6,14 +7,16 @@ import assert from 'node:assert/strict';
 import {createHash, randomBytes} from 'node:crypto';
 import {deflateRawSync} from 'node:zlib';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import {build} from 'esbuild';
 import {Miniflare} from 'miniflare';
 
 const root = path.resolve(import.meta.dirname, '..');
-const out = path.resolve(process.argv[2] || 'docs/wisaa/evidence/integration-20261201/receipt.json');
+const includePrivateAdapter = process.argv.includes('--include-private-adapter');
+const out = path.resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) || 'docs/wisaa/evidence/integration-20261201/receipt.json');
 await fs.mkdir(path.dirname(out), {recursive: true});
-const persistDir = path.join(root, '.sites-runtime', 'wisaa-integration-d1-' + process.pid);
+const persistDir = await fs.mkdtemp(path.join(os.tmpdir(), 'wisaa-int-d1-'));
 const canonical = path.join(root, '.sites-runtime/public81-draft-build/canonical-worker.js');
 const origin = 'https://wisaa.test';
 const sha = v => createHash('sha256').update(v).digest('hex');
@@ -42,7 +45,7 @@ const wrapper = await build({
 const script = wrapper.outputFiles[0].text;
 const baseBindings = {CLASSROOM_ORIGIN: origin, CLASSROOM_ENABLED: '1', CLASSROOM_SCHOOL_ENABLED: '1', CLASSROOM_PLANS_ENABLED: '1',
   CLASSROOM_ADMIN_EMAIL: 'owner@example.test', GOOGLE_CLIENT_ID: 'fixture-only', GOOGLE_CLIENT_SECRET: 'fixture-only', WISAA_TEST_CLOCK: '1', WISAA_AI_DAILY_LIMIT: '6'};
-const mkMf = (opts = {}) => new Miniflare({modules: true, script, compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'], cf: false, telemetry: {enabled: false},
+const mkMf = (opts = {}) => new Miniflare({modules: [{type:'ESModule',path:'worker.js',contents:script}], compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'], cf: false, telemetry: {enabled: false},
   d1Databases: {DB: opts.dbName || 'wisaa-int'}, d1Persist: opts.persist ?? persistDir, outboundService: async () => new Response('', {status: 503}),
   serviceBindings: {ASSETS: async () => new Response('', {status: 404})}, bindings: {...baseBindings, ...(opts.bindings || {})}});
 
@@ -68,6 +71,7 @@ async function migrate() {
   const meta = JSON.parse(await fs.readFile(path.join(root, 'cloudflare/published81/schema-metadata.json'), 'utf8')).result[0].results;
   for (const type of ['table', 'index', 'trigger']) for (const row of meta.filter(r => r.type === type && r.sql && !/^(?:sqlite_|_cf_)/.test(r.name))) await db.prepare(row.sql).run();
   for (const f of ['public82-content.sql', 'plans-schema.sql', 'school-readiness.sql', 'school-portfolio.sql', 'wisaa/wisaa-schema.sql', 'wisaa/wisaa-schema-v2.sql', 'wisaa/wisaa-schema-v3.sql']) await applySql(await fs.readFile(path.join(root, 'cloudflare/published81', f), 'utf8'));
+  for (const sql of await wisaaCurrentStatements()) await db.prepare(sql).run();
 }
 async function teacher(label) {
   const id = hex(16), token = hex(32), csrf = hex(32), email = label + '@example.test';
@@ -118,6 +122,37 @@ try {
   for (const [t, sid, role] of [[dirA, schoolA, 'principal'], [tA, schoolA, 'teacher'], [dirB, schoolB, 'principal']]) await db.prepare('INSERT INTO nafs_school_members VALUES(?,?,?,?,?,?)').bind(t.id, sid, role, 1, Date.now(), 0).run();
   const DA = inSchool(dirA, schoolA), TA = inSchool(tA, schoolA), DB = inSchool(dirB, schoolB);
 
+  await check('METRIC-01 membership alone does not manufacture a measured school readiness percentage', async () => {
+    const response = await api('/api/wisaa/school/lifecycle', DB);
+    assert.equal(response.status, 200, JSON.stringify(response.body));
+    assert.equal(response.body.tamayoz.hasLiveMetrics, false);
+    assert.equal(response.body.tamayoz.activeMembersCount, 1);
+    assert.equal(response.body.tamayoz.readinessScorePercent, null);
+    assert.ok(response.body.tamayoz.domains.every(domain => domain.percent === null));
+    assert.match(response.body.tamayoz.metricDefinitionAr, /لا تمثل نتيجة تقويم رسمي/);
+  });
+
+  await check('MS-28 encrypted mobile relay, private accounts, large part and cleanup',async()=>{
+    const url='/api/wisaa/forms/relay', room=hex(16), id=hex(16);
+    const post=(op,args={},session=DA)=>api(url,session,{method:'POST',data:{room,op,...args}});
+    assert.equal((await post('open',{},null)).status,401);
+    assert.equal((await post('open')).status,200);
+    assert.equal((await post('check',{},TA)).body.online,false);
+    assert.equal((await post('check',{},dirA)).body.online,false);
+    assert.equal((await post('check')).body.online,true);
+    const data='Y'.repeat(524288);
+    assert.equal((await post('put',{id,index:0,count:1,data})).status,200);
+    assert.equal((await post('commit',{id,count:1})).status,200);
+    assert.equal((await post('ping')).body.id,id);
+    assert.equal((await post('get',{id,index:0},TA)).status,404);
+    assert.equal((await post('get',{id,index:0})).body.data,data);
+    assert.equal((await post('finish',{id,data:'Opaque28'})).status,200);
+    assert.equal((await post('result',{id})).body.data,'Opaque28');
+    assert.equal((await post('get',{id,index:0})).status,404);
+    assert.equal((await post('close')).status,200);
+    assert.equal((await post('result',{id})).status,404);
+  });
+
   await check('ID-01 unauthenticated and spoofed identity headers are rejected', async () => {
     assert.equal((await req('/api/wisaa/reports')).status, 401);
     const spoof = await req('/api/wisaa/reports', {headers: {'X-Wisaa-School': schoolA, 'x-wisaa-school-id': schoolA, 'x-wisaa-user-id': dirA.id, 'x-wisaa-role': 'director', 'oai-authenticated-user-id': dirA.id}});
@@ -127,6 +162,18 @@ try {
     const crossOrigin = await req('/api/wisaa/reports', {method: 'POST', data: {title: 'x'}, session: DA, headers: {...H(DA), Origin: 'https://evil.test'}});
     assert.equal(crossOrigin.status, 403);
   });
+
+  async function newOwnedReport(title) {
+    const created=await api('/api/wisaa/reports',TA,{method:'POST',data:{title,facts:'وقائع اختبار خاصة بالمالك PRIVATE_REPORT'}});
+    assert.equal(created.status,201,JSON.stringify(created.body));
+    return '/api/wisaa/reports/'+created.body.report.id;
+  }
+  const inactive=await api('/api/wisaa/entitlements',DA);
+  assert.equal(inactive.body.entitlements.canSchoolApprove,false);
+  const now=Date.now();
+  await db.prepare("INSERT INTO classroom_plans VALUES('school',?,?,?,30,1,NULL)")
+    .bind(schoolA,now-day,now+30*day).run();
+  assert.equal((await api('/api/wisaa/entitlements',DA)).body.entitlements.canSchoolApprove,true);
 
   let reportA;
   await check('ID-02 school selection must match an active membership; cross-school access denied', async () => {
@@ -145,15 +192,24 @@ try {
     let r = await api(`/api/wisaa/reports/${reportA.id}/transition`, TA, {method: 'POST', data: {action: 'approve', expectedVersion: 1}});
     assert.equal(r.status, 403); assert.equal(r.body.error, 'director_required');
     r = await api(`/api/wisaa/reports/${reportA.id}/transition`, DA, {method: 'POST', data: {action: 'approve', expectedVersion: 1}});
-    assert.equal(r.status, 409); assert.equal(r.body.error, 'invalid_transition');
+    // Before submission, the director cannot even discover this draft.
+    assert.equal(r.status,404); assert.equal(r.body.error,'report_not_found');
+    assert.equal((await api('/api/wisaa/reports/'+reportA.id,DA)).status,404);
     r = await api(`/api/wisaa/reports/${reportA.id}/transition`, TA, {method: 'POST', data: {action: 'submit'}});
     assert.equal(r.status, 200); assert.equal(r.body.report.approvalStatus, 'in_review');
+    const submitted=await api('/api/wisaa/reports/'+reportA.id,DA);
+    assert.equal(submitted.status,200);
+    assert.equal(submitted.body.report.restricted,true);
+    assert.doesNotMatch(JSON.stringify(submitted.body),/الصف السادس|مبادرة القراءة/);
     r = await api(`/api/wisaa/reports/${reportA.id}/transition`, DA, {method: 'POST', data: {action: 'approve', expectedVersion: 0}});
     assert.equal(r.status, 409); assert.equal(r.body.error, 'stale_version');
     const both = await Promise.all([1, 2].map(() => api(`/api/wisaa/reports/${reportA.id}/transition`, DA, {method: 'POST', data: {action: 'approve', expectedVersion: 1}})));
     assert.deepEqual(both.map(b => b.status).sort(), [200, 409]);
     const versions = await db.prepare('SELECT COUNT(*) n FROM wisaa_report_versions WHERE report_id=?').bind(reportA.id).first();
     assert.equal(versions.n, 1);
+    // Invalid transition still yields 409 on a report visible to the reviewer.
+    r = await api(`/api/wisaa/reports/${reportA.id}/transition`, DA, {method:'POST',data:{action:'approve',expectedVersion:1}});
+    assert.equal(r.status, 409); assert.equal(r.body.error, 'invalid_transition');
     r = await api(`/api/wisaa/reports/${reportA.id}`, TA, {method: 'PATCH', data: {facts: 'تعديل لاحق للوقائع بعد الاعتماد يتطلب مراجعة جديدة.', expectedVersion: 1}});
     assert.equal(r.status, 200); assert.equal(r.body.report.version, 2); assert.equal(r.body.report.approvalStatus, 'not_submitted'); assert.equal(r.body.report.approvedVersion, 1);
     const approvedDoc = await api(`/api/wisaa/reports/${reportA.id}/export.docx?version=1`, TA);
@@ -165,13 +221,23 @@ try {
     assert.ok(a.includes('الصف السادس') && !a.includes('تعديل لاحق'), 'approved export must keep the approved facts');
     assert.ok(a.includes('معتمد داخليًا'));
     assert.ok(d.includes('تعديل لاحق') && d.includes('غير معتمدة'), 'draft export must be labeled as draft');
-    const events = await api(`/api/wisaa/reports/${reportA.id}/events`, DA);
+    const redacted=await api(`/api/wisaa/reports/${reportA.id}/export.docx?version=1`, DA);
+    assert.equal(redacted.status,200);
+    assert.doesNotMatch(await docText(redacted.body),/الصف السادس|تعديل لاحق|مبادرة القراءة/);
+    assert.equal((await api(`/api/wisaa/reports/${reportA.id}/events`, DA)).status,404);
+    const events = await api(`/api/wisaa/reports/${reportA.id}/events`, TA);
+    assert.equal(events.status,200);
     assert.deepEqual(events.body.events.map(e => e.action), ['create', 'submit', 'approve', 'edit']);
   });
 
   await check('RPT-02 concurrent edits: one wins, the other gets stale_version (no silent overwrite)', async () => {
-    const both = await Promise.all(['نص أ للتعديل المتزامن الأول', 'نص ب للتعديل المتزامن الثاني'].map(f => api(`/api/wisaa/reports/${reportA.id}`, TA, {method: 'PATCH', data: {facts: f, expectedVersion: 2}})));
+    const url=await newOwnedReport('تحرير متزامن');
+    const seed=await api(url,TA,{method:'PATCH',data:{expectedVersion:1,facts:'نسخة التحكم قبل التعديل المتزامن'}});
+    assert.equal(seed.status,200);assert.equal(seed.body.report.version,2);
+    const both = await Promise.all(['نص أ للتعديل المتزامن الأول', 'نص ب للتعديل المتزامن الثاني'].map(f => api(url, TA, {method: 'PATCH', data: {facts: f, expectedVersion: 2}})));
     assert.deepEqual(both.map(b => b.status).sort(), [200, 409]);
+    assert.equal(both.find(b=>b.status===409).body.error,'stale_version');
+    assert.equal((await api(url,TA)).body.report.facts,both.find(b=>b.status===200).body.report.facts);
   });
 
   await check('RPT-03 self-approval blocked, incomplete content blocked, personal scope finalizes without school approval', async () => {
@@ -191,20 +257,45 @@ try {
   });
 
   await check('RPT-04 evidence: https-only links, proof types, linked to report', async () => {
-    assert.equal((await api(`/api/wisaa/reports/${reportA.id}/evidence`, TA, {method: 'POST', data: {proofType: 'execution', title: 'صور النشاط', sourceUrl: 'javascript:alert(1)'}})).status, 400);
-    const r = await api(`/api/wisaa/reports/${reportA.id}/evidence`, TA, {method: 'POST', data: {proofType: 'execution', title: 'سجل الحضور الموقع', occurredOn: '2026-11-29', sourceUrl: 'https://drive.example/file'}});
+    const url=await newOwnedReport('خصوصية الشواهد');
+    assert.equal((await api(`${url}/evidence`, TA, {method: 'POST', data: {proofType: 'execution', title: 'صور النشاط', sourceUrl: 'javascript:alert(1)'}})).status, 400);
+    const r = await api(`${url}/evidence`, TA, {method: 'POST', data: {proofType: 'execution', title: 'سجل الحضور الموقع', occurredOn: '2026-11-29', sourceUrl: 'https://drive.example/file'}});
     assert.equal(r.status, 201);
-    const g = await api(`/api/wisaa/reports/${reportA.id}`, DA);
-    assert.equal(g.body.evidence.length, 1);
+    const owner=await api(url,TA);
+    assert.equal(owner.status,200);
+    assert.equal(owner.body.evidence.length,1);
+    assert.equal(owner.body.evidence[0].sourceUrl,'https://drive.example/file');
+    assert.equal((await api(url,DA)).status,404);
+    assert.equal((await api(url+'/transition',TA,{method:'POST',data:{action:'submit'}})).status,200);
+    assert.deepEqual((await api(url,DA)).body.evidence,[]);
+    const grant=await api(url+'/evidence/'+r.body.evidence.id+'/share',TA,{method:'POST',data:{recipientId:DA.id,expectedVersion:1}});
+    assert.equal(grant.status,201,JSON.stringify(grant.body));
+    const g=await api(url,DA);
+    assert.equal(g.status,200);assert.equal(g.body.evidence.length,1);
+    assert.equal(g.body.evidence[0].id,r.body.evidence.id);
+    assert.doesNotMatch(JSON.stringify(g.body),/PRIVATE_REPORT/);
+    assert.equal((await api('/api/wisaa/evidence-shares/'+grant.body.id+'/revoke',TA,{method:'POST',data:{}})).status,200);
+    assert.deepEqual((await api(url,DA)).body.evidence,[]);
   });
 
   await check('ID-03 revoked membership loses access immediately; school keeps the work', async () => {
-    await db.prepare('UPDATE nafs_school_members SET active=0 WHERE teacher_id=?').bind(tA.id).run();
-    assert.equal((await api('/api/wisaa/reports', TA)).status, 403);
-    assert.equal((await api(`/api/wisaa/reports/${reportA.id}`, TA)).status, 403);
-    const g = await api(`/api/wisaa/reports/${reportA.id}`, DA);
+    const url=await newOwnedReport('استعادة العمل بعد عودة العضوية');
+    const owner=await api(url,TA);
+    assert.equal(owner.status,200);
+    try {
+      await db.prepare('UPDATE nafs_school_members SET active=0 WHERE teacher_id=?').bind(tA.id).run();
+      assert.equal((await api('/api/wisaa/reports', TA)).status, 403);
+      assert.equal((await api(url, TA)).status, 403);
+      assert.equal((await api(url, DA)).status, 404);
+      const retained=await db.prepare('SELECT owner_id FROM wisaa_reports WHERE id=? AND scope_id=?').bind(owner.body.report.id,'school:'+schoolA).first();
+      assert.equal(retained.owner_id,tA.id);
+    } finally {
+      // Even a failed denial assertion must not poison later import checks.
+      await db.prepare('UPDATE nafs_school_members SET active=1 WHERE teacher_id=?').bind(tA.id).run();
+    }
+    const g=await api(url, TA);
     assert.equal(g.status, 200); assert.equal(g.body.report.ownerId, tA.id);
-    await db.prepare('UPDATE nafs_school_members SET active=1 WHERE teacher_id=?').bind(tA.id).run();
+    assert.deepEqual(g.body.report,owner.body.report);
   });
 
   let opId = 'opbundle-' + hex(6);
@@ -254,8 +345,13 @@ try {
   await check('ID-04 test clock header is only honored under the test binding (documented seam)', async () => {
     const src = await fs.readFile(path.join(root, 'cloudflare/published81/wisaa/wisaa-http.mjs'), 'utf8');
     assert.ok(/WISAA_TEST_CLOCK === '1'/.test(src));
-    const cfg = JSON.parse(await fs.readFile(path.join(root, 'dist/server/wrangler.json'), 'utf8'));
-    assert.ok(!cfg.vars?.WISAA_TEST_CLOCK, 'release config must not enable the test clock');
+    const cfg = JSON.parse(await fs.readFile(path.join(root, 'dist/public-draft/wrangler.local.json'), 'utf8'));
+    assert.ok(!cfg.vars?.WISAA_TEST_CLOCK, 'canonical release config must not enable the test clock');
+    assert.ok(!cfg.vars?.WITH_FAKE_AI, 'canonical release config must not enable the fake provider');
+    if (includePrivateAdapter) {
+      const privateCfg = JSON.parse(await fs.readFile(path.join(root, 'dist/server/wrangler.json'), 'utf8'));
+      assert.ok(!privateCfg.vars?.WISAA_TEST_CLOCK, 'private adapter release config must not enable the test clock');
+    }
   });
 
   // ---------- live sessions ----------
@@ -344,7 +440,10 @@ try {
     const claim1 = await req('/api/wisaa/learn/claim', {method: 'POST', data: {}, headers: {Cookie: cookie + '; ' + solo.cookie, 'X-CSRF-Token': solo.csrf}});
     assert.equal(claim1.status, 200, JSON.stringify(claim1.body));
     const claim2 = await req('/api/wisaa/learn/claim', {method: 'POST', data: {}, headers: {Cookie: cookie + '; ' + outsider.cookie, 'X-CSRF-Token': outsider.csrf}});
-    assert.equal(claim2.status, 409);
+    // The account-aware resolver rejects an unrelated account before the claim handler.
+    assert.equal(claim2.status, 401);
+    assert.equal(claim2.body.error, 'learner_session_required');
+    assert.equal((await db.prepare('SELECT claimed_by FROM wisaa_learners WHERE id=?').bind(start.body.learnerId).first()).claimed_by, solo.id, 'Rejected claim must preserve the original learner owner');
   });
 
   // ---------- imports ----------
@@ -393,6 +492,67 @@ try {
     r = await api('/api/wisaa/import/roster', DA, {method: 'POST', data: {fileBase64: partial, commit: true}});
     assert.equal(r.body.persisted.reimport, true);
     assert.equal((await api('/api/wisaa/import/roster', DB, {method: 'POST', data: {fileBase64: partial, commit: false}})).body.diff.added.length, 2, 'school B starts from its own (empty) roster');
+  });
+
+  await check('IMP-04 saved Noor text retains absences and connects once from verified server records', async () => {
+    const data = {rawText: 'طالب إصلاح ألف\t8\nطالب إصلاح باء\t18\nطالب إصلاح جيم\tغائب\nطالب إصلاح دال\tلم يرصد', maxScore: 20, persist: true};
+    const saved = await api('/api/wisaa/analyze/noor-text', TA, {method: 'POST', data});
+    assert.equal(saved.status, 200, JSON.stringify(saved.body));
+    const payload = saved.body.interventionPayload;
+    assert.ok(saved.body.persisted.importId);
+    assert.ok(payload.expectedSourceVersion);
+    assert.equal(payload.cohortSummary.counts.enrolled, 4);
+    assert.equal(payload.nonGradedStudents.length, 2);
+    const request = {...payload, operationId: 'integration-noor-text-bundle-01', supportStudents: [{name: 'INJECTED_STUDENT', score: 999}], cohortSummary: {counts: {enrolled: 999}}};
+    const first = await api('/api/wisaa/analytics/connect-intervention', TA, {method: 'POST', data: request});
+    assert.equal(first.status, 201, JSON.stringify(first.body));
+    assert.equal(first.body.sourceVersion, payload.expectedSourceVersion);
+    assert.equal(JSON.stringify(first.body).includes('INJECTED_STUDENT'), false);
+    const again = await api('/api/wisaa/analytics/connect-intervention', TA, {method: 'POST', data: request});
+    assert.equal(again.status, 201, JSON.stringify(again.body));
+    assert.equal(again.body.operation.replayed, true);
+    assert.equal(again.body.plan.id, first.body.plan.id);
+    assert.equal(again.body.report.id, first.body.report.id);
+    const foreign = await api('/api/wisaa/analytics/intervention-source', DB, {method: 'POST', data: {sourceType: payload.sourceType, sourceRef: payload.sourceRef}});
+    assert.equal(foreign.status, 404);
+  });
+
+  await check('IMP-05 Forms re-import upgrades an incomplete legacy snapshot and preserves all roster cases', async () => {
+    const data = {csvText: 'Response ID,Timestamp,Email Address,Name,Score\nr1,2026-12-25T08:00:00Z,repair-a@example.test,طالب ربط ألف,4 / 10\nr2,2026-12-25T08:01:00Z,repair-b@example.test,طالب ربط باء,9 / 10', provider: 'google_forms', maxScore: 10, persist: true,
+      roster: [{name: 'طالب ربط ألف', email: 'repair-a@example.test'}, {name: 'طالب ربط باء', email: 'repair-b@example.test'}, {name: 'طالب ربط جيم', email: 'repair-c@example.test'}]};
+    const pending = await api('/api/wisaa/import/forms', TA, {method: 'POST', data});
+    assert.equal(pending.status, 200);
+    assert.equal(pending.body.persisted, null);
+    assert.equal(pending.body.canPersist, false);
+    assert.equal(pending.body.analysis.counts.graded, 0);
+    assert.ok(pending.body.needsReview.some(x=>x.reason==='grading_pending'));
+    data.gradingConfirmed = true;
+    const first = await api('/api/wisaa/import/forms', TA, {method: 'POST', data});
+    assert.equal(first.status, 200, JSON.stringify(first.body));
+    assert.ok(first.body.interventionPayload, JSON.stringify(first.body.interventionIssue));
+    assert.equal(first.body.interventionPayload.cohortSummary.counts.enrolled, 3);
+    assert.equal(first.body.interventionPayload.nonGradedStudents.length, 1);
+    const importId = first.body.persisted.importId;
+    const original = await db.prepare('SELECT summary_json,owner_id FROM wisaa_imports WHERE id=?').bind(importId).first();
+    const incomplete = JSON.parse(original.summary_json);
+    delete incomplete.matched; delete incomplete.notSubmitted;
+    await db.prepare('UPDATE wisaa_imports SET summary_json=? WHERE id=?').bind(JSON.stringify(incomplete), importId).run();
+    const restored = await api('/api/wisaa/import/forms', TA, {method: 'POST', data});
+    assert.equal(restored.status, 200, JSON.stringify(restored.body));
+    assert.equal(restored.body.persisted.importId, importId);
+    assert.equal(restored.body.persisted.refreshed, true);
+    assert.equal(restored.body.interventionPayload.nonGradedStudents[0].name, 'طالب ربط جيم');
+    assert.notEqual(restored.body.interventionPayload.expectedSourceVersion, first.body.interventionPayload.expectedSourceVersion);
+    const stale = await api('/api/wisaa/analytics/connect-intervention', TA, {method: 'POST', data: {...first.body.interventionPayload, operationId: 'integration-stale-import-01'}});
+    assert.equal(stale.status, 409, JSON.stringify(stale.body)); assert.equal(stale.body.error, 'source_changed');
+    const connected = await api('/api/wisaa/analytics/connect-intervention', TA, {method: 'POST', data: {...restored.body.interventionPayload, operationId: 'integration-forms-bundle-01'}});
+    assert.equal(connected.status, 201, JSON.stringify(connected.body));
+    const collision = await api('/api/wisaa/import/forms', DA, {method: 'POST', data});
+    assert.equal(collision.status, 409);
+    assert.equal(collision.body.error, 'import_owned_by_other_member');
+    assert.equal((await db.prepare('SELECT owner_id FROM wisaa_imports WHERE id=?').bind(importId).first()).owner_id, original.owner_id);
+    const huge = await api('/api/wisaa/import/forms', TA, {method: 'POST', data: {...data, roster: Array.from({length: 2001}, (_, i) => ({name: 'سجل اصطناعي ' + i}))}});
+    assert.equal(huge.status, 413); assert.equal(huge.body.error, 'roster_too_large');
   });
 
   // ---------- OMR via API ----------
@@ -507,14 +667,14 @@ try {
     assert.equal(badOmr.status, 422); assert.equal(badOmr.body.error, 'form_version_mismatch');
   });
 
-  await check('R2-FIX-05 Private-review adapter preserves partitioned __Host-review81_wisaa_learner cookie end-to-end', async () => {
+  if (includePrivateAdapter) await check('R2-FIX-05 Private-review adapter preserves partitioned __Host-review81_wisaa_learner cookie end-to-end', async () => {
     const privCode = await fs.readFile(path.join(root, 'dist/server/index.js'), 'utf8');
-    const privMf = new Miniflare({modules: true, script: privCode, compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'], cf: false, telemetry: {enabled: false},
+    const privMf = new Miniflare({modules: [{type:'ESModule',path:'private.js',contents:privCode}], compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'], cf: false, telemetry: {enabled: false},
       d1Databases: {DB: 'wisaa-priv-cookie'}, d1Persist: false, outboundService: async () => new Response('', {status: 503}),
       serviceBindings: {ASSETS: async () => new Response('', {status: 404})}, bindings: {NAFS_REVIEW81_PRIVATE: '1'}});
     try {
       const pdb = await privMf.getD1Database('DB');
-      for (const mig of ['0000_public81_review_schema.sql', '0001_review81_plan_scopes.sql', '0002_review81_teacher_bank.sql', '0003_review81_teacher_activation.sql', '0004_review81_suggestions.sql', '0005_review81_teacher_stimuli.sql', '0006_review81_school_portfolio.sql', '0007_review81_wisaa_platform.sql', '0008_review81_wisaa_complete.sql', '0009_review81_wisaa_lifecycle.sql']) {
+      for (const mig of (await fs.readdir(path.join(root, 'drizzle'))).filter(name=>/^[0-9]{4}_.*[.]sql$/.test(name)).sort()) {
         const sqlText = await fs.readFile(path.join(root, 'drizzle', mig), 'utf8');
         for (const s of sqlText.split('--> statement-breakpoint').map(x => x.trim()).filter(Boolean)) await pdb.prepare(s).run();
       }
@@ -530,13 +690,19 @@ try {
       await privMf.dispose();
     }
   });
+  else checks.push({name: 'R2-FIX-05 Private-review adapter cookie', passed: null, skipped: true, reason: 'Canonical target build excludes the private Sites adapter. Run with --include-private-adapter after building that separate target.'});
 
   // ---------- durability across restart ----------
   await check('DUR-01 records survive a full runtime restart (new isolate, new request context)', async () => {
-    const before = await api('/api/wisaa/reports/' + reportA.id, DA);
+    const url=await newOwnedReport('الدوام بعد إعادة بدء الخدمة');
+    const before=await api(url,TA);
+    assert.equal(before.status,200);
+    assert.equal((await api(url,DA)).status,404);
     await mf.dispose();
     mf = mkMf(); db = await mf.getD1Database('DB');
-    const after = await api('/api/wisaa/reports/' + reportA.id, DA);
+    const after=await api(url,TA);
+    assert.equal((await api(url,DA)).status,404);
+    assert.deepEqual(after.body.report,before.body.report);
     assert.equal(after.status, 200); assert.equal(after.body.report.version, before.body.report.version);
     const ops = await api('/api/wisaa/assistant/workflow', DA, {method: 'POST', data: {operationId: opId, prompt: 'جهز لهذه المجموعة نشاط دعم ونسخة إثراء وبطاقة خروج ومسودة تقرير', skill: 'جمع الكسور'}});
     assert.equal(ops.body.replayed, true, 'idempotency survives restart (lost-reply retry after restart)');
@@ -584,9 +750,10 @@ try {
   for (const d of [persistDir, persistDir + '-empty']) await fs.rm(d, {recursive: true, force: true}).catch(() => {});
 }
 
-const failed = checks.filter(c => !c.passed);
-const receipt = {check: 'wisaa-integration', generatedAt: new Date().toISOString(), evidenceClass: 'isolated-server (Miniflare D1, built canonical worker, synthetic identities)', passed: failed.length === 0, total: checks.length, passedCount: checks.length - failed.length, checks,
-  limits: ['Synthetic sessions inserted into an isolated D1; no live Google sign-in or hosted Cloudflare environment.', 'Fake AI binding injected by the test wrapper; no real model quality is measured.', 'OMR images are synthetic; no phone camera capture.']};
+const failed = checks.filter(c => c.passed === false);
+const skipped = checks.filter(c => c.skipped);
+const receipt = {check: 'wisaa-integration', target: includePrivateAdapter ? 'canonical-and-private-adapter' : 'canonical', generatedAt: new Date().toISOString(), evidenceClass: 'isolated-server (Miniflare D1, built canonical worker, synthetic identities)', passed: failed.length === 0, total: checks.length, executedCount: checks.length - skipped.length, skippedCount: skipped.length, passedCount: checks.filter(c => c.passed === true).length, checks,
+  limits: ['Synthetic sessions inserted into an isolated D1; no live Google sign-in or hosted Cloudflare environment.', 'Fake AI binding injected by the test wrapper; no real model quality is measured.', 'OMR images are synthetic; no phone camera capture.', ...(!includePrivateAdapter ? ['The separate private Sites adapter was not built or tested; its check is explicitly skipped, not counted as passed.'] : [])]};
 await fs.writeFile(out, JSON.stringify(receipt, null, 2) + '\n');
-console.log(JSON.stringify({passed: receipt.passed, total: receipt.total, failed: failed.map(f => ({name: f.name, error: f.error.split('\n').slice(0, 3).join(' | ')}))}, null, 2));
+console.log(JSON.stringify({passed: receipt.passed, total: receipt.total, executedCount: receipt.executedCount, passedCount: receipt.passedCount, skippedCount: receipt.skippedCount, skipped: skipped.map(c => ({name:c.name,reason:c.reason})), failed: failed.map(f => ({name: f.name, error: f.error.split('\n').slice(0, 3).join(' | ')}))}, null, 2));
 if (!receipt.passed) process.exitCode = 1;

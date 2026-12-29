@@ -2,7 +2,10 @@
 // no canned outputs. Signed-in context (teacher, school, role) comes from /api/wisaa/me.
 import {appLayout, breadcrumbs} from './wisaa-shell.mjs';
 import {QUESTION_TYPES} from './content-engine.mjs';
+import {DIRECT_GENERATION_TYPES, AUTHORING_EDITOR_TYPES} from './question-plan.mjs';
 import {REPORT_FAMILIES} from './wisaa-reports.mjs';
+import {TOTAL_MODELS} from './catalog-lib.mjs';
+const MODELS_COUNT_AR = String(TOTAL_MODELS).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
 const FAMILY_AR = {
   learning_outcomes: 'نتائج التعلّم', improvement_plan: 'التحسين والخطط', national_exams: 'الاختبارات الوطنية والتقويم',
@@ -99,7 +102,7 @@ const SAMPLE_WRITING_DRAFT = 'القراءة اليومية تساعد الطا�
 const SAMPLE_LIVE_QS = 'ما ناتج 1/2 + 1/4؟ | 2/6 | 3/4 | 1/8 | 2\nأي كسر يساوي 0.5؟ | 1/3 | 2/4 | 3/5 | 2';
 
 export function renderWisaaStudioPage() {
-  const types = QUESTION_TYPES.map(t => `<li><strong>${esc(t.nameAr)}</strong> <span class="wisaa-muted">(${esc(t.group)} · ${t.supportsFormsExport ? 'يُصدَّر إلى Forms' : 'للتطبيق المباشر والطباعة'})</span></li>`).join('');
+  const types = QUESTION_TYPES.map(t => `<tr><th scope="row">${esc(t.nameAr)}</th><td>${t.directGeneration ? 'متاح' : 'ليس في التوليد المباشر'}</td><td>${t.typedEditor ? 'محرر منظّم' : 'استيراد بنية السؤال وفحصه'}</td><td>${t.supportsPrint ? 'مهيأ للطباعة؛ راجع المعاينة' : 'يتطلب وسيطًا رقميًا'}</td><td>${t.omrSupported ? 'لخيار إجابة واحد بعد مراجعة المفتاح' : 'خارج ورقة التظليل'}</td><td>${t.formsSupport === 'candidate' ? 'مرشح للتحويل؛ راجع الملف المستورد في Forms' : 'لا نقل مباشر'}</td></tr>`).join('');
   return layout('/wisaa/studio', 'المحتوى والاختبارات', `
 ${pageHead('spark', 'teal', 'استوديو الاختبارات والنماذج المتعددة', 'اختر نوع النشاط، الصق أسئلتك أو رد أي أداة ذكاء، راجعها، ثم ابنِ حتى ٤ نماذج متكافئة بترويسة اختبار مدرسي سعودي وصدّرها إلى Word أو Forms أو رابط طالب.', [['/wisaa/home', 'الرئيسية'], ['/wisaa/tools', 'أدوات المعلم'], [null, 'استوديو الاختبارات']], '/wisaa/tools')}
 
@@ -150,7 +153,7 @@ ${pageHead('spark', 'teal', 'استوديو الاختبارات والنماذ�
   <div class="wisaa-actions-row">
    <button type="button" id="studio-parse-btn" class="wisaa-btn wisaa-btn-primary">افحص الأسئلة</button>
   </div>
-  <div id="studio-parse-out" class="wisaa-preview-box" aria-live="polite"></div>
+  <div id="studio-parse-out" class="wisaa-preview-box" dir="auto" aria-live="polite"></div>
  </section>
  <section class="wisaa-card" id="studio-step-2">
   ${cardHead('layers', 'sky', '٢. النماذج والتصدير والبنك')}
@@ -171,7 +174,7 @@ ${pageHead('spark', 'teal', 'استوديو الاختبارات والنماذ�
    <button type="button" id="studio-forms-export-btn" class="wisaa-btn wisaa-btn-ghost" disabled>حزمة Microsoft Forms</button>
    <a id="studio-sheet-link" class="wisaa-btn wisaa-btn-ghost" href="/api/wisaa/omr/print?questions=20" target="_blank" rel="noopener">ورقة إجابة OMR للطباعة</a>
   </div>
-  <div id="studio-forms-out" class="wisaa-preview-box" aria-live="polite"><p class="wisaa-muted">افحص الأسئلة أولًا؛ لا تُبنى نماذج من بنك فارغ.</p></div>
+  <div id="studio-forms-out" class="wisaa-preview-box" dir="auto" aria-live="polite"><p class="wisaa-muted">افحص الأسئلة أولًا؛ لا تُبنى نماذج من بنك فارغ.</p></div>
   <div id="studio-saved-out" class="wisaa-preview-box wisaa-mt" aria-live="polite"></div>
   <div class="wisaa-actions-row wisaa-mt">
    <button type="button" id="studio-load-bank-btn" class="wisaa-btn wisaa-btn-secondary">اعرض بنكي الدائم</button>
@@ -186,7 +189,7 @@ ${pageHead('spark', 'teal', 'استوديو الاختبارات والنماذ�
    <div class="wisaa-actions-row"><button type="button" id="forms-tpl-save-btn" class="wisaa-btn wisaa-btn-secondary">احفظ القالب</button><button type="button" id="forms-tpl-list-btn" class="wisaa-btn wisaa-btn-ghost">اعرض القوالب</button></div>
    <div id="forms-tpl-out" class="wisaa-preview-box" aria-live="polite"></div>
   </details>
-  <details class="wisaa-details"><summary>أنواع الأسئلة المدعومة (٢٥ نوعًا) وتوافقها مع Forms</summary><ul class="wisaa-list-compact">${types}</ul></details>
+  <details class="wisaa-details" id="question-capabilities"><summary>دعم الأنواع حسب المسار: ${DIRECT_GENERATION_TYPES.length} للتوليد و${AUTHORING_EDITOR_TYPES.length} في المحرر المنظّم</summary><p class="wisaa-muted">تعريف المحتوى يسجل ${QUESTION_TYPES.length} نوعًا. هذا العدد لا يعني توفر بنك أو توليد مباشر لكل نوع. الأسئلة المستوردة تُفحص قبل استخدامها؛ دعم الصوت والصور يتطلب إرفاق الوسائط. تصدير Forms مسار تحويل ومراجعة وليس ضمانًا بأن كل نوع يُنشأ تلقائيًا في حسابك.</p><div class="wisaa-preview-box wisaa-table-wrap" tabindex="0" role="region" aria-label="دعم أنواع الأسئلة والقنوات"><table class="wisaa-table"><caption>إمكانات الإنشاء والطباعة والتصدير لكل نوع</caption><thead><tr><th scope="col">النوع</th><th scope="col">التوليد المباشر</th><th scope="col">التحرير والإدخال</th><th scope="col">الطباعة</th><th scope="col">OMR</th><th scope="col">Forms</th></tr></thead><tbody>${types}</tbody></table></div></details>
  </section>
 </div>
 <section class="wisaa-card wisaa-mt" id="studio-submissions-section" hidden>
@@ -211,6 +214,7 @@ ${pageHead('clipboard', 'teal', 'اختبار الطالب عبر رمز الم�
   <label>اسم الطالب<input id="exam-student-name" class="wisaa-input" maxlength="120" autocomplete="name" placeholder="اكتب اسمك الكامل"></label>
  </div>
  <label>معرّف الطالب أو رقمه (اختياري)<input id="exam-student-ref" class="wisaa-input" maxlength="80" placeholder="مثال: STU-3A-14"></label>
+ <details><summary>استرداد المحاولة على جهاز آخر</summary><label>رمز استرداد لمرة واحدة من المعلم<input id="exam-recovery-code" class="wisaa-input wisaa-code-input" maxlength="32" autocomplete="off" spellcheck="false" placeholder="رمز من ٣٢ حرفًا ورقمًا"></label><p class="wisaa-muted">يحافظ الاسترداد على الإجابات والنموذج والوقت الأصلي. لا تضع الرمز في رابط ولا تشاركه مع غير صاحب المحاولة.</p></details>
  <div class="wisaa-actions-row">
   <button type="button" id="exam-load-btn" class="wisaa-btn wisaa-btn-primary">فتح الاختبار</button>
  </div>
@@ -230,7 +234,7 @@ ${pageHead('clipboard', 'teal', 'اختبار الطالب عبر رمز الم�
  <div id="exam-restricted-note" class="wisaa-alert-warn" hidden>هذا اختبار مقيد: يُسمح بتسليم واحد فقط، وتُحجب المفاتيح والتعليلات والدرجات الفورية حتى اعتماد المعلم.</div>
  <div id="exam-progress-wrap" class="wexam-progress-bar" aria-live="polite" hidden></div>
  <nav id="exam-jump-rail" class="wexam-jump-rail" aria-label="الانتقال السريع بين الأسئلة" hidden></nav>
- <div id="exam-questions" class="wisaa-stack wisaa-mt"></div>
+ <div id="exam-questions" class="wisaa-stack wisaa-mt" dir="auto"></div>
  <div class="wisaa-actions-row wisaa-mt">
   <button type="button" id="exam-submit-btn" class="wisaa-btn wisaa-btn-primary">تسليم الإجابات</button>
  </div>
@@ -253,6 +257,10 @@ export function renderWisaaGradingPage() {
    <button type="button" class="wisaa-btn wisaa-btn-ghost" data-fill-sample="omr-card">تعبئة مثال مفتاح</button>
   </div>
   <div class="wisaa-form-grid wisaa-mt">
+   <label>معرّف الاختبار وإصداره<input class="wisaa-input" id="omr-exam-id" maxlength="90" placeholder="مثلاً علوم خامس ٢ • نهائي • النسخة ١" aria-describedby="omr-id-hint"></label>
+   <small id="omr-id-hint">استخدم نفس المعرّف عند إعادة المسح. أدخل معرّفًا جديدًا لكل اختبار وإصدار قبل حفظ الدرجات.</small>
+   <label>درجة كل اختيار<input class="wisaa-input" id="omr-unit" type="number" value="1" min="0.01" step="0.01" max="100"></label>
+   <label>درجة المقال<select class="wisaa-input" id="omr-written"><option value="0">اختبار موضوعي فقط</option>${Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('')}</select></label>
    <label>عدد الأسئلة<input id="omr-count" type="number" min="1" max="60" value="20" class="wisaa-input"></label>
    <label>نموذج الورقة للمطابقة<select id="omr-form-code" class="wisaa-input" aria-label="رمز النموذج المراد تصحيحه"><option value="أ">النموذج أ (FORM-أ)</option><option value="ب">النموذج ب (FORM-ب)</option><option value="ج">النموذج ج (FORM-ج)</option><option value="د">النموذج د (FORM-د)</option></select></label>
    <label>تنسيق الطباعة<select id="omr-per-page" class="wisaa-input" aria-label="عدد أوراق OMR في الصفحة"><option value="1">١ ورقة بالصفحة (A4 قياسي للمسح الضوئي)</option><option value="2">٢ ورقة بالصفحة (توفير ورق — أفقي)</option></select></label>
@@ -280,7 +288,7 @@ export function renderWisaaGradingPage() {
 
   const livePanel = `<section class="wisaa-card" id="grading-live-card">
   ${cardHead('radio', 'teal', 'الجلسات الصفية الحية وبطاقات الكاميرا')}
-  <p class="wisaa-muted">ثلاث واجهات متكاملة للدرس التفاعلي: لوحة تحكم المعلم بإطلاق فوري من بنك ٣٢٦ نموذجًا، وشاشة عرض صافية للسبورة دون أسماء طلاب، وأجهزة الطلاب برمز دخول — أو بطاقات كاميرا صفية بلا أجهزة.</p>
+  <p class="wisaa-muted">ثلاث واجهات متكاملة للدرس التفاعلي: لوحة تحكم المعلم بإطلاق فوري من بنك ${MODELS_COUNT_AR} نموذجًا، وشاشة عرض صافية للسبورة دون أسماء طلاب، وأجهزة الطلاب برمز دخول — أو بطاقات كاميرا صفية بلا أجهزة.</p>
   <div class="wisaa-card-grid-3 wisaa-mt">
    <a href="/wisaa/live/host" class="wisaa-list-card">${ico('radio', 'soft-teal', 'sm')}<div><strong>لوحة المعلم (إطلاق فوري)</strong><small>أنشئ جلسة أو أطلق نموذجًا من البنك وتابع الإجابات لحظيًا.</small></div></a>
    <a href="/wisaa/live/display" class="wisaa-list-card">${ico('chart', 'soft-emerald', 'sm')}<div><strong>شاشة السبورة الصفية</strong><small>عرض داكن عالي التباين مع QR وتوزيع الإجابات بلا أسماء.</small></div></a>
@@ -329,23 +337,22 @@ ${renderTabs('grading', 'مساحات التصحيح والجلسات', [
 export function renderWisaaAnalyticsPage() {
   const noorPanel = `<section class="wisaa-card" id="noor-card">
   ${cardHead('chart', 'teal', 'كشف «نور» وتحليل الإتقان الفوري')}
-  <div class="wisaa-actions-row">
-   <button type="button" id="noor-try-sample-btn" class="wisaa-btn wisaa-btn-primary">جرّب ببيانات فصل افتراضي</button>
-   <span class="wisaa-muted">يعزل الغائبين ومن لم تُرصد درجاتهم تلقائيًا عن المتوسط ونسبة النجاح.</span>
-  </div>
+  <details id="noor-source-panel" class="wisaa-details noor-source-panel" open>
+  <summary><strong id="noor-source-title">اختر مصدر الدرجات</strong><span id="noor-source-meta" class="wisaa-muted">ملف Excel أو جدول تلصقه هنا</span><span id="noor-source-action">رفع الملف أو لصق الجدول</span></summary>
+  <p class="wisaa-muted">استيراد محلي لملف صدّرته من نظام «نور» (Excel أو CSV) أو جدول ملصق — ليس تكاملًا أو اتصالًا مباشرًا بنظام نور. يعزل الغائبين ومن لم تُرصد درجاتهم عن المتوسط ونسبة النجاح، ويُحتسب الصفر درجةً مرصودة.</p>
   <div class="wisaa-form-grid wisaa-mt">
    ${renderDropzone({
      id: 'noor-file',
-     accept: '.xlsx',
+     accept: '.xlsx,.csv,text/csv',
      icon: 'doc',
-     title: 'اسحب ملف كشف «نور» (.xlsx) هنا أو اختره من جهازك',
-     subtitle: 'يدعم تصدير نظام نور بصيغة Excel — مع عزل كامل لحالات الغائب ولم يُرصد',
+     title: 'اسحب ملف كشف «نور» (Excel أو CSV) هنا أو اختره من جهازك',
+     subtitle: 'استيراد ملف صدّرته من نظام نور (ليس ربطًا مباشرًا بنور) — مع عزل كامل للغائب ولم يُرصد',
      ariaLabel: 'ملف كشف نور Excel',
      extraClass: 'wisaa-field-full',
    })}
-   <label class="wisaa-field-full">الدرجة العظمى (مطلوبة لحساب النسب المئوية)<input id="noor-max" type="number" min="1" class="wisaa-input" placeholder="مثال: 20"></label>
+   <label class="wisaa-field-full">الدرجة العظمى (مطلوبة لحساب النسب المئوية)<input id="noor-max" type="number" min="0.001" step="any" class="wisaa-input" placeholder="مثال: 20"></label>
   </div>
-  <label class="wisaa-check"><input type="checkbox" id="noor-persist"> احفظ الاستيراد في مساحتي لمقارنة الاستيراد التالي</label>
+  <label class="wisaa-check"><input type="checkbox" id="noor-persist"> احفظ التحليل في مساحتي لربطه بالخطة والتقرير</label>
   <div class="wisaa-actions-row wisaa-mt">
    <button type="button" id="noor-file-btn" class="wisaa-btn wisaa-btn-primary">حلّل الملف</button>
   </div>
@@ -356,13 +363,20 @@ export function renderWisaaAnalyticsPage() {
     <button type="button" class="wisaa-btn wisaa-btn-ghost" data-fill-sample="noor-card">تعبئة مثال كشف</button>
    </div>
   </details>
+  </details>
+  <details id="noor-example-panel" class="wisaa-details wisaa-mt"><summary>استكشف التحليل ببيانات فصل افتراضي</summary>
+  <button type="button" id="noor-try-sample-btn" class="wisaa-btn wisaa-btn-secondary">جرّب ببيانات فصل افتراضي</button>
   <div id="noor-sample-preview" class="wchart-preview-sample wisaa-mt" aria-live="polite"></div>
+  </details>
   <div id="noor-output" class="wisaa-preview-box" aria-live="polite"></div>
-  <div class="wisaa-actions-row wisaa-mt">
-   <button type="button" id="analytics-connect-btn" class="wisaa-btn wisaa-btn-secondary" disabled>بناء الحزمة المتصلة (خطة علاجية + كراسة طالب Word + مسودة تقرير)</button>
-  </div>
-  <div id="analytics-connect-out" class="wisaa-preview-box" aria-live="polite"></div>
  </section>`;
+
+  const analyticsNextActions = `<section id="analytics-next-actions" class="wisaa-card wisaa-mt" aria-labelledby="analytics-next-title" hidden>
+   <h2 id="analytics-next-title">حوّل النتائج إلى متابعة للطلاب</h2>
+   <p class="wisaa-muted">ستجد الخطة في «الخطط العلاجية»، وكراسة الطالب بصيغة Word، ومسودة التقرير في «التقارير». يُستخدم مصدر النتائج المحفوظ نفسه.</p>
+   <div class="wisaa-actions-row"><button type="button" id="analytics-connect-btn" class="wisaa-btn wisaa-btn-primary" disabled>أنشئ خطة علاجية وكراسة طالب ومسودة تقرير</button></div>
+   <div id="analytics-connect-out" class="wisaa-preview-box" aria-live="polite"></div>
+  </section>`;
 
   const formsPanel = `<section class="wisaa-card" id="forms-card">
   ${cardHead('layers', 'teal', 'مطابقة نتائج Microsoft Forms مع كشف الفصل')}
@@ -379,7 +393,8 @@ export function renderWisaaAnalyticsPage() {
    })}
    <label class="wisaa-field-full">الدرجة العظمى<input id="forms-max" type="number" min="1" class="wisaa-input" placeholder="مثال: 20"></label>
   </div>
-  <label>كشف الفصل (اسم في كل سطر)<textarea id="forms-roster" class="wisaa-textarea" rows="5" placeholder="أحمد علي, ahmad@school.example&#10;نورة القحطاني, noura@school.example"></textarea></label>
+  <label class="wisaa-check"><input type="checkbox" id="forms-confirmed"> اكتمل تصحيح جميع البنود، بما فيها المقال، وراجعت الدرجة العظمى لكل رد.</label>
+  <label>كشف الفصل (اسم، بريد، معرّف الطالب، الصف والشعبة. استخدم فاصلة واترك الحقل غير المتاح فارغًا)<textarea id="forms-roster" class="wisaa-textarea" rows="5" placeholder="أحمد علي, ahmad@school.example, ١٢, خامس أ&#10;نورة القحطاني, noura@school.example"></textarea></label>
   <div class="wisaa-actions-row wisaa-mt">
    <button type="button" id="forms-match-btn" class="wisaa-btn wisaa-btn-primary">طابق النتائج بالكشف</button>
   </div>
@@ -392,6 +407,7 @@ export function renderWisaaAnalyticsPage() {
   <div class="wisaa-actions-row">
    <button type="button" id="plans-refresh-btn" class="wisaa-btn wisaa-btn-primary">عرض خططي العلاجية المحفوظة</button>
   </div>
+  <div id="plans-action-out" aria-live="polite"></div>
   <div id="plans-list-out" class="wisaa-stack wisaa-mt" aria-live="polite"></div>
  </section>`;
 
@@ -446,9 +462,9 @@ ${renderTabs('analytics', 'أدوات النتائج والخطط والشهاد
   {id: 'forms', label: 'مطابقة Microsoft Forms', html: formsPanel},
   {id: 'plans', label: 'الخطط العلاجية والقياس البعدي (Δ)', html: plansPanel},
   {id: 'certs', label: 'استوديو الشهادات (٤ ثيمات)', html: certsPanel},
-])}`, {
+])}${analyticsNextActions}`, {
     page: 'analytics',
-    styles: ['/wisaa/catalog.css'],
+    styles: ['/wisaa/catalog.css', '/assets/wisaa-visuals/wisaa-charts.css'],
     scripts: ['/assets/wisaa-visuals/wisaa-charts.js'],
     description: 'تحليل نتائج نور وMicrosoft Forms برسوم إحصائية فورية، بناء الخطط العلاجية وإعادة القياس البعدي (Δ)، وإصدار شهادات التقدير بأربعة تصاميم جاهزة للطباعة.',
   });
@@ -536,22 +552,60 @@ export function renderWisaaTeacherToolsPage() {
   </div>
   <div id="tr-out" class="wisaa-preview-box wisaa-mt" aria-live="polite"></div>
  </section>
- <section class="wisaa-card" id="lib-card">
-  ${cardHead('users', 'teal', 'المكتبة المجتمعية والنسخ المستقل')}
-  <p class="wisaa-muted">المشاركة للمدرسة أو المجتمع تجرّد المحتوى تلقائيًا من أي بيانات طلاب أو درجات. عند النسخ تنشأ نسخة مستقلة في مساحتك دون تعديل الأصل.</p>
+<a class="wisaa-btn wisaa-btn-secondary" href="/wisaa/archive">تجميعات الاختبارات وملخصات الطالب</a>
+ <section class="wisaa-card" id="lib-card"><p id="lib-recipient-code" class="wisaa-muted" dir="auto"></p>
+  ${cardHead('users', 'teal', 'مكتبتي والتجميعات')}
+  <p class="wisaa-muted">اجمع مواردك بترتيب واضح، واحفظ كل تصحيح في إصدار مستقل. نسخة الزميل تحفظ الأسئلة والمفتاح والتنسيق؛ روابط الطلاب تبقى منفصلة.</p>
+  <p id="lib-editor-status" class="wisaa-muted" role="status">مورد جديد — مسودة خاصة</p>
   <div class="wisaa-form-grid">
    <label>عنوان المورد<input id="lib-title" class="wisaa-input" placeholder="مثال: حقيبة أنشطة المعادلات الخطية" data-sample="حقيبة أنشطة المعادلات الخطية"></label>
-   <label>النوع<select id="lib-kind" class="wisaa-input"><option value="form">نموذج</option><option value="collection">حقيبة / مجموعة</option><option value="lesson">درس</option></select></label>
+   <label>النوع<select id="lib-kind" class="wisaa-input"><option value="form">نموذج</option><option value="collection">حقيبة / مجموعة</option><option value="lesson">درس</option><option value="summary">ملخص دراسي</option></select></label>
    <label>المادة<input id="lib-subject" class="wisaa-input" placeholder="مثال: الرياضيات" data-sample="الرياضيات"></label>
    <label>الصف<input id="lib-grade" class="wisaa-input" placeholder="مثال: ثالث متوسط" data-sample="ثالث متوسط"></label>
+   <label>نوع الاختبار<select id="lib-exam-type" class="wisaa-input"><option value="other">مورد عام</option><option value="final">نهائي</option><option value="midterm">فتري</option><option value="monthly">شهري</option><option value="quiz">قصير</option><option value="unit">وحدة</option><option value="diagnostic">تشخيصي</option><option value="practice">تدريب</option><option value="worksheet">ورقة عمل</option><option value="central">مركزي تدريبي</option><option value="license">رخصة مهنية</option><option value="nafes">نافس</option><option value="qudrat">قدرات</option><option value="tahsili">تحصيلي</option><option value="step">STEP</option><option value="mawhiba">موهبة</option></select></label>
   </div>
+  <label id="lib-summary-wrap" hidden>نص الملخص المخصص للطالب
+   <textarea id="lib-summary-text" class="wisaa-textarea" rows="8" maxlength="12000" placeholder="المفاهيم الأساسية ثم مثال وتطبيق. ضع كل فكرة في سطر وأكمل المصدر والطبعة والصفحات في سجل الحقوق."></textarea>
+  </label>
   <label>وصف المورد (خالٍ من بيانات الطلاب)<textarea id="lib-desc" class="wisaa-textarea" rows="2" placeholder="وصف مختصر لأهداف المورد ومكوناته…" data-sample="أنشطة متدرجة وبطاقات خروج لمهارات المعادلات الخطية."></textarea></label>
+  <div class="wisaa-subcard wisaa-mt"><h3>مكونات التجميعة</h3><p class="wisaa-muted">من بطاقات المكتبة أدناه اختر «أضف للتجميعة»، ثم رتّب الموارد واحفظ. اختر «إصدار حزمة PDF وWord» للحصول على غلاف وفهرس وروابط وQR لكل مورد. تبقى الموارد منفصلة في الحزمة، ومفاتيح المعلم في نسخة خاصة.</p><div id="lib-components" class="wisaa-stack" aria-live="polite"></div></div>
+  <details class="wisaa-details wisaa-mt"><summary>الأسئلة المباشرة واستيراد نسخة محتوى</summary>
+   <p class="wisaa-muted">يمكن فتح اختباراتك من محرر الإنشاء أو إضافة ملف JSON محفوظ من نسخة المحتوى. تبقى الأنواع والمفاتيح والدرجات داخل المسودة الخاصة.</p>
+   <p id="lib-json-guidance" class="wisaa-muted">لإدخال الأسئلة وتعديلها بحقول واضحة، استخدم محررات الأنواع الثمانية: اختيار متعدد، صواب وخطأ، إكمال، إجابة قصيرة، عددي، توصيل، مقالي، وقراءة مركبة. <a class="wisaa-link-btn" href="/wisaa/create" target="_blank" rel="noopener">فتح محرر الإنشاء في تبويب جديد</a> يحافظ التبويب الحالي على مدخلاتك.</p>
+   <p id="lib-json-schema-help" class="wisaa-muted">للإدخال المتقدم: اكتب قائمة أسئلة. نص السؤال في <bdi dir="ltr">stem</bdi>، والمفتاح في <bdi dir="ltr">answerKey</bdi>، والدرجة في <bdi dir="ltr">points</bdi>. في سلم التصحيح استخدم <bdi dir="ltr">criterion</bdi> لاسم المعيار و<bdi dir="ltr">max</bdi> لدرجته. الحقول <bdi dir="ltr">text</bdi> و<bdi dir="ltr">key</bdi> و<bdi dir="ltr">rubric.label</bdi> ليست بدائل لهذه الأسماء؛ صححها صراحةً قبل الحفظ.</p>
+   <details class="wisaa-details"><summary>مثال صالح: إجابة قصيرة وسؤال مقالي</summary><label>مثال للنسخ والمراجعة<textarea id="lib-json-example" class="wisaa-textarea" rows="11" dir="ltr" spellcheck="false" readonly>[
+  {"id":"q1","type":"short_answer",
+   "stem":"اكتب عدد أضلاع المثلث.",
+   "answerKey":"3","points":2},
+  {"id":"q2","type":"essay",
+   "stem":"فسر كيف تتحقق من صحة عملية الجمع.",
+   "answerKey":null,"points":2,
+   "rubric":[{"criterion":"توضيح طريقة التحقق","max":2}]}
+]</textarea></label></details>
+   <label>ملف أسئلة JSON<input id="lib-content-file" type="file" accept=".json,application/json" class="wisaa-input"></label>
+   <label>الأسئلة المباشرة بصيغة JSON<textarea id="lib-questions-json" class="wisaa-textarea" rows="6" dir="ltr" spellcheck="false" aria-describedby="lib-json-schema-help lib-editor-message">[]</textarea></label>
+  </details>
+  <details class="wisaa-details wisaa-mt"><summary>المصدر وحق المشاركة</summary><p class="wisaa-muted">يجوز حفظ مسودة خاصة قبل إكمال السجل. إصدار رابط للزميل أو إرسال المورد للنشر يحتاج إقرار الحق وسنده؛ نشر المجتمع يمر بمراجعة المحتوى والمفاتيح.</p>
+   <div class="wisaa-form-grid">
+    <label>حالة حق الاستخدام<select id="lib-license" class="wisaa-input"><option value="unknown">لم أحدد بعد</option><option value="original">محتوى أصلي لصاحب الحق</option><option value="authorized">إذن محدد من صاحب الحق</option><option value="open_license">ترخيص مفتوح</option><option value="public_domain">ملك عام موثق</option></select></label>
+    <label>اسم المصدر<input id="lib-source-name" class="wisaa-input" placeholder="عنوان الملف أو المرجع الأصلي"></label>
+    <label>صاحب الحق<input id="lib-source-owner" class="wisaa-input" placeholder="المؤلف أو الجهة صاحبة المادة"></label>
+    <label>رابط المصدر<input id="lib-source-url" class="wisaa-input" type="url" dir="ltr" placeholder="https://"></label>
+    <label>الطبعة والصفحة<input id="lib-source-edition" class="wisaa-input" placeholder="الطبعة — الصفحات"></label>
+    <label>اسم الترخيص المفتوح<input id="lib-license-name" class="wisaa-input" placeholder="مثال: CC BY 4.0"></label>
+   </div>
+   <label>سند الإذن أو مرجعه<textarea id="lib-permission-evidence" class="wisaa-textarea" rows="2" placeholder="الإذن المحدد بالنشر والنسخ والتعديل، أو مرجع إثبات الملك العام"></textarea></label>
+   <label class="wisaa-checkbox-row"><input id="lib-permission-declaration" type="checkbox">أؤكد أن لدي حق مشاركة هذه المواد ومفاتيحها، وأن السجل يصف مصدرها الحقيقي.</label>
+  </details>
+  <label class="wisaa-mt">سبب التعديل عند حفظ إصدار جديد<input id="lib-change-reason" class="wisaa-input" placeholder="مثال: تصحيح مفتاح السؤال الثالث"></label>
   <div class="wisaa-actions-row">
    <button type="button" id="lib-create-btn" class="wisaa-btn wisaa-btn-primary">حفظ في مكتبتي</button>
+   <button type="button" id="lib-new-btn" class="wisaa-btn wisaa-btn-secondary">مورد جديد</button>
    <button type="button" class="wisaa-btn wisaa-btn-ghost" data-fill-sample="lib-card">تعبئة مثال</button>
    <input id="lib-search" class="wisaa-input" placeholder="ابحث في المكتبة والمجموعات" aria-label="بحث في المكتبة">
    <button type="button" id="lib-list-btn" class="wisaa-btn wisaa-btn-ghost">تحديث</button>
   </div>
+  <div id="lib-editor-message" class="wisaa-mt" aria-live="polite"></div>
   <div id="lib-out" class="wisaa-stack wisaa-mt" aria-live="polite"></div>
  </section>
 </div>`;
@@ -768,12 +822,12 @@ ${pageHead('users', 'teal', 'بوابة متابعة الأسرة — موجز �
 
 export function renderWisaaLiveHostPage() {
   return layout('/wisaa/live/host', 'لوحة الجلسة الصفية الحية', `
-${pageHead('radio', 'teal', 'لوحة تحكم الجلسة الصفية الحية', 'أطلق جلسة تفاعلية فورًا من أي نموذج في بنك وِساع (٣٢٦ نموذجًا) أو من اختباراتك المحفوظة، أو اكتب أسئلتك المباشرة.', [['/wisaa/home', 'الرئيسية'], ['/wisaa/grading', 'التصحيح والجلسات'], [null, 'لوحة الجلسة']], '/wisaa/grading')}
+${pageHead('radio', 'teal', 'لوحة تحكم الجلسة الصفية الحية', `أطلق جلسة تفاعلية فورًا من أي نموذج في بنك وِساع (${MODELS_COUNT_AR} نموذجًا) أو من اختباراتك المحفوظة، أو اكتب أسئلتك المباشرة.`, [['/wisaa/home', 'الرئيسية'], ['/wisaa/grading', 'التصحيح والجلسات'], [null, 'لوحة الجلسة']], '/wisaa/grading')}
 <div class="wisaa-split-2">
  <section class="wisaa-card" id="live-create-card">
   ${cardHead('spark', 'teal', 'إطلاق فوري من البنك أو إنشاء جلسة')}
   <div class="wisaa-subcard" id="live-picker-box">
-   <strong>إطلاق بنقرة واحدة من بنك النماذج (٣٢٦ نموذجًا)</strong>
+   <strong>إطلاق بنقرة واحدة من بنك النماذج (${MODELS_COUNT_AR} نموذجًا)</strong>
    <div class="wisaa-form-grid wisaa-mt">
     <label>ابحث في البنك<input id="live-model-search" class="wisaa-input" placeholder="مثال: الكسور، ثالث متوسط، القدرات…"></label>
     <label>اختر النموذج<select id="live-model-select" class="wisaa-input"><option value="">جارٍ تحميل النماذج…</option></select></label>
@@ -869,20 +923,19 @@ export function renderWisaaLiveDisplayPage() {
 
 export function renderWisaaSchoolPage() {
   const heatRows = [
-    {grade: 'الصف الثالث الابتدائي', subject: 'الرياضيات', pct: 84, tone: 'is-high', label: 'متقدّم'},
-    {grade: 'الصف الثالث الابتدائي', subject: 'القراءة', pct: 79, tone: 'is-mid', label: 'تثبيت'},
-    {grade: 'الصف السادس الابتدائي', subject: 'الرياضيات', pct: 76, tone: 'is-mid', label: 'تثبيت'},
-    {grade: 'الصف السادس الابتدائي', subject: 'القراءة', pct: 86, tone: 'is-high', label: 'متقدّم'},
-    {grade: 'الصف السادس الابتدائي', subject: 'العلوم', pct: 72, tone: 'is-mid', label: 'دعم موجّه'},
-    {grade: 'الصف الثالث المتوسط', subject: 'الرياضيات', pct: 68, tone: 'is-low', label: 'أولوية علاجية'},
-    {grade: 'الصف الثالث المتوسط', subject: 'القراءة', pct: 81, tone: 'is-high', label: 'متقدّم'},
-    {grade: 'الصف الثالث المتوسط', subject: 'العلوم', pct: 77, tone: 'is-mid', label: 'تثبيت'},
+    {gradeId: 'p3', grade: 'الصف الثالث الابتدائي', subjectId: 'math', subject: 'الرياضيات'},
+    {gradeId: 'p3', grade: 'الصف الثالث الابتدائي', subjectId: 'reading', subject: 'القراءة'},
+    {gradeId: 'p6', grade: 'الصف السادس الابتدائي', subjectId: 'math', subject: 'الرياضيات'},
+    {gradeId: 'p6', grade: 'الصف السادس الابتدائي', subjectId: 'reading', subject: 'القراءة'},
+    {gradeId: 'p6', grade: 'الصف السادس الابتدائي', subjectId: 'science', subject: 'العلوم'},
+    {gradeId: 'm3', grade: 'الصف الثالث المتوسط', subjectId: 'math', subject: 'الرياضيات'},
+    {gradeId: 'm3', grade: 'الصف الثالث المتوسط', subjectId: 'reading', subject: 'القراءة'},
+    {gradeId: 'm3', grade: 'الصف الثالث المتوسط', subjectId: 'science', subject: 'العلوم'},
   ];
-  const arD = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
-  const heatHtml = heatRows.map(r => `<article class="wschool-heat-cell ${r.tone}">
+  const heatHtml = heatRows.map(r => `<article class="wschool-heat-cell" data-grade="${r.gradeId}" data-subject="${r.subjectId}" data-source-state="empty">
    <div class="wisaa-card-head"><strong>${esc(r.grade)}</strong><span class="wisaa-badge">${esc(r.subject)}</span></div>
-   <div class="wisaa-actions-row"><b class="wschool-kpi-val">${arD(r.pct)}٪</b><span class="wisaa-muted">${esc(r.label)}</span></div>
-   <div class="wschool-tamayoz-meter" role="progressbar" aria-valuenow="${r.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(r.grade + ' — ' + r.subject)}"><i style="inline-size:${r.pct}%"></i></div>
+   <div class="wisaa-actions-row"><b class="wschool-kpi-val">—</b><span class="wisaa-muted">لا قياس مرتبط</span></div>
+   <p class="wisaa-muted">تظهر نسبة الإتقان عند ربط نتائج فعلية وحدّ إتقان معلوم.</p>
   </article>`).join('');
 
   const governancePanel = `<section class="wisaa-card">
@@ -907,56 +960,56 @@ export function renderWisaaSchoolPage() {
   return layout('/wisaa/school', 'القيادة المدرسية والحوكمة', `
 ${pageHead('shield', 'teal', 'لوحة القيادة المدرسية · «نافس» و«تميز»', 'متابعة جاهزية «نافس» حسب الصف والمادة، إغلاق الخطط العلاجية (Δ)، تصدير حزمة شواهد التقويم الذاتي «تميز» بصيغة Word، وإدارة عضويات المدرسة والترحيل الفصلي.', [['/wisaa/home', 'الرئيسية'], ['/wisaa/tools', 'أدوات المعلم'], [null, 'القيادة المدرسية']], '/wisaa/tools')}
 <div class="wisaa-actions-row">
- <span id="school-cockpit-mode-badge" class="wisaa-badge wisaa-badge--teal">خط أساس استرشادي للعرض التنفيذي — اختر مساحة مدرستك لعرض الأرقام الحية</span>
+ <span id="school-cockpit-mode-badge" class="wisaa-badge wisaa-badge--teal">لا بيانات مدرسة محمّلة — اختر مساحة مدرستك لعرض السجل المتاح</span>
 </div>
-<section class="wschool-kpi-grid" id="school-kpi-grid" aria-label="مؤشرات القيادة المدرسية">
+<section class="wschool-kpi-grid" id="school-kpi-grid" data-source-state="empty" aria-label="مؤشرات القيادة المدرسية">
  <article class="wschool-kpi-card">
-  <span class="wschool-kpi-label">جاهزية «نافس» · المعلمون النشطون</span>
-  <strong class="wschool-kpi-val" id="school-kpi-teachers">١٢ معلمًا</strong>
-  <span class="wschool-kpi-delta" id="school-kpi-teachers-sub">نموذج استرشادي · ١٨ اختبارًا محفوظًا</span>
+  <span class="wschool-kpi-label">الأعضاء ذوو عضوية نشطة</span>
+  <strong class="wschool-kpi-val" id="school-kpi-teachers">—</strong>
+  <span class="wschool-kpi-delta" id="school-kpi-teachers-sub">لم يُحمّل سجل نشاط المدرسة</span>
  </article>
  <article class="wschool-kpi-card">
-  <span class="wschool-kpi-label">إغلاق الخطط العلاجية (الأثر Δ)</span>
-  <strong class="wschool-kpi-val" id="school-kpi-delta">+١٤.٢ نقطة</strong>
-  <span class="wschool-kpi-delta" id="school-kpi-delta-sub">متوسط تحسن القياس البعدي المستقل</span>
+  <span class="wschool-kpi-label">فرق القياس القبلي والبعدي</span>
+  <strong class="wschool-kpi-val" id="school-kpi-delta">—</strong>
+  <span class="wschool-kpi-delta" id="school-kpi-delta-sub">يتطلب قياسين مرتبطين وقابلين للمقارنة؛ لا يُستنتج من عدد الاختبارات</span>
  </article>
  <article class="wschool-kpi-card">
   <span class="wschool-kpi-label">التقارير والشواهد المعتمدة</span>
-  <strong class="wschool-kpi-val" id="school-kpi-reports">٩ تقارير</strong>
-  <span class="wschool-kpi-delta" id="school-kpi-reports-sub">لقطات معتمدة داخليًا · ٢٤ شاهدًا</span>
+  <strong class="wschool-kpi-val" id="school-kpi-reports">—</strong>
+  <span class="wschool-kpi-delta" id="school-kpi-reports-sub">لم يُحمّل سجل التقارير المعتمدة داخليًا</span>
  </article>
  <article class="wschool-kpi-card">
   <span class="wschool-kpi-label">اكتمال حزمة «تميز» المؤسسية</span>
-  <strong class="wschool-kpi-val" id="school-kpi-tamayoz">٨٢٪</strong>
-  <span class="wschool-kpi-delta" id="school-kpi-tamayoz-sub">٤ مجالات تقويم ذاتي جاهزة للتصدير</span>
+  <strong class="wschool-kpi-val" id="school-kpi-tamayoz">—</strong>
+  <span class="wschool-kpi-delta" id="school-kpi-tamayoz-sub">يُحسب من متطلبات الحزمة المتحققة، وليس درجة جودة المدرسة</span>
  </article>
 </section>
 <section class="wisaa-card" aria-label="خريطة إتقان نافس حسب الصف والمادة">
  <div class="wisaa-card-head">
   <div class="wisaa-actions-row">${ico('chart', 'soft-emerald', 'sm')}<h2>خريطة جاهزية «نافس» حسب الصف والمادة</h2></div>
-  <span id="school-heat-badge" class="wisaa-badge wisaa-badge--teal">الصفوف ٣ · ٦ · ٩ (خط أساس استرشادي)</span>
+  <span id="school-heat-badge" class="wisaa-badge wisaa-badge--teal">لا نسب إتقان قبل ربط نتائج</span>
  </div>
- <p class="wisaa-muted">رؤية تنفيذية سريعة لمستويات الإتقان في الرياضيات والقراءة والعلوم لتوجيه فرق الدعم العلاجي قبل الاختبارات الوطنية.</p>
- <div class="wschool-heat-grid" id="school-heat-grid">${heatHtml}</div>
+ <p class="wisaa-muted">كل خلية تحتاج نتائج فعلية للصف والمادة مع عدد الحاضرين وحدّ الإتقان. وجود نماذج أو اختبارات محفوظة وحده لا يقيس مستوى الطلاب.</p>
+ <div class="wschool-heat-grid" id="school-heat-grid" data-source-state="empty">${heatHtml}</div>
 </section>
 <section class="wschool-tamayoz-card wisaa-mt" id="school-tamayoz-card" aria-label="تصدير حزمة شواهد تميز">
  <div class="wisaa-card-head">
   <div class="wisaa-actions-row">${ico('award', 'soft-amber', 'sm')}<h2>مُصدّر حزمة شواهد التقويم الذاتي «تميز» (Word .docx)</h2></div>
-  <span id="school-tamayoz-pct-pill" class="wisaa-badge wisaa-badge--emerald">جاهزية الحزمة: ٨٢٪</span>
+  <span id="school-tamayoz-pct-pill" class="wisaa-badge wisaa-badge--emerald">الحزمة لم تُقيّم بعد</span>
  </div>
  <p class="wisaa-muted">أنشئ بضغطة واحدة ملف Word عربيًا منسّقًا يجمع مؤشرات مجالات التقويم الذاتي الأربعة (نواتج التعلّم، التعليم والتعلّم، القيادة المدرسية، الشواهد) وسجل التقارير المعتمدة لمدرستك — خالٍ تمامًا من البيانات الشخصية للطلاب.</p>
- <div class="wschool-tamayoz-meter" role="progressbar" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100" aria-label="نسبة اكتمال شواهد تميز"><i id="school-tamayoz-bar" style="inline-size:82%"></i></div>
+ <div class="wschool-tamayoz-meter" id="school-tamayoz-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuetext="لم تُحمّل بيانات الحزمة" aria-label="نسبة تحقق متطلبات حزمة الشواهد"><i id="school-tamayoz-bar" style="inline-size:0%"></i></div>
  <div id="school-tamayoz-domains" class="wisaa-chips-row">
-  <span class="wsnap-chip wsnap-chip--ok">نواتج التعلّم و«نافس»</span>
-  <span class="wsnap-chip wsnap-chip--ok">التعليم والخطط العلاجية (Δ)</span>
-  <span class="wsnap-chip wsnap-chip--mid">القيادة والحوكمة</span>
-  <span class="wsnap-chip wsnap-chip--ok">سجل التقارير والشواهد</span>
+  <span class="wsnap-chip">نواتج التعلّم: بانتظار البيانات</span>
+  <span class="wsnap-chip">الخطط العلاجية: بانتظار البيانات</span>
+  <span class="wsnap-chip">القيادة والحوكمة: بانتظار البيانات</span>
+  <span class="wsnap-chip">التقارير والشواهد: بانتظار البيانات</span>
  </div>
  <div class="wisaa-actions-row">
-  <button type="button" id="school-tamayoz-export-btn" class="wisaa-btn wisaa-btn-primary">تصدير حزمة شواهد «تميز» (Word .docx)</button>
+  <button type="button" id="school-tamayoz-export-btn" class="wisaa-btn wisaa-btn-primary" disabled aria-describedby="school-tamayoz-msg">تصدير حزمة شواهد «تميز» (Word .docx)</button>
   <a href="/wisaa/reports" class="wisaa-btn wisaa-btn-secondary">اعتماد تقارير المعلمين</a>
  </div>
- <div id="school-tamayoz-msg" aria-live="polite"></div>
+ <div id="school-tamayoz-msg" aria-live="polite">اختر نطاق مدرسة وسجّل الدخول لتحميل الحزمة قبل تصديرها.</div>
 </section>
 <div class="wisaa-mt">
 ${renderTabs('school', 'الحوكمة والترحيل الفصلي', [
@@ -969,29 +1022,35 @@ ${renderTabs('school', 'الحوكمة والترحيل الفصلي', [
   });
 }
 
-export function renderWisaaAdminPage() {
-  return layout('/wisaa/admin', 'إدارة المنصة والتحكيم', `
-${pageHead('shield', 'amber', 'عمليات المنصة وبوابة التحكيم العلمي', 'لوحة مشرف المنصة لمتابعة مؤشرات التشغيل الخالية من البيانات الشخصية، مراجعة مشاركات المكتبة المجتمعية، وبوابة التحكيم البشري للأسئلة.', [['/wisaa/home', 'الرئيسية'], ['/wisaa/tools', 'أدوات المعلم'], [null, 'إدارة المنصة']], '/wisaa/tools')}
-<div class="wisaa-split-2">
- <section class="wisaa-card">
-  ${cardHead('shield', 'amber', 'مؤشرات التشغيل ومراجعة المجتمع')}
-  <p class="wisaa-muted">يتطلب عرض هذه البيانات صلاحية مشرف المنصة المسجّل في إعدادات البيئة. لا تُعرض أي بيانات طلاب شخصية في لوحة الإدارة.</p>
-  <div class="wisaa-actions-row">
-   <button type="button" id="admin-overview-btn" class="wisaa-btn wisaa-btn-primary">تحديث نظرة التشغيل</button>
-   <button type="button" id="admin-mod-btn" class="wisaa-btn wisaa-btn-secondary">قائمة مراجعة المكتبة</button>
-  </div>
-  <div id="admin-overview-out" class="wisaa-preview-box wisaa-mt" aria-live="polite"></div>
- </section>
- <section class="wisaa-card">
-  ${cardHead('award', 'teal', 'التحكيم العلمي والصوت البشري')}
-  <div class="wisaa-stack">
-   <a href="/wisaa/review" class="wisaa-list-card">${ico('shield', 'soft-teal', 'sm')}<div><strong>بوابة التحكيم البشري للأسئلة</strong><small>مراجعة واعتماد بنود البنك بتوقيع بشري وسجل تدقيق قابل للتصدير.</small></div></a>
-   <a href="/wisaa/language-lab" class="wisaa-list-card">${ico('sound', 'soft-sky', 'sm')}<div><strong>استوديو التسجيل البشري لمختبر الكلمات</strong><small>تسجيل وتصدير المقاطع الصوتية البشرية لمسار STEP ومختبر اللغة.</small></div></a>
-   <a href="/wisaa/school" class="wisaa-list-card">${ico('layers', 'soft-indigo', 'sm')}<div><strong>القيادة المدرسية والحوكمة</strong><small>دورة المدارس والترحيل الفصلي واعتماد التقارير.</small></div></a>
-  </div>
- </section>
+export function renderWisaaAdminPage({authorized = false, signedIn = false, ownerConfigured = true, actorName = ''} = {}) {
+  if (!authorized) {
+    const msg = !ownerConfigured
+      ? 'لم يُضبط بريد مالك المنصة في إعدادات البيئة؛ لوحة الإدارة مغلقة افتراضيًا لحماية النظام.'
+      : signedIn
+        ? 'لوحة إدارة المنصة محصورة بمالك المنصة المعتمد فقط. يمكنك متابعة عملك من مساحة المعلم.'
+        : 'سجّل الدخول بحساب مالك المنصة لفتح لوحة الإدارة الذكية.';
+    return layout('/wisaa/admin', 'إدارة المنصة — دخول مقيّد', `
+<section class="wisaa-card" role="region" aria-labelledby="wadm-gate-h">
+ ${cardHead('shield', 'amber', 'بوابة مالك المنصة')}
+ <h1 id="wadm-gate-h">الوصول محصور بمالك المنصة</h1>
+ <p class="wisaa-muted">${esc(msg)}</p>
+ <div class="wisaa-actions-row wisaa-mt">
+  <a href="/wisaa/login?next=%2Fwisaa%2Fadmin" class="wisaa-btn wisaa-btn-primary">الدخول بحساب المالك</a>
+  <a href="/wisaa/home" class="wisaa-btn wisaa-btn-secondary">العودة إلى الرئيسية</a>
+ </div>
+</section>`, {
+      page: 'admin-denied',
+      description: 'بوابة إدارة منصة وِساع — وصول محصور بمالك المنصة المعتمد فقط.',
+    });
+  }
+  return layout('/wisaa/admin', 'لوحة الإدارة الذكية — وِساع', `
+<div id="wisaa-admin-root" class="wadm-app" data-owner-name="${esc(actorName)}">
+ <div class="wadm-boot"><p class="wisaa-muted">جارٍ تحميل لوحة الإدارة الذكية والتحليلات التشغيلية…</p></div>
 </div>`, {
     page: 'admin',
-    description: 'لوحة إدارة عمليات منصة وِساع وبوابة التحكيم العلمي: مؤشرات تشغيل خالية من البيانات الشخصية ومراجعة مشاركات المكتبة المجتمعية.',
+    styles: ['/assets/wisaa-visuals/wisaa-charts.css', '/assets/wisaa-visuals/wisaa-admin.css'],
+    scripts: ['/assets/wisaa-visuals/wisaa-charts.js', '/assets/wisaa-visuals/wisaa-admin.js'],
+    description: 'لوحة الإدارة الذكية لمنصة وِساع: تحليلات تشغيلية خالية من بيانات الطلاب، إدارة المستخدمين والمدارس والمحتوى ومفاتيح الميزات وحقوق الأرشيف وسجل التدقيق.',
   });
 }
+

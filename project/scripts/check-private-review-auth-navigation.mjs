@@ -71,6 +71,9 @@ function fixture(path = '/classroom?grade=g9&subject=science#new') {
       if (state.logoutGate) await state.logoutGate.promise;
       return Response.json({ok: state.logoutStatus === 200}, {status: state.logoutStatus});
     }
+    if (input === '/api/wisaa/me' && state.expired) return new Response('Private review only', {status: 401});
+    if (input === '/api/wisaa/learn/notebook') return Response.json({error:'learner_session_required'}, {status:401});
+    if (input === '/api/classroom/profile' && state.profileGate) await state.profileGate.promise;
     return Response.json({ok: true}, {headers: {'X-Nafs-Review-Scope': scope}});
   };
   vm.runInContext(nativeClient.privateReviewClient, vm.createContext(context), {filename: 'served-private-review-client.js'});
@@ -87,6 +90,45 @@ async function check(name, run) {
   try {await run(); checks.push({name, passed: true});}
   catch (error) {checks.push({name, passed: false, error: String(error.message || error)});}
 }
+
+await check('Unscoped 401 masks the page, suppresses pending old responses and keeps the owner draft', async () => {
+  const f = fixture('/wisaa/create');
+  f.sessionStorage.setItem('draft','only-A');
+  f.state.profileGate = deferred();
+  const old = f.context.fetch('/api/classroom/profile').then(()=>false,()=>true);
+  f.state.contextStatus = 401;
+  f.state.expired = true;
+  await f.context.fetch('/api/wisaa/me').catch(()=>{});
+  f.state.profileGate.resolve();
+  assert.equal(await old, true, 'stale profile returned after private sign-in expired');
+  assert.equal(f.context.NafsReviewContext.isCurrent(),false);
+  assert.ok(f.lock());
+  const n=f.requests.length;
+  await assert.rejects(f.context.fetch('/api/classroom/profile',{method:'PUT'}));
+  assert.equal(f.requests.length,n);
+  assert.equal(f.sessionStorage.getItem('draft'),'only-A');
+  f.state.contextStatus=200; f.state.expired=false; await f.focus();
+  assert.equal(f.context.NafsReviewContext.isCurrent(),true);
+  assert.equal(f.sessionStorage.getItem('draft'),'only-A');
+});
+
+await check('Revoked learner session does not sign out a verified teacher', async () => {
+  const f=fixture('/wisaa/create');
+  const res=await f.context.fetch('/api/wisaa/learn/notebook');
+  assert.equal(res.status,401);
+  assert.equal(f.context.NafsReviewContext.isCurrent(),true);
+  assert.ok(!f.lock());
+});
+
+await check('Private auth change during an unscoped failure cannot unlock the previous workspace', async () => {
+  const f=fixture('/wisaa/create');
+  f.state.contextScope='b'.repeat(32);
+  f.state.expired=true;
+  await f.context.fetch('/api/wisaa/me').catch(()=>{});
+  assert.equal(f.state.reloads,1);
+  assert.equal(f.context.NafsReviewContext.isCurrent(),false);
+  assert.ok(f.lock());
+});
 
 await check('Expired identity offers a real top-level sign-in link preserving path, query and fragment', async () => {
   const f = fixture(); f.state.contextStatus = 401; f.sessionStorage.setItem('draft', 'retained'); await f.focus();

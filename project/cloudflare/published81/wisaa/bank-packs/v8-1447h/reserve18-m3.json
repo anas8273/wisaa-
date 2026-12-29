@@ -1,0 +1,1605 @@
+{
+  "schema": "wisaa.reserve.v18.1",
+  "gradeId": "m3",
+  "edition": "1447",
+  "examType": "final",
+  "source": "original_supplement",
+  "humanExpertVerified": false,
+  "isOfficialExam": false,
+  "needsHumanSmeSignoff": true,
+  "difficultyCalibration": "editorial_estimate_only",
+  "items": [
+    {
+      "id": "ws-extra18-m3-critical-s1-01",
+      "subject": "critical",
+      "semester": 1,
+      "anchor": "ws-m3-critical-final-s1-a-q6",
+      "lessonAr": "الاستدلال الاستنباطي",
+      "q": "كلّ متسابق مسجّل يحمل بطاقة، وعادل لا يحمل بطاقة. ما النتيجة التي تلزم عن المقدمتين؟",
+      "o": [
+        "كل حامل للبطاقة متسابق",
+        "عادل مسجّل لكنه تأخر",
+        "عادل ليس متسابقًا مسجّلًا",
+        "لا يوجد متسابق مسجّل"
+      ],
+      "c": 2,
+      "e": "بما أن حمل البطاقة لازم للمسجّل، فإن انتفاء اللازم ينفي تسجيل عادل.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-critical-s1-u2-l2",
+      "unitId": "wsu-v8-m3-critical-s1-u2"
+    },
+    {
+      "id": "ws-extra18-m3-critical-s2-01",
+      "subject": "critical",
+      "semester": 2,
+      "anchor": "ws-m3-critical-final-s2-a-q3",
+      "lessonAr": "مغالطة رجل القش والمصادرة على المطلوب",
+      "q": "دعا طالب إلى تقليل الواجبات يوم الاختبار، فردّ آخر بأن إلغاء الدراسة يضرّ الجميع. ما الخطأ وكيف يُصحّح؟",
+      "o": [
+        "احتكم إلى الأغلبية، فيحصي الأصوات",
+        "ناقش الاقتراح بدقة ولا يحتاج تصحيحًا",
+        "شوّه الاقتراح، فيناقش التقليل نفسه",
+        "ذكر السبب، فيتجاهل النتائج"
+      ],
+      "c": 2,
+      "e": "استبدل بالتقليل إلغاء الدراسة، فهاجم موقفًا مختلفًا. هذه مغالطة رجل القش.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-critical-s2-u1-l3",
+      "unitId": "wsu-v8-m3-critical-s2-u1"
+    },
+    {
+      "id": "ws-extra18-m3-digital-s1-01",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-m3-digital-final-s1-a-q1",
+      "lessonAr": "القوائم والصفوف",
+      "q": "تحتوي قائمة على ٤ و٧ و٢ بالترتيب. حُذف العنصر ذو الفهرس صفر، ثم أُضيف إلى النهاية مجموع ما بقي. ما القائمة النهائية؟",
+      "o": [
+        "٤ ثم ٧ ثم ١١",
+        "٧ ثم ٢ ثم ٩",
+        "٧ ثم ٢ ثم ١٣",
+        "٤ ثم ٢ ثم ٦"
+      ],
+      "c": 1,
+      "e": "الفهرس صفر للعدد ٤، وبعد حذفه يبقى ٧ و٢ ومجموعهما ٩.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-digital-s1-u1-l1",
+      "unitId": "wsu-v8-m3-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-m3-digital-s2-01",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-m3-digital-final-s2-a-q2",
+      "lessonAr": "المفتاح الأساسي والأجنبي والعلاقات",
+      "q": "يسجّل جدول واحد صفًّا لكل اشتراك لطالب في نادٍ. يمكن للطالب دخول أكثر من نادٍ ولا يتكرر الاشتراك نفسه. ما المفتاح الأنسب؟",
+      "o": [
+        "رقم الطالب فقط",
+        "رقم الطالب ورقم النادي معًا",
+        "اسم الطالب فقط",
+        "رقم النادي فقط"
+      ],
+      "c": 1,
+      "e": "كلّ رقم منفرد يتكرر، أما الزوج فيميّز الاشتراك وفق الشروط.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-digital-s2-u1-l2",
+      "unitId": "wsu-v8-m3-digital-s2-u1"
+    },
+    {
+      "id": "ws-extra18-m3-english-s1-01",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-m3-english-final-s1-a-q2",
+      "lessonAr": "Passive Voice in Present Past and Future Simple",
+      "q": "A committee has selected three designs. Which passive version preserves both tense and number?",
+      "o": [
+        "A committee has been selected by three designs.",
+        "Three designs were selected by a committee.",
+        "Three designs have been selected by a committee.",
+        "Three designs has been selected by a committee."
+      ],
+      "c": 2,
+      "e": "The object becomes a plural subject. Present perfect passive requires have been selected.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-english-s1-u2-l1",
+      "unitId": "wsu-v8-m3-english-s1-u2"
+    },
+    {
+      "id": "ws-extra18-m3-english-s1-02",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-m3-english-final-s1-a-q3",
+      "lessonAr": "Relative Clauses",
+      "q": "Combine “The writer won a prize” and “Her novel was translated” using a possessive relative pronoun.",
+      "o": [
+        "The writer who novel was translated won a prize.",
+        "The writer whom novel was translated won a prize.",
+        "The writer whose novel was translated won a prize.",
+        "The writer which novel was translated won a prize."
+      ],
+      "c": 2,
+      "e": "Whose links the writer to her novel and introduces the relative clause.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-english-s1-u2-l2",
+      "unitId": "wsu-v8-m3-english-s1-u2"
+    },
+    {
+      "id": "ws-extra18-m3-english-s2-01",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-m3-english-final-s2-a-q1",
+      "lessonAr": "القاعدة الشرطية الثانية",
+      "q": "Which word completes this second conditional? “If I were taller, I _____ reach that shelf.”",
+      "o": [
+        "have",
+        "were",
+        "am",
+        "would"
+      ],
+      "c": 3,
+      "e": "Use would and the base verb in the result of this imaginary present situation.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-m3-english-s2-u1-l1",
+      "unitId": "wsu-v8-m3-english-s2-u1"
+    },
+    {
+      "id": "ws-extra18-m3-islamic-s1-01",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-m3-islamic-final-s1-a-q2",
+      "lessonAr": "الاحتجاج بالقدر على المعاصي",
+      "q": "تهاون طالب في واجبه ثم احتجّ بالقدر. أيّ موقف يجمع الإيمان بالقدر وتصحيح التقصير؟",
+      "o": [
+        "ينسب تقصيره لزملائه",
+        "يرفض المراجعة لأن النتيجة مقدرة",
+        "يقرّ بتقصيره ويتداركه مع إيمانه بالقدر",
+        "ينفي القدر ليثبت مسؤوليته"
+      ],
+      "c": 2,
+      "e": "الإيمان بالقدر لا يلغي مسؤولية الإنسان عن اختياره، فعليه إصلاح تقصيره.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-islamic-s1-u1-l2",
+      "unitId": "wsu-v8-m3-islamic-s1-u1"
+    },
+    {
+      "id": "ws-extra18-m3-islamic-s2-01",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-m3-islamic-final-s2-a-q5",
+      "lessonAr": "المسؤولية الاجتماعية",
+      "q": "أراد الطلاب مساعدة أسر محتاجة مع صون كرامتها. أيّ خطة تجمع النفع وحفظ الخصوصية؟",
+      "o": [
+        "اشتراط تصوير المستفيدين",
+        "التنسيق مع جهة موثوقة دون إعلان الأسماء",
+        "تداول عناوينهم بين الجميع",
+        "نشر أسماء الأسر قبل المساعدة"
+      ],
+      "c": 1,
+      "e": "تنظيم العون عبر جهة موثوقة يسهم في إيصال المساعدة وصون خصوصية المستفيد.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-islamic-s2-u4-l1",
+      "unitId": "wsu-v8-m3-islamic-s2-u4"
+    },
+    {
+      "id": "ws-extra18-m3-reading-s1-01",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-m3-reading-final-s1-a-q3",
+      "lessonAr": "اسم المفعول",
+      "q": "في عبارة «كاتب الرسالة معروف، والنص مكتوب بوضوح»، أيّ زوج يمثّل اسم الفاعل ثم اسم المفعول من جذر واحد؟",
+      "o": [
+        "معروف ومكتوب",
+        "مكتوب وكاتب",
+        "كاتب ومكتوب",
+        "كاتب ومعروف"
+      ],
+      "c": 2,
+      "e": "كاتب لمن قام بالكتابة ومكتوب لما وقع عليه الفعل، وكلاهما من كتب.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-reading-s1-u3-l1",
+      "unitId": "wsu-v8-m3-reading-s1-u3"
+    },
+    {
+      "id": "ws-extra18-m3-reading-s2-01",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-m3-reading-final-s2-a-q5",
+      "lessonAr": "الاستثناء",
+      "q": "في «عاد المسافرون إلا مسافرًا»، ما نوع الاستثناء وإعراب المستثنى؟",
+      "o": [
+        "تام منفي والمستثنى مرفوع",
+        "تام مثبت والمستثنى منصوب",
+        "ناقص منفي والمستثنى منصوب",
+        "تام مثبت والمستثنى مجرور"
+      ],
+      "c": 1,
+      "e": "المستثنى منه مذكور والجملة مثبتة، فيجب نصب ما بعد إلا هنا.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-reading-s2-u3-l1",
+      "unitId": "wsu-v8-m3-reading-s2-u3"
+    },
+    {
+      "id": "ws-extra18-m3-science-s1-01",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-m3-science-final-s1-a-q5",
+      "lessonAr": "الجدول الدوري",
+      "q": "يقع عنصران في المجموعة نفسها، وثالث في دورة أحدهما لكن في مجموعة مختلفة. أيّ مقارنة أقوى لتوقّع التشابه الكيميائي بين عناصر ممثلة؟",
+      "o": [
+        "الأول والثالث لتساوي الكتلة",
+        "الثاني والثالث لتجاور الاسمين",
+        "الأول والثاني لتشابه إلكترونات التكافؤ",
+        "الثلاثة لأنهم في جدول واحد"
+      ],
+      "c": 2,
+      "e": "عناصر المجموعة الرئيسية نفسها تتشابه غالبًا في عدد إلكترونات التكافؤ وخواصها.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-science-s1-u3-l2",
+      "unitId": "wsu-v8-m3-science-s1-u3"
+    },
+    {
+      "id": "ws-extra18-m3-science-s2-01",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-m3-science-final-s2-a-q2",
+      "lessonAr": "قوانين نيوتن للحركة",
+      "q": "دفعت قوة محصلة مقدارها ١٢ نيوتن عربة كتلتها ٣ كجم. ما القوة اللازمة لمضاعفة التسارع إذا صارت الكتلة ٦ كجم؟",
+      "o": [
+        "٢٤ نيوتن",
+        "٩٦ نيوتن",
+        "١٢ نيوتن",
+        "٤٨ نيوتن"
+      ],
+      "c": 3,
+      "e": "التسارع أولًا ١٢ ÷ ٣ = ٤. المطلوب ٨، والقوة الجديدة ٦ × ٨ = ٤٨.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-science-s2-u1-l2",
+      "unitId": "wsu-v8-m3-science-s2-u1"
+    },
+    {
+      "id": "ws-extra18-m3-science-s2-02",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-m3-science-final-s2-a-q4",
+      "lessonAr": "التيار الكهربائي والجهد والمقاومة وقانون أوم",
+      "q": "يمر تيار شدته ٢ أمبير في مقاومة فرق الجهد بين طرفيها ١٢ فولت. عند ثبات المقاومة وخفض فرق الجهد إلى ٣ فولت، ما التيار؟",
+      "o": [
+        "٠٫٥ أمبير",
+        "٦ أمبير",
+        "١ أمبير",
+        "٨ أمبير"
+      ],
+      "c": 0,
+      "e": "المقاومة ١٢ ÷ ٢ = ٦ أوم. التيار الجديد ٣ ÷ ٦ = ٠٫٥ أمبير.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-science-s2-u2-l1",
+      "unitId": "wsu-v8-m3-science-s2-u2"
+    },
+    {
+      "id": "ws-extra18-m3-social-s1-01",
+      "subject": "social",
+      "semester": 1,
+      "anchor": "ws-m3-social-final-s1-a-q4",
+      "lessonAr": "توزيع السكان",
+      "q": "منطقتان عدد السكان في كل منهما ٦٠ ألفًا. مساحة الأولى ألف كم² والثانية ثلاثة آلاف كم². ما نسبة كثافة الأولى إلى الثانية؟",
+      "o": [
+        "واحد إلى ثلاثة",
+        "ثلاثة إلى واحد",
+        "واحد إلى واحد",
+        "تسعة إلى واحد"
+      ],
+      "c": 1,
+      "e": "الكثافتان ٦٠ و٢٠ نسمة لكل كيلومتر مربع. الأولى ثلاثة أمثال الثانية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-social-s1-u2-l1",
+      "unitId": "wsu-v8-m3-social-s1-u2"
+    },
+    {
+      "id": "ws-extra18-m3-social-s2-01",
+      "subject": "social",
+      "semester": 2,
+      "anchor": "ws-m3-social-final-s2-a-q8",
+      "lessonAr": "الخرائط الطبوغرافية",
+      "q": "تظهر خطوط الارتفاع المتساوية على خريطة متقاربة شرق قمة ومتباعدة غربها، بفاصل رأسي ثابت. من أين يكون الصعود أقل انحدارًا؟",
+      "o": [
+        "من الشرق لتقارب الخطوط",
+        "من الجهتين بالانحدار نفسه",
+        "من الشرق لأن ارتفاع القمة ثابت",
+        "من الغرب لتباعد الخطوط"
+      ],
+      "c": 3,
+      "e": "تباعد خطوط الكنتور يعني أن تغير الارتفاع نفسه يحدث على مسافة أفقية أطول.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-social-s2-u9-l1",
+      "unitId": "wsu-v8-m3-social-s2-u9"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-01",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q10",
+      "lessonAr": "الدرس ٥-٣: حل نظام من معادلتين خطيتين بالحذف",
+      "q": "بيعت ١٢ تذكرة من فئتين. سعر الأولى ٨ ريالات والثانية ٥ ريالات. بلغ المجموع ٧٨ ريالًا. كم تذكرة من كل فئة؟",
+      "o": [
+        "٤ من الأولى و٨ من الثانية",
+        "٥ من الأولى و٧ من الثانية",
+        "٦ من كل فئة",
+        "٨ من الأولى و٤ من الثانية"
+      ],
+      "c": 2,
+      "e": "لو كانت كلها من الفئة الثانية لبلغت ٦٠ ريالًا. الفرق ١٨، وكل تذكرة من الأولى تضيف ٣ ريالات، فتوجد ٦ من كل فئة.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-01",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q10",
+      "lessonAr": "الدرس ١٠-٤: التباديل والتوافيق",
+      "q": "لدى فريق ستة طلاب. كم يزيد عدد طرق اختيار قائد ونائب مختلفين على عدد طرق اختيار عضوين دون تحديد دور؟",
+      "o": [
+        "١٢",
+        "١٥",
+        "٢٤",
+        "٣٠"
+      ],
+      "c": 1,
+      "e": "يوجد ٦ × ٥ = ٣٠ ترتيبًا للدورين، و١٥ زوجًا عند إهمال الترتيب، فالفرق ١٥.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-m3-social-s1-02",
+      "subject": "social",
+      "semester": 1,
+      "anchor": "ws-m3-social-final-s1-a-q3",
+      "lessonAr": "المناخ",
+      "q": "تتقارب مدينتان في دائرة العرض، إحداهما عند سطح البحر والأخرى على قمة جبل مرتفع. ما العامل المباشر الذي يُتوقع أن يخفض حرارة المدينة الجبلية؟",
+      "o": [
+        "ازدياد عدد سكانها",
+        "ارتفاعها عن سطح البحر",
+        "اختلاف أسماء المدينتين",
+        "اتساع الطرق فيها"
+      ],
+      "c": 1,
+      "e": "تنخفض الحرارة عمومًا مع ازدياد الارتفاع في الطبقة السفلى من الغلاف الجوي.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-m3-social-s1-u1-l3",
+      "unitId": "wsu-v8-m3-social-s1-u1"
+    },
+    {
+      "id": "ws-extra18-m3-critical-s1-02",
+      "subject": "critical",
+      "semester": 1,
+      "anchor": "ws-m3-critical-final-s1-a-q3",
+      "lessonAr": "الحقيقة والرأي",
+      "q": "ما الوصف المناسب لجملة «هذه أجمل قصة في المكتبة»؟",
+      "o": [
+        "حقيقة عددية",
+        "قاعدة رياضية",
+        "تعريف علمي",
+        "رأي شخصي"
+      ],
+      "c": 3,
+      "e": "الجمال هنا تقدير شخصي يختلف من قارئ إلى آخر.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-m3-critical-s1-u1-l3",
+      "unitId": "wsu-v8-m3-critical-s1-u1"
+    },
+    {
+      "id": "ws-extra18-m3-critical-s2-02",
+      "subject": "critical",
+      "semester": 2,
+      "anchor": "ws-m3-critical-final-s2-a-q1",
+      "lessonAr": "المغالطات المنطقية: صور وأنواع",
+      "q": "قال شخص «إذا أمطرت ابتلت الأرض. الأرض مبتلة إذًا أمطرت». أيّ موقف ينقض استنتاجه مع بقاء الشرط صحيحًا؟",
+      "o": [
+        "كان الجو جافًا والأرض جافة",
+        "رُشَّت الأرض بالماء في يوم جاف",
+        "أمطرت والسماء ملبدة بالغيوم",
+        "هطل المطر وابتلت الأرض"
+      ],
+      "c": 1,
+      "e": "قد يتحقق البلل بسبب آخر غير المطر، فلا يصح استنتاج تحقق المقدمة من تحقق النتيجة وحدها.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-critical-s2-u1-l1",
+      "unitId": "wsu-v8-m3-critical-s2-u1"
+    },
+    {
+      "id": "ws-extra18-m3-reading-s1-02",
+      "subject": "reading",
+      "semester": 1,
+      "anchor": "ws-m3-reading-final-s1-a-q1",
+      "lessonAr": "اسم الفاعل",
+      "q": "أيّ زوج يضم اسم فاعل من الفعل الثلاثي «كتب» ثم اسم فاعل من غير الثلاثي «استخرج»؟",
+      "o": [
+        "كتابة ومُستخرَج",
+        "كاتب واستخراج",
+        "مكتوب واستخراج",
+        "كاتب ومُستخرِج"
+      ],
+      "c": 3,
+      "e": "يصاغ الأول على وزن فاعل، والثاني من المضارع مع إبدال حرف المضارعة ميمًا مضمومة وكسر ما قبل الآخر.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-reading-s1-u1-l1",
+      "unitId": "wsu-v8-m3-reading-s1-u1"
+    },
+    {
+      "id": "ws-extra18-m3-islamic-s1-02",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-m3-islamic-final-s1-a-q7",
+      "lessonAr": "حفظ اللسان",
+      "q": "ذكر طالب عيبًا حقيقيًا في زميل غائب يكره ذكره، ثم اختلق عيبًا آخر. ما وصف الفعلين بالترتيب؟",
+      "o": [
+        "نصيحة ثم صدق",
+        "غيبة ثم بهتان",
+        "بهتان ثم غيبة",
+        "كلاهما مباح لغياب الزميل"
+      ],
+      "c": 1,
+      "e": "ذكر ما يكره الغائب مما فيه غيبة، ونسبة ما ليس فيه إليه بهتان.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-islamic-s1-u6-l1",
+      "unitId": "wsu-v8-m3-islamic-s1-u6"
+    },
+    {
+      "id": "ws-extra18-m3-islamic-s1-03",
+      "subject": "islamic",
+      "semester": 1,
+      "anchor": "ws-m3-islamic-final-s1-a-q1",
+      "lessonAr": "الإيمان بالقدر",
+      "q": "قال طالب إن الإيمان بالقدر يعني أن الإنسان لا يختار ولا يُحاسب على فعله الاختياري. ما التصحيح الذي يجمع الإيمان بالقدر والمسؤولية؟",
+      "o": [
+        "لا خيار للإنسان في أي فعل",
+        "اختيار الإنسان خارج مشيئة الله",
+        "لا أثر للنية أو العمل في المسؤولية",
+        "للإنسان اختيار تحت مشيئة الله ويُحاسب على فعله الاختياري"
+      ],
+      "c": 3,
+      "e": "يثبت الإيمان بالقدر مشيئة الله، ولا يبطل اختيار العبد ومسؤوليته عما يفعله بإرادته.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-islamic-s1-u1-l1",
+      "unitId": "wsu-v8-m3-islamic-s1-u1"
+    },
+    {
+      "id": "ws-extra18-m3-islamic-s2-02",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-m3-islamic-final-s2-a-q6",
+      "lessonAr": "كفارة اليمين",
+      "q": "سأل شخص عن كفارة يمين منعقدة حنث فيها وهو قادر على الإطعام. أيّ قول يصحّح فكرة أنه يستطيع البدء بالصيام مع قدرته على الإطعام؟",
+      "o": [
+        "يبدأ بصيام يوم واحد في كل الأحوال",
+        "الصيام ثلاثة أيام عند العجز عن الخيارات الأولى ومنها إطعام عشرة مساكين",
+        "يسقط عنه التكفير بمجرد القدرة على الإطعام",
+        "يُطعم شخصًا واحدًا وجبة واحدة فقط"
+      ],
+      "c": 1,
+      "e": "الصيام في كفارة اليمين عند عدم القدرة على الإطعام أو الكسوة أو تحرير رقبة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-islamic-s2-u5-l1",
+      "unitId": "wsu-v8-m3-islamic-s2-u5"
+    },
+    {
+      "id": "ws-extra18-m3-islamic-s2-03",
+      "subject": "islamic",
+      "semester": 2,
+      "anchor": "ws-m3-islamic-final-s2-a-q3",
+      "lessonAr": "الأمن الفكري",
+      "q": "انتشرت مقولة مقتطعة من سياقها تدعو إلى تكفير المخالفين، ونسبها ناشرها إلى عالم. ما المسار الأجدر للتحقق؟",
+      "o": [
+        "تعليق الحكم والرجوع إلى السياق الكامل وسؤال أهل العلم الموثوقين",
+        "اعتماد عدد المشاهدات دليلًا على صحتها",
+        "نشرها أولًا ثم البحث في نسبتها",
+        "قبولها لكثرة تداولها"
+      ],
+      "c": 0,
+      "e": "صحة النسبة وفهم السياق يحتاجان إلى تحقق ومعرفة، ولا تثبتهما شهرة المنشور.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-islamic-s2-u2-l1",
+      "unitId": "wsu-v8-m3-islamic-s2-u2"
+    },
+    {
+      "id": "ws-extra18-m3-english-s1-03",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-m3-english-final-s1-a-q7",
+      "lessonAr": "Past Perfect Simple",
+      "q": "I reached the platform at 7:10. The train departed at 7:05. Which sentence uses the past perfect for the earlier event?",
+      "o": [
+        "I had reached the platform before the train left.",
+        "I reached the platform before the train departed.",
+        "The train had left before I reached the platform.",
+        "The train left after I had boarded it."
+      ],
+      "c": 2,
+      "e": "The departure came first. Had left marks the earlier of the two past events.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-english-s1-u1-l2",
+      "unitId": "wsu-v8-m3-english-s1-u1"
+    },
+    {
+      "id": "ws-extra18-m3-english-s1-04",
+      "subject": "english",
+      "semester": 1,
+      "anchor": "ws-m3-english-final-s1-a-q5",
+      "lessonAr": "Gerunds vs Infinitives",
+      "q": "We stopped walking because we wanted to drink water. Which sentence uses the correct verb patterns and keeps that meaning?",
+      "o": [
+        "We stopped to drink walking water.",
+        "We stopped drinking water to walk.",
+        "We stopped walking to drink water.",
+        "We stopped to walk after drinking water."
+      ],
+      "c": 2,
+      "e": "Stopping an ongoing activity takes a gerund. The infinitive to drink gives the purpose of the pause.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-english-s1-u3-l2",
+      "unitId": "wsu-v8-m3-english-s1-u3"
+    },
+    {
+      "id": "ws-extra18-m3-reading-s2-02",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-m3-reading-final-s2-a-q2",
+      "lessonAr": "اسم التفضيل",
+      "q": "أيّ جملة تستعمل اسم تفضيل للموازنة بين مدرستين في المساحة؟",
+      "o": [
+        "مدرستنا واسعة جدًا",
+        "اتسعت ساحة المدرسة",
+        "مدرستنا أوسع من مدرستهم",
+        "تتّسع المدرسة لطلابها"
+      ],
+      "c": 2,
+      "e": "أوسع على وزن أفعل، وقد استُعمل للمقارنة باستخدام من.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-m3-reading-s2-u1-l2",
+      "unitId": "wsu-v8-m3-reading-s2-u1"
+    },
+    {
+      "id": "ws-extra18-m3-reading-s2-03",
+      "subject": "reading",
+      "semester": 2,
+      "anchor": "ws-m3-reading-final-s2-a-q8",
+      "lessonAr": "التلخيص الكتابي",
+      "q": "«أطلقت المدرسة حملة لجمع الورق المستعمل، فجمع الطلاب مئة كيلوغرام في أسبوع». أيّ تلخيص يحفظ الفكرة والنتيجة دون إضافة رأي؟",
+      "o": [
+        "اشترى الطلاب مئة كتاب للمدرسة",
+        "حملة المدرسة أجمل حملة في المدينة",
+        "جمع الطلاب مئة كيلوغرام من الورق في أسبوع ضمن حملة المدرسة",
+        "استغرقت الحملة سنة كاملة"
+      ],
+      "c": 2,
+      "e": "يحفظ التلخيص النشاط والكمية والزمن دون تغييرها أو إضافة حكم شخصي.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-m3-reading-s2-u3-l2",
+      "unitId": "wsu-v8-m3-reading-s2-u3"
+    },
+    {
+      "id": "ws-extra18-m3-science-s2-03",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-m3-science-final-s2-a-q1",
+      "lessonAr": "الحركة والسرعة",
+      "q": "قطعت سيارة ٦٠ كم في ساعة، وتوقفت نصف ساعة ثم قطعت ٣٠ كم في نصف ساعة. ما متوسط سرعتها محسوبًا على زمن الرحلة كاملًا؟",
+      "o": [
+        "٩٠ كم/س",
+        "٤٥ كم/س",
+        "٦٠ كم/س",
+        "٣٠ كم/س"
+      ],
+      "c": 1,
+      "e": "المسافة ٩٠ كم والزمن الكلي ساعتان مع التوقف، فالمتوسط ٤٥ كم في الساعة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-science-s2-u1-l1",
+      "unitId": "wsu-v8-m3-science-s2-u1"
+    },
+    {
+      "id": "ws-extra18-m3-science-s2-04",
+      "subject": "science",
+      "semester": 2,
+      "anchor": "ws-m3-science-final-s2-a-q3",
+      "lessonAr": "الشغل والطاقة",
+      "q": "رفع عامل صندوقًا وزنه ٨٠ نيوتن مترين رأسيًا ثم حمله أفقيًا ٥ أمتار على ارتفاع ثابت. ما الشغل الكلي للقوة الرأسية التي يبذلها العامل إذا ساوت الوزن؟",
+      "o": [
+        "١٦٠ جولًا",
+        "٤٠٠ جول",
+        "٨٠ جولًا",
+        "٥٦٠ جولًا"
+      ],
+      "c": 0,
+      "e": "القوة تبذل ٨٠ × ٢ جول في الرفع، ولا تبذل شغلًا في النقل الأفقي لتعامدها مع الإزاحة.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-science-s2-u1-l3",
+      "unitId": "wsu-v8-m3-science-s2-u1"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-02",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q4",
+      "lessonAr": "الدرس ٢-٢: الدوال",
+      "q": "في الدالة التي تضيف اثنين إلى المدخل، ما المخرج عندما يكون المدخل صفرًا؟",
+      "o": [
+        "٠",
+        "١",
+        "٢",
+        "٤"
+      ],
+      "c": 2,
+      "e": "نضيف اثنين إلى الصفر فنحصل على اثنين.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-03",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q5",
+      "lessonAr": "الدرس ٢-٥: معدل التغير والميل",
+      "q": "ما ميل أي مستقيم أفقي؟",
+      "o": [
+        "صفر",
+        "غير معرّف",
+        "سالب واحد",
+        "واحد"
+      ],
+      "c": 0,
+      "e": "لا يتغير الإحداثي الصادي على المستقيم الأفقي، فتكون نسبة التغير الرأسي إلى الأفقي صفرًا.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-04",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q3",
+      "lessonAr": "الدرس ١-٥: حل المعادلات التي تتضمن القيمة المطلقة",
+      "q": "أيّ الأعداد التالية لا يمكن أن يساوي القيمة المطلقة لعدد حقيقي؟",
+      "o": [
+        "اثنان",
+        "واحد",
+        "صفر",
+        "سالب أربعة"
+      ],
+      "c": 3,
+      "e": "القيمة المطلقة مسافة عن الصفر، فلا تكون سالبة.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-05",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q1",
+      "lessonAr": "الدرس ١-٣: حل المعادلات المتعددة الخطوات",
+      "q": "دفعت أسرة ٣٦ ريالًا لدخول معرض، منها ٦ ريالات ثابتة والباقي ثمن ثلاث تذاكر متساوية. ما ثمن التذكرة؟",
+      "o": [
+        "١٠ ريالات",
+        "٣٠ ريالًا",
+        "١٢ ريالًا",
+        "١٤ ريالًا"
+      ],
+      "c": 0,
+      "e": "بعد طرح الستة نقسم الثلاثين الباقية على ثلاثة.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-06",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q2",
+      "lessonAr": "الدرس ١-٤: حل المعادلات التي تحتوي متغيرًا في طرفيها",
+      "q": "عند أيّ قيمة للمتغيّر س يتحقق التساوي ٢س + ٣ = س + ١١ ؟",
+      "o": [
+        "٤",
+        "٧",
+        "٨",
+        "١٤"
+      ],
+      "c": 2,
+      "e": "بطرح العدد من الطرفين يبقى العدد مضافًا إليه ثلاثة مساويًا لأحد عشر.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-07",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q6",
+      "lessonAr": "الدرس ٣-٢: كتابة المعادلات بصيغة الميل والمقطع",
+      "q": "مستقيم ميله ٢ ويمر بالنقطة التي إحداثياها ٣ و٧ بالترتيب. عند أيّ قيمة للصاد يقطع المحور الصادي؟",
+      "o": [
+        "١",
+        "٤",
+        "٥",
+        "١٣"
+      ],
+      "c": 0,
+      "e": "نحسب الجزء المقطوع بطرح حاصل ضرب الميل في السين من الصاد، أي ٧ − ٦.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-08",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q9",
+      "lessonAr": "الدرس ٤-٤: حل المتباينات المركبة",
+      "q": "كم عدد الأعداد الصحيحة الأكبر من سالب اثنين والأصغر من ثلاثة أو المساوية لها؟",
+      "o": [
+        "٣",
+        "٤",
+        "٥",
+        "٦"
+      ],
+      "c": 2,
+      "e": "الأعداد هي سالب واحد، صفر، واحد، اثنان وثلاثة.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-09",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q7",
+      "lessonAr": "الدرس ٣-٤: المستقيمات المتوازية والمستقيمات المتعامدة",
+      "q": "ميل مستقيم سالب ثلاثة. ما ميل مستقيم عمودي عليه؟",
+      "o": [
+        "ثلاثة سالبة",
+        "ثلاثة موجبة",
+        "ثلث سالب",
+        "ثلث موجب"
+      ],
+      "c": 3,
+      "e": "ميل العمودي هو السالب المقلوب، وحاصل ضرب الميلين يساوي سالب واحد.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-10",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q8",
+      "lessonAr": "الدرس ٤-٣: حل المتباينات المتعددة الخطوات",
+      "q": "تحتفظ مكتبة مدرسية بمبلغ ٤٠ ريالًا للطوارئ وتريد شراء دفاتر بسعر ٧ ريالات للواحد من ميزانية قدرها ١٥٠ ريالًا. ما أكبر عدد يمكن شراؤه، وكم يبقى من الميزانية كاملة؟",
+      "o": [
+        "١٥ دفترًا ويتبقى ٥ ريالات",
+        "١٥ دفترًا ويتبقى ٤٥ ريالًا",
+        "١٤ دفترًا ويتبقى ٥٢ ريالًا",
+        "١٦ دفترًا ويتبقى ٣٨ ريالًا"
+      ],
+      "c": 1,
+      "e": "الحد الأعلى للصرف ١١٠ ريالات فيشتري ١٥ دفترًا بثمن ١٠٥، ويبقى من الميزانية ٤٥.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-02",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q2",
+      "lessonAr": "الدرس ٦-٣: كثيرات الحدود",
+      "q": "ما اسم كثيرة الحدود المكوّنة من حدين غير متشابهين؟",
+      "o": [
+        "وحيدة الحد",
+        "ثنائية الحد",
+        "ثلاثية الحدود",
+        "ثابتة حتمًا"
+      ],
+      "c": 1,
+      "e": "يسمّى التعبير ذو الحدين بعد التبسيط ثنائية الحد.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-03",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q8",
+      "lessonAr": "الدرس ٩-١: تبسيط العبارات الجذرية",
+      "q": "ما الجذر التربيعي الرئيس للعدد ٨١؟",
+      "o": [
+        "٩",
+        "٤٠٫٥",
+        "سالب تسعة",
+        "١٨"
+      ],
+      "c": 0,
+      "e": "تسعة عدد غير سالب ومربعه ٨١.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-04",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q9",
+      "lessonAr": "الدرس ٩-٤: نظرية فيثاغورس",
+      "q": "في مثلث قائم الزاوية، ماذا نسمّي الضلع المقابل للزاوية القائمة؟",
+      "o": [
+        "الوتر",
+        "نصف القطر",
+        "القطر",
+        "الارتفاع دائمًا"
+      ],
+      "c": 0,
+      "e": "يقابل الوتر الزاوية القائمة وهو أطول أضلاع المثلث القائم.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-05",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q1",
+      "lessonAr": "الدرس ٦-١: ضرب وحيدات الحد",
+      "q": "مساحة مستطيل طوله ثلاثة أمثال س وعرضه مثلا س تكتب على أي صورة مبسطة؟",
+      "o": [
+        "٥س",
+        "٦س²",
+        "٥س²",
+        "٦س"
+      ],
+      "c": 1,
+      "e": "نضرب ٣ في ٢ ونضرب س في نفسها لأن المساحة حاصل ضرب البعدين.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-06",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q3",
+      "lessonAr": "الدرس ٦-٧: حالات خاصة من ضرب كثيرات الحدود",
+      "q": "عند نشر مربع الفرق بين س و٤، ما معامل الحد الخطي؟",
+      "o": [
+        "ثمانية",
+        "سالب أربعة",
+        "ستة عشر",
+        "سالب ثمانية"
+      ],
+      "c": 3,
+      "e": "الحد الخطي يساوي سالب مثلي حاصل ضرب س في ٤.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-07",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q4",
+      "lessonAr": "الدرس ٧-٣: المعادلات التربيعية س² + ب س + ج = 0",
+      "q": "عددان موجبان مجموعهما ٩ وحاصل ضربهما ٢٠. ما هذان العددان؟",
+      "o": [
+        "٤ و٥",
+        "٢ و١٠",
+        "٣ و٦",
+        "١ و٨"
+      ],
+      "c": 0,
+      "e": "العددان ٤ و٥ يحققان الشرطين، وهما جذرا المعادلة س² − ٩س + ٢٠ = ٠.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-08",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q5",
+      "lessonAr": "الدرس ٧-٥: المعادلات التربيعية: الفرق بين مربعين",
+      "q": "كم حلًا حقيقيًا للمعادلة التي تساوي بين مربع س والعدد ٤٩، وما الحلول؟",
+      "o": [
+        "حل واحد، سبعة",
+        "حلّان، سبعة وسالب سبعة",
+        "حل واحد، سالب سبعة",
+        "لا يوجد حل حقيقي"
+      ],
+      "c": 1,
+      "e": "فرق المربعين يُحلّل إلى عاملين ينعدمان عند سبعة وسالب سبعة.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-09",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q6",
+      "lessonAr": "الدرس ٨-١: تمثيل الدوال التربيعية بيانيًا",
+      "q": "لدالة تربيعية جذران عند س تساوي ٢ وعند س تساوي ٨. ما قيمة س على محور تماثلها؟",
+      "o": [
+        "٣",
+        "٥",
+        "٦",
+        "١٠"
+      ],
+      "c": 1,
+      "e": "يمر محور التماثل بمنتصف المسافة الأفقية بين الجذرين، ومتوسطهما خمسة.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-10",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q9",
+      "lessonAr": "الدرس ٩-٤: نظرية فيثاغورس",
+      "q": "قطر شاشة مستطيلة ٢٥ بوصة وارتفاعها ١٥ بوصة. إذا زاد عرضها ٥ بوصات وبقي ارتفاعها ثابتًا، فما مساحتها الجديدة؟",
+      "o": [
+        "٣٠٠ بوصة مربعة",
+        "٢٥٠ بوصة مربعة",
+        "٤٥٠ بوصة مربعة",
+        "٣٧٥ بوصة مربعة"
+      ],
+      "c": 3,
+      "e": "بفيثاغورس مربع العرض الأصلي ٦٢٥ − ٢٢٥ = ٤٠٠، أي العرض ٢٠. يصبح العرض ٢٥ والمساحة ٢٥ × ١٥.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-m3-digital-s1-02",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-m3-digital-final-s1-a-q2",
+      "lessonAr": "القواميس",
+      "q": "لديّ بيانات أطابق فيها كل رمز كتاب فريد بعنوانه. ما بنية البيانات الأنسب للوصول إلى العنوان بالرمز مباشرة؟",
+      "o": [
+        "سلسلة نصية للعناوين فقط",
+        "عدد عشري",
+        "قاموس مفاتيحه رموز الكتب",
+        "قيمة منطقية واحدة"
+      ],
+      "c": 2,
+      "e": "القاموس يربط كل مفتاح بقيمة يمكن استرجاعها به.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-m3-digital-s1-u1-l2",
+      "unitId": "wsu-v8-m3-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-m3-digital-s1-03",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-m3-digital-final-s1-a-q3",
+      "lessonAr": "الدوال",
+      "q": "تحتاج دالة إلى تسليم قيمة الحساب لجزء آخر من البرنامج ليواصل استخدام النتيجة. أيّ سلوك يحقق ذلك؟",
+      "o": [
+        "إرجاع القيمة من الدالة",
+        "حذف المتغير قبل الحساب",
+        "استدعاء الدالة بلا نهاية",
+        "طباعة النتيجة فقط"
+      ],
+      "c": 0,
+      "e": "تنتقل القيمة المُعادة إلى موضع استدعاء الدالة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-m3-digital-s1-u1-l3",
+      "unitId": "wsu-v8-m3-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-m3-digital-s1-04",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-m3-digital-final-s1-a-q4",
+      "lessonAr": "نطاق المتغيرات",
+      "q": "عرّفت متغيرًا محليًا داخل دالة في بايثون. أين يمكن استعمال اسمه مباشرة إذا لم يُعرّف في أي نطاق آخر؟",
+      "o": [
+        "في كل برنامج مفتوح",
+        "في أي دالة مستقلة بلا تمرير",
+        "داخل الدالة التي عرّفته",
+        "في ملف مستقل دون استيراد"
+      ],
+      "c": 2,
+      "e": "يبقى المتغير المحلي ضمن نطاق دالته.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-m3-digital-s1-u1-l4",
+      "unitId": "wsu-v8-m3-digital-s1-u1"
+    },
+    {
+      "id": "ws-extra18-m3-digital-s1-05",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-m3-digital-final-s1-a-q6",
+      "lessonAr": "بنية مستند HTML5",
+      "q": "أين أضع فقرة أريد للزائر رؤيتها داخل المحتوى الظاهر لصفحة ويب؟",
+      "o": [
+        "في عنوان التبويب",
+        "في جسم الصفحة",
+        "داخل تعليق برمجي",
+        "داخل تعريف الترميز"
+      ],
+      "c": 1,
+      "e": "جسم الصفحة يحوي العناصر المعروضة مثل الفقرات.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-m3-digital-s1-u2-l1",
+      "unitId": "wsu-v8-m3-digital-s1-u2"
+    },
+    {
+      "id": "ws-extra18-m3-digital-s1-06",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-m3-digital-final-s1-a-q7",
+      "lessonAr": "النماذج في HTML",
+      "q": "في نموذج إلكتروني يمكن اختيار أكثر من هواية في الوقت نفسه. ما أداة الإدخال المناسبة؟",
+      "o": [
+        "مربعات اختيار مستقلة",
+        "أزرار اختيار لمجموعة واحدة",
+        "حقل كلمة مرور",
+        "زر إرسال فقط"
+      ],
+      "c": 0,
+      "e": "تتيح المربعات تحديد عدة بدائل في وقت واحد.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-m3-digital-s1-u2-l2",
+      "unitId": "wsu-v8-m3-digital-s1-u2"
+    },
+    {
+      "id": "ws-extra18-m3-digital-s1-07",
+      "subject": "digital",
+      "semester": 1,
+      "anchor": "ws-m3-digital-final-s1-a-q9",
+      "lessonAr": "نموذج الصندوق Box Model",
+      "q": "عرض محتوى عنصر ٢٠٠ بكسل، والحشو في كل جانب ٦ بكسلات والحدّ ٢ بكسل والهامش ٤ بكسلات. كم عرض العنصر شاملًا الحشو والحدود ومستبعدًا الهوامش؟",
+      "o": [
+        "٢٠٨ بكسل",
+        "٢١٦ بكسل",
+        "٢١٢ بكسل",
+        "٢٢٤ بكسل"
+      ],
+      "c": 1,
+      "e": "نضيف إلى المحتوى ٦ و٢ من الجانبين، أي ١٦ بكسلًا، ولا نضيف الهوامش.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-digital-s1-u2-l4",
+      "unitId": "wsu-v8-m3-digital-s1-u2"
+    },
+    {
+      "id": "ws-extra18-m3-digital-s2-02",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-m3-digital-final-s2-a-q1",
+      "lessonAr": "مفهوم قواعد البيانات",
+      "q": "في جدول يمثل كل صف طالبًا، أين تُحفظ أسماء الطلاب بالنسبة إلى بنية الجدول؟",
+      "o": [
+        "الصف الأول وحده",
+        "اسم قاعدة البيانات نفسها",
+        "عمود مخصص للاسم",
+        "رقم الجدول"
+      ],
+      "c": 2,
+      "e": "يمثل العمود صفة واحدة مشتركة لسجلات متعددة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-m3-digital-s2-u1-l1",
+      "unitId": "wsu-v8-m3-digital-s2-u1"
+    },
+    {
+      "id": "ws-extra18-m3-digital-s2-03",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-m3-digital-final-s2-a-q3",
+      "lessonAr": "الاستعلامات في قواعد البيانات",
+      "q": "أريد عرض مواعيد الكتب المستعارة التي لم تعد إلى المكتبة بعد دون حذف بقية السجلات. ما الأداة المناسبة؟",
+      "o": [
+        "تغيير عنوان الجدول",
+        "استعلام بشرط عدم الإرجاع",
+        "حذف السجلات المعادة",
+        "حذف حقل التاريخ"
+      ],
+      "c": 1,
+      "e": "يعرض الاستعلام الصفوف المطابقة للشرط مع إبقاء الجدول محفوظًا.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-m3-digital-s2-u1-l3",
+      "unitId": "wsu-v8-m3-digital-s2-u1"
+    },
+    {
+      "id": "ws-extra18-m3-digital-s2-04",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-m3-digital-final-s2-a-q9",
+      "lessonAr": "أخلاقيات البيانات والخصوصية",
+      "q": "يحتاج فريق بحث مدرسي إلى عدد المشاركين في كل صف فقط. ما الذي يتوافق مع تقليل البيانات؟",
+      "o": [
+        "إرسال أسماء المشاركين وهواتفهم",
+        "نشر صور الاستمارات الكاملة",
+        "مشاركة أعداد إجمالية لكل صف",
+        "جمع عناوين منازلهم"
+      ],
+      "c": 2,
+      "e": "تكفي المجاميع للغرض دون عرض بيانات تعريف الأفراد.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-m3-digital-s2-u3-l2",
+      "unitId": "wsu-v8-m3-digital-s2-u3"
+    },
+    {
+      "id": "ws-extra18-m3-digital-s2-05",
+      "subject": "digital",
+      "semester": 2,
+      "anchor": "ws-m3-digital-final-s2-a-q8",
+      "lessonAr": "تطبيقات إنترنت الأشياء والحوسبة السحابية",
+      "q": "يعرض تطبيق منزلي قراءة الرطوبة مباشرة من حساس متصل. ارتفعت الرطوبة لكن الشاشة تعرض القيمة نفسها ووقت القياس بالأمس. ما الاستنتاج الأنسب قبل الاعتماد عليها؟",
+      "o": [
+        "القيمة قديمة ويجب التحقق من تحديث الحساس والاتصال",
+        "ثبات الشاشة يثبت ثبات الرطوبة اليوم",
+        "زمن العينة غير مهم في القياسات اللحظية",
+        "يكفي تغيير وحدة القياس لتحديثها"
+      ],
+      "c": 0,
+      "e": "تاريخ الأمس يبيّن أن القراءة المعروضة ليست دليلًا على الحالة الحالية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-digital-s2-u3-l1",
+      "unitId": "wsu-v8-m3-digital-s2-u3"
+    },
+    {
+      "id": "ws-extra18-m3-english-s2-02",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-m3-english-final-s2-a-q7",
+      "lessonAr": "أدوات الربط للتناقض",
+      "q": "Which word introduces a contrast?",
+      "o": [
+        "Although",
+        "Therefore",
+        "Furthermore",
+        "Because"
+      ],
+      "c": 0,
+      "e": "Although introduces an idea that contrasts with another.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-m3-english-s2-u4-l2",
+      "unitId": "wsu-v8-m3-english-s2-u4"
+    },
+    {
+      "id": "ws-extra18-m3-english-s2-03",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-m3-english-final-s2-a-q9",
+      "lessonAr": "مفردات البيئة والعولمة",
+      "q": "What does “recycle” mean?",
+      "o": [
+        "Buy only new materials",
+        "Throw all waste into a river",
+        "Use more fuel",
+        "Process used materials to make new products"
+      ],
+      "c": 3,
+      "e": "Recycling turns discarded materials into resources for new products.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-m3-english-s2-u3-l1",
+      "unitId": "wsu-v8-m3-english-s2-u3"
+    },
+    {
+      "id": "ws-extra18-m3-english-s2-04",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-m3-english-final-s2-a-q6",
+      "lessonAr": "صيغة المسبب (Have/Get)",
+      "q": "Complete the causative pattern. “I had my bike _____ by a mechanic.”",
+      "o": [
+        "repair",
+        "repairing",
+        "repairs",
+        "repaired"
+      ],
+      "c": 3,
+      "e": "Use the past participle after the object in this causative pattern.",
+      "difficulty": "easy",
+      "lessonId": "wsl-v8-m3-english-s2-u4-l1",
+      "unitId": "wsu-v8-m3-english-s2-u4"
+    },
+    {
+      "id": "ws-extra18-m3-english-s2-05",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-m3-english-final-s2-a-q2",
+      "lessonAr": "التمني والندم",
+      "q": "I missed the match because I arrived late yesterday. Which sentence expresses regret about that past event?",
+      "o": [
+        "I wish I had arrived earlier.",
+        "I wish I would arrive late tomorrow.",
+        "I wish I were at the stadium now.",
+        "I wish I could attend next week."
+      ],
+      "c": 0,
+      "e": "A past regret uses wish with the past perfect. The other sentences concern the present or future.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-english-s2-u1-l2",
+      "unitId": "wsu-v8-m3-english-s2-u1"
+    },
+    {
+      "id": "ws-extra18-m3-english-s2-06",
+      "subject": "english",
+      "semester": 2,
+      "anchor": "ws-m3-english-final-s2-a-q10",
+      "lessonAr": "القراءة: الاستنتاج والنبرة",
+      "q": "The notice says the hall is closed for painting from Monday through Wednesday. Rehearsals continue in Room 2 on those days. Where should an actor go on Tuesday and why?",
+      "o": [
+        "The hall, because painting ends on Monday",
+        "The hall, because actors are exempt",
+        "Room 2, because rehearsal continues during the closure",
+        "Home, because every rehearsal is canceled"
+      ],
+      "c": 2,
+      "e": "Tuesday lies within the closure period, and Room 2 is the temporary rehearsal venue.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-english-s2-u3-l2",
+      "unitId": "wsu-v8-m3-english-s2-u3"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-11",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q1",
+      "lessonAr": "الدرس ١-٣: حل المعادلات المتعددة الخطوات",
+      "q": "ما العملية العكسية للجمع التي نستعملها لعزل المتغير في معادلة مثل س + ٧ = ٩؟",
+      "o": [
+        "الضرب",
+        "الأسس",
+        "الجذر التربيعي",
+        "الطرح"
+      ],
+      "c": 3,
+      "e": "نطرح العدد المضاف من طرفي المعادلة.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-12",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q6",
+      "lessonAr": "الدرس ٣-٢: كتابة المعادلات بصيغة الميل والمقطع",
+      "q": "في صيغة معادلة المستقيم ص = م س + ب، أيّ رمز يعبّر عن الميل؟",
+      "o": [
+        "ص",
+        "س",
+        "ب",
+        "م"
+      ],
+      "c": 3,
+      "e": "م معامل س وهو ميل المستقيم.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-13",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q9",
+      "lessonAr": "الدرس ٤-٤: حل المتباينات المركبة",
+      "q": "أي عبارة لفظية تدل على أن عمر الطفل لا يقل عن ١٢ سنة؟",
+      "o": [
+        "عمره أقل من ١٢",
+        "عمره ١١ بالضبط",
+        "عمره ١٢ أو أكثر",
+        "عمره ١٢ أو أقل"
+      ],
+      "c": 2,
+      "e": "لا يقل تعني أن القيمة الصغرى المسموح بها هي ١٢.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-14",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q3",
+      "lessonAr": "الدرس ١-٥: حل المعادلات التي تتضمن القيمة المطلقة",
+      "q": "ما المسافة على خط الأعداد بين العدد سالب ٥ والعدد ٢؟",
+      "o": [
+        "٣",
+        "٥",
+        "٧",
+        "١٠"
+      ],
+      "c": 2,
+      "e": "المسافة هي القيمة المطلقة للفرق بين العددين وتساوي سبعة.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-15",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q4",
+      "lessonAr": "الدرس ٢-٢: الدوال",
+      "q": "جدول دالة يربط كل عدد بمربعه ناقص ١. ما المخرج عند إدخال سالب ٣؟",
+      "o": [
+        "١٠",
+        "سالب عشرة",
+        "٨",
+        "سالب ثمانية"
+      ],
+      "c": 2,
+      "e": "مربع السالب ثلاثة هو تسعة وبعد طرح الواحد نحصل على ثمانية.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-16",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q5",
+      "lessonAr": "الدرس ٢-٥: معدل التغير والميل",
+      "q": "زاد منسوب خزان من ١٧ إلى ٢٩ سم خلال أربع دقائق. ما متوسط معدل التغير في الدقيقة؟",
+      "o": [
+        "١٢ سم",
+        "٣ سم",
+        "٤ سم",
+        "٧ سم"
+      ],
+      "c": 1,
+      "e": "نقسم مقدار الزيادة ١٢ سم على الزمن ٤ دقائق.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-17",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q7",
+      "lessonAr": "الدرس ٣-٤: المستقيمات المتوازية والمستقيمات المتعامدة",
+      "q": "يمر مستقيم موازٍ للمستقيم ص = ٥س + ٣ بنقطة الأصل. ما معادلته؟",
+      "o": [
+        "ص = ٣س",
+        "ص = ٥س",
+        "ص = س + ٥",
+        "ص = ٥س + ٣"
+      ],
+      "c": 1,
+      "e": "للمستقيمين الميل نفسه، والمرور بالأصل يعني أن المقطع الصادي صفر.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-18",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q8",
+      "lessonAr": "الدرس ٤-٣: حل المتباينات المتعددة الخطوات",
+      "q": "متى يتحقق الشرط أن ضعف العدد مضافًا إليه ٤ أصغر من ١٠؟",
+      "o": [
+        "العدد أكبر من ٧",
+        "العدد أصغر من ٣",
+        "العدد أكبر من ٣",
+        "العدد أصغر من ٧"
+      ],
+      "c": 1,
+      "e": "نطرح أربعة من الطرفين فيبقى ضعف العدد أصغر من ستة ثم نقسم على اثنين.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-19",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q6",
+      "lessonAr": "الدرس ٣-٢: كتابة المعادلات بصيغة الميل والمقطع",
+      "q": "رسم اشتراك ثابت قدره ١٦ ريالًا، وتزيد الفاتورة ٣ ريالات لكل ساعة. خدمة أخرى بلا اشتراك تكلف ٥ ريالات للساعة. عند أي عدد ساعات تتساوى الفاتورتان وما القيمة؟",
+      "o": [
+        "٤ ساعات و٢٠ ريالًا",
+        "٨ ساعات و٢٤ ريالًا",
+        "٨ ساعات و٤٠ ريالًا",
+        "١٦ ساعة و٤٨ ريالًا"
+      ],
+      "c": 2,
+      "e": "يوفر السعر الأول ريالين في الساعة بعد دفع الاشتراك، فيتساويان بعد ٨ ساعات وحينها التكلفة ٤٠.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-m3-math-s1-20",
+      "subject": "math",
+      "semester": 1,
+      "anchor": "ws-m3-math-final-s1-a-q9",
+      "lessonAr": "الدرس ٤-٤: حل المتباينات المركبة",
+      "q": "اختير عدد صحيح يحقق شرطين. ثلاثة أمثاله أكبر من ١٢، ومثلاه لا يتجاوزان ١٤. ما مجموع القيم الممكنة؟",
+      "o": [
+        "١١",
+        "١٢",
+        "١٨",
+        "٢٢"
+      ],
+      "c": 2,
+      "e": "العدد أكبر من أربعة وأصغر من ثمانية، فتكون القيم ٥ و٦ و٧ ومجموعها ١٨.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-11",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q1",
+      "lessonAr": "الدرس ٦-١: ضرب وحيدات الحد",
+      "q": "ما مجموع الأسس الناتج عند ضرب س³ في س²؟",
+      "o": [
+        "١",
+        "٥",
+        "٦",
+        "٩"
+      ],
+      "c": 1,
+      "e": "عند ضرب قوتين لهما الأساس نفسه نجمع الأسين ثلاثة واثنين.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-12",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q3",
+      "lessonAr": "الدرس ٦-٧: حالات خاصة من ضرب كثيرات الحدود",
+      "q": "عند ضرب مجموع عددين في الفرق بينهما بالترتيب نفسه، أيّ عبارة تصف الناتج؟",
+      "o": [
+        "فرق مربعي العددين",
+        "مجموع مربعي العددين",
+        "مربع مجموع العددين",
+        "ضعف حاصل ضربهما"
+      ],
+      "c": 0,
+      "e": "تُلغى الحدود المتعاكسة فيبقى مربع الأول ناقص مربع الثاني.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-13",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q10",
+      "lessonAr": "الدرس ١٠-٤: التباديل والتوافيق",
+      "q": "عند اختيار فريق من ٣ أفراد، ما طريقة العد التي لا تراعي ترتيب الاختيار؟",
+      "o": [
+        "حساب الميل",
+        "التوافيق",
+        "التباديل",
+        "الجمع المتكرر فقط"
+      ],
+      "c": 1,
+      "e": "تحسب التوافيق المجموعات دون تمييز ترتيبات أفرادها.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-14",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q2",
+      "lessonAr": "الدرس ٦-٣: كثيرات الحدود",
+      "q": "لدى كثيرة حدود ٦س³ وناقص ٢س³ وحدّ ثابت ٧. ما معامل س³ بعد التبسيط؟",
+      "o": [
+        "٣",
+        "٤",
+        "٧",
+        "٨"
+      ],
+      "c": 1,
+      "e": "الحدان متشابهان، فيكون معامل التكعيب ستة ناقص اثنين.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-15",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q4",
+      "lessonAr": "الدرس ٧-٣: المعادلات التربيعية س² + ب س + ج = 0",
+      "q": "لمعادلة تربيعية س² − ٩س + ٨ = ٠ جذر يساوي ١. حدّد الجذر الآخر.",
+      "o": [
+        "سالب واحد",
+        "سالب ثمانية",
+        "٩",
+        "٨"
+      ],
+      "c": 3,
+      "e": "حاصل ضرب الجذرين يساوي ٨ والمعلوم يساوي ١، فالجذر الآخر ٨.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-16",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q6",
+      "lessonAr": "الدرس ٨-١: تمثيل الدوال التربيعية بيانيًا",
+      "q": "في التمثيل البياني للدالة ص = س² + ٦، ما قيمة ص عند رأس المنحنى؟",
+      "o": [
+        "٣",
+        "صفر",
+        "سالب ستة",
+        "٦"
+      ],
+      "c": 3,
+      "e": "أصغر قيمة لمربع س هي صفر، لذلك تقع القمة الدنيا عند ص تساوي ستة.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-17",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q8",
+      "lessonAr": "الدرس ٩-١: تبسيط العبارات الجذرية",
+      "q": "أراد طالب تبسيط جذر ٧٢ بكتابة العدد تحت الجذر على صورة حاصل ضرب مربع كامل في عدد آخر. أيّ اختيار يزيل جميع العوامل المربعة دفعة واحدة؟",
+      "o": [
+        "٩ × ٨",
+        "٤ × ١٨",
+        "٣٦ × ٢",
+        "١ × ٧٢"
+      ],
+      "c": 2,
+      "e": "العامل ٣٦ هو أكبر مربع كامل يقسم ٧٢، والجذر المتبقي جذر اثنين.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-18",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q9",
+      "lessonAr": "الدرس ٩-٤: نظرية فيثاغورس",
+      "q": "يتقدم شخص ٩ أمتار شرقًا ثم ١٢ مترًا شمالًا. ما طول أقصر مسار مستقيم بين نقطة البداية والنهاية؟",
+      "o": [
+        "١٨ مترًا",
+        "١٥ مترًا",
+        "٢١ مترًا",
+        "٣ أمتار"
+      ],
+      "c": 1,
+      "e": "المساران متعامدان، فنحسب الجذر التربيعي لمجموع ٨١ و١٤٤ وهو خمسة عشر.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-19",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q7",
+      "lessonAr": "الدرس ٨-٤: حل المعادلات التربيعية باستعمال القانون العام",
+      "q": "حلّان حقيقيان مختلفان لمعادلة تربيعية أحدهما ٣ والآخر سالب ٢. إذا كان معامل الحد التربيعي ٢ فما قيمة المميز؟",
+      "o": [
+        "٢٥",
+        "٤٩",
+        "٩٦",
+        "١٠٠"
+      ],
+      "c": 3,
+      "e": "نوسع ضعف حاصل ضرب «س ناقص ٣» في «س زائد ٢»، فالمعاملات ٢ وسالب ٢ وسالب ١٢. المميز ٤ زائد ٩٦.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-m3-math-s2-20",
+      "subject": "math",
+      "semester": 2,
+      "anchor": "ws-m3-math-final-s2-a-q10",
+      "lessonAr": "الدرس ١٠-٤: التباديل والتوافيق",
+      "q": "يختار فريق ٣ طلاب من ٧ ثم يعيّن واحدًا من الثلاثة متحدثًا. ما عدد اختيارات المجموعة والمتحدث معًا إذا لم يهم ترتيب العضوين الآخرين؟",
+      "o": [
+        "٣٥",
+        "٧٠",
+        "١٠٥",
+        "٢١٠"
+      ],
+      "c": 2,
+      "e": "لدينا ٣٥ مجموعة من ثلاثة طلاب ولكل منها ثلاثة اختيارات للمتحدث، فيكون العدد ١٠٥.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "ws-extra18-m3-science-s1-02",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-m3-science-final-s1-a-q1",
+      "lessonAr": "أسلوب العلم",
+      "q": "أعاد طالب قياس الزمن خمس مرات في الظروف نفسها. ما الهدف من تكرار القياس؟",
+      "o": [
+        "تغيير الزمن الحقيقي للحدث المقاس",
+        "تقدير التشتت وتقليل أثر الخطأ العشوائي",
+        "تصحيح عيب ثابت في معايرة الساعة",
+        "تحديد القراءة الأولى باعتبارها الأصح دائمًا"
+      ],
+      "c": 1,
+      "e": "يساعد التكرار على تقدير التباين ولا يصلح بالضرورة خطأ معايرة ثابتًا.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-m3-science-s1-u1-l1",
+      "unitId": "wsu-v8-m3-science-s1-u1"
+    },
+    {
+      "id": "ws-extra18-m3-science-s1-03",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-m3-science-final-s1-a-q3",
+      "lessonAr": "البراكين",
+      "q": "ماذا تسمى الصخور المنصهرة بعد خروجها من فوهة البركان إلى سطح الأرض؟",
+      "o": [
+        "اللابة",
+        "الغلاف الجوي",
+        "النواة",
+        "الترسبات النهرية"
+      ],
+      "c": 0,
+      "e": "تسمى الصهارة بعد خروجها إلى السطح لابة.",
+      "difficulty": "medium",
+      "lessonId": "wsl-v8-m3-science-s1-u2-l2",
+      "unitId": "wsu-v8-m3-science-s1-u2"
+    },
+    {
+      "id": "ws-extra18-m3-science-s1-04",
+      "subject": "science",
+      "semester": 1,
+      "anchor": "ws-m3-science-final-s1-a-q6",
+      "lessonAr": "الروابط الكيميائية",
+      "q": "فقدت ذرة إلكترونًا واكتسبته أخرى. ما نوع الشحنتين الناتجتين بالترتيب، وما نوع الرابطة المتوقعة من تجاذبهما؟",
+      "o": [
+        "موجبتان ورابطة أيونية",
+        "متعادلتان ورابطة فلزية",
+        "سالبة ثم موجبة ورابطة تساهمية",
+        "موجبة ثم سالبة ورابطة أيونية"
+      ],
+      "c": 3,
+      "e": "فقد الإلكترون يترك شحنة موجبة واكتسابه يولد سالبة، وتجاذب الأيونين يمثل رابطة أيونية.",
+      "difficulty": "hard",
+      "lessonId": "wsl-v8-m3-science-s1-u3-l3",
+      "unitId": "wsu-v8-m3-science-s1-u3"
+    }
+  ]
+}

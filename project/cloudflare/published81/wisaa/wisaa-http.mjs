@@ -28,8 +28,91 @@ export function jsonRes(body, status = 200, headers = {}) {
   });
 }
 
-export function errorRes(error) {
-  if (error instanceof WisaaError) return jsonRes({error: error.code, messageAr: error.messageAr, ...error.extra}, error.status);
+const SAFE_DIAG_KEYS = new Set(['error','code','stage','traceId','status','severity','retryable','at','provider','operationId','httpStatus','redacted']);
+const SENSITIVE_KEY_RE = /name|email|phone|mobile|token|secret|pass|cookie|auth|bearer|key|url|href|stem|answer|text|prompt|content|body|student|teacher|owner|school|user|sub|national|ssn|session/i;
+const RECENT_FAULTS = [];
+
+export function newTraceId(prefix = 'trc') {
+  const b = crypto.getRandomValues(new Uint8Array(8));
+  return prefix + '_' + [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
+export function redactFaultText(input, maxLen = 180) {
+  let s = String(input ?? '');
+  s = s.replace(/\b(?:Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{6,}/gi, '[REDACTED_AUTH]')
+    .replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}(?:\.[A-Za-z0-9_-]*)?\b/g, '[REDACTED_JWT]')
+    .replace(/(?:__Host-|__Secure-)?[A-Za-z0-9_.-]*(?:session|token|auth|csrf|teacher)[A-Za-z0-9_.-]*=[^;\s"'<>]+/gi, '[REDACTED_COOKIE]')
+    .replace(/([?&](?:token|key|secret|sig|signature|auth|code|session|password|access_token)=)[^&\s"'<>]+/gi, '$1[REDACTED]')
+    .replace(/https?:\/\/[^\s"'<>]+/gi, '[REDACTED_URL]')
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[REDACTED_EMAIL]')
+    .replace(/\b(?:\+?966|05)[0-9]{7,10}\b/g, '[REDACTED_PHONE]')
+    .replace(/\b[12][0-9]{9}\b/g, '[REDACTED_ID]')
+    .replace(/\b[A-Fa-f0-9]{24,}\b/g, '[REDACTED_HEX]');
+  return s.length > maxLen ? s.slice(0, maxLen) : s;
+}
+
+export function redactFaultData(value, depth = 0) {
+  if (value == null || typeof value === 'boolean' || typeof value === 'number') return value;
+  if (typeof value === 'string') return redactFaultText(value);
+  if (depth >= 3) return '[REDACTED_DEPTH]';
+  if (Array.isArray(value)) return value.slice(0, 12).map(v => redactFaultData(v, depth + 1));
+  if (typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (SAFE_DIAG_KEYS.has(k)) out[k] = typeof v === 'string' ? redactFaultText(v, 96) : v;
+      else if (SENSITIVE_KEY_RE.test(k)) out[k] = '[REDACTED]';
+      else out[k] = redactFaultData(v, depth + 1);
+    }
+    return out;
+  }
+  return '[REDACTED]';
+}
+
+export function createFaultAlert({stage = 'api_runtime', code = 'internal_error', status = 500, traceId = '', messageAr = '', retryable = false, detail = null, now = Date.now()} = {}) {
+  const id = /^[a-z0-9_-]{8,48}$/i.test(String(traceId || '')) ? String(traceId) : newTraceId('trc');
+  const cleanStage = /^[a-z0-9_.-]{2,48}$/i.test(String(stage || '')) ? String(stage) : 'api_runtime';
+  const cleanCode = /^[a-z0-9_.-]{2,64}$/i.test(String(code || '')) ? String(code) : 'internal_error';
+  const st = Number(status) || 500;
+  const alert = {
+    traceId: id,
+    stage: cleanStage,
+    code: cleanCode,
+    status: st,
+    severity: st >= 500 ? 'critical' : 'warning',
+    retryable: Boolean(retryable),
+    at: Number(now) || Date.now(),
+    redacted: true,
+    messageAr: messageAr ? redactFaultText(messageAr, 200) : 'تعذّر إكمال المرحلة المطلوبة؛ احتفظ بمعرّف التتبع للمراجعة.',
+    ...(detail && typeof detail === 'object' ? {meta: redactFaultData(detail)} : {}),
+  };
+  RECENT_FAULTS.push(alert);
+  if (RECENT_FAULTS.length > 50) RECENT_FAULTS.shift();
+  return alert;
+}
+
+export function listRecentFaultAlerts() { return RECENT_FAULTS.map(a => ({...a})); }
+export function clearRecentFaultAlerts() { RECENT_FAULTS.length = 0; }
+
+function inferFaultStage(code, status, explicit = '') {
+  if (explicit) return explicit;
+  const c = String(code || '').toLowerCase();
+  if (/^(?:ocr|png|omr)_/.test(c)) return 'ocr_reader';
+  if (/^(?:forms|relay|runner|cloud_quiz)_/.test(c)) return 'forms_provider';
+  if (/^(?:docx|zip|xlsx|export|render)_/.test(c)) return 'export_docx';
+  if (c === 'storage_unavailable') return 'storage';
+  return status >= 500 ? 'api_runtime' : '';
+}
+
+export function errorRes(error, opts = {}) {
+  const traceId = error?.extra?.traceId || error?.traceId || opts?.traceId || newTraceId('trc');
+  const reply = (body, status, code, msg, extraHeaders = null) => {
+    const stage = inferFaultStage(code, status, error?.extra?.stage || error?.stage || opts?.stage || '');
+    const recordAlert = Boolean(stage && (status >= 500 || /^(?:ocr_reader|forms_provider|export_docx|grading|storage)$/.test(stage)));
+    if (recordAlert) createFaultAlert({stage, code, status, traceId, messageAr: msg, retryable: status === 429 || status === 503 || status === 504, detail: opts?.detail || null});
+    const hdrs = extraHeaders instanceof Headers ? Object.fromEntries(extraHeaders.entries()) : (extraHeaders && typeof extraHeaders === 'object' ? extraHeaders : {});
+    return jsonRes({...body, traceId, ...(stage ? {stage} : {})}, status, {...hdrs, 'X-Wisaa-Trace-Id': traceId});
+  };
+  if (error instanceof WisaaError) return reply({error: error.code, messageAr: error.messageAr, ...error.extra}, error.status, error.code, error.messageAr, error.headers);
   if (error instanceof ClassroomRequestError) {
     const messages = {
       login_required: 'سجّل الدخول بحساب المعلم لاستخدام هذه الأداة.',
@@ -39,14 +122,16 @@ export function errorRes(error) {
       json_required: 'صيغة الطلب يجب أن تكون JSON.',
       invalid_json: 'تعذر قراءة الطلب.',
     };
-    return jsonRes({error: error.code, messageAr: messages[error.code] || ''}, error.status);
+    const msg = messages[error.code] || '';
+    return reply({error: error.code, messageAr: msg}, error.status, error.code, msg);
   }
   if (error?.name === 'XlsxError' || error?.name === 'ZipError' || error?.code === 'docx_limit_exceeded') {
     const status = /too_large|bomb|limit_exceeded/.test(error.code || '') ? 413 : 422;
-    return jsonRes({error: error.code || 'invalid_file', messageAr: error.messageAr || error.message || 'تعذر قراءة الملف أو تجاوز حدود الحجم المسموح.'}, status);
+    const msg = error.messageAr || error.message || 'تعذر قراءة الملف أو تجاوز حدود الحجم المسموح.';
+    return reply({error: error.code || 'invalid_file', messageAr: msg}, status, error.code || 'invalid_file', msg);
   }
-  if (typeof error?.code === 'string' && /^(?:png_|omr_)/.test(error.code)) {
-    const status = /too_large/.test(error.code) ? 413 : 422;
+  if (typeof error?.code === 'string' && /^(?:png_|omr_|ocr_)/.test(error.code)) {
+    const status = /too_large/.test(error.code) ? 413 : /unavailable|timeout|failed/.test(error.code) ? 503 : 422;
     const omrMsgs = {
       png_bad_signature: 'صيغة الصورة غير مدعومة؛ يجب إرسال صورة PNG صالحة.',
       png_too_large: 'أبعاد الصورة كبيرة جدًا؛ صغّر الصورة وحاول مجددًا.',
@@ -55,14 +140,17 @@ export function errorRes(error) {
       png_palette_unsupported: 'صور PNG المفهرسة غير مدعومة؛ استخدم صورة رمادية أو ملونة RGB.',
       png_bit_depth_unsupported: 'عمق البت في الصورة غير مدعوم (يلزم 8-bit).',
     };
-    return jsonRes({error: error.code, messageAr: error.messageAr || omrMsgs[error.code] || 'تعذر قراءة صورة الورقة أو إعدادات OMR غير صالحة.'}, status);
+    const msg = error.messageAr || omrMsgs[error.code] || 'تعذر قراءة صورة الورقة أو إعدادات OMR/OCR غير صالحة.';
+    return reply({error: error.code, messageAr: msg}, status, error.code, msg);
   }
   // D1 missing table / binding = storage not available. Never pretend success.
   const text = String(error?.message || error);
   if (/no such table|D1_ERROR|SQLITE|database/i.test(text)) {
-    return jsonRes({error: 'storage_unavailable', messageAr: 'تعذر الوصول إلى قاعدة البيانات؛ لم يُحفظ أي تغيير. أعد المحاولة لاحقًا.'}, 503);
+    const msg = 'تعذر الوصول إلى قاعدة البيانات؛ لم يُحفظ أي تغيير. أعد المحاولة لاحقًا.';
+    return reply({error: 'storage_unavailable', messageAr: msg}, 503, 'storage_unavailable', msg);
   }
-  return jsonRes({error: 'internal_error', messageAr: 'حدث خطأ غير متوقع؛ لم يُعتمد أي تغيير.'}, 500);
+  const msg = 'حدث خطأ غير متوقع؛ لم يُعتمد أي تغيير.';
+  return reply({error: 'internal_error', messageAr: msg}, 500, 'internal_error', msg);
 }
 
 export async function readJson(request, maxBytes = 512 * 1024) {

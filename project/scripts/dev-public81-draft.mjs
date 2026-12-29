@@ -8,10 +8,10 @@ import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
-import {localMobileQaRequest, mobileQaResponseHeaders, mobileQaHtml, MOBILE_QA_MARKER} from './local-mobile-qa.mjs';
+import {localMobileQaRequest, mobileQaResponseHeaders, mobileQaHtml, wisaaViewportPage, MOBILE_QA_MARKER} from './local-mobile-qa.mjs';
 import {snapshotPublic81Preview} from './local-preview-snapshot.mjs';
 import {localTeacherQaBindings,createLocalTeacherQa} from './local-teacher-qa.mjs';
-import {planSchoolFamilyStatements,schoolPortfolioStatements,teacherBankStatements,teacherStimuliStatements,teacherActivationStatements,suggestionsStatements,wisaaPlatformStatements,wisaaCompleteStatements,wisaaLifecycleStatements} from './generate-review81-schema.mjs';
+import {planSchoolFamilyStatements,schoolPortfolioStatements,teacherBankStatements,teacherStimuliStatements,teacherActivationStatements,suggestionsStatements,wisaaPlatformStatements,wisaaCompleteStatements,wisaaLifecycleStatements,wisaaCurrentStatements} from './generate-review81-schema.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 process.chdir(root);
@@ -25,7 +25,7 @@ dev builds first; start uses dist/public-draft already built.
 Both copy worker + assets to .sites-runtime/public81-preview before serving,
 so a later private packaging build cannot remove the running preview's assets.
 An available static-snapshot/ is selected automatically when building.
---mobile-qa enables GET /qa-mobile.html for the local 360/390 width comparison.
+--mobile-qa enables GET /qa-mobile.html for the local 320/360/390 width comparison.
 --teacher-qa explicitly enables disposable local fixture identities at /qa-teacher.html.
 --native-pdf enables the local Chromium print service for authorized school PDF downloads.
 Set NAFES_PLAYWRIGHT_MODULE and CHROME_BIN when the tools are outside node_modules/PATH.
@@ -52,7 +52,7 @@ let planQa = false;
 let activationQa = false;
 let teacherBankQa = false;
 let nativePdf = false;
-let qaOrigin;
+let qaOrigin = process.env.WISAA_LOCAL_QA_ORIGIN;
 let staticSnapshot;
 for (let i = 0; i < args.length; i++) {
   const arg = args[i];
@@ -167,23 +167,29 @@ const displayHost = ['0.0.0.0', '::'].includes(host) ? 'localhost' : host;
 const urlHost = displayHost.includes(':') && !displayHost.startsWith('[') ? `[${displayHost}]` : displayHost;
 if (qaOrigin && !teacherQa) throw Error('--qa-origin requires --teacher-qa.');
 const origin = qaOrigin || (teacherQa && process.env.SITES_MANAGED_LINUX_CONTAINER === '1'
-  ? `http://terminal.local:${port}` : `http://${urlHost}:${port}`);
+  ? `http://127.0.0.1:${port}` : `http://${urlHost}:${port}`);
+// The managed preview's returned browser URL may use a public loopback port
+// different from the listener PORT. An explicit local origin configures the
+// fixture's canonical identity; its strict same-origin/CSRF checks stay intact.
+const qaPublicPort = teacherQa && qaOrigin && process.env.SITES_MANAGED_LINUX_CONTAINER === '1'
+  ? Number(new URL(origin).port || (new URL(origin).protocol === 'https:' ? 443 : 80)) : port;
 const nativePdfRenderer=nativePdf
   ? await (await import('./native-portfolio-renderer.mjs')).createNativePortfolioRenderer()
   : null;
 const mf = new Miniflare({
-  modules: true, scriptPath: path.join(output, 'worker.js'),
+  modules: [{type: 'ESModule', path: path.join(output, 'worker.js')}],
   compatibilityDate: '2026-05-22', compatibilityFlags: ['nodejs_compat'],
   host: '127.0.0.1', port: 0, cf: false, telemetry: {enabled: false},
   d1Databases: {DB: 'nafs-public81-local-draft-only'}, d1Persist: false,
   bindings: {CLASSROOM_ENABLED: '1', CLASSROOM_ORIGIN: origin,
-    ...localTeacherQaBindings({enabled:teacherQa,origin,port}),
+    ...localTeacherQaBindings({enabled:teacherQa,origin,port:qaPublicPort}),
     ...(planQa?{CLASSROOM_PLANS_ENABLED:'1',CLASSROOM_SCHOOL_ENABLED:'1',CLASSROOM_FAMILY_ENABLED:'1'}:{}),
     ...(activationQa?{CLASSROOM_ACTIVATION_ENABLED:'1'}:{}),
     ...(teacherBankQa?{CLASSROOM_TEACHER_BANK_ENABLED:'1'}:{})},
   // External services are intentionally unavailable in the fixture runtime.
   ...(teacherQa?{outboundService:async()=>new Response('Local QA has no external service access',{status:503})}:{}),
-  serviceBindings: {ASSETS: assetResponse,...(nativePdfRenderer?{NAFES_PORTFOLIO_PDF:nativePdfRenderer}:{})},
+  serviceBindings: {ASSETS: assetResponse,...(teacherQa && !qaOrigin && host==='127.0.0.1' && process.env.WISAA_LOCAL_MODEL && process.env.WISAA_LOCAL_RUNTIME ?
+    {WISAA_LOCAL_WRITER:(await import('./local-wisaa-assistant-v19.mjs')).makeWriter(process.env.WISAA_LOCAL_MODEL, process.env.WISAA_LOCAL_RUNTIME)}:{}),...(nativePdfRenderer?{NAFES_PORTFOLIO_PDF:nativePdfRenderer}:{})},
 });
 let server;
 let closing = false;
@@ -224,18 +230,20 @@ try {
   for(const sql of await wisaaPlatformStatements())await db.prepare(sql).run();
   for(const sql of await wisaaCompleteStatements())await db.prepare(sql).run();
   for(const sql of await wisaaLifecycleStatements())await db.prepare(sql).run();
+  for(const sql of await wisaaCurrentStatements())await db.prepare(sql).run();
   if(planQa){for(const sql of await planSchoolFamilyStatements())await db.prepare(sql).run();for(const sql of await schoolPortfolioStatements())await db.prepare(sql).run();}
   if(activationQa)for(const sql of await teacherActivationStatements())await db.prepare(sql).run();
   if(teacherBankQa){for(const sql of await teacherBankStatements())await db.prepare(sql).run();for(const sql of await teacherStimuliStatements())await db.prepare(sql).run();}
-  const teacherQaRuntime=await createLocalTeacherQa({enabled:teacherQa,origin,port,db,
+  const teacherQaRuntime=await createLocalTeacherQa({enabled:teacherQa,origin,port:qaPublicPort,db,
     dispatchFetch:mf.dispatchFetch.bind(mf),ephemeral:true,planQa});
   server = http.createServer(async (request, response) => {
     try {
       const url = new URL(request.url, 'http://' + (request.headers.host || `${urlHost}:${port}`));
+      if (url.pathname === '/qa-teacher.html') await fs.writeFile(path.join(root,'.sites-runtime','wisaa-qa-last-request.json'),JSON.stringify({previewOnly:true,expectedOrigin:origin,requestOrigin:url.origin,teacherQa,port}));
       if (url.pathname === '/qa-mobile.html') {
         if (!localMobileQaRequest(url, request.method, mobileQa)) { response.writeHead(404); response.end('Not found'); return; }
         response.writeHead(200, {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'"});
-        response.end(request.method === 'HEAD' ? undefined : mobileQaHtml);
+        response.end(request.method === 'HEAD' ? undefined : url.searchParams.get('single')==='1' ? wisaaViewportPage() : mobileQaHtml);
         return;
       }
       const headers = new Headers();
@@ -316,6 +324,7 @@ try {
     server.listen(port, host, resolve);
   });
   server.on('error', error => { console.error(error.message); close(1).catch(console.error); });
+  await fs.writeFile(path.join(root,'.sites-runtime','wisaa-preview-state.json'),JSON.stringify({previewOnly:true,startedAt:new Date().toISOString(),host,port,origin,teacherQa,mobileQa,sourceRoot:root}));
   console.log(JSON.stringify({localDraft: true, host, port, url: origin, previewSnapshot: path.relative(root, output), mobileQa: mobileQa ? origin + '/qa-mobile.html' : null,
     schemaSource, isolatedDatabase: true, databasePersists: false, originalGoogleAuth: true,
     googleConfigured: false, syntheticLocalIdentity:teacherQa,privateIdentityAdapter: false, productionBindings: false, published: false,nativePdf}));

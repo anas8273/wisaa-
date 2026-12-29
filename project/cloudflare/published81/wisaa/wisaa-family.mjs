@@ -172,6 +172,33 @@ export async function getGuardianDigest(db, request, now = Date.now()) {
   // read the linked student's submissions across the school scope while keeping strict
   // student_ref + normalized name matching and homonym refusal.
   const rawPrefs = safeJson(link.prefs_json, {});
+  if (rawPrefs?.shareKind === 'learner_progress') {
+    const lrnId = String(link.student_ref || '').trim();
+    let att = [], rev = [];
+    if (lrnId) {
+      try {
+        att = (await db.prepare("SELECT item_id,mode,earned,max_points,created_at FROM wisaa_attempts WHERE learner_id=? AND mode<>'restricted' ORDER BY created_at DESC LIMIT 40").bind(lrnId).all()).results || [];
+        rev = (await db.prepare('SELECT skill_id,state FROM wisaa_reviews WHERE learner_id=? ORDER BY updated_at DESC LIMIT 20').bind(lrnId).all()).results || [];
+      } catch {}
+    }
+    const snap = rawPrefs.progressSnapshot && typeof rawPrefs.progressSnapshot === 'object' ? rawPrefs.progressSnapshot : {}, sa = Array.isArray(snap.activities) ? snap.activities.slice(0, 12) : [];
+    const iso = t => new Date(Number(t || link.updated_at)).toISOString().slice(0, 10);
+    const recentItems = [
+      ...sa.map(a => ({title: clip(a.title || a.subject || 'نشاط ملخص', 120), submittedOn: iso(a.at), statusAr: 'نشاط ملخص', attendanceStatus: 'graded', percent: Number.isFinite(Number(a.pct)) ? Math.max(0, Math.min(100, Math.round(Number(a.pct)))) : null})),
+      ...att.slice(0, 10).map(r => ({title: 'تدريب (' + clip(r.item_id, 40) + ')', submittedOn: iso(r.created_at), statusAr: r.mode === 'reassessment' ? 'إعادة قياس' : 'تدريب ذاتي', attendanceStatus: 'graded', percent: Number(r.max_points) > 0 && r.earned != null ? Math.round((Number(r.earned) / Number(r.max_points)) * 100) : null})),
+    ].slice(0, 12);
+    const completedActivitiesCount = sa.length + new Set(att.map(r => r.item_id)).size;
+    const focus = rev.find(r => r.state !== 'independent')?.skill_id || (Array.isArray(snap.reviewSkills) ? clip(snap.reviewSkills[0], 80) : null), first = firstName(link.student_name);
+    return {
+      linkId: link.id, shareKind: 'learner_progress', studentFirstName: first, completedActivitiesCount,
+      lastPosition: snap.lastPosition ? {title: clip(snap.lastPosition.title, 120), at: Number(snap.lastPosition.at || 0)} : null,
+      summaryAr: completedActivitiesCount ? `أتمّ «${first}» ${completedActivitiesCount} نشاطًا في مسار الملخصات والتعلّم.` : `لا توجد أنشطة مكتملة بعد.`,
+      recentItems,
+      homeActionStepAr: focus ? `راجع مع «${first}» مثالًا في «${focus}» ثم سؤالًا موازيًا.` : `شجّع «${first}» على متابعة نشاط قصير من آخر موضع.`,
+      preferences: normalizePrefs(rawPrefs), expiresAt: link.expires_at,
+      dataBoundaryNoticeAr: 'يعرض تقدم الطالب فقط حتى إلغاء الإذن، دون بيانات زملاء أو مفاتيح.',
+    };
+  }
   const isDirectorSchoolLink = Boolean(rawPrefs?.schoolWide) && String(link.scope_id || '').startsWith('school:');
   const where = isDirectorSchoolLink ? ['s.scope_id=?'] : ['s.scope_id=?', 'a.owner_id=?'];
   const binds = isDirectorSchoolLink ? [link.scope_id] : [link.scope_id, link.teacher_id];
@@ -336,3 +363,45 @@ export async function revokeFamilyLink(db, { actor = null, request = null } = {}
   }
   throw new WisaaError(401, 'unauthorized', 'يلزم تسجيل الدخول أو جلسة ولي أمر نشطة.');
 }
+
+function sanitizeProgressSnapshot(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const activities = Array.isArray(src.activities) ? src.activities.slice(0, 20).map(a => ({
+    key: clip(a?.key, 80), title: clip(a?.title || a?.subject || 'نشاط ملخص', 120),
+    pct: Number.isFinite(Number(a?.pct)) ? Math.max(0, Math.min(100, Math.round(Number(a.pct)))) : null,
+    at: Number.isFinite(Number(a?.at)) ? Math.trunc(Number(a.at)) : null,
+  })) : [];
+  const reviewSkills = Array.isArray(src.reviewSkills) ? src.reviewSkills.slice(0, 10).map(s => clip(s, 80)).filter(Boolean) : [];
+  const lastPosition = src.lastPosition && typeof src.lastPosition === 'object'
+    ? { key: clip(src.lastPosition.key, 80), title: clip(src.lastPosition.title, 120), at: Number.isFinite(Number(src.lastPosition.at)) ? Math.trunc(Number(src.lastPosition.at)) : null }
+    : null;
+  return { activities, reviewSkills, lastPosition };
+}
+
+export async function createLearnerProgressShare(db, lrn, body = {}, now = Date.now()) {
+  if (!lrn?.id) throw new WisaaError(401, 'learner_session_required', 'ابدأ جلسة تعلم أولًا قبل مشاركة التقدم.');
+  if (body?.consentConfirmed === false) throw new WisaaError(422, 'consent_required', 'المشاركة مع ولي الأمر اختيارية وتتطلب موافقة صريحة.');
+  const displayName = clip(body?.displayName || body?.studentName || 'الطالب', 80) || 'الطالب';
+  const days = Math.max(1, Math.min(30, Number(body?.expiresDays || 14) || 14));
+  const id = newId('fam'), code = generatePairingCode(), codeHash = await sha256Hex(code), expiresAt = now + days * DAY_MS;
+  const prefs = { ...normalizePrefs(body?.preferences), shareKind: 'learner_progress', progressSnapshot: sanitizeProgressSnapshot(body?.progress) };
+  await db.prepare(
+    `INSERT INTO wisaa_family_links
+     (id, scope_id, teacher_id, student_name, student_ref, code_hash, guardian_token_hash, prefs_json, relationship_confirmed, expires_at, claimed_at, revoked_at, created_at, updated_at)
+     VALUES (?,?,?,?,?,?,NULL,?,1,?,NULL,NULL,?,?)`
+  ).bind(id, 'learner:' + lrn.id, lrn.id, displayName, lrn.id, codeHash, JSON.stringify(prefs), expiresAt, now, now).run();
+  return {
+    linkId: id, shareCode: code, shareUrl: `/wisaa/family?code=${encodeURIComponent(code)}`,
+    expiresAt, revocable: true, shareKind: 'learner_progress',
+    noticeAr: 'مشاركة اختيارية تعرض ملخص تقدم الطالب فقط لولي الأمر حتى إلغاء الإذن، دون أي بيانات زملاء أو مفاتيح إجابة.',
+  };
+}
+
+export async function revokeLearnerProgressShare(db, lrn, linkId, now = Date.now()) {
+  if (!lrn?.id) throw new WisaaError(401, 'learner_session_required', 'يلزم جلسة تعلم نشطة لإلغاء المشاركة.');
+  const res = await db.prepare('UPDATE wisaa_family_links SET revoked_at=?, updated_at=? WHERE id=? AND scope_id=? AND student_ref=?')
+    .bind(now, now, String(linkId || ''), 'learner:' + lrn.id, lrn.id).run();
+  if (!res.meta?.changes) throw new WisaaError(404, 'family_link_not_found', 'رابط مشاركة التقدم غير موجود.');
+  return { revoked: true, linkId: String(linkId), revokedAt: now };
+}
+

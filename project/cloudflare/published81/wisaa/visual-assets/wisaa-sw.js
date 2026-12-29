@@ -1,21 +1,19 @@
-// Wisa'a Static Asset Service Worker (wisaa-static-20261218a).
+// Wisa'a Static Asset Service Worker (wisaa-static-20261229a).
 // Strictly caches ONLY static assets under /assets/wisaa-visuals/, /wisaa/*.{css,js,svg}, and /fonts/.
 // /api/* is ALWAYS network-only (never intercepted); HTML navigations are strictly network-first.
-const CACHE_NAME = 'wisaa-static-20261218a';
-const STATIC_ASSET_RE = /\.(?:css|js|woff2|ttf|webp|png|svg|webmanifest)$/i;
+const CACHE_NAME = 'wisaa-static-20261229a';
+const STATIC_ASSET_RE = /\.(?:css|js|mjs|woff2|ttf|webp|png|svg|webmanifest)$/i;
 const PRECACHE_URLS = [
   '/fonts/arabic-400.woff2',
-  '/fonts/arabic-500.woff2',
-  '/fonts/arabic-600.woff2',
   '/fonts/arabic-700.woff2',
-  '/wisaa/wisaa-ui.css?v=20261218a',
-  '/wisaa/wisaa-app.css?v=20261218a',
-  '/wisaa/wisaa-client.js?v=20261218a',
-  '/wisaa/wisaa-shell.js?v=20261218a',
-  '/assets/wisaa-visuals/wisaa-theme-boot.js?v=20261218a',
-  '/assets/wisaa-visuals/wisaa-ui-kit.js?v=20261218a',
-  '/assets/wisaa-visuals/wisaa-motion.css?v=20261218a',
-  '/assets/wisaa-visuals/wisaa-motion.js?v=20261218a',
+  '/wisaa/wisaa-ui.css?v=20261229a',
+  '/wisaa/wisaa-app.css?v=20261229a',
+  '/wisaa/wisaa-client.js?v=20261229a&surface=author',
+  '/wisaa/wisaa-shell.js?v=20261229a',
+  '/assets/wisaa-visuals/wisaa-theme-boot.js?v=20261229a',
+  '/assets/wisaa-visuals/wisaa-ui-kit.js?v=20261229a',
+  '/assets/wisaa-visuals/wisaa-import-ui.js?v=20261229a',
+  '/assets/wisaa-visuals/wisaa-forms-ui.js?v=20261229a',
 ];
 
 const OFFLINE_HTML = `<!DOCTYPE html>
@@ -49,13 +47,14 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(keys.filter(k => k.startsWith('wisaa-static-') && k !== CACHE_NAME).map(k => caches.delete(k))))
+      .catch(() => {})
       .then(() => self.clients.claim())
   );
 });
 
 function isCacheableStatic(url) {
   const p = url.pathname;
-  if (p === '/wisaa/sw.js') return false;
+  if (p === '/wisaa/sw.js' || p.endsWith('/wisaa-archive-data.js')) return false;
   if (p.startsWith('/assets/wisaa-visuals/') || p.startsWith('/fonts/')) return STATIC_ASSET_RE.test(p);
   if (p.startsWith('/wisaa/') && /\.(?:css|js|svg)$/i.test(p)) return true;
   return false;
@@ -70,6 +69,11 @@ self.addEventListener('fetch', event => {
   // Strictly network-only for all API requests (never intercept or cache).
   if (url.pathname.startsWith('/api/')) return;
 
+  // Never serve yesterday's withdrawn references from the application cache.
+  if (url.pathname.endsWith('/wisaa-archive-data.js')) {
+    event.respondWith(fetch(req,{cache:'no-store'}));
+    return;
+  }
   // Cache-first with background revalidation ONLY for static assets and fonts.
   if (isCacheableStatic(url)) {
     event.respondWith(
@@ -88,7 +92,7 @@ self.addEventListener('fetch', event => {
         }
         const net = await networkPromise;
         return net || new Response('', {status: 504, statusText: 'Offline'});
-      })
+      }).catch(() => fetch(req))
     );
     return;
   }

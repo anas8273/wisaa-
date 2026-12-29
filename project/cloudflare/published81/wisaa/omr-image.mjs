@@ -572,6 +572,7 @@ export function readOmrSheet(image, { questionCount = 60, writtenItems = [], lay
     studentNumber,
     studentNumberIssues,
     marks,
+    writtenItems: P.writtenItems.map(({id,maxPoints}) => ({id,maxPoints})),
     writtenMarks,
     ambiguities,
     quality: {
@@ -604,25 +605,35 @@ export const OMR_UNREADABLE_WRITTEN_SCORE = 'written_score_unclear';
  *  - unclear written score -> earnedPoints is the string 'written_score_unclear'
  *    (Number() -> NaN -> invalid_written_mark -> teacher review), never null/0.
  */
-export function toStripInput(readResult, { formIdByCode = {}, pageHash = '' } = {}) {
+export function toStripInput(readResult, { formIdByCode = {}, pageHash = '', assessmentId, version, writtenItems } = {}) {
   if (!readResult || readResult.ok !== true) return null;
   let formId;
   if (readResult.keyBubbleUnclear) formId = '__OMR_KEY_BUBBLE_UNCLEAR__';
   else if (!readResult.formCode) formId = '__OMR_FORM_CODE_UNREADABLE__';
   else formId = formIdByCode[readResult.formCode] || `__OMR_FORM_CODE_UNMAPPED_${readResult.formCode}__`;
   const studentNumber = readResult.studentNumber || null;
+  // A letter alone is a variant label, not a unique exam. With no assessment
+  // identity only deduplicate the exact upload; never merge unrelated exams.
+  const scope = assessmentId ? JSON.stringify([assessmentId, version ?? '', formId])
+    : /^FORM-[أبجد]$/.test(formId) ? JSON.stringify([formId, pageHash]) : formId;
+  const declared = writtenItems ?? readResult.writtenItems ?? [];
+  const marksById = new Map((readResult.writtenMarks || []).map(w => [w.id, w]));
+
   return {
     formId,
     studentId: studentNumber,
     isAnswerKeySheet: readResult.isAnswerKeySheet === true,
     pageHash: pageHash || undefined,
-    sheetFingerprint: `${formId}:${studentNumber ?? `unread-${pageHash || 'nohash'}`}`,
-    marks: readResult.marks.map(m => ({ slot: m.slot, selected: [...m.selected], confidence: m.confidence })),
-    teacherWrittenMarks: readResult.writtenMarks.map(wm => ({
-      id: wm.id,
-      maxPoints: wm.maxPoints,
-      earnedPoints: Number.isFinite(wm.earnedPoints) ? wm.earnedPoints : OMR_UNREADABLE_WRITTEN_SCORE,
-    })),
+    sheetFingerprint: `${scope}:${studentNumber ?? `unread-${pageHash || 'nohash'}`}`,
+    marks: readResult.marks.map(m => ({ slot: m.slot, selected: [...m.selected], confidence: m.confidence, status: m.status })),
+    // Only declared writing slots may change the total.
+    teacherWrittenMarks: declared.map((item,i) => {
+      const id = String(item.id ?? `w${i+1}`);
+      const reading = marksById.get(id);
+      const maxPoints = Number(item.maxPoints ?? reading?.maxPoints);
+      const ok = reading?.maxPoints === maxPoints && Number.isFinite(reading.earnedPoints);
+      return {id, maxPoints, earnedPoints: ok ? reading.earnedPoints : OMR_UNREADABLE_WRITTEN_SCORE};
+    }),
     omr: {
       readerVersion: readResult.readerVersion,
       layoutVersion: readResult.layoutVersion,

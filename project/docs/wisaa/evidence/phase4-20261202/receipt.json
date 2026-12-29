@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T00:31:13.539Z",
+  "generatedAt": "2026-12-29T23:09:02.379Z",
   "suite": "wisaa-phase4-audit-closure",
   "total": 9,
   "passed": 9,
@@ -8,7 +8,7 @@
     {
       "name": "P4-01 (R22/Audit#4) 30-submission partial sample (1/30) -> approved v1 immutable -> grade remaining 29 & regrade -> impact_flagged -> v2 correction",
       "ok": true,
-      "ms": 4300,
+      "ms": 5190,
       "detail": {
         "total": 30,
         "snapshots": 2
@@ -17,7 +17,7 @@
     {
       "name": "P4-02 (R40) question versioning deprecates old version (blocks new assignment/re-version) + assessment rekey (regrade_all, keep_historical, preserves manual grades & blocks manual/composite)",
       "ok": true,
-      "ms": 1035,
+      "ms": 1471,
       "detail": {
         "rekeyed": 1,
         "manualPreserved": true,
@@ -28,7 +28,7 @@
     {
       "name": "P4-03 (R20) classroom camera answer cards SVG deck (sandbox CSP) + full-chrome 4-orientation PNG decode + oversized/corrupt needs_review + live ingestion",
       "ok": true,
-      "ms": 597,
+      "ms": 420,
       "detail": {
         "accepted": 2,
         "duplicates": 1,
@@ -39,7 +39,7 @@
     {
       "name": "P4-04 (R19) multi-party live session: 3 students, late joiner, display screen no-PII, reconnect resume & end",
       "ok": true,
-      "ms": 552,
+      "ms": 402,
       "detail": {
         "participants": 3,
         "ended": true
@@ -48,7 +48,7 @@
     {
       "name": "P4-05 (R27) remedial plan lifecycle: assign owner/dueDate -> log execution -> pre/post matched remeasurement (Δ percentage points, absentees separated)",
       "ok": true,
-      "ms": 385,
+      "ms": 779,
       "detail": {
         "matchedCount": 2,
         "deltaPercentagePoints": 30
@@ -57,7 +57,7 @@
     {
       "name": "P4-06 (R30/31/32) report 4 entry modes (DOCX + linear XML/CSRF guard), anti-forge computed lock, horizontal isolation, reorder & version restore",
       "ok": true,
-      "ms": 703,
+      "ms": 712,
       "detail": {
         "parsedSections": 3,
         "restoredVersion": 3,
@@ -67,7 +67,7 @@
     {
       "name": "P4-07 (R29) family portal: strict child+ref matching (0 class/name/restricted leaks), prefs merge, horizontal teacher isolation & immediate revoke",
       "ok": true,
-      "ms": 556,
+      "ms": 757,
       "detail": {
         "studentFirstName": "سالم",
         "restrictedHidden": true,
@@ -77,9 +77,9 @@
     {
       "name": "P4-08 (R39/R45) school institutional lifecycle: non-director/cross-school blocked (403), self-revoke blocked (409), revocation cleans auto_share, rollover preserves history, atomic handover",
       "ok": true,
-      "ms": 1135,
+      "ms": 1504,
       "detail": {
-        "events": 6,
+        "events": 7,
         "preservedReports": 5,
         "activePrincipals": 1
       }
@@ -87,28 +87,28 @@
     {
       "name": "P4-09 (R42/R08) local performance benchmarks (verified 200 real certificates) & machine-generated Content Coverage & License Ledger",
       "ok": true,
-      "ms": 622,
+      "ms": 295,
       "detail": {
         "perf": {
           "certificates200Docx": {
             "rows": 200,
-            "bytes": 1204778,
-            "ms": 272
+            "bytes": 1204808,
+            "ms": 74
           },
           "cohort200": {
             "enrolled": 200,
             "graded": 180,
             "absent": 20,
-            "ms": 4
+            "ms": 1
           },
           "formsDrift200": {
             "items": 200,
-            "status": "aligned",
-            "ms": 26
+            "status": "verification_incomplete",
+            "ms": 10
           },
           "classroomCards40Decode": {
             "cards": 40,
-            "ms": 313
+            "ms": 207
           }
         },
         "tracks": 10,

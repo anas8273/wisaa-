@@ -9,7 +9,7 @@ const root=path.resolve(import.meta.dirname,'..');process.chdir(root);
 await fs.rm(path.join(root,'dist'),{recursive:true,force:true,maxRetries:5,retryDelay:150});
 // Reuse the canonical hash-verified snapshot preparation and guarded patches.
 if(!process.argv.includes('--static-snapshot'))process.argv.push('--static-snapshot','static-snapshot');
-const {WISAA_OFFLOADED_ASSETS}=await import('./build-public81-draft.mjs');
+const {WISAA_OFFLOADED_ASSETS,verifiedCatalogues}=await import('./build-public81-draft.mjs');
 const wisaaOffloadedSet=new Set(WISAA_OFFLOADED_ASSETS);
 await generateReview81Schema();
 const draft=path.join(root,'dist/public-draft'),generated=path.join(root,'.sites-runtime/public81-draft-build');
@@ -26,7 +26,7 @@ for(const sub of ['wisaa-visuals','assets/wisaa-visuals']){
  }
 }
 provenance.packagedAssets=packagedAssets;
-const plugins=[
+const plugins=[verifiedCatalogues,
  {name:'published-kernel-patch',setup(b){b.onResolve({filter:/worker-v46\.js$/},()=>({path:path.join(generated,'worker-v46.js')}));}},
  {name:'published-weekly-task-patch',setup(b){b.onResolve({filter:/weekly-report\.js$/},()=>({path:path.join(generated,'weekly-report.js')}));}},
  {name:'published-pdf-notification-patch',setup(b){b.onResolve({filter:/pdf-assets\.js$/},()=>({path:path.join(generated,'pdf-assets.js')}));}},
@@ -42,7 +42,8 @@ const plugins=[
    return {contents:'',loader:'text'};
   }
   const raw=await fs.readFile(args.path,'utf8');
-  if(norm.includes('/cloudflare/published81/wisaa/')&&/\.(?:js|css)$/i.test(norm)){
+  const base=path.basename(norm);
+  if(norm.includes('/cloudflare/published81/')&&/\.(?:js|css)$/i.test(norm)&&base!=='learning-followup.js'&&base!=='mobile-layout.css'&&base!=='school-plan.css'){
    const loader=norm.toLowerCase().endsWith('.css')?'css':'js';
    const out=await transform(raw,{loader,minify:true,charset:'utf8',target:'es2022'});
    return {contents:out.code,loader:'text'};

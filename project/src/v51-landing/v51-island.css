@@ -1,0 +1,248 @@
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css";
+
+/* Cross-Document MPA View Transitions (2026 Baseline) */
+@view-transition {
+  navigation: auto;
+}
+
+/* Scoped base tokens & resets strictly inside .wisaa-v51-root (ZERO global Preflight leak!) */
+@layer base {
+  .wisaa-v51-root {
+    --ws-bg: oklch(0.985 0.005 95);          /* Warm Saudi Ivory #FAF9F6 */
+    --ws-surface: oklch(1 0 0);              /* Pure Paper #FFFFFF */
+    --ws-surface-soft: oklch(0.958 0.008 88);/* Subtle Sand #F3F1EC */
+    --ws-ink: oklch(0.18 0.032 260);         /* Deep Ink #0B1324 */
+    --ws-ink-secondary: oklch(0.36 0.03 257);/* Slate #334155 */
+    --ws-ink-muted: oklch(0.44 0.03 257);    /* #475569 — >= 7.2:1 WCAG AA/AAA on #FAF9F6 */
+    --ws-border: oklch(0.18 0.032 260 / 0.10);
+    --ws-sapphire: oklch(0.49 0.21 262);     /* Royal Sapphire #1D4ED8 */
+    --ws-emerald: oklch(0.51 0.12 166);      /* Saudi Emerald #047857 */
+    --ws-emerald-bright: oklch(0.67 0.16 162);
+    --ws-gold: oklch(0.73 0.12 82);          /* Refined Saudi Gold #D49B38 */
+    --ws-header-bg: oklch(0.985 0.005 95 / 0.90);
+    --ws-shadow-card: 0 24px 60px -20px oklch(0.18 0.032 260 / 0.16), 0 4px 16px -4px oklch(0.18 0.032 260 / 0.06);
+    --ws-shadow-soft: 0 10px 30px -12px oklch(0.18 0.032 260 / 0.09);
+    --light-x: 50%;
+
+    background-color: var(--ws-bg);
+    color: var(--ws-ink);
+    font-family: "WisaaArabic", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+    letter-spacing: 0;
+    line-height: 1.65;
+    overflow-x: clip;
+  }
+
+  [data-theme="dark"] .wisaa-v51-root {
+    --ws-bg: oklch(0.15 0.028 262);          /* Deep Obsidian #070D1B */
+    --ws-surface: oklch(0.20 0.032 262);     /* Surface #0F172A */
+    --ws-surface-soft: oklch(0.25 0.036 260);
+    --ws-ink: oklch(0.98 0.005 247);         /* Crisp White #F8FAFC */
+    --ws-ink-secondary: oklch(0.87 0.015 252);
+    --ws-ink-muted: oklch(0.84 0.018 252);   /* >= 11:1 contrast on Obsidian */
+    --ws-border: oklch(0.72 0.02 252 / 0.20);
+    --ws-sapphire: oklch(0.62 0.19 260);
+    --ws-emerald: oklch(0.70 0.16 163);
+    --ws-emerald-bright: oklch(0.78 0.15 163);
+    --ws-gold: oklch(0.80 0.12 82);
+    --ws-header-bg: oklch(0.15 0.028 262 / 0.88);
+    --ws-shadow-card: 0 28px 70px -20px oklch(0 0 0 / 0.65), 0 4px 18px -4px oklch(0 0 0 / 0.35);
+    --ws-shadow-soft: 0 12px 32px -12px oklch(0 0 0 / 0.48);
+  }
+}
+
+/* Strictly scoped element defaults via CSS @scope (Baseline Dec 2025) */
+@scope (.wisaa-v51-root) {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    letter-spacing: 0 !important;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    background-color: transparent;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  /* DGA Platforms Code 3px High-Visibility Focus Ring */
+  :focus-visible {
+    outline: 3px solid var(--ws-sapphire);
+    outline-offset: 2px;
+  }
+
+  /* Accessible Skip Link */
+  .ws-skip-link {
+    position: absolute;
+    inset-block-start: -120px;
+    inset-inline-start: 16px;
+    z-index: 9999;
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.75rem;
+    background: var(--ws-ink);
+    color: var(--ws-surface);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .ws-skip-link:focus {
+    inset-block-start: 16px;
+  }
+
+  /* Authentic Vertical Arabic Fraction */
+  .w-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin-inline: 0.2rem;
+    font-size: 0.86em;
+    line-height: 1.05;
+    font-weight: 700;
+  }
+
+  .w-frac > .w-num {
+    padding-inline: 0.22rem;
+    border-block-end: 1.5px solid currentColor;
+    padding-block-end: 0.08rem;
+  }
+
+  .w-frac > .w-den {
+    padding-inline: 0.22rem;
+    padding-block-start: 0.08rem;
+  }
+
+  /* 3D Paper Perspective & Flip */
+  .ws-perspective {
+    perspective: 1400px;
+  }
+
+  .ws-preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .ws-backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* Specular highlight synced to OGL --light-x */
+  .ws-specular-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: radial-gradient(
+      260px circle at var(--light-x, 50%) 10%,
+      oklch(1 0 0 / 0.18),
+      transparent 68%
+    );
+  }
+
+  /* Container query support for reusable exam cards */
+  .ws-card-container {
+    container-type: inline-size;
+  }
+
+  /* Native Command Palette Dialog */
+  dialog.ws-cmd-dialog {
+    padding: 0;
+    border: 1px solid var(--ws-border);
+    border-radius: 1.5rem;
+    background: var(--ws-surface);
+    color: var(--ws-ink);
+    max-inline-size: min(560px, 92vw);
+    inline-size: 100%;
+    box-shadow: 0 32px 90px -16px oklch(0 0 0 / 0.45);
+    overflow: hidden;
+  }
+
+  dialog.ws-cmd-dialog::backdrop {
+    background: oklch(0.12 0.03 262 / 0.62);
+    backdrop-filter: blur(6px);
+  }
+}
+
+/* CSS Scroll-Driven Animations (Baseline Oct 2026 — 0 KB JS, Compositor-only, visible by default!) */
+@keyframes wsScrollReveal {
+  from {
+    transform: translateY(22px) scale(0.985);
+    opacity: 0.82;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .wisaa-v51-root:not([data-motion-paused="true"]) .ws-scroll-reveal {
+      animation: wsScrollReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 4% cover 26%;
+    }
+  }
+}
+
+/* Compositor-only OMR golden laser sweep & X-Ray beam shimmer (0 React re-renders/sec!) */
+@keyframes wsOmrSweep {
+  0%, 100% { transform: translateY(16%); }
+  50% { transform: translateY(84%); }
+}
+
+@keyframes wsParticleFloat {
+  0%, 100% { transform: translate3d(-8px, -5px, 0); opacity: 0.45; }
+  50% { transform: translate3d(10px, 6px, 0); opacity: 1; }
+}
+
+.wisaa-v51-root:not([data-motion-paused="true"]) .ws-omr-laser-anim {
+  animation: wsOmrSweep 3.4s ease-in-out infinite;
+}
+
+.wisaa-v51-root:not([data-motion-paused="true"]) .ws-beam-spark {
+  animation: wsParticleFloat 2.6s ease-in-out infinite;
+}
+
+/* Eliminate mobile 4x-CPU backdrop-filter INP tax (<= 760px) */
+@media (max-width: 760px) {
+  .wisaa-v51-root [class*="backdrop-blur"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* Circular View Transitions for Theme Toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@media print {
+  .wisaa-v51-root canvas,
+  .wisaa-v51-root .ws-no-print {
+    display: none !important;
+  }
+  .wisaa-v51-root {
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

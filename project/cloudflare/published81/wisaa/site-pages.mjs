@@ -10,6 +10,7 @@
 // Pure ESM, safe for Cloudflare Worker SSR. Every dynamic value is escaped with esc().
 import {appLayout, brandLockup, esc, svg, ico, breadcrumbs, banner, AR_DIGITS, WISAA_CONTACT, TOOLS_NAV} from './wisaa-shell.mjs';
 import {QUESTION_TYPES} from './content-engine.mjs';
+import {DIRECT_GENERATION_TYPES, AUTHORING_EDITOR_TYPES} from './question-plan.mjs';
 import {OMR_MAX_QUESTIONS} from './omr-sheet.mjs';
 import {MODELS as CATALOG_MODELS} from './catalog-lib.mjs';
 
@@ -62,8 +63,8 @@ const CORE_TOOL_META = {
   },
   '/wisaa/builder': {
     tone: 'emerald',
-    desc: 'جمّع اختبارك المخصّص مباشرة من بنك وِساع عبر الصفوف الـ ١٢ والمسارات حتى ٤ نماذج مرتّبة مع ورقة OMR وWord ومفتاح الإجابة ورابط طلاب.',
-    tags: ['تجميع من البنك', 'حتى ٤ نماذج + OMR', 'ربط بجدول المواصفات'],
+    desc: 'جمّع اختبارك المخصّص من بنك وِساع عبر الصفوف الـ ١٢ والمسارات حتى ٤ نماذج مرتّبة مع ورقة التظليل (OMR) وWord ومفتاح الإجابة ورابط طلاب.',
+    tags: ['تجميع من البنك', 'حتى ٤ نماذج وتظليل', 'ربط بجدول المواصفات'],
     cta: 'افتح مُجمّع الاختبارات',
   },
   '/wisaa/initiatives': {
@@ -80,13 +81,13 @@ const CORE_TOOL_META = {
   },
   '/wisaa/studio': {
     tone: 'teal',
-    desc: `أنشئ الاختبارات بـ ${AR_DIGITS(QUESTION_TYPES.length)} نوع سؤال، وابنِ حتى ٤ نماذج مرتّبة، وصدّرها ملف Word قابلًا للتعديل أو احفظها في بنكك الدائم.`,
-    tags: [`${AR_DIGITS(QUESTION_TYPES.length)} نوع سؤال`, 'Word (.docx)', 'نماذج متعددة'],
+    desc: `ابدأ بتوليد ${AR_DIGITS(DIRECT_GENERATION_TYPES.length)} أنواع أو بالمحرر المنظّم لـ ${AR_DIGITS(AUTHORING_EDITOR_TYPES.length)} أنواع، واستورد بنى أخرى حسب دعمها. راجع الأسئلة ثم أنشئ ترتيبات الورقة وصدّر Word أو احفظها.`,
+    tags: [`${AR_DIGITS(DIRECT_GENERATION_TYPES.length)} أنواع للتوليد`, 'Word (.docx)', 'نماذج متعددة'],
     cta: 'افتح الاستوديو',
   },
   '/wisaa/grading': {
     tone: 'amber',
-    desc: `صحّح أوراق التظليل OMR بالتصوير حتى ${AR_DIGITS(OMR_MAX_QUESTIONS)} سؤالًا مع دمج المقالي، وأدر الجلسات الصفية وتحديث كشف المدرسة.`,
+    desc: `صحّح أوراق التظليل (OMR) بالتصوير حتى ${AR_DIGITS(OMR_MAX_QUESTIONS)} سؤالًا مع دمج المقالي، وأدر الجلسات الصفية وكشف المدرسة.`,
     tags: ['تصحيح بالكاميرا', 'حتى ٦٠ سؤالًا', 'قرار المعلم أولًا'],
     cta: 'افتح التصحيح',
   },
@@ -113,6 +114,12 @@ const CORE_TOOL_META = {
     desc: 'إدارة مساحة المدرسة، أدوار المعلمين والمدير، دورة العام الدراسي، ومراجعة التقارير والخطط لاعتمادها داخليًا.',
     tags: ['عضويات المدرسة', 'اعتماد داخلي', 'تدوير العام'],
     cta: 'افتح بوابة المدرسة',
+  },
+  '/wisaa/sources': {
+    tone: 'teal',
+    desc: 'احفظ النصوص التي يحق لك استخدامها، وراجع كل إصدار، ثم اختر مقتطفًا موثّقًا لبناء أسئلة اختبارك.',
+    tags: ['مراجعك الخاصة', 'إصدارات ومراجعة', 'مقتطفات موثّقة'],
+    cta: 'افتح مراجعي',
   },
   '/wisaa/admin': {
     tone: 'amber',
@@ -142,7 +149,7 @@ const SPECIALIST_TOOLS = [
     title: 'أوراق التظليل (OMR) والطباعة',
     desc: `اطبع ورقة إجابة منظمة بزوايا قراءة أربع حتى ${AR_DIGITS(OMR_MAX_QUESTIONS)} سؤالًا لكل نموذج مع خانات للأسئلة المقالية، ثم صوّرها لتظهر الدرجة وتُراجَع المواضع الملتبسة.`,
     tags: ['SVG جاهز للطباعة', `حتى ${AR_DIGITS(OMR_MAX_QUESTIONS)} سؤالًا`, 'مقالي + موضوعي'],
-    cta: 'ابدأ تصحيح OMR',
+    cta: 'ابدأ تصحيح أوراق التظليل',
     extra: {href: '/api/wisaa/omr/sheet.svg?questions=20&form=%D8%A3&written=1', label: 'معاينة ورقة (٢٠ سؤالًا)', ext: true},
   },
   {
@@ -218,7 +225,7 @@ export function renderToolsHubPage() {
 
   const quickItems = [
     ['/wisaa/create', 'spark', 'teal', 'أنشئ نموذجًا جديدًا', 'موجّه جاهز ومعاينة و Word'],
-    ['/wisaa/grading', 'camera', 'amber', 'صحّح ورقة OMR', 'تصوير الورقة وقراءة الدرجة'],
+    ['/wisaa/grading', 'camera', 'amber', 'صحّح ورقة التظليل', 'تصوير الورقة وقراءة الدرجة'],
     ['/wisaa/live/host', 'radio', 'teal', 'جلسة صفية مباشرة', 'رمز دخول وشاشة للسبورة'],
     ['/wisaa/analytics', 'chart', 'emerald', 'حلّل النتائج وابنِ خطة', 'كشف نور و Forms والشهادات'],
   ];
@@ -257,7 +264,7 @@ ${banner({
   return appLayout({
     active: '/wisaa/tools',
     title: 'أدوات المعلم',
-    description: 'دليل أدوات المعلم والمدرسة في وِساع: جدول المواصفات، مُجمّع الاختبارات، تصحيح OMR، الجلسات الصفية الحية، تحليل كشوف نور، والخطط العلاجية والتقارير.',
+    description: 'دليل أدوات المعلم والمدرسة في وِساع: جدول المواصفات، مُجمّع الاختبارات، تصحيح أوراق التظليل (OMR)، الجلسات الصفية، تحليل كشوف نور، والخطط العلاجية.',
     body,
     page: 'tools-hub',
     context: 'teacher',
@@ -296,7 +303,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
  <div class="sp-plans-3">
   <article class="sp-tier sp-tier--free">
    <div class="sp-tier-top">
-    <span class="sp-tier-idx">٠١ · للأفراد والبدء الفوري</span>
+    <span class="sp-tier-idx">٠١ — للأفراد والبدء الفوري</span>
     <h2>المجاني الآن</h2>
     <p class="sp-tier-sub">متاح مباشرة دون بطاقة أو اشتراك للاستخدام اليومي الأساسي.</p>
    </div>
@@ -309,8 +316,8 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
     <div><b>${N(L.free.maxCertBatch)}</b><span>شهادة / دفعة</span></div>
    </div>
    <ul class="sp-plan-list">
-    ${check(`إنشاء الاختبارات (${AR_DIGITS(QUESTION_TYPES.length)} نوع سؤال) وتصدير Word و PDF`)}
-    ${check(`ورقة تظليل OMR حتى ${AR_DIGITS(OMR_MAX_QUESTIONS)} سؤالًا`)}
+    ${check(`إنشاء الاختبارات وتصدير Word و PDF؛ ${AR_DIGITS(DIRECT_GENERATION_TYPES.length)} أنواع في التوليد المباشر`)}
+    ${check(`ورقة التظليل (OMR) حتى ${AR_DIGITS(OMR_MAX_QUESTIONS)} سؤالًا`)}
     ${check(`${AR_DIGITS(CATALOG_MODELS.length)} نموذجًا في المنهج ومسارات قياس`)}
     ${check('قراءة وتصدير أعمالك المحفوظة دائمًا')}
    </ul>
@@ -320,7 +327,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
   <article class="sp-tier sp-tier--featured">
    <div class="sp-tier-top">
     <div class="sp-tier-head-row">
-     <span class="sp-tier-idx">٠٢ · مساحة المعلم الشخصية</span>
+     <span class="sp-tier-idx">٠٢ — مساحة المعلم الشخصية</span>
      <span class="sp-tier-tag sp-tier-tag--emerald">الأكثر ملاءمة للمعلم</span>
     </div>
     <h2>باقة المعلم</h2>
@@ -335,7 +342,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
     <div><b>${N(L.teacher.maxCertBatch)}</b><span>شهادة / دفعة</span></div>
    </div>
    <ul class="sp-plan-list">
-    ${check('كامل أدوات جدول المواصفات و Word و OMR والتحليل')}
+    ${check('كامل أدوات المواصفات وWord وأوراق التظليل والتحليل')}
     ${check('يُحفظ اشتراكك الفردي مستقلًا دون تعارض مع المدرسة')}
     ${check('استمرار مساحتك الشخصية حتى لو انتهت باقة المدرسة')}
     ${check('عدم حذف أي عمل مع بقاء التصدير متاحًا دائمًا')}
@@ -346,7 +353,7 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
   <article class="sp-tier sp-tier--school">
    <div class="sp-tier-top">
     <div class="sp-tier-head-row">
-     <span class="sp-tier-idx">٠٣ · للإدارة والهيئة التعليمية</span>
+     <span class="sp-tier-idx">٠٣ — للإدارة والهيئة التعليمية</span>
      <span class="sp-tier-tag sp-tier-tag--ochre">للمدارس والمجمّعات</span>
     </div>
     <h2>باقة المدرسة</h2>
@@ -410,13 +417,13 @@ ${breadcrumbs([['/wisaa/home', 'الرئيسية'], [null, 'الباقات']], '
      <td data-label="باقة المدرسة">${yes('متاح')}</td>
     </tr>
     <tr>
-     <td>إنشاء الاختبارات (${N(QUESTION_TYPES.length)} نوع سؤال) والنماذج المتعددة (أ، ب، ج، د)</td>
+     <td>إنشاء الاختبارات (${N(DIRECT_GENERATION_TYPES.length)} أنواع للتوليد و${N(AUTHORING_EDITOR_TYPES.length)} في المحرر المنظّم) وترتيبات الورقة (أ، ب، ج، د)</td>
      <td data-label="المجاني">${yes('متاح')}</td>
      <td data-label="باقة المعلم">${yes('متاح')}</td>
      <td data-label="باقة المدرسة">${yes('متاح')}</td>
     </tr>
     <tr>
-     <td>تصدير ملف Word (.docx) والطباعة وأوراق التظليل OMR (حتى ${N(OMR_MAX_QUESTIONS)} سؤالًا)</td>
+     <td>تصدير Word (.docx) والطباعة وأوراق التظليل (OMR) (حتى ${N(OMR_MAX_QUESTIONS)} سؤالًا)</td>
      <td data-label="المجاني">${yes('متاح')}</td>
      <td data-label="باقة المعلم">${yes('متاح')}</td>
      <td data-label="باقة المدرسة">${yes('متاح')}</td>
@@ -482,13 +489,13 @@ export function renderAboutPage() {
     {
       icon: 'spark',
       tone: 'soft-teal',
-      title: 'إعداد الاختبارات بـ ٢٥ نوع سؤال',
-      desc: 'موجّهات منظمة لأي مساعد ذكي، فحص ومعاينة سؤالًا سؤالًا، بناء نماذج متعددة مرتّبة، وتصدير ملف Word قابل للتعديل مع نموذج الإجابة.',
+      title: 'إعداد الاختبارات والتحرير حسب نوع السؤال',
+      desc: `التوليد المباشر يدعم ${AR_DIGITS(DIRECT_GENERATION_TYPES.length)} أنواع، والمحرر المنظّم يتيح ${AR_DIGITS(AUTHORING_EDITOR_TYPES.length)} أنواع. يسجل تعريف المحتوى ${AR_DIGITS(QUESTION_TYPES.length)} نوعًا تختلف إمكانات استيرادها وطباعتها وتصحيحها؛ تُراجع الأسئلة ومفاتيحها قبل تصدير Word أو المشاركة.`,
     },
     {
       icon: 'camera',
       tone: 'soft-amber',
-      title: 'التصحيح بالتظليل OMR والجلسات',
+      title: 'التصحيح بالتظليل (OMR) والجلسات',
       desc: `أوراق تظليل حتى ${AR_DIGITS(OMR_MAX_QUESTIONS)} سؤالًا تُقرأ بتصويرها مع إبقاء المواضع الملتبسة لقرار المعلم، إضافة إلى جلسات صفية مباشرة وبطاقات كاميرا.`,
     },
     {
@@ -559,7 +566,7 @@ ${infoSubnav('/wisaa/about')}
   return appLayout({
     active: '/wisaa/about',
     title: 'عن وِساع',
-    description: 'تعرّف على رسالة منصة وِساع التعليمية المستقلة وركائزها الأربع: إعداد الاختبارات، تصحيح OMR، الخطط العلاجية، والتدريب التفاعلي ومختبر الكلمات.',
+    description: 'رسالة منصة وِساع التعليمية المستقلة وركائزها الأربع: إعداد الاختبارات، التصحيح بالتظليل، الخطط العلاجية، والتدريب التفاعلي ومختبر الكلمات.',
     body,
     page: 'site-about',
     context: 'bare',
@@ -657,7 +664,7 @@ export function renderTermsPage() {
   const sections = [
     {
       title: 'نطاق الخدمة والتعريف',
-      html: `<p>تنظم هذه الشروط استخدامك لمنصة <strong>«وِساع»</strong> عبر الويب، بما يشمل مسارات إنشاء الاختبارات، والتدريب التفاعلي، ومسار «نافس»، والتصحيح بالتظليل OMR، وتحليل النتائج والخطط العلاجية، واستوديو التقارير والشواهد، وسجلات المعلم، وبوابة متابعة الأسرة.</p>
+      html: `<p>تنظم هذه الشروط استخدامك لمنصة <strong>«وِساع»</strong> عبر الويب، بما يشمل إنشاء الاختبارات، والتدريب التفاعلي، ومسار «نافس»، والتصحيح بالتظليل (OMR)، وتحليل النتائج والخطط العلاجية، واستوديو التقارير والشواهد، وسجلات المعلم، وبوابة الأسرة.</p>
 <p>باستخدامك للمنصة فإنك توافق على هذه الشروط وتحديثاتها المعلنة في هذه الصفحة (${esc(POLICY_DATE_AR)}).</p>`,
     },
     {
@@ -741,7 +748,7 @@ ${infoSubnav('/wisaa/terms')}
 const CONTACT_TOPICS = [
   {icon: 'star', label: 'استفسار عن باقات وِساع برو واشتراك المدرسة', subject: 'استفسار عن باقات وِساع برو واشتراك المدرسة'},
   {icon: 'spark', label: 'مساعدة في إنشاء الاختبار أو تصدير Word', subject: 'مساعدة في إنشاء الاختبار أو تصدير Word — وِساع'},
-  {icon: 'camera', label: 'استفسار عن التصحيح بالتظليل OMR أو النتائج', subject: 'استفسار عن التصحيح بالتظليل OMR أو النتائج — وِساع'},
+  {icon: 'camera', label: 'استفسار عن التصحيح بالتظليل (OMR) أو النتائج', subject: 'استفسار عن التصحيح بالتظليل (OMR) أو النتائج — وِساع'},
   {icon: 'flag', label: 'الإبلاغ عن مشكلة تقنية أو خطأ في سؤال', subject: 'بلاغ مشكلة تقنية أو ملاحظة على سؤال — وِساع'},
   {icon: 'shield', label: 'طلب خصوصية أو حذف بيانات', subject: 'طلب خصوصية أو حذف بيانات — وِساع'},
   {icon: 'users', label: 'اقتراح ميزة أو تنسيق تدريبي للمدرسة', subject: 'اقتراح ميزة أو تنسيق تدريبي — وِساع'},
@@ -856,7 +863,7 @@ export function renderLoginPage() {
   const loopSteps = [
     ['٠١', 'مواصفات', 'توزيع الحصص ومستويات بلوم بدقة'],
     ['٠٢', 'ورقة A4', 'حتى ٤ نماذج وWord ومفتاح إجابة'],
-    ['٠٣', 'تصحيح OMR', 'قراءة بالكاميرا حتى ٦٠ خانة'],
+    ['٠٣', 'التصحيح بالتظليل', 'قراءة بالكاميرا حتى ٦٠ خانة'],
     ['٠٤', 'خطة علاجية', 'تحليل نور وتقرير شواهد موثّق'],
   ];
   const trustChips = [

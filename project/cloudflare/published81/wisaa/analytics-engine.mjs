@@ -42,7 +42,8 @@ export function parseRawScoreValue(rawValue, maxScore = null) {
       return { kind: 'status', status: item.status, labelAr: item.labelAr, numeric: null, needsReview: false, reviewReason: null };
     }
   }
-  const num = Number(normalized.replace(/,/g, ''));
+  const num = ['number','string'].includes(typeof rawValue) && /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(normalized)
+    ? Number(normalized.replace(',', '.')) : NaN;
   if (!Number.isFinite(num)) {
     return { kind: 'invalid', status: 'invalid', labelAr: 'قيمة غير رقمية', numeric: null, needsReview: true, reviewReason: 'non_numeric', raw: String(rawValue) };
   }
@@ -92,6 +93,7 @@ export function analyzeCohortScores(records, policy = {}) {
   };
 
   const gradedItems = [];
+  const rows = [];
   const reviewQueue = [];
   const seenStudents = new Set();
   const duplicateStudents = [];
@@ -99,16 +101,35 @@ export function analyzeCohortScores(records, policy = {}) {
   for (let i = 0; i < records.length; i++) {
     const rec = records[i] || {};
     const studentKey = rec.studentId || (rec.name ? normalizeArabicName(rec.name) : `row_${i + 1}`);
+    const rowMax = Number.isFinite(rec.maxScore) ? Number(rec.maxScore) : maxScore;
+    const rawScore = rec.score ?? rec.rawScore;
+    const parsed = parseRawScoreValue(rawScore, rowMax);
+    const duplicate = unit === 'student' && seenStudents.has(studentKey);
+    // Preserve every accepted source row, including duplicates and review cases.
+    // Statistical inclusion remains explicit and does not turn a missing value into zero.
+    const record = {
+      index: i, studentId: rec.studentId || studentKey,
+      identitySource: rec.identitySource || (rec.studentId || rec.studentRef ? 'explicit' : 'name'),
+      externalId: rec.externalId || null, name: rec.name || `سجل ${i + 1}`,
+      className: rec.className || '', rawScore: rawScore ?? '',
+      score: parsed.kind === 'score' ? parsed.numeric : null,
+      maxScore: rowMax, percent: parsed.kind === 'score' && rowMax > 0 ? parsed.numeric / rowMax * 100 : null,
+      status: parsed.status, labelAr: parsed.labelAr, duplicate,
+      includedInMetrics: !duplicate && parsed.kind === 'score' && !parsed.needsReview,
+      needsReview: duplicate || parsed.needsReview,
+      reviewReason: duplicate ? 'duplicate_student' : parsed.reviewReason,
+      ...(Number.isInteger(rec.sheetIndex) ? {sheetIndex: rec.sheetIndex} : {}),
+      ...(Number.isInteger(rec.sourceRow) ? {sourceRow: rec.sourceRow} : {}),
+    };
+    rows.push(record);
     if (unit === 'student') {
-      if (seenStudents.has(studentKey)) {
+      if (duplicate) {
         duplicateStudents.push({ index: i, studentKey, name: rec.name || studentKey });
         continue;
       }
       seenStudents.add(studentKey);
     }
 
-    const rowMax = Number.isFinite(rec.maxScore) ? Number(rec.maxScore) : maxScore;
-    const parsed = parseRawScoreValue(rec.score ?? rec.rawScore, rowMax);
     if (parsed.needsReview) {
       statusCounts.needsReview++;
       if (parsed.status === 'missing') statusCounts.missing++;
@@ -121,6 +142,8 @@ export function analyzeCohortScores(records, policy = {}) {
     }
     statusCounts.graded++;
     gradedItems.push({
+      identitySource: record.identitySource,
+      className: record.className,
       studentId: rec.studentId || studentKey,
       name: rec.name || `طالب ${i + 1}`,
       score: parsed.numeric,
@@ -187,6 +210,8 @@ export function analyzeCohortScores(records, policy = {}) {
       masteryRatePercent,
     },
     gradedItems,
+    rows,
+    nonGradedItems: rows.filter(row => !row.duplicate && !row.includedInMetrics),
     reviewQueue,
     duplicateStudents,
   };
@@ -200,7 +225,7 @@ export function analyzeCohortScores(records, policy = {}) {
 function extractValidPrePostPercent(r, defaultMax) {
   if (!r || typeof r !== 'object') return null;
   if (r.percent !== null && r.percent !== undefined && r.percent !== '' && typeof r.percent !== 'boolean' && !Array.isArray(r.percent)) {
-    const rawPct = normalizeArabicDigits(String(r.percent).trim());
+    const rawPct = normalizeArabicDigits(String(r.percent).trim()).replace(',', '.');
     if (rawPct === '') return null;
     const p = Number(rawPct);
     if (Number.isFinite(p) && p >= 0 && p <= 100) return p;
@@ -214,59 +239,186 @@ function extractValidPrePostPercent(r, defaultMax) {
   return (parsed.numeric / rawMax) * 100;
 }
 
+function normalizeExplicitStudentId(r) {
+  if (['name', 'row'].includes(r?.identitySource)) return {rawId: null, normId: null};
+  const raw = r?.studentRef !== undefined && r?.studentRef !== null && String(r.studentRef).trim() !== ''
+    ? String(r.studentRef).trim()
+    : (r?.studentId !== undefined && r?.studentId !== null && String(r.studentId).trim() !== ''
+      ? String(r.studentId).trim()
+      : '');
+  if (!raw) return { rawId: null, normId: null };
+  return { rawId: raw, normId: normalizeArabicDigits(raw).trim().toLowerCase() };
+}
+
 export function analyzePrePostMatched(preRecords, postRecords, options = {}) {
   const preList = Array.isArray(preRecords) ? preRecords : [];
   const postList = Array.isArray(postRecords) ? postRecords : [];
-  const preMap = new Map();
-  const postMap = new Map();
-  for (const r of preList) {
-    if (!r?.studentId) continue;
-    const pct = extractValidPrePostPercent(r, options.preMaxScore);
-    if (pct !== null && Number.isFinite(pct)) preMap.set(r.studentId, { ...r, percent: pct });
-  }
-  for (const r of postList) {
-    if (!r?.studentId) continue;
-    const pct = extractValidPrePostPercent(r, options.postMaxScore ?? options.preMaxScore);
-    if (pct !== null && Number.isFinite(pct)) postMap.set(r.studentId, { ...r, percent: pct });
-  }
+
+  const prepare = (list, defaultMax) => {
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i];
+      if (!r || typeof r !== 'object') continue;
+      const pct = extractValidPrePostPercent(r, defaultMax);
+      if (pct === null || !Number.isFinite(pct)) continue;
+      const { rawId, normId } = normalizeExplicitStudentId(r);
+      const name = String(r.name ?? r.studentName ?? '').trim();
+      const normName = name ? normalizeArabicName(name) : '';
+      if (!normId && !normName) continue;
+      out.push({
+        idx: i,
+        rawRef: r.studentRef ? String(r.studentRef).trim() : null,
+        rawId,
+        normId,
+        name,
+        normName,
+        percent: pct,
+        points: parseRawScoreValue(r.score).numeric,
+        scale: noorMaxScore(r.maxScore ?? defaultMax),
+        assisted: Boolean(r.assisted),
+      });
+    }
+    return out;
+  };
+
+  const preValid = prepare(preList, options.preMaxScore);
+  const postValid = prepare(postList, options.postMaxScore ?? options.preMaxScore);
+
+  const preNameCount = new Map();
+  const postNameCount = new Map();
+  for (const r of preValid) if (r.normName) preNameCount.set(r.normName, (preNameCount.get(r.normName) || 0) + 1);
+  for (const r of postValid) if (r.normName) postNameCount.set(r.normName, (postNameCount.get(r.normName) || 0) + 1);
+
+  const preById = new Map();
+  const postById = new Map();
+  const preIdCounts = new Map(), postIdCounts = new Map();
+  for (const r of preValid) if (r.normId) {preById.set(r.normId, r); preIdCounts.set(r.normId, (preIdCounts.get(r.normId) || 0) + 1);}
+  for (const r of postValid) if (r.normId) {postById.set(r.normId, r); postIdCounts.set(r.normId, (postIdCounts.get(r.normId) || 0) + 1);}
+  const ambiguousIds = new Set([...preIdCounts, ...postIdCounts].filter(([, count]) => count > 1).map(([id]) => id));
 
   const matched = [];
   const missingPost = [];
   const missingPre = [];
+  const ambiguousStudents = [];
+  const matchedPre = new Set();
+  const matchedPost = new Set();
+  const flaggedAmbiguousNames = new Set();
+  for (const id of ambiguousIds) ambiguousStudents.push({studentId: id, name: preById.get(id)?.name || postById.get(id)?.name || id,
+    preCount: preIdCounts.get(id) || 0, postCount: postIdCounts.get(id) || 0, reason: 'duplicate_student_id', messageAr: 'معرّف الطالب مكرر في القياس؛ لم تُختر آخر درجة تلقائيًا.'});
 
-  for (const [id, pre] of preMap.entries()) {
-    if (postMap.has(id)) {
-      const post = postMap.get(id);
-      matched.push({
-        studentId: id,
-        name: post.name || pre.name || id,
-        prePercent: round2(pre.percent),
-        postPercent: round2(post.percent),
-        deltaPercentagePoints: round2(post.percent - pre.percent),
-        preAssisted: Boolean(pre.assisted),
-        postAssisted: Boolean(post.assisted),
-      });
-    } else {
-      missingPost.push({ studentId: id, name: pre.name || id });
+  const scorePairs = [];
+  const pushMatched = (pre, post, matchStrategy) => {
+    const sameScale = pre.scale && pre.scale === post.scale && pre.points !== null && post.points !== null &&
+      pre.points >= 0 && post.points >= 0 && pre.points <= pre.scale && post.points <= post.scale &&
+      pre.points / pre.scale * 100 === pre.percent && post.points / post.scale * 100 === post.percent;
+    scorePairs.push({pre:pre.percent,post:post.percent,scale:sameScale ? pre.scale : null,delta:sameScale ? post.points-pre.points : null});
+    const prePct = round2(pre.percent);
+    const postPct = round2(post.percent);
+    const id = pre.rawId || post.rawId || pre.normName || post.normName;
+    matched.push({
+      studentId: id,
+      studentRef: pre.rawRef || post.rawRef || null,
+      name: post.name || pre.name || id,
+      matchStrategy,
+      prePercent: prePct,
+      postPercent: postPct,
+      prePct,
+      postPct,
+      deltaPercentagePoints: round2(post.percent - pre.percent),
+      preAssisted: pre.assisted,
+      postAssisted: post.assisted,
+    });
+    matchedPre.add(pre);
+    matchedPost.add(post);
+  };
+
+  // Pass 1: Strict studentRef / studentId match first
+  for (const [normId, pre] of preById.entries()) {
+    if (!ambiguousIds.has(normId) && postById.has(normId)) {
+      pushMatched(pre, postById.get(normId), 'student_id');
     }
   }
-  for (const [id, post] of postMap.entries()) {
-    if (!preMap.has(id)) missingPre.push({ studentId: id, name: post.name || id });
+
+  // Pass 2: Name fallback ONLY when at least one side lacks an explicit studentRef/studentId
+  // AND the normalized name appears uniquely in each cohort; duplicate names without IDs go to ambiguousStudents.
+  const remainingPreByName = new Map();
+  const remainingPostByName = new Map();
+  for (const r of preValid) {
+    if (matchedPre.has(r) || !r.normName || ambiguousIds.has(r.normId)) continue;
+    if (!remainingPreByName.has(r.normName)) remainingPreByName.set(r.normName, []);
+    remainingPreByName.get(r.normName).push(r);
+  }
+  for (const r of postValid) {
+    if (matchedPost.has(r) || !r.normName || ambiguousIds.has(r.normId)) continue;
+    if (!remainingPostByName.has(r.normName)) remainingPostByName.set(r.normName, []);
+    remainingPostByName.get(r.normName).push(r);
   }
 
-  const preMeanPercent = matched.length ? round2(matched.reduce((s, m) => s + m.prePercent, 0) / matched.length) : null;
-  const postMeanPercent = matched.length ? round2(matched.reduce((s, m) => s + m.postPercent, 0) / matched.length) : null;
-  const deltaPercentagePoints = preMeanPercent !== null && postMeanPercent !== null ? round2(postMeanPercent - preMeanPercent) : null;
+  const allUnmatchedNames = new Set([...remainingPreByName.keys(), ...remainingPostByName.keys()]);
+  for (const normName of allUnmatchedNames) {
+    const pList = remainingPreByName.get(normName) || [];
+    const qList = remainingPostByName.get(normName) || [];
+    const preHasNoId = pList.some(r => !r.normId);
+    const postHasNoId = qList.some(r => !r.normId);
+    const totalPre = preNameCount.get(normName) || 0;
+    const totalPost = postNameCount.get(normName) || 0;
+
+    if ((preHasNoId || postHasNoId) && (totalPre > 1 || totalPost > 1)) {
+      flaggedAmbiguousNames.add(normName);
+      const displayName = pList[0]?.name || qList[0]?.name || normName;
+      ambiguousStudents.push({
+        name: displayName,
+        normalizedName: normName,
+        preCount: totalPre,
+        postCount: totalPost,
+        reason: 'duplicate_name_without_student_id',
+        messageAr: `الاسم «${displayName}» مكرر دون معرّف طالب مميز؛ لم يُطابَق تلقائيًا تجنبًا للخلط.`,
+      });
+      continue;
+    }
+
+    if (pList.length === 1 && qList.length === 1 && totalPre === 1 && totalPost === 1) {
+      const pre = pList[0];
+      const post = qList[0];
+      // Never match by name when BOTH sides carry distinct explicit studentIds!
+      if (!pre.normId || !post.normId) {
+        pushMatched(pre, post, 'unique_name');
+      }
+    }
+  }
+
+  for (const pre of preValid) {
+    if (matchedPre.has(pre)) continue;
+    if (!pre.normId && pre.normName && flaggedAmbiguousNames.has(pre.normName)) continue;
+    missingPost.push({ studentId: pre.rawId || pre.normName, studentRef: pre.rawRef, name: pre.name || pre.rawId });
+  }
+  for (const post of postValid) {
+    if (matchedPost.has(post)) continue;
+    if (!post.normId && post.normName && flaggedAmbiguousNames.has(post.normName)) continue;
+    missingPre.push({ studentId: post.rawId || post.normName, studentRef: post.rawRef, name: post.name || post.rawId });
+  }
+
+  const meanPair = fn => scorePairs.length ? round2(scorePairs.reduce((sum,p)=>sum+fn(p),0)/scorePairs.length) : null;
+  const preMeanPercent = meanPair(p=>p.pre);
+  const postMeanPercent = meanPair(p=>p.post);
+  const deltaPercentagePoints = meanPair(p=>p.post-p.pre);
+  const commonScale = scorePairs[0]?.scale && scorePairs.every(p=>p.scale===scorePairs[0].scale) ? scorePairs[0].scale : null;
+  const deltaPoints = commonScale ? meanPair(p=>p.delta) : null;
 
   return {
+    inputSummary: {preRows: preList.length, postRows: postList.length, preValidRows: preValid.length, postValidRows: postValid.length, preExcludedRows: preList.length - preValid.length, postExcludedRows: postList.length - postValid.length},
     matchedCount: matched.length,
     missingPreCount: missingPre.length,
     missingPostCount: missingPost.length,
+    ambiguousCount: ambiguousStudents.length,
     missingPre,
     missingPost,
+    ambiguousStudents,
     preMeanPercent,
     postMeanPercent,
-    deltaPercentagePoints,
+    prePct: preMeanPercent,
+    postPct: postMeanPercent,
+    deltaPercentagePoints, deltaPoints, commonScale,
     deltaUnitAr: 'نقطة مئوية',
     preDate: options.preDate || null,
     postDate: options.postDate || null,
@@ -423,70 +575,176 @@ export function analyzeItemsAndSkills(items, studentResponses, options = {}) {
   };
 }
 
-const SKIP_ROW_RE = /^(?:الاسم|اسم\s*الطالب(?:ة)?|الطالب|الطالبة|المجموع|الإجمالي|الاجمالي|المتوسط|المعدل|ملاحظات|الهوية|الرقم|الصف|الفصل|total|average|name|score)$/i;
+// Large Noor snapshots store a single lossless copy of the source rows. Derived
+// statistics are recalculated from the exact scores at the moment of reopening.
+// Legacy snapshots with a students array remain supported.
+const NOOR_FIELDS=['studentId','identitySource','externalId','name','className','sourceRow','score','maxScore','sheetIndex'];
+export function packNoorSnapshot(students) {
+  return {format:'noor.rows.v1',count:students.length,records:students.map(s=>NOOR_FIELDS.map(k=>s[k] ?? null))};
+}
+export function readNoorSnapshot(data) {
+  if (data?.format !== 'noor.rows.v1') return data;
+  if (!Array.isArray(data.records) || data.count !== data.records.length ||
+      data.records.some(r=>!Array.isArray(r) || r.length!==NOOR_FIELDS.length || !r[0] || !r[3])) return null;
+  return {students:data.records.map(r=>Object.fromEntries(NOOR_FIELDS.flatMap((k,i)=>k==='sheetIndex' && r[i]===null ? [] : [[k,r[i]]])))};
+}
 
-/**
- * Noor table paste / CSV analyzer.
- * Handles Arabic digits, skips header/summary rows, separates absent/unrecorded from 0,
- * and asks for explicit maxScore confirmation when not provided.
- */
-export function parseNoorTable(rawText, options = {}) {
-  const lines = String(rawText ?? '').split(/\r?\n/).filter(l => l.trim().length > 0);
-  const confirmedMax = Number.isFinite(options.maxScore) && options.maxScore > 0 ? Number(options.maxScore) : null;
-  const supportCutoffPct = Number.isFinite(options.supportCutoffPct) ? options.supportCutoffPct : 60;
-  const excellenceCutoffPct = Number.isFinite(options.excellenceCutoffPct) ? options.excellenceCutoffPct : 85;
+const NOOR_HEADERS = {
+  nameCol: /^(?:اسم\s*الطالب(?:ة)?(?: الكامل| بالكامل| الثلاثي)?|اسم\s*المتعلم(?:ة)?|الاسم|اسم|الطالب|الطالبة|name|student(?:\s*name)?)$/i,
+  scoreCol: /^(?:(?:ال)?درجة|المجموع\s*الكلي|الدرجة\s*الكلية|(?:[إا]جمالي|مجموع)\s*النقاط|total\s*points|score|points|الدرجة\s*النهائية)(?:\s*(?:من|\/|\()\s*[٠-٩0-9.٫]+\)?)?$/i,
+  idCol: /^(?:رقم\s*الهوية|الهوية|السجل\s*المدني|رقم\s*الطالب(?:ة)?|معرّ?ف\s*الطالب(?:ة)?|student\s*id|id)$/i,
+  classCol: /^(?:الفصل|الشعبة|الصف|الصف والشعبة|class|section)$/i,
+};
+const noorCell = value => String(value ?? '').trim();
+const NOOR_SUMMARY = /^(?:المجموع|الإجمالي|الاجمالي|المتوسط|المعدل|ملاحظات|total|average|sum)$/i;
+export function noorMaxScore(value) {
+  const parsed = parseRawScoreValue(value);
+  return parsed.kind === 'score' && parsed.numeric > 0 ? parsed.numeric : null;
+}
 
-  const extractedRows = [];
-  const skippedRows = [];
-
-  for (const rawLine of lines) {
-    const line = rawLine.replace(/^\s+/, '');
-    const delimited = rawLine.includes('\t') || rawLine.includes(',');
-    const cols = rawLine.includes('\t') ? rawLine.split('\t') : rawLine.includes(',') ? rawLine.split(',') : line.trim().split(/\s{2,}/);
-    const cleaned = cols.map(c => c.trim());
-    if (!delimited && cleaned.length < 2) {
-      // Try splitting last token as score if single-space separated
-      const m = /^(.+?)\s+([^\s]+)$/.exec(line.trim());
-      if (!m) { skippedRows.push({ line: line.trim(), reason: 'unparseable' }); continue; }
-      cleaned.splice(0, cleaned.length, m[1].trim(), m[2].trim());
-    }
-    if (cleaned.length < 2) { skippedRows.push({ line: line.trim(), reason: 'unparseable' }); continue; }
-    const firstCol = cleaned[0];
-    // Header or summary row anywhere in first two columns -> skip completely (never treat as student!)
-    if (SKIP_ROW_RE.test(firstCol) || /^(?:م|#|رقم)$/.test(firstCol)) {
-      skippedRows.push({ line: line.trim(), reason: 'header_or_summary' });
-      continue;
-    }
-    const isNumericSerial = /^(?:\d+|[٠-٩]+)$/.test(firstCol);
-    if (isNumericSerial && cleaned.length >= 3) {
-      const name = cleaned[1];
-      const rawScore = cleaned[cleaned.length - 1];
-      if (!name || SKIP_ROW_RE.test(name)) { skippedRows.push({ line: line.trim(), reason: 'header_or_summary' }); continue; }
-      extractedRows.push({ name, rawScore });
-      continue;
-    }
-    if (cleaned.length >= 3 && SKIP_ROW_RE.test(cleaned[1])) {
-      skippedRows.push({ line: line.trim(), reason: 'header_or_summary' });
-      continue;
-    }
-    const name = firstCol;
-    const rawScore = cleaned[cleaned.length - 1];
-    extractedRows.push({ name, rawScore });
+// Pasted tables, CSV and workbooks must use exactly the same column contract.
+// Column indexes sent by the UI are zero-based. Ambiguity is never resolved by position.
+export function noorColumns(rows, selection = {}) {
+  const head = rows.slice(0,15).findIndex(row => row?.some(v => NOOR_HEADERS.nameCol.test(noorCell(v))) ||
+    row?.some(v => NOOR_HEADERS.scoreCol.test(noorCell(v))));
+  const width = rows.reduce((w,r)=>Math.max(w,r?.length || 0),0);
+  const headers = Array.from({length:width},(_,i)=> head < 0 ? '' : noorCell(rows[head][i]));
+  const m = {headerRow:head,headers};
+  for (const [key, re] of Object.entries(NOOR_HEADERS)) {
+    const found = headers.flatMap((v,i)=>re.test(v) ? [i] : []);
+    m[key] = found.length === 1 ? found[0] : -1;
+    if (key === 'scoreCol') m.scoreCols=found;
   }
+  if (head < 0 && width === 2) {m.nameCol=0; m.scoreCol=1;}
+  if (head < 0 && width === 3 && rows.every(r => !r?.some(noorCell) || /^\d+$/.test(normalizeArabicDigits(noorCell(r[0]))))) {
+    m.nameCol=1; m.scoreCol=2;
+  }
+  for (const key of Object.keys(NOOR_HEADERS)) {
+    if (!Object.hasOwn(selection || {},key)) continue;
+    const val = selection[key];
+    m[key] = Number.isInteger(val) && val >= 0 && val < width ? val : -1;
+  }
+  const assigned = Object.keys(NOOR_HEADERS).map(k=>m[k]).filter(i=>i>=0);
+  const dataRows = rows.slice(head >= 0 ? head + 1 : 0).filter(r => r?.some(noorCell) && !NOOR_SUMMARY.test(noorCell(r[m.nameCol >= 0 ? m.nameCol : 0])));
+  m.sampleValues = headers.map((_, i) => dataRows.map(r => noorCell(r[i]).slice(0, 24)).filter(Boolean).slice(0, 2));
+  m.confident = m.nameCol >= 0 && m.scoreCol >= 0 && new Set(assigned).size === assigned.length;
+  return m;
+}
 
-  const observedNums = extractedRows
-    .map(r => parseRawScoreValue(r.rawScore).numeric)
-    .filter(n => n !== null && n >= 0);
-  const highestObserved = observedNums.length ? Math.max(...observedNums) : null;
-  const requiresMaxScoreConfirmation = confirmedMax === null;
-  const effectiveMax = confirmedMax; // Never silently assume highestObserved as confirmed max!
+export function noorRows(rows, mapping, maxScore, sheetName='') {
+  const records=[], skipped=[];
+  if (!mapping.confident) return {records,skipped};
+  for (let i=0; i<rows.length; i++) {
+    const row=rows[i] || [];
+    if (!row.some(noorCell)) continue;
+    const name=noorCell(row[mapping.nameCol]);
+    if (i <= mapping.headerRow || NOOR_SUMMARY.test(name) ||
+        (NOOR_HEADERS.nameCol.test(name) && NOOR_HEADERS.scoreCol.test(noorCell(row[mapping.scoreCol])))) {
+      skipped.push({row:i+1,reason:i <= mapping.headerRow ? 'header' : 'summary_row'});
+      continue;
+    }
+    if (!name) {skipped.push({row:i+1,reason:'missing_name'});continue;}
+    const externalId=normalizeArabicDigits(noorCell(row[mapping.idCol]));
+    const raw=row[mapping.scoreCol];
+    records.push({
+      studentId:externalId?'ext:'+externalId:'name:'+normalizeArabicName(name),identitySource:externalId?'explicit':sheetName?'name':'row',
+      externalId:externalId || null, name, className:mapping.classCol >= 0 ? noorCell(row[mapping.classCol]) : sheetName,
+      sourceRow:i+1,score:typeof raw==='number'?raw:noorCell(raw),maxScore,
+    });
+  }
+  return {records,skipped};
+}
 
+export function noorReviewIssues(analysis, skipped = []) {
+  return [
+    ...skipped.filter(s=>!['header','summary_row'].includes(s.reason)),
+    ...analysis.rows.filter(r=>r.duplicate || (r.needsReview && r.status!=='missing'))
+      .map(r=>({row:r.sourceRow,sheetIndex:r.sheetIndex,reason:r.reviewReason,labelAr:r.duplicate?'تشابه الاسم أو تكرار المعرّف. أضف معرّفًا فريدًا لكل طالب.':r.labelAr})),
+  ];
+}
+
+function parseNoorOptNum(v) {
+  if (v === undefined || v === null || v === '' || typeof v === 'boolean') return NaN;
+  return Number(normalizeArabicDigits(String(v).trim()).replace(',', '.'));
+}
+
+export function resolveNoorThresholds(maxScore, options = {}) {
+  const effectiveMax = noorMaxScore(maxScore);
+  const rawSupport = parseNoorOptNum(options.supportCutoffPct);
+  const rawExcel = parseNoorOptNum(options.excellenceCutoffPct);
+  const supportCutoffPct = Number.isFinite(rawSupport) && rawSupport > 0 && rawSupport <= 100 ? rawSupport : 60;
+  const excellenceCutoffPct = Number.isFinite(rawExcel) && rawExcel >= supportCutoffPct && rawExcel <= 100 ? rawExcel : 85;
+  const rawPass = parseNoorOptNum(options.passThreshold);
+  const rawPassPct = parseNoorOptNum(options.passThresholdPct);
+  const passThreshold = effectiveMax
+    ? (Number.isFinite(rawPass) && rawPass >= 0 && rawPass <= effectiveMax
+      ? rawPass
+      : (Number.isFinite(rawPassPct) && rawPassPct >= 0 && rawPassPct <= 100 ? (effectiveMax * rawPassPct) / 100 : effectiveMax / 2))
+    : null;
+  const passThresholdPct = effectiveMax && passThreshold !== null ? round2((passThreshold / effectiveMax) * 100) : null;
+  return {effectiveMax, passThreshold, passThresholdPct, supportCutoffPct, excellenceCutoffPct};
+}
+
+// A quoted delimiter remains part of the cell. Multi-line quotes and malformed
+// fields are flagged instead of shifting the next student's score into this row.
+function noorTextRow(text, sep) {
+  if (!text.trim()) return [];
+  if (!sep) {
+    const cells = text.trim().split(/\s{2,}/);
+    if (cells.length>1) return cells;
+    const match=/^(.+?)\s+([^\s]+)$/.exec(text.trim());
+    return match ? match.slice(1) : null;
+  }
+  const values=[];
+  let cell='', quoted=false, closed=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if (quoted) {
+      if (c!=='"') cell+=c;
+      else if(text[i+1]==='"') {cell+='"';i++;}
+      else {quoted=false;closed=true;}
+    } else if(c===sep) {values.push(cell.trim());cell='';closed=false;}
+    else if(c==='"' && !cell.trim() && !closed) quoted=true;
+    else if(c==='"' || (closed && c.trim())) return null;
+    else cell+=c;
+  }
+  if (quoted) return null;
+  values.push(cell.trim());
+  return values;
+}
+
+export function parseNoorTable(rawText, options = {}) {
+  const lines = String(rawText ?? '').replace(/^\uFEFF/,'').split(/\r\n?|\n/);
+  const nonEmpty = lines.map(l => l.trim()).filter(Boolean);
+  const sep = ['\t',';','|',',','،'].find(d => {
+    if (d !== ',' && d !== '،') return nonEmpty.some(l => l.includes(d));
+    if (!nonEmpty.some(l => l.includes(d))) return false;
+    const decRe = d === ',' ? /(?:^|\s)[+-]?[0-9٠-٩۰-۹]+,[0-9٠-٩۰-۹]+(?=\s|$)/g : /(?:^|\s)[+-]?[0-9٠-٩۰-۹]+،[0-9٠-٩۰-۹]+(?=\s|$)/g;
+    if (nonEmpty.some(l => l.replace(decRe, ' ').includes(d))) return true;
+    return nonEmpty.every(l => !/\s/.test(l) && l.includes(d));
+  });
+  const {effectiveMax, passThreshold, passThresholdPct, supportCutoffPct, excellenceCutoffPct} = resolveNoorThresholds(options.maxScore, options);
+  const bad=[];
+  const grid=lines.map((l,i)=>{
+    const row=noorTextRow(l,sep);
+    if (!row || row.length===1) {bad.push({row:i+1,reason:'unparseable'});return [];}
+    return row;
+  });
+  const mapping=noorColumns(grid,options.mappingBySheet?.[0] || options.mapping);
+  const {records:students,skipped}=noorRows(grid,mapping,effectiveMax);
+  const skippedRows=[...bad,...skipped];
+  const sheets=[{index:0,name:'الجدول',state:'visible',selected:true,mapping}];
+  const highestObserved = students.reduce((highest,r)=>{
+    const v=parseRawScoreValue(r.score).numeric;
+    return v===null || v<0 ? highest : Math.max(highest ?? 0,v);
+  },null);
+  const requiresMaxScoreConfirmation = effectiveMax === null;
   const analysis = analyzeCohortScores(
-    extractedRows.map((r, idx) => ({ studentId: `noor_${idx + 1}`, name: r.name, score: r.rawScore, maxScore: effectiveMax })),
+    students,
     {
       maxScore: effectiveMax,
-      passThreshold: effectiveMax ? round2(effectiveMax * 0.5) : null,
-      masteryThreshold: effectiveMax ? round2(effectiveMax * (excellenceCutoffPct / 100)) : null,
+      passThreshold,
+      masteryThreshold: effectiveMax ? effectiveMax * excellenceCutoffPct / 100 : null,
       policyVersion: 'noor-import-v1.0',
     }
   );
@@ -509,7 +767,13 @@ export function parseNoorTable(rawText, options = {}) {
     requiresMaxScoreConfirmation,
     highestObserved,
     confirmedMaxScore: effectiveMax,
-    extractedCount: extractedRows.length,
+    extractedCount: students.length,
+    sheets, mappingRequired: !mapping.confident, reviewIssues: noorReviewIssues(analysis,skippedRows),
+    students,
+    rows: analysis.rows,
+    combined: analysis,
+    maxScore: effectiveMax,
+    thresholds: {passThreshold, passThresholdPct, supportCutoffPct, excellenceCutoffPct},
     skippedRows,
     analysis,
     groups: { supportGroup, averageGroup, excellenceGroup },
@@ -526,7 +790,7 @@ export function matchMicrosoftFormsResults(roster, formsRows) {
   for (const s of roster) {
     const id = String(s.studentId || s.id || '');
     const norm = normalizeArabicName(s.name);
-    if (id) rosterIndex.set(id, s);
+    if (id) rosterIndex.set(id, rosterIndex.has(id) ? null : s);
     if (!rosterByNormName.has(norm)) rosterByNormName.set(norm, []);
     rosterByNormName.get(norm).push(s);
   }
@@ -540,11 +804,16 @@ export function matchMicrosoftFormsResults(roster, formsRows) {
   for (let i = 0; i < formsRows.length; i++) {
     const row = formsRows[i] || {};
     let target = null;
-    if (row.studentId && rosterIndex.has(String(row.studentId))) {
+    if (row.studentId) {
       target = rosterIndex.get(String(row.studentId));
     } else if (row.name) {
       const candidates = rosterByNormName.get(normalizeArabicName(row.name)) || [];
-      if (candidates.length === 1) target = candidates[0];
+      if (candidates.length === 1) {
+        const candidate = candidates[0];
+        const sid = String(candidate.studentId || candidate.id || '');
+        if (!(sid && rosterIndex.get(sid) === null) &&
+            !(candidate.email && row.email && candidate.email.toLowerCase() !== row.email.toLowerCase())) target = candidate;
+      }
       else if (candidates.length > 1) {
         ambiguousMatches.push({ rowIndex: i, submittedName: row.name, candidates: candidates.map(c => c.name), reason: 'duplicate_roster_name' });
         continue;
