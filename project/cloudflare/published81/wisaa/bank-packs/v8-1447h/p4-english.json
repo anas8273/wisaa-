@@ -286,9 +286,9 @@
             },
             {
               "id": "ws-p4-english-final-s1-b-q2",
-              "q": "What time _____ your family eat dinner together on normal weekdays?",
+              "q": "What time _____ your family usually eat dinner together on weekdays?",
               "o": [
-                "did",
+                "is",
                 "are",
                 "does",
                 "were"
@@ -296,7 +296,7 @@
               "c": 2,
               "e": "The subject \"your family\" is treated as singular here, so the present simple question requires the auxiliary verb \"does\".",
               "s": "Present Simple Questions with Do and Does",
-              "h": "Think about whether family takes do or does in the present simple.",
+              "h": "Choose the present simple auxiliary verb used with a singular subject before a base verb.",
               "bloom": "apply",
               "difficulty": "medium",
               "lessonAr": "Present Simple Questions with Do and Does",

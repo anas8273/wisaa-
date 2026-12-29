@@ -213,7 +213,7 @@
             },
             {
               "id": "ws-m3-english-final-s1-a-q9",
-              "q": "Renewable energy engineers design systems to harness power from the sun and wind.",
+              "q": "In the sentence \"Renewable energy engineers design systems to harness power from the sun and wind,\" what does the word \"harness\" mean?",
               "o": [
                 "Capture",
                 "Release",
@@ -444,7 +444,7 @@
             },
             {
               "id": "ws-m3-english-final-s1-b-q9",
-              "q": "A successful aerospace scientist must maintain high precision when building spacecraft components.",
+              "q": "In the sentence \"A successful aerospace scientist must maintain high precision when building spacecraft components,\" what is the closest synonym to \"precision\"?",
               "o": [
                 "Speed",
                 "Confusion",

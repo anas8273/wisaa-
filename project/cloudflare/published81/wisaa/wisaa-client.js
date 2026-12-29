@@ -2297,16 +2297,60 @@
   }
 
   // ---------- grading: OMR + roster ----------
-  async function imageToPng(file, maxDim = 1600) {
-    const bmp = await createImageBitmap(file);
+  const HEIC_UNSUPPORTED_MSG = 'صيغة HEIC/HEIF غير مدعومة في هذا المتصفح؛ التقط الصورة مباشرة من الكاميرا أو اختر صيغة JPEG/PNG.';
+  const isHeicFile = f => /\.(?:heic|heif)$/i.test(String(f?.name || '')) || /image\/(?:heic|heif)/i.test(String(f?.type || ''));
+  async function decodeImageSource(file) {
     try {
-      const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
-      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
-      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-      const blob = await new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('encode_failed'))), 'image/png'));
+      return await createImageBitmap(file, {imageOrientation: 'from-image'});
+    } catch {
+      try { return await createImageBitmap(file); } catch {
+        const url = URL.createObjectURL(file);
+        try {
+          const img = await new Promise((res, rej) => {
+            const el = new Image();
+            el.onload = () => res(el);
+            el.onerror = () => rej(new Error(isHeicFile(file) ? 'heic_unsupported' : 'decode_failed'));
+            el.src = url;
+          });
+          return {width: img.naturalWidth || img.width, height: img.naturalHeight || img.height, _el: img};
+        } finally { URL.revokeObjectURL(url); }
+      }
+    }
+  }
+  async function imageToPng(file, maxDim = 1600) {
+    let src;
+    try { src = await decodeImageSource(file); } catch (err) {
+      const e = new Error(isHeicFile(file) || err?.message === 'heic_unsupported' ? 'heic_unsupported' : 'decode_failed');
+      e.code = e.message;
+      throw e;
+    }
+    try {
+      const maxBytes = 3.5 * 1024 * 1024;
+      const dims = [...new Set([maxDim, 1300, 1100, 960].filter(d => d <= maxDim))];
+      let blob = null;
+      for (const lim of dims) {
+        const scale = Math.min(1, lim / Math.max(src.width, src.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(src.width * scale));
+        c.height = Math.max(1, Math.round(src.height * scale));
+        const ctx = c.getContext('2d');
+        ctx.drawImage(src._el || src, 0, 0, c.width, c.height);
+        try {
+          const imgData = ctx.getImageData(0, 0, c.width, c.height);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const y = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+            d[i] = d[i + 1] = d[i + 2] = y;
+            d[i + 3] = 255;
+          }
+          ctx.putImageData(imgData, 0, 0);
+        } catch {}
+        blob = await new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('encode_failed'))), 'image/png'));
+        if (blob.size <= maxBytes) break;
+      }
       return fileToBase64(blob);
     } finally {
-      bmp.close?.();
+      src.close?.();
     }
   }
   if (page === 'grading') {
@@ -2388,8 +2432,11 @@
         const pngBase64 = await imageToPng(fileOrBlob);
         r = await api('/api/wisaa/omr/read', {method: 'POST', body: {pngBase64, questionCount: n, ...marking, formIdByCode: {'أ': 'FORM-أ', 'ب': 'FORM-ب', 'ج': 'FORM-ج', 'د': 'FORM-د'}, persist: $('omr-persist').checked,
           answerKey: {formId: targetFormId, answerKey: letters.map((l, i) => ({slot: i + 1, questionId: 'q' + (i + 1), correctSlotLetter: l, points: marking.unit}))}}});
-      } catch {
-        return show('omr-out', alertBox('تعذر قراءة صورة الورقة؛ تحقق من صيغة الملف وأعد المحاولة.'));
+      } catch (err) {
+        const msg = (err?.code === 'heic_unsupported' || isHeicFile(fileOrBlob))
+          ? HEIC_UNSUPPORTED_MSG
+          : 'تعذر قراءة صورة الورقة؛ تحقق من صيغة الملف وأعد المحاولة.';
+        return show('omr-out', alertBox(msg));
       } finally {
         busy(triggerBtn, false);
       }
@@ -2449,7 +2496,7 @@
       if (files.length > studio.batchProgress().capacity) return show('omr-out', alertBox('قسّم الصور إلى دفعات لا تتجاوز ١٢٠ ورقة.'));
       const formCode = $('omr-form-code')?.value || 'أ', targetFormId = 'FORM-' + formCode;
       const version = sessionVersion;
-      let readyCnt = 0, reviewCnt = 0, dupCnt = 0, errCnt = 0;
+      let readyCnt = 0, reviewCnt = 0, dupCnt = 0, errCnt = 0, heicCnt = 0;
       const reviewQueue = [];
       scanning = true;
       busy(triggerBtn, true);
@@ -2499,7 +2546,10 @@
               reviewCnt++;
               reviewQueue.push({name:file.name, data:{...r.data,resumeId:id}, count:(g.needsReview || []).length});
             }
-          } catch { errCnt++; }
+          } catch (err) {
+            errCnt++;
+            if (err?.code === 'heic_unsupported' || isHeicFile(file)) heicCnt++;
+          }
         }
       } catch {
         return show('omr-out', alertBox('تعذّر تجهيز استرداد الدفعة. تحقق من الملفات وسماح المتصفح بتخزين بيانات الجلسة.'));
@@ -2510,6 +2560,7 @@
       }
       show('omr-out',
         alertBox('انتهى مسح الدفعة (' + arNum(files.length) + ' ورقة): جاهزة للاعتماد ' + arNum(readyCnt) + ' · محالة للمراجعة اليدوية ' + arNum(reviewCnt) + (dupCnt ? ' · مكررة ' + arNum(dupCnt) : '') + (errCnt ? ' · تعذّرت ' + arNum(errCnt) : '') + ' — لم تُعتمد أي ورقة بها تظليل ملتبس تلقائيًا.', reviewCnt > 0 || errCnt > 0 ? 'warn' : 'ok'),
+        heicCnt ? alertBox(HEIC_UNSUPPORTED_MSG, 'warn') : null,
         reviewQueue.length ? h('div', {class: 'wisaa-stack wisaa-mt'}, reviewQueue.map((rq, idx) =>
           h('div', {class: 'wisaa-actions-row'},
             h('span', {class: 'wisaa-badge wisaa-badge--amber'}, rq.name + ' (' + arNum(rq.count) + ' موضع للمراجعة)'),
@@ -6812,8 +6863,11 @@
         const scans = [];
         for (const f of files) scans.push({pngBase64: await imageToPng(f, 960)});
         r = await api('/api/wisaa/live/' + encodeURIComponent(sid) + '/card-scan', {method: 'POST', body: {scans}});
-      } catch {
-        return show('live-card-scan-out', alertBox('تعذر قراءة إحدى صور البطاقات؛ تحقق من صيغة الصورة وأعد المحاولة.'));
+      } catch (err) {
+        const msg = err?.code === 'heic_unsupported'
+          ? HEIC_UNSUPPORTED_MSG
+          : 'تعذر قراءة إحدى صور البطاقات؛ تحقق من صيغة الصورة وأعد المحاولة.';
+        return show('live-card-scan-out', alertBox(msg));
       } finally {
         busy(btn, false);
       }

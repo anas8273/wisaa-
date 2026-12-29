@@ -217,7 +217,7 @@
             },
             {
               "id": "ws-s2-english-final-s1-a-q9",
-              "q": "Successful brand campaigns strategically blend emotional appeal with cognitive messaging to shape public perception.",
+              "q": "In the sentence \"Successful brand campaigns strategically blend emotional appeal with cognitive messaging to shape public perception,\" which verb is closest in meaning to \"shape\"?",
               "o": [
                 "neglect",
                 "obstruct",
@@ -456,7 +456,7 @@
             },
             {
               "id": "ws-s2-english-final-s1-b-q9",
-              "q": "Corporate advertisers carefully analyze demographic metrics to target vulnerable consumer groups effectively.",
+              "q": "In the sentence \"Corporate advertisers carefully analyze demographic metrics to target vulnerable consumer groups effectively,\" which verb is closest in meaning to \"analyze\"?",
               "o": [
                 "disregard",
                 "overlook",

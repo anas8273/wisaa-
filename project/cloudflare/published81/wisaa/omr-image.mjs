@@ -608,9 +608,9 @@ export const OMR_UNREADABLE_WRITTEN_SCORE = 'written_score_unclear';
 export function toStripInput(readResult, { formIdByCode = {}, pageHash = '', assessmentId, version, writtenItems } = {}) {
   if (!readResult || readResult.ok !== true) return null;
   let formId;
-  if (readResult.keyBubbleUnclear) formId = '__OMR_KEY_BUBBLE_UNCLEAR__';
-  else if (!readResult.formCode) formId = '__OMR_FORM_CODE_UNREADABLE__';
-  else formId = formIdByCode[readResult.formCode] || `__OMR_FORM_CODE_UNMAPPED_${readResult.formCode}__`;
+  if (readResult.keyBubbleUnclear) formId = 'تعذر التحقق من دائرة نموذج الإجابة (KEY)';
+  else if (!readResult.formCode) formId = 'تعذر قراءة رمز النموذج في الورقة';
+  else formId = formIdByCode[readResult.formCode] || `رمز النموذج (${readResult.formCode}) غير مطابق`;
   const studentNumber = readResult.studentNumber || null;
   // A letter alone is a variant label, not a unique exam. With no assessment
   // identity only deduplicate the exact upload; never merge unrelated exams.

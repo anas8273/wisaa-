@@ -23,9 +23,9 @@
   "keyVectorCollisions": 0,
   "revisionLedger": {
     "file": "revision-ledger.json",
-    "sha256": "67ec27372171d436d3fb6082dc2178fbfbf22428fda46fcc89c3085932efb4cc",
-    "bytes": 791009,
-    "revisedItemsCount": 312
+    "sha256": "77f9a00d8b405c1997d17d9af671b4b211d83c38ebaa9155ab87c226b2f1ff34",
+    "bytes": 911453,
+    "revisedItemsCount": 353
   },
   "packs": [
     {
@@ -121,8 +121,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "25c64de5eb2c3c52d25f15fd2c4d6bf653eaa8cc96adf943cdacc86e504fd3c5",
-      "bytes": 70307
+      "sha256": "ac459abeea44d7bf98f588577e72162eda762370fefe753d7a2c0a7e475f74d0",
+      "bytes": 71328
     },
     {
       "key": "m2-english",
@@ -145,8 +145,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "03a53f30166f1072aacfabad292e1b20c9064f8d6e762fe98d705945da2b7093",
-      "bytes": 82388
+      "sha256": "8019fc31d1702c5ad235bbf7360867303bf999c3f6af684b3df16c4571fcc1c2",
+      "bytes": 83571
     },
     {
       "key": "m2-math",
@@ -157,8 +157,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "abd5152d8dc41645cc4d9702dd46ed7e4dccac20fd4f1e7b3c3231a1185f1dca",
-      "bytes": 66681
+      "sha256": "ff4e4c30b02cfedf777755ece1acf450fe5f1722872a0824ef556e009e202033",
+      "bytes": 67745
     },
     {
       "key": "m2-reading",
@@ -181,8 +181,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "e6111f32e288bb7ba374e70d7e2f9a53113e5f279ef841afe862ccb75abf7aa2",
-      "bytes": 69874
+      "sha256": "77a1b55cb3b8d2489c4e35846abd6a549c18116f5845503b77fbe35303095ab7",
+      "bytes": 70902
     },
     {
       "key": "m2-social",
@@ -229,8 +229,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "1402729829e676294a5ccfd591e05c253b62e693d41eeebd502b2a1bebfe3f51",
-      "bytes": 57009
+      "sha256": "1f4e667eef8f92db1d3efeb13bd5c2cb2425a84eb4b134713b10732ac5962e78",
+      "bytes": 58176
     },
     {
       "key": "m3-islamic",
@@ -241,8 +241,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "9f5de4c044b10ce5228a7ec92091ed93524d8652fe7f6f121f924a0ba0814065",
-      "bytes": 76549
+      "sha256": "e0390e11c361ea929e5ee44ba6e72af8ff3b8f6bf9d2ba76e22a8187b28e6b48",
+      "bytes": 77653
     },
     {
       "key": "m3-reading",
@@ -253,8 +253,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "1026a99a401a9ec27181078d51a09a2813d1ad1b0e216a0c0b228338223b8fad",
-      "bytes": 72646
+      "sha256": "d91bd790cd7b76769d1ede4e61ed1b9de7d52dcb9b8356249cf33acefc80c7d7",
+      "bytes": 73735
     },
     {
       "key": "m3-science",
@@ -301,8 +301,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "5ce4ee79fd3cd1a42042df8cf71e085879feb749a4ef7aa31187721c76e0a282",
-      "bytes": 66172
+      "sha256": "ee743efa88752f7fde8b74dce4f3b98a6f3ee1e235f6d30d56155503eaa3bef7",
+      "bytes": 67223
     },
     {
       "key": "p1-math",
@@ -325,8 +325,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "f335c6cc1d6d94541e5616e99f1f797b0837f329695c696d1ac18f9fd450a5a5",
-      "bytes": 56390
+      "sha256": "cd930ffba7970d5e3a592a45beda69b74ffccef1c576772eb5e892f5531b15f0",
+      "bytes": 57612
     },
     {
       "key": "p1-science",
@@ -373,8 +373,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "12597bcf5973cb23ef77fefa2b5891efec0b171407d14447641c37c6eda84378",
-      "bytes": 65296
+      "sha256": "bd2cb175e8cc58729fc26a60557d6ed391405905ab225ab85bbb347e57d04aff",
+      "bytes": 66387
     },
     {
       "key": "p2-reading",
@@ -385,8 +385,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "952dc829ed1f8cd914c2b83c575d5014ca87e4ae93e7ba9820161ce80e7f6df3",
-      "bytes": 64369
+      "sha256": "e49f77dc0555c8d4e47e4f4498fb09c03b09005c65b632c3cc55b93f6951e64c",
+      "bytes": 65352
     },
     {
       "key": "p2-science",
@@ -433,8 +433,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "d1c8b3f67e0eca4f9531d348eb001b284e7b2609546c1f20d981e001cd9a0d1a",
-      "bytes": 60885
+      "sha256": "dbff07642d884e966a6adf283b0dee5eedeebea4bd6ac299d733a3306af4f7e4",
+      "bytes": 61947
     },
     {
       "key": "p3-reading",
@@ -445,8 +445,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "e96b17392d855b3e431f875ddeb481d44a2970bc2e9c5d612687c201e8cb7ce1",
-      "bytes": 67681
+      "sha256": "62273547c3e7c2ba2bba09d20a12fa455a6900b6e7a6669cc47fa227cf194042",
+      "bytes": 68785
     },
     {
       "key": "p3-science",
@@ -481,8 +481,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "2f2ef07e1e3bd15c1e470584e38c506772aa864d288c37bead1905db7bb02687",
-      "bytes": 52478
+      "sha256": "5dca5d9847273fc0a3566a0e9d7c150a4674e53f0a44d2b802a67de7106a9a30",
+      "bytes": 53550
     },
     {
       "key": "p4-islamic",
@@ -493,8 +493,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "63a0fb3397fb7dc0186d26020620743c765c8a82504b2fbd4d7951e420240fb8",
-      "bytes": 70192
+      "sha256": "b328f98817c42db62db8bba794c5e607847ee9b1a77eead9f2ee0d1a56a5b70c",
+      "bytes": 71214
     },
     {
       "key": "p4-math",
@@ -517,8 +517,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "485b0b91375805c2e8fc8a17e96051889d28842a9d0400f647ea3f20e03fcf3c",
-      "bytes": 63114
+      "sha256": "8b7aba099abbdd87d2179e387172e346622a42ecaf0a915e45cb9ad4d15e0830",
+      "bytes": 64035
     },
     {
       "key": "p4-science",
@@ -589,8 +589,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "2cfeaa7ddb1b292eeb8ec58c86740b50b7647bc904d2c51684f350d714048f98",
-      "bytes": 68168
+      "sha256": "05624a4397faa5aef6a2f1e21c313c00828e5d16714e1f41658c09faf5acd0b1",
+      "bytes": 69205
     },
     {
       "key": "p5-social",
@@ -601,8 +601,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "4088f3e2af872da84d33d4fa6624acbc75e1966c238f2bc9174c8ed8908635f4",
-      "bytes": 74771
+      "sha256": "c35db7b695559de3539d1c1f0e218e189ed54693d627d50b3721f6be6f4ac945",
+      "bytes": 75791
     },
     {
       "key": "p6-digital",
@@ -637,8 +637,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "f084be6ee5de8b4658b3a3e590517e20680638aa8b3819070162a272760655d7",
-      "bytes": 76219
+      "sha256": "daa20c4a813f45a56955b18ecc558a4e1db9cd7e4cd6d144fcc57db8b6432acf",
+      "bytes": 77252
     },
     {
       "key": "p6-math",
@@ -709,8 +709,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "833c67df862821493607c9527d2abac282e1ad87e422723bd586de53705a0e14",
-      "bytes": 70711
+      "sha256": "ea06249d9bfe3801c9da95597c965db5d276375752f10c2c27faf448f3ea8c04",
+      "bytes": 71771
     },
     {
       "key": "s1-critical",
@@ -721,8 +721,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "8f2db50a8d8e983df0020fe9460a24904a1efbd7c668d6e3a2fc8fc8cb131129",
-      "bytes": 78302
+      "sha256": "d3670e5d4f79dfb56b5bb6c7829ce5a4f1da9489f37b910f9bd552c121e84858",
+      "bytes": 79318
     },
     {
       "key": "s1-digital",
@@ -733,8 +733,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "d063b9949d82ef03d77f0bd6c2e06e809d71b4f461ad3d2039a068f9b8f035f7",
-      "bytes": 70280
+      "sha256": "de32ea8d71261ca7b06f49869294e56c8ca260f46ea49780c3372ab100c639a2",
+      "bytes": 71300
     },
     {
       "key": "s1-english",
@@ -745,8 +745,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "2fc313a89c32f24cc00b1132fa9e9ed14f1cae93c1e1b1a6cd3465c4b3a1d1c4",
-      "bytes": 55952
+      "sha256": "0a732dd451ac1b172f70098e57c3d5ae0f8b147843170549b184c4179bbdd2e0",
+      "bytes": 57050
     },
     {
       "key": "s1-islamic",
@@ -757,8 +757,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "f54f19f8bc5a3e7868b47260b8b554075e5a58cd5e04e5463cb7a7e9dfc73b4c",
-      "bytes": 80633
+      "sha256": "974d83094ef29a9b3b5987ec8b9dcf9aaa5336eafcc27a60d0dc43482573f792",
+      "bytes": 81677
     },
     {
       "key": "s1-math",
@@ -781,8 +781,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "a23f7620c7e984ae49c89596cd3bfac1778e9e90f5857cb5ecade5696d029690",
-      "bytes": 74265
+      "sha256": "7b0169fbd9861afbd2ab6e300383c1eab7ffb8eeab9adda65af29c22111ffdd6",
+      "bytes": 75500
     },
     {
       "key": "s1-reading",
@@ -853,8 +853,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "477b77447c00d82887ceb5695a92ecc17fce80cb07c9d177c58d103ac444adba",
-      "bytes": 57335
+      "sha256": "f0b23477dbf675d23f6152c537733747d131f721c3447bb5ffd8df0638e4dc29",
+      "bytes": 58525
     },
     {
       "key": "s2-islamic",
@@ -865,8 +865,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "4d8543a3ac5267f364b9457fbdc6b73f34898330d5a13fb48a6b336ccd897bdb",
-      "bytes": 80255
+      "sha256": "9cb129c2e8ee7cec95312d479b290d4f97d7f1f7acc4fde463481e70879094cf",
+      "bytes": 81311
     },
     {
       "key": "s2-math",
@@ -901,8 +901,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "cafc178176a4afd23a0be58f1b59215b9b9386a341a21634623657cb53862d0e",
-      "bytes": 78745
+      "sha256": "5fa8f1f389f8badffecf53f424612d0536ca7e1b373a9bf6904f2ed20c2b647e",
+      "bytes": 79834
     },
     {
       "key": "s3-biology",
@@ -937,8 +937,8 @@
       "s1Items": 20,
       "s2Items": 20,
       "modelsCount": 4,
-      "sha256": "01798d9ff94f7b94c97103b000daca23e11c0f979a0b5260e35ad0ec7b617816",
-      "bytes": 72931
+      "sha256": "6107111291fc6f375a66ed277adc580401de4666b2c5f47db2cd20cc453c7ca7",
+      "bytes": 73969
     },
     {
       "key": "s3-digital",
